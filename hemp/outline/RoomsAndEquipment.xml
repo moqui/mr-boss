@@ -34,9 +34,9 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a time drawn in a row, what it is for, and a note to the one who approves</interaction>
             <response>it is booked at once, or the approver is asked</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#bookSlot:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#bookSlot:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#ResourceBook"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#book:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#book:post"/>
         </element>
         <element id="ex4hl" kind="form" label="Room or equipment">
             <shows>where it is, how many it holds, and how it may be booked</shows>
@@ -49,8 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
             <link type="target" ref="outline/EventRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#MyBookings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#cancelBooking:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#cancelBooking:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#cancelBooking:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#cancelBooking:post"/>
         </element>
     </section>
 </screen-outline>

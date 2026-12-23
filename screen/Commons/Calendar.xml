@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the people of the attendees drop-down: [{value, label}] -->
     <!-- hemp: mr-boss:outline/CalendarView#eox00 -->
-    <transition name="searchPeople" read-only="true">
+    <transition name="searchPeople" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.search#Attendees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== Writes: each answers JSON messageInfos, or the errors ========== -->
 
     <!-- hemp: mr-boss:outline/CalendarView#eox00 -->
-    <transition name="createEvent">
+    <transition name="createEvent" method="post">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
             const out = places.commons.create({workEffortName, start, end, allDay, calendarId, facilityId,
@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a move or resize (mantle.work.EventServices.update#EventOccurrence): a clash with another booking of its room or
         equipment is refused and answered with bookingClash, and the calendar offers to keep the change anyway (allowConflicts Y) -->
     <!-- hemp: mr-boss:outline/CalendarView#eyaad -->
-    <transition name="moveEvent">
+    <transition name="moveEvent" method="post">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
             const out = places.commons.move({workEffortId, instanceStart, scope, start, end, allDay, notify, allowConflicts})
@@ -130,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/CalendarView#exqga -->
-    <transition name="cancelEvent">
+    <transition name="cancelEvent" method="post">
         <actions><script><![CDATA[
             const id = workEffortId || ''
             ec.service.sync().name('ironstone.commons.CalendarServices.get#EventAccessInfo').parameters({workEffortId: id, need: 'edit'}).call()
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/CalendarView#e7fiw -->
-    <transition name="respond">
+    <transition name="respond" method="post">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
             const out = places.commons.respond({workEffortId, response, message})
@@ -153,7 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/CalendarView#ebzt1 -->
-    <transition name="saveRailState">
+    <transition name="saveRailState" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.CalendarServices.save#CalendarRailState').parameters({hiddenCalendarIds: hiddenCalendarIds ?? null,
                 showTasks: showTasks ?? null, showDeclined: showDeclined ?? null, projectionIds: projectionIds ?? null}).call()
@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a calendar as an .ics download -->
     <!-- hemp: mr-boss:outline/CalendarView#ebzt1 -->
-    <transition name="exportCalendar" read-only="true">
+    <transition name="exportCalendar" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.export#CalendarFile').parameters({calendarId: calendarId || ''}).call()
             if (!ec.message.hasError() && out?.location) ec.web.sendResourceResponse(out.location, false)

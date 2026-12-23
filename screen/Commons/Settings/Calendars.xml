@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Calendars" default-menu-index="5" menu-image="sym_o_calendar_month" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/CalendarSettings#er86b -->
-    <transition name="createCalendar">
+    <transition name="createCalendar" method="post">
         <service-call name="mantle.work.CalendarServices.create#Calendar" in-map="{calendarName:calendarName, color:(color || null), description:(description || null),
                 isDefault:(isDefault == 'Y' ? 'Y' : null)}" out-map="createOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Calendar ${calendarName} created</message></if></actions>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CalendarSettings#es12l -->
-    <transition name="updateCalendar">
+    <transition name="updateCalendar" method="post">
         <service-call name="mantle.work.CalendarServices.update#Calendar" in-map="{calendarId:calendarId, calendarName:calendarName, color:(color || ''),
                 description:(description || ''), isDefault:(isDefault == 'Y' ? 'Y' : null)}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Saved</message></if></actions>
@@ -42,14 +42,14 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CalendarSettings#es12l -->
-    <transition name="deleteCalendar">
+    <transition name="deleteCalendar" method="post">
         <service-call name="mantle.work.CalendarServices.delete#Calendar" in-map="{calendarId:calendarId}" out-map="deleteOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Calendar deleted; its events stay for the people on them</message></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CalendarSettings#eohm7 -->
-    <transition name="shareCalendar">
+    <transition name="shareCalendar" method="post">
         <actions><script><![CDATA[
             if (!shareUserId) { ec.message.addValidationError(null, 'shareUserId', null, ec.l10n.localize('Choose a user'), null); return }
             ec.service.sync().name('mantle.work.CalendarServices.share#Calendar').parameters({calendarId: calendarId, userId: shareUserId,
@@ -60,14 +60,14 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CalendarSettings#eohm7 -->
-    <transition name="unshareCalendar">
+    <transition name="unshareCalendar" method="post">
         <service-call name="mantle.work.CalendarServices.unshare#Calendar" in-map="{calendarId:calendarId, calendarShareId:calendarShareId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">No longer shared</message></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CalendarSettings#ey0e3 -->
-    <transition name="subscribe">
+    <transition name="subscribe" method="post">
         <service-call name="mantle.work.CalendarServices.subscribe#Calendar" in-map="{url:url, calendarName:(calendarName || null), color:(color || null),
                 refreshMinutes:(refreshMinutes || 60), fetchNow:(fetchNow == 'Y')}" out-map="subscribeOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Subscribed; the calendar fills in at its first fetch</message></if></actions>
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CalendarSettings#ey0e3 -->
-    <transition name="fetchNow">
+    <transition name="fetchNow" method="post">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.fetch#SubscriptionNow" in-map="{calendarId:calendarId}" out-map="fetchOut"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(fetchOut.message, fetchOut.status == 'ok' ? 'success' : 'warning')</script></if>
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CalendarSettings#ejc3d -->
-    <transition name="importIcs">
+    <transition name="importIcs" method="post">
         <actions>
             <service-call name="mantle.work.CalendarServices.import#Calendar" in-map="{calendarId:calendarId, calendarFile:calendarFile}" out-map="importOut"/>
             <if condition="!ec.message.hasError()"><script><![CDATA[
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a calendar as an .ics download -->
     <!-- hemp: mr-boss:outline/CalendarSettings#es12l -->
-    <transition name="exportCalendar" read-only="true">
+    <transition name="exportCalendar" method="post" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.export#CalendarFile').parameters({calendarId: calendarId || ''}).call()
             if (!ec.message.hasError() && out?.location) ec.web.sendResourceResponse(out.location, false)
@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the users of the share dialog -->
-    <transition name="searchUsers" read-only="true">
+    <transition name="searchUsers" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(Array.from(found.userList || []).filter((user) =&gt; user.value != ec.user.userId).map((user) =&gt; ({value: user.value, label: user.label})))</script>

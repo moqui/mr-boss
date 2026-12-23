@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="driveId" required="true"/>
 
     <!-- hemp: mr-boss:outline/Drives#eakut -->
-    <transition name="updateDrive">
+    <transition name="updateDrive" method="post">
         <service-call name="org.moqui.resource.FileServices.update#Drive" in-map="{driveId:driveId, driveName:driveName, description:(description || ''),
                 quotaBytes:(quotaMb &amp;&amp; Number(quotaMb) &gt; 0 ? Math.round(Number(quotaMb) * 1048576) : null), clearQuota:!(quotaMb &amp;&amp; Number(quotaMb) &gt; 0),
                 remoteUrl:(remoteUrl || null), fetchIntervalMinutes:(fetchIntervalMinutes ? Number(fetchIntervalMinutes) : null)}"/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
     <!-- hemp: mr-boss:outline/Drives#ekvcx -->
-    <transition name="addMember">
+    <transition name="addMember" method="post">
         <actions><script><![CDATA[
             const value = String(memberValue || '')
             const userId = value.startsWith('group:') ? null : (value.startsWith('user:') ? value.slice(5) : (value || null))
@@ -49,13 +49,13 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
     <!-- hemp: mr-boss:outline/Drives#ekvcx -->
-    <transition name="removeMember">
+    <transition name="removeMember" method="post">
         <service-call name="org.moqui.resource.FileServices.remove#DriveMember" in-map="{driveId:driveId, driveMemberId:driveMemberId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Member removed</message></if></actions>
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
     <!-- hemp: mr-boss:outline/Drives#e5ih6 -->
-    <transition name="archiveDrive">
+    <transition name="archiveDrive" method="post">
         <service-call name="org.moqui.resource.FileServices.archive#Drive" in-map="{driveId:driveId, archived:(archived != 'false')}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">${archived != 'false' ? 'Drive archived: it is read only' : 'Drive back in use'}</message></if></actions>
         <default-response url="." parameter-map="{driveId:driveId}"/>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         which clean#DriveTempFiles removes after a day). It writes that copy, so it is a POST, never a GET a link or another site
         could start (Big-Reviews1 A2-4) -->
     <!-- hemp: mr-boss:outline/Drives#e5ih6 -->
-    <transition name="exportZip">
+    <transition name="exportZip" method="post">
         <actions><script><![CDATA[
             // only those the Export and archive section is shown to: the drive's managers, not of a personal or records drive. The
             // framework lets a git drive's viewer export what a clone gives them, but the export writes a copy on the server (DC-UI-041)
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a version-controlled drive: where the bare repository is -->
     <!-- hemp: mr-boss:outline/Drives#e5ih6 -->
-    <transition name="exportGit">
+    <transition name="exportGit" method="post">
         <actions><script><![CDATA[
             // only those the Export and archive section is shown to: the drive's managers, not of a personal or records drive. The
             // framework lets a git drive's viewer export what a clone gives them, but the export writes a copy on the server (DC-UI-041)
@@ -100,7 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
     <!-- hemp: mr-boss:outline/Drives#e4cyl -->
-    <transition name="fetchMirror">
+    <transition name="fetchMirror" method="post">
         <actions><script><![CDATA[
             if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) { ec.message.addError(ec.l10n.localize('Only an administrator fetches a mirror')); return }
             const access = ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess').parameter('driveId', driveId || '').call()
@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
-    <transition name="searchMembers" read-only="true">
+    <transition name="searchMembers" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.DriveServices.search#ShareTargets" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(Array.from(found.optionList || []).map((option) =&gt; ({value: option.value, label: option.label})))</script>

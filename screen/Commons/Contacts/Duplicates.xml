@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="minScore"/>
 
     <!-- hemp: mr-boss:outline/ContactDuplicates#eywkn -->
-    <transition name="runScan">
+    <transition name="runScan" method="post">
         <actions><script><![CDATA[
             if (!ec.user.hasPermission('CONTACT_ADMIN')) {
                 ec.message.addError(ec.l10n.localize('Only contact admins review duplicates')); return }
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactDuplicates#e6q8i -->
-    <transition name="notDuplicate">
+    <transition name="notDuplicate" method="post">
         <actions>
             <service-call name="ironstone.commons.ContactServices.mark#NotDuplicate" in-map="{partyId:partyId, otherPartyId:otherPartyId}"/>
             <if condition="!ec.message.hasError()"><message type="success">Marked as not duplicates</message></if>

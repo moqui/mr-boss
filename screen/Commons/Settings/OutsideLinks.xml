@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="view"/>
 
     <!-- hemp: mr-boss:outline/OutsideLinks#ekyfo -->
-    <transition name="revokeLink">
+    <transition name="revokeLink" method="post">
         <service-call name="mantle.party.ExternalAccessServices.revoke#AccessCapability" in-map="{capabilityId:capabilityId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Link ended: whoever holds it can no longer open the record</message></if></actions>
         <default-response url="."/>
