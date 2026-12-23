@@ -69,6 +69,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>each file of transfers or checks with its totals and how far it is</shows>
             <interaction>only for who may approve payment runs: a file of the checks to expect made; a file
                 downloaded, sent to the bank, or cancelled before that</interaction>
+            <response>a file that pays payroll is listed without its totals, and downloaded and sent by who reads
+                payroll</response>
             <link type="designs" ref="mr-mantle:story/PayBills#a9fqb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#BankFileList"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#makePositivePayFile:any"/>
