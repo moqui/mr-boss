@@ -39,9 +39,9 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/FilePickerTransitions.xml"/>
     <section id="sapms" title="Conversation">
         <element id="eqh0k" kind="form" label="Send message, Log note">
-            <interaction>a message to other users, or a note that only those who may see the record read; people are
-                mentioned and other records named in it; a mail to people of the record who are outside is written in
-                Comms</interaction>
+            <interaction>a message to other users, or a note that only those who may see the record read, with files
+                of its own, or on a work item a private one, without files, if the user may write them; people are mentioned and other records named in it; a
+                mail to people of the record who are outside is written in Comms</interaction>
             <response>a message or note is on the timeline, and who was mentioned or follows the record hears of it;
                 who may not see the record is not shown it. A confidential case takes only notes</response>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
@@ -54,15 +54,20 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ChatterTui.xml#sendClientMessage:post"/>
         </element>
         <element id="emhp2" kind="table" label="Timeline">
-            <shows>messages, notes, activities and changes, the newest first</shows>
-            <interaction>narrowed to one kind or searched; a message answered; an own note corrected, or deleted
+            <shows>messages, notes, activities and changes, the newest first; on a task also the time logged and the commits
+                of the repositories the reader may see, and what a save changed with the note written in it as one</shows>
+            <interaction>narrowed to one kind or searched, a task's the way it was last chosen; a message answered,
+                with its text quoted or not; a reaction put on another person's note or taken off; the address of a task's
+                comment copied, which opens the timeline at it; an own note corrected, or deleted
                 while nobody answered it; a message taken off the record by who sent it or who may change the
                 record</interaction>
-            <response>a note that was changed says so</response>
+            <response>a note that was changed says so; a comment that is gone, or that the reader may not see, is not available,
+                in the same words</response>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#timeline:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#reply:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#react:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#editEntry:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#deleteEntry:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#unlink:post"/>

@@ -75,8 +75,7 @@ function quoteAwards(p) {
                 productText: productText(item.productId),
                 rfqLineText: rfqLink ? rfqLink.requestId + ":" + rfqLink.requestItemSeqId : "",
                 awardedText: quantityText(awarded) + (rfqItem?.quantityUomId ? " " + uomText(rfqItem.quantityUomId) : ""),
-                orderedText:
-                    quantityText(dec(item.quantity).subtract(dec(item.quantityCancelled))) + " " + uomText(item.quantityUomId),
+                orderedText: quantityText(dec(item.quantity)) + " " + uomText(item.quantityUomId),
                 priceText: showAmounts ? money(item.unitAmount, order.currencyUomId) : ec.l10n.localize("Withheld"),
                 sourceText: requestLink ? "Purchase request " + requestLink.requestId + ":" + requestLink.requestItemSeqId : "",
                 requirementText: requirement ? requirement.requirementId + " · " + statusText(requirement.statusId) : "",
