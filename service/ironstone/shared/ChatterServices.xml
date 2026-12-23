@@ -400,7 +400,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The panel apart from its timeline: the record (title, type, screen, icon, whether it has files), the user,
             what the user may do (message and note, schedule, update the record), the followers with the kinds they get and the
             user's own, the planned activities soonest first (type, summary, due with overdue, assignee, whether the user may
-            change it), the first files for the attachments strip, and the record's parties with an email address for "Email…".
+            change it), the first files for the attachments strip, the timeline's filters, and the record's parties with an email
+            address for "Email…".
             Each part stands alone: one that fails is logged and named in failedSources. Nothing but visible false for a record
             the user may not see.</description>
         <in-parameters>
@@ -418,6 +419,15 @@ along with this software (see the LICENSE.md file). If not, see
                 and they may write one (PrivateNotes.js)</description></parameter>
             <parameter name="canSchedule" type="Boolean"/>
             <parameter name="mayUpdate" type="Boolean"/>
+            <parameter name="canAttach" type="Boolean"><description>Whether a note takes files (never a private one)</description></parameter>
+            <parameter name="reactionList" type="List"><description>The reactions a note may have: {key, label, icon}; none for a
+                client contact</description></parameter>
+            <parameter name="canLinkEntry" type="Boolean"><description>Whether the record's page opens at one comment (its entry
+                parameter): a work item's</description></parameter>
+            <parameter name="filterList" type="List"><description>What the timeline may be limited to: {value (get#Timeline's kinds), label}</description></parameter>
+            <parameter name="filter"><description>The one it opens with</description></parameter>
+            <parameter name="filterPreferenceKey"><description>The user preference that keeps the user's choice, for a work item: the same
+                for all of them. None for another record</description></parameter>
             <parameter name="followerList" type="List"/>
             <parameter name="isFollowing" type="Boolean"/>
             <parameter name="myKinds" type="List"/>
@@ -570,6 +580,32 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                 })
 
+                // the filters: of a work item its comments (messages and notes), changes, time and, when its project uses code,
+                // commits; a client contact gets messages and changes alone
+                const item = forClient || entityName !== 'mantle.work.effort.WorkEffort' ? null
+                    : ec.resource.script('component://mr-mantle/service/mantle/work/WorkItems.js').itemOf(recordId)
+                let offered = ['all', 'messages', 'notes', 'activities', 'changes', 'files']
+                if (forClient) offered = ['all', 'messages', 'changes']
+                else if (item) {
+                    offered = ['all', 'comments', 'changes', 'time']
+                    part('commits', () => {
+                        if (ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCommits.js').usesCode(item.rootWorkEffortId)) offered.push('commits')
+                    })
+                }
+                const filterLabels = {all: 'All', comments: 'Comments', messages: 'Messages', notes: 'Notes', activities: 'Activities', changes: 'Changes',
+                    time: 'Time', commits: 'Commits', files: 'Files'}
+                filterList = offered.map((value) => ({value: value, label: L(filterLabels[value])}))
+                filterPreferenceKey = item ? 'ironstone.workitem.activity' : null
+                canLinkEntry = !!item
+                canAttach = canMessage && !forClient && !(entityName === 'mantle.request.Request' &&
+                    ec.resource.script('component://mr-mantle/service/mantle/request/PeopleCases.js').isCase(recordId))
+                const reactionLabels = {like: ['Like', 'sym_o_thumb_up'], thanks: ['Thanks', 'sym_o_favorite'], insightful: ['Insightful', 'sym_o_lightbulb'],
+                    agree: ['Agree', 'sym_o_check_circle'], laugh: ['Laugh', 'sym_o_sentiment_very_satisfied']}
+                reactionList = forClient ? [] : ec.resource.script('component://mr-mantle/service/mantle/party/NoteReactions.js').KEYS
+                    .map((key) => ({key: key, label: L(reactionLabels[key]?.[0] || key), icon: reactionLabels[key]?.[1] || 'sym_o_thumb_up'}))
+                const chosen = item ? ec.user.getPreference(filterPreferenceKey) : null
+                filter = offered.includes(chosen) ? chosen : 'all'
+
                 // the attachments strip: the first files
                 if (hasContent && !(forClient && entityName !== 'mantle.request.Request')) part('files', () => {
                     const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFiles')
@@ -644,11 +680,14 @@ along with this software (see the LICENSE.md file). If not, see
             thread's Inbox link, and which actions apply (reply here, reply by email, unlink, and for a note edit, for its author,
             with its text as editBody, and delete, for its author or the ADMIN group while it has no replies), and whether a note
             was edited (edited, editedText); a private note of a work item, which only those who may read it have, is isPrivate and
-            is answered by a private note alone; a work item's change is one save with a line for each thing it changed, and the
-            description's as diffHtml; a message of the record's chat room
-            links to it in Comms Chat. kinds is all, messages, notes, activities, changes or files. The next page is asked with
+            is answered by a private note alone; a work item's change is one save, with a line for each thing it changed in
+            changesHtml and the description's as diffHtml, and a note written in that save has them with it, as one entry; a message
+            of the record's chat room links to it in Comms Chat, and a commit to its page for one who opens Projects. kinds is all,
+            comments (messages and notes), messages, notes, activities, changes, time, commits or files. The next page is asked with
             beforeDate and seenKeys, the nextBeforeDate and nextSeenKeys of this one (get#RecordTimeline's cursor, which neither
-            skips nor repeats entries of the same date).</description>
+            skips nor repeats entries of the same date). With entry, a comment's or message's id, the page starts at it, whatever
+            kinds says; for one that is missing, or that the user may not see, it is the first page, and entryMessage says so in the
+            same words. A note has its reactions {key, count, isMine, names}.</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>
@@ -656,9 +695,12 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="beforeDate"><description>Epoch millis: the nextBeforeDate of the page before</description></parameter>
             <parameter name="seenKeys"><description>The nextSeenKeys of the page before, comma separated (or a list)</description></parameter>
             <parameter name="pageSize" type="Integer" default="25"/>
+            <parameter name="entry"><description>A communicationEventId: the timeline from that comment on</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="entryList" type="List"/>
+            <parameter name="entryKey"><description>The key of the entry asked for, when it is there</description></parameter>
+            <parameter name="entryMessage"/>
             <parameter name="hasMore" type="Boolean"/>
             <parameter name="nextBeforeDate" type="Long"><description>The beforeDate of the next page (epoch millis): the date
                 of the last entry of this page, shown or not</description></parameter>
@@ -679,18 +721,29 @@ along with this software (see the LICENSE.md file). If not, see
                 const L = (text) => ec.l10n.localize(text)
                 const info = recordOut.info
                 const entityName = info.recordEntityName
-                const kindValues = ['messages', 'notes', 'activities', 'changes', 'files']
-                const wanted = kinds && kindValues.includes(String(kinds)) ? [String(kinds)] : null
+                const kindValues = ['messages', 'notes', 'activities', 'changes', 'time', 'commits', 'files']
+                const wanted = String(kinds) === 'comments' ? ['messages', 'notes'] : kindValues.includes(String(kinds)) ? [String(kinds)] : null
                 const beforeMillis = beforeDate != null && /^\d+$/.test(String(beforeDate)) ? Number(String(beforeDate)) : null
                 const seen = seenKeys == null ? [] : (Array.isArray(seenKeys) ? seenKeys : String(seenKeys).split(',')).map((key) => String(key).trim()).filter((key) => key)
-                const out = ec.service.sync().name('mantle.party.CommunicationServices.get#RecordTimeline').parameters({recordEntityName: entityName,
-                    recordId: recordId, kinds: wanted, pageSize: pageSize || 25, beforeDate: beforeMillis == null ? null : new Date(beforeMillis),
-                    seenKeys: beforeMillis == null ? null : seen, chatRoomUrl: '/qapps/Comms/Chat'}).call()
+                const read = (parameters) => ec.service.sync().name('mantle.party.CommunicationServices.get#RecordTimeline').parameters(Object.assign({
+                    recordEntityName: entityName, recordId: recordId, pageSize: pageSize || 25, chatRoomUrl: '/qapps/Comms/Chat'}, parameters)).call()
+                let out = null
+                if (entry) {
+                    // its date, read without authorization, only says which page to ask for: the page has what the user may see
+                    const event = ec.entity.find('mantle.party.communication.CommunicationEvent').condition('communicationEventId', entry).disableAuthz().one()
+                    if (event?.entryDate) {
+                        out = read({beforeDate: new Date(Number(event.entryDate) + 1)})
+                        if (ec.message.hasError()) return
+                    }
+                    if (Array.from(out?.entryList || []).some((item) => item.communicationEventId === entry)) entryKey = 'ce-' + entry
+                    else { out = null; entryMessage = L('That comment is not available') }
+                }
+                if (!out) out = read({kinds: wanted, beforeDate: beforeMillis == null ? null : new Date(beforeMillis), seenKeys: beforeMillis == null ? null : seen})
                 if (ec.message.hasError()) return
                 hasMore = !!out.hasMore
                 nextSeenKeys = Array.from(out.nextSeenKeys || []).map((key) => String(key))
                 const sourceLabels = {communicationEvents: 'messages and notes', notes: 'notes', privateNotes: 'notes', activities: 'activities', auditLog: 'changes',
-                    content: 'files', attachments: 'attachments', authors: 'authors', chatRoom: 'chat messages'}
+                    content: 'files', attachments: 'attachments', reactions: 'reactions', authors: 'authors', chatRoom: 'chat messages', TimeEntryTimeline: 'time', WorkItemCommitTimeline: 'commits'}
                 failedSources = Array.from(out.failedSources || []).map((name) => L(sourceLabels[name] || name))
 
                 const toMillis = (value) => {
@@ -758,7 +811,8 @@ along with this software (see the LICENSE.md file). If not, see
 
                 const entries = Array.from(out.entryList || [])
                 // the names of the authors and recipients, under the user's filters (a hidden contact is "Someone")
-                const partyIds = Array.from(new Set(entries.flatMap((entry) => [entry.authorPartyId, entry.toPartyId]).filter((id) => id)))
+                const partyIds = Array.from(new Set(entries.flatMap((entry) => [entry.authorPartyId, entry.toPartyId]
+                        .concat(Array.from(entry.reactions || []).flatMap((item) => Array.from(item.partyIds)))).filter((id) => id)))
                 const names = {}
                 if (partyIds.length) for (const party of ec.entity.find('mantle.party.PartyDetail').condition('partyId', 'in', partyIds).list()) {
                     // a personal contact of another user is not named (it shows as Someone)
@@ -830,6 +884,10 @@ along with this software (see the LICENSE.md file). If not, see
                     return JSON.stringify(key)
                 }
 
+                const inProjects = entries.some((entry) => entry.kind === 'commit')
+                    && ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').mayOpen('Projects')
+                // the entries of a save, by its group
+                const saves = new Map()
                 // the cursor of the next page (get#RecordTimeline's), else the oldest entry of this one
                 nextBeforeDate = toMillis(out.nextBeforeDate)
                 for (const entry of entries) {
@@ -843,8 +901,9 @@ along with this software (see the LICENSE.md file). If not, see
                         dateFull: dateMillis == null ? '' : fmt(dateMillis, 'yyyy-MM-dd HH:mm'), authorPartyId: entry.authorPartyId || null,
                         authorName: authorName, isMine: !!myPartyId && entry.authorPartyId === myPartyId, title: entry.title || null,
                         authorImage: !!entry.authorPartyId && faceIds.has(entry.authorPartyId),
-                        bodyHtml: null, quotedHtml: null, status: null, attachments: [], canReply: false, emailReply: false, canUnlink: false,
-                        threadUrl: null, toName: null, edited: false, editedText: null, canEdit: false, canDelete: false, editBody: null, isPrivate: false}
+                        bodyHtml: null, changesHtml: null, diffHtml: null, quotedHtml: null, status: null, attachments: [], canReply: false, emailReply: false, canUnlink: false,
+                        threadUrl: null, toName: null, edited: false, editedText: null, canEdit: false, canDelete: false, editBody: null, isPrivate: false,
+                        reactions: [], canReact: false}
                     let searchText = [authorName, entry.title].filter((part) => part).join(' ')
                     if (entry.kind === 'message' || entry.kind === 'note') {
                         const type = entry.communicationEventTypeId
@@ -875,6 +934,11 @@ along with this software (see the LICENSE.md file). If not, see
                         decorated.editBody = decorated.canEdit && entry.body != null ? (bodyIsHtml ? clean(String(entry.body)) : '<p>' + textHtml(String(entry.body)) + '</p>') : null
                         decorated.attachments = Array.from(entry.attachments || []).filter((item) => item.contentLocation)
                                 .map((item) => ({id: item.communicationEventContentId, name: item.fileName || L('attachment')}))
+                        // the reactions to a note; a person the user may not see is counted without a name
+                        decorated.canReact = !forClient && isNote && entry.kind === 'note' && !mine && !!myPartyId
+                        decorated.reactions = Array.from(entry.reactions || []).map((item) => ({key: item.reactionKey, count: item.partyIds.length,
+                            isMine: !!myPartyId && Array.from(item.partyIds).includes(myPartyId),
+                            names: Array.from(item.partyIds).map((id) => names[id] || L('Someone')).join(', ')}))
                         searchText += ' ' + parts.text
                     } else if (entry.kind === 'activity') {
                         const purpose = purposes[entry.purposeEnumId] || ['sym_o_task_alt', 'Activity done']
@@ -890,8 +954,8 @@ along with this software (see the LICENSE.md file). If not, see
                         const diff = changes.find((change) => change.diffHtml)
                         const note = diff?.clipped ? '<div class="text-caption">' + escapeHtml(L('Only the first 4000 characters are kept')) + '</div>' : ''
                         Object.assign(decorated, {key: 'audit-' + entry.auditHistorySeqId, icon: 'sym_o_history', color: 'grey-6', kindLabel: L('Change'),
-                            title: changes.length === 1 ? changes[0].label : null, diffHtml: diff ? note + diff.diffHtml : null,
-                            bodyHtml: changes.map((change) => (changes.length === 1 ? '' : '<strong>' + escapeHtml(change.label) + '</strong>: ') + escapeHtml(change.text))
+                            title: null, diffHtml: diff ? note + diff.diffHtml : null,
+                            changesHtml: changes.map((change) => '<strong>' + escapeHtml(change.label) + '</strong>: ' + escapeHtml(change.text))
                                 .concat(entry.changeReason ? [textHtml(entry.changeReason)] : []).join('<br>')})
                         searchText += ' ' + entry.body
                     } else if (entry.kind === 'change') {
@@ -925,6 +989,15 @@ along with this software (see the LICENSE.md file). If not, see
                         Object.assign(decorated, {key: 'time-' + entry.timeEntryId, icon: 'sym_o_schedule', color: 'teal', kindLabel: L('Time logged'),
                             title: entry.title + (entry.billable === false ? ' · ' + L('not billable') : '') + (span ? ' · ' + span : ''), bodyHtml: parts.bodyHtml})
                         searchText += ' ' + parts.text
+                    } else if (entry.kind === 'commit') {
+                        // a commit linked to a work item (ironstone.projects.CodeServices.get#CommitTimeline)
+                        const shortId = String(entry.commitId).substring(0, 10)
+                        Object.assign(decorated, {key: 'commit-' + entry.repositoryId + '-' + entry.commitId, icon: 'sym_o_commit', color: 'secondary',
+                            kindLabel: L('Commit'), authorName: entry.authorName || null, title: [shortId, entry.title].filter((part) => part).join(' '),
+                            toName: entry.refName ? String(entry.refName).replace(/^refs\/(heads|tags)\//, '') : null,
+                            url: inProjects ? '/qapps/Projects/Code/CommitDetail?repositoryId=' + encodeURIComponent(entry.repositoryId) + '&commitId=' +
+                                encodeURIComponent(entry.commitId) : null})
+                        searchText = [entry.authorName, entry.commitId, entry.title].filter((part) => part).join(' ')
                     } else {
                         // a registered source's entry
                         const parts = bodyParts(entry.body, entry.contentType)
@@ -934,6 +1007,17 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                     decorated.searchText = searchText.toLowerCase()
                     entryList.push(decorated)
+                    if (entry.group) saves.set(entry.group, (saves.get(entry.group) || []).concat([decorated]))
+                }
+                // what a save changed and the note written with it are one entry, the note's
+                for (const save of saves.values()) {
+                    const note = save.find((entry) => entry.kind === 'note')
+                    const changes = save.filter((entry) => entry.changesHtml)
+                    if (!note || !changes.length) continue
+                    Object.assign(note, {kindLabel: L('Change') + ' · ' + note.kindLabel, changesHtml: changes.map((entry) => entry.changesHtml).join('<br>'),
+                        diffHtml: changes.map((entry) => entry.diffHtml).find((html) => html) || null,
+                        searchText: [note.searchText].concat(changes.map((entry) => entry.searchText)).join(' ')})
+                    entryList = entryList.filter((entry) => !changes.includes(entry))
                 }
             ]]></script>
         </actions>
@@ -947,7 +1031,8 @@ along with this software (see the LICENSE.md file). If not, see
             notifications link to recordUrl, the host page (the current app's record screen). A user mentioned who may not open the
             record (or whose access could not be confirmed) is told without it, and the message counts them (SH-UI-009). With
             isPrivate, or in answer to a private note, it is a private note of a work item (PrivateNotes.js): someone mentioned who
-            may not read it is told nothing, which the message says to its author.</description>
+            may not read it is told nothing, which the message says to its author. contentFile is files to keep with the note; a
+            private note takes none.</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>
@@ -955,6 +1040,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="subject"/>
             <parameter name="parentCommEventId"/>
             <parameter name="isPrivate" type="Boolean" default="false"/>
+            <parameter name="contentFile" type="Object"><description>An uploaded file or a list of them</description></parameter>
             <parameter name="recordUrl"/>
         </in-parameters>
         <out-parameters>
@@ -968,11 +1054,12 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="!String(body).replace(/&lt;[^&gt;]*&gt;/g, '').replace(/&amp;nbsp;/g, ' ').trim()">
                 <return error="true" message="Write the note first"/></if>
+            <set field="contentFiles" from="(Array.isArray(contentFile) ? contentFile : [contentFile]).filter(file => file != null &amp;&amp; file !== '')"/>
             <service-call name="ironstone.shared.ChatterServices.get#UserIdsParties" in-map="{html:body}" out-map="mentionsOut"/>
             <service-call name="ironstone.shared.ChatterServices.check#RecordUrl" in-map="{recordUrl:recordUrl, fallbackUrl:recordOut.url}" out-map="urlOut"/>
             <service-call name="mantle.party.CommunicationServices.log#RecordNote" out-map="noteOut" in-map="{recordEntityName:recordOut.info.recordEntityName,
                     recordId:recordId, subject:subject, body:body, contentType:'text/html', parentCommEventId:parentCommEventId, isPrivate:isPrivate,
-                    mentionUserIds:mentionsOut.userIdList, recordUrl:urlOut.recordUrl}"/>
+                    contentFiles:contentFiles, mentionUserIds:mentionsOut.userIdList, recordUrl:urlOut.recordUrl}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="communicationEventId" from="noteOut.communicationEventId"/>
             <set field="mentionedUserIds" from="noteOut.mentionedUserIds"/>
@@ -1152,6 +1239,25 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="mentionOut?.withheldUserIds?.length">
                 <set field="message" from="message + '; ' + ec.resource.expand('${count} mentioned (${withheld} not shown the record)', '',
                         {count:mentionOut.notifiedUserIds.length, withheld:mentionOut.withheldUserIds.length})"/></if>
+        </actions>
+    </service>
+
+    <service verb="react" noun="Entry">
+        <description>The user's reaction on another person's note on the record, put there or taken off
+            (mantle.party.CommunicationServices.react#RecordNote). Nobody is told.</description>
+        <in-parameters>
+            <parameter name="recordEntityName" required="true"/>
+            <parameter name="recordId" required="true"/>
+            <parameter name="communicationEventId" required="true"/>
+            <parameter name="reactionKey" required="true"/>
+            <parameter name="on" type="Boolean" default="true"/>
+        </in-parameters>
+        <actions>
+            <service-call name="ironstone.shared.ChatterServices.get#RecordInfo" out-map="recordOut"
+                    in-map="{recordEntityName:recordEntityName, recordId:recordId, requireVisible:true}"/>
+            <if condition="ec.message.hasError()"><return/></if>
+            <service-call name="mantle.party.CommunicationServices.react#RecordNote" in-map="{recordEntityName:recordOut.info.recordEntityName,
+                    recordId:recordId, communicationEventId:communicationEventId, reactionKey:reactionKey, on:on}"/>
         </actions>
     </service>
 

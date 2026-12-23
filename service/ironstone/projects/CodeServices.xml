@@ -1853,6 +1853,30 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== A work item's development (design-projects.md §5 WorkItemDetail, the Development tab) ========== -->
 
+    <service verb="get" noun="CommitTimeline" allow-remote="false">
+        <description>A RecordTimelineSource (ServiceRegister of BossSetupData02Projects.xml; mantle.party.CommunicationServices
+            get#RecordTimeline): the commits linked to a work item, those of the repositories the user may view
+            (WorkItemCommits.js, as get#WorkItemDevelopment lists them), as entries of kind commit, newest first, each {date (the
+            commit's), entryKey, authorName, title (its summary), repositoryId, commitId, refName (the branch or tag it came on)}.
+            Nothing for a record that is not a WorkEffort, nor for kinds without commit. The caller checked the record.</description>
+        <in-parameters>
+            <parameter name="recordEntityName" required="true"/>
+            <parameter name="recordId" required="true"/>
+            <parameter name="kinds" type="List"/>
+            <parameter name="beforeDate" type="Timestamp"/>
+            <parameter name="limit" type="Integer" default="50"/>
+        </in-parameters>
+        <out-parameters><parameter name="entryList" type="List"/></out-parameters>
+        <actions><script><![CDATA[
+            entryList = []
+            const wanted = Array.from(kinds || [])
+            if (recordEntityName !== 'mantle.work.effort.WorkEffort' || (wanted.length && !wanted.includes('commit'))) return
+            entryList = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCommits.js')
+                .commits(recordId, {before: beforeDate, limit}).map((row) => ({kind: 'commit', date: row.commitDate, entryKey: row.repositoryId + '/' + row.commitId,
+                    authorPartyId: null, authorUserId: null, authorName: row.authorName || null, title: row.summary || null, body: null, contentType: null,
+                    statusId: null, repositoryId: row.repositoryId, commitId: row.commitId, refName: row.refName || null}))
+        ]]></script></actions>
+    </service>
     <service verb="get" noun="WorkItemDevelopment">
         <description>WorkItemDetail's Development tab for a work item the user sees (mantle.work.TaskServices.get#TaskAccess, projects):
             whether it shows (the item's project has the Code module on or a repository linked); its branches (WorkEffortGitRef of
@@ -1870,15 +1894,14 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             const task = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             const projectId = task?.rootWorkEffortId || null
-            development = {shown: false, codeOn: false, hosting: false, canUpdate: !!access.canUpdate, repositoryList: [], branchList: [], commitList: [],
+            development = {shown: false, hosting: false, canUpdate: !!access.canUpdate, repositoryList: [], branchList: [], commitList: [],
                 mergeRequestList: [], tagList: [], branchName: '', failedParts: []}
             if (!projectId) return
-            const settings = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectSettings').parameters({workEffortId: projectId}).call()?.settings || {}
-            development.codeOn = String(settings.modules || '').split(',').map((key) => key.trim()).includes('code')
+            const code = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCommits.js')
+            development.shown = code.usesCode(projectId)
+            if (!development.shown) return
             const linkedIds = Array.from(new Set(Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitRepository').condition('workEffortId', projectId)
                     .conditionDate('fromDate', 'thruDate', null).list()).map((row) => row.repositoryId)))
-            development.shown = development.codeOn || linkedIds.length > 0
-            if (!development.shown) return
             development.hosting = !!ec.service.sync().name('ironstone.projects.CodeServices.get#CodeHosting').call()?.available
             if (!development.hosting) return
             const labels = ec.service.sync().name('ironstone.projects.CodeServices.get#MergeRequestLabels').call()?.labels || {}
@@ -1890,18 +1913,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const fmt = (value) => value ? ec.l10n.format(value, 'MMM d, yyyy') : ''
             // the repositories the user may view: those of the project, and any other one a link names
-            const viewable = {}
-            const accessOf = (repositoryId) => {
-                if (!(repositoryId in viewable)) {
-                    ec.message.pushErrors()
-                    try {
-                        const repoAccess = ec.service.sync().name('org.moqui.git.GitServices.get#GitRepositoryAccess').parameters({repositoryId}).call() || {}
-                        viewable[repositoryId] = ec.message.hasError() || !repoAccess.canView ? null : repoAccess
-                    } catch (err) { viewable[repositoryId] = null }
-                    finally { ec.message.clearErrors(); ec.message.popErrors() }
-                }
-                return viewable[repositoryId]
-            }
+            const accessOf = code.repositories()
             const defaults = {}
             const refsOf = {}
             const refs = (repositoryId) => {
@@ -1986,12 +1998,8 @@ along with this software (see the LICENSE.md file). If not, see
                         && development.repositoryList.some((repo) => repo.repositoryId === row.repositoryId && repo.canPush)
             })
             part('the commits', () => {
-                const links = Array.from(ec.entity.find('mantle.work.effort.WorkEffortGitCommit').condition('workEffortId', workEffortId).orderBy('-commitDate')
-                        .limit(60).disableAuthz().list())
                 const labelsBy = {WglsExplicit: L('By hand'), WglsMessage: L('Commit message'), WglsTrailer: L('Task trailer')}
-                for (const link of links) {
-                    if (!accessOf(link.repositoryId)) continue
-                    if (development.commitList.length >= 30) break
+                for (const link of code.commits(workEffortId, {limit: 30, accessOf})) {
                     development.commitList.push({repositoryId: link.repositoryId, commitId: link.commitId, shortId: String(link.commitId).substring(0, 10),
                         summary: link.summary || '', authorName: link.authorName || '', dateText: fmt(link.commitDate),
                         refText: link.refName ? String(link.refName).replace(/^refs\/(heads|tags)\//, '') : '', linkedBy: labelsBy[link.linkSourceEnumId] || L('Linked')})

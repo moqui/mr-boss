@@ -137,7 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
     <transition name="workItemSearch" read-only="true">
         <actions>
-            <service-call name="ironstone.projects.ProjectRequestServices.search#WorkItemOptions" in-map="{term:term, rootWorkEffortId:(ec.context.get('projectTabId') || null)}" out-map="found"/>
+            <service-call name="ironstone.projects.WorkItemServices.search#WorkItemOptions" in-map="{term:term, rootWorkEffortId:(ec.context.get('projectTabId') || null)}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
         </actions>
         <default-response type="none"/>

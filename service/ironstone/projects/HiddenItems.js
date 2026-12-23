@@ -48,6 +48,44 @@ function without(find, vis, field) {
     const left = condition(vis, field)
     return left ? find.condition(left) : find
 }
+/* The conditions of a find of the work items of the projects the user sees, or of one of them (rootWorkEffortId): never those of
+ * a template, a Restricted or Confidential one for its parties and the project's managers, and for a client contact those shared
+ * with it. Null for one who sees no project. The entity filters hide the Restricted ones in Projects alone, and a request in Commons
+ * or Customer Service searches through this too. */
+function seen(vis, rootWorkEffortId) {
+    const info = vis || read()
+    const cf = ec.entity.conditionFactory
+    const inList = (field, ids) => cf.makeCondition(field, "in", Array.from(ids))
+    const conditions = [
+        cf.makeCondition("workEffortTypeEnumId", "equals", "WetTask"),
+        cf.makeCondition("rootWorkEffortId", "is-not-null", null)
+    ]
+    const notHidden = condition(vis)
+    if (notHidden) conditions.push(notHidden)
+    if (rootWorkEffortId) conditions.push(cf.makeCondition("rootWorkEffortId", "equals", rootWorkEffortId))
+    if (!info.allProjects) {
+        if (!info.visibleProjectIds?.length) return null
+        conditions.push(inList("rootWorkEffortId", info.visibleProjectIds))
+        const unrestricted = [
+            cf.makeCondition("visibilityEnumId", "is-null", null),
+            cf.makeCondition("visibilityEnumId", "not-in", ["WevRestricted", "WevConfidential"])
+        ]
+        if (info.managedProjectIds?.length) unrestricted.push(inList("rootWorkEffortId", info.managedProjectIds))
+        if (info.restrictedItemIds?.length) unrestricted.push(inList("workEffortId", info.restrictedItemIds))
+        conditions.push(cf.makeCondition(unrestricted, "or"))
+        if (info.itemVisibilityIds) conditions.push(inList("visibilityEnumId", info.itemVisibilityIds))
+    }
+    const templates = Array.from(
+        ec.entity
+            .find("mantle.work.effort.WorkEffort")
+            .condition({workEffortTypeEnumId: "WetProject", isTemplate: "Y"})
+            .selectField("workEffortId")
+            .list(),
+        row => row.workEffortId
+    )
+    if (templates.length) conditions.push(cf.makeCondition("rootWorkEffortId", "not-in", templates))
+    return conditions
+}
 /* Rows (or ids, with a null field) without them. */
 function rows(list, vis, field) {
     const hidden = ids(vis)
@@ -98,4 +136,4 @@ function mayName(workEffortId) {
     const info = read()
     return !!info.allProjects || Array.from(info.visibleProjectIds || []).includes(projectId)
 }
-;({ids, condition, without, rows, shown, mayName})
+;({ids, condition, without, seen, rows, shown, mayName})

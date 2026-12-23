@@ -40,21 +40,25 @@ along with this software (see the LICENSE.md file). If not, see
             else if (!out.visible) ec.web.sendJsonResponse({visible: false})
             else ec.web.sendJsonResponse({visible: true, record: out.record, me: out.me, forClient: out.forClient, canMessage: out.canMessage,
                 canPrivateNote: out.canPrivateNote, canSchedule: out.canSchedule, mayUpdate: out.mayUpdate,
+                filterList: out.filterList, filter: out.filter, filterPreferenceKey: out.filterPreferenceKey,
+                reactionList: out.reactionList, canLinkEntry: out.canLinkEntry, canAttach: out.canAttach,
                 followerList: out.followerList, isFollowing: out.isFollowing, myKinds: out.myKinds,
                 plannedActivities: out.plannedActivities, fileList: out.fileList, fileCount: out.fileCount, hasContent: out.hasContent,
                 partyList: out.partyList, failedSources: out.failedSources})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- a page of the timeline: kinds (all, messages, notes, activities, changes, files), and for the next page beforeDate (epoch
-        millis) and seenKeys (comma separated), the nextBeforeDate and nextSeenKeys of the page before -->
+    <!-- a page of the timeline: kinds (a value of chatterData's filterList), and for the next page beforeDate (epoch
+        millis) and seenKeys (comma separated), the nextBeforeDate and nextSeenKeys of the page before; or entry, a comment's
+        communicationEventId, for the timeline from it on -->
     <!-- hemp: mr-boss:outline/RecordParts#emhp2 -->
     <transition name="timeline" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.get#Timeline').parameters({recordEntityName: recordEntity || '',
-                recordId: recordId || '', kinds: kinds || null, beforeDate: beforeDate || null, seenKeys: seenKeys || null, pageSize: pageSize || null}).call()
+                recordId: recordId || '', kinds: kinds || null, beforeDate: beforeDate || null, seenKeys: seenKeys || null, pageSize: pageSize || null,
+                entry: entry || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {entryList: out.entryList, hasMore: out.hasMore, nextBeforeDate: out.nextBeforeDate,
-                nextSeenKeys: out.nextSeenKeys, failedSources: out.failedSources})
+                nextSeenKeys: out.nextSeenKeys, entryKey: out.entryKey, entryMessage: out.entryMessage, failedSources: out.failedSources})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
@@ -126,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="logNote">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.log#Note').parameters({recordEntityName: recordEntity, recordId: recordId,
-                body: body, isPrivate: String(isPrivate) === 'true', recordUrl: recordUrl || null}).call()
+                body: body, isPrivate: String(isPrivate) === 'true', contentFile: contentFile || null, recordUrl: recordUrl || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {communicationEventId: out.communicationEventId,
                 messageInfos: [{type: 'success', message: out.message}]})
         ]]></script></actions>
@@ -155,6 +159,16 @@ along with this software (see the LICENSE.md file). If not, see
                 .parameters({recordEntityName: recordEntity, recordId: recordId, parentCommEventId: parentCommEventId, body: body, recordUrl: recordUrl || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {communicationEventId: out.communicationEventId,
                 messageInfos: [{type: 'success', message: out.message}]})
+        ]]></script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- the user's reaction on another person's note: reactionKey, on true or false -->
+    <!-- hemp: mr-boss:outline/RecordParts#emhp2 -->
+    <transition name="react">
+        <actions><script><![CDATA[
+            ec.service.sync().name('ironstone.shared.ChatterServices.react#Entry').parameters({recordEntityName: recordEntity, recordId: recordId,
+                communicationEventId: communicationEventId, reactionKey: reactionKey, on: String(on) !== 'false'}).call()
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {reacted: true})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

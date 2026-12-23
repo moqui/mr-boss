@@ -2078,10 +2078,12 @@ mailbox's members, and reach a record only when linked to it.
   (avatars, count, Follow or Unfollow, Add followers); the **planned activities** block (each
   with type icon, summary, due with overdue in warning, assignee, Mark done, Edit, Cancel); the
   attachments strip (the record's files, Add); then the timeline newest first with filter chips
-  All, Messages, Notes, Activities, Changes and a search line; each entry: avatar, author, kind
+  All, Messages, Notes, Activities, Changes, Files (a work item's: All, Comments, Changes, Time, Commits;
+  [design-projects §5](design-projects.md), Activity) and a search line; each entry: avatar, author, kind
   icon, time, body (collapsed quotes), attachments, delivery status for email (sent, received,
-  viewed, bounced in negative), and the actions reply, forward, open thread, link elsewhere,
-  react (chat-bound rooms).
+  viewed, bounced in negative), and the actions reply, quote, forward, open thread, link elsewhere,
+  copy link (a work item's comments), and react (another person's note, with the forum's reactions). A note
+  may be logged with files, a private one not.
 - **Forms:**
 
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
@@ -2095,7 +2097,7 @@ mailbox's members, and reach a record only when linked to it.
 | `Timeline` | list | The history | kind, author, time, body, status, attachments | virtual list; `q-timeline` by `render-mode` | `mantle.party.CommunicationServices.get#RecordTimeline` (new): unions the comm events through the joins (for a party through `mantle.party.CommunicationServices.find#PartyCommunicationEvents`), the record's `*Note` rows, the activities done, the audit log rows, the file additions and the bound room's events | `MyAccount` `MessageThread`; `PartyEmails` `EmailMessageList`; Odoo chatter; Nextcloud Activity tab; Twenty timeline |
 
 - **Actions:** send, log, schedule, follow, add followers, add file; per entry: reply, forward,
-  open thread (Inbox or Chat), unlink, react.
+  quote, open thread (Inbox or Chat), copy link, unlink, react.
 - **States:** empty: the compose bar and "No messages yet"; a role that may read the record but
   not message sees the timeline without the compose bar; a record type with no join and no
   generic link configured shows no Chatter (the element renders nothing and logs once).
