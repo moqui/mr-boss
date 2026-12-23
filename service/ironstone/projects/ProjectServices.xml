@@ -652,8 +652,9 @@ along with this software (see the LICENSE.md file). If not, see
                 if (row.roleTypeId === 'Vendor' || row.roleTypeId === 'VendorBillFrom') continue
                 if (row.roleTypeId === 'OrgTeam') teamList.push(entry)
                 else if (clientRoles.includes(row.roleTypeId)) {
-                    const email = ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', row.partyId)
-                            .condition('contactMechTypeEnumId', 'CmtEmailAddress').conditionDate('fromDate', 'thruDate', null).orderBy('-fromDate,contactMechId').list()[0]
+                    const email = ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js').shownContacts(
+                            ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', row.partyId)
+                            .condition('contactMechTypeEnumId', 'CmtEmailAddress').conditionDate('fromDate', 'thruDate', null).orderBy('-fromDate,contactMechId').list())[0]
                     entry.email = email?.infoString || ''
                     entry.signInText = user ? ec.l10n.localize('Has a user') : ''
                     clientList.push(entry)
