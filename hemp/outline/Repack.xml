@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#ScanSelect"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RepackSelect"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RepackSources"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#selectScan:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#selectScan:post"/>
         </element>
         <element id="euygr" kind="form" label="Into, Quantity">
             <interaction>what it becomes, and how much of it</interaction>
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
                 happen or neither; for people who may move stock</response>
             <link type="designs" ref="mr-mantle:story/KeepStock#amt00"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RepackConfirm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#repackStock:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#repackStock:post"/>
         </element>
         <element id="efqhc" kind="table" label="Your recent repacks">
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>

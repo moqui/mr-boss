@@ -28,14 +28,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/StockRequests mr-boss:outline/StockTransfers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="transferChoices" read-only="true">
+    <transition name="transferChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.TransferServices.get#TransferChoices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.resultList)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="createTransfer">
+    <transition name="createTransfer" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:originFacilityId, capability:'move'}"/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="${detailPath}"><parameter name="shipmentId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="pickTransferLine">
+    <transition name="pickTransferLine" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'pick'}"/>
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="shipmentId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="issueTransferLine">
+    <transition name="issueTransferLine" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'issue'}"/>
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="shipmentId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="shipTransfer">
+    <transition name="shipTransfer" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId,
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="shipmentId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="receiveTransferLine">
+    <transition name="receiveTransferLine" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'receive'}"/>
@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="shipmentId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="dispatchTransferLine">
+    <transition name="dispatchTransferLine" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'move'}"/>
@@ -131,7 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P16: a subcontract's finished work received from the vendor-custody facility on the run: its components issued
         there, the output received and the service line accepted, in one operation (receive#SubcontractOutput) -->
-    <transition name="receiveSubcontractOutput">
+    <transition name="receiveSubcontractOutput" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'issue'}"/>
@@ -147,7 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
 
-    <transition name="createStockRequest">
+    <transition name="createStockRequest" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId}"/>
@@ -165,7 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="${sharedLinks['Transfers/RequestDetail']}"><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="addStockRequestItem">
+    <transition name="addStockRequestItem" method="post">
         <actions>
             <!-- the request's own Warehouse read, as the transitions around it: a Warehouse user of its facility, while items may
                 be added (SEC-BAP-116); a Commons user at a RequestDetail mount is refused -->
@@ -183,7 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- submit, complete or cancel: the move the request's own read allows the user, then Mantle's status flow -->
-    <transition name="setStockRequestStatus">
+    <transition name="setStockRequestStatus" method="post">
         <actions>
             <service-call name="ironstone.warehouse.TransferServices.get#StockRequestDetail" out-map="checked"
                     in-map="{requestId:requestId}"/>
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="approveStockRequest">
+    <transition name="approveStockRequest" method="post">
         <actions>
             <service-call name="mantle.request.RequestServices.approve#InventoryRequest" out-map="approved"
                     in-map="{operationKey:operationKey, requestId:requestId, comments:comments || null}"/>
@@ -211,7 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="allocateStockRequest">
+    <transition name="allocateStockRequest" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:fromFacilityId, capability:'move'}"/>

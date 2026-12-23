@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/CreatePicklists mr-boss:outline/OutgoingShipments mr-boss:outline/PickFaceMoves mr-boss:outline/PickStock mr-boss:outline/Picklists -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="pickingChoices" read-only="true">
+    <transition name="pickingChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.PickingServices.get#PickingChoices" out-map="choiceOut"
                     in-map="{choice:choice, facilityId:facilityId || null, term:term || null}"/>
@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="shortPick">
+    <transition name="shortPick" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'pick'}"/>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="putBack">
+    <transition name="putBack" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'pick'}"/>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="finishPick">
+    <transition name="finishPick" method="post">
         <actions>
             <if condition="workEffortId &amp;&amp; !shipmentId"><then>
                 <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="storeLoad">
+    <transition name="storeLoad" method="post">
         <actions>
             <if condition="workEffortId"><then>
                 <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -108,7 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="editMember">
+    <transition name="editMember" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'load', recordId:workEffortId, capability:'loadEdit'}"/>
@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="storeAssignment">
+    <transition name="storeAssignment" method="post">
         <actions>
             <if condition="assignmentKind == 'equipment' &amp;&amp; endAssignment == 'Y' &amp;&amp; !workEffortAssetAssignId">
                 <return error="true" message="Choose the current equipment assignment"/></if>
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="createWave">
+    <transition name="createWave" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'loadEdit'}"/>
@@ -165,7 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="${sharedLinks['Picking/Picklists']}"/>
         <error-response url="."/>
     </transition>
-    <transition name="pickFaceMove">
+    <transition name="pickFaceMove" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'asset', recordId:assetId, capability:'move'}"/>
@@ -181,7 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="createOutgoing">
+    <transition name="createOutgoing" method="post">
         <actions>
             <!-- the order has a part at one of the user's facilities (refused otherwise), then Mantle checks the part -->
             <service-call name="ironstone.warehouse.PickingServices.get#OrderFulfillment" in-map="{orderId:orderId}"

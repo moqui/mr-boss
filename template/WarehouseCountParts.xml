@@ -29,14 +29,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ProductStock mr-boss:outline/CountEntry mr-boss:outline/CountReview mr-boss:outline/StockCounts mr-boss:outline/StockList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="countChoices" read-only="true">
+    <transition name="countChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.CountServices.get#CountChoices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="createCount">
+    <transition name="createCount" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'count'}"/>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="startCount">
+    <transition name="startCount" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'count'}"/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="submitCount">
+    <transition name="submitCount" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'count'}"/>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="updateCount">
+    <transition name="updateCount" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'count'}"/>
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="cancelCount">
+    <transition name="cancelCount" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'count'}"/>
@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="reviewCount">
+    <transition name="reviewCount" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'countReview'}"/>
@@ -118,7 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="recountLines">
+    <transition name="recountLines" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'countReview'}"/>
@@ -129,7 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="resolveConflict">
+    <transition name="resolveConflict" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'countReview'}"/>
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="postCount">
+    <transition name="postCount" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'adjust'}"/>
@@ -160,7 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="recordCount">
+    <transition name="recordCount" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'count'}"/>
@@ -179,7 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="recordCounts">
+    <transition name="recordCounts" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'count'}"/>
@@ -210,7 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="addFoundStock">
+    <transition name="addFoundStock" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'count'}"/>
@@ -223,7 +223,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="importCounts">
+    <transition name="importCounts" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'count'}"/>
@@ -244,7 +244,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the same import answered with its row-result file (rowNumber, lineId, ok, reasonCode, message) -->
-    <transition name="importCountsResult">
+    <transition name="importCountsResult" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'count', recordId:physicalInventoryId, capability:'count'}"/>
@@ -256,7 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
         <error-response url="."/>
     </transition>
-    <transition name="requestCount">
+    <transition name="requestCount" method="post">
         <actions>
             <script>if (appRoot !== 'Warehouse') throw new Error('Stock-location actions require the Warehouse context')</script>
             <set field="selectedIds" from="[...new Set(Array.from(assetIdList || []).flatMap(id =&gt; String(id).split(','))
