@@ -135,7 +135,8 @@ function peopleOf(texts) {
     return others.map((partyId) => ({partyId, name: plain(names.get(partyId) || partyId, 80)}))
 }
 const usersAmong = (partyIds) => new Set(partyIds.length ? ec.entity.find('moqui.security.UserAccount').condition('partyId', 'in', partyIds).selectField('partyId').disableAuthz().list().map((row) => row.partyId) : [])
-const addressOf = (partyId) => call('mantle.party.ContactServices.get#PrimaryEmailAddress', {partyId}).emailAddress || null
+const emailOf = (partyId) => call('mantle.party.ContactServices.get#PrimaryEmailAddress', {partyId})
+const addressOf = (partyId) => emailOf(partyId).emailAddress || null
 // Who is told of an event, as send#EventInvitations tells them: one with a user by a notice in the app, any other by email from
 // `from`. Those outside come first, each with the address as far as the user may see it, and those who cannot be told are named.
 // `few` names at most that many of each kind of people, with how many there are in all.
@@ -143,11 +144,12 @@ function toldWords(people, what, from, few) {
     const users = usersAmong(people.map((person) => person.partyId))
     const outside = people.filter((person) => !users.has(person.partyId)), inside = people.filter((person) => users.has(person.partyId))
     const visible = new Set(outside.length ? reach.visibleParties(outside.map((person) => person.partyId), true) : [])
+    const privacy = ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js').contactPrivacy(outside.map((person) => person.partyId))
     const lines = [], mailed = [], none = [], how = (parts) => parts.length > 1 ? `, ${parts.length} people` : ''
     for (const person of outside) {
-        const address = addressOf(person.partyId)
+        const {emailAddress: address, contactMechPurposeId} = emailOf(person.partyId)
         if (!address) none.push(quoted(person.name, 40))
-        else mailed.push(`${quoted(person.name, 40)} (${visible.has(person.partyId) ? plain(address, 70) : 'an address that you may not see'})`)
+        else mailed.push(`${quoted(person.name, 40)} (${visible.has(person.partyId) && !privacy.hides(person.partyId, contactMechPurposeId) ? plain(address, 70) : 'an address that you may not see'})`)
     }
     const cannot = mailed.length && !from
     if (mailed.length && from) lines.push(`${what} by email${how(mailed)}: ${some(mailed, few || 20)}.`)

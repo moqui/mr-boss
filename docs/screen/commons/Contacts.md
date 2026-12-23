@@ -37,6 +37,14 @@ People), **Activity** (messages and notes), **Calendar** (events with the contac
 and **Consent**. The contact info's purposes say what each email, phone or address is for; **Show expired** lists the
 ones that ended.
 
+An **employee's birthday, home phone, mobile phone and home address** are shown only to the employee and to HR, as in
+People. Everyone else sees the employee with their work contacts, here and in the list, search, exports, printed cards,
+duplicates, chat, mail address completion and a phone's contacts. An employee's **Primary Email** is left out too while
+they have a **Work Email**, since it may be a personal address; without a work one it is shown. The same holds for someone
+who was an employee before. A contact admin may still add a home or mobile number or a home address to an employee: it is
+saved, and then shown to the employee and HR only. The Consent tab lists what was answered for such an address as
+**Private to the employee**. Their birthday is changed by them or HR, in People.
+
 An address may have a **Door or gate code**, which only the person who ships to it sees, in Warehouse. The form says that
 one is on file, not which. When you change an address, leave the code empty to keep the one there is, enter a new one, or
 tick **Remove the door or gate code**. Another street, number, unit, city, postal code, state or country removes it, since

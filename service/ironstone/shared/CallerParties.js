@@ -4,7 +4,9 @@
 // country code), as every app's call context reads them (Purchasing, Sales, Marketing, Maintenance, Commerce, and Accounting, People,
 // Projects and Warehouse through CallContexts.js; Big-Reviews1 6.11, D-10), under the caller's entity filters; and the
 // organizations those parties are a current contact, employee, agent or representative of. A caller id can be faked: a provider
-// answers only records the user may read anyway, through the app's own find.
+// answers only records the user may read anyway, through the app's own find. An employee's private number names them only to
+// themselves and HR (Mantle's PersonPrivacy.js).
+const {shownContacts} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
 const callerRelationships = ["PrtContact", "PrtEmployee", "PrtAgent", "PrtRepresentative"]
 
 function partiesOfNumber(number) {
@@ -15,7 +17,7 @@ function partiesOfNumber(number) {
     const last7 = digits.slice(-7)
     const written = [last7, ...["-", " ", "."].map(separator => last7.slice(0, 3) + separator + last7.slice(3))]
     const partyIds = new Set()
-    for (const row of Array.from(
+    for (const row of shownContacts(
         ec.entity
             .find("mantle.party.contact.PartyContactMechTelecomNumber")
             .condition(
