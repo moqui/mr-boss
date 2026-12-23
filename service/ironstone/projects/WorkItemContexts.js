@@ -25,11 +25,12 @@ const CLIENT = {app: "projects", shows: "path,subItems,activity", may: ""}
 // the Peek pane is narrow and read beside its list
 const PEEK = {shows: "subItems,links,activity", may: "edit,timer"}
 
-// The answer of a check of the current user's access, {} when it is refused.
+// The answer of a check of the current user's access, {} when it is refused: in a transaction of its own, as a refusal would leave
+// the caller's to be rolled back, and the next check with it.
 function ask(name, parameters) {
     ec.message.pushErrors()
     try {
-        const out = ec.service.sync().name(name).parameters(parameters).call()
+        const out = ec.service.sync().name(name).parameters(parameters).requireNewTransaction(true).call()
         return (!ec.message.hasError() && out) || {}
     } catch (error) {
         return {}

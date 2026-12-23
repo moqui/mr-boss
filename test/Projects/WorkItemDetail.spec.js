@@ -5,11 +5,14 @@
 // an item that is a repository's issue; and the terminal. The page is rendered once here; what it shows of other items and in
 // other apps is asked of its service. Its changes are WorkItemEdits' and WorkItemLinks' to test. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItemDetail
-const {projectsRoot, render, detail, sys, as, one, pageOf, postTo, stagesOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const {projectsRoot, render, detail, sys, as, asNobody, one, pageOf, postTo, stagesOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const made = {}
 // the facts a page has with no value, which it hides until all of them are shown
 const emptyOf = (page) => page.factGroups.flatMap(({ facts }) => Array.from(facts)).filter(({ empty }) => empty).map(({ field }) => field)
+// the sections and the actions a page has
+const flags = (page) => [page.shows, page.may].map((map) => Object.keys(map || {}).filter((key) => map[key]).sort().join())
+const rootOf = (app) => postTo(`component://mr-boss/screen/${app}.xml`)
 const transitionsOf = (output) => Object.fromEntries(Array.from(output.matchAll(/'label':'((?:[^'\\]|\\.)*)','color':'[^']*','isNext':(true|false),'isDanger':(true|false)/g))
         .map((match) => [match[1], match[2] === "true" ? "next" : match[3] === "true" ? "danger" : "other"]))
 
@@ -67,11 +70,10 @@ feature("a work item renders with its path, key, the development flow's stages, 
 feature("an app shows its own items and the sections and actions it has; the screens under the page are refused where it has them not", {
     allowMessageErrors: true,
     when() {
-        const flags = (page) => [page.shows, page.may].map((map) => Object.keys(map || {}).filter((key) => map[key]).sort().join())
         const inApp = (appRoot, id) => { const page = pageOf(id, appRoot); return page.available ? "shown" : String(page.missing?.text ?? page.errors).replaceAll(id, "it") }
         const apps = ["CustomerService", "Manufacturing", "Maintenance", "People", "Sales", "Insights", "Admin"]
         const open = (path, parameters) => { const shown = render(path, { workEffortId: "IRON-3", ...parameters }); return [shown.status, shown.output, shown.errors].join(" ") }
-        const field = (root, path, parameters) => postTo(`component://mr-boss/screen/${root}.xml`)(path + "/fieldValue", { workEffortId: "IRON-1", field: "due", ...parameters }, "get")
+        const field = (root, path, parameters) => rootOf(root)(path + "/fieldValue", { workEffortId: "IRON-1", field: "due", ...parameters }, "get")
         const peeked = pageOf("IRON-3", "Projects", { peek: true })
         const acme = as("sheldon.acme", () => sys(() => call("ironstone.projects.WorkItemServices.get#WorkItemPage", { workEffortId: "ACME-1", appRoot: "Projects" })))
         return {
@@ -103,6 +105,47 @@ feature("an app shows its own items and the sections and actions it has; the scr
         // the due day of the item and of one under it, at any depth; one beside it is refused
         fields[0] == "" && fields[1] == "2026-11-02"
         fields[2].includes("IRON-1 is not available")
+    },
+})
+
+feature("in the other apps an item has its row's sections and actions, one who may not change it has no action that does, and a change goes through", {
+    when() {
+        const partyOf = (username) => one("moqui.security.UserAccount", { username }).partyId
+        const WORK = "mantle.work.effort.WorkEffort"
+        const make = (name, fields) => asNobody(() => call("create#" + name, fields))
+        // work of two cases, the first of which the agent may not see
+        const agent = partyOf("customerservice.agent")
+        const { workEffortId: caseTask } = asNobody(() => call("mantle.work.TaskServices.create#Task", { workEffortName: "BOSS_TEST work of two cases", ownerPartyId: agent, assignToPartyId: agent }))
+        for (const requestId of ["BOSS_CS_CASE_PRIVACY", "BOSS_CS_CASE_THERMO"]) make("mantle.request.RequestWorkEffort", { workEffortId: caseTask, requestId })
+        // a protected step of an employee's checklist, which HR reads and then is put on
+        const step = "BOSS_TEST_CHK_1"
+        make(WORK, { workEffortId: "BOSS_TEST_CHK", workEffortTypeEnumId: "WetTask", workEffortName: "BOSS_TEST checklist", statusId: "WeInProgress" })
+        make("mantle.humanres.checklist.EmploymentChecklist", { workEffortId: "BOSS_TEST_CHK", partyRelationshipId: "BOSS_PPL_TOMAS_EMP", partyId: "BOSS_PPL_TOMAS",
+            organizationPartyId: "ORG_ZIZI_RETAIL", lifecycleKindEnumId: "ClkOnboarding", startedDate: Date.now() })
+        make(WORK, { workEffortId: step, rootWorkEffortId: "BOSS_TEST_CHK", parentWorkEffortId: "BOSS_TEST_CHK", workEffortTypeEnumId: "WetTask", workEffortName: "BOSS_TEST keys", statusId: "WeInPlanning" })
+        make("mantle.humanres.checklist.ChecklistStep", { workEffortId: step, visibilityEnumId: "ChvEmployee", isProtected: "Y" })
+        const reads = as("people.hr", () => pageOf(step, "People"))
+        make(WORK + "Party", { workEffortId: step, partyId: partyOf("people.hr"), roleTypeId: "Assignee", statusId: "WeptAssigned", fromDate: Date.now() - 1000 })
+        const save = (app, path, workEffortId) => {
+            const { json, errors } = rootOf(app)(path + "/saveField", { workEffortId, field: "priority", value: "2", currentValue: String(one(WORK, { workEffortId }).priority ?? "") })
+            return errors || json.messageInfos?.[0]?.type
+        }
+        return {
+            cases: as("customerservice.agent", () => [...flags(pageOf(caseTask, "CustomerService")), save("CustomerService", "Cases/WorkItemDetail", caseTask)]),
+            sales: as("sales.rep", () => flags(pageOf("BOSS_SAL_ACT_WINGTIP", "Sales"))),
+            reads: [reads.available, reads.readOnly, ...flags(reads)], does: as("people.hr", () => [...flags(pageOf(step, "People")), save("People", "Tasks/WorkItemDetail", step)]),
+            watcher: flags(pageOf("BOSS_DEMO_TASK_WATCH", "Commons")),
+            order: as("maint.tech", () => flags(pageOf("BOSS_MNT_TASK_AHU_GASKET", "Maintenance"))),
+        }
+    },
+    then({ cases, sales, reads, does, watcher, order }) {
+        cases == ["activity,files,people,records,subItems,time", "addSubItem,clone,delete,edit,logTime,request,timer,today,watch", "success"]
+        sales == ["activity,files,people,records", "edit,watch"]
+        reads == [false, true, "", ""]
+        does == ["activity,files,people,records", "edit,today,watch", "success"]
+        watcher == ["activity,files,people,records,subItems,time", "clone,request,watch"]
+        // on the task, not its owner: no delete
+        order == ["activity,files,people,records,subItems,time", "addSubItem,clone,edit,logTime,request,timer,watch"]
     },
 })
 
