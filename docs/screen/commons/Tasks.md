@@ -56,9 +56,10 @@ and to what. **Show all fields** shows the facts that have no value too, until *
   owner, and only for one with no sub-items, comments, files or requests: otherwise cancel it. Its links go with it. Logged
   time moves to another open task of the same project, so a task with time that is in no project is not deleted.
 
-Under the details are the description, the **Sub-items** and the **Files**; a row of buttons (**Sub-item**, **Description**,
-**File**) starts what the task has not yet. Beside them, or below them on a small screen, are **People** with their
-roles (**Add**, **Watch**), **Time** (your own entries on the task, and a timer that runs) and **Related** (the request,
+Under the details are the description, the **Sub-items** and the **Files**; a row of buttons (**Sub-item**,
+**Description**, **File**) starts what the task has not yet. Beside them, or below them on a small screen, are
+**People** with their roles and the followers (**Add** someone, or **Watch** it yourself and choose under **Notify me
+of** what you hear of), **Time** (your own entries on the task, and a timer that runs) and **Related** (the request,
 contact, order or other record the task was made from).
 
 **Chatter** is last: notes, messages and activities on the task, its changes and the time logged on it. The buttons above it

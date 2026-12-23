@@ -756,6 +756,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="labels" type="List"/>
             <parameter name="people" type="List"/>
             <parameter name="isFollowing" type="Boolean"/>
+            <parameter name="followKinds" type="List"><description>What the user, as a follower, is told of: messages, notes, activities, changes</description></parameter>
             <parameter name="subItems" type="Map"/>
             <parameter name="links" type="List"/>
             <parameter name="time" type="Map"/>
@@ -1092,7 +1093,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="change" noun="WorkItemPerson">
         <description>Puts a person on a work item in a role, or takes them off it (remove), by one who may change the item: as an
             assignee, and in Projects as its manager or reporter too (WorkItemEdit.js roles). A follower is no such role
-            (shared.ChatterServices follow#Record).</description>
+            (add#WorkItemFollower).</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="partyId" required="true"/>
@@ -1111,6 +1112,22 @@ along with this software (see the LICENSE.md file). If not, see
             else edit.assign(workEffortId, partyId, roleTypeId)
             if (ec.message.hasError()) return
             message = ec.resource.expand(remove ? '${name} is not ${role} any more' : '${name} added as ${role}', '', {name: edit.partyName(partyId), role: role.text})
+        ]]></script></actions>
+    </service>
+    <service verb="add" noun="WorkItemFollower">
+        <description>A person follows a work item from now on, by their user account (shared.ChatterServices add#Followers), put on
+            it by anyone who sees it.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="partyId" required="true"/>
+        </in-parameters>
+        <out-parameters><parameter name="message"/></out-parameters>
+        <actions><script><![CDATA[
+            const userIds = Array.from(ec.entity.find('moqui.security.UserAccount').condition('partyId', partyId).selectField('userId,disabled')
+                    .disableAuthz().list()).filter((account) => account.disabled !== 'Y').map((account) => account.userId)
+            if (!userIds.length) { ec.message.addError(ec.l10n.localize('Choose who to add')); return }
+            message = ec.service.sync().name('ironstone.shared.ChatterServices.add#Followers')
+                    .parameters({recordEntityName: 'mantle.work.effort.WorkEffort', recordId: workEffortId, userIds}).call()?.message
         ]]></script></actions>
     </service>
     <service verb="add" noun="WorkItemLink">

@@ -1516,7 +1516,8 @@ supplier contexts; financial permissions apply before a linked record title or a
 Both are `qvue` panels (`Shared/Chatter.qvue`, `Shared/RecordFiles.qvue`) with XML terminal twins
 (`ChatterTui.xml`, `RecordFilesTui.xml`); an app's screen table gives them Impl `qvue`, as the
 registry does (R-MNT-09). A page that shows a record's followers or files itself leaves that part out of Chatter with
-`hide`, and the timeline shows a field changed in its place on the page at once.
+`hide` (`followers` takes Follow and the adding of followers with them, so the page has its own), and the timeline shows a
+field changed in its place on the page at once.
 
 Sales adds the SalesOpportunity host, proposed SalesOpportunityContent and scoped Agreement
 registration, following [Sales §12.2](design-sales.md#122-shared-screen-and-shell-contexts).

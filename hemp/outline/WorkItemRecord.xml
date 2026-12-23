@@ -89,13 +89,15 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ewhop" kind="table" label="People">
             <shows>who made it, does it, watches it, or has another part in it, in a group each</shows>
-            <interaction>someone put on it in a role, or taken off; taken by oneself; watched or no longer</interaction>
+            <interaction>someone put on it in a role or as a follower, or taken off; taken by oneself; watched or no longer; what a
+                follower is told of chosen</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
             <link type="designs" ref="story/WorkOnRecord#ajskw"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#changePerson:any"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#watch:any"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#unwatch:any"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemAddPerson"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemNotify"/>
         </element>
         <element id="esqts" kind="table" label="Requirements">
             <shows>what the work must meet, such as a standard, and whether it does</shows>

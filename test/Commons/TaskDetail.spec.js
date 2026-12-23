@@ -54,7 +54,8 @@ feature("TaskDetail renders the task with its stage chips, the next status as th
         shown.output.includes('id="Fact_due_') && shown.output.includes('id="Fact_assignees_') && shown.output.includes('id="WorkItemTitle"')
         // a sub-item's is saved as one of this task's
         shown.output.includes("'workEffortId':'BOSS_DEMO_TASK_PLAN','itemId':'BOSS_DEMO_SUB_BOXES','field':'priority'}")
-        // Chatter leaves out what the page has in boxes of its own
+        // who is on it is added to in People, a follower too, and Chatter leaves out what the page has in boxes of its own
+        /name="roleTypeId"[^>]*Follower/.test(shown.output)
         shown.output.includes('<m-chatter id="TaskChatter" record-entity="mantle.work.effort.WorkEffort" record-id="BOSS_DEMO_TASK_PLAN" default-tab="log" hide="followers,files">')
         shown.output.includes('<m-screen-context record-entity="mantle.work.effort.WorkEffort" record-id="BOSS_DEMO_TASK_PLAN"')
         // the planning of Projects is not shown
@@ -157,6 +158,32 @@ feature("TaskDetail's status action completes a task along the flow; assignee an
         assignees == ["ORG_ZIZI_JD"]
         // john.doe still owns it
         after.ownerPartyId == "EX_JOHN_DOE"
+    },
+})
+
+feature("People of a task John only watches: he adds a follower but no assignee, and what he is told of is his own choice", {
+    allowMessageErrors: true,
+    when() {
+        const workEffortId = "BOSS_DEMO_TASK_WATCH"
+        const add = (roleTypeId, partyId) => post("Tasks/TaskDetail/changePerson", { workEffortId, partyId, roleTypeId }).errors
+        const watch = (more) => post("Tasks/TaskDetail/watch", { workEffortId, ...more }).errors
+        const added = add("Follower", "ORG_ZIZI_BD")
+        const refused = [add("Assignee", "ORG_ZIZI_BD"), add("Follower", "ORG_ZIZI_RETAIL")]
+        const watched = [watch(), watch({ choose: "Y", kinds: ["notes", "changes"] })]
+        const page = pageOf(workEffortId, "Commons")
+        const nothing = watch({ choose: "Y" })
+        for (const userId of ["ORG_ZIZI_BD", "EX_JOHN_DOE"]) sys(() => call("mantle.party.CommunicationServices.unfollow#Record",
+            { recordEntityName: "mantle.work.effort.WorkEffort", recordId: workEffortId, userId }))
+        return { added, refused, watched, nothing, page }
+    },
+    then({ added, refused, watched, nothing, page }) {
+        added == ""
+        refused[0].includes("may not") || refused[0].includes("not available")
+        refused[1].includes("Choose who to add")
+        watched == ["", ""]
+        page.people.find((group) => group.key == "Followers").list.map((person) => person.name).sort() == ["Bob Developer", "John Doe"]
+        page.followKinds == ["notes", "changes"]
+        nothing.includes("Choose at least one")
     },
 })
 
@@ -279,13 +306,14 @@ feature("a task Joe Developer is not on is not available to him, and its changes
             hidden: render("apps/Commons/Tasks/TaskDetail", { workEffortId: "BOSS_DEMO_TASK" }),
             status: post("Tasks/TaskDetail/changeStatus", { workEffortId: "BOSS_DEMO_TASK", toStatusId: "WeComplete" }),
             loaded: post("Tasks/List/taskFieldValue", { workEffortId: "BOSS_DEMO_TASK", field: "due" }),
+            follower: post("Tasks/TaskDetail/changePerson", { workEffortId: "BOSS_DEMO_TASK", partyId: "ORG_ZIZI_BD", roleTypeId: "Follower" }),
             edit: post("Tasks/TaskDetail/Edit/save", { workEffortId: "BOSS_DEMO_TASK", readValues: '{"title":""}', title: "BOSS_TEST Taken over" }),
             none: post("Tasks/TaskDetail/changeStatus", { workEffortId: "NO_SUCH_TASK", toStatusId: "WeComplete" }),
             own: pageOf("BOSS_DEMO_TODAY_DUE", "Commons"),
             list: render("apps/Commons/Tasks", {}),
         }))
     },
-    then({ hidden, status, loaded, edit, none, own, list }) {
+    then({ hidden, status, loaded, follower, edit, none, own, list }) {
         hidden.status == 200
         hidden.output.includes("is not available")
         !hidden.output.includes("Review the open support requests")
@@ -294,6 +322,7 @@ feature("a task Joe Developer is not on is not available to him, and its changes
         // in the same words as a task that does not exist
         none.errors == status.errors.replace("BOSS_DEMO_TASK", "NO_SUCH_TASK")
         edit.errors.includes("BOSS_DEMO_TASK is not available")
+        follower.errors.includes("BOSS_DEMO_TASK is not available")
         !one("mantle.work.effort.WorkEffort", { workEffortId: "BOSS_DEMO_TASK" }).workEffortName.includes("Taken over")
         !loaded.json.value
         one("mantle.work.effort.WorkEffort", { workEffortId: "BOSS_DEMO_TASK" }).statusId != "WeComplete"

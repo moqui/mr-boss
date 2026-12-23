@@ -134,22 +134,33 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <!-- ========== the people ========== -->
+    <!-- someone in a role, by one who may change the item; a follower by anyone who may watch it -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#ewhop -->
     <transition name="changePerson">
         <actions>
-            <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'edit'}"/>
-            <service-call name="ironstone.projects.WorkItemServices.change#WorkItemPerson" out-map="answer" in-map="{workEffortId, partyId, roleTypeId,
-                    remove:(remove == 'Y'), app:itemContext.app}"/>
+            <set field="asFollower" from="roleTypeId == 'Follower'"/>
+            <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot,
+                    part:(asFollower ? 'watch' : 'edit')}"/>
+            <if condition="asFollower">
+                <service-call name="ironstone.projects.WorkItemServices.add#WorkItemFollower" out-map="answer" in-map="{workEffortId, partyId}"/>
+            <else>
+                <service-call name="ironstone.projects.WorkItemServices.change#WorkItemPerson" out-map="answer" in-map="{workEffortId, partyId, roleTypeId,
+                        remove:(remove == 'Y'), app:itemContext.app}"/>
+            </else></if>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- the user follows the item, or (choose) says what of it to be told of: kinds -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#ewhop -->
     <transition name="watch">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'watch'}"/>
-            <service-call name="ironstone.shared.ChatterServices.follow#Record" out-map="answer" in-map="{recordEntityName:'mantle.work.effort.WorkEffort', recordId:workEffortId}"/>
+            <if condition="choose == 'Y' &amp;&amp; !kinds?.length">
+                <script>ec.message.addError(ec.l10n.localize('Choose at least one, or stop following'))</script></if>
+            <service-call name="ironstone.shared.ChatterServices.follow#Record" out-map="answer" in-map="{recordEntityName:'mantle.work.effort.WorkEffort', recordId:workEffortId,
+                    kinds:(choose == 'Y' ? kinds : null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
         </actions>
         <default-response url="."/>
@@ -427,7 +438,8 @@ along with this software (see the LICENSE.md file). If not, see
                 wrqWorkEffortId = workEffortId
                 wrqEmpty = 'This item meets none of the project\'s requirements.'
             }
-            roleOptions = may.edit ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').roles(workItem.app) : []
+            roleOptions = [...(may.edit ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').roles(workItem.app) : []),
+                ...(may.watch ? [{key: 'Follower', text: ec.l10n.localize('Follower')}] : [])]
             typeOptions = may.addSubItem ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').types() : []
             relatedShown = workItem.requests.length > 0 || workItem.records.length > 0
             timeShown = !!workItem.time && !!(workItem.time.running || workItem.time.count)
@@ -480,8 +492,8 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
             </widgets></section>
 
-            <!-- ===== the header (style-guide §3.3): what it is with the status bar at its right, then the actions ===== -->
-            <container style="m-record-header m-task-header">
+            <!-- ===== the header (style-guide §3.3): what it is, with the status bar and the actions at its right ===== -->
+            <container style="m-record-header">
                 <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                     <container style="col-12 col-md m-record-title">
                         <container style="row items-start no-wrap">
@@ -503,72 +515,72 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="On your Today" type="span" style="text-primary" condition="item.onToday"/>
                         </container>
                     </container>
-                    <!-- the Peek pane is narrow at any width: its status bar stays under the title -->
-                    <container style="${compact ? 'col-12' : 'col-12 col-md-auto m-record-status'}">
+                    <!-- the Peek pane is narrow at any width: its status bar and actions stay under the title -->
+                    <container style="${compact ? 'col-12' : 'col-12 col-md-auto m-record-status m-status-with-actions'}">
                         <status-bar id="WorkItemStatusBar" status-id="${item.statusId}" status-flow-id="${workItem.statusBar.statusFlowId}" stages="${workItem.statusBar.stages}"
                                 allowed-status-ids="${workItem.statusBar.allowed}" transition="changeStatus" parameter-name="toStatusId"
                                 parameter-map="{workEffortId, allSubItems, taskListFind}" title="${item.name}"/>
+                        <section name="WorkItemActions" condition="may.edit || may.clone || may.today"><widgets>
+                        <container style="row items-center m-row-gap m-record-foot m-record-actions">
+                            <section name="WorkItemTimer" condition="may.timer"><widgets>
+                                <section name="WorkItemTimerRunning" condition="workItem.time?.running"><widgets>
+                                    <render-mode><text type="qvt"><![CDATA[<q-chip dense square icon="sym_o_timer" class="q-my-none q-ml-none q-mr-xs m-tonal text-primary"><m-elapsed from="${workItem.time.running.fromDate}"></m-elapsed></q-chip>]]></text>
+                                        <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "WorkItemTimerSince", text: ec.l10n.localize("Timer running since") + " " + workItem.time.running.sinceText})}]]></text></render-mode>
+                                </widgets></section>
+                            </widgets></section>
+                            <dynamic-dialog id="WorkItemEditDialog" button-text="Edit" icon="sym_o_edit" button-style="primary" transition="Edit" width="900" condition="may.edit"
+                                    parameter-map="{workEffortId, peek}"/>
+                            <dynamic-dialog id="WorkItemLogTimeDialog" button-text="Log time" icon="sym_o_more_time" transition="LogTime" width="560" condition="may.logTime"
+                                    parameter-map="{workEffortId, itemId:workEffortId}"/>
+                            <link url="stopTimer" link-type="hidden-form" text="Stop timer" icon="sym_o_timer_off" condition="may.timer &amp;&amp; workItem.time?.running" parameter-map="{workEffortId}"/>
+                            <link url="startTimer" link-type="hidden-form" text="Start timer" icon="sym_o_timer" condition="may.timer &amp;&amp; !workItem.time?.running" parameter-map="{workEffortId}"/>
+                            <link url="addToToday" link-type="hidden-form" text="Add to Today" icon="sym_o_today" condition="may.today" parameter-map="{workEffortId}"/>
+                            <button-menu text="More" icon="more_horiz" condition="may.clone">
+                                <container-dialog id="WorkItemRepeatDialog" button-text="Repeat" icon="sym_o_repeat" width="560" title="Repeat ${workEffortId}" condition="may.repeat">
+                                    <!-- hemp: mr-boss:outline/WorkItemRecord#echrq -->
+                                    <form-single name="WorkItemRepeat" transition="setRepeat" map="workItem.recurrence || {frequency:'MONTHLY', interval:'1', fromCompletion:'N'}">
+                                        <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
+                                        <field name="frequency"><default-field title="Every">
+                                            <drop-down><option key="DAILY" text="Day"/><option key="WEEKLY" text="Week"/><option key="MONTHLY" text="Month"/>
+                                                <option key="YEARLY" text="Year"/></drop-down></default-field></field>
+                                        <field name="interval"><default-field title="Interval"><text-line size="3" input-type="number"/></default-field></field>
+                                        <field name="byDay"><default-field title="On weekdays (weekly; MO,TU,…)"><text-line size="20"/></default-field></field>
+                                        <field name="byMonthDay"><default-field title="On day of the month (monthly; -1 the last)"><text-line size="3"/></default-field></field>
+                                        <field name="count"><default-field title="Times (empty: no end)"><text-line size="4" input-type="number"/></default-field></field>
+                                        <field name="until"><default-field title="Until"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
+                                        <field name="fromCompletion"><default-field title="Count from">
+                                            <radio><option key="N" text="The due date (on schedule)"/><option key="Y" text="The day it is completed"/></radio></default-field></field>
+                                        <field name="submitButton"><default-field title="Repeat"><submit/></default-field></field>
+                                        <field-layout><field-row><field-ref name="frequency"/><field-ref name="interval"/></field-row>
+                                            <field-row><field-ref name="byDay"/><field-ref name="byMonthDay"/></field-row>
+                                            <field-row><field-ref name="count"/><field-ref name="until"/></field-row>
+                                            <field-ref name="fromCompletion"/><field-ref name="submitButton"/></field-layout>
+                                    </form-single>
+                                </container-dialog>
+                                <link url="setRepeat" link-type="hidden-form-link" text="Stop repeating" icon="sym_o_repeat_one" condition="may.repeat &amp;&amp; workItem.recurrence"
+                                        confirmation="Stop repeating ${item.name}? The items made stay." parameter-map="{workEffortId, frequency:''}"/>
+                                <dynamic-dialog id="WorkItemBranchDialog" button-text="Create branch" icon="sym_o_call_split" transition="Branch" width="560" condition="may.branch"
+                                        parameter-map="{workEffortId}"/>
+                                <container-dialog id="WorkItemMoveDialog" button-text="Move to project" icon="sym_o_drive_file_move" width="480"
+                                        title="Move ${workEffortId} and its sub-items to" condition="may.move">
+                                    <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
+                                    <form-single name="WorkItemMove" transition="moveToProject">
+                                        <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
+                                        <field name="rootWorkEffortId" from="''"><default-field title="Project">
+                                            <drop-down><dynamic-options transition="projectOptions"/></drop-down></default-field></field>
+                                        <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
+                                    </form-single>
+                                </container-dialog>
+                                <link url="cloneTask" link-type="hidden-form-link" text="Clone" icon="sym_o_content_copy" parameter-map="{workEffortId}"/>
+                                <link url="convertToRequest" link-type="hidden-form-link" text="Convert to request" icon="sym_o_support" condition="may.request"
+                                        confirmation="Draft a request from ${item.name}?" parameter-map="{workEffortId}"/>
+                                <dynamic-dialog id="WorkItemDeleteDialog" button-text="Delete" icon="sym_o_delete" transition="Delete" width="520" condition="may.delete"
+                                        parameter-map="{workEffortId, taskListFind}"/>
+                            </button-menu>
+                        </container>
+                        </widgets></section>
                     </container>
                 </container>
-                <section name="WorkItemActions" condition="may.edit || may.clone || may.today"><widgets>
-                <container style="row items-center q-gutter-xs m-record-foot m-record-actions m-task-actions">
-                    <section name="WorkItemTimer" condition="may.timer"><widgets>
-                        <section name="WorkItemTimerRunning" condition="workItem.time?.running"><widgets>
-                            <render-mode><text type="qvt"><![CDATA[<q-chip dense square icon="sym_o_timer" class="q-my-none q-ml-none q-mr-xs m-tonal text-primary"><m-elapsed from="${workItem.time.running.fromDate}"></m-elapsed></q-chip>]]></text>
-                                <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "WorkItemTimerSince", text: ec.l10n.localize("Timer running since") + " " + workItem.time.running.sinceText})}]]></text></render-mode>
-                        </widgets></section>
-                    </widgets></section>
-                    <dynamic-dialog id="WorkItemEditDialog" button-text="Edit" icon="sym_o_edit" button-style="primary" transition="Edit" width="900" condition="may.edit"
-                            parameter-map="{workEffortId, peek}"/>
-                    <dynamic-dialog id="WorkItemLogTimeDialog" button-text="Log time" icon="sym_o_more_time" transition="LogTime" width="560" condition="may.logTime"
-                            parameter-map="{workEffortId, itemId:workEffortId}"/>
-                    <link url="stopTimer" link-type="hidden-form" text="Stop timer" icon="sym_o_timer_off" condition="may.timer &amp;&amp; workItem.time?.running" parameter-map="{workEffortId}"/>
-                    <link url="startTimer" link-type="hidden-form" text="Start timer" icon="sym_o_timer" condition="may.timer &amp;&amp; !workItem.time?.running" parameter-map="{workEffortId}"/>
-                    <link url="addToToday" link-type="hidden-form" text="Add to Today" icon="sym_o_today" condition="may.today" parameter-map="{workEffortId}"/>
-                    <button-menu text="More" icon="more_horiz" condition="may.clone">
-                        <container-dialog id="WorkItemRepeatDialog" button-text="Repeat" icon="sym_o_repeat" width="560" title="Repeat ${workEffortId}" condition="may.repeat">
-                            <!-- hemp: mr-boss:outline/WorkItemRecord#echrq -->
-                            <form-single name="WorkItemRepeat" transition="setRepeat" map="workItem.recurrence || {frequency:'MONTHLY', interval:'1', fromCompletion:'N'}">
-                                <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
-                                <field name="frequency"><default-field title="Every">
-                                    <drop-down><option key="DAILY" text="Day"/><option key="WEEKLY" text="Week"/><option key="MONTHLY" text="Month"/>
-                                        <option key="YEARLY" text="Year"/></drop-down></default-field></field>
-                                <field name="interval"><default-field title="Interval"><text-line size="3" input-type="number"/></default-field></field>
-                                <field name="byDay"><default-field title="On weekdays (weekly; MO,TU,…)"><text-line size="20"/></default-field></field>
-                                <field name="byMonthDay"><default-field title="On day of the month (monthly; -1 the last)"><text-line size="3"/></default-field></field>
-                                <field name="count"><default-field title="Times (empty: no end)"><text-line size="4" input-type="number"/></default-field></field>
-                                <field name="until"><default-field title="Until"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
-                                <field name="fromCompletion"><default-field title="Count from">
-                                    <radio><option key="N" text="The due date (on schedule)"/><option key="Y" text="The day it is completed"/></radio></default-field></field>
-                                <field name="submitButton"><default-field title="Repeat"><submit/></default-field></field>
-                                <field-layout><field-row><field-ref name="frequency"/><field-ref name="interval"/></field-row>
-                                    <field-row><field-ref name="byDay"/><field-ref name="byMonthDay"/></field-row>
-                                    <field-row><field-ref name="count"/><field-ref name="until"/></field-row>
-                                    <field-ref name="fromCompletion"/><field-ref name="submitButton"/></field-layout>
-                            </form-single>
-                        </container-dialog>
-                        <link url="setRepeat" link-type="hidden-form-link" text="Stop repeating" icon="sym_o_repeat_one" condition="may.repeat &amp;&amp; workItem.recurrence"
-                                confirmation="Stop repeating ${item.name}? The items made stay." parameter-map="{workEffortId, frequency:''}"/>
-                        <dynamic-dialog id="WorkItemBranchDialog" button-text="Create branch" icon="sym_o_call_split" transition="Branch" width="560" condition="may.branch"
-                                parameter-map="{workEffortId}"/>
-                        <container-dialog id="WorkItemMoveDialog" button-text="Move to project" icon="sym_o_drive_file_move" width="480"
-                                title="Move ${workEffortId} and its sub-items to" condition="may.move">
-                            <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
-                            <form-single name="WorkItemMove" transition="moveToProject">
-                                <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
-                                <field name="rootWorkEffortId" from="''"><default-field title="Project">
-                                    <drop-down><dynamic-options transition="projectOptions"/></drop-down></default-field></field>
-                                <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
-                            </form-single>
-                        </container-dialog>
-                        <link url="cloneTask" link-type="hidden-form-link" text="Clone" icon="sym_o_content_copy" parameter-map="{workEffortId}"/>
-                        <link url="convertToRequest" link-type="hidden-form-link" text="Convert to request" icon="sym_o_support" condition="may.request"
-                                confirmation="Draft a request from ${item.name}?" parameter-map="{workEffortId}"/>
-                        <dynamic-dialog id="WorkItemDeleteDialog" button-text="Delete" icon="sym_o_delete" transition="Delete" width="520" condition="may.delete"
-                                parameter-map="{workEffortId, taskListFind}"/>
-                    </button-menu>
-                </container>
-                </widgets></section>
             </container>
 
             <container style="m-record-body"><container style="m-record-columns">
@@ -645,6 +657,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <section-include name="WorkItemFindSubItem" location="component://mr-boss/template/WorkItemParts.xml"/>
                         </box-toolbar>
                         <box-body-nopad>
+                            <container style="m-name-wraps">
                             <section name="SubItemsPlain" condition="workItem.app != 'projects'"><widgets>
                             <form-list name="SubItemList" list="subItems.list" skip-form="true" paginate="false">
                                 <field name="subItemId"><default-field><hidden/></default-field></field>
@@ -685,6 +698,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             confirmation="Take ${subItemId} out from under ${workEffortId}? It becomes a top-level item." parameter-map="{workEffortId, subItemId, remove:'Y'}"/></default-field></field>
                             </form-list>
                             </widgets></section>
+                            </container>
                             <container style="q-pa-sm">
                                 <link url="." text="Show all ${subItems.total}" link-type="anchor" condition="!subItems.all" parameter-map="{workEffortId, allSubItems:'true', taskListFind}"/>
                             </container>
@@ -784,13 +798,13 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <container-box id="WorkItemPeople"><box-header title="People"/>
                     <box-toolbar>
-                        <container-dialog id="WorkItemPersonDialog" button-text="Add" icon="sym_o_person_add" width="480" title="Add a person to ${workEffortId}" condition="may.edit">
+                        <container-dialog id="WorkItemPersonDialog" button-text="Add" icon="sym_o_person_add" width="480" title="Add a person to ${workEffortId}" condition="roleOptions.length">
                             <!-- hemp: mr-boss:outline/WorkItemRecord#ewhop -->
                             <form-single name="WorkItemAddPerson" transition="changePerson" focus-field="partyId">
                                 <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="partyId" from="''"><default-field title="Person">
                                     <drop-down><dynamic-options transition="assigneeSearch" server-search="true" min-length="0"/></drop-down></default-field></field>
-                                <field name="roleTypeId" from="'Assignee'"><default-field title="As"><drop-down><list-options list="roleOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
+                                <field name="roleTypeId" from="may.edit ? 'Assignee' : 'Follower'"><default-field title="As"><drop-down><list-options list="roleOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                                 <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                             </form-single>
                         </container-dialog>
@@ -815,6 +829,18 @@ along with this software (see the LICENSE.md file). If not, see
                             </container>
                         </widgets></section-iterate>
                         <link url="watch" link-type="hidden-form-link" text="Watch" icon="sym_o_visibility" condition="may.watch &amp;&amp; !workItem.isFollowing" parameter-map="{workEffortId}"/>
+                        <container-dialog id="WorkItemNotifyDialog" button-text="Notify me of" icon="sym_o_notifications" button-style="m-btn-flat" width="420"
+                                title="Notify me of" condition="may.watch &amp;&amp; workItem.isFollowing">
+                            <!-- hemp: mr-boss:outline/WorkItemRecord#ewhop -->
+                            <form-single name="WorkItemNotify" transition="watch">
+                                <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
+                                <field name="choose" from="'Y'"><default-field><hidden/></default-field></field>
+                                <field name="kinds" from="workItem.followKinds"><default-field title=""><check>
+                                    <option key="messages" text="Messages"/><option key="notes" text="Notes"/>
+                                    <option key="activities" text="Activities"/><option key="changes" text="Changes"/></check></default-field></field>
+                                <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                            </form-single>
+                        </container-dialog>
                     </box-body></container-box>
 
                 <!-- the user's own time; what the item took in all is in the facts -->

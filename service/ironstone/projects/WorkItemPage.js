@@ -283,7 +283,12 @@ function people(item, canUpdate) {
                 canRemove: canUpdate || userId === ec.user.userId
             }))
         })
-    return {groups, isFollowing: followers.some(({userId}) => userId === ec.user.userId)}
+    const own = followers.find(({userId}) => userId === ec.user.userId)
+    return {
+        groups,
+        isFollowing: !!own,
+        followKinds: ["Messages", "Notes", "Activities", "Changes"].filter(kind => own?.["notify" + kind] === "Y").map(kind => kind.toLowerCase())
+    }
 }
 
 // The user's time: an entry that runs, here or on another item, their last entries on the item, and how many it has (in Commons
@@ -547,6 +552,7 @@ function page({workEffortId, appRoot, peek, allSubItems}) {
         labels: app === "projects" ? row.labelList : [],
         people: onIt.groups,
         isFollowing: onIt.isFollowing,
+        followKinds: onIt.followKinds,
         subItems: {
             total: under.length,
             all,

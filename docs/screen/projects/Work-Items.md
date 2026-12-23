@@ -66,6 +66,7 @@ nothing is saved and the message says who and to what; what you typed stays in t
 
 Priority, assignees, milestone, due date and estimate always show, the other facts when they have a value. **Show all
 fields** shows the empty ones too, so that you can fill them in; the page stays that way for you until **Show fewer**.
+**Assign to me** is beside the assignee.
 
 - **Edit** has every field, the time you spent and a note in one dialog, saved together. A field someone else
   changed meanwhile, and you did not, stays as they left it; one you both changed opens the dialog again with what you typed and
@@ -85,9 +86,10 @@ others; a dependency has a lag in working days), **Requirements** and **Files**.
 **Sub-item**, **Link**, **Description**, **File**, **Branch**, **Requirement**. **Find** beside **Sub-item** puts an item that
 is there under this one. In a search you type a key or some words.
 
-Beside them, or below them on a small screen, are **People** (a group for each role, with **Add**, **Watch** and **Assign to
-me**), **Time** (your last entries and any timer that runs; **All time** has everyone's), **Development** (branches, merge
-requests, commits and tags) and **Related** (its requests and the other records it is on). The conversation is last.
+Beside them, or below them on a small screen, are **People** (a group for each role and one for the followers; **Add**
+puts someone on the item in a role or as a follower, and **Watch** makes you one), **Time** (your last entries and any
+timer that runs; **All time** has everyone's), **Development** (branches, merge requests, commits and tags) and
+**Related** (its requests and the other records it is on). The conversation is last.
 
 **Requirements** lists the project's requirements the item meets and how (implements, fixes, tests,
 deploys or delivers). **Link requirement** picks one of the project's, **Add requirement** records a new one and links
@@ -109,10 +111,10 @@ adds a reaction: like, thanks, insightful, agree or laugh. Nobody gets a notice 
 Those who follow the item, its assignees and its reporter are told of a save made by someone else, in one notice that
 lists its changes. A bulk change or an import gives one notice for all its items and the duplicates it completes with
 them, with their number and the first five. A link between two items you are on gives one notice too. A note saved
-together with changes is quoted in their notice, for those who may read it.
-**Follow** in the conversation chooses what you hear of (messages, notes, activities, changes); turning **changes** off
-there stops these notices for an item you are assigned to or reported too. The topic **Work Item Changed** in
-**Notification settings** says how they reach you.
+together with changes is quoted in their notice, for those who may read it. Once you watch an item, **Notify me of**
+in **People** chooses what you hear of (messages, notes, activities, changes); turning **changes** off there stops
+these notices for an item you are assigned to or reported too. The topic **Work Item Changed** in **Notification
+settings** says how they reach you.
 
 ### Private notes
 

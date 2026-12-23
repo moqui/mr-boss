@@ -38,6 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- the record's chat room (Comms Chat makes it on first use, design §13 and §15) -->
             <q-btn v-if="state === 'ready' && record && !forClient" flat dense no-caps size="sm" color="primary" icon="sym_o_forum" :label="narrow ? undefined : t('Discuss')"
                     :aria-label="t('Discuss in the record chat room')" @click="discuss"><q-tooltip>{{t('Discuss in the record chat room')}}</q-tooltip></q-btn>
+            <q-btn v-if="openWindow" flat dense round size="sm" icon="sym_o_open_in_new" class="m-record-panel-float" :aria-label="$root.labels.openInWindow"
+                    @click="openWindow"><q-tooltip>{{$root.labels.openInWindow}}</q-tooltip></q-btn>
         </template>
 
         <div v-if="state === 'loading'" class="q-gutter-y-sm">
@@ -132,13 +134,13 @@ along with this software (see the LICENSE.md file). If not, see
             </div>
 
             <!-- followers (not for a client contact: it follows nothing here, impl-projects.md P10b) -->
-            <div v-if="!forClient" class="row items-center no-wrap q-mb-sm">
-                <q-icon v-if="!hidden.includes('followers')" name="sym_o_group" size="xs" class="m-muted q-mr-xs"></q-icon>
-                <div v-if="!hidden.includes('followers')" class="row no-wrap q-gutter-x-xs">
+            <div v-if="!forClient && !hidden.includes('followers')" class="row items-center no-wrap q-mb-sm">
+                <q-icon name="sym_o_group" size="xs" class="m-muted q-mr-xs"></q-icon>
+                <div class="row no-wrap q-gutter-x-xs">
                     <m-avatar v-for="follower in followers.slice(0, 5)" :key="follower.userId" :name="follower.name" :image="faceUrl(follower.partyId, follower.hasImage)"
                             size="22px" tooltip></m-avatar>
                 </div>
-                <span v-if="!hidden.includes('followers')" class="text-caption m-muted q-ml-xs ellipsis">{{followerText}}</span>
+                <span class="text-caption m-muted q-ml-xs ellipsis">{{followerText}}</span>
                 <q-space></q-space>
                 <q-btn flat dense no-caps size="sm" color="primary" :icon="isFollowing ? 'sym_o_notifications_off' : 'sym_o_notifications'"
                         :label="isFollowing ? t('Unfollow') : t('Follow')" :loading="busy.follow" @click="toggleFollow"></q-btn>
@@ -436,7 +438,7 @@ let chatterCount = 0;
 const unwrap = (value) => (value && value.__v_isRef ? value.value : value);
 module.exports = {
     name: 'BossChatter',
-    inject: { mRecordPanel: { default: null } },
+    inject: { mRecordPanel: { default: null }, mRecordPanelFloat: { default: null } },
     components: {
         // one form's scope: m-form calls mSubmitHide.hide() after an answer without errors (the quick-create contract of the
         // shell, webroot js/README.md); here it resets that form and reloads what it changed
@@ -467,6 +469,8 @@ module.exports = {
     },
     computed: {
         panel() { return unwrap(this.mRecordPanel) || {}; },
+        // opens the panel in a window of its own; null where nothing floats, and in that window
+        openWindow() { return unwrap(this.mRecordPanelFloat); },
         recordEntity() { return this.panel.recordEntity || ''; },
         recordId() { return this.panel.recordId || ''; },
         panelKey() { return this.recordEntity + '|' + this.recordId + '|' + (this.panel.appRoot || ''); },

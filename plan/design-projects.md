@@ -998,12 +998,14 @@ options of a field, the Edit form, all time, Development) is read when it is ope
 - **Layout:** one page without tabs (style-guide §3.3). Above the title the item's path: the project, then each item above it
   that the user may open, each a link; an app that has the item for a record of its own has the way back to that instead. The
   header has the type's icon, the title (edited in place), under it the key with copy, the type, who added it and when it was
-  changed, and the `status-bar` of the item's flow with its moves. The actions under it: Edit, Log time, Start or Stop timer,
-  Add to Today (Commons) and More: Repeat, Create branch, Move to project, Clone, Convert to request, Delete.
+  changed, and at its right the `status-bar` of the item's flow with its moves and, in the row of the moves, the actions: Edit,
+  Log time, Start or Stop timer, Add to Today (Commons) and More: Repeat, Create branch, Move to project, Clone, Convert to
+  request, Delete.
 - **Main column:** Details, Description, Sub-items, Links, Requirements, Files, then a row of buttons that start what the item
   has not yet (Sub-item, Link, Description, File, Branch, Requirement). **Side column:** the app's own box, People, Time,
   Development, Related (the requests it serves and the other records it is on, as cards). **Under both**, as wide as the main
-  column: the public conversation of an issue, then Chatter. A section with nothing in it is not drawn.
+  column: the public conversation of an issue, then Chatter, without its followers and files: following is in People, files are
+  in Files. A section with nothing in it is not drawn.
 - **Details:** the facts in groups, each changed in its place. Priority, assignees, milestone, due and estimate always show; the
   others when they have a value: % done, points, resolution, visibility, sprint,
   release, component, start, remaining, spent, budget, repeats, labels; in Commons priority, assignees and due, then resolution,
@@ -1027,7 +1029,8 @@ options of a field, the Edit form, all time, Development) is read when it is ope
 | Fields in place | `editable` | One field of the item or of a sub-item | the field | `saveField` with the value the editor was opened with; a field changed meanwhile is not saved, and the message says who changed it | `update#WorkItem`; `get#WorkItemFieldValue` for the value and options | `TaskSummary` inline status and resolution; Redmine issue attributes |
 | `WorkItemEditForm` | dialog | Several fields, a note and time in one save | every field the app offers, note (Private), hours, work type | a field both changed opens the dialog again with what was typed and the other's value; with `fields` those alone | `update#WorkItem`, `get#WorkItemEdit` | `EditTask` `EditTask`; OpenProject work-package form; Redmine's Edit with its notes and log time |
 | `WorkItemRepeat` | dialog | Repeat the item | frequency, interval, by weekday or month day, ends never, after n or on a date, count from (the due date, the completion date); Stop repeating | | `set#WorkItemRecurrence` | Commons EventDetail `Recurrence`; Odoo recurring tasks; Todoist and Microsoft To Do repeats |
-| `WorkItemAddPerson` | dialog | Who is on it, a group a role in the People box, each with take off | person, role | Watch and Assign to me need no dialog | `ironstone.projects.WorkItemServices.change#WorkItemPerson` (an assignee, and in Projects a manager or reporter) | `Task/EditUsers` `AddUserAssignForm`, `AddTeamAssignForm`, `UpdateAssignForm`; `Party/PartyTasks` `AddUserAssignForm`, `UpdateUserAssignForm` |
+| `WorkItemAddPerson` | dialog | Who is on it, a group a role in the People box, each with take off | person, role | Follower is one of the roles, and the only one for a user who may watch the item but not change it; Watch and Assign to me need no dialog | `ironstone.projects.WorkItemServices.change#WorkItemPerson` (an assignee, and in Projects a manager or reporter), `add#WorkItemFollower` | `Task/EditUsers` `AddUserAssignForm`, `AddTeamAssignForm`, `UpdateAssignForm`; `Party/PartyTasks` `AddUserAssignForm`, `UpdateUserAssignForm` |
+| `WorkItemNotify` | dialog | What a follower is told of | messages, notes, activities, changes | in the People box in place of Watch once the user follows the item; at least one | `ironstone.shared.ChatterServices.follow#Record` | Odoo followers and subtypes |
 | `WorkItemNewLabel` | dialog | Label it | label | | `update#WorkItemField` | OpenProject and GitLab labels |
 | `SubItems`, `SubItemList` | list, `view-tree` (Projects) or plain (the others) | The subtree, the first ten with the open ones first, then all | key and title, status, priority, assignee, due, each changed in place; estimate, remaining and done of total with the roll-up | expand and collapse, drag to reorder or put under another | `get#WorkItemTree`; `move#Task`; `update#WorkItem` | `TaskSummary` Child Tasks; `ProjectSummary` `TaskTree`; Odoo sub-tasks |
 | `NewSubItem`, `FindSubItem` | dialogs | Add one, or put one that is there under it | title, type, assignee, priority, due, estimate; or an item found by key or name | the title has the focus | `quickAdd#WorkItem`, in Commons `add#SubTask`; `update#WorkItemField` | `TaskSummary` `NewChildTaskForm` |
