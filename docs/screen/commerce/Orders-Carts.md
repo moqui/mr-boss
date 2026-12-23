@@ -14,6 +14,16 @@ worked out from the order's payments, invoices and shipments; a cancelled or rej
 A payment hold is Accounting's to release; a cancellation request is Customer Service's. A row whose placement is waiting
 opens its cart, the others the order.
 
+### An order
+
+An order's page is to read: its facts and stages, what needs attention (a hold and who releases it, a change or
+cancellation the customer asked for, a late or unpaid order), the items and how far each is shipped, the delivery, the
+payments, and the linked cases, returns, invoices and notices with whether each notice was delivered. Under **More**,
+**Open in Customer Service** and **Open in Accounting** open the same order there, if you may.
+
+**Order again** makes a new open order for the customer with the items the store still sells, at today's prices. No
+payment is copied and nothing is placed or charged.
+
 ### Checkout states
 
 A cart's checkout goes through these states, shown as **Checkout** on the list and the cart:

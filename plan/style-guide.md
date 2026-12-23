@@ -293,6 +293,16 @@ One record with its parts and actions. Most screens of most apps.
 └────────────────────────────────────────────────────────────────────────────────────┴────────────┘
 ```
 
+The sales order page (`template/SalesOrderRecord.xml`, in Customer Service, Sales and Commerce) is read whole, so it has no
+tabs. In its order: the header card in one row (identifier, customer and the facts; stages with the actions beside the
+status moves); one box of what needs attention, each line with its button or with who can act; the items and shipments,
+with the delivery, payments and linked records at their right; Chatter and Files last. What is read less often is one
+click away in a dialog: the facts on a phone, a line, a payment's gateway history, all linked records of a kind, the
+changes log. An empty box is not drawn; a row of flat buttons above the conversation starts one. A long order shows
+the first lines of each part and Show all. Every button comes from the record service's answer of what this user may do:
+one the user has no right to is not drawn, one that is refused now is disabled and says why. A fact and an action are
+shown once: an alert that offers the payment takes the button from the payments' box.
+
 - Skeleton: the way back (a back link, or the path) above a header card, `container style="m-record-header"`,
   of two rows. The top row (`row items-start q-col-gutter-x-md q-col-gutter-y-sm`): the identity in
   `col-12 col-md m-record-title` (the identifier or name as `label type="h5"` with no margin classes, the caption

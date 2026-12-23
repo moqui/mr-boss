@@ -48,9 +48,9 @@ it was asked is refused with the current revision; open the record and decide th
 
 A placed sales order waits in Orders › Awaiting approval when it is not approved automatically, for example an accepted
 quote on credit terms. An organization may also have every sales order wait for a sales approver, whatever placed it,
-including store orders. The order's Approval box shows each order rule it meets and its state, and the pre-approval
+including store orders. **Approve** on the order shows each order rule it meets and its state, and the pre-approval
 warnings. Those warnings are for the person approving: they stop an automatic approval but do not refuse a person's.
-**Approve** runs the customer's credit check, which may put the order on hold instead. Selecting orders in Awaiting
+Approving runs the customer's credit check, which may put the order on hold instead. Selecting orders in Awaiting
 approval approves each on its own, each with its credit check.
 
 ### Who may decide
