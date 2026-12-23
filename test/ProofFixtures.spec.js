@@ -5,8 +5,8 @@
 // database kept between runs takes the proofs again. These users are not demo data, so no production load reaches them.
 // For a server it did not start, run it on that server's database: moqui test mr-boss --spec ProofFixtures --db existing
 const USERS = [
-    { userId: "BOSS_PW_PROOF", username: "boss.pw.proof", password: "BossPwProof1!!", firstName: "Password", lastName: "Proof" },
-    { userId: "BOSS_FACTOR_PROOF", username: "boss.factor.proof", password: "BossFactorProof1!!", firstName: "Factor", lastName: "Proof" },
+    { userId: "BOSS_PW_PROOF", username: "boss.pw.proof", password: "Birch-ridge-52!", firstName: "Password", lastName: "Proof" },
+    { userId: "BOSS_FACTOR_PROOF", username: "boss.factor.proof", password: "Amber-ridge-51!", firstName: "Factor", lastName: "Proof" },
 ]
 // the published calendar link the masking proofs open (V6Authentication 6.2.6, 6.2.7): john.doe's demo Family calendar,
 // published view-only with a password, under a token the proofs know

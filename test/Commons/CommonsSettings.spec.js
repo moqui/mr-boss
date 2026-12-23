@@ -392,7 +392,7 @@ feature("v5.0.0-7.5.2: signing out one session, or everywhere with my keys and a
         const userId = sys(() => {
             const partyId = call("mantle.party.PartyServices.create#Person", { firstName: "Everywhere", lastName: run }).partyId
             return call("mantle.party.PartyServices.create#PartyUserAccount", { partyId, username, emailAddress: username + "@example.com",
-                newPassword: "moqui1!!", newPasswordVerify: "moqui1!!" }).userId
+                newPassword: "Lantern-quartz-41!", newPasswordVerify: "Lantern-quartz-41!" }).userId
         })
         sys(() => {
             call("create#moqui.security.UserLoginKey", { loginKey: "CMS_EVERYWHERE_KEY_" + run, userId, fromDate: ec.user.nowTimestamp })
@@ -414,7 +414,7 @@ feature("v5.0.0-7.5.2: signing out one session, or everywhere with my keys and a
             const stale = post("Settings/Account/signOutEverywhere", {})
             const keptKey = key().thruDate == null
             const keptApp = app().revokedDate == null
-            sys(() => ec.service.sync().name("org.moqui.sso.RecentAuthServices.reauthenticate#User").parameters({ password: "moqui1!!" }).call())
+            sys(() => ec.service.sync().name("org.moqui.sso.RecentAuthServices.reauthenticate#User").parameters({ password: "Lantern-quartz-41!" }).call())
             const doneOne = endOther()
             const otherAfter = other()
             const done = post("Settings/Account/signOutEverywhere", {})

@@ -168,7 +168,7 @@ feature("an Edit share holder shares with people only: no link, no every-user gr
             call("create#mantle.party.PartyRelationship", { relationshipTypeEnumId: "PrtEmployee", fromPartyId: other, fromRoleTypeId: "Employee",
                 toPartyId: "BOSS_TEST_FILES_OTHERCO", toRoleTypeId: "OrgEmployer", fromDate: new Date(0) })
             const otherUser = call("mantle.party.PartyServices.create#PartyUserAccount", { partyId: other, emailAddress: "otto.other@example.com",
-                username: "otto.other", newPassword: "moqui1!!", newPasswordVerify: "moqui1!!" }).userId
+                username: "otto.other", newPassword: "Lantern-quartz-41!", newPasswordVerify: "Lantern-quartz-41!" }).userId
             for (const [userGroupId, members] of [["BOSS_TEST_FILES_ZIZI", ["ORG_ZIZI_JD", "ORG_ZIZI_BD"]], ["BOSS_TEST_FILES_MIXED", ["ORG_ZIZI_JD", otherUser]]]) {
                 call("create#moqui.security.UserGroup", { userGroupId, description: userGroupId })
                 for (const userId of members) call("create#moqui.security.UserGroupMember", { userGroupId, userId, fromDate: new Date(0) })

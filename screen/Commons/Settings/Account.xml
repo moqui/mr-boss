@@ -244,9 +244,9 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="localeStringList" from="[]"/>
         <iterate list="ec.l10n.getAvailableLocales()" entry="lcl"><script>localeStringList.push({locale: lcl.locale, name: lcl.name})</script></iterate>
         <order-map-list list="localeStringList"><order-by field-name="name"/></order-map-list>
-        <!-- a factor by text is offered only when the system has a number to text from -->
+        <!-- a factor by text is offered only when the system has a number to text from and its policy takes phones -->
         <service-call name="org.moqui.SmsServices.check#SystemSender" out-map="smsSender"/>
-        <set field="isSmsActive" from="!!smsSender?.available"/>
+        <set field="isSmsActive" from="!!smsSender?.available &amp;&amp; ec.user.loginRules.phoneCodes"/>
     </actions>
 
     <widgets>
@@ -359,13 +359,13 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="AddTotpDialog" button-text="Authenticator app" icon="sym_o_qr_code_2" width="480" title="Add an authenticator app">
                         <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                         <form-single name="CreateUserAuthcFactorTotp" transition="createUserAuthcFactorTotp">
-                            <field name="thruDate" from="thruDefault"><default-field title="Valid until"><date-time/></default-field></field>
+                            <field name="thruDate"><default-field title="Valid until (empty: no end)"><date-time/></default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single></container-dialog>
                     <container-dialog id="AddEmailFactorDialog" button-text="Email" icon="sym_o_mail" width="480" title="Add an email factor">
                         <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                         <form-single name="CreateUserAuthcFactorEmail" transition="createUserAuthcFactorEmail">
-                            <field name="thruDate" from="thruDefault"><default-field title="Valid until"><date-time/></default-field></field>
+                            <field name="thruDate"><default-field title="Valid until (empty: no end)"><date-time/></default-field></field>
                             <field name="factorOption" from="ec.user.userAccount?.emailAddress"><default-field title="Email"><text-line size="30"/></default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single></container-dialog>
@@ -374,7 +374,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="text-caption m-muted" text="A text message can be redirected to another phone (a SIM swap, a forwarded number). An authenticator app is safer."/>
                         <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                         <form-single name="CreateUserAuthcFactorSms" transition="createUserAuthcFactorSms">
-                            <field name="thruDate" from="thruDefault"><default-field title="Valid until"><date-time/></default-field></field>
+                            <field name="thruDate"><default-field title="Valid until (empty: no end)"><date-time/></default-field></field>
                             <field name="factorOption"><default-field title="Phone"><text-line size="15"/></default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single></container-dialog>
