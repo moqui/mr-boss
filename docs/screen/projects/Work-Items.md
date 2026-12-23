@@ -58,7 +58,8 @@ priority, the estimate (and with sub-items), milestone, release, sprint, labels 
 
 - **Start timer** or **Stop timer**, **Assign to me**, **Edit** (every field, the due date, the parent and plan items
   included) and **Reassign**; under **More**, **Repeat**, **Watch**, **Move to project** (with its sub-items), Create
-  branch (when the project uses code), Clone, Convert to request and Delete.
+  branch (when the project uses code), Clone, Convert to request and Delete. **Clone** gives the copy the project's next
+  number, and is for those who may add items to the project.
 - **Delete** is for the owner or the project's manager, and is refused for an item with time logged, sub-items,
   comments or files: cancel it instead.
 - **Repeat** makes the next item when one is completed or cancelled, counted from the due date or the day it is

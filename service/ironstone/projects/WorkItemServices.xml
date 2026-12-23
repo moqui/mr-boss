@@ -920,7 +920,8 @@ along with this software (see the LICENSE.md file). If not, see
                     // a relation to a confidential issue's task the user is no Owner of is not shown
                     const other = hiddenItems.shown(otherId) ? find(otherId) : null
                     if (other == null) return
-                    relationList.push({workEffortAssocId: assoc.workEffortAssocId, workEffortId: assoc.workEffortId, toWorkEffortId: assoc.toWorkEffortId, workEffortAssocTypeEnumId: assoc.workEffortAssocTypeEnumId,
+                    // fromWorkEffortId, not workEffortId: a row field of that name would stand in for the screen's own item in the list's links
+                    relationList.push({workEffortAssocId: assoc.workEffortAssocId, fromWorkEffortId: assoc.workEffortId, toWorkEffortId: assoc.toWorkEffortId, workEffortAssocTypeEnumId: assoc.workEffortAssocTypeEnumId,
                         fromDate: assoc.fromDate, kindText: ec.l10n.localize(kinds[assoc.workEffortAssocTypeEnumId][outward ? 0 : 1]),
                         otherId: otherId, otherName: other.workEffortName || otherId, otherStatus: statusLabel(other.statusId),
                         otherUrl: other.workEffortTypeEnumId === 'WetTask' ? path + encodeURIComponent(otherId) : null,

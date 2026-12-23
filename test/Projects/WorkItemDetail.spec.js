@@ -302,10 +302,16 @@ feature("the links tab: IRON-4 is blocked by IRON-3 a day after it; a link added
             fromWorkEffortId: made.sub, toWorkEffortId: "IRON-9", workEffortAssocTypeEnumId: "WeatRelatesTo"})
         const stale = remove("BOSS_30_ASSOC_1")
         const removed = remove(links[0].workEffortAssocId)
-        return { four, three, added, self, linked, stale, removed,
+        // an inward link (Blocks) posts this item with the link's own two ends
+        const inwardForm = (three.output.match(/<m-form action="[^"]*removeLink"[^]*?<\/m-form>/) || [""])[0]
+        const inward = Object.fromEntries(Array.from(inwardForm.matchAll(/name="(\w+)" value="([^"]*)"/g)).map(match => [match[1], match[2]]))
+        return { four, three, added, self, linked, stale, removed, inward,
             left: current("mantle.work.effort.WorkEffortAssoc", { workEffortId: made.sub, workEffortAssocTypeEnumId: "WeatRelatesTo" }).length }
     },
-    then({ four, three, added, self, linked, stale, removed, left }) {
+    then({ four, three, added, self, linked, stale, removed, inward, left }) {
+        inward.workEffortId == "IRON-3"
+        inward.fromWorkEffortId == "IRON-4"
+        inward.toWorkEffortId == "IRON-3"
         stale.errors.includes("Reload the work item link")
         four.status == 200
         four.output.includes("Blocked by")
@@ -447,7 +453,9 @@ feature("Joe links IRON-10 as blocking an item he sees but may not change: refus
         const out = as("joe.developer", () => ({
             blocks: post("WorkItems/WorkItemDetail/addLink", { workEffortId: "IRON-10", kind: "blocks", otherWorkEffortId: "BOSS_TEST_VIEW-1" }),
             blockedBy: post("WorkItems/WorkItemDetail/addLink", { workEffortId: "IRON-10", kind: "blockedBy", otherWorkEffortId: "BOSS_TEST_VIEW-1" }),
+            clone: post("WorkItems/WorkItemDetail/cloneTask", { workEffortId: "BOSS_TEST_VIEW-1" }),
         }))
+        out.projectItems = all("mantle.work.effort.WorkEffort", { rootWorkEffortId: "BOSS_TEST_VIEW" }).length
         out.waits = current("mantle.work.effort.WorkEffortAssoc", { workEffortId: "BOSS_TEST_VIEW-1", workEffortAssocTypeEnumId: "WeatDependsOn" }).length
         out.mine = current("mantle.work.effort.WorkEffortAssoc", { workEffortId: "IRON-10", toWorkEffortId: "BOSS_TEST_VIEW-1" }).length
         const reverse = sys(() => call("create#mantle.work.effort.WorkEffortAssoc", {workEffortId: "BOSS_TEST_VIEW-1",
@@ -464,7 +472,9 @@ feature("Joe links IRON-10 as blocking an item he sees but may not change: refus
         })
         return out
     },
-    then({ blocks, blockedBy, waits, mine, remove, unchanged }) {
+    then({ blocks, blockedBy, waits, mine, remove, unchanged, clone, projectItems }) {
+        clone.errors.includes("You may not add tasks to or take them out of project BOSS_TEST View only")
+        projectItems == 1
         remove.errors != ""
         unchanged == 1
         blocks.errors.includes("IRON-10 blocks BOSS_TEST_VIEW-1 changes the schedule of BOSS_TEST_VIEW-1, which you may not change")
@@ -474,21 +484,26 @@ feature("Joe links IRON-10 as blocking an item he sees but may not change: refus
     },
 })
 
-feature("Move to project takes the item with its sub-items to a project the user is on; Delete for the owner of an item with no time", {
+feature("Clone numbers the copy in the project; Move to project takes the item with its sub-items to a project the user is on; Delete for the owner of an item with no time", {
     allowMessageErrors: true,
     when() {
         const parent = post("WorkItems/List/quickAdd", { workEffortName: "BOSS_TEST Mover", projectId: "IRON", keep: "{}" })
         const mover = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Mover" })[0]
         post("WorkItems/WorkItemDetail/addSubItem", { workEffortId: mover.workEffortId, workEffortName: "BOSS_TEST Mover child" })
         const child = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Mover child" })[0]
+        const cloned = post("WorkItems/WorkItemDetail/cloneTask", { workEffortId: child.workEffortId })
+        const copyId = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Mover child (copy)" })[0]?.workEffortId
+        post("WorkItems/WorkItemDetail/deleteTask", { workEffortId: copyId })
         const moved = post("WorkItems/WorkItemDetail/moveToProject", { workEffortId: mover.workEffortId, rootWorkEffortId: "ACME" })
         const withChild = post("WorkItems/WorkItemDetail/deleteTask", { workEffortId: mover.workEffortId })
         const childDeleted = post("WorkItems/WorkItemDetail/deleteTask", { workEffortId: child.workEffortId })
-        return { parent, moved, withChild, childDeleted, moverRow: one("mantle.work.effort.WorkEffort", { workEffortId: mover.workEffortId }),
+        return { parent, cloned, copyId, moved, withChild, childDeleted, moverRow: one("mantle.work.effort.WorkEffort", { workEffortId: mover.workEffortId }),
             childRow: one("mantle.work.effort.WorkEffort", { workEffortId: child.workEffortId }) }
     },
-    then({ parent, moved, withChild, childDeleted, moverRow, childRow }) {
+    then({ parent, cloned, copyId, moved, withChild, childDeleted, moverRow, childRow }) {
         parent.errors == ""
+        cloned.errors == ""
+        /^IRON-\d+$/.test(copyId)
         moved.errors == ""
         moverRow.rootWorkEffortId == "ACME"
         withChild.errors.includes("sub-tasks")

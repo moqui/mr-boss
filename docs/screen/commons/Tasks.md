@@ -46,7 +46,8 @@ as the main one, then the due date, the priority and the assignees.
   empty removes it.
 - **Add to Today** shows it on your Today panel, clearing a snooze, and makes it due today when it had no due date or
   a later one (which only its owner or an assignee may do).
-- Under **More**: **Clone** makes a copy for you, In Planning, with its files and notes but no time or other people.
+- Under **More**: **Clone** makes a copy for you, In Planning, with its files and notes but no time or other people; in
+  a project it takes the project's next number, and you must be on the project.
   **Convert to request** drafts a request from the task, linked to it; the task stays. **Delete** is for the task's
   owner, only while it has no time, sub-tasks, comments or files: otherwise cancel it.
 
