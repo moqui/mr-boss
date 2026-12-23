@@ -3,20 +3,8 @@
 // on HIRE; impl-projects.md F1), what the searches for a parent, a sub-item, a link or a taker of time name, its people, a clone,
 // a move to another project with the subtree, and a delete, with the time it moves. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItemLinks
-const {detail, post, sys, as, one, all, current, keep, itemOfNobody, projectsRoot, postTo} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const {detail, post, sys, as, one, all, current, keep, itemOfNobody, postTo, ask, pageOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const made = {}
-// a service as Projects' screens call it
-function ask(name, parameters) {
-    ec.artifactExecution.push(projectsRoot, "AT_XML_SCREEN", "AUTHZA_VIEW", true)
-    try {
-        return {...call("ironstone." + name, parameters), errors: ec.message.getErrorsString() || ""}
-    } catch (error) {
-        return {errors: String(error.message || error)}
-    } finally {
-        ec.artifactExecution.pop()
-        ec.message.clearErrors()
-    }
-}
 
 spec({
     setupSpec() {
@@ -26,11 +14,13 @@ spec({
     },
 })
 
-feature("the links tab: IRON-4 is blocked by IRON-3 a day after it; a link added and removed", {
+feature("the links: IRON-4 is blocked by IRON-3 a day after it, and the lag is edited there; a link added and removed", {
     allowMessageErrors: true,
     when() {
-        const four = detail({ workEffortId: "IRON-4", tab: "links" })
-        const three = detail({ workEffortId: "IRON-3", tab: "links" })
+        const [four, three] = ["IRON-4", "IRON-3"].map((id) => pageOf(id).links.map(({kindText, text, lagText}) => [kindText, text, lagText].join("|")))
+        const lagOf = (value) => { const saved = post("WorkItems/WorkItemDetail/saveLag", {workEffortId: "IRON-4", kind: "blockedBy", otherWorkEffortId: "IRON-3", value})
+            return [saved.json.valueText, pageOf("IRON-4").links[0].lagText] }
+        const lags = [lagOf("3"), lagOf("1")]
         const added = post("WorkItems/WorkItemDetail/addLink", { workEffortId: made.sub, kind: "relatesTo", otherWorkEffortId: "IRON-9" })
         const self = post("WorkItems/WorkItemDetail/addLink", { workEffortId: made.sub, kind: "relatesTo", otherWorkEffortId: made.sub })
         const links = current("mantle.work.effort.WorkEffortAssoc", { workEffortId: made.sub, workEffortAssocTypeEnumId: "WeatRelatesTo" })
@@ -39,22 +29,18 @@ feature("the links tab: IRON-4 is blocked by IRON-3 a day after it; a link added
             fromWorkEffortId: made.sub, toWorkEffortId: "IRON-9", workEffortAssocTypeEnumId: "WeatRelatesTo"})
         const stale = remove("BOSS_30_ASSOC_1")
         const removed = remove(links[0].workEffortAssocId)
-        // an inward link (Blocks) posts this item with the link's own two ends
-        const inwardForm = (three.output.match(/<m-form action="[^"]*removeLink"[^]*?<\/m-form>/) || [""])[0]
-        const inward = Object.fromEntries(Array.from(inwardForm.matchAll(/name="(\w+)" value="([^"]*)"/g)).map(match => [match[1], match[2]]))
-        return { four, three, added, self, linked, stale, removed, inward,
+        // an inward link (Blocks) has the link's own two ends
+        const inward = pageOf("IRON-3").links[0]
+        return { lags, four, three, added, self, linked, stale, removed, inward,
             left: current("mantle.work.effort.WorkEffortAssoc", { workEffortId: made.sub, workEffortAssocTypeEnumId: "WeatRelatesTo" }).length }
     },
-    then({ four, three, added, self, linked, stale, removed, inward, left }) {
-        inward.workEffortId == "IRON-3"
+    then({ lags, four, three, added, self, linked, stale, removed, inward, left }) {
         inward.fromWorkEffortId == "IRON-4"
         inward.toWorkEffortId == "IRON-3"
         stale.errors.includes("Reload the work item link")
-        four.status == 200
-        four.output.includes("Blocked by")
-        four.output.includes("IRON-3 Expand and collapse rows")
-        three.output.includes("Blocks")
-        three.output.includes("IRON-4 Drag to re-parent")
+        four == ["Blocked by|IRON-3 Expand and collapse rows|1 d"]
+        three == ["Blocks|IRON-4 Drag to re-parent|1 d"]
+        lags == [["3 d", "3 d"], ["1 d", "1 d"]]
         added.errors == ""
         linked == ["IRON-9"]
         self.errors.includes("not linked to itself")
@@ -67,8 +53,8 @@ feature("Joe Developer, on IRON's team, sees and changes IRON-10; HIRE-1 of the 
     allowMessageErrors: true,
     when() {
         const out = as("joe.developer", () => ({
-            iron: detail({ workEffortId: "IRON-10" }), hire: detail({ workEffortId: "HIRE-1" }),
-            edit: post("WorkItems/WorkItemDetail/saveWorkItem", { workEffortId: "IRON-10", priority: "4" }),
+            iron: pageOf("IRON-10"), hire: detail({ workEffortId: "HIRE-1" }),
+            edit: post("WorkItems/WorkItemDetail/Edit/save", { workEffortId: "IRON-10", readValues: '{"priority":"5"}', priority: "4" }),
         }))
         out.priority = one("mantle.work.effort.WorkEffort", { workEffortId: "IRON-10" }).priority
         // an event of no project, by the id a person types: named to those on it, not to Joe
@@ -82,9 +68,7 @@ feature("Joe Developer, on IRON's team, sees and changes IRON-10; HIRE-1 of the 
     },
     then({ iron, hire, edit, priority, named }) {
         named == { john: [true, true], joe: [false, true] }
-        iron.status == 200
-        iron.output.includes("Write the getting started guide")
-        iron.output.includes("WorkItemEditDialog")
+        iron.available && iron.may.edit && iron.item.name == "Write the getting started guide"
         hire.output.includes("is not available")
         !hire.output.includes("List the roles for next year")
         edit.errors == ""
@@ -137,7 +121,7 @@ feature("Joe links IRON-10 as blocking an item he sees but may not change: refus
     },
 })
 
-feature("Clone numbers the copy in the project; Move to project takes the item with its sub-items to a project the user is on; Delete for the owner of an item with no time", {
+feature("Clone numbers the copy in the project; Move to project takes the item with its sub-items to a project the user is on; Delete for the owner of an item with no time, its links and labels with it", {
     allowMessageErrors: true,
     when() {
         const parent = post("WorkItems/List/quickAdd", { workEffortName: "BOSS_TEST Mover", projectId: "IRON", keep: "{}" })
@@ -146,21 +130,32 @@ feature("Clone numbers the copy in the project; Move to project takes the item w
         const child = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Mover child" })[0]
         const cloned = post("WorkItems/WorkItemDetail/cloneTask", { workEffortId: child.workEffortId })
         const copyId = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Mover child (copy)" })[0]?.workEffortId
-        post("WorkItems/WorkItemDetail/deleteTask", { workEffortId: copyId })
+        const remove = (workEffortId) => post("WorkItems/WorkItemDetail/Delete/deleteItem", { workEffortId }).errors
+        const copyLinks = () => [{ workEffortId: copyId }, { toWorkEffortId: copyId }].reduce((sum, ends) => sum + all("mantle.work.effort.WorkEffortAssoc", ends).length, 0)
+        const deletion = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemDelete.js")
+        post("WorkItems/WorkItemDetail/addLink", { workEffortId: copyId, kind: "relatesTo", otherWorkEffortId: "IRON-9" })
+        post("WorkItems/WorkItemDetail/addLabel", { workEffortId: copyId, labelId: "BOSS_DEMO_LBL_UI" })
+        // a request it serves would lose its work: it keeps the item
+        sys(() => call("create#mantle.request.RequestWorkEffort", { requestId: "BOSS_DEMO_PREQ_IRON1", workEffortId: copyId }))
+        const forRequest = remove(copyId)
+        sys(() => call("delete#mantle.request.RequestWorkEffort", { requestId: "BOSS_DEMO_PREQ_IRON1", workEffortId: copyId }))
+        const copy = { forRequest, goes: sys(() => deletion.goesWith(copyId)), links: copyLinks(), errors: remove(copyId), linksLeft: copyLinks(), row: one("mantle.work.effort.WorkEffort", { workEffortId: copyId }) }
         const moved = post("WorkItems/WorkItemDetail/moveToProject", { workEffortId: mover.workEffortId, rootWorkEffortId: "ACME" })
-        const withChild = post("WorkItems/WorkItemDetail/deleteTask", { workEffortId: mover.workEffortId })
-        const childDeleted = post("WorkItems/WorkItemDetail/deleteTask", { workEffortId: child.workEffortId })
-        return { parent, cloned, copyId, moved, withChild, childDeleted, moverRow: one("mantle.work.effort.WorkEffort", { workEffortId: mover.workEffortId }),
+        const withChild = remove(mover.workEffortId)
+        const childDeleted = remove(child.workEffortId)
+        return { copy, parent, cloned, copyId, moved, withChild, childDeleted, moverRow: one("mantle.work.effort.WorkEffort", { workEffortId: mover.workEffortId }),
             childRow: one("mantle.work.effort.WorkEffort", { workEffortId: child.workEffortId }) }
     },
-    then({ parent, cloned, copyId, moved, withChild, childDeleted, moverRow, childRow }) {
+    then({ copy, parent, cloned, copyId, moved, withChild, childDeleted, moverRow, childRow }) {
         parent.errors == ""
         cloned.errors == ""
         /^IRON-\d+$/.test(copyId)
         moved.errors == ""
         moverRow.rootWorkEffortId == "ACME"
-        withChild.errors.includes("sub-tasks")
-        childDeleted.errors == ""
+        copy == { forRequest: copy.forRequest, goes: "1 link and 1 label", links: 1, errors: "", linksLeft: 0, row: null }
+        copy.forRequest.includes("has requests, so it is not deleted")
+        withChild.includes("has sub-items, so it is not deleted")
+        childDeleted == ""
         childRow == null
     },
 })
@@ -181,7 +176,7 @@ feature("the searches of an item name only what the user sees: the parent, sub-i
         return {
             john: uses(middle),
             joe: as("joe.developer", () => ({...uses(middle), hidden: uses(ids.hidden),
-                screen: post("WorkItems/WorkItemDetail/parentSearch", {workEffortId: middle, term: "boss_test pick"}, "get").json,
+                screen: post("WorkItems/WorkItemDetail/itemSearch", {workEffortId: middle, use: "parent", term: "boss_test pick"}, "get").json,
                 // from a request in Commons, where Projects' entity filters do not apply
                 request: postTo("component://mr-boss/screen/Commons.xml")("Requests/RequestDetail/workItemSearch", {term: "boss_test pick"}, "get")
                     .json.map(({value}) => names[value]).sort().join(),
@@ -196,7 +191,7 @@ feature("the searches of an item name only what the user sees: the parent, sub-i
         joe.link == "acme,cancelled,done,low,other,top"
         joe.moveTime == "low,other,top"
         joe.hidden == {parent: "", subItem: "", link: "", moveTime: ""}
-        joe.screen.map(({value}) => value).sort() == ["", top, other, done].sort()
+        joe.screen.map(({value}) => value).sort() == [top, other, done].sort()
         joe.request == "acme,cancelled,done,low,middle,other,top"
         joe.hire == []
         joe.key == "IRON-1"

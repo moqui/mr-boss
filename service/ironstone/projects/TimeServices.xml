@@ -1083,21 +1083,25 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="get" noun="ItemTime">
-        <description>WorkItemDetail's All time box in Projects (design-projects.md §5 WorkItemDetail: everyone's time, rates for those
-            who manage money): every entry on a work item the user sees (mantle.work.TaskServices.get#TaskAccess app projects), the
-            latest first (100 at most), with who, the day, hours, work type, billable and the comment, the week's status, and the
+        <description>The time logged on a work item the user sees (design-projects.md §5 WorkItemDetail, AllTime): in Projects
+            everyone's (app projects of mantle.work.TaskServices.get#TaskAccess), in Commons (app commons) the user's own; the
+            latest entries first (100 at most), with who, the day, hours, work type, billable and the comment, the week's status, and the
             client and worker amounts for the Projects managers and ADMIN (the worker amount of an employee's time, employed on its
             date or now, is pay: only with PAYROLL_VIEW, mantle.humanres.EmploymentServices.get#PayRateAccess); the totals by person. Nothing for a client (PROJECT_CLIENT:
             impl-projects.md P10b): its hours are ProjectDetail's Hours (get#ClientHours), without names, comments or rates.</description>
-        <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="app" default-value="projects"><description>commons or projects</description></parameter>
+        </in-parameters>
         <out-parameters><parameter name="itemTime" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             itemTime = null
             if (!ec.user.userId || ec.user.hasPermission('PROJECT_CLIENT')) return
             const L = (text) => ec.l10n.localize(text)
-            const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'check', app: 'projects'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'check', app: app}).call() || {}
             if (!access.visible) return
-            const money = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
+            const all = app === 'projects'
+            const money = all && ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             const n = (value) => value == null ? '' : ec.l10n.format(value, '#,##0.##')
             const money2 = (value) => value == null ? '' : ec.l10n.format(value, '#,##0.00')
             const fmt = (millis, pattern) => millis == null ? '' : ec.l10n.format(String(millis), pattern)
@@ -1115,7 +1119,8 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 const sheets = {}
                 const sheetOf = (id) => { if (!id) return null; if (!(id in sheets)) sheets[id] = ec.entity.find('mantle.work.time.Timesheet').condition('timesheetId', id).one(); return sheets[id] }
-                const entries = Array.from(ec.entity.find('mantle.work.time.TimeEntry').condition('workEffortId', workEffortId).orderBy('-fromDate').limit(1000).list())
+                const entries = Array.from(ec.entity.find('mantle.work.time.TimeEntry').condition('workEffortId', workEffortId)
+                        .condition(all ? {} : {partyId: ec.user.userAccount?.partyId || '_NONE_'}).orderBy('-fromDate').limit(1000).list())
                 // the worker amount of an employee's time (employed on its date or now) is pay: only with PAYROLL_VIEW, asked once
                 const payHidden = new Set(money ? Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess')
                         .parameters({entryList: entries.slice(0, 100).map((entry) => ({key: entry.timeEntryId, partyId: entry.partyId,
@@ -1139,7 +1144,7 @@ along with this software (see the LICENSE.md file). If not, see
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
             itemTime = {rowList: rows, ratesShown: money, totalText: n(Math.round(total * 100) / 100), count: count, more: count > rows.length,
                 peopleText: Object.values(people).sort((a, b) => b.hours - a.hours).map((person) => person.name + ' ' + n(Math.round(person.hours * 100) / 100) + ' h').join(' · '),
-                listUrl: '/qapps/Projects/Time/TimeEntries?list=all&itemId=' + encodeURIComponent(workEffortId)}
+                listUrl: all ? '/qapps/Projects/Time/TimeEntries?list=all&itemId=' + encodeURIComponent(workEffortId) : null}
         ]]></script></actions>
     </service>
 

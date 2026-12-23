@@ -246,7 +246,8 @@ along with this software (see the LICENSE.md file). If not, see
             (purpose) label and icon, the status (label and color), the project, the parent, the assignees (assigneePartyId the
             first, the board's group), the milestone and release (milestoneId, releaseId), the labels, the due date as text and
             as a day (the calendar's), the hours and points, the roll-up of the subtree (mantle.work.ProjectServices
-            get#WorkItemTree: childCount, totalEstimatedWorkTime, totalRemainingWorkTime, totalActualWorkTime, doneOfTotal),
+            get#WorkItemTree: childCount, totalEstimatedWorkTime, totalRemainingWorkTime, totalActualWorkTime, doneOfTotal; rows
+            that come from it, with a childCount, bring theirs),
             whether it repeats, and whether the user may change it (canUpdate, as get#TaskAccess with app projects has it).</description>
         <in-parameters>
             <parameter name="taskList" type="List"/>
@@ -336,7 +337,9 @@ along with this software (see the LICENSE.md file). If not, see
                     .condition('workEffortId', 'in', ids).list()) recurring.add(link.workEffortId)
             // the roll-ups of the subtrees
             const rollups = {}
-            try {
+            const summed = tasks.every((task) => task.childCount != null)
+            if (summed) for (const task of tasks) rollups[task.workEffortId] = task
+            else try {
                 for (const row of ec.service.sync().name('mantle.work.ProjectServices.get#WorkItemTree').parameters({workEffortIds: ids}).call()?.workItemList || [])
                     rollups[row.workEffortId] = row
             } catch (err) {
@@ -398,7 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                 try { shareHours = Array.from(ec.service.sync().name('mantle.work.ProjectServices.get#ClientProjectInfo').call()?.shareHoursProjectIds || []) }
                 catch (err) { shareHours = [] } finally { ec.message.clearErrors(); ec.message.popErrors() }
                 for (const row of rowList) if (!shareHours.includes(row.rootWorkEffortId)) Object.assign(row, {actualWorkTime: null, actualText: '',
-                    actualWorkTime_display: '', totalActualWorkTime: null, totalActualText: ''})
+                    actualWorkTime_display: '', totalActualWorkTime: null, totalActualText: '', hoursShared: false})
             }
         ]]></script></actions>
     </service>
@@ -491,7 +494,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId, need: 'check', app: 'projects'}).call()
                 if (!access?.visible) return
                 const item = access.workEffort
-                if (use === 'moveTime') conditions.push(ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemTime.js').takers(item))
+                if (use === 'moveTime') conditions.push(ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemDelete.js').takers(item))
                 else if (use !== 'link') conditions.push(cf.makeCondition('rootWorkEffortId', 'equals', item.rootWorkEffortId || '_NONE_'),
                     cf.makeCondition('statusId', 'not-in', ['WeClosed', 'WeCancelled']))
                 const left = new Set([workEffortId])
@@ -664,10 +667,10 @@ along with this software (see the LICENSE.md file). If not, see
                     if (!update({description: value == null ? null : String(value)})) return
                     valueText = text; message = ec.l10n.localize('Description saved')
                 } else if (field === 'type') {
-                    const purpose = ec.entity.find('moqui.basic.Enumeration').condition('enumId', text).useCache(true).one()
-                    if (purpose == null || purpose.enumTypeId !== 'WorkEffortPurpose') { ec.message.addError(ec.resource.expand('${text} is not a work item type', '', {text})); return }
+                    const purpose = edit.types().find(({key}) => key === text)
+                    if (!purpose) { ec.message.addError(ec.resource.expand('${text} is not a work item type', '', {text})); return }
                     if (!update({purposeEnumId: text})) return
-                    valueText = purpose.description; message = ec.resource.expand('${name}: ${type}', '', {name, type: purpose.description})
+                    valueText = purpose.text; message = ec.resource.expand('${name}: ${type}', '', {name, type: purpose.text})
                 } else if (field === 'resolution') {
                     const resolution = ec.entity.find('moqui.basic.Enumeration').condition('enumId', text).useCache(true).one()
                     if (resolution == null || resolution.enumTypeId !== 'WorkEffortResolution') { ec.message.addError(ec.resource.expand('${text} is not a resolution', '', {text})); return }
@@ -723,6 +726,88 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
 
+    <service verb="get" noun="WorkItemPage" allow-remote="false" transaction="ignore">
+        <description>What the page of a work item shows in the app of appRoot (screen/Shared/WorkItemDetail.xml; WorkItemPage.js,
+            WorkItemContexts.js): the header and its status bar, the facts, and what is in each section. available false: missing
+            says why and where to go. shows and may are the sections and the actions the user has there.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="appRoot" required="true"/>
+            <parameter name="peek" type="Boolean" default="false"><description>For the Peek pane: fewer sections</description></parameter>
+            <parameter name="allSubItems" type="Boolean" default="false"><description>Every sub-item, not the first ten</description></parameter>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="available" type="Boolean"/>
+            <parameter name="readOnly" type="Boolean"><description>Not available but for the app's own box, read only</description></parameter>
+            <parameter name="missing" type="Map"/>
+            <parameter name="app"><description>commons or projects: whose rule and fields the page has</description></parameter>
+            <parameter name="client" type="Boolean"/>
+            <parameter name="back" type="Map"/>
+            <parameter name="own" type="Map"/>
+            <parameter name="shows" type="Map"/>
+            <parameter name="may" type="Map"/>
+            <parameter name="item" type="Map"/>
+            <parameter name="statusBar" type="Map"/>
+            <parameter name="path" type="List"/>
+            <parameter name="factGroups" type="List"/>
+            <parameter name="rules" type="Map"><description>By field whether the app shows it, requires it, or why it is only read</description></parameter>
+            <parameter name="allFacts" type="Map"><description>Whether the user has the page show the empty facts too: on, and the
+                preferenceKey that keeps it; null when there are none</description></parameter>
+            <parameter name="labels" type="List"/>
+            <parameter name="people" type="List"/>
+            <parameter name="isFollowing" type="Boolean"/>
+            <parameter name="subItems" type="Map"/>
+            <parameter name="links" type="List"/>
+            <parameter name="time" type="Map"/>
+            <parameter name="requests" type="List"/>
+            <parameter name="records" type="List"/>
+            <parameter name="hasRequirements" type="Boolean"/>
+            <parameter name="hasFiles" type="Boolean"/>
+            <parameter name="hasCode" type="Boolean"/>
+            <parameter name="recurrence" type="Map"/>
+            <parameter name="issue" type="Map"/>
+        </out-parameters>
+        <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemPage.js')
+                .page({workEffortId, appRoot, peek, allSubItems}))</script></actions>
+    </service>
+    <service verb="check" noun="WorkItemContext" allow-remote="false" read-only="true" transaction="ignore">
+        <description>Whether the current user has a work item in the app of appRoot, and there the part named: a section or an action
+            of its page (WorkItemContexts.js). Refused otherwise, in the same words for an item that does not exist
+            (RECORD_UNAVAILABLE). Each screen under the page asks it, and the root of an app for the item's Chatter and files.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="appRoot" required="true"/>
+            <parameter name="part"/>
+            <parameter name="itemId"><description>A sub-item the caller goes on with: one that is not under the work item, at any
+                depth, is refused in the same words</description></parameter>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="recordId"/>
+            <parameter name="app"><description>commons or projects: whose rule and fields the item has there</description></parameter>
+            <parameter name="shows" type="Map"/>
+            <parameter name="may" type="Map"/>
+        </out-parameters>
+        <actions><script>
+            const context = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemContexts.js').required(workEffortId, appRoot, part, itemId)
+            recordId = workEffortId
+            ;({app, shows, may} = context)
+        </script></actions>
+    </service>
+    <service verb="get" noun="WorkItemFieldValue" allow-remote="false">
+        <description>A field of a work item as the page edits it in its place, for one who may change the item: answer has the value
+            and allowEmpty, or for a field with a list the options and the one selected.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="field" required="true"/>
+            <parameter name="app" default-value="projects"><description>commons or projects</description></parameter>
+        </in-parameters>
+        <out-parameters><parameter name="answer" type="Map"/></out-parameters>
+        <actions>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId, need:'update', app}" out-map="access"/>
+            <if condition="ec.message.hasError()"><return/></if>
+            <script>answer = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemPage.js').fieldValue(access.workEffort, field, app)</script>
+        </actions>
+    </service>
     <service verb="get" noun="WorkItemEdit">
         <description>The values the Edit form of a work item is opened with, by the field names of update#WorkItem, for one who may
             change it: the form posts them back in readValues, so update#WorkItem can tell what changed meanwhile.</description>
@@ -734,6 +819,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="values" type="Map"/>
             <parameter name="fieldRules" type="Map"><description>What the form does with each field in the app: {shown, required,
                 readOnly (why it is only read)} (WorkItemEdit.js)</description></parameter>
+            <parameter name="options" type="Map"><description>The options of each field that has a list of them, {key, text}</description></parameter>
         </out-parameters>
         <actions>
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
@@ -741,6 +827,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>
                 const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
                 values = edit.values(workEffortId)
+                options = edit.formOptions(access.workEffort, app, values)
                 fieldRules = edit.fieldRules(access.workEffort, access.workEffort.purposeEnumId, app)
             </script>
         </actions>

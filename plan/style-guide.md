@@ -304,12 +304,19 @@ One record with its parts and actions. Most screens of most apps.
   `subscreens-panel type="tab"` for the parts, or `container-box`es on one page when there are three or fewer;
   `chatter` (§8) as the right column from 1440 px and as the last tab below. Nothing of the body sits loose on
   the page: a description or a list goes in a box.
+- A record that is read whole and worked on all day (a work item) is **one page without tabs**: under the header,
+  `m-record-body` holding `m-record-columns`, with `m-record-main` (the facts, then the parts as boxes), `m-record-side` (people,
+  time, related records; a column at the right from 1100 px of the page's own width) and `m-record-last` (Chatter, under the
+  main column, with `hide` for what the page shows itself). A section with nothing in it is not drawn; a row of flat buttons
+  under the main column starts one. The facts are `m-field-text` rows in an `m-fact-grid`, each an `editable`; those with no
+  value but for the main ones are left out until `m-show-all` at the foot of the grid shows them. What is large or seldom asked
+  for (all fields, every time entry) is a dialog that loads when opened (`dynamic-dialog`), or a `dynamic-container`.
 - Rules: one primary action, chosen by status (Approve when created, Ship when approved); every
   status change confirms; the header card shows what every role needs (identifier, status, who,
   when, total); an `include-screen` or `section-include` for parts shared with other details
   (addresses, payments); read-only roles see the same layout with the actions and the inline
   edits gone, never a different screen.
-- Phone: tabs scroll; boxes stack; Chatter is a tab.
+- Phone: tabs scroll; boxes stack; Chatter is a tab, or last on a page without tabs.
 
 ### 3.4 360
 

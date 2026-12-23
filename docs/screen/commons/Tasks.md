@@ -11,7 +11,7 @@ can go back In Progress too, and a Cancelled or Closed one can be opened again. 
 **Approved** and **Closed**, and for a development project **In Review** and **In Testing**; a task in one of those
 shows it here. Approved and Closed are set only in Projects; a task in review or testing moves on here along its flow.
 A task is open until it is Complete, Closed or Cancelled. Each move follows the task's status flow, which may refuse
-one. A task is not completed while a sub-task or a task it is blocked by is open, and not cancelled while a sub-task is;
+one. A task is not completed while a sub-item or a task it is blocked by is open, and not cancelled while a sub-item is;
 the message names them.
 
 ### The lists
@@ -39,36 +39,34 @@ The list, board and calendar show the same tasks, with the same chips and find.
 
 ### A task
 
-A task shows its name, its status as a row of stages (In Planning, In Progress, Complete) with a button for each move
+A task is one page: its name, its status as a row of stages (In Planning, In Progress, Complete) with a button for each move
 its flow allows (such as **Begin**, **Hold**, **Resume**, **Complete**, **Cancel** and **Re-open**), the next stage
-as the main one, then the due date, the priority and the assignees.
+as the main one, then its **Details**. The name, the priority, the assignees and the due date are changed where they stand:
+click one, or Enter on it. When someone changed the same field since you opened it, nothing is saved and the message says who
+and to what. **Show all fields** shows the facts that have no value too, until **Show fewer**.
 
-- **Reassign** gives the task to another person in place of its current assignees. **Set due** changes the due date;
-  empty removes it.
+- **Edit** has all the fields with a note and the time you spent in one dialog, saved together.
+- **Log time** records hours after the fact, with what was done. **Start timer** and **Stop timer** record time as you
+  work; one timer runs at a time, so starting it here stops it on another task.
 - **Add to Today** shows it on your Today panel, clearing a snooze, and makes it due today when it had no due date or
   a later one (which only its owner or an assignee may do).
 - Under **More**: **Clone** makes a copy for you, In Planning, with its files and notes but no time or other people; in
   a project it takes the project's next number, and you must be on the project.
   **Convert to request** drafts a request from the task, linked to it; the task stays. **Delete** is for the task's
-  owner, only while it has no time, sub-tasks, comments or files: otherwise cancel it.
+  owner, and only for one with no sub-items, comments, files or requests: otherwise cancel it. Its links go with it. Logged
+  time moves to another open task of the same project, so a task with time that is in no project is not deleted.
 
-The tabs:
+Under the details are the description, the **Sub-items** and the **Files**; a row of buttons (**Sub-item**, **Description**,
+**File**) starts what the task has not yet. Beside them, or below them on a small screen, are **People** with their
+roles (**Add**, **Watch**), **Time** (your own entries on the task, and a timer that runs) and **Related** (the request,
+contact, order or other record the task was made from).
 
-- **Overview**: **Details** (with **Edit** for the name, purpose, priority, due date and description), the project and
-  the task it is part of, **Linked records** (the request, contact, order or other record the task was made from) and
-  **People** with their roles.
-- **Sub-tasks**: the tasks under this one; **Add a sub-task**.
-- **Time**: your own time on the task, with your total and the task's total. **Clock in** and **Clock out** record
-  time as you work; you are clocked in on one task at a time, so clocking in here stops your time on another, and the
-  tab names another task you are clocked in on. **Add time** records hours after the fact, with what was done. An
-  entry of yours that is not invoiced can be removed.
-- **Files**: the task's files.
-- **Chatter**: notes, messages and activities on the task, its changes and the time logged on it; it sits beside the
-  overview on a wide screen. The buttons above it show only comments, changes or time, and your choice stays. You can
-  send files with a note, quote a comment, copy a link to it, and react to another person's note.
+**Chatter** is last: notes, messages and activities on the task, its changes and the time logged on it. The buttons above it
+show only comments, changes or time, and your choice stays. You can send files with a note, quote a comment, copy a link to
+it, and react to another person's note.
 
 ### Who may change a task
 
-The task's owner and its assignees change it: its status, details, due date, assignees, sub-tasks and time. Others
+The task's owner and its assignees change it: its status, details, due date, assignees, sub-items and time. Others
 who see it (watchers, people of its records) read it and add notes to its Chatter. A task you may not see shows as
 not available. A task in a closed project cannot be changed.

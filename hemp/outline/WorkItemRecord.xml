@@ -14,10 +14,15 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <screen-outline title="Task or work item" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
-    <description>One page for a task in Commons and a work item in Projects. Other apps open it for the tasks of
-        their own records, such as a case, a deal or a checklist, with the way back to them. How a work item is broken
-        down and coded is in an outline of its own.</description>
+    <description>One page, without tabs, for a task in Commons and a work item in Projects: the head, then what is known of
+        it, its parts, its links and the conversation, and beside them the people, the time, the code and the records. A
+        section with nothing in it is not drawn; a button starts it. Other apps open it for the tasks of their own records,
+        such as a case, a deal or a checklist, with the way back to them; no app shows a task it has not. The Peek pane has a
+        shorter one. How a work item is broken down and coded is in an outline of its own.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/WorkItemDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/WorkItemDetail/Edit.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/WorkItemDetail/Delete.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/WorkItemDetail/AllTime.xml"/>
     <link type="code" file="template/ManufacturingRequestParts.xml"/>
     <link type="code" file="template/PeopleWorkItem.xml"/>
     <link type="code" file="template/WorkRequirementParts.xml"/>
@@ -34,60 +39,63 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#changeStatus:any"/>
         </element>
-        <element id="e5grc" kind="form" label="Reassign, Set due, Add to Today, Edit">
-            <interaction>given to someone else or taken, put to another day or to today; in Projects also its type,
-                estimate, milestone, release, sprint and who may see it</interaction>
+        <element id="e5grc" kind="form" label="Edit, Add to Today, Move to project">
+            <shows>all that may be changed of it in one dialog, with a note and the time spent if one likes</shows>
+            <interaction>several fields changed and saved together, put on today's list, or taken to another project with
+                its parts</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
             <response>an edit is saved whole or not at all; a field that someone else changed since it was opened is
-                named, with who changed it; those who follow the task, do it or reported it are told of each save by
+                named, with who changed it, and what was typed is kept; those who follow the task, do it or reported it are told of each save by
                 someone else, once, and only of what they may see</response>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskReassign"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskSetDue"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskEdit"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemEdit"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#reassign:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#setDue:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addToToday:any"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#assignToMe:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#updateTask:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#saveWorkItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#moveToProject:any"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemMove"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail/Edit.xml#save:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail/Edit.xml#WorkItemEditForm"/>
         </element>
         <element id="echrq" kind="form" label="Repeat">
             <interaction>how often, until when, and whether it counts from the day it was due or done</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#a6npx"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemRepeat"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#setRepeat:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemRepeat"/>
         </element>
         <element id="ercco" kind="button" label="Clone, Convert to request, Delete, Watch">
-            <response>only a task with no time on it is deleted</response>
+            <response>a deleted task takes its links and labels along; time logged on it goes to another item of the project;
+                one with parts, requests or a branch is not deleted</response>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addToToday:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#moveToProject:any"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#cloneTask:any"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#convertToRequest:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#deleteTask:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#watch:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#unwatch:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemMove"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail/Delete.xml#deleteItem:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail/Delete.xml#WorkItemDelete"/>
         </element>
     </section>
     <section id="sevc1" title="Overview">
-        <element id="elj15" kind="table" label="Details, People, Linked records">
-            <shows>what is to be done, for whom, and the records it is about; in People, the checklist it is a step
-                of, and the exit interview if that is the step</shows>
+        <element id="elj15" kind="table" label="Details, Description, Records">
+            <shows>what is to be done, by when, and the records it is about; the facts that have no value but for the main
+                ones only when asked for, which is remembered; in People, the checklist it is a step of, and the exit
+                interview if that is the step</shows>
+            <interaction>a field, or the title, changed in its place; a label put on or taken off</interaction>
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
             <link type="designs" ref="story/WorkOnRecord#agb5p"/>
             <link type="designs" ref="mr-mantle:story/EmployPeople#akoze"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskFacts"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskPeople"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemDetails"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemPeople"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemRequestList"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemAddLabel"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#saveField:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#fieldValue:any"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addLabel:any"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#removeLabel:any"/>
+        </element>
+        <element id="ewhop" kind="table" label="People">
+            <shows>who made it, does it, watches it, or has another part in it, in a group each</shows>
+            <interaction>someone put on it in a role, or taken off; taken by oneself; watched or no longer</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#changePerson:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#watch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#unwatch:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemAddPerson"/>
         </element>
         <element id="esqts" kind="table" label="Requirements">
             <shows>what the work must meet, such as a standard, and whether it does</shows>
@@ -101,21 +109,16 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
     </section>
     <section id="sgzip" title="Time and talk">
-        <element id="eec5q" kind="form" label="Start timer, Clock in, Add time">
-            <shows>the user's own time on it, and for managers of the project everyone's with its amounts</shows>
+        <element id="eec5q" kind="form" label="Start timer, Log time, All time">
+            <shows>the user's own last entries, and that a timer runs, here or elsewhere; all of the time in a dialog, for
+                managers of the project everyone's with its amounts</shows>
             <interaction>a timer started and stopped, or hours given with what was done</interaction>
             <response>a timer that runs on another task stops</response>
             <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskAddTime"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskTime"/>
-            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#ItemTime"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#startTimer:any"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#stopTimer:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#clockIn:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#clockOut:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addTime:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#deleteTime:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail/AllTime.xml#ItemTime"/>
         </element>
         <element id="ejg2f" kind="table" label="Files, Chatter">
             <shows>beside the notes and messages, each save of the task with who changed what from what to what, its
@@ -125,6 +128,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="designs" ref="story/WorkOnRecord#a252s"/>
             <link type="target" ref="outline/RecordParts"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addFile:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemAddFile"/>
         </element>
     </section>
 </screen-outline>

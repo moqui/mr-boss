@@ -1,8 +1,64 @@
-/* The time of a work item that is moved to another item when the item is deleted (commons/TaskServices.xml delete#OwnTask).
- * The caller checks the user's right to delete the item. CC0 plus patent grant. */
-const {find} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+/* What a work item is deleted with (commons/TaskServices.xml delete#OwnTask): what keeps it from being deleted, the links that go
+ * with it, and its time, which goes to another item. The caller checks the user's right to delete the item. CC0 plus patent
+ * grant. */
+const {find, one} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const {DONE} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
 const ENTRY = "mantle.work.time.TimeEntry"
+const WORK = "mantle.work.effort.WorkEffort"
+const L = text => ec.l10n.localize(text)
+// What is lost with the item, so keeps it: the word for it and where it is, each entity with the field that names the item.
+const HOLD = [
+    ["sub-items", [WORK, "parentWorkEffortId"], [WORK, "rootWorkEffortId"]],
+    ["comments", [WORK + "CommEvent"]],
+    ["files", [WORK + "Content"]],
+    ["requests", ["mantle.request.RequestWorkEffort"]],
+    ["branches", [WORK + "GitRef"]],
+    ["commits", [WORK + "GitCommit"]],
+    ["merge requests", [WORK + "GitMergeRequest"]]
+]
+// What goes with it: its links and labels, its repeat rule and its place in a series, and who follows it.
+const RECORD = {recordEntityName: WORK}
+const LINKS = [
+    [WORK + "Assoc", "workEffortId"],
+    [WORK + "Assoc", "toWorkEffortId"],
+    [WORK + "CategoryAppl", "workEffortId"],
+    [WORK + "Record", "workEffortId"],
+    [WORK + "Record", "recordId", RECORD],
+    [WORK + "RecurrenceInstance", "workEffortId"],
+    [WORK + "Recurrence", "workEffortId"],
+    [WORK + "Reminder", "workEffortId"],
+    ["mantle.work.effort.WikiPageWorkEffort", "workEffortId"],
+    ["mantle.record.RecordFollower", "recordId", RECORD]
+]
+const rows = ([entity, field = "workEffortId", more = {}], workEffortId) => find(entity, {[field]: workEffortId, ...more})
+/* Why the item is not deleted, in a few words each; empty when it may be. Its time is no reason: it goes to another item. */
+function hindrances(workEffortId) {
+    const found = HOLD.filter(([, ...places]) => places.some(place => rows(place, workEffortId).count())).map(([word]) => L(word))
+    // private notes go with it, unsaid (Mantle's delete#WorkEffort)
+    const known = [WORK, WORK + "Party", ENTRY, "mantle.party.communication.CommunicationEvent"]
+    const settled = [...known, ...LINKS.map(([entity]) => entity), ...HOLD.flatMap(([, ...places]) => places.map(([entity]) => entity))]
+    return found.length || !one(WORK, {workEffortId})?.findRelatedFk(settled).length ? found : [L("other records")]
+}
+/* The links and labels that go with the item, in words: "2 links and 1 label"; empty for none. */
+function goesWith(workEffortId) {
+    const count = entity =>
+        LINKS.filter(([name]) => name === entity).reduce((sum, place) => sum + rows(place, workEffortId).count(), 0)
+    const [links, labels] = [count(WORK + "Assoc") + rows(LINKS[3], workEffortId).count(), count(WORK + "CategoryAppl")]
+    return [
+        links && ec.resource.expand(links === 1 ? "${count} link" : "${count} links", "", {count: links}),
+        labels && ec.resource.expand(labels === 1 ? "${count} label" : "${count} labels", "", {count: labels})
+    ]
+        .filter(Boolean)
+        .join(L(" and "))
+}
+/* Removes the links of the item; false with an error. */
+function unlink(workEffortId) {
+    return LINKS.every(place => {
+        for (const row of rows(place, workEffortId).list())
+            ec.service.sync().name("delete#" + place[0]).parameters(row.getPrimaryKeys()).call()
+        return !ec.message.hasError()
+    })
+}
 /* The condition for the work items that may take the time of an item: open, and in the item's own project, as the rates and the
  * billing of time are the project's. The time of an item of no project goes nowhere. */
 function takers(item) {
@@ -32,7 +88,7 @@ function moveAll(item, toWorkEffortId, app) {
     const call = (name, parameters) => ec.service.sync().name(name).parameters(parameters).call() || {}
     call("mantle.work.TaskServices.get#TaskAccess", {workEffortId: toWorkEffortId, need: "update", app})
     if (ec.message.hasError()) return false
-    if (!find("mantle.work.effort.WorkEffort", {workEffortId: toWorkEffortId}).condition(takers(item)).count()) {
+    if (!find(WORK, {workEffortId: toWorkEffortId}).condition(takers(item)).count()) {
         ec.message.addError(
             ec.resource.expand("Choose another open item of the same project for the time of ${workEffortId}", "", {workEffortId})
         )
@@ -74,4 +130,4 @@ function moveAll(item, toWorkEffortId, app) {
         return !ec.message.hasError()
     })
 }
-;({takers, moveAll})
+;({hindrances, goesWith, unlink, takers, moveAll})

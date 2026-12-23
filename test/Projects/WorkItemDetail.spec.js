@@ -1,13 +1,15 @@
 // Projects WorkItemDetail (screen/Shared/WorkItemDetail.xml at Projects/WorkItems/WorkItemDetail, service/ironstone/projects/WorkItemServices.xml
-// get#WorkItemDetail; design-projects.md §5 WorkItemDetail; impl-projects.md P2) on the Projects demo
-// (data/demo/30Projects.xml): the item's path, key and the stages of the development flow, the facts with the roll-up,
-// plan items and labels, the tabs, the Development tab on the code demo (IRON-3's branch and merge request !1, MergeRequests.spec.js's
-// demo), an item that is a repository's issue; the peek pane and the terminal. The same screen in Commons keeps the Commons
-// layout (Tasks.spec.js). Its changes are WorkItemEdits' and WorkItemLinks' to test. Authorization stays on.
+// get#WorkItemPage; design-projects.md §5 WorkItemDetail) on the Projects demo (data/demo/30Projects.xml): the item's path, key and
+// the stages of the development flow, the facts, sub-items and links, which app shows an item and what of it, its screens refused
+// where the page has them not, Development on the code demo (IRON-3's branch and merge request !1, MergeRequests.spec.js's demo),
+// an item that is a repository's issue; and the terminal. The page is rendered once here; what it shows of other items and in
+// other apps is asked of its service. Its changes are WorkItemEdits' and WorkItemLinks' to test. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItemDetail
-const {projectsRoot, render, detail, as, one, stagesOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const {projectsRoot, render, detail, sys, as, one, pageOf, postTo, stagesOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const made = {}
+// the facts a page has with no value, which it hides until all of them are shown
+const emptyOf = (page) => page.factGroups.flatMap(({ facts }) => Array.from(facts)).filter(({ empty }) => empty).map(({ field }) => field)
 const transitionsOf = (output) => Object.fromEntries(Array.from(output.matchAll(/'label':'((?:[^'\\]|\\.)*)','color':'[^']*','isNext':(true|false),'isDanger':(true|false)/g))
         .map((match) => [match[1], match[2] === "true" ? "next" : match[3] === "true" ? "danger" : "other"]))
 
@@ -15,16 +17,11 @@ spec({
     setupSpec() { login("john.doe") },
 })
 
-feature("a work item renders with its path, key, the development flow's stages, the facts with the roll-up and its tabs", {
+feature("a work item renders with its path, key, the development flow's stages, the facts and its sections; a repeated one and a parent say so", {
     when() {
-        // Commons asked for the Development tab: it has none, so it opens on its overview
-        return { three: detail({ workEffortId: "IRON-3" }), two: detail({ workEffortId: "IRON-2" }),
-            commons: render("apps/Commons/Tasks/TaskDetail", { workEffortId: "IRON-3", tab: "development" }), acme: detail({ workEffortId: "ACME-6" }) }
+        return { three: detail({ workEffortId: "IRON-3" }), page: pageOf("IRON-3"), two: pageOf("IRON-2"), acme: pageOf("ACME-6") }
     },
-    then({ three, two, commons, acme }) {
-        // a project on the Default flow: its work effort stages only (the Default flow holds every status type's moves)
-        Object.keys(stagesOf(acme.output)).sort() == ["WeApproved", "WeComplete", "WeInPlanning", "WeInProgress"]
-        acme.output.includes("Every week on Friday; next made on completion")
+    then({ three, page, two, acme }) {
         three.status == 200
         three.errors == ""
         !three.broken
@@ -39,41 +36,84 @@ feature("a work item renders with its path, key, the development flow's stages, 
         stagesOf(three.output).WeInTesting == "todo"
         stagesOf(three.output).WeApproved == "done"
         Object.keys(transitionsOf(three.output)).includes("Test")
-        // facts: the milestone, sprint, labels and the estimate
-        three.output.includes("Beta")
-        three.output.includes("Sprint 2")
-        // the sprint opens SprintDetail beside the screen and the tabs reload the screen at its own path, in Projects and in
-        // Commons, from the resolver rather than literal /qapps paths (PPL-UI-001 class)
+        page.texts == { ...page.texts, priority: "High (3)", assignees: "Joe Developer", milestone: "Beta", sprint: "Sprint 2", due: "Nov 2", start: "Oct 19", estimate: "6 h", points: "3" }
+        // the sprint opens SprintDetail, from the resolver rather than a literal /qapps path (PPL-UI-001 class)
         linkTo(three.output, "WorkItems/SprintDetail").includes("workEffortId=")
-        three.output.includes("Projects/WorkItems/WorkItemDetail?workEffortId=IRON-3&amp;tab=links")
         three.output.includes(">UI</q-chip>")
         three.output.includes("Assign to me")
-        three.output.includes("Sub-items")
-        three.output.includes("Links")
+        // a section with nothing in it is a button; a fact with nothing in it is hidden until the user has all of them shown
+        page.subItems.total == 0 && three.output.includes("WorkItemSubItemDialog") && !three.output.includes("WorkItemSubItemsBox")
+        page.allFacts == { on: false, preferenceKey: "ironstone.workitem.facts", addLabels: false }
+        three.output.includes('<m-show-all :all="false" preference-key="ironstone.workitem.facts">')
+        emptyOf(page) == ["component", "budget", "repeats"]
+        // the few that always show are not hidden, nor is what an open item cannot have there at all
+        !emptyOf(two).some((field) => ["priority", "assignees", "milestone", "due", "estimate"].includes(field)) && two.texts.resolution === undefined
+        page.links.map((link) => link.kindText + " " + link.otherId) == ["Blocks IRON-4"]
+        three.output.includes("WorkItemLinkList")
+        three.output.includes("WorkItemEditDialog")
         three.output.includes('<m-chatter id="TaskChatter" record-entity="mantle.work.effort.WorkEffort" record-id="IRON-3"')
-        three.output.includes('data-tab="development"')
-        // the project's requirements it meets: none, with Link requirement
-        three.output.includes("meets none of the project")
-        three.output.includes("Link requirement")
-        // a parent: its own estimate and the one with its sub-items
-        two.output.includes("With sub-items")
-        two.output.includes("14 h · 0/2 done")
-        // the same item in Commons: the Commons layout, no path
-        commons.status == 200
-        commons.output.includes("TaskStatusBar")
-        !commons.output.includes("m-workitem-key")
-        !commons.output.includes("WorkItemBranches")
-        commons.output.includes("Commons/Tasks/TaskDetail?workEffortId=IRON-3&amp;tab=files")
+        three.output.includes("_openDialog=LinkWorkRequirement")
+        // a parent: how much of it is done, and the hours with its sub-items
+        two.subItems == { ...two.subItems, total: 2, all: true, itemCount: 2, doneCount: 0 }
+        two.subItems.hoursText.startsWith("14 h estimated")
+        two.subItems.list.map((row) => row.subItemId) == ["IRON-3", "IRON-4"]
+        // a project on the Default flow: its work effort stages only (the Default flow holds every status type's moves)
+        acme.statusBar.stages == ["WeInPlanning", "WeApproved", "WeInProgress", "WeComplete"]
+        acme.texts.repeats == "Every week on Friday; next made on completion"
     },
 })
 
-feature("the Development tab on the code demo: IRON-3's branches and its merge request !1", {
+// The table of apps (WorkItemContexts.js): each shows an item of its own, and one that is not and one that does not exist alike
+feature("an app shows its own items and the sections and actions it has; the screens under the page are refused where it has them not", {
+    allowMessageErrors: true,
+    when() {
+        const flags = (page) => [page.shows, page.may].map((map) => Object.keys(map || {}).filter((key) => map[key]).sort().join())
+        const inApp = (appRoot, id) => { const page = pageOf(id, appRoot); return page.available ? "shown" : String(page.missing?.text ?? page.errors).replaceAll(id, "it") }
+        const apps = ["CustomerService", "Manufacturing", "Maintenance", "People", "Sales", "Insights", "Admin"]
+        const open = (path, parameters) => { const shown = render(path, { workEffortId: "IRON-3", ...parameters }); return [shown.status, shown.output, shown.errors].join(" ") }
+        const field = (root, path, parameters) => postTo(`component://mr-boss/screen/${root}.xml`)(path + "/fieldValue", { workEffortId: "IRON-1", field: "due", ...parameters }, "get")
+        const peeked = pageOf("IRON-3", "Projects", { peek: true })
+        const acme = as("sheldon.acme", () => sys(() => call("ironstone.projects.WorkItemServices.get#WorkItemPage", { workEffortId: "ACME-1", appRoot: "Projects" })))
+        return {
+            projects: flags(pageOf("IRON-3")), peek: flags(peeked), few: [peeked, acme].map((page) => [page.allFacts, emptyOf(page).length]), commons: flags(pageOf("IRON-3", "Commons")),
+            client: as("sheldon.acme", () => [...flags(acme), inApp("Projects", "IRON-3")]),
+            others: apps.map((app) => [inApp(app, "IRON-3"), inApp(app, "NOPE-1")]), none: inApp("Projects", "NOPE-1"),
+            hidden: as("joe.developer", () => inApp("Projects", "HIRE-1")),
+            // Commons has no development, no other app the item, and Insights no page of its own
+            screens: ["Commons/Tasks/TaskDetail/Development", "Commons/Tasks/TaskDetail/Branch", "Sales/Pipeline/WorkItemDetail/Edit", "Insights/Records/WorkItemDetail/Edit",
+                "Insights/Records/WorkItemDetail/AllTime"].map((path) => open("apps/" + path)),
+            mine: open("apps/Projects/WorkItems/WorkItemDetail/AllTime"),
+            fields: [{}, { itemId: "IRON-3" }, { itemId: "IRON-10" }].map((more) => field("Projects", "WorkItems/WorkItemDetail", more)).map(({ json, errors }) => json.value || errors),
+        }
+    },
+    then({ projects, peek, few, commons, client, others, none, hidden, screens, mine, fields }) {
+        projects == ["activity,development,files,issue,links,path,people,records,requests,requirements,subItems,time", "addSubItem,branch,clone,delete,edit,link,logTime,move,repeat,request,timer,watch"]
+        peek == ["activity,links,subItems", "edit,timer"]
+        commons[0] == "activity,files,people,records,subItems,time"
+        !commons[1].includes("branch") && !commons[1].includes("link") && !commons[1].includes("move")
+        // neither the peek pane nor the client's view has the empty facts
+        few == [[null, 0], [null, 0]]
+        client == ["activity,path,subItems", "", none]
+        others.every(([item, missing]) => item != "shown" && item == missing)
+        none.includes("Task it is not available")
+        hidden == none
+        screens.slice(0, 3).every((text) => text.includes("IRON-3 is not available"))
+        screens.slice(3).every((text) => text.includes("RECORD_READ_ONLY"))
+        mine.startsWith("200") && !mine.includes("not available")
+        // the due day of the item and of one under it, at any depth; one beside it is refused
+        fields[0] == "" && fields[1] == "2026-11-02"
+        fields[2].includes("IRON-1 is not available")
+    },
+})
+
+feature("Development on the code demo: IRON-3's branches and its merge request !1", {
     requires: ["git"],
-    when() { return { development: detail({ workEffortId: "IRON-3", tab: "development" }) } },
-    then({ development }) {
+    when() { return { development: render("apps/Projects/WorkItems/WorkItemDetail/Development", { workEffortId: "IRON-3" }), page: pageOf("IRON-3") } },
+    then({ development, page }) {
+        page.hasCode && page.may.branch
         development.status == 200
         !development.broken
-        development.output.includes("WorkItemBranches")
+        development.output.includes("IRON-3-expand-collapse")
         development.output.includes("!1 ")
         linkTo(development.output, "Code/RepositoryDetail/Files").includes("ref=")
     },
@@ -108,22 +148,17 @@ feature("a task that is an issue of a repository: its number with the public pag
     when() {
         const tracker = issueTracker()
         const filed = tracker.file("Printer on fire")
-        return { filed, page: detail({ workEffortId: filed.workEffortId }), url: tracker.url + filed.issueNumber }
+        const edit = render("apps/Projects/WorkItems/WorkItemDetail/Edit", { workEffortId: filed.workEffortId, fields: "description" })
+        return { filed, page: pageOf(filed.workEffortId), edit, url: tracker.url + filed.issueNumber }
     },
-    then({ filed, page, url }) {
-        page.status == 200
-        page.errors == ""
-        !page.broken
+    then({ filed, page, edit, url }) {
         // beside the key: the number in the repository, linked to the public page
-        page.output.includes("m-workitem-key")
-        page.output.includes("#" + filed.issueNumber)
-        page.output.includes(url)
+        page.issue == { ...page.issue, numberText: "#" + Number(filed.issueNumber), pageUrl: url, readable: true }
         // the outward conversation is its own box; Chatter stays for the internal notes
-        page.output.includes("Public conversation")
-        page.output.includes("The text of Printer on fire")
-        page.output.includes('<m-chatter id="TaskChatter"')
+        page.issue.postList.some((post) => post.bodyHtml.includes("The text of Printer on fire"))
         // its text is the issue's first post, so the Edit dialog does not offer the description
-        page.output.includes("edit it on the issue")
+        edit.output.includes("its text is the first post") && !edit.output.includes("WorkItemEditForm_description\"")
+        page.rules.description.readOnly.includes("its text is the first post")
     },
 })
 
@@ -178,7 +213,7 @@ feature("a confidential issue's task is nowhere for the tracker's project manage
     },
 })
 
-feature("in the terminal (tui) the work item and the work items list render as model documents with no error node", {
+feature("in the terminal (tui) the work item, its Edit dialog and the work items list render as model documents with no error node", {
     when() {
         const tui = (path, parameters) => {
             const str = ec.screen.makeTest().rootScreen(projectsRoot).renderMode("tui").render(path, Object.assign({ lastStandalone: "-2" }, parameters || {}), null)
@@ -188,32 +223,22 @@ feature("in the terminal (tui) the work item and the work items list render as m
             ec.message.clearErrors()
             return { status: str.status, errors: str.errorMessages.join(" | "), v: doc ? doc.v : null, errorNodes: (output.match(/"t":\s*"error"/g) || []).length, output }
         }
-        return { detail: tui("WorkItems/WorkItemDetail", { workEffortId: "IRON-3" }), subItems: tui("WorkItems/WorkItemDetail", { workEffortId: "IRON-1", tab: "subitems" }),
+        // a user who has the page show all of the facts has them here too
+        ec.user.setPreference("ironstone.workitem.facts", "all")
+        const detail = tui("WorkItems/WorkItemDetail", { workEffortId: "IRON-1" })
+        ec.user.setPreference("ironstone.workitem.facts", "")
+        return { detail, edit: tui("WorkItems/WorkItemDetail/Edit", { workEffortId: "IRON-3" }),
             list: tui("WorkItems/List", { rootWorkEffortId: "IRON" }) }
     },
-    then({ detail, subItems, list }) {
+    then({ detail, edit, list }) {
         detail.status == 200
         detail.errors == ""
         detail.v == 1
         detail.errorNodes == 0
-        detail.output.includes("IRON-3")
-        subItems.v == 1
-        subItems.errorNodes == 0
+        detail.output.includes("IRON-1") && detail.output.includes("Work item tree view") && detail.output.includes("Budget")
+        edit.errors == "" && edit.errorNodes == 0
         list.v == 1
         list.errorNodes == 0
         list.output.includes("Write the getting started guide")
-    },
-})
-
-feature("in the peek pane it renders compact: the title row, the facts, then the description, sub-items and Chatter without tabs", {
-    when() { return { peek: detail({ workEffortId: "IRON-2", peek: "true" }) } },
-    then({ peek }) {
-        peek.status == 200
-        peek.errors == ""
-        peek.output.includes("WorkItemPeekChatter")
-        peek.output.includes("PeekSubItemList")
-        peek.output.includes("IRON-3")
-        !peek.output.includes("m-task-tabs")
-        !peek.output.includes("m-workitem-path")
     },
 })

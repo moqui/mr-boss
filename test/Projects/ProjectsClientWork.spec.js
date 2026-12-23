@@ -185,6 +185,7 @@ feature("a client writes only its own: its request, file, message, reply and gat
             event: service("create#mantle.party.communication.CommunicationEvent", { communicationEventTypeId: "Message", fromPartyId: SHELDON_ID, subject: "ZQW-REFUSED" }),
             message: service("mantle.party.CommunicationServices.create#Message", { toPartyIdList: [JOHN_ID], subject: "ZQW-REFUSED", body: "x" }),
             workItem: service("update#mantle.work.effort.WorkEffort", { workEffortId: "ACME-1", workEffortName: "ZQW-REFUSED" }),
+            status: service("ironstone.commons.TaskServices.set#TaskStatus", { workEffortId: "ACME-1", toStatusId: "WeComplete", app: "projects" }),
         }))
         // an internal user is no client: the client services refuse it (authorization off, so the refusal is the service's own)
         const internal = as("john.doe", () => sys(() => ({
@@ -198,7 +199,7 @@ feature("a client writes only its own: its request, file, message, reply and gat
             accepted: Object.entries(tried).filter(([name, found]) => !refusedHit(found)).map(([name]) => name)
                 .concat(Object.entries(mantle).filter(([name, out]) => out._errors == "").map(([name]) => "mantle " + name))
                 .concat(Object.entries(internal).filter(([name, out]) => out._errors == "").map(([name]) => "internal " + name)),
-            statusRefused: tried.status.refused,
+            statusRefused: tried.status.errors.includes("ACME-1 is not available"),
             itemStatus: one("mantle.work.effort.WorkEffort", { workEffortId: "ACME-1" }).statusId == item.statusId,
             milestones: count("mantle.work.effort.WorkEffort", { workEffortName: "Client milestone" }),
             gateRequired: one("mantle.work.effort.WorkEffortSetting", { workEffortId: "ACME-MS-1", settingTypeEnumId: "WstApprovalRequired" })?.settingValue,

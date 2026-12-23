@@ -43,6 +43,25 @@ function sys(run) {
         if (!wasDisabled) ec.artifactExecution.enableAuthz()
     }
 }
+// a service of this component as a screen of an app calls it, with its errors
+function ask(name, parameters, root = projectsRoot) {
+    ec.artifactExecution.push(root, "AT_XML_SCREEN", "AUTHZA_VIEW", true)
+    try {
+        return {...call("ironstone." + name, parameters), errors: ec.message.getErrorsString() || ""}
+    } catch (error) {
+        return {errors: String(error.message || error)}
+    } finally {
+        ec.artifactExecution.pop()
+        ec.message.clearErrors()
+    }
+}
+// what the page of a work item shows in an app (get#WorkItemPage); texts has the facts by field
+function pageOf(workEffortId, appRoot = "Projects", more = {}) {
+    const root = appRoot === "Projects" ? projectsRoot : `component://mr-boss/screen/${appRoot}.xml`
+    const page = ask("projects.WorkItemServices.get#WorkItemPage", {workEffortId, appRoot, ...more}, root)
+    const facts = (page.factGroups || []).flatMap(group => Array.from(group.facts))
+    return {...page, texts: Object.fromEntries(facts.map(fact => [fact.field, fact.text]))}
+}
 function as(username, run) {
     login(username)
     try {
@@ -106,6 +125,8 @@ const stagesOf = output =>
     post,
     postTo,
     sys,
+    ask,
+    pageOf,
     as,
     asNobody,
     one,

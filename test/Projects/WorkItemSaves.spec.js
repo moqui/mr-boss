@@ -100,7 +100,7 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         dropped[3].includes("Type is required")
         commons.dropped.includes("Points is not changed in this app")
         commons.saved.changedFields == ["due"]
-        commons.saved.valueTexts.due == "2026-08-03"
+        commons.saved.valueTexts.due == "Aug 3"
         afterCommons.item.priority == 3
         afterCommons.item.estimatedPoints == null
         [commons.rules.points.shown, commons.rules.due.shown, commons.rules.title.required, commons.rules.due.required] == [false, true, true, false]
