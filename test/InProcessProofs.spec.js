@@ -193,15 +193,16 @@ const plainValues = (xml) => Array.from(xml.matchAll(TEXTS))
     .filter(([, types]) => types.split(",").some((type) => ["html", "html-print", "qvt", "vuet"].includes(type)) && !types.includes("csv"))
     .flatMap(([, , body]) => expressionsOf(body))
     .filter((expression) => !ENCODED.test(expression) && !SAFE.some((safe) => safe.test(expression)))
-// Every screen and screen template of mr-boss, as (file name, text).
-const eachScreen = (work) => {
-    const read = (directory) => {
+// Every screen and screen template of mr-boss, as (file name, text, its path).
+const eachScreen = (work, roots = ["screen", "template"]) => {
+    const read = (directory, path) => {
         for (const child of directory.getDirectoryEntries()) {
-            if (child.isDirectory()) read(child)
-            else if (child.getFileName().endsWith(".xml")) work(child.getFileName(), child.getText())
+            const name = child.getFileName()
+            if (child.isDirectory()) read(child, `${path}/${name}`)
+            else if (name.endsWith(".xml")) work(name, child.getText(), `${path}/${name}`)
         }
     }
-    for (const root of ["screen", "template"]) read(ec.resource.getLocationReference(`component://mr-boss/${root}`))
+    for (const root of roots) read(ec.resource.getLocationReference(`component://mr-boss/${root}`), root)
 }
 feature("v5.0.0-1.2.1: a value in a screen's inline HTML is encoded where it is put", {
     when() {
@@ -299,5 +300,81 @@ feature("v5.0.0-1.2.2: a value in an address a service builds is URL encoded", {
         // the control
         plain.every((links) => links.length == 1)
         encoded.length == 0
+    },
+})
+
+// A transition names the HTTP method it takes, so any other is a 405 before its actions run, and what a GET reaches (a
+// transition that takes one, and a page as it is loaded, whatever its parameters) calls no service of a writing verb and
+// writes no record. A service that previews what it would write says so in the call. The few that do write are named here,
+// each with why (docs/ASVS-Matrix.md, 3.5.3).
+// The controls: the reader finds an undeclared transition, a GET and a page that write, and passes a preview; and each name
+// below is still such a call.
+// Does not prove: a write inside a service whose verb reads (the matrix names those that keep a record), nor one a script
+// module makes, nor a service named by a variable; V3WebFrontend's proofs ask the server.
+const WRITES_ON_GET = [
+    // an export kept in the transfer history with who took it, as the reports' exports are in the audit log
+    "template/MarketingAudiences.xml#exportMembers: org.moqui.admin.DataTransferServices.run#Export",
+    // one of a public link's allowed downloads, counted, and its access record
+    "screen/PublicShare.xml#download: org.moqui.resource.FileServices.download#PublicShare",
+    // the user's own first contact book, made when they first add a contact
+    "screen/Commons/QuickCreate.xml: mantle.party.ContactBookServices.ensure#UserDefaultContactBook",
+    // the result of checking the theme's draft, kept for publishing it: the same for whoever asks
+    "screen/Commerce/Website/ThemeDetail.xml: mantle.public.ThemeServices.validate#Theme",
+]
+// a verb that reads, and a service that only computes its answer though its verb does not say so
+const READS = /(?:^|\.)(?:calculate|check|compare|count|decorate|download|evaluate|explain|export|find|get|list|parse|preview|read|resolve|run|search|setup|simulate|test|validate)#/
+const COMPUTES = ["mantle.ledger.SetupServices.clone#Preferences", "mantle.product.StoreMerchandisingServices.propose#StorePublication",
+    "mantle.shipment.WarehouseTaskServices.generate#TrackingIdentities", "ironstone.customerservice.CaseServices.prepare#Case",
+    "ironstone.customerservice.KnowledgeServices.prepare#ArticleFromCase", "ironstone.customerservice.ReturnServices.prepare#Return"]
+const PREVIEWS = /\bpreview(?:Only)?: ?(?:true|'Y')|\baction: ?'preview'/
+const writesOf = (xml) => {
+    const calls = Array.from(xml.matchAll(/<service-call\s[^>]*?\bname="([\w.]+#[\w.]+)"[^>]*|\.name\(\s*["']([\w.]+#[\w.]+)["'][^]*?\.call\(/g))
+        .filter(([call, name, inScript]) => !COMPUTES.includes(name || inScript) && !PREVIEWS.test(call)
+            && (!READS.test(name || inScript) || KEPT.includes(name || inScript)))
+        .map(([, name, inScript]) => name || inScript)
+    const records = Array.from(xml.matchAll(/<(entity-(?:create|update|delete|store|set|delete-by-condition))\b|\.(createOrUpdate|updateAll|deleteAll|create|store|update|delete)\(\)/g))
+        .map(([, element, method]) => element || method)
+    return calls.concat(records)
+}
+const KEPT = WRITES_ON_GET.map((line) => line.split(": ")[1])
+const TRANSITIONS = /<transition\s((?:[^>"']|"[^"]*"|'[^']*')*?)(?:\/>|>([^]*?)<\/transition>)/g
+// a screen's transitions without a method, and what its GETs and its load write
+const methodsOf = (path, text) => {
+    const xml = text.replace(/<!--[^]*?-->/g, "")
+    const transitions = Array.from(xml.matchAll(TRANSITIONS)).map(([, attributes, body]) => ({
+        name: `${path}#${/\bname="([^"]*)"/.exec(attributes)?.[1]}`, method: /\bmethod="([^"]*)"/.exec(attributes)?.[1], body: body || "" }))
+    const page = Array.from(xml.replace(TRANSITIONS, "").matchAll(/<(actions|pre-actions|always-actions|row-actions)>([^]*?)<\/\1>/g))
+        .map(([, , body]) => body).join("\n")
+    return {
+        count: transitions.length,
+        undeclared: transitions.filter(({ method }) => !method).map(({ name }) => name),
+        writing: transitions.filter(({ method }) => method === "get" || method === "any")
+            .flatMap(({ name, body }) => writesOf(body).map((write) => `${name}: ${write}`))
+            .concat(writesOf(page).map((write) => `${path}: ${write}`)),
+    }
+}
+feature("v5.0.0-3.5.3 and v5.0.0-4.1.4: each BOSS transition declares its method and a GET writes nothing", {
+    when() {
+        const all = { count: 0, undeclared: [], writing: [] }
+        eachScreen((name, xml, path) => {
+            const one = methodsOf(path, xml)
+            all.count += one.count
+            all.undeclared.push(...one.undeclared)
+            all.writing.push(...one.writing)
+        }, ["screen", "template", "screen-extend"])
+        const made = methodsOf("x", `<screen><transition name="a"><default-response url="."/></transition>
+            <transition name="b" method="get"><actions><service-call name="a.B.store#Row" in-map="{id:id}"/></actions></transition>
+            <transition name="c" method="post"><actions><service-call name="a.B.store#Row"/></actions></transition>
+            <actions><script>ec.service.sync().name('a.B.delete#Row').parameters({id}).call()</script>
+                <service-call name="a.B.move#Row" in-map="{id:id, preview:true}"/></actions></screen>`)
+        return { all, made }
+    },
+    then({ all, made }) {
+        all.count > 2200
+        all.undeclared.join("\n") == ""
+        Array.from(new Set(all.writing)).sort().join("\n") == WRITES_ON_GET.toSorted().join("\n")
+        // the controls
+        made.undeclared.join() == "x#a"
+        made.writing.join() == "x#b: a.B.store#Row,x: a.B.delete#Row"
     },
 })
