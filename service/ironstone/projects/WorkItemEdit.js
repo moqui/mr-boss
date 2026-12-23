@@ -6,7 +6,7 @@
 const {find, one, blank, toMillis, enumText, statusText} = ec.resource.script(
     "component://framework/service/org/moqui/ScriptLib.js"
 )
-const {openable} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
+const {openable, DONE} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const HIDDEN = "hidden"
 const L = text => ec.l10n.localize(text)
@@ -116,7 +116,7 @@ function textOf(field, value) {
 }
 // What a save does: changes {field: value} are the fields the user changed from what the form was opened with (read) and
 // that differ from what they are now; conflicts are those of them that someone changed meanwhile to another value, each
-// with its value now and who changed it last. A field with no read value is not checked.
+// with its value now and who changed it last. A field with no read value is not checked. current has the values now.
 function compare(workEffortId, posted, read) {
     const current = values(workEffortId)
     const changes = {}
@@ -130,10 +130,11 @@ function compare(workEffortId, posted, read) {
         changes[field] = wanted
         if (current[field] !== before) conflicts.push(field)
     }
-    if (!conflicts.length) return {changes, conflicts: []}
+    if (!conflicts.length) return {changes, current, conflicts: []}
     const history = ec.resource.script("component://mr-mantle/service/mantle/work/WorkHistory.js").entries(workEffortId, null, 50)
     return {
         changes,
+        current,
         conflicts: conflicts.map(field => {
             const save = history.find(entry => entry.changeList.some(change => change.fieldName === historyName(field)))
             const user = save?.authorUserId ? one("moqui.security.UserAccount", {userId: save.authorUserId}) : null
@@ -152,4 +153,38 @@ function compare(workEffortId, posted, read) {
     }
 }
 
-;({FIELDS, HIDDEN, listOf, values, assignable, textOf, compare})
+// The fields a request posts, a map or its JSON text; null, with an error, for anything else.
+function mapOf(name, value) {
+    let map = value ?? {}
+    if (typeof map === "string")
+        try {
+            map = map.trim() ? JSON.parse(map) : {}
+        } catch (error) {
+            map = null
+        }
+    if (map !== null && typeof map === "object" && !Array.isArray(map)) return map
+    ec.message.addError(
+        ec.resource.expand("${name} is not a map of the fields of a work item, nor the JSON text of one", "", {name})
+    )
+    return null
+}
+// Refuses what a save would drop: a resolution for an item that stays or becomes open, and when time was spent without how much.
+function complete(workEffortId, changes, {hours, timeFromDate, timeComments}) {
+    const statusId = changes.status || one(WORK, {workEffortId}).statusId
+    const {resolution} = changes
+    if (resolution && resolution !== "WerUnresolved" && !DONE.includes(statusId))
+        ec.message.addError(
+            ec.resource.expand(
+                "An item that is ${status} has no resolution: complete or cancel it, or leave the resolution",
+                "",
+                {
+                    status: L(statusText(statusId))
+                }
+            )
+        )
+    if (blank(hours) && (!blank(timeFromDate) || !blank(timeComments)))
+        ec.message.addError(L("Enter the hours of the time to log"))
+    return !ec.message.hasError()
+}
+
+;({FIELDS, HIDDEN, DONE, mayName, listOf, mapOf, values, assignable, textOf, compare, complete})

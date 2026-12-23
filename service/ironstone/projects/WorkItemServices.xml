@@ -751,7 +751,13 @@ along with this software (see the LICENSE.md file). If not, see
 
             Each part goes through the service that saves it alone: update#WorkItemField, the status along the item's flow
             (ironstone.commons.TaskServices.set#TaskStatus), the time (add#TimeOnTask) and the note
-            (ironstone.shared.ChatterServices.log#Note), which is saved last, once the visibility and the people are set.
+            (ironstone.shared.ChatterServices.log#Note). The people put on the item are saved before those taken off and before the
+            visibility, then the note, which only those who may see the item then are told of, and last the user's own
+            assignment when it ends, since their right to change the item may end with it. A note is refused when the visibility
+            saved with it keeps the user from the item.
+
+            What a save would drop is refused too: a resolution for an item whose status is open, and timeFromDate or
+            timeComments with no hours.
         </description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
@@ -783,37 +789,42 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
                 const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
-                const mapOf = (value) => value == null || value === '' ? {} : typeof value === 'string' ? JSON.parse(value) : value
-                const [posted, read] = [mapOf(values), mapOf(readValues)]
+                const posted = edit.mapOf('values', values)
+                const read = posted && edit.mapOf('readValues', readValues)
+                if (!read) return
                 const unknown = Object.keys(posted).filter((field) => !edit.FIELDS[field])
                 if (unknown.length) { ec.message.addError(ec.resource.expand('${field} is not a field of a work item', '', {field: unknown.join(', ')})); return }
-                // two saves at once: the second waits here, then sees what the first wrote
-                ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).forUpdate(true).disableAuthz().one()
-                const {changes, conflicts} = edit.compare(workEffortId, posted, read)
+                // two saves at once: the second waits here, then sees what the first wrote; a person's lock goes before the item's
+                const [periods, work] = ['PeriodGuard.js', 'work/WorkPeriods.js'].map((file) => ec.resource.script('component://mr-mantle/service/mantle/' + file))
+                if ('assignees' in posted) periods.lockParties(...edit.listOf(edit.values(workEffortId).assignees), ...edit.listOf(posted.assignees))
+                work.lockWork(workEffortId)
+                const {changes, conflicts, current: now} = edit.compare(workEffortId, posted, read)
                 if (conflicts.length) {
                     conflictList = conflicts
                     message = ec.resource.expand('Not saved: changed since you opened the form: ${changes}', '', {changes: conflicts.map((row) =>
                         row.changedByName ? ec.resource.expand('${label} by ${name}', '', {label: row.label, name: row.changedByName}) : row.label).join(', ')})
                     return
                 }
+                if (!edit.complete(workEffortId, changes, {hours, timeFromDate, timeComments})) return
                 const call = (name, parameters) => {
                     const out = ec.service.sync().name(name).parameters(Object.assign({workEffortId: workEffortId}, parameters)).call()
                     return ec.message.hasError() ? null : (out || {})
                 }
                 const save = (field, value) => call('ironstone.projects.WorkItemServices.update#WorkItemField', {field: field, value: value})
-                // the ids put in a set and those taken out, each by its own service
-                const saveSet = (current, wanted, add, remove) => {
-                    const [had, has] = [edit.listOf(current), edit.listOf(wanted)]
-                    return had.filter((id) => !has.includes(id)).every(remove) && has.filter((id) => !had.includes(id)).every(add)
-                }
-                const now = edit.values(workEffortId)
+                // the ids a save puts in a set and those it takes out
+                const added = (field) => field in changes ? edit.listOf(changes[field]).filter((id) => !edit.listOf(now[field]).includes(id)) : []
+                const removed = (field) => field in changes ? edit.listOf(now[field]).filter((id) => !edit.listOf(changes[field]).includes(id)) : []
+                const assign = (partyId) => edit.assignable(partyId)
+                    && call('mantle.work.WorkEffortServices.add#WorkEffortParty', {partyId: partyId, roleTypeId: 'Assignee', statusId: 'WeptAssigned'})
+                const unassign = (partyId) => call('mantle.work.WorkEffortServices.remove#WorkEffortParty', {partyId: partyId, roleTypeId: 'Assignee'})
+                const own = ec.user.userAccount?.partyId
                 const writers = {
-                    labels: (value) => saveSet(now.labels, value, (id) => save('label', id), (id) => save('unlabel', id)),
+                    labels: () => removed('labels').every((id) => save('unlabel', id)) && added('labels').every((id) => save('label', id)),
                     status: (value) => call('ironstone.commons.TaskServices.set#TaskStatus', {toStatusId: value, resolutionEnumId: changes.resolution || null, app: 'projects'}),
-                    resolution: (value) => 'status' in changes ? {} : save('resolution', value),
-                    assignees: (value) => saveSet(now.assignees, value,
-                        (partyId) => edit.assignable(partyId) && call('mantle.work.WorkEffortServices.add#WorkEffortParty', {partyId: partyId, roleTypeId: 'Assignee', statusId: 'WeptAssigned'}),
-                        (partyId) => call('mantle.work.WorkEffortServices.remove#WorkEffortParty', {partyId: partyId, roleTypeId: 'Assignee'}))
+                    // with a status that closes it, the resolution went along
+                    resolution: (value) => 'status' in changes && edit.DONE.includes(changes.status) ? {} : save('resolution', value || 'WerUnresolved'),
+                    // the user's own assignment ends last
+                    assignees: () => added('assignees').every(assign) && removed('assignees').filter((id) => id !== own).every(unassign)
                 }
                 // the time first: it lowers the remaining hours, which a value typed here then sets
                 if (hours != null && hours !== '') {
@@ -821,16 +832,19 @@ along with this software (see the LICENSE.md file). If not, see
                     if (!time) return
                     timeEntryId = time.timeEntryId
                 }
-                for (const field of Object.keys(edit.FIELDS)) if (field in changes) {
-                    if (!(writers[field] ? writers[field](changes[field]) : save(field, changes[field]))) return
-                    changedFields.push(field)
-                }
+                changedFields = Object.keys(changes)
+                // the visibility after the people, which it may keep the user from changing
+                const order = changedFields.filter((field) => field !== 'visibility').concat('visibility' in changes ? ['visibility'] : [])
+                for (const field of order) if (!(writers[field] ? writers[field](changes[field]) : save(field, changes[field]))) return
                 if (note != null && String(note).trim()) {
+                    if ('visibility' in changes && !edit.mayName(workEffortId)) {
+                        ec.message.addError(ec.l10n.localize('With this visibility you may not open the item yourself: save the note first, or without it')); return }
                     const logged = ec.service.sync().name('ironstone.shared.ChatterServices.log#Note').parameters({recordEntityName: 'mantle.work.effort.WorkEffort',
                         recordId: workEffortId, body: note, isPrivate: notePrivate, recordUrl: recordUrl || null}).call()
                     if (ec.message.hasError()) return
                     communicationEventId = logged.communicationEventId
                 }
+                if (removed('assignees').includes(own) && !unassign(own)) return
                 saved = true
                 message = changedFields.length || communicationEventId || timeEntryId ? ec.l10n.localize('Work item saved') : ec.l10n.localize('Nothing changed')
             ]]></script>

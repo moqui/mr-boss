@@ -1084,9 +1084,11 @@ mr-marble); a user who holds none of them is told no names.
 
 **Saving an edit.** `ironstone.projects.WorkItemServices.update#WorkItem` saves the fields, logged time and a note of
 the Edit form in one transaction, each through the service that saves it alone, and refuses the whole when one is
-refused. The form sends the values it was opened with (`get#WorkItemEdit`): a field the user left alone stays as it is
-now, and one that someone else changed meanwhile comes back in `conflictList` with its value, who changed it and when,
-and nothing is saved.
+refused. The user's own assignment ends last, after the note, so one who hands the item on can say why; a visibility
+that would shut the user out is refused together with a note. A resolution needs a closed status, and a time's start and
+comments need its hours. The form sends the values it was opened with (`get#WorkItemEdit`): a field the user left alone
+stays as it is now, and one that someone else changed meanwhile comes back in `conflictList` with its value, who changed
+it and when, and nothing is saved.
 
 **Closing.** An item is completed only with no open sub-item and no open blocker, and cancelled only with no open
 sub-item: a blocker is no reason to keep what will not be done. The message names the open items the user may open and

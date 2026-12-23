@@ -398,6 +398,7 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         const afterSave = state()
         const refused = save({ values: { title: "BOSS_TEST Half saved", parent: "NO_SUCH_ITEM" }, hours: 2, note: "<p>Not kept</p>" })
         const afterRefused = state()
+        const dropped = [{ values: { status: "WeInProgress", resolution: "WerDuplicate" }, timeComments: "BOSS_TEST no hours" }, { values: "title=1" }].map((parameters) => save(parameters).errors)
         const byOutsider = as("joe.developer", () => { const joe = save({ workEffortId: "HIRE-1", values: { priority: "1" } }); return joe.errors })
         const changes = Array.from(sys(() => call("ironstone.shared.ChatterServices.get#Timeline", { recordEntityName: "mantle.work.effort.WorkEffort", recordId: id,
             kinds: "changes" })).entryList)
@@ -416,10 +417,10 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
             .filter((row) => row.workEffortId === id && Number(row.sent.sentDate) >= began).sort((a, b) => Number(a.sent.sentDate) - Number(b.sent.sentDate))
             .map((row) => [row.authorName, row.changeList.map((change) => change.label).join(), all("moqui.security.user.NotificationMessageUser",
                 { notificationMessageId: row.sent.notificationMessageId }).map((to) => one("moqui.security.UserAccount", { userId: to.userId }).username).sort().join()])
-        return { notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest: changes[0],
+        return { dropped, notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest: changes[0],
             assignees: current("mantle.work.effort.WorkEffortParty", { workEffortId: id, roleTypeId: "Assignee" }).map((row) => row.partyId).sort() }
     },
-    then({ notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest, assignees }) {
+    then({ dropped, notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest, assignees }) {
         opened.priority == "7"
         opened.assignees == "ORG_ZIZI_BD"
         conflict.errors == ""
@@ -440,6 +441,9 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         afterRefused.item.workEffortName == "BOSS_TEST Edited"
         afterRefused.time == 1
         afterRefused.notes == afterSave.notes
+        dropped[0].includes("An item that is In Progress has no resolution")
+        dropped[0].includes("Enter the hours")
+        dropped[1].includes("values is not a map of the fields of a work item")
         byOutsider != ""
         // one a save, to the reporter and the assignees but who made it, and as they follow it; Joe, assigned in the save, is told so
         // on WorkItemAssigned
@@ -448,6 +452,52 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         newest.bodyHtml.includes("<strong>Title</strong>: BOSS_TEST Quick work item → BOSS_TEST Edited")
         newest.bodyHtml.includes("<strong>Label</strong>")
         newest.bodyHtml.includes("<strong>Assignee</strong>: Added")
+    },
+})
+
+// Joe with a grant of the save that filters nothing, as an app may have that shows more than its user may know
+feature("a save by one who hands the item on: the new assignee, then the note, then their own assignment ends; a conflict names no item they may not see", {
+    allowMessageErrors: true,
+    when() {
+        const service = "ironstone.projects.WorkItemServices.update#WorkItem"
+        const member = { userGroupId: "BOSS_TEST_SAVE", userId: "ORG_ZIZI_JD", fromDate: "0" }
+        const task = (parameters) => call("mantle.work.TaskServices.create#Task", parameters).workEffortId
+        const { own, hidden, under } = sys(() => {
+            call("create#moqui.security.ArtifactGroup", { artifactGroupId: "BOSS_TEST_SAVE", description: "Work items spec save" })
+            call("create#moqui.security.ArtifactGroupMember", { artifactGroupId: "BOSS_TEST_SAVE", artifactName: service, artifactTypeEnumId: "AT_SERVICE", inheritAuthz: "Y" })
+            call("create#moqui.security.UserGroup", { userGroupId: "BOSS_TEST_SAVE", description: "Work items spec save" })
+            call("create#moqui.security.ArtifactAuthz", { artifactAuthzId: "BOSS_TEST_SAVE", userGroupId: "BOSS_TEST_SAVE", artifactGroupId: "BOSS_TEST_SAVE",
+                authzTypeEnumId: "AUTHZT_ALWAYS", authzActionEnumId: "AUTHZA_ALL" })
+            call("create#moqui.security.UserGroupMember", member)
+            const hidden = task({ rootWorkEffortId: "IRON", workEffortName: "BOSS_TEST Not for Joe", visibilityEnumId: "WevRestricted" })
+            return { hidden, own: task({ workEffortName: "BOSS_TEST Handed on", visibilityEnumId: "WevRestricted", assignToPartyId: "ORG_ZIZI_JD" }),
+                under: task({ rootWorkEffortId: "IRON", workEffortName: "BOSS_TEST Under it", parentWorkEffortId: hidden }) }
+        })
+        const save = (parameters) => as("joe.developer", () => {
+            try { return Object.assign({ errors: ec.message.getErrorsString() || "" }, call(service, parameters)) }
+            catch (error) { return { errors: String(error.message || error) } }
+            finally { ec.message.clearErrors() }
+        })
+        const conflict = save({ workEffortId: under, values: { parent: "IRON-2" }, readValues: { parent: "" } })
+        // a visibility that shuts Joe out leaves no note behind that nobody could answer him on
+        const shut = save({ workEffortId: under, values: { visibility: "WevRestricted" }, note: "<p>BOSS_TEST lost</p>" })
+        const handed = save({ workEffortId: own, values: { assignees: "ORG_ZIZI_BD" }, note: "<p>BOSS_TEST over to you</p>" })
+        sys(() => ec.entity.find("moqui.security.UserGroupMember").condition("userGroupId", member.userGroupId).deleteAll())
+        return { conflict, hidden, shut, kept: one("mantle.work.effort.WorkEffort", { workEffortId: under }).visibilityEnumId, handed,
+            notes: all("mantle.work.effort.WorkEffortCommEvent", { workEffortId: own }).length,
+            assignees: current("mantle.work.effort.WorkEffortParty", { workEffortId: own, roleTypeId: "Assignee" }).map((row) => row.partyId) }
+    },
+    then({ conflict, hidden, shut, kept, handed, notes, assignees }) {
+        conflict.errors == ""
+        conflict.conflictList.map((row) => [row.field, row.value, row.valueText]) == [["parent", "hidden", "An item you may not see"]]
+        !JSON.stringify(conflict).includes(hidden)
+        !JSON.stringify(conflict).includes("Not for Joe")
+        shut.errors.includes("you may not open the item yourself")
+        kept != "WevRestricted"
+        handed.errors == ""
+        handed.saved == true
+        notes == 1
+        assignees == ["ORG_ZIZI_BD"]
     },
 })
 
