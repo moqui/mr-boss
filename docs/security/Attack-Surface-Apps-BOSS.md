@@ -739,7 +739,9 @@ Accounting's Send names the fields it passes.
 
 **Party details, hiding and merges.** `PartyServices.update#PartyDetail` and the two conversions of a party's kind
 (`convert#PartyToOrganization`, `convert#PartyToPerson`) ask a person's call for the right to change the party, as its contact
-information does (`mantle/party/PartyDetails.js`, `PartyNotes.js requirePartyEdit`), and the details are descriptive only: whose
+information does (`mantle/party/PartyDetails.js`, `PartyNotes.js requirePartyEdit`; the details of a shared customer or supplier
+with no account, no work for one of the organizations and no other role also by the edit permission of its roles, and names are
+audited), and the details are descriptive only: whose
 personal contact a party is, its owner organization, its kind, whether it is hidden, what it was merged into and its gateway id
 are refused there (`PARTY_FIELD_RESTRICTED`). Marble's party, customer and supplier screens hide a party or give it to an
 organization through `set#PartyVisibility`: a contact administrator's, for an organization they work in and while no other
