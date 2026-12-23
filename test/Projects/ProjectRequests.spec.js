@@ -278,9 +278,13 @@ feature("who sees a project's request: the project's team triages it; one not on
             triage: post("Requests/RequestDetail/triage", { requestId: made.request, triageAction: "priority", value: "3" }),
             notSeen: render("apps/Projects/Requests/RequestDetail", { requestId: hidden }),
             list: ids(rows({ list: "all" })),
+            // of no project: a bug report is triaged here, a purchase request where purchases are approved
+            triages: sys(() => ["RqtBugFix", "RqtPurchase"].map((requestTypeEnumId) => call("ironstone.projects.ProjectRequestServices.get#ProjectRequestAccess", {
+                requestId: call("mantle.request.RequestServices.create#Request", { requestName: `BOSS_TEST Intake ${requestTypeEnumId}`, requestTypeEnumId,
+                    statusId: "ReqSubmitted", filedByPartyId: "EX_JOHN_DOE" }).requestId, need: "check" }).canTriage)),
         }))
     },
-    then({ seen, triage, notSeen, list }) {
+    then({ seen, triage, notSeen, list, triages }) {
         seen.output.includes("BOSS_TEST The board loses its scroll")
         triage.errors == ""
         notSeen.output.includes("is not available")
@@ -288,6 +292,7 @@ feature("who sees a project's request: the project's team triages it; one not on
         list.includes(made.request)
         !list.includes(made.hidden)
         !list.includes(made.other)
+        triages == [true, false]
         one("mantle.request.Request", { requestId: made.hidden }).priority == 5
     },
 })
