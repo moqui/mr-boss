@@ -504,6 +504,16 @@ feature("suppliers, their bulk changes and the settings keep to the supplier sco
             problems.push(`the buyer adds a category: ${buyerCategory || "accepted"}`)
         const adminCategory = asUser(users.admin, () => refusal(settingsService + "store#SupplierCategory", category))
         if (adminCategory !== "") problems.push(`the administrator is refused a category: ${adminCategory}`)
+        // the request purposes: the administrator adds and renames one; a queue of Customer Service is none
+        const purpose = parameters => asUser(users.admin, () => refusal(settingsService + "store#RequestPurpose", parameters))
+        const purposeRows = () => asUser(users.admin, () => Array.from(invoke(settingsService + "get#PurchasingSettings", {}).purposeRows))
+        if (purpose({description: "Access spec purpose"}) !== "") problems.push("the administrator is refused a purpose")
+        const added = purposeRows().find(row => row.description === "Access spec purpose")
+        if (purpose({requestCategoryId: added?.requestCategoryId, description: "Access spec purpose 2"}) !== "")
+            problems.push("the administrator is refused a purpose's change")
+        if (purposeRows().some(row => row.ownerPartyId)) problems.push("a queue is listed as a purpose")
+        if (!purpose({requestCategoryId: "BOSS_CS_Q_SUPPORT", description: "Access spec queue"}).includes("PURPOSE_INVALID"))
+            problems.push("a queue is changed as a purpose")
         // a product opens Purchasing's Product360 for a reader who opens neither Products nor Warehouse
         const productLink = asUser(
             users.read,

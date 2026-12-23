@@ -363,6 +363,28 @@ feature("IntakeSettings: the types, the addresses and the public form; a plus ta
     },
 })
 
+feature("IntakeSettings' request categories: one added, renamed and deleted; a queue of Customer Service is not among them", {
+    when() {
+        const list = () => Array.from(sys(() => call("ironstone.projects.ProjectRequestServices.get#IntakeSettingsInfo", {}).info.categoryList))
+        const store = (parameters) => sys(() => { try { return call("ironstone.projects.ProjectRequestServices.store#RequestCategory", parameters) }
+            catch (e) { ec.message.clearErrors(); return { error: String(e.message) } } })
+        const { requestCategoryId } = store({ description: "BOSS_TEST Intake" })
+        store({ requestCategoryId, description: "BOSS_TEST Intake renamed" })
+        const renamed = list().find((row) => row.requestCategoryId === requestCategoryId)?.description
+        const queue = store({ requestCategoryId: "BOSS_CS_Q_SUPPORT", description: "BOSS_TEST Queue" })
+        const listed = list().some((row) => row.requestCategoryId === "BOSS_CS_Q_SUPPORT")
+        store({ requestCategoryId, remove: true })
+        return { renamed, queue, listed, gone: !one("mantle.request.RequestCategory", { requestCategoryId }) }
+    },
+    then({ renamed, queue, listed, gone }) {
+        renamed == "BOSS_TEST Intake renamed"
+        queue.error.includes("not found")
+        listed == false
+        one("mantle.request.RequestCategory", { requestCategoryId: "BOSS_CS_Q_SUPPORT" }).description == "Support"
+        gone
+    },
+})
+
 feature("the public form: the route's token check, a request sent with no session user, the checks, a rotated link refused", {
     when() {
         logout()
