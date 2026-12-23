@@ -142,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${profile.approvalColor}">${
                                             WebUtilities.encodeHtml(profile.approvalText)}</q-chip>]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: "Approval: " + profile.approvalText})}]]></text>
-                                        <text type="html">Approval: ${profile.approvalText}</text>
+                                        <text type="html">Approval: ${WebUtilities.encodeHtml(profile.approvalText)}</text>
                                     </render-mode>
                                 </container>
                             </widgets>

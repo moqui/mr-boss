@@ -236,7 +236,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <render-mode>
                                                     <text type="qvt"><![CDATA[<div style="padding-left: ${step.indentPx}px"><span class="${step.isGroup ? 'text-weight-medium' : ''}">${WebUtilities.encodeHtml(step.name)}</span> <q-chip dense square class="q-ma-none q-ml-xs m-tonal text-${statusColor}">${WebUtilities.encodeHtml(step.statusText)}</q-chip></div>]]></text>
                                                     <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: '  '.repeat(Math.max(0, step.depth - 1)) + step.name + ' [' + step.statusText + ']'})}]]></text>
-                                                    <text type="html">${step.name} (${step.statusText})</text>
+                                                    <text type="html">${WebUtilities.encodeHtml(step.name)} (${WebUtilities.encodeHtml(step.statusText)})</text>
                                                 </render-mode>
                                                 <label text="${stepCaption}" type="div" style="text-caption m-muted"/>
                                                 <label text="${step.instructionSummary}" type="div" style="text-caption" condition="step.instructionSummary &amp;&amp; !step.done"/>

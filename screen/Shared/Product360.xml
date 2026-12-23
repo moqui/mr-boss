@@ -374,11 +374,11 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </container>
                 <dashboard min-width="140" style="q-mb-sm">
-                    <number-card title="Variants" value="${keyNumbers.variants}" icon="sym_o_grid_view" size="sm" link="Features?productId=${productId}" condition="virtualProduct"/>
-                    <number-card title="Available kits" value="${detail.kitAvailable == null ? '—' : detail.kitAvailable}" icon="sym_o_package_2" size="sm" link="KitComponents?productId=${productId}" condition="kitProduct"/>
-                    <number-card title="Categories" value="${keyNumbers.categories}" icon="sym_o_category" size="sm" link="Categories?productId=${productId}" condition="product360Tabs.includes('Categories')"/>
-                    <number-card title="Identifiers" value="${keyNumbers.identifiers}" icon="sym_o_barcode" size="sm" link="Identifiers?productId=${productId}" condition="product360Tabs.includes('Identifiers')"/>
-                    <number-card title="Documents" value="${keyNumbers.documents}" icon="sym_o_description" size="sm" link="Documents?productId=${productId}" condition="product360Tabs.includes('Documents')"/>
+                    <number-card title="Variants" value="${keyNumbers.variants}" icon="sym_o_grid_view" size="sm" link="Features?productId=${encodeURIComponent(productId)}" condition="virtualProduct"/>
+                    <number-card title="Available kits" value="${detail.kitAvailable == null ? '—' : detail.kitAvailable}" icon="sym_o_package_2" size="sm" link="KitComponents?productId=${encodeURIComponent(productId)}" condition="kitProduct"/>
+                    <number-card title="Categories" value="${keyNumbers.categories}" icon="sym_o_category" size="sm" link="Categories?productId=${encodeURIComponent(productId)}" condition="product360Tabs.includes('Categories')"/>
+                    <number-card title="Identifiers" value="${keyNumbers.identifiers}" icon="sym_o_barcode" size="sm" link="Identifiers?productId=${encodeURIComponent(productId)}" condition="product360Tabs.includes('Identifiers')"/>
+                    <number-card title="Documents" value="${keyNumbers.documents}" icon="sym_o_description" size="sm" link="Documents?productId=${encodeURIComponent(productId)}" condition="product360Tabs.includes('Documents')"/>
                 </dashboard>
                 <section name="CommercePublication" condition="appRoot == 'Commerce'">
                     <widgets>

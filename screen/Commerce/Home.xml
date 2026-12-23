@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="period" from="strip?.period || null"/>
         <set field="periodText" from="period ? period.periodText : ''"/>
         <set field="periodCards" from="period?.cards || []"/>
-        <set field="salesLink" from="period?.canReports ? sharedLinks['Reports/OnlineSales'] + '?interval=' + scope.interval + (scope.productStoreId ? '&amp;productStoreId=' + encodeURIComponent(scope.productStoreId) : '') : ''"/>
+        <set field="salesLink" from="period?.canReports ? sharedLinks['Reports/OnlineSales'] + '?interval=' + encodeURIComponent(scope.interval) + (scope.productStoreId ? '&amp;productStoreId=' + encodeURIComponent(scope.productStoreId) : '') : ''"/>
         <!-- P8: the work counts and recent orders of the stores in scope (mantle.order.StoreOperationsServices.get#StoreWorkSummary;
             a count that cannot be read shows a dash, the others still count) -->
         <if condition="hasStores">

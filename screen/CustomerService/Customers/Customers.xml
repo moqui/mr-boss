@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <text type="qvt"><![CDATA[${holdText ? '<q-chip dense square class="q-ma-none m-tonal text-warning">'
                                     + WebUtilities.encodeHtml(holdText) + '</q-chip>' : ''}]]></text>
                                 <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: holdText || ""})}]]></text>
-                                <text type="html">${holdText}</text>
+                                <text type="html">${WebUtilities.encodeHtml(holdText)}</text>
                             </render-mode>
                         </default-field>
                     </field>

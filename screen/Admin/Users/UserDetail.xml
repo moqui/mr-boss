@@ -361,7 +361,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <text type="qvt"><![CDATA[${stateChips.map(chip => '<q-chip dense square class="q-ma-none q-mr-xs m-tonal text-' + chip.tone + '">' +
                                     WebUtilities.encodeHtml(chip.text) + '</q-chip>').join('')}]]></text>
                                 <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "UserState", text: stateChips.map(chip => chip.text).join(' · ')})}]]></text>
-                                <text type="html">${stateChips.map(chip => chip.text).join(' · ')}</text>
+                                <text type="html">${WebUtilities.encodeHtml(stateChips.map(chip => chip.text).join(' · '))}</text>
                             </render-mode>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm">

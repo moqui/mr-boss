@@ -400,8 +400,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             + WebUtilities.encodeHtml(resultMessage) + '</div>' : ''}]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text",
                                             text: [resultText, resultMessage].filter(Boolean).join(": ")})}]]></text>
-                                        <text type="html">${resultText || ''} ${resultMessage || ''}</text>
-                                        <text type="html-print">${resultText || ''} ${resultMessage || ''}</text>
+                                        <text type="html">${WebUtilities.encodeHtml(resultText || '')} ${WebUtilities.encodeHtml(resultMessage || '')}</text>
+                                        <text type="html-print">${WebUtilities.encodeHtml(resultText || '')} ${WebUtilities.encodeHtml(resultMessage || '')}</text>
                                     </render-mode>
                                 </default-field>
                             </field>

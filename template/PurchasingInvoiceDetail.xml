@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             : ''}]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: pb.statusText + ' · Match: '
                                             + pb.matchText + (pb.held ? ' · Held' : '')})}]]></text>
-                                        <text type="html">${pb.statusText} · Match: ${pb.matchText}${pb.held ? ' · Held' : ''}</text>
+                                        <text type="html">${WebUtilities.encodeHtml(pb.statusText)} · Match: ${WebUtilities.encodeHtml(pb.matchText)}${pb.held ? ' · Held' : ''}</text>
                                     </render-mode>
                                 </container>
                             </container>

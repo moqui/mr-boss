@@ -220,9 +220,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-body>
                         <section name="BurndownChart" condition="hasChart"><widgets>
                             <render-mode><text type="qvt"><![CDATA[<m-chart height="240px" :config='((cv, tc, gc) => ({type: "line",
-                                data: {labels: ${chartLabels}, datasets: [
-                                    {label: ${chartRemainingLabel}, data: ${chartRemaining}, borderColor: cv("primary"), backgroundColor: cv("primary"), tension: 0, spanGaps: false, pointRadius: 3},
-                                    {label: ${chartIdealLabel}, data: ${chartIdeal}, borderColor: tc, backgroundColor: tc, borderDash: [6, 4], borderWidth: 1, pointRadius: 0}]},
+                                data: {labels: ${WebUtilities.encodeHtml(chartLabels)}, datasets: [
+                                    {label: ${WebUtilities.encodeHtml(chartRemainingLabel)}, data: ${WebUtilities.encodeHtml(chartRemaining)}, borderColor: cv("primary"), backgroundColor: cv("primary"), tension: 0, spanGaps: false, pointRadius: 3},
+                                    {label: ${WebUtilities.encodeHtml(chartIdealLabel)}, data: ${WebUtilities.encodeHtml(chartIdeal)}, borderColor: tc, backgroundColor: tc, borderDash: [6, 4], borderWidth: 1, pointRadius: 0}]},
                                 options: {maintainAspectRatio: false, animation: false, plugins: {legend: {position: "bottom", labels: {color: tc, boxWidth: 12}}},
                                     scales: {x: {ticks: {color: tc, autoSkip: true, maxRotation: 0}, grid: {display: false}}, y: {beginAtZero: true, ticks: {color: tc}, grid: {color: gc}}}}}))(
                                 (name) => (c) => c.chart.canvas.ownerDocument.defaultView.getComputedStyle(c.chart.canvas).getPropertyValue("--q-" + name).trim(),
@@ -248,7 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link url="workItemDetail" text="${workEffortName}" parameter-map="{workEffortId:workEffortId}" style="${isDone ? 'm-muted' : ''}"/></default-field></field>
                             <!-- a completed sprint: the items carried over are marked so -->
                             <field name="statusId"><default-field title="Status">
-                                <render-mode><text type="qvt"><![CDATA[<span class="text-no-wrap"><q-chip dense square class="q-ma-none m-tonal text-${statusColor}" data-status="${statusId}">${WebUtilities.encodeHtml(statusLabel ?? '')}</q-chip>${outcome == 'carried' ? '<span class="text-caption text-warning q-ml-xs">' + WebUtilities.encodeHtml(outcomeLabel ?? '') + '</span>' : ''}</span>]]></text>
+                                <render-mode><text type="qvt"><![CDATA[<span class="text-no-wrap"><q-chip dense square class="q-ma-none m-tonal text-${statusColor}" data-status="${WebUtilities.encodeHtml(statusId)}">${WebUtilities.encodeHtml(statusLabel ?? '')}</q-chip>${outcome == 'carried' ? '<span class="text-caption text-warning q-ml-xs">' + WebUtilities.encodeHtml(outcomeLabel ?? '') + '</span>' : ''}</span>]]></text>
                                     <text type="tui"><![CDATA[{"t": "text", "style": "strong", "text": ${JSON.stringify((statusLabel ?? "") + (outcome == "carried" ? " · " + (outcomeLabel ?? "") : ""))}}]]></text></render-mode></default-field></field>
                             <field name="assigneePartyId"><default-field title="Assignees"><display text="${assigneeText || ''}"/></default-field></field>
                             <field name="sizeText" align="right"><default-field title="${sprint.unitLabel == 'h' ? 'Est. (h)' : 'Points'}"><display/></default-field></field>
