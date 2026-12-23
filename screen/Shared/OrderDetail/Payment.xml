@@ -51,7 +51,15 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="lastUpdated"><default-field><hidden/></default-field></field>
                     <field name="asRead"><default-field><hidden/></default-field></field>
                     <field name="operationKey"><default-field><hidden/></default-field></field>
-                    <field name="payBy"><default-field title="How it is paid"><drop-down allow-empty="true"><list-options list="found.payByOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
+                    <field name="payBy">
+                        <conditional-field title="How it is paid" condition="found.payByListed"><radio><list-options list="found.payByOptions" key="${value}" text="${label}"/></radio></conditional-field>
+                        <default-field title="How it is paid"><drop-down allow-empty="true"><list-options list="found.payByOptions" key="${value}" text="${label}"/></drop-down></default-field>
+                    </field>
+                    <field name="payInstrument">
+                        <conditional-field title="Other way" condition="found.payByListed"><drop-down allow-empty="true"><list-options list="found.instrumentOptions" key="${value}" text="${label}"/></drop-down>
+                            <visible-when field="payBy" from="found.otherWay"/></conditional-field>
+                        <default-field><ignored/></default-field>
+                    </field>
                     <field name="amount"><default-field title="Amount"><text-line size="10"/></default-field></field>
                     <field name="comments">
                         <conditional-field title="Comment" condition="!found.payment"><text-line size="50"/></conditional-field>
@@ -64,7 +72,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field><ignored/></default-field>
                     </field>
                     <field-layout>
-                        <field-row><field-ref name="payBy"/><field-ref name="amount"/></field-row>
+                        <field-ref name="payBy"/>
+                        <field-row><field-ref name="amount"/><field-ref name="payInstrument"/></field-row>
                         <field-ref name="comments"/>
                         <field-row><field-ref name="submitButton"/><field-ref name="authorize"/></field-row>
                     </field-layout>

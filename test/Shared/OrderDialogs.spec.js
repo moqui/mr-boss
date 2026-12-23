@@ -1,90 +1,23 @@
 // The dialogs of the sales order page (Shared/OrderDetail's screens; OrderDialogs.js, OrderPageServices.get#OrderDialog) in Sales, on a
 // rep's placed order of Wingtip: each opens filled for the rep, says why where the approver may not save, and is not there for another
-// app, a hidden order or a line of another order; each save sends only what was changed, once, and refuses in words an order that
-// someone changed meanwhile; and a payment stays saved whatever its gateway does, or its adapter, and is not made twice. The rules of
-// the edits are Mantle's SalesOrderEdits, SalesOrderParts and SalesOrderPayments.
+// app, a hidden order or a line of another order; and each save sends only what was changed, once, and refuses in words an order that
+// someone changed meanwhile. The payment's dialog is OrderPaymentDialogs. The rules of the edits are Mantle's SalesOrderEdits,
+// SalesOrderParts and SalesOrderPayments.
 // Run: ./moq test mr-boss --spec OrderDialogs
-const lib = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
-const {ids, users, asUser, invoke, system, page} = lib
+const {users, asUser, invoke, system, page} = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
+const dialogs = ec.resource.script("component://mr-boss/test/Shared/OrderDialogsSpecLib.js")
+const {S, product, one, rows, revisionOf, partOf, repOrder, post} = dialogs
 const capture = ec.factory.getTool("MailCapture")
-const S = "mantle.order.SalesOrderServices."
-const P = "ironstone.shared.OrderPageServices."
-const product = "DEMO_1_1"
 const state = {}
-
-const one = (entity, key) => system(() => ec.entity.find(entity).condition(key).one())
-const rows = (entity, key) => system(() => Array.from(ec.entity.find(entity).condition(key).list()))
-const revisionOf = orderId => Number(one("mantle.order.OrderHeader", {orderId}).orderRevision)
-const partOf = orderId => one("mantle.order.OrderPart", {orderId, orderPartSeqId: "01"})
-const paymentsOf = orderId => rows("mantle.account.payment.Payment", {orderId})
-// an order of the rep's with a line of the product, a draft or placed
-function repOrder(orderName, placed = true) {
-    return asUser(users.rep, () =>
-        system(() => {
-            const {orderId} = invoke(S + "create#SalesOrder", {
-                organizationPartyId: ids.organizationId,
-                customerPartyId: ids.accounts.wingtip,
-                contactPartyId: ids.contacts.dana,
-                orderName
-            })
-            invoke(S + "store#SalesOrderLine", {orderId, orderRevision: revisionOf(orderId), productId: product, quantity: 3})
-            if (placed) invoke(S + "place#SalesOrder", {orderId, orderRevision: revisionOf(orderId)})
-            return orderId
-        })
-    )
-}
-// what a dialog shows to a user
+// a dialog of the spec's order, unless it names another
 const open = (dialog, parameters = {}, user = users.rep, appRoot = "Sales") =>
-    asUser(user, () =>
-        system(() => invoke(P + "get#OrderDialog", Object.assign({dialog, appRoot, orderId: state.orderId}, parameters)).found)
-    )
-// a dialog's form, or the page's own, posted as the browser posts it: its errors, its messages and where it goes
-function post(transition, parameters, user = users.rep) {
-    return asUser(user, () => {
-        const result = ec.screen
-            .makeTest()
-            .rootScreen("component://webroot/screen/webroot.xml")
-            .render("apps/Sales/Orders/OrderDetail/" + transition, parameters, "post")
-        const answer = {
-            errors: Array.from(result.errorMessages || []).join(" | "),
-            said: Array.from(ec.message.messages || []).join(" | "),
-            location: String(result.header?.("Location") || "")
-        }
-        ec.message.clearAll()
-        return answer
-    })
-}
+    dialogs.open(dialog, Object.assign({orderId: state.orderId}, parameters), user, appRoot)
 
 spec({
     setupSpec() {
         capture.enable()
         state.orderId = repOrder("Dialogs spec order")
         state.otherId = repOrder("Dialogs spec other order")
-        const method = gateway =>
-            system(() => {
-                const {paymentMethodId} = invoke("mantle.account.PaymentMethodServices.store#PaymentMethodInfo", {
-                    partyId: ids.accounts.wingtip,
-                    paymentMethodTypeEnumId: "PmtCreditCard",
-                    firstNameOnAccount: "Dana",
-                    lastNameOnAccount: "Morales",
-                    cardNumber: "4111111111111111",
-                    expireMonth: "12",
-                    expireYear: "2030"
-                })
-                invoke("update#mantle.account.method.PaymentMethod", {paymentMethodId, paymentGatewayConfigId: gateway})
-                return paymentMethodId
-            })
-        system(() =>
-            invoke("create#mantle.account.method.PaymentGatewayConfig", {
-                paymentGatewayConfigId: "ODL_BROKEN",
-                paymentGatewayTypeEnumId: "PgtTest",
-                description: "Spec broken adapter",
-                authorizeServiceName: "mantle.account.PaymentTestServices.broken#PaymentAuthorization"
-            })
-        )
-        state.declines = method("TEST_DECLINE")
-        state.breaks = method("ODL_BROKEN")
-        state.approves = method("TEST_APPROVE")
     },
     cleanupSpec() {
         capture.reset()
@@ -100,7 +33,7 @@ feature(
                 asUser(users.rep, () =>
                     page("Orders/OrderDetail/" + name, Object.assign({orderId, lastStandalone: "true"}, parameters))
                 )
-            const dialogs = {
+            const all = {
                 Edit: {},
                 Delivery: {},
                 Line: {orderItemSeqId: "01"},
@@ -110,10 +43,10 @@ feature(
                 ChangesLog: {}
             }
             const answers = (user, appRoot) =>
-                Object.entries(dialogs).map(([name, parameters]) => open(name, parameters, user, appRoot))
+                Object.entries(all).map(([name, parameters]) => open(name, parameters, user, appRoot))
             return {
-                screens: Object.fromEntries(Object.entries(dialogs).map(([name, parameters]) => [name, shown(name, parameters)])),
-                approver: Object.fromEntries(Object.keys(dialogs).map(name => [name, open(name, dialogs[name], users.approver)])),
+                screens: Object.fromEntries(Object.entries(all).map(([name, parameters]) => [name, shown(name, parameters)])),
+                approver: Object.fromEntries(Object.keys(all).map(name => [name, open(name, all[name], users.approver)])),
                 closed: [
                     answers(users.rep, "Purchasing"),
                     answers(users.rep, ""),
@@ -287,97 +220,6 @@ feature(
             r.left == 0
             r.approver.errors != ""
             r.name == "Renamed meanwhile"
-        }
-    }
-)
-
-// Save and authorize: the payment is saved and committed before its gateway is asked.
-feature(
-    "Save and authorize leaves the payment saved when the card is declined or the adapter throws, and pressed again makes no second one",
-    {
-        when() {
-            const pay = (method, amount) => {
-                const orderId = repOrder("Dialogs spec payment " + amount)
-                const values = Object.assign(open("Payment", {orderId}).values, {
-                    payBy: "method:" + method,
-                    amount,
-                    authorize: "Save and authorize"
-                })
-                const first = post("Payment/savePayment", values)
-                const between = paymentsOf(orderId)
-                const again = post("Payment/savePayment", values)
-                const payments = paymentsOf(orderId)
-                return {
-                    orderId,
-                    values,
-                    first,
-                    again,
-                    between: between.length,
-                    payments,
-                    // what went to the gateway: each answer, and each send still without one
-                    sends: payments.flatMap(({paymentId}) =>
-                        rows("mantle.account.method.PaymentGatewayResponse", {paymentId}).concat(
-                            rows("mantle.account.method.PaymentGatewaySend", {paymentId})
-                        )
-                    ).length
-                }
-            }
-            const declined = pay(state.declines, "10.25")
-            const broken = pay(state.breaks, "11.25")
-            const approved = pay(state.approves, "12.25")
-            // Save alone sends nothing; then the payment's own dialog authorizes it with another card
-            const {orderId} = declined
-            const alone = repOrder("Dialogs spec payment alone")
-            const saved = post(
-                "Payment/savePayment",
-                Object.assign(open("Payment", {orderId: alone}).values, {payBy: "method:" + state.approves, amount: "5"})
-            )
-            const [payment] = paymentsOf(alone)
-            const change = open("Payment", {orderId: alone, paymentId: payment.paymentId})
-            const changed = post(
-                "Payment/savePayment",
-                Object.assign(change.values, {amount: "6", authorize: "Save and authorize"})
-            )
-            return {
-                declined,
-                broken,
-                approved,
-                gatewayTexts: [declined, broken].map(
-                    row => open("Payment", {orderId: row.orderId, paymentId: row.payments[0].paymentId}).payment.gatewayText
-                ),
-                saved,
-                savedStatus: payment.statusId,
-                changed,
-                after: paymentsOf(alone)
-            }
-        },
-        then(r) {
-            r.declined.first.errors == ""
-            r.declined.first.said.includes("Payment saved")
-            r.declined.first.said.includes("was declined")
-            r.declined.first.location.includes("OrderDetail?orderId=" + r.declined.orderId)
-            r.declined.between == 1
-            r.declined.payments.length == 1
-            r.declined.payments[0].amount.toNumber() == 10.25
-            r.declined.payments[0].statusId == "PmntDeclined"
-            r.declined.sends == 1
-            r.declined.again.errors == ""
-            r.gatewayTexts[0].includes("Declined") && r.gatewayTexts[1].startsWith("No answer yet")
-            r.broken.first.errors == ""
-            r.broken.first.said.includes("Payment saved")
-            r.broken.first.said.includes("the answer is not known")
-            r.broken.again.errors == ""
-            r.broken.between == 1
-            r.broken.payments.length == 1
-            r.broken.payments[0].amount.toNumber() == 11.25
-            r.broken.sends == 1
-            r.approved.payments.map(row => row.statusId) == ["PmntAuthorized"]
-            r.approved.sends == 1
-            r.approved.first.said.includes("is authorized")
-            r.saved.errors == "" && !r.saved.said.includes("authorized")
-            r.savedStatus == "PmntPromised"
-            r.changed.errors == ""
-            r.after.map(row => [row.amount.toNumber(), row.statusId]) == [[6, "PmntAuthorized"]]
         }
     }
 )

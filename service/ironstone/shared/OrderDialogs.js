@@ -17,6 +17,10 @@ const L = message => ec.l10n.localize(message)
 const S = "mantle.order.SalesOrderServices."
 
 const newAddress = "_NEW_"
+// a payment that is not by a method on file: by the instrument chosen beside it
+const otherWay = "_OTHER_"
+// as many addresses or payment methods as are shown as a list to click on; more are in a drop-down
+const listedChoices = 5
 const addressFields = [
     "toName",
     "attnName",
@@ -157,6 +161,7 @@ const readers = {
             signatureRequiredEnumId: part.signatureRequiredEnumId || ""
         })
         const signatures = editSignatures(options, part)
+        const addresses = withPresent(Array.from(options.addressOptions || []), values.postalContactMechId, part.shipTo?.text)
         return {
             refusedText,
             deliveryRefused,
@@ -164,11 +169,8 @@ const readers = {
             partLabel: record.parts.length > 1 ? partLabel(part) : "",
             values: formOf(values),
             newAddress,
-            addressOptions: withPresent(
-                Array.from(options.addressOptions || []),
-                values.postalContactMechId,
-                part.shipTo?.text
-            ).concat(optionOf(newAddress, L("Another address"))),
+            addressOptions: addresses.concat(optionOf(newAddress, L("Another address"))),
+            addressListed: addresses.length <= listedChoices,
             phoneOptions: withPresent(Array.from(options.phoneOptions || []), values.telecomContactMechId, part.phoneText),
             deliveryOptions: withPresent(
                 Array.from(options.deliveryOptions || []),
@@ -230,26 +232,27 @@ const readers = {
         const part = payment || blank(p.orderPartSeqId) ? null : partIn(record, p.orderPartSeqId)
         const orderPartSeqId = payment?.orderPartSeqId || part?.orderPartSeqId || record.parts[0].orderPartSeqId
         const options = refusedText ? {} : editOptions(order.orderId, orderPartSeqId)
-        const methods = Array.from(options.paymentMethodOptions || []).map(row => optionOf("method:" + row.value, row.label))
-        const payBy = payment
-            ? payment.paymentMethodId
-                ? "method:" + payment.paymentMethodId
-                : payment.paymentInstrumentEnumId
-                  ? "instrument:" + payment.paymentInstrumentEnumId
-                  : ""
-            : methods[0]?.value || ""
-        const payByOptions = withPresent(
-            methods.concat(
-                Array.from(options.instrumentOptions || []).map(row => optionOf("instrument:" + row.value, row.label))
-            ),
-            payBy,
-            payment?.methodText || payment?.instrumentText
-        )
+        const optionsOf = (kind, rows, id, label) =>
+            withPresent(
+                Array.from(rows || []).map(row => optionOf(kind + row.value, row.label)),
+                id ? kind + id : "",
+                label
+            )
+        const methods = optionsOf("method:", options.paymentMethodOptions, payment?.paymentMethodId, payment?.methodText)
+        const instrumentId = payment && !payment.paymentMethodId ? payment.paymentInstrumentEnumId : ""
+        const instruments = optionsOf("instrument:", options.instrumentOptions, instrumentId, payment?.instrumentText)
+        // The methods on file are a list, then the other ways to pay. A new card's choice belongs between the two, as Another address
+        // does after the addresses.
+        const payByListed = methods.length > 0 && methods.length <= listedChoices
+        const payInstrument = instrumentId ? "instrument:" + instrumentId : ""
+        const payMethod = payment?.paymentMethodId ? "method:" + payment.paymentMethodId : ""
+        const payBy = payment ? payMethod || (payByListed && payInstrument ? otherWay : payInstrument) : methods[0]?.value || ""
         const values = Object.assign(baseValues(record), {
             orderPartSeqId,
             paymentId: payment?.paymentId || "",
             lastUpdated: payment?.lastUpdated ?? "",
             payBy,
+            payInstrument,
             amount: payment ? payment.amount : order.unpaidAmount || "",
             comments: "",
             // one try of this dialog: pressed again, it answers the payment made and sends nothing more
@@ -260,9 +263,12 @@ const readers = {
             refusedText,
             payment,
             values: formOf(values),
-            payByOptions,
+            payByListed,
+            payByOptions: methods.concat(payByListed ? optionOf(otherWay, L("Another way")) : instruments),
+            otherWay,
+            instrumentOptions: payByListed ? instruments : [],
             // only a method on file has a gateway
-            methodValues: payByOptions.map(row => row.value).filter(value => value.startsWith("method:")),
+            methodValues: methods.map(row => row.value),
             mayAuthorize: !refusedText && !order.draft,
             unpaidText: order.unpaidText
         }
@@ -481,7 +487,9 @@ function authorizePayment(p) {
 // the gateway does, or its adapter, the payment stays. What went wrong with it then is said, never an error: the save is done, and an
 // error would leave the dialog open to make a second one. The same dialog posted again finds the same payment and the same answer.
 function savePayment(p) {
-    const {paymentMethodId, paymentInstrumentEnumId} = payFields(p.payBy)
+    const other = text(p.payBy) === otherWay
+    const {paymentMethodId, paymentInstrumentEnumId} = payFields(other ? p.payInstrument : p.payBy)
+    if (other && !paymentInstrumentEnumId) return refuse({message: L("Choose how it is paid")})
     let out
     if (blank(p.paymentId)) {
         out = run(
@@ -498,9 +506,9 @@ function savePayment(p) {
             "Payment saved"
         )
     } else {
-        const changed = changedIn(p, ["payBy", "amount"])
+        const changed = changedIn(p, ["payBy", "amount"].concat(other ? "payInstrument" : []))
         const values = {paymentId: p.paymentId, lastUpdated: p.lastUpdated}
-        if (changed.payBy)
+        if (changed.payBy || changed.payInstrument)
             Object.assign(values, {
                 paymentMethodId: paymentMethodId || "",
                 paymentInstrumentEnumId: paymentInstrumentEnumId || ""
