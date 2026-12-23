@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="requestQuotes" location="component://mr-boss/template/PurchasingSourcingRfq.xml"/>
     <!-- the groups converted, each in its own transaction; a retry with the same operation key repeats only the failures -->
     <!-- hemp: mr-boss:outline/SourceRequests#e2fc8 -->
-    <transition name="convertSourcing">
+    <transition name="convertSourcing" method="post">
         <actions>
             <set field="convertIn" from="dropShipKey ? {lines: [{requestId: dropShipKey.split(':')[0],
                     requestItemSeqId: dropShipKey.split(':')[1], supplierPartyId: supplierPartyId || null, route: 'dropship'}]}
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a line's supplier chosen for sourcing (store#PurchaseRequestItem, a buyer's choice on an approved request) -->
     <!-- hemp: mr-boss:outline/SourceRequests#e9kwc -->
-    <transition name="chooseSupplier">
+    <transition name="chooseSupplier" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'request', recordId:lineKey.split(':')[0], capability:'buy'}"/>

@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the grid posts orderItemSeqId_N with quantity_N, unitAmount_N, requiredByDate_N and productId_N; the order's form
         posts partForm with its fields; each replaces its part of the proposed change -->
     <!-- hemp: mr-boss:outline/PurchaseOrderChange#etvk7 -->
-    <transition name="propose">
+    <transition name="propose" method="post">
         <actions>
             <script><![CDATA[
                 const previous = changesText ? JSON.parse(changesText) : {}
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchaseOrderChange#e6mbn -->
-    <transition name="applyChange">
+    <transition name="applyChange" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         </error-response>
     </transition>
     <!-- hemp: mr-boss:outline/PurchaseOrderChange#e6mbn -->
-    <transition name="cancelChange">
+    <transition name="cancelChange" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>

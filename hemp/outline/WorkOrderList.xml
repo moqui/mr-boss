@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MakeProducts#aheji"/>
             <link type="designs" ref="mr-mantle:story/MakeProducts#ac6c6"/>
             <link type="designs" ref="mr-mantle:story/MakeProducts#ah2gt"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#moveCard:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#moveCard:post"/>
         </element>
         <element id="egqjp" kind="form" label="Release, Hold, Cancel">
             <interaction>several marked</interaction>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#BulkRelease"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#BulkHold"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#BulkCancel"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#bulkAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#bulkAction:post"/>
         </element>
         <element id="e685l" kind="link" label="New work order">
             <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>

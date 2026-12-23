@@ -30,8 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#FinanceAddInvoiceItem"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#FinanceEditInvoiceItem"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#FinanceInvoiceItems"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#financeStoreItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#financeDeleteItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#financeStoreItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#financeDeleteItem:post"/>
         </element>
         <element id="egkla" kind="table" label="Payments and credits">
             <shows>what was applied to it, and when</shows>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/BillCustomers#aff4z"/>
             <link type="designs" ref="mr-mantle:story/PayBills#art4d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Payments.xml#FinanceApplyCredit"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Payments.xml#financeApplyCredit:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Payments.xml#financeApplyCredit:post"/>
         </element>
         <element id="ea2aq" kind="table" label="Orders, Shipments">
             <shows>the order lines and shipped or received items it is for; if the supplier sent the bill for an

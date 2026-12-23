@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="survey" from="ec.resource.script('component://mr-boss/service/ironstone/shared/SurveyApps.js').context(appRoot)"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/SurveyResponses#ebfss -->
-    <transition name="recordFollowUp">
+    <transition name="recordFollowUp" method="post">
         <actions>
             <if condition="!survey?.services?.response"><return error="true" message="This response is not available here"/></if>
             <service-call name="${survey.services.response}" out-map="checked"

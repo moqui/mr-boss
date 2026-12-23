@@ -21,14 +21,14 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Notifications" default-menu-index="3" menu-image="sym_o_notifications" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/NotificationSettings#e7ofx -->
-    <transition name="storeTopic">
+    <transition name="storeTopic" method="post">
         <service-call name="ironstone.commons.CommonsServices.store#TopicSetting"
                 in-map="{topic:topic, receiveNotifications:receiveNotifications, emailNotifications:emailNotifications, digest:digest}"/>
         <actions><message type="success">Saved</message></actions>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/NotificationSettings#et0wm -->
-    <transition name="saveDigestHour">
+    <transition name="saveDigestHour" method="post">
         <service-call name="org.moqui.impl.UserServices.set#Preference"
                 in-map="{preferenceKey:'NOTIFICATION_DIGEST_HOUR', preferenceValue:digestHour}"/>
         <actions><message type="success">Saved</message></actions>

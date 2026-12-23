@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/StoredValue#e5nj8 -->
-    <transition name="depositValue">
+    <transition name="depositValue" method="post">
         <actions>
             <!-- the user's own movement: refused, not sent to the error journal, when it cannot post -->
             <service-call name="mantle.account.FinancialAccountServices.record#FinancialAccountMovement" out-map="moved"
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StoredValue#e5nj8 -->
-    <transition name="withdrawValue">
+    <transition name="withdrawValue" method="post">
         <actions>
             <!-- the user's own movement: refused, not sent to the error journal, when it cannot post -->
             <service-call name="mantle.account.FinancialAccountServices.record#FinancialAccountMovement" out-map="moved"
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StoredValue#e5nj8 -->
-    <transition name="adjustValue">
+    <transition name="adjustValue" method="post">
         <actions>
             <!-- the user's own movement: refused, not sent to the error journal, when it cannot post -->
             <service-call name="mantle.account.FinancialAccountServices.record#FinancialAccountMovement" out-map="moved"

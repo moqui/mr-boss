@@ -4,11 +4,16 @@
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const policy = lib.policy
 const {find, rows, one} = policy
+const taxIds = ec.resource.script("component://mr-mantle/service/mantle/other/TaxIds.js")
 const salesTaxForm = "LocalSalesTaxReturn"
 const vendorForm = "UsaIrs1099Misc"
-// The taxpayer numbers of a 1099's payer and recipient show only their last four digits; the export has them in full.
+// The taxpayer numbers of a 1099's payer and recipient show only their last four digits, a short one none; the export has them in
+// full.
 const taxpayerNumberFields = ["1099m_b", "1099m_c"]
-const masked = value => (value ? "•••-••-" + String(value).replace(/\D/g, "").slice(-4) : "")
+function masked(value) {
+    const digits = String(value ?? "").replace(/\D/g, "")
+    return digits.length < 8 ? "•".repeat(String(value ?? "").length) : "•••-••-" + digits.slice(-4)
+}
 
 // The tax screens are for tax users and finance administrators.
 function access(p) {
@@ -78,7 +83,7 @@ function authorities(p) {
             taxAuthorityPartyId: registration?.taxAuthorityPartyId || null,
             registrationRevision: String(registration?.lastUpdatedStamp ?? 0),
             isNexus: registration?.isNexus === "Y" ? "Y" : "N",
-            partyTaxId: registration?.partyTaxId || "",
+            partyTaxId: taxIds.masked(registration?.partyTaxId),
             glAccountId: glAccount?.glAccountId || "",
             glAccountText: glAccount ? (glAccount.accountCode || glAccount.glAccountId) + " — " + glAccount.accountName : "",
             currentRateCount: rateCounts[row.taxAuthorityId] || 0

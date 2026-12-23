@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#atzls"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SettingsHome.xml#SettingLinks"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SettingsHome.xml#SettingsOrganization"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/SettingsHome.xml#chooseOrganization:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/SettingsHome.xml#chooseOrganization:get"/>
         </element>
     </section>
     <section id="s0mwe" title="Service defaults">
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpService#ad0ca"/>
             <link type="designs" ref="story/SetUpApp#ayorb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#ServicePolicy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#saveDefaults:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#saveDefaults:post"/>
         </element>
         <element id="eq9kn" kind="form" label="Feedback delivery, Stop asking">
             <interaction>the form, for which queues and kinds of case, how long after the solution, how often to
@@ -48,8 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#FeedbackDeliveryPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#EndFeedbackPolicyForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#FeedbackPolicyRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#saveFeedbackPolicy:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#endFeedbackPolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#saveFeedbackPolicy:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#endFeedbackPolicy:post"/>
         </element>
         <element id="edi6n" kind="form" label="Support app">
             <shows>the addresses at which customers find the organization's support pages</shows>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="designs" ref="mr-mantle:story/SetUpService#ar82d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#SupportMount"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#saveSupportMount:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#saveSupportMount:post"/>
         </element>
     </section>
 </screen-outline>

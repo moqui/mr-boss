@@ -37,9 +37,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="requestDate_thru"/>
 
     <!-- hemp: mr-boss:outline/OwnRequests#eai2a -->
-    <transition name="requestDetail"><default-response url="../RequestDetail"/></transition>
+    <transition name="requestDetail" method="get"><default-response url="../RequestDetail"/></transition>
     <!-- hemp: mr-boss:outline/OwnRequests#e41hf -->
-    <transition name="createRequest">
+    <transition name="createRequest" method="post">
         <actions>
             <service-call name="ironstone.commons.RequestServices.raise#Request" out-map="raiseOut" in-map="{requestName:(requestName || ''),
                     requestTypeEnumId:(requestTypeEnumId || null), priority:(priority || null), customerPartyId:(customerPartyId || null),
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the customer drop-down: parties the user may see, by name or id; another user's personal contact is never found -->
-    <transition name="customerSearch" read-only="true">
+    <transition name="customerSearch" method="get" read-only="true">
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
                 <econditions combine="or">

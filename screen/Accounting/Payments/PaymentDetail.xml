@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="paymentId"/>
     <parameter name="findJson"/>
     <!-- hemp: mr-boss:outline/PaymentRecord#eare7 -->
-    <transition name="previewPaymentState">
+    <transition name="previewPaymentState" method="post">
         <actions>
             <service-call name="ironstone.accounting.PaymentScreenServices.preview#PaymentState" in-map="context"
                     out-map="statePreview"/>

@@ -23,13 +23,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/Notify#a92f3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Notifications.xml#NotificationsTopics"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Notifications.xml#UpdatesTopics"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Notifications.xml#storeTopic:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Notifications.xml#storeTopic:post"/>
         </element>
         <element id="et0wm" kind="form" label="Daily digest">
             <interaction>the hour it is sent at</interaction>
             <link type="designs" ref="framework:story/Notify#apnyq"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Notifications.xml#DigestHour"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Notifications.xml#saveDigestHour:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Notifications.xml#saveDigestHour:post"/>
         </element>
     </section>
 </screen-outline>

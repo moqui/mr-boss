@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>its readings are asked for one at a time; for inspectors</response>
             <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/InspectionStation.xml#InspectionScan"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Quality/InspectionStation.xml#openScanned:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Quality/InspectionStation.xml#openScanned:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/InspectionStation/Scan.xml#MyInspections"/>
         </element>
         <element id="efnht" kind="link" label="Inspection">

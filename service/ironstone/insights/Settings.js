@@ -379,12 +379,16 @@ function storeSettings(p) {
                 // emptied: the organization's own value goes; a type's default cannot be emptied here
                 if (current.sources[name] !== "organization") continue
                 find("mantle.party.PartySetting", {partyId: organizationPartyId, partySettingTypeId}).deleteAll()
-            } else
-                lib.call("mantle.party.PartyServices.store#PartySetting", {
-                    partyId: organizationPartyId,
-                    partySettingTypeId,
-                    settingValue: values[name]
-                })
+            } else {
+                // Insights' own permission and scope are checked above, so the write needs no right to change the organization
+                ec.service
+                    .sync()
+                    .name("mantle.party.PartyServices.store#PartySetting")
+                    .parameters({partyId: organizationPartyId, partySettingTypeId, settingValue: values[name]})
+                    .disableAuthz()
+                    .call()
+                if (ec.message.hasError()) throw lib.errorsError()
+            }
             changed++
         }
         return {

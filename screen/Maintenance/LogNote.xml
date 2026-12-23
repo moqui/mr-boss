@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="entityName"/>
     <parameter name="recordId"/>
     <!-- hemp: mr-boss:outline/MaintenanceAnswers#evuvi -->
-    <transition name="logNote">
+    <transition name="logNote" method="post">
         <actions>
             <set field="recordType" from="({'mantle.work.effort.WorkEffort': 'workOrder', 'mantle.product.asset.Asset': 'asset',
                     'mantle.facility.Facility': 'facility'})[entityName] || null"/>

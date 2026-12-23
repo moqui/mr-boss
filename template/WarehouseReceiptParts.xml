@@ -26,14 +26,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ShipmentRecord mr-boss:outline/WarehouseReceipts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="receiptChoices" read-only="true">
+    <transition name="receiptChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.ReceiptServices.get#ReceiptChoices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.resultList)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="ensureReceipt">
+    <transition name="ensureReceipt" method="post">
         <actions>
             <if condition="sourceType == 'return'">
                 <then>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="closeRemainder">
+    <transition name="closeRemainder" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'receive'}"/>
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="receiveAll">
+    <transition name="receiveAll" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'receive'}"/>

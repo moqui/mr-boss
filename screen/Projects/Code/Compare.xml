@@ -30,12 +30,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="head"/>
     <parameter name="diffPath"/>
 
-    <transition name="repositoryDetail"><default-response url="../RepositoryDetail"/></transition>
-    <transition name="commitDetail"><default-response url="../CommitDetail"/></transition>
+    <transition name="repositoryDetail" method="get"><default-response url="../RepositoryDetail"/></transition>
+    <transition name="commitDetail" method="get"><default-response url="../CommitDetail"/></transition>
     <!-- hemp: mr-boss:outline/MergeRequests#egpa6 -->
-    <transition name="pickRefs"><default-response url="."><parameter name="repositoryId"/><parameter name="base"/><parameter name="head"/></default-response></transition>
+    <transition name="pickRefs" method="get"><default-response url="."><parameter name="repositoryId"/><parameter name="base"/><parameter name="head"/></default-response></transition>
     <!-- hemp: mr-boss:outline/MergeRequests#ed1mb -->
-    <transition name="openMergeRequest">
+    <transition name="openMergeRequest" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.create#MergeRequestFromCompare" out-map="openOut" in-map="{repositoryId:repositoryId, sourceRef:sourceRef,
                     targetRef:targetRef, title:title, description:description, reviewerUserIds:reviewerUserIds, draft:(draft || 'N'),

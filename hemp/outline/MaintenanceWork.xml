@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MaintainAssets#axfmd"/>
             <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4cd"/>
             <link type="designs" ref="mr-mantle:story/MaintainAssets#alzyt"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#moveCard:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#moveCard:post"/>
         </element>
         <element id="ejsdp" kind="form" label="Assign, Schedule">
             <interaction>several marked, and given the same team and technicians, or the same time</interaction>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#BulkAssign"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#BulkSchedule"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#bulkAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#bulkAction:post"/>
         </element>
         <element id="ewsg9" kind="form" label="Approve, Cancel">
             <interaction>several marked and approved, or cancelled with a reason</interaction>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MaintainAssets#axfmd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#BulkApprove"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#BulkCancel"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#bulkAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/Find.xml#bulkAction:post"/>
         </element>
         <element id="ergqz" kind="button" label="New work order">
             <link type="designs" ref="story/StartTheDay#ai3fj"/>

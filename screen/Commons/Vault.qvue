@@ -579,7 +579,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <div class="text-subtitle2 q-mt-md">{{t('Add a member')}}</div>
                 <div class="row q-col-gutter-sm items-start">
                     <div class="col-12 col-sm-7"><m-drop-down id="boss-vault-member" name="memberUserId" :model-value="members.add.userId" server-search :server-min-length="0" allow-empty
-                            :options-url="url('userChoices')" :label="t('Person (people with a vault key)')" @update:model-value="memberChosen"></m-drop-down></div>
+                            :options-url="url('userChoices')" options-method="get" :label="t('Person (people with a vault key)')" @update:model-value="memberChosen"></m-drop-down></div>
                     <div class="col-12 col-sm-5"><q-select v-model="members.add.role" outlined dense emit-value map-options :options="roleOptions" :label="t('Role')"></q-select></div>
                 </div>
                 <template v-if="members.add.key">
@@ -641,7 +641,7 @@ along with this software (see the LICENSE.md file). If not, see
         <div class="q-gutter-y-sm">
             <div class="text-body2">{{t('A copy sealed to their vault key, which only they open. They file it into a vault of their own.')}}</div>
             <m-drop-down id="boss-vault-send" name="sendUserId" :model-value="send.userId" server-search :server-min-length="0" allow-empty
-                    :options-url="url('userChoices')" :label="t('Person (people with a vault key)')" @update:model-value="sendChosen"></m-drop-down>
+                    :options-url="url('userChoices')" options-method="get" :label="t('Person (people with a vault key)')" @update:model-value="sendChosen"></m-drop-down>
             <template v-if="send.key && !send.checked">
                 <div class="text-body2">{{fill(t('Ask {name} to read their fingerprint to you, on a call or in person, not by email or chat. It must be exactly these words:'), {name: nameOf(send.userId)})}}</div>
                 <div class="text-h6 boss-vault-words">{{send.words || '…'}}</div>
@@ -851,7 +851,7 @@ along with this software (see the LICENSE.md file). If not, see
         <div class="q-gutter-y-sm">
             <div class="text-body2">{{t('Made in this browser: split among its holders, one share sealed to each one\'s vault key, and then forgotten here. The holders hold the vault recovery permission; you compare each one\'s key fingerprint with them first.')}}</div>
             <m-drop-down id="boss-vault-holder" name="holderUserId" :model-value="makeKey.pick" server-search :server-min-length="0" allow-empty
-                    :options-url="url('userChoices') + '?holders=true'" :label="t('Add a holder')" @update:model-value="holderChosen"></m-drop-down>
+                    :options-url="url('userChoices') + '?holders=true'" options-method="get" :label="t('Add a holder')" @update:model-value="holderChosen"></m-drop-down>
             <q-list v-if="makeKey.holders.length" bordered separator class="rounded-borders">
                 <q-item v-for="holder in makeKey.holders" :key="holder.userId">
                     <q-item-section><q-item-label>{{nameOf(holder.userId)}}<span v-if="holder.userId === S.personal.userId" class="m-muted"> ({{t('you')}})</span></q-item-label>
@@ -866,7 +866,7 @@ along with this software (see the LICENSE.md file). If not, see
             <div class="row q-col-gutter-sm">
                 <div class="col-6"><q-input v-model.number="makeKey.k" type="number" outlined dense :label="t('Holders a recovery takes')" :min="2" :max="makeKey.holders.length || 2"></q-input></div>
                 <div class="col-6"><m-drop-down id="boss-vault-group" name="userGroupId" v-model="makeKey.userGroupId" server-search :server-min-length="0" allow-empty
-                        :options-url="url('groupChoices')" :label="t('Kept for the group')"></m-drop-down></div>
+                        :options-url="url('groupChoices')" options-method="get" :label="t('Kept for the group')"></m-drop-down></div>
             </div>
             <div v-if="makeKey.error" class="text-negative text-body2">{{makeKey.error}}</div>
             <div class="row justify-end q-gutter-sm">
@@ -883,7 +883,7 @@ along with this software (see the LICENSE.md file). If not, see
             <div class="text-body2">{{t('The member made a new vault key after losing their passphrase and recovery code. Ask them for the vault\'s id, compare their new key with them, and keep this tab open until the recovery is finished: the other holders seal their shares to it.')}}</div>
             <q-input v-model="startRec.vaultId" outlined dense autocomplete="off" :label="t('Vault id')"></q-input>
             <m-drop-down id="boss-vault-subject" name="subjectUserId" :model-value="startRec.userId" server-search :server-min-length="0" allow-empty
-                    :options-url="url('userChoices')" :label="t('The member')" @update:model-value="subjectChosen"></m-drop-down>
+                    :options-url="url('userChoices')" options-method="get" :label="t('The member')" @update:model-value="subjectChosen"></m-drop-down>
             <template v-if="startRec.key">
                 <div class="text-body2">{{fill(t('Ask {name} to read their fingerprint to you, on a call or in person, not by email or chat. It must be exactly these words:'), {name: nameOf(startRec.userId)})}}</div>
                 <div class="text-h6 boss-vault-words">{{startRec.words || '…'}}</div>

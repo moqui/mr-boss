@@ -47,12 +47,12 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/ProjectsHome#etqri -->
-    <transition name="workItemDetail"><default-response url="../WorkItems/WorkItemDetail"/></transition>
+    <transition name="workItemDetail" method="get"><default-response url="../WorkItems/WorkItemDetail"/></transition>
     <!-- hemp: mr-boss:outline/ProjectsHome#eeve7 -->
-    <transition name="projectDetail"><default-response url="../Projects/ProjectDetail"/></transition>
+    <transition name="projectDetail" method="get"><default-response url="../Projects/ProjectDetail"/></transition>
     <!-- the timer: Stop on the strip, Start timer on a work item -->
     <!-- hemp: mr-boss:outline/ProjectsHome#egioe -->
-    <transition name="stopTimer">
+    <transition name="stopTimer" method="post">
         <actions>
             <service-call name="mantle.work.TimesheetServices.stop#Timer" out-map="timerOut"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(timerOut.message, 'success')</script></if>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsHome#egioe -->
-    <transition name="startTimer">
+    <transition name="startTimer" method="post">
         <actions>
             <service-call name="ironstone.projects.TimeServices.start#Timer" out-map="timerOut" in-map="{workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(timerOut.message, 'success')</script></if>

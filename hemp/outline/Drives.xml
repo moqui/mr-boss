@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>name, storage, members and what they may do, and a limit</interaction>
             <link type="designs" ref="framework:story/FilesAndPages#aalrb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/Drives.xml#NewDrive"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Drives.xml#createDrive:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Drives.xml#createDrive:post"/>
         </element>
         <element id="e4cyl" kind="form" label="Add mirror">
             <interaction>by an administrator: the address of a repository elsewhere, and how often it is
@@ -37,15 +37,15 @@ along with this software (see the LICENSE.md file). If not, see
             <response>its files can be read here but not changed</response>
             <link type="designs" ref="framework:story/FilesAndPages#aalrb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/Drives.xml#NewMirror"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Drives.xml#createMirror:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#fetchMirror:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Drives.xml#createMirror:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#fetchMirror:post"/>
         </element>
         <element id="eakut" kind="form" label="Settings">
             <interaction>changed by who manages the drive</interaction>
             <link type="designs" ref="framework:story/FilesAndPages#aalrb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/DriveSettings.xml#DriveSettingsForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/DriveSettings.xml#DriveFacts"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#updateDrive:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#updateDrive:post"/>
         </element>
         <element id="ekvcx" kind="table" label="Members">
             <interaction>by who manages the drive: a person or a group added as viewer, editor or manager, changed
@@ -53,8 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/FilesAndPages#aalrb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/DriveSettings.xml#MemberList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/DriveSettings.xml#AddMember"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#addMember:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#removeMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#addMember:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#removeMember:post"/>
         </element>
         <element id="epaf9" kind="table" label="On your devices">
             <shows>the addresses under which the user's own computer opens the drive</shows>
@@ -66,9 +66,9 @@ along with this software (see the LICENSE.md file). If not, see
             <response>an archived drive can only be read, until it is brought back</response>
             <link type="designs" ref="framework:story/PrintAndConvert#al4ug"/>
             <link type="designs" ref="framework:story/FilesAndPages#aalrb"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#exportZip:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#exportGit:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#archiveDrive:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#exportZip:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#exportGit:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/DriveSettings.xml#archiveDrive:post"/>
         </element>
     </section>
 </screen-outline>

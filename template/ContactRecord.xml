@@ -37,55 +37,56 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-include="false">
 
     <!-- ========== Edits: each checks the party (check#ContactAccess) and shows the screen again ========== -->
-    <transition name="contactUpdate">
+    <transition name="contactUpdate" method="post">
         <service-call name="ironstone.commons.ContactServices.update#Contact"/>
         <default-response url="."/>
     </transition>
-    <transition name="contactOrganization">
+    <transition name="contactOrganization" method="post">
         <service-call name="ironstone.commons.ContactServices.store#ContactOrganization"/>
         <default-response url="."/>
     </transition>
-    <transition name="contactInfoStore">
+    <transition name="contactInfoStore" method="post">
         <actions><script><![CDATA[
             // the add form names its purpose field by kind
             const purposeId = contactMechPurposeId || (kind === 'email' ? emailPurposeId : kind === 'phone' ? phonePurposeId : kind === 'web' ? webPurposeId : null) || null
             ec.service.sync().name('ironstone.commons.ContactServices.store#ContactInfo').parameters({partyId: partyId, kind: kind, contactMechId: contactMechId || null,
                 partyContactMechId: partyContactMechId || null, contactMechPurposeId: purposeId, emailAddress: emailAddress || null, webAddress: webAddress || null, phone: phone || null,
                 address1: address1 || null, address2: address2 || null, unitNumber: unitNumber || null, city: city || null,
-                stateProvinceGeoId: stateProvinceGeoId || null, postalCode: postalCode || null, countryGeoId: countryGeoId || null}).call()
+                stateProvinceGeoId: stateProvinceGeoId || null, postalCode: postalCode || null, countryGeoId: countryGeoId || null,
+                accessCode: accessCode || null, clearAccessCode: clearAccessCode === 'Y'}).call()
         ]]></script></actions>
         <default-response url="."/>
     </transition>
-    <transition name="contactInfoPurpose">
+    <transition name="contactInfoPurpose" method="post">
         <service-call name="ironstone.commons.ContactServices.store#ContactInfoPurpose"/>
         <default-response url="."/>
     </transition>
     <!-- Big-Reviews1 6.11 (Easy-Wins C2-8): an expired email, phone, website or address back, by its latest period -->
-    <transition name="contactInfoRestore">
+    <transition name="contactInfoRestore" method="post">
         <service-call name="ironstone.commons.ContactServices.restore#ContactInfo"/>
         <default-response url="."/>
     </transition>
-    <transition name="contactRelationshipAdd">
+    <transition name="contactRelationshipAdd" method="post">
         <service-call name="ironstone.commons.ContactServices.add#ContactRelationship" in-map="{partyId:partyId, otherPartyId:otherPartyId,
                 relationshipTypeEnumId:relationshipTypeEnumId, relationshipName:relationshipName, reverse:(direction == 'from')}"/>
         <default-response url="."/>
     </transition>
-    <transition name="contactNote">
+    <transition name="contactNote" method="post">
         <service-call name="ironstone.commons.ContactServices.store#ContactNote"/>
         <default-response url="."/>
     </transition>
     <!-- the photo (the header's avatar): a new one takes the place of the one before; remove leaves the initials -->
-    <transition name="contactAvatarUpload">
+    <transition name="contactAvatarUpload" method="post">
         <service-call name="ironstone.commons.ContactServices.upload#ContactAvatar" in-map="{partyId:partyId, contentFile:contentFile}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Photo saved</message></if></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
-    <transition name="contactAvatarRemove">
+    <transition name="contactAvatarRemove" method="post">
         <service-call name="ironstone.commons.ContactServices.remove#ContactAvatar" in-map="{partyId:partyId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Photo removed</message></if></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
-    <transition name="contactFavorite">
+    <transition name="contactFavorite" method="post">
         <actions>
             <service-call name="ironstone.commons.ContactServices.check#ContactAccess" in-map="{partyId:partyId, need:'view'}"/>
             <if condition="!ec.message.hasError()">
@@ -95,12 +96,12 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."/>
     </transition>
-    <transition name="contactBooks">
+    <transition name="contactBooks" method="post">
         <service-call name="ironstone.commons.ContactServices.set#ContactBooks" in-map="{partyId:partyId, contactBookId:contactBookId,
                 contactBookPartyId:contactBookPartyId, contactBookGroupIdList:contactBookGroupIdList, remove:(remove == 'Y')}"/>
         <default-response url="."/>
     </transition>
-    <transition name="contactLink">
+    <transition name="contactLink" method="post">
         <actions>
             <service-call name="ironstone.commons.ContactServices.check#ContactAccess" in-map="{partyId:partyId}" out-map="linkAccess"/>
             <if condition="!linkAccess.isMine"><then><message error="true">Only your own personal contact can be linked to the directory</message></then><else>
@@ -114,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."/>
     </transition>
-    <transition name="contactDelete">
+    <transition name="contactDelete" method="post">
         <actions>
             <!-- removed when nothing refers to it, else disabled and out of its books (mantle.party.ContactBookServices.delete#Contacts:
                 the owner of a personal contact, CONTACT_ADMIN for the directory); one that may not be deleted is a warning -->
@@ -127,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- a vCard of the contact, as a download -->
-    <transition name="contactExport">
+    <transition name="contactExport" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.ContactServices.export#ContactFile').parameters({partyId: partyId, format: format || 'vcard'}).call()
             if (!ec.message.hasError() && out?.location) ec.web.sendResourceResponse(out.location, false)
@@ -148,7 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the parties of the pickers (merge with, link to, relationships, organization): those the user may see, by name (first
         and last in either order), email, phone or organization (mantle.party.PartyServices.find#Party anyField);
         organizationsOnly and directoryOnly narrow them -->
-    <transition name="contactSearch" read-only="true">
+    <transition name="contactSearch" method="get" read-only="true">
         <actions><script><![CDATA[
             const words = term ? String(term).trim() : ''
             const out = []
@@ -170,7 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Big-Reviews1 6.11 (Easy-Wins D-13): the city of a postal code, for the address forms' city as the code is typed: the local
         Geo data's place (org.moqui.maps.MapServices.get#PostalLocation, public reference data every signed-in user may read, no
         outside request), only when the code has one match with one place name; nothing otherwise, so the city typed stays -->
-    <transition name="contactPostalCity" read-only="true">
+    <transition name="contactPostalCity" method="post" read-only="true">
         <actions><script><![CDATA[
             let city = ''
             if (postalCode && countryGeoId) {
@@ -186,7 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the states or regions of a country, for the address forms -->
-    <transition name="contactGeoRegions" read-only="true">
+    <transition name="contactGeoRegions" method="get" read-only="true">
         <actions>
             <entity-find entity-name="moqui.basic.GeoAssocAndToDetail" list="regionList" cache="true">
                 <econdition field-name="geoId" from="geoId || countryGeoId || '_NA_'"/>
@@ -198,7 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the groups of a book, for the book picker's groups -->
-    <transition name="contactBookGroups" read-only="true">
+    <transition name="contactBookGroups" method="get" read-only="true">
         <actions><script><![CDATA[
             const books = ec.service.sync().name('mantle.party.ContactBookServices.get#UserContactBooks').call()?.contactBookList || []
             const book = books.find((entry) => entry.contactBookId === contactBookId)
@@ -216,6 +217,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <service-call name="ironstone.commons.ContactServices.get#ContactRecord" out-map="rec"
                             in-map="{partyId:recordPartyId, showExpired:(showExpired == 'Y')}"/>
                 </if>
+                <!-- the kinds of relationship another app keeps and the user may not give (add#ContactRelationship refuses them) -->
+                <set field="withheldKinds" from="ec.resource.script('component://mr-mantle/service/mantle/party/Relationships.js').withheldKinds()"/>
                 <set field="act" from="{}"/>
                 <if condition="rec.found &amp;&amp; ['calendar', 'tasks', 'requests'].includes(tab)">
                     <service-call name="ironstone.commons.ContactServices.get#ContactActivity" in-map="{partyId:recordPartyId, tab:tab}" out-map="act"/>
@@ -474,7 +477,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <default-field><ignored/></default-field></field>
                                                         <field name="nickname"><conditional-field condition="!record.isOrganization" title="Nickname"><text-line size="15"/></conditional-field>
                                                             <default-field><ignored/></default-field></field>
-                                                        <field name="birthDate"><conditional-field condition="!record.isOrganization" title="Birthday"><date-time type="date" format="yyyy-MM-dd"/></conditional-field>
+                                                        <!-- an employee's birthday is left out where it is not shown (get#ContactRecord privateLeftOut), so a save keeps it -->
+                                                        <field name="birthDate"><conditional-field condition="!record.isOrganization &amp;&amp; !record.privateLeftOut" title="Birthday"><date-time type="date" format="yyyy-MM-dd"/></conditional-field>
                                                             <default-field><ignored/></default-field></field>
                                                         <field name="comments"><default-field title="About"><text-area rows="3" cols="50"/></default-field></field>
                                                         <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
@@ -519,14 +523,14 @@ along with this software (see the LICENSE.md file). If not, see
                                                         <field name="emailAddress"><default-field title="Email"><text-line size="30" input-type="email"/>
                                                             <visible-when field="kind" value="email"/></default-field></field>
                                                         <field name="emailPurposeId"><default-field title="Purpose">
-                                                            <drop-down no-current-selected-key="EmailPrimary"><entity-options key="${contactMechPurposeId}" text="${description}">
+                                                            <drop-down no-current-selected-key="${record.privateLeftOut ? 'EmailWork' : 'EmailPrimary'}"><entity-options key="${contactMechPurposeId}" text="${description}">
                                                                 <entity-find entity-name="mantle.party.contact.ContactMechPurpose" cache="true">
                                                                     <econdition field-name="contactMechTypeEnumId" value="CmtEmailAddress"/><order-by field-name="description"/></entity-find>
                                                             </entity-options></drop-down><visible-when field="kind" value="email"/></default-field></field>
                                                         <field name="phone"><default-field title="Phone"><text-line size="20" input-type="tel"/>
                                                             <visible-when field="kind" value="phone"/></default-field></field>
                                                         <field name="phonePurposeId"><default-field title="Purpose">
-                                                            <drop-down no-current-selected-key="PhoneMobile"><entity-options key="${contactMechPurposeId}" text="${description}">
+                                                            <drop-down no-current-selected-key="${record.privateLeftOut ? 'PhoneWork' : 'PhoneMobile'}"><entity-options key="${contactMechPurposeId}" text="${description}">
                                                                 <entity-find entity-name="mantle.party.contact.ContactMechPurpose" cache="true">
                                                                     <econdition field-name="contactMechTypeEnumId" value="CmtTelecomNumber"/><order-by field-name="description"/></entity-find>
                                                             </entity-options></drop-down><visible-when field="kind" value="phone"/></default-field></field>
@@ -632,11 +636,13 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <drop-down allow-empty="true">
                                                                 <dynamic-options transition="contactGeoRegions" server-search="false" depends-optional="true"><depends-on field="countryGeoId" parameter="geoId"/></dynamic-options>
                                                             </drop-down></default-field></field>
+                                                        <field name="accessCode"><default-field title="Door or gate code" tooltip="Shown only to who ships to the address"><text-line size="20" maxlength="60"/></default-field></field>
                                                         <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                                                         <field-layout>
                                                             <field-ref name="contactMechPurposeId"/><field-ref name="address1"/><field-ref name="address2"/>
                                                             <field-row><field-ref name="city"/><field-ref name="postalCode"/></field-row>
                                                             <field-row><field-ref name="countryGeoId"/><field-ref name="stateProvinceGeoId"/></field-row>
+                                                            <field-ref name="accessCode"/>
                                                             <field-ref name="submitButton"/>
                                                         </field-layout>
                                                     </form-single>
@@ -675,11 +681,18 @@ along with this software (see the LICENSE.md file). If not, see
                                                                         <drop-down allow-empty="true">
                                                                             <dynamic-options transition="contactGeoRegions" server-search="false" depends-optional="true"><depends-on field="countryGeoId" parameter="geoId"/></dynamic-options>
                                                                         </drop-down></default-field></field>
+                                                                    <!-- says that a code is on file, never which -->
+                                                                    <field name="accessCode" from="null"><conditional-field condition="accessCodeIsSet" title="Door or gate code (one is on file)"
+                                                                            tooltip="A code is on file and is not shown. Leave this empty to keep it. Another street, unit, city, postal code or country removes it."><text-line size="20" maxlength="60"/></conditional-field>
+                                                                        <default-field title="Door or gate code" tooltip="Shown only to who ships to the address"><text-line size="20" maxlength="60"/></default-field></field>
+                                                                    <field name="clearAccessCode" from="null"><conditional-field condition="accessCodeIsSet" title=" "><check><option key="Y" text="Remove the door or gate code"/></check></conditional-field>
+                                                                        <default-field title=""><ignored/></default-field></field>
                                                                     <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                                                     <field-layout>
                                                                         <field-ref name="address1"/><field-ref name="address2"/>
                                                                         <field-row><field-ref name="city"/><field-ref name="postalCode"/></field-row>
                                                                         <field-row><field-ref name="countryGeoId"/><field-ref name="stateProvinceGeoId"/></field-row>
+                                                                        <field-row><field-ref name="accessCode"/><field-ref name="clearAccessCode"/></field-row>
                                                                         <field-ref name="submitButton"/>
                                                                     </field-layout>
                                                                 </form-single>
@@ -780,6 +793,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         <field name="relationshipTypeEnumId"><default-field title="Relationship">
                                                             <drop-down no-current-selected-key="PrtContact"><entity-options key="${enumId}" text="${description}">
                                                                 <entity-find entity-name="moqui.basic.Enumeration" cache="true"><econdition field-name="enumTypeId" value="PartyRelationshipType"/>
+                                                                    <econdition field-name="enumId" operator="not-in" from="withheldKinds" ignore-if-empty="true"/>
                                                                     <order-by field-name="description"/></entity-find></entity-options></drop-down></default-field></field>
                                                         <field name="direction"><default-field title="Which way"><radio no-current-selected-key="to">
                                                             <option key="to" text="${record.name} is this of the other"/><option key="from" text="The other is this of ${record.name}"/></radio></default-field></field>

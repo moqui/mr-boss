@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="state"/>
     <parameter name="pageIndex"/>
     <!-- hemp: mr-boss:outline/PayRun#ern8x -->
-    <transition name="selectEmployments">
+    <transition name="selectEmployments" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.select#Employments" out-map="selected"
                     in-map="{payrollRunId:payrollRunId, excludeIds:(excludeIds || null), includeIds:(includeIds || null),
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollRunId"/><parameter name="step" value="population"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/PayRun#ef4ny -->
-    <transition name="prepareInputs">
+    <transition name="prepareInputs" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.prepare#Inputs" out-map="prepared"
                     in-map="{payrollGroupId:payrollGroupId, timePeriodId:timePeriodId, preview:(preview == 'Y')}"/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollRunId"/><parameter name="step" value="inputs"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/PayRun#evfli -->
-    <transition name="calculateRun">
+    <transition name="calculateRun" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.calculate#Run" out-map="calculated" in-map="{payrollRunId:payrollRunId}"/>
             <if condition="!ec.message.hasError()">
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollRunId"/><parameter name="step" value="review"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/PayRun#ea93p -->
-    <transition name="submitRun">
+    <transition name="submitRun" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.submit#Run" out-map="submitted"
                     in-map="{payrollRunId:payrollRunId, justification:(justification || null)}"/>
@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P25 review (finding 5): a run not approved cancelled with its reason; its inputs released and the period free to run again -->
     <!-- hemp: mr-boss:outline/PayRun#ei3w7 -->
-    <transition name="cancelRun">
+    <transition name="cancelRun" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.cancel#Run" out-map="cancelled"
                     in-map="{payrollRunId:payrollRunId, reason:(reason || null)}"/>
@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P27: an approved run of a live group finalized (or a pending finalization finished): its pay obligations made and released
         to Accounting -->
     <!-- hemp: mr-boss:outline/PayRun#eat45 -->
-    <transition name="finalizeRun">
+    <transition name="finalizeRun" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.finalize#Run" out-map="finalized" in-map="{payrollRunId:payrollRunId}"/>
             <if condition="!ec.message.hasError()">
@@ -113,7 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollRunId"/><parameter name="step" value="finalize"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/PayRun#ea93p -->
-    <transition name="decideRun">
+    <transition name="decideRun" method="post">
         <actions>
             <if condition="decision == 'return'">
                 <service-call name="mantle.humanres.PayrollRunServices.return#Run"

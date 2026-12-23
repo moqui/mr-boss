@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <transition-include name="storeOptions" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- hemp: mr-boss:outline/StoreList#ekgba -->
-    <transition name="createStore">
+    <transition name="createStore" method="post">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#Store" out-map="saved"
                     in-map="{storeName:storeName, organizationPartyId:newOrganizationPartyId,

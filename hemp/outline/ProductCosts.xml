@@ -35,9 +35,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#NewStandardCost"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#StandardCostComponent"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#CloneStandardCost"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#store:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#component:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#clone:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#store:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#component:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#clone:post"/>
         </element>
         <element id="eyxl4" kind="form" label="Approve estimate">
             <interaction>the date it counts from and the reason</interaction>
@@ -46,9 +46,9 @@ along with this software (see the LICENSE.md file). If not, see
                 value</response>
             <link type="designs" ref="mr-mantle:story/PriceProducts#aaij9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#ApproveStandardCost"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#approve:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#approvedPdf:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#estimatePrint:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#approve:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#approvedPdf:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#estimatePrint:get"/>
         </element>
         <element id="e1m5n" kind="link" label="Request revaluation">
             <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8"/>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                 approved estimate, the main supplier's price, the average or the last receipt</interaction>
             <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostRollupInputs"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CostRollup.xml#preview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CostRollup.xml#preview:post"/>
         </element>
         <element id="en356" kind="table" label="Cost roll-up lines">
             <shows>the total and the cost of a unit, each component with its quantity, rate and source, the share of
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostRollupFindings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostOutputAllocation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostRollupSave"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CostRollup.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CostRollup.xml#save:post"/>
         </element>
     </section>
     <section id="sepm1" title="Cost history">

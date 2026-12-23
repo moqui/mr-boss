@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="eventRegistrationOfferId"/>
     <parameter name="triggerEnumId"/>
     <!-- hemp: mr-boss:outline/LeadRules#ezcqx -->
-    <transition name="storeLeadRule">
+    <transition name="storeLeadRule" method="post">
         <actions>
             <service-call name="mantle.marketing.MarketingFormServices.store#LeadRule" out-map="stored"
                     in-map="{leadRuleId:(leadRuleId || null), publicationId:(leadRuleId ? null : (publicationId || null)),
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="triggerEnumId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/LeadRules#eeq4v -->
-    <transition name="endLeadRule">
+    <transition name="endLeadRule" method="post">
         <actions>
             <service-call name="mantle.marketing.MarketingFormServices.store#LeadRule"
                     in-map="{leadRuleId:leadRuleId, expectedRevision:(expectedRevision || null), end:true}"/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- ReprocessCapture: the chosen failed handoffs tried again, each on its own -->
     <!-- hemp: mr-boss:outline/LeadRules#e1pte -->
-    <transition name="processLeadCaptures">
+    <transition name="processLeadCaptures" method="post">
         <actions>
             <set field="captureIds" from="selectedKeys == null ? [] : typeof selectedKeys == 'string' ? selectedKeys.split(',') : Array.from(selectedKeys)"/>
             <service-call name="mantle.marketing.MarketingFormServices.process#LeadCaptures" out-map="processed"

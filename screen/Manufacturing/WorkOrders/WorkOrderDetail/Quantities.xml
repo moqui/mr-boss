@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Quantities" default-menu-index="5">
     <parameter name="workEffortId"/>
     <!-- hemp: mr-boss:outline/WorkOrderQuantities#er6jq -->
-    <transition name="recordQuantity">
+    <transition name="recordQuantity" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/WorkOrderQuantities#ekkul -->
-    <transition name="recordLoss">
+    <transition name="recordLoss" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/WorkOrderQuantities#efacw -->
-    <transition name="changeQuantity">
+    <transition name="changeQuantity" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -85,7 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
-    <transition name="storeOutput">
+    <transition name="storeOutput" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/WorkOrderQuantities#e7ude -->
-    <transition name="completeRun">
+    <transition name="completeRun" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/WorkOrderQuantities#eu4j4 -->
-    <transition name="decide">
+    <transition name="decide" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"

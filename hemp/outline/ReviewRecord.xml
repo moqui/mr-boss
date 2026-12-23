@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#OwnAssessment"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#StepList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#assess:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#assess:post"/>
         </element>
         <element id="easbs" kind="form" label="Ask for feedback">
             <interaction>a colleague and a day, if the kind of review allows it</interaction>
@@ -51,15 +51,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#AskFeedback"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#OwnFeedback"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#WithdrawFeedback"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#giveFeedback:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#giveFeedback:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:post"/>
         </element>
         <element id="egfod" kind="table" label="Your private notes">
             <response>only their author ever reads them</response>
             <link type="designs" ref="mr-mantle:story/DevelopPeople#a9r9j"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#NoteList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#AddNote"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#storeNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#storeNote:post"/>
         </element>
         <element id="e1vhy" kind="button" label="Finalize, Release">
             <response>where the kind of review asks for it, someone other than the reviewer approves it first;
@@ -70,14 +70,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#ApproveReview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#RefuseReview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#ApprovalDecisions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#releasePdf:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#releasePdf:get"/>
         </element>
         <element id="ez7hb" kind="form" label="Acknowledge">
             <interaction>a comment of the employee, kept with it</interaction>
             <link type="designs" ref="mr-mantle:story/DevelopPeople#aotj7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#Acknowledge"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:post"/>
         </element>
         <element id="emzow" kind="form" label="Return, Change the reviewer, Exclude">
             <response>a reviewer can return the self assessment; the rest is for who looks after reviews</response>
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#ReturnManager"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#Reassign"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#Exclude"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:post"/>
         </element>
     </section>
     <section id="sh3a0" title="Goals">
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#GoalProgress"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#CloseGoal"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#CancelGoal"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/Goals.xml#storeGoal:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/Goals.xml#storeGoal:post"/>
         </element>
     </section>
 </screen-outline>

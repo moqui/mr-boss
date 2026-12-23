@@ -25,27 +25,27 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
             <link type="target" ref="basic-comms:outline/Inbox"/>
             <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxes:get"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxJoin:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxLeave:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxJoin:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxLeave:post"/>
         </element>
         <element id="e18yf" kind="form" label="New mailbox">
             <interaction>a name, what it is for, and whether anyone may join; later changed, or archived</interaction>
             <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxCreate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxUpdate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxCreate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxUpdate:post"/>
         </element>
         <element id="eaiq4" kind="table" label="Members">
             <interaction>someone added or removed, or a request to join answered</interaction>
             <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxAddMember:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxRemoveMember:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxDecline:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxAddMember:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxRemoveMember:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxDecline:post"/>
         </element>
         <element id="eb5u8" kind="form" label="Delivery">
             <interaction>whether its messages also come to the user's inbox, or only show in the mailbox</interaction>
             <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
             <link type="designs" ref="framework:story/Notify#a92f3"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxDelivery:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxDelivery:post"/>
         </element>
     </section>
 </screen-outline>

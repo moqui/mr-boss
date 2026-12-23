@@ -26,8 +26,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e14hm" kind="button" label="Not a duplicate">
             <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Accounts/MergeAccounts.xml#notDuplicate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Accounts/MergeCompare.xml#notDuplicate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Accounts/MergeAccounts.xml#notDuplicate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Accounts/MergeCompare.xml#notDuplicate:post"/>
         </element>
         <element id="egd9e" kind="table" label="Side by side">
             <shows>both accounts, with how many opportunities, quotes, orders and agreements each has</shows>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                 organizations, or if something of the other is still running, such as a campaign</response>
             <link type="designs" ref="mr-mantle:story/ManageParties#a3pd4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/MergeCompare.xml#MergeAccountsForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Accounts/MergeCompare.xml#mergeAccounts:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Accounts/MergeCompare.xml#mergeAccounts:post"/>
         </element>
     </section>
 </screen-outline>

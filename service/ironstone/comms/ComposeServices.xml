@@ -298,7 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (ec.message.hasError()) return
                     // an email of the record with no mail client message: to its sender's address
                     const otherId = event.fromPartyId === ec.user.userAccount?.partyId ? event.toPartyId : event.fromPartyId
-                    const address = otherId ? ec.service.sync().name('mantle.party.ContactServices.get#PrimaryEmailAddress').parameter('partyId', otherId).call()?.emailAddress : null
+                    const address = otherId ? ec.service.sync().name('mantle.party.ContactServices.get#PrimaryEmailAddress').parameters({partyId: otherId, shownOnly: true}).call()?.emailAddress : null
                     ec.message.clearErrors()
                     if (address) {
                         const detail = ec.entity.find('mantle.party.PartyDetail').condition('partyId', otherId).disableAuthz().one()
@@ -428,17 +428,20 @@ along with this software (see the LICENSE.md file). If not, see
             const names = {}
             for (const party of named) names[party.partyId] = nameOf(party)
             // and by address
-            const byAddress = Array.from(ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('contactMechTypeEnumId', 'CmtEmailAddress')
+            // (not by an address an employee keeps private, which is not offered below either: Mantle's PersonPrivacy.js)
+            const {shownContacts, searchLimits} = ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js')
+            let addressFind = ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('contactMechTypeEnumId', 'CmtEmailAddress')
                     .condition(like('infoString')).condition(cf.makeConditionDate('fromDate', 'thruDate', null)).selectField('partyId').selectField('infoString')
-                    .limit(40).disableAuthz().list())
+            for (const limit of searchLimits((find) => find.condition(like('emailAddress')), 'contactMechPurposeId')) addressFind = addressFind.condition(limit)
+            const byAddress = Array.from(addressFind.limit(40).disableAuthz().list())
             const addressParties = Array.from(new Set(byAddress.map((row) => row.partyId).filter((id) => !(id in names))))
             if (addressParties.length) for (const party of ec.entity.find('mantle.party.PartyDetail').condition('partyId', 'in', addressParties).condition(visible)
                     .condition(cf.makeCondition('disabled', 'not-equals', 'Y', true)).list()) names[party.partyId] = nameOf(party)
             // another organization's staff only when the user may see that organization (filter#VisibleParties, SEC-BOS-99)
             const partyIds = Object.keys(names).length ? Array.from(ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').visibleParties(Object.keys(names), false) || []) : []
-            if (partyIds.length) for (const row of ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', 'in', partyIds)
+            if (partyIds.length) for (const row of shownContacts(ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', 'in', partyIds)
                     .condition('contactMechTypeEnumId', 'CmtEmailAddress').condition(cf.makeConditionDate('fromDate', 'thruDate', null))
-                    .selectField('partyId').selectField('infoString').disableAuthz().list()) {
+                    .selectField('partyId').selectField('contactMechPurposeId').selectField('infoString').disableAuthz().list())) {
                 if (optionList.length >= max) break
                 add(row.infoString, names[row.partyId])
             }
@@ -549,8 +552,10 @@ along with this software (see the LICENSE.md file). If not, see
             const last7 = digits.slice(-7)
             const written = [last7, ...['-', ' ', '.'].map((sep) => last7.slice(0, 3) + sep + last7.slice(3))]
             const numberCondition = cf.makeCondition(written.map((form) => cf.makeCondition('contactNumber', 'like', `%${form}%`)), 'or')
-            for (const row of ec.entity.find('mantle.party.contact.PartyContactMechTelecomNumber').condition(numberCondition)
-                    .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).limit(60).disableAuthz().list()) {
+            // an employee's private number names them to nobody but an HR reader (Mantle's PersonPrivacy.js)
+            const numbers = Array.from(ec.entity.find('mantle.party.contact.PartyContactMechTelecomNumber').condition(numberCondition)
+                    .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).limit(60).disableAuthz().list())
+            for (const row of ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js').shownContacts(numbers)) {
                 if (e164(row) === wanted && !(row.partyId in purposeOf)) purposeOf[row.partyId] = row.contactMechPurposeId || null
             }
             const partyIds = Object.keys(purposeOf)
@@ -641,6 +646,8 @@ along with this software (see the LICENSE.md file). If not, see
             // the parties are read with authorization on: call#Providers runs this as the Comms app, so its entity filters
             // (MANTLE_USER_ORG's organizations, MANTLE_PRIVATE_CONTACT) keep out what the user may not see, from either mount
             const names = {}
+            // an employee's private numbers are not offered and do not find them (Mantle's PersonPrivacy.js)
+            const {shownContacts} = ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js')
             const kindOf = {}
             const nameOf = (party) => party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ')
             // by name: each word in the first, last or organization name
@@ -656,9 +663,9 @@ along with this software (see the LICENSE.md file). If not, see
             // by number: at least four digits typed, matched in the contact number
             const digits = term.replace(/\D/g, '')
             if (digits.length >= 4) {
-                const byNumber = Array.from(ec.entity.find('mantle.party.contact.PartyContactMechTelecomNumber').condition('contactNumber', 'like', `%${digits.slice(-7)}%`)
-                    .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).selectField('partyId').limit(60).disableAuthz().list())
-                    .map((row) => row.partyId).filter((id) => !(id in names))
+                const numbers = Array.from(ec.entity.find('mantle.party.contact.PartyContactMechTelecomNumber').condition('contactNumber', 'like', `%${digits.slice(-7)}%`)
+                    .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).selectField('partyId').selectField('contactMechPurposeId').limit(60).disableAuthz().list())
+                const byNumber = shownContacts(numbers).map((row) => row.partyId).filter((id) => !(id in names))
                 if (byNumber.length) for (const party of ec.entity.find('mantle.party.PartyDetail').condition('partyId', 'in', Array.from(new Set(byNumber)))
                         .condition(visible).condition(notDisabled).list()) {
                     names[party.partyId] = nameOf(party)
@@ -685,8 +692,8 @@ along with this software (see the LICENSE.md file). If not, see
                 return out.number || null
             }
             const byParty = {}
-            for (const row of ec.entity.find('mantle.party.contact.PartyContactMechTelecomNumber').condition('partyId', 'in', partyIds)
-                    .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).orderBy('partyId').disableAuthz().list()) {
+            for (const row of shownContacts(ec.entity.find('mantle.party.contact.PartyContactMechTelecomNumber').condition('partyId', 'in', partyIds)
+                    .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).orderBy('partyId').disableAuthz().list())) {
                 const number = e164(row)
                 if (!number) continue
                 const list = byParty[row.partyId] || (byParty[row.partyId] = [])
@@ -700,7 +707,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="resolve" noun="Recipients" allow-remote="false">
         <description>The chips of a recipient field ([{value, label}] or their JSON) for a send: for email the header text
-            (an address as given; a party:id chip by its primary email address, for a party the user may see; a group:id
+            (an address as given; a party:id chip by its primary email address, or an employee's work one, for a party the user may see; a group:id
             chip by the current members of that contact group who have an email address), for an internal message the
             party ids (party:id; an address chip by the party with it, match#Addresses; a group:id chip by its members)
             and the mailboxes (list:id). A party a party:id or address chip names is one the user may see under the Comms
@@ -772,7 +779,7 @@ along with this software (see the LICENSE.md file). If not, see
                     // an internal message's member as a party chip (SEC-BOS-98); an email's by the book's own privacy rule
                     if (!inBook || !(mode === 'internal' ? reachableParty(id) : visibleParty(id))) continue
                     if (mode === 'internal') { found.push({partyId: id}); continue }
-                    const address = ec.service.sync().name('mantle.party.ContactServices.get#PrimaryEmailAddress').parameter('partyId', id).call()?.emailAddress
+                    const address = ec.service.sync().name('mantle.party.ContactServices.get#PrimaryEmailAddress').parameters({partyId: id, shownOnly: true}).call()?.emailAddress
                     ec.message.clearErrors()
                     if (!address) continue
                     const detail = ec.entity.find('mantle.party.PartyDetail').condition('partyId', id).disableAuthz().one()
@@ -810,7 +817,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (!reachableParty(id)) { problems.add(ec.resource.expand('Recipient ${name} not found', '', {name: label})); continue }
                     if (mode === 'internal') { if (!partyIdList.includes(id)) partyIdList.push(id) }
                     else {
-                        const address = ec.service.sync().name('mantle.party.ContactServices.get#PrimaryEmailAddress').parameter('partyId', id).call()?.emailAddress
+                        const address = ec.service.sync().name('mantle.party.ContactServices.get#PrimaryEmailAddress').parameters({partyId: id, shownOnly: true}).call()?.emailAddress
                         ec.message.clearErrors()
                         if (!address) { problems.add(ec.resource.expand('${name} has no email address', '', {name: label})); continue }
                         const key = String(address).trim().toLowerCase()

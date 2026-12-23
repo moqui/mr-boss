@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         answered as a message (not an error, whose response would keep the badge's number in the session for the next request), the
         screen loaded again empty -->
     <!-- hemp: mr-boss:outline/ClockingKiosk#e7zok -->
-    <transition name="punch">
+    <transition name="punch" method="post">
         <actions><script><![CDATA[
             const given = name => (typeof ec.context[name] === 'undefined' || ec.context[name] === '' ? null : ec.context[name])
             const direction = given('directionEnumId')

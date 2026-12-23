@@ -20,7 +20,7 @@ function sys(work) {
     }
 }
 function as(username, work) {
-    if (username.startsWith('boss.mod.')) login(username, 'moqui1!!')
+    if (username.startsWith('boss.mod.')) login(username, 'Lantern-quartz-41!')
     else login(username)
     try {
         return work()
@@ -116,8 +116,8 @@ feature("a public member's first post in a bound category waits in the queue", {
                     partyId: party[name],
                     username: 'boss.mod.' + name,
                     emailAddress: name + '.mod@example.test',
-                    newPassword: 'moqui1!!',
-                    newPasswordVerify: 'moqui1!!',
+                    newPassword: 'Lantern-quartz-41!',
+                    newPasswordVerify: 'Lantern-quartz-41!',
                 })
                 const userId = ec.entity
                     .find('moqui.security.UserAccount')

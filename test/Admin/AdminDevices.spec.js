@@ -95,33 +95,43 @@ feature("the identity operator makes a display account in Users and the access a
         byAccess == null
         display != null && display.displayAccount == "Y" && display.currentPassword == null && display.emailAddress == null
         byConfigure == null && forOther == null
-        // registered without a code: it is made at the render that shows it
-        device != null && device.registrationCodeHash == null && device.parameterValue == "SpecPlaylist"
+        // the registration made the code, kept as its hash for the page after the redirect to show once
+        device != null && device.registrationCodeHash != null && device.parameterValue == "SpecPlaylist"
         device.registeredByUserId != null && device.displayUserId == display.userId
     }
 })
 
-feature("Devices shows the device and its code this once, and another organization's device only as a count", {
+// a second device registered before the page opens does not lose the first one's code, and a HEAD of the page shows no code, so
+// it spends none
+feature("Devices shows each new device and its code this once, and another organization's device only as a count", {
     when() {
-        rendered = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceCredentialId}))
+        const registration = {deviceName: "Spec hall wall", newRouteGroupId: "INSIGHTS_PLAYLISTS", newParameterValue: "SpecPlaylist"}
+        asUser(users.access, () => page("Security/Devices/registerDevice", {...registration, displayUserId: display.userId}, "html"))
+        const admin = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml").renderMode("qvt").withStaticData()
+        const head = asUser(users.access, () => admin.render("Security/Devices", {lastStandalone: "-2"}, "head").status)
+        rendered = asUser(users.access, () => page("Security/Devices"))
         return {
             rendered,
+            head,
+            left: ec.web?.sessionAttributes?.get("deviceCodesShown") ?? null,
             again: asUser(users.access, () => invoke(S + "reveal#SharedDeviceCode", {deviceId: device.deviceCredentialId})),
             stored: deviceNamed("Spec plant wall")
         }
     },
-    then({rendered, again, stored}) {
+    then({rendered, head, left, again, stored}) {
+        head == 200
         rendered.status == 200
         rendered.errors.length == 0
         rendered.output.includes("DeviceFind") && rendered.output.includes("DeviceList") && rendered.output.includes("RegisterDevice")
         rendered.output.includes("Spec plant wall") && rendered.output.includes("Insights wall display")
         rendered.output.includes("Spec retail wall") && rendered.output.includes("Waiting for its code")
-        // the code, shown at this render and never again
+        // the codes, shown at this load and never again
         const codes = rendered.output.match(/[a-z2-9]{4}(-[a-z2-9]{4}){4}/g) || []
-        new Set(codes).size == 1
-        rendered.output.includes("shown only now")
+        new Set(codes).size == 2
+        rendered.output.includes("Registration code for Spec plant wall") && rendered.output.includes("Registration code for Spec hall wall")
+        rendered.output.includes("shown only now") && left == null
         again.applied === false && again.reasonCode == "CODE_SHOWN"
-        stored.registrationCodeHash != null && !String(stored.registrationCodeHash).includes(codes[0])
+        stored.registrationCodeHash != null && !codes.some(code => String(stored.registrationCodeHash).includes(code))
         // Services' device is counted, never named
         !rendered.output.includes("Spec services lobby") && !rendered.output.includes("Spec services wall")
         rendered.output.includes("1 other device(s) belong to organizations you do not administer")
@@ -130,7 +140,8 @@ feature("Devices shows the device and its code this once, and another organizati
 
 feature("the code makes one browser the device, which opens nothing outside its route group, until it is revoked in Devices", {
     when() {
-        const code = (rendered.output.match(/[a-z2-9]{4}(-[a-z2-9]{4}){4}/) || [""])[0]
+        const shown = rendered.output.slice(rendered.output.indexOf("Registration code for Spec plant wall"))
+        const code = (shown.match(/[a-z2-9]{4}(-[a-z2-9]{4}){4}/) || [""])[0]
         const out = {redeemed: request("Device/redeem", {code}, "post")}
         cookie = String(out.redeemed.setCookie || "")
             .split(";")[0]

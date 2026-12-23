@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageProducts#a9opv"/>
             <link type="designs" ref="mr-mantle:story/ManageProducts#abdh8"/>
             <link type="designs" ref="mr-mantle:story/ManageProducts#ago1y"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#status:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#status:post"/>
         </element>
         <element id="efmwk" kind="form" label="Clone, Delete unused draft">
             <interaction>a new number, name and owner, and what is copied: categories, features, dimensions,
@@ -48,8 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the new product opens as a draft; only a draft that nothing uses can be deleted</response>
             <link type="designs" ref="mr-mantle:story/ManageProducts#allpi"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360.xml#CloneProduct"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#clone:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#deleteDraft:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#clone:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#deleteDraft:post"/>
         </element>
     </section>
     <section id="sca14" title="Summary">
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageProducts#allpi"/>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Summary.xml#Product"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#save:post"/>
             <field id="fumjb" label="Product type">
                 <link type="maps" artifact="field:mantle.product.Product.productTypeEnumId"/>
             </field>

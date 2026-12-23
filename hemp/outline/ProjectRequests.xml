@@ -25,8 +25,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
             <link type="target" ref="outline/RequestRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#ProjectRequestList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#requestDetail:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#moveCard:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#requestDetail:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#moveCard:post"/>
         </element>
         <element id="eo617" kind="form" label="New request">
             <interaction>what is asked for, its type and priority; a customer sends one for a project shared with
@@ -35,9 +35,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#ai3fj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#NewProjectRequest"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#NewClientRequest"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#createRequest:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#raiseClientRequest:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#customerSearch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#createRequest:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#raiseClientRequest:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#customerSearch:get"/>
         </element>
         <element id="eujri" kind="form" label="Assign, Set project, Accept, Make work items">
             <response>by who works on the project; each is changed on its own, and those that could not be are
@@ -53,15 +53,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkCancel"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkMakeWork"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkLinkWork"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#bulkAction:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#workItemSearch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#bulkAction:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#workItemSearch:get"/>
         </element>
         <element id="e67j7" kind="button" label="Intake">
             <shows>in a project, the mail address and the link of its public form</shows>
             <interaction>the form turned on or off, or given a new link</interaction>
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="target" ref="outline/RequestForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#changeForm:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#changeForm:post"/>
         </element>
     </section>
 </screen-outline>

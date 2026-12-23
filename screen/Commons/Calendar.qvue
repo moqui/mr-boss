@@ -413,7 +413,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <div class="col-12 col-sm-6"><m-drop-down v-model="formProps.fields.repeat" name="repeat" id="BossCalQuickRepeat" :options="repeatOptions(formProps.fields.start)" :label="t('Repeat')" allow-empty></m-drop-down></div>
                 </div>
                 <div class="q-mt-sm"><m-drop-down v-model="formProps.fields.attendeePartyIds" name="attendeePartyIds" id="BossCalQuickPeople" multiple server-search :server-min-length="1"
-                        :options-url="url('searchPeople')" :label="t('Invite people')"></m-drop-down></div>
+                        :options-url="url('searchPeople')" options-method="get" :label="t('Invite people')"></m-drop-down></div>
                 <div class="row q-col-gutter-sm q-mt-none">
                     <div class="col-12 col-sm-6"><m-drop-down v-model="formProps.fields.facilityId" name="facilityId" id="BossCalQuickRoom" :options="roomOptions" :label="t('Meeting room')" allow-empty></m-drop-down></div>
                     <div class="col-12 col-sm-6"><m-drop-down v-model="formProps.fields.reminderMinutes" name="reminderMinutes" id="BossCalQuickReminder" :options="reminderOptions" :label="t('Reminder')" allow-empty></m-drop-down></div>
@@ -509,7 +509,7 @@ along with this software (see the LICENSE.md file). If not, see
     <m-dialog v-model="find.open" :title="t('Find a time')" width="560">
         <div>
             <div class="text-body2 m-muted q-mb-sm">{{t('The free times of you, the people and the room you pick, in their working hours.')}}</div>
-            <m-drop-down v-model="find.partyIds" name="findPartyIds" id="BossCalFindPeople" multiple server-search :server-min-length="1" :options-url="url('searchPeople')" :label="t('People')"></m-drop-down>
+            <m-drop-down v-model="find.partyIds" name="findPartyIds" id="BossCalFindPeople" multiple server-search :server-min-length="1" :options-url="url('searchPeople')" options-method="get" :label="t('People')"></m-drop-down>
             <div class="row q-col-gutter-sm q-mt-none">
                 <div class="col-12 col-sm-6"><m-drop-down v-model="find.facilityId" name="findFacilityId" id="BossCalFindRoom" :options="roomOptions" allow-empty :label="t('Meeting room')"></m-drop-down></div>
                 <div class="col-6 col-sm-3"><m-drop-down v-model="find.duration" name="findDuration" id="BossCalFindDuration" :options="durationOptions" :label="t('How long')"></m-drop-down></div>

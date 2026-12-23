@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a name and a due date in one line</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#NewTask"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#quickAdd:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#quickAdd:post"/>
         </element>
         <element id="ekjrw" kind="table" label="Tasks">
             <shows>each task with its record, status, due date, priority, project and who has it</shows>
@@ -44,19 +44,19 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#Tasks"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#taskDetail:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#toggleDone:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#updateTaskField:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#addToToday:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#taskDetail:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#toggleDone:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#updateTaskField:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#addToToday:post"/>
         </element>
         <element id="elzf7" kind="table" label="Board, Calendar">
             <shows>the same tasks by status, or on the day they are due</shows>
             <interaction>a task dragged to another status or day</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#moveTaskStatus:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#moveTaskDue:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#calendarAdd:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#moveTaskStatus:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#moveTaskDue:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#calendarAdd:post"/>
         </element>
         <element id="ebehh" kind="form" label="Complete, Reassign, Set due, Set priority, Move">
             <interaction>several tasks chosen, and what is to change</interaction>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#BulkSetDue"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#BulkSetPriority"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#BulkMoveToProject"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#bulkAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#bulkAction:post"/>
         </element>
     </section>
 </screen-outline>

@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
     <transition-include name="promotionOptions" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- hemp: mr-boss:outline/PromoCodes#eeqxb -->
-    <transition name="createCode">
+    <transition name="createCode" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#PromoCode" out-map="saved"
                     in-map="{storePromotionId:newStorePromotionId, promoCode:(promoCode || null), fromDate:(fromDate || null),
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the batch's preview: the page again with the dialog open on its result -->
     <!-- hemp: mr-boss:outline/PromoCodes#e5uz3 -->
-    <transition name="previewCodes">
+    <transition name="previewCodes" method="post">
         <actions>
             <set field="generatePreview" value="Y"/>
             <set field="_openDialog" value="GenerateCodes"/>
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
     </transition>
     <!-- hemp: mr-boss:outline/PromoCodes#e5uz3 -->
-    <transition name="generateCodes">
+    <transition name="generateCodes" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.generate#PromoCodes" out-map="generated"
                     in-map="{storePromotionId:genPromotionId, count:genCount, prefix:(genPrefix || ''), numbered:(genNumbered == 'Y'),

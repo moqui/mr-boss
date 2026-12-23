@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#PolicyScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#MarketingPolicy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#storePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#storePolicy:post"/>
         </element>
         <element id="esnkz" kind="form" label="What a change would do">
             <shows>what would be different; nothing is changed yet</shows>

@@ -27,24 +27,24 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#AddLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#EditLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#MoveDraftLine"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#line:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#removeLine:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#move:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#line:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#removeLine:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#move:post"/>
         </element>
         <element id="e9ns1" kind="form" label="Edit draft, Delete draft">
             <link type="designs" ref="mr-mantle:story/PostToLedger#aobnm"/>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#DraftHeader"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#DeleteDraft"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#save:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#delete:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#save:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#delete:post"/>
         </element>
         <element id="ejbsf" kind="table" label="Review posting">
             <shows>in whose books and on which day it will be, and what keeps it from being posted</shows>
             <link type="designs" ref="mr-mantle:story/PostToLedger#af4co"/>
             <link type="designs" ref="story/KeepAccounts#adljm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#PostingFindings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#preview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#preview:post"/>
         </element>
         <element id="ersop" kind="form" label="Post entry">
             <interaction>a reason</interaction>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PostToLedger#af4co"/>
             <link type="designs" ref="story/KeepAccounts#apel9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#PostEntry"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#post:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#post:post"/>
         </element>
     </section>
     <section id="slw8y" title="Posted">
@@ -62,13 +62,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PostToLedger#ao5oe"/>
             <link type="designs" ref="mr-mantle:story/ClosePeriod#ad1zy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#ReverseEntry"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#reverse:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#reverse:post"/>
         </element>
         <element id="evpfj" kind="form" label="Correct description">
             <interaction>the text only, with a reason</interaction>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#CorrectDescription"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#metadata:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#metadata:post"/>
         </element>
         <element id="exfzi" kind="table" label="Files, Audit trail">
             <shows>its files, and each change with who made it and what it was before</shows>

@@ -22,7 +22,8 @@ as bars with their milestones and releases. Managers may select projects to **Se
    draft. **Create now** takes the template's or the default settings for the rest.
 2. **Team**: members with their roles; hours a week allocates them.
 3. **Modules and code**: the modules, estimates in hours or story points, the work item flow (Default, or Development
-   with In Review and In Testing), a repository (none, a new one, or one linked) and where the documentation lives.
+   with In Review and In Testing), a repository (none, a new one, or one linked whose settings you may change) and where
+   the documentation lives.
 4. **Money**: the billing basis (time and materials, fixed price, by milestones, not billed), the hours and client
    budgets, the client's sales order line it fulfils, and rates of its own.
 5. **Review**, with **Change** for each part, then **Create**.
@@ -50,7 +51,9 @@ date; **Withdraw** takes back one no longer needed. A requirement is **Fulfilled
 open again when an item is reopened or more work is linked; the items are linked from their own pages.
 
 **Team** holds the members and their roles (**Add member**, **End**), teams, client contacts (Customer, Client
-manager, Client billing, with whether they may sign in), and allocations (**Request allocation**).
+manager, Client billing, with whether they may sign in), and allocations (**Request allocation**). Where one
+installation keeps several organizations, a member is one of your own group of organizations, a contractor or a client;
+another organization's people are put on the project by one of their own.
 
 **Settings** (managers) holds General (name, purpose, priority, who sees it, client, program, dates), the modules,
 how work items behave, intake, code, client access, the template choice, and **Close or delete**.

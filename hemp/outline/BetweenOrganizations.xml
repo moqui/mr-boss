@@ -33,21 +33,21 @@ along with this software (see the LICENSE.md file). If not, see
                 a reason; only by who may pay in both</interaction>
             <link type="designs" ref="mr-mantle:story/ManageCash#a6jbl"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#SettleOrganizations"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#previewSettlement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#previewSettlement:post"/>
         </element>
         <element id="egqfn" kind="table" label="Review">
             <response>it is posted in both books, and only if both say the same about what is due</response>
             <link type="designs" ref="story/KeepAccounts#adljm"/>
             <link type="designs" ref="mr-mantle:story/ManageCash#a6jbl"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#ConfirmSettlement"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#confirmSettlement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#confirmSettlement:post"/>
         </element>
         <element id="e7d0a" kind="table" label="Earlier settlements">
             <interaction>one reversed as of a day, with a reason, unless a bank line was matched with it</interaction>
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
             <link type="designs" ref="mr-mantle:story/PostToLedger#ao5oe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#SettlementRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#reverseSettlement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#reverseSettlement:post"/>
         </element>
     </section>
 </screen-outline>

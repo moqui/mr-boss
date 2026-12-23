@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <expression>Array.isArray(product360Tabs) &amp;&amp; product360Tabs.includes('PaidAccess')</expression>
     </condition>
     <!-- hemp: mr-boss:outline/ProductUse#e71ft -->
-    <transition name="savePaidAccess">
+    <transition name="savePaidAccess" method="post">
         <actions>
             <script>if (appRoot !== 'Commerce') throw new Error(ec.l10n.localize('Paid access changes require the Commerce context'))</script>
             <service-call name="mantle.product.ShopSubscriptionServices.store#ProductSubscriptionResource"

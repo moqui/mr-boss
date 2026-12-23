@@ -52,8 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#aoxog"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#SendInvoice"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#changeStatus:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#sendInvoice:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#changeStatus:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#sendInvoice:post"/>
         </element>
         <element id="e0w9b" kind="form" label="Edit, Remove, Resume changes, Cancel the invoice">
             <interaction>dates, terms and texts of a draft changed, or a line taken out</interaction>
@@ -63,8 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
             <link type="designs" ref="mr-mantle:story/BillCustomers#ao3y7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#EditInvoiceHeader"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#updateHeader:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#removeLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#updateHeader:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#removeLine:post"/>
         </element>
         <element id="ed5lo" kind="table" label="Milestones, Time">
             <shows>the milestones and each hour that was billed, by whom and for which work item; the client sees

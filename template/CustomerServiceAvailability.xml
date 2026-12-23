@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
       product, customer-serving facility, from and as of; no location, lot or owner; then the Places and History tabs. -->
 <!-- hemp: mr-boss:outline/StockAtDate mr-boss:outline/ServiceProducts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="serviceAvailabilityChoices" read-only="true">
+    <transition name="serviceAvailabilityChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.get#Choices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>

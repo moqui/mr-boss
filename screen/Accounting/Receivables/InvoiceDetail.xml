@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordId"/>
     <parameter name="invoiceId"/>
     <!-- hemp: mr-boss:outline/CustomerInvoice#e6hs5 mr-boss:outline/CustomerInvoice#ehsew -->
-    <transition name="financeChangeStatus">
+    <transition name="financeChangeStatus" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.change#InvoiceState" in-map="context" out-map="financeResult"/>
         </actions>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CustomerInvoice#er4sk -->
-    <transition name="financeSaveHeader">
+    <transition name="financeSaveHeader" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.store#InvoiceDraft" in-map="context" out-map="financeResult"/>
         </actions>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CustomerInvoice#ealms -->
-    <transition name="financeSendInvoice">
+    <transition name="financeSendInvoice" method="post">
         <actions>
             <!-- each chosen supporting file is invoiceContentId~version, the version the sender saw -->
             <set field="attachmentTokens"
@@ -53,7 +53,10 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="attachmentVersions"
                     from="Object.fromEntries(attachmentTokens.map((token) =&gt; [token.split('~')[0],
                         token.split('~').slice(1).join('~')]))"/>
-            <service-call name="mantle.account.InvoiceServices.send#Invoice" in-map="context" out-map="financeResult"/>
+            <service-call name="mantle.account.InvoiceServices.send#Invoice" out-map="financeResult"
+                    in-map="{invoiceId:invoiceId, organizationPartyId:organizationPartyId, sourceVersion:sourceVersion,
+                        operationKey:operationKey, toAddresses:toAddresses, note:note,
+                        attachmentContentIdList:attachmentContentIdList, attachmentVersions:attachmentVersions}"/>
             <iterate list="financeResult.recipientResults ?? []" entry="recipient">
                 <if condition="recipient.status == 'failed'">
                     <then>
@@ -70,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CustomerInvoice#e972g -->
-    <transition name="financeCreditInvoice">
+    <transition name="financeCreditInvoice" method="post">
         <actions>
             <service-call name="ironstone.accounting.ReceivableServices.create#InvoiceCredit"
                     out-map="financeResult"
@@ -86,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CustomerInvoice#er4sk -->
-    <transition name="financeReverseInvoice">
+    <transition name="financeReverseInvoice" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.reverse#DraftInvoice" in-map="context" out-map="financeResult"/>
         </actions>

@@ -106,12 +106,12 @@ feature("the catalog target through Admin's DataImport gives what Products' moun
         // stage and apply through the mount's own transitions; the validation between them is the same service either way
         const walk = (root, username, code) =>
             asUser(username, () => {
-                const render = (path, parameters) => {
+                const render = (path, parameters, method = "post") => {
                     const result = ec.screen
                         .makeTest()
                         .rootScreen("component://mr-boss/screen/" + root + ".xml")
                         .renderMode("html")
-                        .render(path, parameters, null)
+                        .render(path, parameters, method)
                     ec.message.clearErrors()
                     return result
                 }
@@ -149,7 +149,7 @@ feature("the catalog target through Admin's DataImport gives what Products' moun
                     applied,
                     report:
                         root === "Admin"
-                            ? render(base + "results", {targetId: "catalog", operationKey: key, errorsOnly: "true"})
+                            ? render(base + "results", {targetId: "catalog", operationKey: key, errorsOnly: "true"}, "get")
                             : null
                 }
             })
@@ -168,7 +168,7 @@ feature("the catalog target through Admin's DataImport gives what Products' moun
                         organizationPartyId: ids.organizationId,
                         sourceText: "Email,Access bundles\n" + email("forced") + ",BOSS_USERS\n"
                     },
-                    null
+                    "post"
                 )
             ec.message.clearErrors()
             return result

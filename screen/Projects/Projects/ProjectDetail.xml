@@ -72,9 +72,9 @@ along with this software (see the LICENSE.md file). If not, see
         <subscreens-item name="Time" location="component://mr-boss/screen/Projects/Time/TimeEntries.xml" menu-title="Time" menu-index="11"/>
     </subscreens>
 
-    <transition name="projects"><default-response url="../List"/></transition>
+    <transition name="projects" method="get"><default-response url="../List"/></transition>
     <!-- hemp: mr-boss:outline/ProjectRecord#enbj7 -->
-    <transition name="changeStatus">
+    <transition name="changeStatus" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.set#ProjectStatus" out-map="statusOut" in-map="{workEffortId:workEffortId, statusId:statusId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(statusOut.message, 'success')</script></if>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectRecord#eg7kg -->
-    <transition name="postUpdate">
+    <transition name="postUpdate" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.post#ProjectUpdate" out-map="updateOut" in-map="{workEffortId:workEffortId, healthEnumId:healthEnumId,
                     percentComplete:percentComplete, body:body, audienceEnumId:audienceEnumId}"/>
@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectRecord#enbj7 -->
-    <transition name="follow">
+    <transition name="follow" method="post">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.follow#Record" out-map="followOut" in-map="{recordEntityName:'mantle.work.effort.WorkEffort', recordId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(followOut.message, 'success')</script></if>
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectRecord#enbj7 -->
-    <transition name="unfollow">
+    <transition name="unfollow" method="post">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.unfollow#Record" out-map="followOut" in-map="{recordEntityName:'mantle.work.effort.WorkEffort', recordId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(followOut.message, 'success')</script></if>
@@ -111,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectRecord#ek93c -->
-    <transition name="cloneProject">
+    <transition name="cloneProject" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.create#NewProject" out-map="cloneOut" in-map="{workEffortId:newWorkEffortId, workEffortName:newWorkEffortName,
                     templateWorkEffortId:(isTemplate == 'Y' ? workEffortId : null), cloneFromWorkEffortId:(isTemplate == 'Y' ? null : workEffortId),
@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectRecord#ek93c -->
-    <transition name="saveAsTemplate">
+    <transition name="saveAsTemplate" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.save#ProjectAsTemplate" out-map="templateOut" in-map="{baseWorkEffortId:workEffortId,
                     workEffortId:templateWorkEffortId, workEffortName:templateName}"/>

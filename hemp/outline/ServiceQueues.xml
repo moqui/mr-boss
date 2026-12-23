@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/Queues.xml#QueueList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/Queues.xml#NewQueueForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/Queues.xml#EditQueueForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/Queues.xml#saveQueue:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/Queues.xml#saveQueue:post"/>
         </element>
     </section>
     <section id="ssies" title="Agent teams">
@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#TeamMembers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#NewTeamForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#AddMemberForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveTeam:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveTeam:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveMember:post"/>
         </element>
         <element id="examg" kind="form" label="Working hours, Holidays">
             <interaction>days, hours and time zone, from a day on; and the holidays the team keeps</interaction>
@@ -48,15 +48,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpService#aq1zp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#TeamHoursForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#TeamHolidaysForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveHours:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveHolidays:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveHours:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveHolidays:post"/>
         </element>
         <element id="ejvru" kind="form" label="Takes cases">
             <interaction>whether the rules may give someone cases, how many at most, when, and who stands in for
                 them</interaction>
             <link type="designs" ref="mr-mantle:story/SetUpService#agtls"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#ParticipationForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveParticipation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveParticipation:post"/>
         </element>
     </section>
 </screen-outline>

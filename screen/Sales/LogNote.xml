@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="entityName"/>
     <parameter name="recordId"/>
     <!-- hemp: mr-boss:outline/DealAnswers#e7tcs -->
-    <transition name="logNote">
+    <transition name="logNote" method="post">
         <actions>
             <set field="recordType" from="({'mantle.sales.opportunity.SalesOpportunity': 'opportunity', 'mantle.party.Party': 'contact'})[entityName] || null"/>
             <if condition="!recordType"><return error="true" message="Open a lead, an opportunity or an account to log a note on it"/></if>

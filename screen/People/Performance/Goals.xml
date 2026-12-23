@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a goal agreed, changed, its progress recorded, closed or cancelled: Mantle checks who may, the measure and the revision -->
     <!-- hemp: mr-boss:outline/ReviewRecord#ecvkv -->
-    <transition name="storeGoal">
+    <transition name="storeGoal" method="post">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#Goal" out-map="stored"
                     in-map="{workEffortId:(workEffortId || null), partyId:(goalPartyId || null), parentWorkEffortId:(parentWorkEffortId ?? null),

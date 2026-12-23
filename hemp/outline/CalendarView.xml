@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/EventRecord"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#calendarEvents:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#eventSummary:get"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#moveEvent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#moveEvent:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/CalendarTui.xml#CalendarTuiAgenda"/>
         </element>
         <element id="ebzt1" kind="table" label="Calendars">
@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>shown or hidden, one shown alone, or taken out as a file</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
             <link type="target" ref="outline/CalendarSettings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#saveRailState:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#exportCalendar:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#saveRailState:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#exportCalendar:get"/>
         </element>
         <element id="eo4sv" kind="field" label="Search events">
             <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
@@ -53,8 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the event is saved and those named are invited; More options opens the whole event</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#createEvent:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#searchPeople:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#createEvent:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#searchPeople:get"/>
         </element>
         <element id="e1l0d" kind="form" label="Find a time">
             <shows>the times when all of them are free</shows>
@@ -65,12 +65,12 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e7fiw" kind="button" label="Yes, Maybe, No">
             <link type="designs" ref="mr-mantle:story/PlanWork#adagy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#respond:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#respond:post"/>
         </element>
         <element id="exqga" kind="button" label="Cancel event">
             <interaction>for an event that repeats, which of them; and whether those invited are told</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#cancelEvent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar.xml#cancelEvent:post"/>
         </element>
         <element id="e1jn9" kind="link" label="Rooms and equipment">
             <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>

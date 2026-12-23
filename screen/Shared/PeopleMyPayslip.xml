@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- the statement as it was issued (Mantle's get#MyPayslipStatement admits the caller's own issued slip alone) -->
     <!-- hemp: mr-boss:outline/PeopleMyPayslip#e4hsg -->
-    <transition name="myStatement" read-only="true">
+    <transition name="myStatement" method="get" read-only="true">
         <parameter name="payslipId"/>
         <actions>
             <service-call name="mantle.humanres.PayrollResultServices.get#MyPayslipStatement" out-map="statementFound" in-map="{payslipId:payslipId}"/>

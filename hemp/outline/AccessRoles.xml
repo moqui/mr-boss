@@ -48,8 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Access/GroupDetail.xml#GroupMembers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Access/GroupDetail.xml#AddMember"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Access/GroupDetail.xml#EndMember"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Access/GroupDetail.xml#addMember:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Access/GroupDetail.xml#endMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Access/GroupDetail.xml#addMember:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Access/GroupDetail.xml#endMember:post"/>
         </element>
         <element id="ezrue" kind="link" label="Row rules">
             <link type="designs" ref="tools:story/AdministerAccess#a8r0g"/>

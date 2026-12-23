@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the user's own self or reviewer's assessment: the form's answers are the request's values, checked again in Mantle -->
     <!-- hemp: mr-boss:outline/ReviewRecord#eyw3q -->
-    <transition name="assess">
+    <transition name="assess" method="post">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#Assessment"
                     in-map="{performanceReviewId:performanceReviewId, performanceReviewStepId:(performanceReviewStepId || null),
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the user's own feedback, asked of them by the reviewer -->
     <!-- hemp: mr-boss:outline/ReviewRecord#easbs -->
-    <transition name="giveFeedback">
+    <transition name="giveFeedback" method="post">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.submit#Feedback"
                     in-map="{performanceReviewId:performanceReviewId, performanceReviewStepId:(performanceReviewStepId || null),
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a change of the review's state: Mantle checks who may, the state and the revision -->
     <!-- hemp: mr-boss:outline/ReviewRecord#e1vhy mr-boss:outline/ReviewRecord#easbs
          mr-boss:outline/ReviewRecord#emzow mr-boss:outline/ReviewRecord#ez7hb -->
-    <transition name="changeState">
+    <transition name="changeState" method="post">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.change#ReviewState" out-map="changed"
                     in-map="{performanceReviewId:performanceReviewId, action:action, performanceReviewStepId:(performanceReviewStepId || null),
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the reviewer's private note: added, changed or removed by its author alone -->
     <!-- hemp: mr-boss:outline/ReviewRecord#egfod -->
-    <transition name="storeNote">
+    <transition name="storeNote" method="post">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#ReviewNote"
                     in-map="{performanceReviewId:performanceReviewId, performanceNoteId:(performanceNoteId || null), noteText:(noteText || null),
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the stored PDF of the released review, as released (get#ReviewRelease checks the reader) -->
     <!-- hemp: mr-boss:outline/ReviewRecord#e1vhy -->
-    <transition name="releasePdf" read-only="true">
+    <transition name="releasePdf" method="get" read-only="true">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.get#ReviewRelease" out-map="release"
                     in-map="{performanceReviewId:performanceReviewId}"/>

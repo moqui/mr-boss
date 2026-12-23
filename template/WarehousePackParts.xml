@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- PackScan: a line, a product, or a scan (on the handheld the product scan's id is the operation key) -->
-    <transition name="packStock">
+    <transition name="packStock" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'pack'}"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- PackAssembly: a component of a pick assembly, which makes the kit once its components are in -->
-    <transition name="packAssembly">
+    <transition name="packAssembly" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'pack'}"/>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- PackageEditor and PackOptions: create, update, weigh, delete, move -->
-    <transition name="editPackage">
+    <transition name="editPackage" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'pack'}"/>
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- CompletePack: no label is requested here (Ship buys labels) -->
-    <transition name="completePack">
+    <transition name="completePack" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'pack'}"/>
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- ReopenPackage: the invoice released first, then the contents unpacked; a final invoice keeps it closed -->
-    <transition name="reopenPackage">
+    <transition name="reopenPackage" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'pack'}"/>

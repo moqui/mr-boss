@@ -109,7 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the Shift dialog: a preview (nothing written), then Save shift (a new draft or the change) or Remove shift -->
     <!-- hemp: mr-boss:outline/ShiftRoster#ewn99 -->
-    <transition name="moveShift">
+    <transition name="moveShift" method="post">
         <actions><script><![CDATA[
             const value = (name) => { const found = ec.context.get(name); return found == null || found === '' ? null : String(found) }
             const action = value('moveAction') === 'apply' ? 'apply' : (value('moveAction') === 'remove' ? 'remove' : 'preview')
@@ -133,7 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Publish: the drafts of these days, each worker told of theirs; a shift now refused is named and left a draft -->
     <!-- hemp: mr-boss:outline/ShiftRoster#ee5bu -->
-    <transition name="publishShifts">
+    <transition name="publishShifts" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.humanres.ScheduleServices.publish#Shifts').requireNewTransaction(true).parameters({
                 fromDay: fromDay || null, days: Number(days) || 7, organizationPartyId: organizationPartyId || null}).call() || {}

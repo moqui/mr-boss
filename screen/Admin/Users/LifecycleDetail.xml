@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Lifecycle operation" default-menu-include="false">
     <parameter name="operationId" required="true"/>
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected, exclude:exclude}"/>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffLeaving#ezm7i -->
-    <transition name="retryStep">
+    <transition name="retryStep" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.retry#LifecycleStep" out-map="retried"
                     in-map="{operationId:operationId, stepSeqId:stepSeqId, expectedRevision:(expectedRevision || null), reason:(reason || null)}"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffLeaving#eu0kf -->
-    <transition name="transferOwnership">
+    <transition name="transferOwnership" method="post">
         <actions>
             <service-call name="ironstone.admin.LifecycleServices.transfer#OwnedResource" out-map="moved"
                     in-map="{operationId:operationId, stepSeqId:stepSeqId, toUserId:toUserId, reason:(reason || null)}"/>
