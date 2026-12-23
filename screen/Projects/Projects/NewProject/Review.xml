@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId"/>
 
     <!-- hemp: mr-boss:outline/NewProject#e7dcp -->
-    <transition name="finish">
+    <transition name="finish" method="post">
         <actions><if condition="draftProject"><script>ec.message.addMessage(ec.resource.expand('${name} is ready, in planning', '', {name: draftProject.workEffortName || workEffortId}), 'success')</script></if></actions>
         <default-response url="//Projects/Projects/ProjectDetail"><parameter name="workEffortId"/></default-response>
     </transition>

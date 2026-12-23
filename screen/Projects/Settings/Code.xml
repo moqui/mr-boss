@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Code" default-menu-index="7" menu-image="sym_o_code" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/ProjectsSettings#e4zk2 -->
-    <transition name="saveDefaults">
+    <transition name="saveDefaults" method="post">
         <service-call name="ironstone.projects.CodeServices.store#RepositoryDefaults" out-map="saveOut" in-map="{storage:storage, branch:branch, mergeMethod:mergeMethod,
                 protectDefault:(protectDefault || 'N'), requireMergeRequest:(requireMergeRequest || 'N'), approvals:(approvals || 0), dismissStale:(dismissStale || 'N')}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsSettings#e4zk2 -->
-    <transition name="saveConventions">
+    <transition name="saveConventions" method="post">
         <service-call name="ironstone.projects.CodeServices.store#Conventions" out-map="saveOut" in-map="{keywordComplete:(keywordComplete || 'N'), branchPattern:branchPattern,
                 mergeRequestMoves:(mergeRequestMoves || 'N')}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsSettings#e4zk2 -->
-    <transition name="setSsh">
+    <transition name="setSsh" method="post">
         <service-call name="ironstone.projects.CodeServices.set#SshAccess" out-map="sshOut" in-map="{userGroupId:userGroupId, grant:grant}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(sshOut.message, 'success')</script></if></actions>
         <default-response url="."/>

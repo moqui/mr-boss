@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a kind, a title and who does it, in one line</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#NewWorkItem"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#quickAdd:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#quickAdd:post"/>
         </element>
         <element id="ebz3s" kind="table" label="Work items">
             <shows>a list, a board by state, a calendar or a tree with the hours of the parts added up</shows>
@@ -38,12 +38,12 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#WorkItemList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#updateField:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#fieldValue:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#moveCard:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#moveDue:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#updateField:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#fieldValue:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#moveCard:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#moveDue:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#moveWorkItem:post"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#workItemDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#workItemDetail:get"/>
         </element>
         <element id="ecznf" kind="form" label="Assign, Status, Due, Sprint, Move to project">
             <response>each is changed on its own, and those that could not be are told with the reason; only
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkMoveToProject"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkMoveUnder"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#BulkDelete"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#bulkAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#bulkAction:post"/>
         </element>
         <element id="e7tzn" kind="link" label="Import">
             <link type="designs" ref="story/BringInRecords#abxhe"/>

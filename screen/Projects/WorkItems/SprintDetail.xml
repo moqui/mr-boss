@@ -29,9 +29,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId" required="true"/>
 
     <!-- hemp: mr-boss:outline/SprintRecord#egc2d -->
-    <transition name="workItemDetail"><default-response url="../WorkItemDetail"/></transition>
+    <transition name="workItemDetail" method="get"><default-response url="../WorkItemDetail"/></transition>
     <!-- hemp: mr-boss:outline/SprintRecord#ehg6m -->
-    <transition name="saveSprint">
+    <transition name="saveSprint" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#Sprint" out-map="saveOut" in-map="{workEffortId:workEffortId, workEffortName:workEffortName,
                     description:description, startDay:startDay, endDay:endDay, capacity:(capacity ?? '')}"/>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SprintRecord#ehg6m -->
-    <transition name="startSprint">
+    <transition name="startSprint" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.start#Sprint" out-map="startOut" in-map="{workEffortId:workEffortId, description:description,
                     startDay:startDay, endDay:endDay}"/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SprintRecord#ehg6m -->
-    <transition name="completeSprint">
+    <transition name="completeSprint" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.complete#Sprint" out-map="completeOut" in-map="{workEffortId:workEffortId, carryTo:carryTo,
                     newSprintName:newSprintName}"/>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the board: a card moved to another status column, along the item's flow -->
     <!-- hemp: mr-boss:outline/SprintRecord#egc2d -->
-    <transition name="moveCard">
+    <transition name="moveCard" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.move#WorkItemCard').parameters({workEffortId: ec.web.parameters.workEffortId || '',
                 groupField: groupField || 'statusId', value: ec.web.parameters[groupField || 'statusId'] ?? ''}).call()
