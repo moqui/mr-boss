@@ -937,26 +937,29 @@ along with this software (see the LICENSE.md file). If not, see
             const ids = (workEffortIds == null ? [] : (typeof workEffortIds === 'string' ? workEffortIds.split(',') : Array.from(workEffortIds))).map((id) => String(id).trim()).filter((id) => id)
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Choose the work items')); return }
             const failed = []
-            for (const id of ids) {
-                ec.message.pushErrors()
-                try {
-                    const item = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check', app: 'projects'}).call() || {}
-                    if (ec.message.hasError() || !item.visible) throw new Error(ec.resource.expand('${id} is not available', '', {id}))
-                    if (remove) {
-                        const current = Array.from(ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', workEffortId).condition('toWorkEffortId', id)
-                                .condition('workEffortAssocTypeEnumId', assocType).conditionDate('fromDate', 'thruDate', null).list())
-                        for (const assoc of current) { assoc.set('thruDate', ec.user.nowTimestamp); assoc.update() }
-                    } else {
-                        ec.service.sync().name('mantle.work.TaskServices.set#TaskPlanItem').parameters({workEffortId: id, assocTypeEnumId: assocType, planWorkEffortId: workEffortId}).call()
-                    }
-                    if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
-                    doneCount++
-                } catch (err) {
-                    failedCount++
-                    failed.push(id)
-                    ec.logger.warn(`${remove ? 'Remove from' : 'Add to'} ${workEffortId}: ${id} not done: ${err && err.message ? err.message : err}`)
-                } finally { ec.message.clearErrors(); ec.message.popErrors() }
-            }
+            // one notice a user for all the items
+            ec.resource.script('component://mr-mantle/service/mantle/work/WorkNotices.js').together(() => {
+                for (const id of ids) {
+                    ec.message.pushErrors()
+                    try {
+                        const item = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check', app: 'projects'}).call() || {}
+                        if (ec.message.hasError() || !item.visible) throw new Error(ec.resource.expand('${id} is not available', '', {id}))
+                        if (remove) {
+                            const current = Array.from(ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', workEffortId).condition('toWorkEffortId', id)
+                                    .condition('workEffortAssocTypeEnumId', assocType).conditionDate('fromDate', 'thruDate', null).list())
+                            for (const assoc of current) { assoc.set('thruDate', ec.user.nowTimestamp); assoc.update() }
+                        } else {
+                            ec.service.sync().name('mantle.work.TaskServices.set#TaskPlanItem').parameters({workEffortId: id, assocTypeEnumId: assocType, planWorkEffortId: workEffortId}).call()
+                        }
+                        if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+                        doneCount++
+                    } catch (err) {
+                        failedCount++
+                        failed.push(id)
+                        ec.logger.warn(`${remove ? 'Remove from' : 'Add to'} ${workEffortId}: ${id} not done: ${err && err.message ? err.message : err}`)
+                    } finally { ec.message.clearErrors(); ec.message.popErrors() }
+                }
+            })
             const name = plan.workEffortName || workEffortId
             message = ec.resource.expand(remove ? '${count} taken out of ${name}' : '${count} added to ${name}', '', {count: doneCount, name})
                     + (failedCount ? ec.resource.expand('; not done: ${ids}', '', {ids: failed.join(', ')}) : '')
@@ -988,17 +991,20 @@ along with this software (see the LICENSE.md file). If not, see
                     .conditionDate('fromDate', 'thruDate', null).list()).map((row) => row.toWorkEffortId)
             const open = ids.length ? Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', ids)
                     .condition('statusId', 'not-in', ['WeComplete', 'WeClosed', 'WeCancelled']).list()) : []
-            for (const item of open) {
-                ec.message.pushErrors()
-                try {
-                    ec.service.sync().name('mantle.work.TaskServices.set#TaskPlanItem').parameters({workEffortId: item.workEffortId, assocTypeEnumId: assocType,
-                        planWorkEffortId: toWorkEffortId || null}).call()
-                    if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
-                    movedCount++
-                } catch (err) {
-                    ec.logger.warn(`Move unfinished of ${workEffortId}: ${item.workEffortId} not moved: ${err && err.message ? err.message : err}`)
-                } finally { ec.message.clearErrors(); ec.message.popErrors() }
-            }
+            // one notice a user for all the items
+            ec.resource.script('component://mr-mantle/service/mantle/work/WorkNotices.js').together(() => {
+                for (const item of open) {
+                    ec.message.pushErrors()
+                    try {
+                        ec.service.sync().name('mantle.work.TaskServices.set#TaskPlanItem').parameters({workEffortId: item.workEffortId, assocTypeEnumId: assocType,
+                            planWorkEffortId: toWorkEffortId || null}).call()
+                        if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
+                        movedCount++
+                    } catch (err) {
+                        ec.logger.warn(`Move unfinished of ${workEffortId}: ${item.workEffortId} not moved: ${err && err.message ? err.message : err}`)
+                    } finally { ec.message.clearErrors(); ec.message.popErrors() }
+                }
+            })
             const to = toWorkEffortId ? (ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', toWorkEffortId).one()?.workEffortName || toWorkEffortId) : null
             message = to ? ec.resource.expand('${count} unfinished moved to ${to}', '', {count: movedCount, to}) : ec.resource.expand('${count} unfinished taken out', '', {count: movedCount})
         ]]></script></actions>

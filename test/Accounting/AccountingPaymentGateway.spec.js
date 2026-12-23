@@ -1,6 +1,7 @@
 // Gateway actions on the payment screens: the header dialogs' input, the retained review and its result rendered through
-// the Accounting mount, treasury-only access, and the gateway transactions list. The demo gateway BOSS_ACCT_GW_TEST
-// runs Mantle's test gateway services (PaymentTestServices), which always approve.
+// the Accounting mount, treasury-only access, an answer that is not known recorded by hand on the Gateway tab at a gateway with
+// no lookup, and the gateway transactions list. The demo gateway BOSS_ACCT_GW_TEST runs Mantle's test gateway services
+// (PaymentTestServices), which always approve.
 const app = ec.resource.script("component://mr-boss/test/Accounting/AccountingSpecLib.js")
 const screen = () => ec.resource.script("component://mr-boss/service/ironstone/accounting/Payments.js")
 const native = "mantle.account.PaymentServices."
@@ -14,7 +15,7 @@ spec({
 })
 
 // A promised customer payment through the demo gateway, made as the system so each feature has its own.
-function promised(amount = "40") {
+function promised(amount = "40", gateway = {}) {
     return app.call(native + "create#Payment", {
         fromPartyId: app.ids.paymentPartyId,
         toPartyId: org,
@@ -26,7 +27,8 @@ function promised(amount = "40") {
         amount,
         amountUomId: "USD",
         statusId: "PmntPromised",
-        effectiveDate: ec.user.nowTimestamp
+        effectiveDate: ec.user.nowTimestamp,
+        ...gateway
     }).paymentId
 }
 // Review and confirm one action as the screen does: the dialog's input, then the confirm form's operation key.
@@ -168,6 +170,120 @@ feature("a receivables user reads the payment without gateway actions and cannot
         ar.gatewayActionRows.length == 0
         arTransactions.output.includes("Treasury access is required")
         arPreview != ""
+    }
+})
+
+feature("the outcome of an authorization that was not answered is recorded on the Gateway tab at a gateway with no lookup", {
+    when() {
+        const paymentGatewayConfigId = "BOSS_ACCT_GW_NO_LOOKUP"
+        app.call("create#mantle.account.method.PaymentGatewayConfig", {
+            paymentGatewayConfigId,
+            paymentGatewayTypeEnumId: "PgtTest",
+            description: "Test gateway with no lookup",
+            authorizeServiceName: "mantle.account.PaymentTestServices.alwaysApprove#PaymentAuthorization"
+        })
+        app.call("create#mantle.account.method.PaymentGatewayOrganization", {
+            paymentGatewayConfigId,
+            organizationPartyId: org,
+            fromDate: "1970-01-01T00:00:00Z",
+            disabled: "N"
+        })
+        const {paymentMethodId} = app.call("create#mantle.account.method.PaymentMethod", {
+            ownerPartyId: app.ids.paymentPartyId,
+            paymentMethodTypeEnumId: "PmtBankAccount",
+            fromDate: "1970-01-01T00:00:00Z",
+            paymentGatewayConfigId
+        })
+        const sentDate = Math.floor(Number(ec.user.nowTimestamp) / 1000) * 1000 - 60000
+        // one at a gateway with a lookup and one at a gateway without, each sent and not answered
+        const [asked, paymentId] = [{paymentGatewayConfigId: gatewayId}, {paymentGatewayConfigId, paymentMethodId}].map(
+            values => {
+                const id = promised("40", values)
+                app.call("create#mantle.account.method.PaymentGatewaySend", {
+                    paymentGatewayConfigId: values.paymentGatewayConfigId,
+                    paymentOperationEnumId: "PgoAuthorize",
+                    paymentId: id,
+                    amount: 40,
+                    amountUomId: "USD",
+                    idempotencyKey: "boss-spec-" + id,
+                    sentDate
+                })
+                return id
+            }
+        )
+        const read = id =>
+            app.call("ironstone.accounting.PaymentScreenServices.get#PaymentContext", {
+                organizationPartyId: org,
+                paymentId: id
+            }).financePayment
+        const reader = app.asUser("finance.ar", () => read(paymentId))
+        return app.asUser("finance.treasury", () => {
+            const before = read(paymentId)
+            const other = read(asked)
+            const tab = app.page("Payments/PaymentDetail/Gateway", {paymentId})
+            const recorded = app.page("Payments/PaymentDetail/Gateway/recordGatewayOutcome", {
+                ...before.outcomeValue,
+                outcome: "done",
+                referenceNum: "BOSS-REF",
+                reason: "Seen in the gateway's portal"
+            })
+            return {reader, before, other, tab, recorded, after: read(paymentId)}
+        })
+    },
+    then({reader, before, other, tab, recorded, after}) {
+        reader.canRecordGatewayOutcome == false
+        before.canRecordGatewayOutcome == true
+        before.canGatewayLookup == false
+        before.gatewayActionRows.length == 0
+        other.canRecordGatewayOutcome == false
+        other.canGatewayLookup == true
+        tab.status == 200
+        tab.errors == []
+        tab.output.includes("Gateway answers")
+        tab.output.includes("Record what the gateway did")
+        tab.output.includes("Sent, not answered")
+        tab.output.includes("answer to the last operation is not known")
+        recorded.errors == []
+        after.statusId == "PmntAuthorized"
+        after.canRecordGatewayOutcome == false
+        after.openOperation == null
+    }
+})
+
+feature("a payment held for review is asked of its gateway, and recorded by hand once a lookup a day later could not tell", {
+    when() {
+        const paymentId = promised("40")
+        const {paymentGatewayResponseId} = app.call("create#mantle.account.method.PaymentGatewayResponse", {
+            paymentGatewayConfigId: gatewayId,
+            paymentOperationEnumId: "PgoAuthorize",
+            paymentId,
+            referenceNum: "BOSS-HELD",
+            transactionDate: new Date(Date.now() - 90000000)
+        })
+        const read = () =>
+            app.asUser(
+                "finance.treasury",
+                () =>
+                    app.call("ironstone.accounting.PaymentScreenServices.get#PaymentContext", {
+                        organizationPartyId: org,
+                        paymentId
+                    }).financePayment
+            )
+        const held = read()
+        app.call("update#mantle.account.method.PaymentGatewayResponse", {
+            paymentGatewayResponseId,
+            lookupDate: ec.user.nowTimestamp
+        })
+        return {held, asked: read()}
+    },
+    then({held, asked}) {
+        held.gatewayReasonRows[0].message.includes("has not decided the last operation yet")
+        held.gatewayActionRows.length == 0
+        held.canGatewayLookup == true
+        held.canRecordGatewayOutcome == false
+        asked.canGatewayLookup == true
+        asked.canRecordGatewayOutcome == true
+        asked.outcomeValue.referenceNum == "BOSS-HELD"
     }
 })
 

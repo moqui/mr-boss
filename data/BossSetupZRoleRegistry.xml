@@ -700,6 +700,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" artifactGroupId="BOSS_SVC_RETURN_POLICY_EDIT" description="Return policy edit" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" artifactGroupId="BOSS_SVC_RETURN_POLICY_EDIT" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" artifactGroupId="BOSS_SVC_RETURN_POLICY_EDIT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" artifactGroupId="BOSS_SVC_SALES_ORDER_EDIT" description="Sales order edit" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" artifactGroupId="BOSS_SVC_SALES_ORDER_EDIT" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" artifactGroupId="BOSS_SVC_SALES_ORDER_EDIT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" artifactGroupId="BOSS_SVC_SUPPORT_CONTACT_INVITE" description="Support contact invite" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" artifactGroupId="BOSS_SVC_SUPPORT_CONTACT_INVITE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ADMIN" artifactGroupId="BOSS_SVC_SUPPORT_CONTACT_INVITE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -751,6 +754,9 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" artifactGroupId="BOSS_SVC_SUPPORT_CONTACT_INVITE" description="Support contact invite" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" artifactGroupId="BOSS_SVC_SUPPORT_CONTACT_INVITE" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER" artifactGroupId="BOSS_SVC_SUPPORT_CONTACT_INVITE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" artifactGroupId="BOSS_SVC_SALES_ORDER_EDIT" description="Sales order edit" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" artifactGroupId="BOSS_SVC_SALES_ORDER_EDIT" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" artifactGroupId="BOSS_SVC_SALES_ORDER_EDIT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_CUSTOMER_SERVICE_RETURN_AUTHORIZER" artifactGroupId="BOSS_CS_APPROVALS" description="Cs approvals" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_RETURN_AUTHORIZER" artifactGroupId="BOSS_CS_APPROVALS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_CUSTOMER_SERVICE_RETURN_AUTHORIZER" artifactGroupId="BOSS_CS_APPROVALS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>

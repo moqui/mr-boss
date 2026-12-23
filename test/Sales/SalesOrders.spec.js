@@ -2,7 +2,8 @@
 // for Wingtip waits for approval (Retail approves as built: ORDER_APPROVE, its net-terms order never auto-approved); OrderDetail's
 // one qvt render as the sales approver shows it in the order context (the header with Approve, the approval box, the lines, the
 // fulfillment and the conversation and files), and Orders' one html render as the approver lists it under Awaiting approval with the
-// customer's reference; follow-up 5: the order ships from Retail's default facility. The rules are Mantle's SalesOrderApproval and StorelessOrderConfirmation. Demo data: Retail East's Wingtip Traders.
+// customer's reference; follow-up 5: the order ships from Retail's default facility; the rep edits the placed order and the approver
+// may not. The rules are Mantle's SalesOrderApproval, SalesOrderEdits and StorelessOrderConfirmation. Demo data: Retail East's Wingtip Traders.
 // Run: ./moq test mr-boss --spec SalesOrders
 const lib = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
 const {ids, users, asUser, invoke, page} = lib
@@ -80,6 +81,41 @@ feature(
         }
     }
 )
+
+// The rep's direct edits of the placed order and its record, with artifact authorization on, so by the Sales groups' own grants; the
+// approver, who sees the order only to decide it, is refused the same edit. The rules are Mantle's SalesOrderEdits.
+feature("the rep edits the placed order's part and lines; the approver reads the order record and may not", {
+    when() {
+        const revision = () =>
+            Number(ec.entity.find("mantle.order.OrderHeader").condition("orderId", orderId).disableAuthz().one().orderRevision)
+        const update = {shippingInstructions: "Ring at the dock", orderPartSeqId: "01"}
+        const edit = (user, service, parameters) =>
+            asUser(user, () => lib.refusal(O + service, Object.assign({orderId, orderRevision: revision()}, parameters)))
+        const record = user =>
+            asUser(user, () => lib.system(() => invoke("mantle.order.OrderRecordServices.get#OrderRecord", {orderId})))
+        const refused = edit(users.approver, "update#SalesOrderPart", update)
+        const updated = edit(users.rep, "update#SalesOrderPart", update)
+        const added = edit(users.rep, "add#SalesOrderLines", {lines: [{productId: "DEMO_1_1", quantity: 1}]})
+        const lines = record(users.rep).parts[0].lines
+        const closed = edit(users.rep, "close#SalesOrderLine", {orderItemSeqId: lines[1].orderItemSeqId})
+        return {refused, updated, added, closed, rep: record(users.rep), approver: record(users.approver)}
+    },
+    then(r) {
+        r.refused.includes("PERMISSION_DENIED") || r.refused.includes("not authorized")
+        r.updated == ""
+        r.added == ""
+        r.closed == ""
+        r.rep.can.edit.allowed == true
+        r.rep.can.clone.allowed == true
+        r.rep.parts[0].shippingInstructions == "Ring at the dock"
+        r.rep.parts[0].lines.length == 2
+        r.rep.parts[0].lines[1].cancelledText == "1"
+        r.rep.history.some(row => row.fieldName == "quantity")
+        r.approver.can.edit.allowed == false
+        r.approver.can.approve.allowed == true
+        r.approver.parts[0].facilityName == "Biziwork Retail Warehouse"
+    }
+})
 
 // Big-Reviews1 E:C1-9: the rep checks the placed order's ship-to with Retail's carrier gateway (the test carrier) from
 // OrderDetail; the approver, who sees the order only to decide it, is refused the same request by Mantle's

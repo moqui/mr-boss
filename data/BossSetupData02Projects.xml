@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
         list _NA_ when empty, and _NA_ when it was not set: a filter then matches nothing). A view without an alias a filter needs
         finds nothing (allowMissingAlias N). The services that read with authorization disabled apply the same rules themselves
         (get#VisibleProjectInfo, get#RecordLinkInfo, get#ClientRecordVisibility). -->
-    <moqui.security.EntityFilterSet entityFilterSetId="BOSS_PROJECT_CLIENT" description="Projects Client Filters" allowMissingAlias="N">
+    <moqui.security.EntityFilterSet entityFilterSetId="BOSS_PROJECT_CLIENT" organizationScope="Other" description="Projects Client Filters" allowMissingAlias="N">
         <!-- a client project, a work item of one shared with the client (All users or General), a milestone or release of one -->
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WE" entityName="mantle.work.effort.WorkEffort"
                 filterMap="({_join: 'or', _list: [{workEffortId: ec.user.context.clientProjectIds || ['_NA_']},
@@ -305,7 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="ironstone\.(commons|comms|projects|products|accounting|warehouse|manufacturing|purchasing|customerservice|commerce|admin|insights|people|maintenance|sales|marketing|shared)(\.[A-Za-z]+)+\.(post|prepare|preview|publish|quickAdd|raise|rank|reassign)#.*"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="ironstone\.(commons|comms|projects|products|accounting|warehouse|manufacturing|purchasing|customerservice|commerce|admin|insights|people|maintenance|sales|marketing|shared)(\.[A-Za-z]+)+\.(record|reevaluate|refresh|refuse|release)#.*"
+        <artifacts artifactName="ironstone\.(commons|comms|projects|products|accounting|warehouse|manufacturing|purchasing|customerservice|commerce|admin|insights|people|maintenance|sales|marketing|shared)(\.[A-Za-z]+)+\.(react|record|reevaluate|refresh|refuse|release)#.*"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <artifacts artifactName="ironstone\.(commons|comms|projects|products|accounting|warehouse|manufacturing|purchasing|customerservice|commerce|admin|insights|people|maintenance|sales|marketing|shared)(\.[A-Za-z]+)+\.(remove|rename|reopen|replace|reply|scan)#.*"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
@@ -320,7 +320,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- and the searches of the edit forms (people, records, work items and plan items to pick), which list beyond the client's part -->
         <artifacts artifactName="ironstone\.(comms\.InboxServices\.search#LinkRecords|shared\.ChatterServices\.search#Users|commons\.TaskServices\.search#Assignees)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
-        <artifacts artifactName="ironstone\.(projects\.ProjectRequestServices\.search#WorkItemOptions|projects\.WorkItemServices\.search#ParentOptions|projects\.PlanningServices\.search#PlanItemCandidates)"
+        <artifacts artifactName="ironstone\.(projects\.WorkItemServices\.search#WorkItemOptions|projects\.PlanningServices\.search#PlanItemCandidates)"
                 artifactTypeEnumId="AT_SERVICE" nameIsPattern="Y" inheritAuthz="Y"/>
         <authz artifactAuthzId="BOSS_PROJECTS_INTERNAL_CLIENT" userGroupId="BOSS_PROJECT_CLIENT" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"/>
     </artifactGroups>
@@ -370,6 +370,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Projects' link of the WorkItemAssigned topic that Mantle seeds and sends (mantle.work.TaskServices.notify#TaskAssigned): the
         work item in Projects, for the email; the tray opens the record's screen (ironstone.commons.PaletteServices.get#RecordLink) -->
     <moqui.security.user.NotificationTopic topic="WorkItemAssigned" linkTemplate="/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=${workEffortId}"/>
+    <!-- and of WorkItemChanged (mantle.work.TaskServices.notify#WorkItemChanged), told to users of Commons alone too: through Commons'
+        record-link resolver, which opens the screen of an app the user has -->
+    <moqui.security.user.NotificationTopic topic="WorkItemChanged" linkTemplate="/apps/Commons/openRecord?docType=MantleWorkEffort&amp;id=${workEffortId}"/>
     <!-- and of ProjectStatusUpdate (mantle.work.ProjectServices.post#ProjectUpdate): the project's overview -->
     <moqui.security.user.NotificationTopic topic="ProjectStatusUpdate" linkTemplate="/qapps/Projects/Projects/ProjectDetail?workEffortId=${workEffortId}"/>
     <!-- and of the code topics (mantle.work.GitServices notify#MergeRequest, notify#CommitStatusFailed): a merge request opens its
@@ -455,4 +458,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.PartySettingType partySettingTypeId="OrgTemplateProjectInvoicePrint"
             defaultValue="component://mr-boss/screen/Projects/Billing/InvoicePrint.xml"/>
 
+    <!-- the commits linked to a work item in its record timeline (Chatter; mantle.party.CommunicationServices.get#RecordTimeline) -->
+    <moqui.service.ServiceRegister serviceRegisterId="WorkItemCommitTimeline" serviceTypeEnumId="RecordTimelineSource"
+            description="Commits linked to a work item" serviceName="ironstone.projects.CodeServices.get#CommitTimeline"/>
 </entity-facade-xml>
