@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/ApplicantRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#FindApplications"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#ApplicationList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#moveStage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#moveStage:post"/>
         </element>
         <element id="e5pr7" kind="form" label="Move to stage">
             <interaction>several applications chosen, the stage and why</interaction>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HirePeople#ahnbv"/>
             <link type="designs" ref="mr-mantle:story/HirePeople#aqtpr"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#MoveSelected"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#moveSelected:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#moveSelected:post"/>
         </element>
         <element id="e538q" kind="form" label="Add application">
             <interaction>the opening, someone already known or a new applicant, where they heard of it, who referred
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                 itself</response>
             <link type="designs" ref="mr-mantle:story/HirePeople#atdpp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#AddApplication"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#addApplication:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantPipeline.xml#addApplication:post"/>
         </element>
     </section>
 </screen-outline>

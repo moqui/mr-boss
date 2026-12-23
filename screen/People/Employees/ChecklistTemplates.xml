@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a template new, renamed or ended: Mantle checks the HR editor, the employer and the revision -->
     <!-- hemp: mr-boss:outline/LifecycleChecklists#eqe1u -->
-    <transition name="storeChecklist">
+    <transition name="storeChecklist" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#Checklist" out-map="stored"
                     in-map="{workEffortId:(workEffortId || null), organizationPartyId:(organizationPartyId || null),
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a step new, changed or ended: Mantle checks the HR editor, the template's employer and the step's values -->
     <!-- hemp: mr-boss:outline/LifecycleChecklists#ewf72 -->
-    <transition name="storeChecklistStep">
+    <transition name="storeChecklistStep" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#ChecklistStep"
                     in-map="{templateWorkEffortId:templateWorkEffortId, workEffortId:(stepWorkEffortId || null),

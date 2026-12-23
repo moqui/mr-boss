@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
                 badge</response>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ClockingKiosk.xml#IdentifyAndClock"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ClockingKiosk.xml#punch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ClockingKiosk.xml#punch:post"/>
         </element>
         <element id="ec7md" kind="label" label="Clocking badge">
             <shows>the badge with a barcode and its number, once</shows>

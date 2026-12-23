@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new planned seat: Mantle checks the editor, the employer, the class, the department and the dates -->
     <!-- hemp: mr-boss:outline/PositionRecord#e0up5 -->
-    <transition name="storePosition">
+    <transition name="storePosition" method="post">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#Position" out-map="stored"
                     in-map="{organizationPartyId:(organizationPartyId || null), departmentPartyId:(departmentPartyId || null),

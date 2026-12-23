@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the schedule's name, calendar, zone and end: Mantle checks the HR editor, the revision read and who follows it -->
     <!-- hemp: mr-boss:outline/WorkingSchedules#e33sc -->
-    <transition name="storeSchedule">
+    <transition name="storeSchedule" method="post">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#Schedule"
                     in-map="{workingScheduleId:workingScheduleId, expectedRevision:(expectedRevision || null), scheduleName:(scheduleName ?? null),
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- working hours added, changed or ended from a date -->
     <!-- hemp: mr-boss:outline/WorkingSchedules#emr4v -->
-    <transition name="storeLine">
+    <transition name="storeLine" method="post">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#ScheduleLine"
                     in-map="{workingScheduleId:workingScheduleId, expectedRevision:(expectedRevision || null),
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an employment follows the schedule from a date, or no longer does (an empty schedule) -->
     <!-- hemp: mr-boss:outline/WorkingSchedules#ewnyg -->
-    <transition name="assignSchedule">
+    <transition name="assignSchedule" method="post">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.assign#Schedule"
                     in-map="{partyRelationshipId:(partyRelationshipId || ''), workingScheduleId:(release == 'true' ? null : workingScheduleId),

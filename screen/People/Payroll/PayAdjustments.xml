@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new adjustment, waiting for a payroll approver -->
     <!-- hemp: mr-boss:outline/PayrollInputs#en6yx mr-boss:outline/PayrollInputs#eqy7k -->
-    <transition name="storeAdjustment">
+    <transition name="storeAdjustment" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.store#Adjustment" out-map="stored"
                     in-map="{partyRelationshipId:(partyRelationshipId || null), inputTypeEnumId:(inputTypeEnumId || null),
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a waiting adjustment changed, or a live one withdrawn, at its revision -->
     <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
-    <transition name="changeAdjustment">
+    <transition name="changeAdjustment" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.store#Adjustment"
                     in-map="{payrollInputId:payrollInputId, expectedRevision:(expectedRevision || null), void:(withdraw == 'true'),
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an adjustment approved or refused (with a reason) by its approver -->
     <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
-    <transition name="decideAdjustment">
+    <transition name="decideAdjustment" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.decide#Adjustment"
                     in-map="{payrollInputId:payrollInputId, decision:decision, reason:(reason || null)}"/>
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the selected adjustments approved, each on its own -->
     <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
-    <transition name="approveSelected">
+    <transition name="approveSelected" method="post">
         <actions>
             <script><![CDATA[
                 const inputIds = Array.from(new Set(String(selectedIds || '').split(',').map(id => id.trim()).filter(id => id)))

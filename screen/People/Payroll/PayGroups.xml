@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new group, a group's policy changed with a reason, or its end: Mantle checks the configuration holder and every policy -->
     <!-- hemp: mr-boss:outline/PayGroups#er96v -->
-    <transition name="storeGroup">
+    <transition name="storeGroup" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#Group" out-map="stored"
                     in-map="{payrollGroupId:(payrollGroupId || null), expectedRevision:(expectedRevision || null),
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the group's next periods prepared once -->
     <!-- hemp: mr-boss:outline/PayGroups#ed868 -->
-    <transition name="preparePeriods">
+    <transition name="preparePeriods" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.prepare#Periods" out-map="prepared"
                     in-map="{payrollGroupId:payrollGroupId, periodCount:(periodCount || null)}"/>
