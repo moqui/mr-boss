@@ -21,7 +21,7 @@ and not copied).
 | Gap | Not met today by BOSS's own code, or BOSS undoes what the framework meets. |
 | N/A | Does not apply to BOSS, with the reason. |
 
-Counts: 219 inherited, 50 met by BOSS, 4 configuration, 34 gaps, 38 not applicable, of 345. An inherited row whose
+Counts: 220 inherited, 50 met by BOSS, 4 configuration, 33 gaps, 38 not applicable, of 345. An inherited row whose
 framework status is a Gap is a gap for BOSS too.
 
 ## V1 Encoding and Sanitization
@@ -359,7 +359,7 @@ framework status is a Gap is a gap for BOSS too.
 | v5.0.0-13.2.4 | 2 | Allowlist of external systems the app may reach | Inherited | framework: Configuration ([V13](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V13-Configuration.md)); a production gateway's host must be its provider's (`GatewayConnections.js:133-160` `addressRefusal`; SEC-BAP-03 off production) | - |
 | v5.0.0-13.2.5 | 2 | Server allowlist of request and load targets | Inherited | framework: Configuration ([V13](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V13-Configuration.md)) | - |
 | v5.0.0-13.2.6 | 3 | Connections follow the documented limits, timeouts and retries | Inherited | framework: Gap ([V13](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V13-Configuration.md)) | - |
-| v5.0.0-13.3.1 | 2 | Secrets in a vault, not in source or artifacts | Gap | not met: the Google key of the address lookup is a preference, kept in the clear (mr-mantle `ext/party/GooglePartyServices.xml` `google.cloud.api.key`). Met: gateway secrets are in encrypted `SystemMessageRemote` fields, and the framework's secrets in its sealed store ([V13](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V13-Configuration.md)) | - |
+| v5.0.0-13.3.1 | 2 | Secrets in a vault, not in source or artifacts | Inherited | framework: Framework ([V13](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V13-Configuration.md)); the credential of a gateway or another service, the Google key of the superseded address lookup too, is an encrypted field of its connection (`SystemMessageRemote`), under a key of the framework's sealed store, and no script keeps a secret as a preference | mr-mantle SourceRules "v5.0.0-13.3.1: no script or service of the applications keeps a secret as a preference" |
 | v5.0.0-13.3.2 | 2 | Least-privilege access to secrets | Inherited | framework: Gap ([V13](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V13-Configuration.md)); Admin answers only whether a gateway secret is set (`ConfigurationConnections.js:275` `secretSet`); SEC-BAP-134 logs the Google key | - |
 | v5.0.0-13.3.3 | 3 | All cryptography inside an isolated module | Inherited | framework: Gap ([V13](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V13-Configuration.md)) | - |
 | v5.0.0-13.3.4 | 3 | Secrets expire and are rotated on schedule | Inherited | framework: Gap ([V13](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V13-Configuration.md)) | - |
