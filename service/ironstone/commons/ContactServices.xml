@@ -121,7 +121,9 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The side list rows of the parties given, in their order, leaving out those the user may not see and the
             disabled (merged or deleted) ones: name, kind, organization and title (a person's current PrtContact or PrtEmployee
             relationship to an organization the user may see), the primary email (EmailPrimary first) and phone (PhonePrimary,
-            then PhoneMobile, first), personal or not, a face image or not, and the star of the user's default book.</description>
+            then PhoneMobile, first), personal or not, a face image or not, and the star of the user's default book. An
+            employee's private contacts are left out but for themselves and HR (Mantle's PersonPrivacy.js), and their work
+            email and phone come next to the primary ones.</description>
         <in-parameters><parameter name="partyIdList" type="List"/></in-parameters>
         <out-parameters><parameter name="rowList" type="List"/></out-parameters>
         <actions><script><![CDATA[
@@ -150,9 +152,10 @@ along with this software (see the LICENSE.md file). If not, see
                 return map
             }
             const rank = (order, purposeId) => { const index = order.indexOf(purposeId); return index < 0 ? order.length : index }
-            const emails = group(Array.from(ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition(cf.makeCondition('partyId', 'in', shown))
+            const privacy = ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js').contactPrivacy(shown)
+            const emails = group(privacy.shown(ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition(cf.makeCondition('partyId', 'in', shown))
                     .condition('contactMechTypeEnumId', 'CmtEmailAddress').condition(current).orderBy('fromDate').list()).map((row) => row.getMap()), 'partyId')
-            const phones = group(Array.from(ec.entity.find('mantle.party.contact.PartyContactMechTelecomNumber').condition(cf.makeCondition('partyId', 'in', shown))
+            const phones = group(privacy.shown(ec.entity.find('mantle.party.contact.PartyContactMechTelecomNumber').condition(cf.makeCondition('partyId', 'in', shown))
                     .condition(current).orderBy('fromDate').list()).map((row) => row.getMap()), 'partyId')
             const rels = group(Array.from(ec.entity.find('mantle.party.PartyRelationship').condition(cf.makeCondition('fromPartyId', 'in', shown))
                     .condition(cf.makeCondition('relationshipTypeEnumId', 'in', ['PrtContact', 'PrtEmployee'])).condition(current)
@@ -176,9 +179,9 @@ along with this software (see the LICENSE.md file). If not, see
                 const party = byId.get(id)
                 const isOrg = party.partyTypeEnumId === 'PtyOrganization'
                 const name = (ec.resource.expand('PartyNameOnlyTemplate', '', party) || '').trim() || party.pseudoId || id
-                const email = (emails.get(id) || []).slice().sort((a, b) => rank(['EmailPrimary'], a.contactMechPurposeId) - rank(['EmailPrimary'], b.contactMechPurposeId))[0]
-                const phone = (phones.get(id) || []).slice().sort((a, b) => rank(['PhonePrimary', 'PhoneMobile'], a.contactMechPurposeId)
-                        - rank(['PhonePrimary', 'PhoneMobile'], b.contactMechPurposeId))[0]
+                const first = (list, order) => (list || []).slice().sort((a, b) => rank(order, a.contactMechPurposeId) - rank(order, b.contactMechPurposeId))[0]
+                const email = first(emails.get(id), privacy.limits(id) ? ['EmailPrimary', 'EmailWork'] : ['EmailPrimary'])
+                const phone = first(phones.get(id), privacy.limits(id) ? ['PhonePrimary', 'PhoneWork'] : ['PhonePrimary', 'PhoneMobile'])
                 const rel = isOrg ? null : (rels.get(id) || []).find((candidate) => orgNames.has(candidate.toPartyId))
                 const organizationName = isOrg ? null : (rel ? orgNames.get(rel.toPartyId) : null)
                 const jobTitle = rel ? (rel.relationshipName || null) : null
@@ -365,7 +368,9 @@ along with this software (see the LICENSE.md file). If not, see
             address mantle.party.ContactServices.get#PartyContactInfo answers for the Primary purposes, a phone or email the
             primary address names included as a row of its own, read only), a person's organizations and titles, the relationships, the books and
             groups the party is in among the user's books, the notes, the employee directory card (organization, position,
-            manager), and for a personal contact the books of its banner. Nothing for a party the user may not see.</description>
+            manager), and for a personal contact the books of its banner. Nothing for a party the user may not see. An
+            employee's birth date and private contacts are left out but for themselves and HR (Mantle's PersonPrivacy.js); the
+            record says so (privateLeftOut).</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="showExpired" type="Boolean" default="false"/>
@@ -407,6 +412,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const party = access.party
             const isOrg = party.partyTypeEnumId === 'PtyOrganization'
+            const privacy = ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js').contactPrivacy([partyId])
             const visibleParty = (id) => {
                 if (!id) return null
                 const other = ec.entity.find('mantle.party.PartyDetail').condition('partyId', id).one()
@@ -433,7 +439,8 @@ along with this software (see the LICENSE.md file). If not, see
             record = {partyId: party.partyId, pseudoId: party.pseudoId || party.partyId, partyTypeEnumId: party.partyTypeEnumId, isOrganization: isOrg,
                 name: nameOf(party), firstName: party.firstName ?? null, middleName: party.middleName ?? null, lastName: party.lastName ?? null,
                 nickname: party.nickname ?? null, personalTitle: party.personalTitle ?? null, suffix: party.suffix ?? null,
-                birthDate: dayOf(party.birthDate), organizationName: party.organizationName ?? null, comments: party.comments ?? null,
+                birthDate: isOrg ? null : dayOf(privacy.birthDates([partyId]).get(partyId)), privateLeftOut: privacy.limits(partyId),
+                organizationName: party.organizationName ?? null, comments: party.comments ?? null,
                 kindLabel: L(isOrg ? 'Organization' : 'Person'), hasFaceImage: ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId)
                         .condition('partyContentTypeEnumId', 'PcntFaceImage').count() > 0}
             const accessOut = {visible: true, isPersonal: !!access.isPersonal, isMine: !!access.isMine, isContactAdmin: !!access.isContactAdmin,
@@ -460,6 +467,14 @@ along with this software (see the LICENSE.md file). If not, see
                 if (info?.telecomContactMechId && info.telecomNumber) primary.phone = {contactMechId: info.telecomContactMechId, telecomNumber: info.telecomNumber}
                 if (info?.emailContactMechId && info.emailAddress) primary.email = {contactMechId: info.emailContactMechId, value: String(info.emailAddress)}
                 if (info?.webContactMechId && info.webAddress) primary.web = {contactMechId: info.webContactMechId, value: String(info.webAddress)}
+                // not one the party has for purposes left out alone, whatever names it
+                if (privacy.limits(partyId)) {
+                    const own = Array.from(ec.entity.find('mantle.party.contact.PartyContactMech').condition('partyId', partyId).condition(current).list())
+                    const shownIds = new Set(privacy.shown(own).map((row) => row.contactMechId))
+                    const leftOut = (id) => !shownIds.has(id) && own.some((row) => row.contactMechId === id)
+                    for (const kind of ['phone', 'email']) if (primary[kind] && leftOut(primary[kind].contactMechId)) delete primary[kind]
+                    if (primary.postal && leftOut(primary.postal)) delete primary.postal
+                }
             } catch (err) {
                 ec.logger.warn(`Contact ${partyId}: the primary contact information was not read, the rows show without it: ${err && err.message ? err.message : err}`)
             } finally {
@@ -472,9 +487,10 @@ along with this software (see the LICENSE.md file). If not, see
                     .condition(cf.makeCondition('contactMechTypeEnumId', 'not-equals', 'CmtPostalAddress')).orderBy('contactMechTypeEnumId,fromDate')
             if (!showExpired) infoFind = infoFind.condition(current)
             else infoFind.condition('fromDate', '<=', new Date(now))
-            const infos = Array.from(infoFind.list()).map((row) => row.getMap())
-            expiredCount = ec.entity.find('mantle.party.contact.PartyContactMech').condition('partyId', partyId)
-                    .condition(cf.makeCondition('thruDate', 'less-equals', new Date(now))).count()
+            const infos = privacy.shown(infoFind.list()).map((row) => row.getMap())
+            const expiredFind = ec.entity.find('mantle.party.contact.PartyContactMech').condition('partyId', partyId)
+                    .condition(cf.makeCondition('thruDate', 'less-equals', new Date(now)))
+            expiredCount = privacy.limits(partyId) ? privacy.shown(expiredFind.list()).length : expiredFind.count()
             const kinds = {CmtEmailAddress: 'email', CmtTelecomNumber: 'phone', CmtWebAddress: 'web'}
             const kindLabels = {email: L('Email'), phone: L('Phone'), web: L('Website'), other: L('Other')}
             const byMech = new Map()
@@ -546,7 +562,7 @@ along with this software (see the LICENSE.md file). If not, see
             else addressFind.condition('fromDate', '<=', new Date(now))
             const byAddress = new Map()
             addressList = []
-            for (const row of addressFind.list()) {
+            for (const row of privacy.shown(addressFind.list())) {
                 let entry = byAddress.get(row.contactMechId)
                 if (entry == null) {
                     const country = row.countryGeoId ? ec.entity.find('moqui.basic.Geo').condition('geoId', row.countryGeoId).useCache(true).one() : null
@@ -655,8 +671,10 @@ along with this software (see the LICENSE.md file). If not, see
             record.personalBookText = accessOut.isPersonal ? bookList.filter((book) => book.isOwner).map((book) => book.contactBookName).join(', ') : null
             record.favoriteBookId = (bookList.find((book) => book.isDefault) || bookList.find((book) => book.isOwner) || {}).contactBookId || null
             record.isFavorite = bookList.some((book) => book.isDefault && book.isFavorite)
-            record.primaryEmail = (contactMechList.find((mech) => mech.kind === 'email' && mech.isPrimary && !mech.expired)
-                    || contactMechList.find((mech) => mech.kind === 'email' && !mech.expired) || {}).value || null
+            const emailList = contactMechList.filter((mech) => mech.kind === 'email' && !mech.expired)
+            // an employee's work email next, where their other one may be left out
+            const workEmail = (mech) => privacy.limits(partyId) && mech.purposeList.some((purpose) => purpose.contactMechPurposeId === 'EmailWork' && !purpose.expired)
+            record.primaryEmail = (emailList.find((mech) => mech.isPrimary) || emailList.find(workEmail) || emailList[0] || {}).value || null
             const org0 = organizationList[0]
             record.subtitle = isOrg ? L('Organization') : [org0 ? org0.jobTitle : null, org0 ? org0.organizationName : null].filter((part) => part).join(' · ')
         ]]></script></actions>
@@ -769,7 +787,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="update" noun="Contact">
         <description>The names of a contact the user may change (mantle.party.PartyServices.update#PartyDetail); a field left
-            out is not changed, an empty one is cleared. A person needs a first or last name, an organization a name.</description>
+            out is not changed, an empty one is cleared. A person needs a first or last name, an organization a name. The birth
+            date of an employee whose private data the user is not shown (Mantle's PersonPrivacy.js) is never changed here: an
+            empty one is taken as left out, another is refused.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="firstName"/><parameter name="middleName"/><parameter name="lastName"/>
@@ -791,6 +811,11 @@ along with this software (see the LICENSE.md file). If not, see
             } else {
                 for (const [name, value] of [['firstName', firstName], ['middleName', middleName], ['lastName', lastName], ['nickname', nickname],
                         ['personalTitle', personalTitle], ['suffix', suffix], ['birthDate', birthDate]]) put(name, value)
+                if (fields.birthDate !== undefined && ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js')
+                        .contactPrivacy([partyId]).limits(partyId)) {
+                    if (fields.birthDate) { ec.message.addError(ec.l10n.localize('The birthday of an employee is changed by them or HR, in People')); return }
+                    delete fields.birthDate
+                }
                 const first = fields.firstName !== undefined ? fields.firstName : access.party.firstName
                 const last = fields.lastName !== undefined ? fields.lastName : access.party.lastName
                 if (!first && !last) { ec.message.addError(ec.l10n.localize('A person needs a first or last name')); return }
@@ -937,8 +962,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="store" noun="ContactInfo">
         <description>An email, phone, website or address of a contact the user may change, with its purpose: new, or with
-            contactMechId a change of that one (mantle.party.ContactServices.store#PartyContactInfo, which keeps the purpose and
-            makes a new contact mechanism for the changed value). kind is email, phone, web or postal; a phone is digits, ten of
+            contactMechId a change of that one the user is shown (mantle.party.ContactServices.store#PartyContactInfo, which keeps
+            the purpose and makes a new contact mechanism for the changed value). A private one added for an employee is then
+            shown to them and HR alone (Mantle's PersonPrivacy.js), which a message says. kind is email, phone, web or postal; a phone is digits, ten of
             them an area code and number, eleven starting with 1 also the country code, or countryCode, areaCode and
             contactNumber as given.</description>
         <in-parameters>
@@ -960,11 +986,12 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const L = (text) => ec.l10n.localize(text)
             const cf = ec.entity.conditionFactory
+            const privacy = ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js').contactPrivacy([partyId])
             if (contactMechId || partyContactMechId) {
                 const links = ec.entity.find('mantle.party.contact.PartyContactMech').condition({partyId, contactMechId})
                     .condition(cf.makeConditionDate('fromDate', 'thruDate', null))
                 if (partyContactMechId) links.condition('partyContactMechId', partyContactMechId)
-                if (!contactMechId || !links.count()) { ec.message.addError(L('Contact information not found')); return }
+                if (!contactMechId || !privacy.shown(links.list()).length) { ec.message.addError(L('Contact information not found')); return }
             }
             const periodField = (kind === 'phone' ? 'telecom' : kind) + 'PartyContactMechId'
             const params = {partyId: partyId, [periodField]: partyContactMechId || null}
@@ -998,6 +1025,8 @@ along with this software (see the LICENSE.md file). If not, see
             } else { ec.message.addError(ec.resource.expand('Unknown kind of contact information ${kind}', '', {kind: kind})); return }
             const out = ec.service.sync().name('mantle.party.ContactServices.store#PartyContactInfo').parameters(params).call()
             if (ec.message.hasError()) return
+            const purposeId = params[(kind === 'phone' ? 'telecom' : kind) + 'ContactMechPurposeId']
+            if (privacy.hides(partyId, purposeId)) ec.message.addMessage(L('Saved. This contact information of an employee is shown to them and HR only.'))
             partyContactMechId = out?.[periodField] || null
             contactMechId = out?.emailContactMechId || out?.webContactMechId || out?.telecomContactMechId || out?.postalContactMechId || null
         ]]></script></actions>
@@ -1005,7 +1034,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="store" noun="ContactInfoPurpose">
         <description>Adds a purpose to a current contact mechanism of a contact the user may change (store#PartyContactMech), or
-            with remove ends that purpose (delete#PartyContactMech); without a purpose remove ends the contact mechanism.</description>
+            with remove ends that purpose (delete#PartyContactMech); without a purpose remove ends the contact mechanism. An
+            employee's private purposes the user is not shown (Mantle's PersonPrivacy.js) are not found and stay as they are.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="contactMechId" required="true"/>
@@ -1020,11 +1050,15 @@ along with this software (see the LICENSE.md file). If not, see
             const cf = ec.entity.conditionFactory
             // Keep the selection stable until every purpose has been ended, including concurrent additions.
             ec.resource.script('component://mr-mantle/service/mantle/party/PartyContacts.js').lock(partyId)
-            const rows = Array.from(ec.entity.find('mantle.party.contact.PartyContactMech').condition('partyId', partyId).condition('contactMechId', contactMechId)
+            const every = Array.from(ec.entity.find('mantle.party.contact.PartyContactMech').condition('partyId', partyId).condition('contactMechId', contactMechId)
                     .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list())
-            if (!rows.length) { ec.message.addError(ec.l10n.localize('Contact information not found')); return }
+            const privacy = ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js').contactPrivacy([partyId])
+            const rows = privacy.shown(every)
+            if (!rows.length || (remove && privacy.hides(partyId, contactMechPurposeId))) { ec.message.addError(ec.l10n.localize('Contact information not found')); return }
             if (remove) {
-                let selected = [partyContactMechId || null]
+                // the whole contact mechanism: the purposes shown, each by its period, when one is left out
+                let selected = !partyContactMechId && !contactMechPurposeId && rows.length < every.length
+                    ? rows.map(row => row.partyContactMechId) : [partyContactMechId || null]
                 if (currentPeriodIds) {
                     try { selected = JSON.parse(currentPeriodIds) } catch { selected = null }
                 }
@@ -1047,6 +1081,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (!contactMechPurposeId) { ec.message.addError(ec.l10n.localize('Choose the purpose')); return }
             ec.service.sync().name('mantle.party.ContactServices.store#PartyContactMech').parameters({partyId: partyId, contactMechId: contactMechId,
                 contactMechPurposeId: contactMechPurposeId, fromDate: ec.user.nowTimestamp}).call()
+            if (!ec.message.hasError() && privacy.hides(partyId, contactMechPurposeId))
+                ec.message.addMessage(ec.l10n.localize('Saved. This contact information of an employee is shown to them and HR only.'))
         ]]></script></actions>
     </service>
 
@@ -1054,7 +1090,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>Restore an expired email, phone, website or address of a contact the user may change (check#ContactAccess
             need identity; Big-Reviews1 6.11, C2-8): the period named by partyContactMechId, of this party and contact mechanism
             and ended, comes back through Mantle's undelete#PartyContactMech (reopened when it ended only now, else in a new
-            period from now, whose id is answered). A period that is not the party's, or not ended, is refused as changed.</description>
+            period from now, whose id is answered). A period that is not the party's, not ended, or not shown to the user
+            (Mantle's PersonPrivacy.js) is refused as changed.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="contactMechId" required="true"/>
@@ -1066,7 +1103,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const row = ec.entity.find('mantle.party.contact.PartyContactMech').condition('partyContactMechId', partyContactMechId)
                 .condition('partyId', partyId).condition('contactMechId', contactMechId).disableAuthz().one()
-            if (!row || row.thruDate == null || Number(row.thruDate) > Date.now()) {
+            if (!row || row.thruDate == null || Number(row.thruDate) > Date.now() || !ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js')
+                    .contactPrivacy([partyId]).shown([row]).length) {
                 ec.message.addError(ec.l10n.localize('Contact information changed. Refresh before restoring.'))
                 return
             }
@@ -1260,6 +1298,8 @@ along with this software (see the LICENSE.md file). If not, see
                 ['nickname', 'Nickname'], ['personalTitle', 'Title'], ['suffix', 'Suffix'], ['birthDate', 'Birthday']]
             choice.push(['comments', 'Comments'])
             for (const [name, label] of choice) {
+                // an employee's birthday the user is not shown is neither compared nor taken
+                if (name === 'birthDate' && (left.privateLeftOut || right.privateLeftOut)) continue
                 const a = left[name] == null ? '' : String(left[name])
                 const b = right[name] == null ? '' : String(right[name])
                 if (!a && !b) continue
