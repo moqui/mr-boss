@@ -346,18 +346,24 @@ feature("the bulk changes take each selected item on its own: one Joe may not ch
         const labelled = post("WorkItems/List/bulkAction", { bulk: "label", selectedIds: `${made.quick},IRON-10`, value: "BOSS_DEMO_LBL_DOCS", keep: keep() })
         const unlabelled = post("WorkItems/List/bulkAction", { bulk: "unlabel", selectedIds: "IRON-10", value: "BOSS_DEMO_LBL_DOCS", keep: keep() })
         const joePriority = as("joe.developer", () => post("WorkItems/List/bulkAction", { bulk: "priority", selectedIds: `${made.quick},HIRE-1`, value: "7", keep: keep() }))
-        return { labelled, unlabelled, joePriority, quick: one("mantle.work.effort.WorkEffort", { workEffortId: made.quick }),
+        // a parent chosen before its sub-item: the sub-item goes first
+        const [parent, child] = sys(() => { const top = call("mantle.work.TaskServices.create#Task", { rootWorkEffortId: "IRON", workEffortName: "BOSS_TEST Parent" }).workEffortId
+            return [top, call("mantle.work.TaskServices.create#Task", { rootWorkEffortId: "IRON", workEffortName: "BOSS_TEST Part", parentWorkEffortId: top }).workEffortId] })
+        const cancelled = post("WorkItems/List/bulkAction", { bulk: "status", selectedIds: `${parent},${child}`, value: "WeCancelled", keep: keep() })
+        return { labelled, unlabelled, joePriority, cancelled, both: [parent, child].map((id) => one("mantle.work.effort.WorkEffort", { workEffortId: id }).statusId), quick: one("mantle.work.effort.WorkEffort", { workEffortId: made.quick }),
             hire: one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE-1" }),
             quickLabels: all("mantle.work.effort.WorkEffortCategoryAppl", { workEffortId: made.quick }).map((row) => row.workEffortCategoryId),
             tenLabels: all("mantle.work.effort.WorkEffortCategoryAppl", { workEffortId: "IRON-10" }).map((row) => row.workEffortCategoryId) }
     },
     allowMessageErrors: true,
-    then({ labelled, unlabelled, joePriority, quick, hire, quickLabels, tenLabels }) {
+    then({ labelled, unlabelled, joePriority, cancelled, both, quick, hire, quickLabels, tenLabels }) {
         labelled.errors == ""
         unlabelled.errors == ""
         quickLabels == ["BOSS_DEMO_LBL_DOCS"]
         tenLabels == []
         joePriority.errors == ""
+        cancelled.errors == ""
+        both == ["WeCancelled", "WeCancelled"]
         quick.priority == 7
         hire.priority == 5
     },

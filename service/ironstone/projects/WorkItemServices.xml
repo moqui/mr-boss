@@ -863,7 +863,7 @@ along with this software (see the LICENSE.md file). If not, see
             unassign, status (statusId), priority, due (empty clears), milestone, release, sprint (empty takes them out), label and
             unlabel (labelId), visibility, move to project (rootWorkEffortId; each moves with its subtree, update#Task), move
             under an item (parentWorkEffortId, empty to the top level) and delete (managers; items with no time, sub-items,
-            comments or files). Each item in its own transaction: one the user may not change, or whose change fails, is
+            comments or files). A status goes to sub-items and blockers first, whatever the order chosen. Each item in its own transaction: one the user may not change, or whose change fails, is
             logged and counted with its reason, and the others go on.</description>
         <in-parameters>
             <parameter name="action" required="true"/>
@@ -878,7 +878,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             doneCount = 0; failedCount = 0; failures = []
-            const ids = (Array.isArray(workEffortIds) ? workEffortIds : String(workEffortIds || '').split(',')).map((id) => String(id).trim()).filter((id) => id)
+            let ids = (Array.isArray(workEffortIds) ? workEffortIds : String(workEffortIds || '').split(',')).map((id) => String(id).trim()).filter((id) => id)
             const fields = {assign: 'assignee', unassign: 'assignee', priority: 'priority', due: 'due', milestone: 'milestone', release: 'release',
                 sprint: 'sprint', label: 'label', unlabel: 'unlabel', visibility: 'visibility', moveUnder: 'parent'}
             const actions = Object.keys(fields).concat(['status', 'moveToProject', 'delete'])
@@ -887,6 +887,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (['assign', 'status', 'priority', 'label', 'unlabel', 'visibility', 'moveToProject'].includes(action) && !value) {
                 ec.message.addError(ec.l10n.localize('Choose the value to set')); return
             }
+            // sub-items and blockers first, so an item closes after those that hold it open
+            if (action === 'status') ids = ec.resource.script('component://mr-mantle/service/mantle/work/WorkClosing.js').order(ids)
             for (const id of ids) {
                 ec.message.pushErrors()
                 let reason = null

@@ -1080,6 +1080,14 @@ form in one transaction, each through the service that saves it alone, and refus
 sends the values it was opened with (`get#WorkItemEdit`): a field the user left alone stays as it is now, and one that
 someone else changed meanwhile comes back in `conflictList` with its value, who changed it and when, and nothing is saved.
 
+**Closing.** An item is completed only with no open sub-item and no open blocker, and cancelled only with no open sub-item: a
+blocker is no reason to keep what will not be done. The message names the open items the user may see and counts the others.
+The `WorkItemClosing` rule on WorkEffort refuses it whatever makes the change, and `set#TaskStatus`, which the page, the
+board, bulk edit, agents, commits and calendars call, asks first (`WorkClosing.js`); import and bulk edit take an item's
+sub-items and blockers before it. Completing an item completes its open duplicates with its resolution, one that has open
+work of its own or that the user may not change left open. Tasks and project items only: production, shipments, warehouse
+work, managed maintenance and People's checklists have status services of their own.
+
 **Notices of changes.** A save of an item someone else made tells the item's followers whose follow has changes on, its
 assignees and its reporter, on the topic `WorkItemChanged`: one notice a save, after it is committed, with the changes that
 reader may see. A user's own follow decides for them, so an assignee who follows the item with changes off is not told. One
@@ -2741,6 +2749,7 @@ record is read through a service that checks the repository's rights (R21).
 | One timer per person, shown in Home, the work item and the Today tab | OpenProject's menu timer; the baseline's clock-in |
 | Utilization, billable utilization, cost, billable value, margin and budget used are defined once, in §11, and every report and card uses those definitions | Research §12: the references define them several ways |
 | Story points are optional per project; hours are the default estimate | Service providers bill hours; agile teams plan in points |
+| Open sub-items and blockers refuse completing, everywhere alike (§5 Closing) | A parent done over open work makes every list and report wrong |
 | A work item's history is the entity audit log, read as saves (§5 History) | No second log to keep in step; the log already serves sprint and status reports |
 | Work item import with Jira, Redmine and GitHub presets is in the first release | The audience is moving from those tools |
 | No custom fields on work items in the first release; labels, components and types cover most uses | Proper customization comes with the visual developer tools under way, and perhaps a general form extension mechanism that attaches custom fields to any entity by its primary key, rather than a field mechanism for work items alone |

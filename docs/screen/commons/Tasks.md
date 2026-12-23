@@ -11,7 +11,8 @@ can go back In Progress too, and a Cancelled or Closed one can be opened again. 
 **Approved** and **Closed**, and for a development project **In Review** and **In Testing**; a task in one of those
 shows it here. Approved and Closed are set only in Projects; a task in review or testing moves on here along its flow.
 A task is open until it is Complete, Closed or Cancelled. Each move follows the task's status flow, which may refuse
-one.
+one. A task is not completed while a sub-task or a task it is blocked by is open, and not cancelled while a sub-task is;
+the message names them.
 
 ### The lists
 

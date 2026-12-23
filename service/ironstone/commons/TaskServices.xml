@@ -760,7 +760,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             doneCount = 0; failedCount = 0; failures = []
-            const ids = (Array.isArray(workEffortIds) ? workEffortIds : String(workEffortIds || '').split(',')).map((id) => String(id).trim()).filter((id) => id)
+            let ids = (Array.isArray(workEffortIds) ? workEffortIds : String(workEffortIds || '').split(',')).map((id) => String(id).trim()).filter((id) => id)
             const actions = ['complete', 'reassign', 'setDue', 'setPriority', 'moveToProject']
             if (!actions.includes(action)) { ec.message.addError(ec.resource.expand('${action} is not a bulk action', '', {action: action})); return }
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Select one or more tasks first')); return }
@@ -770,6 +770,8 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.service.sync().name('ironstone.commons.TaskServices.check#Project').parameters({rootWorkEffortId: rootWorkEffortId}).call()
                 if (ec.message.hasError()) return
             }
+            // sub-tasks and blockers first, so a task completes after those that hold it open
+            if (action === 'complete') ids = ec.resource.script('component://mr-mantle/service/mantle/work/WorkClosing.js').order(ids)
             // a task leaves its project (for another or for none) only by one who may put tasks in it (SEC-BOS-110)
             const leaveRefusal = (task) => {
                 if (!task.rootWorkEffortId || task.rootWorkEffortId === (rootWorkEffortId || null)) return null

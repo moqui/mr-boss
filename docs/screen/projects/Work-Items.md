@@ -24,6 +24,12 @@ does not have is refused with the flow's message, on the board too. A done item 
 Won't Complete, Duplicate and others), set in **Edit**. In a project whose settings say so, a merge request moves its
 items to In Review when opened and to Complete when merged, and a commit with a fixes keyword completes its item.
 
+An item is not completed while a sub-item is open or an item it is blocked by is, and not cancelled while a sub-item is
+open: the message names them, and only counts those you may not see. This holds wherever the status is changed. A bulk
+change takes the selected sub-items and blockers first, so a parent and its sub-items can be completed together.
+Completing an item completes its duplicates with the same resolution; one that may not be completed, or that you may not
+change, stays open and is named.
+
 Settings › Workflows (managers) shows each flow with the projects using it, its moves (**Add or rename a move**,
 **Remove**) and the work statuses with their sequence and color.
 

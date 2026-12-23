@@ -26,7 +26,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the stages of the task, and those it may go to from here</shows>
             <interaction>the next one chosen, or another such as On Hold or Cancelled</interaction>
             <response>a request that waited for the work is completed with the last of it; a case is left to
-                customer service, who hear of it</response>
+                customer service, who hear of it; with open work under it or in its way a task is not completed, and
+                that work is named; its duplicates are completed with it</response>
             <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
