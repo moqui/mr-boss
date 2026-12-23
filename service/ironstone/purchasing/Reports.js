@@ -442,7 +442,7 @@ function getScorecard(p) {
                 evaluatedByText: row.evaluatedByUserId || "",
                 previousScorecardId: row.previousScorecardId || null,
                 previousUrl: row.previousScorecardId
-                    ? "/qapps/Purchasing/Performance/ScorecardDetail?supplierScorecardId=" + row.previousScorecardId
+                    ? "/qapps/Purchasing/Performance/ScorecardDetail?supplierScorecardId=" + encodeURIComponent(row.previousScorecardId)
                     : null,
                 supplierUrl: purchasing.recordUrl("supplier", row.supplierPartyId)
             }),

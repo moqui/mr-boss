@@ -257,3 +257,47 @@ feature("v5.0.0-1.2.2: a value in a link a screen writes is URL encoded", {
         encoded.length == 0
     },
 })
+
+// The same for the addresses BOSS's services build and answer, which a screen binds to a link: a value goes in through
+// encodeURIComponent, by itself or in a const of the file made with it. FIXED names what is not a stored value: one of a
+// few words, or a number.
+// The control: the reader finds a value put in as it is, also on the next line.
+// Does not prove: an address put together from parts whose "?name=" is in another string or helper.
+const BUILT = /[?&]\w+=(?:["'`]\s*\+\s*|\$\{\s*)(?![\s]|encodeURIComponent)([\w.?]+|\()[^\n]*/g
+const FIXED = [/^kind$/, /^entry\.eventSeq$/, /^\($/]
+const rawBuilt = (text) => {
+    const made = Array.from(text.matchAll(/const (\w+) = [^\n]*encodeURIComponent/g)).map(([, name]) => name)
+    return Array.from(text.matchAll(BUILT))
+        .filter(([, value]) => !made.includes(value) && !FIXED.some((fixed) => fixed.test(value)))
+        .map(([link]) => link)
+}
+feature("v5.0.0-1.2.2: a value in an address a service builds is URL encoded", {
+    when() {
+        const found = []
+        let files = 0
+        const read = (directory) => {
+            for (const child of directory.getDirectoryEntries()) {
+                const name = child.getFileName()
+                if (child.isDirectory()) read(child)
+                // CodeDemoServices holds a demo repository's sample source
+                else if (/\.(?:js|xml)$/.test(name) && name !== "CodeDemoServices.xml") {
+                    files++
+                    for (const link of rawBuilt(child.getText())) found.push(`${name}: ${link}`)
+                }
+            }
+        }
+        read(ec.resource.getLocationReference("component://mr-boss/service/ironstone"))
+        return {
+            found, files,
+            plain: ['url: "/qapps/A?partyId=" + row.partyId,', 'url = "/qapps/A?partyId=" +\n    row.partyId', "`/qapps/A?partyId=\${row.partyId}`"].map(rawBuilt),
+            encoded: rawBuilt('const q = encodeURIComponent(id)\n"/qapps/A?partyId=" + q + "&b=" +\n encodeURIComponent(row.b)'),
+        }
+    },
+    then({ found, files, plain, encoded }) {
+        found.join("\n") == ""
+        files > 100
+        // the control
+        plain.every((links) => links.length == 1)
+        encoded.length == 0
+    },
+})
