@@ -10,7 +10,7 @@
 // admin deletes another's note, and a note with replies stays until they go. A record the user may
 // not see (another user's personal contact) shows nothing and a write on it is refused (IronStone R5), and an activity
 // that is not on the record cannot be changed. The record screens render with the chatter and record-files elements, and
-// the shell data gives every BOSS app root its Chatter and RecordFiles panels.
+// the two panels answer their components (that every BOSS app root mounts them is ChatPanel.spec.js's, which has the shell data).
 // Run: ./moq test mr-boss --spec Chatter
 const webroot = "component://webroot/screen/webroot.xml"
 const commons = "component://mr-boss/screen/Commons.xml"
@@ -789,20 +789,11 @@ feature("a contact the user may not see shows the not available box, without Cha
     },
 })
 
-feature("every BOSS app root mounts its Chatter and RecordFiles panels, which answer their components in qvue", {
+feature("the Chatter and RecordFiles panels answer their components in qvue", {
     when() {
-        const str = ec.screen.makeTest().rootScreen(webroot).render("shellData", {}, null)
-        const json = JSON.parse(str.output)
-        // the apps every internal user opens (BOSS_USERS); the others are opened by their own groups
-        const boss = (json.apps || []).filter((app) => /^\/qapps\/(Commons|Comms)$/.test(app.path))
-        return { shell: json.shell || {}, boss, chatter: render("apps/Commons/Chatter", {}, "qvue"), files: render("apps/Commons/RecordFiles", {}, "qvue") }
+        return { chatter: render("apps/Commons/Chatter", {}, "qvue"), files: render("apps/Commons/RecordFiles", {}, "qvue") }
     },
-    then({ shell, boss, chatter, files }) {
-        shell.chatterScreen == "Chatter"
-        shell.recordFilesScreen == "RecordFiles"
-        boss.length >= 2
-        boss.every((app) => app.recordScreens.chatter.url === app.path + "/Chatter" && app.recordScreens.chatter.renderModes.includes("qvue"))
-        boss.every((app) => app.recordScreens.recordFiles.url === app.path + "/RecordFiles")
+    then({ chatter, files }) {
         chatter.status == 200
         chatter.output.includes("module.exports")
         chatter.output.includes("inject: { mRecordPanel")
