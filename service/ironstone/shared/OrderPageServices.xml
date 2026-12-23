@@ -51,6 +51,39 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.context.putAll(record)</script>
         </actions>
     </service>
+    <service verb="get" noun="ProductChoices" allow-remote="false" read-only="true">
+        <description>The products an order's new line is chosen from, by the app's own choice of products ({value, label}); none for an
+            app without an order page or without a choice of products.</description>
+        <in-parameters>
+            <parameter name="appRoot"/>
+            <parameter name="orderId"/>
+            <parameter name="term"/>
+            <parameter name="selected"/>
+        </in-parameters>
+        <out-parameters><parameter name="options" type="List"/></out-parameters>
+        <actions>
+            <set field="options" from="ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').products(context)"/>
+        </actions>
+    </service>
+    <service verb="get" noun="OrderDialog" allow-remote="false" read-only="true">
+        <description>What a dialog of the order page shows (OrderDialogs.js open): its form's first values, what it chooses from, and
+            refusedText, why nothing can be saved in it now. available is false, with unavailableText, for an order, a line or a
+            payment that is not there for the user and for an app without an order page, all alike.</description>
+        <in-parameters>
+            <parameter name="dialog" required="true"><description>Edit, Delivery, Line, AddLines, Payment, ProposeChange or ChangesLog, the screens of Shared/OrderDetail</description></parameter>
+            <parameter name="orderId"/>
+            <parameter name="appRoot"/>
+            <parameter name="orderPartSeqId"/>
+            <parameter name="orderItemSeqId"/>
+            <parameter name="paymentId"/>
+            <parameter name="orderChangeKindEnumId"/>
+            <parameter name="rates" type="Boolean" default="false"><description>Delivery: ask the carriers what each method costs</description></parameter>
+        </in-parameters>
+        <out-parameters><parameter name="found" type="Map"/></out-parameters>
+        <actions>
+            <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').open(context)"/>
+        </actions>
+    </service>
     <service verb="get" noun="OrderPrint" allow-remote="false" read-only="true">
         <description>A placed order as it is now, as a PDF (mantle.order.OrderRecordServices.get#OrderPrint, or the app's own service
             over it). Stores nothing and sends nothing. Refuses an order the user may not see and an app without an order page

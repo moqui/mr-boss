@@ -19,6 +19,13 @@ along with this software (see the LICENSE.md file). If not, see
         Accounting act on it, the warehouse makes shipments from it, the others read it. What only one app does with
         quotes and orders, like Sales, Purchasing and Customer Service, is in outlines of that app.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Edit.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Delivery.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Line.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/AddLines.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Payment.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/ProposeChange.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/ChangesLog.xml"/>
     <link type="code" file="template/AccountingRecords.xml"/>
     <link type="code" file="template/AccountingCollections.xml"/>
     <link type="code" file="template/PurchasingOrderDetail.xml"/>
@@ -32,7 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/InsightsRecord.xml"/>
     <link type="code" file="service/ironstone/shared/OrderPages.js"/>
     <link type="code" file="service/ironstone/shared/OrderPageApps.js"/>
-
+    <link type="code" file="service/ironstone/shared/OrderDialogs.js"/>
+    <link type="code" file="template/OrderPageParts.xml"/>
     <section id="sygb8" title="Head">
         <element id="e0m0x" kind="label" label="Order">
             <shows>its number, customer or supplier, status and total, and whether it is on hold and why; amounts

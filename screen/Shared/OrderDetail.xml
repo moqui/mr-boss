@@ -154,6 +154,12 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="salesReleaseHold" location="component://mr-boss/template/SalesOrders.xml"/>
     <transition-include name="salesCancelRemainder" location="component://mr-boss/template/SalesOrders.xml"/>
     <transition-include name="salesCloneOrder" location="component://mr-boss/template/SalesOrders.xml"/>
+    <!-- the order page of Customer Service, Sales and Commerce, whose dialogs are the screens in OrderDetail/ -->
+    <transition-include name="salesCancelOrder" location="component://mr-boss/template/SalesOrders.xml"/>
+    <transition-include name="salesCloseOrderLine" location="component://mr-boss/template/SalesOrders.xml"/>
+    <transition-include name="salesAuthorizePayment" location="component://mr-boss/template/SalesOrders.xml"/>
+    <transition-include name="salesPromoCode" location="component://mr-boss/template/SalesOrders.xml"/>
+    <transition-include name="salesPrintOrder" location="component://mr-boss/template/SalesOrders.xml"/>
     <!-- Insights (appRoot Insights, mounted at Insights/Records/OrderDetail; design-insights §10, crosscut's Insights row, impl-insights
         P6): read only, in place of the owners' contexts. The condition fails for Insights, so none of the actions and widgets
         below runs, and the fail-widgets show template/InsightsRecord.xml: the record as the admitted datasets the viewer reads

@@ -164,6 +164,38 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
+    <!-- the order page's own saves in words for its reader (Shared/OrderDetail; OrderDialogs.js save): the whole order cancelled, what
+        is left of a line, a payment sent to its gateway, a promotion code on or off (removed when its promoCodeId is given) -->
+    <transition name="salesCancelOrder">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('cancelOrder', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesCloseOrderLine">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('closeLine', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesAuthorizePayment">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('authorize', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesPromoCode">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js')
+                .save(promoCodeId ? 'removePromoCode' : 'addPromoCode', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <!-- the order as it is now, as a PDF: nothing is stored or sent -->
+    <transition name="salesPrintOrder" read-only="true">
+        <actions>
+            <service-call name="ironstone.shared.OrderPageServices.get#OrderPrint" out-map="printed" in-map="{appRoot:appRoot, orderId:orderId}"/>
+            <script>ec.web.sendBytesResponse(printed.pdfBytes, 'application/pdf', true, printed.fileName)</script>
+        </actions>
+        <default-response type="none"/>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
     <transition name="salesCloneOrder">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.clone#SalesOrder" out-map="cloned" in-map="{orderId:orderId}"/>

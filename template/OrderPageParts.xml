@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Parts of the sales order page and its dialogs (Shared/OrderDetail; OrderPages.js, OrderDialogs.js). OrderLineFacts: below the form of
+    the Line dialog, all that became of a line, for reading: found.line and found.part. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <widgets>
+        <section name="OrderLineFacts">
+            <widgets>
+                <container style="m-fact-grid q-mt-md">
+                    <section-iterate name="LineFact" list="found.facts" entry="fact"><widgets>
+                        <container style="m-field-text">
+                            <label type="div" text="${fact.label}" style="m-field-text-label"/>
+                            <label type="div" text="${fact.text}" style="m-field-text-value"/>
+                        </container>
+                    </widgets></section-iterate>
+                </container>
+                <section name="LineReservations" condition="found.line.reservations.length"><widgets>
+                    <label type="h6" text="Reserved stock" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLineReservations" list="found.line.reservations" skip-form="true" paginate="false">
+                        <field name="quantityText"><default-field title="Quantity"><display/></default-field></field>
+                        <field name="notAvailableText"><default-field title="Not there yet"><display/></default-field></field>
+                        <field name="facilityName"><default-field title="Where"><display text="${[facilityName, locationSeqId].filter(Boolean).join(' · ')}"/></default-field></field>
+                        <field name="lotNumber"><default-field title="Lot"><display text="${[lotNumber, expirationText].filter(Boolean).join(' · ')}"/></default-field></field>
+                        <field name="promisedText"><default-field title="Promised for"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+                <section name="LineShipments" condition="found.line.shipments.length"><widgets>
+                    <label type="h6" text="Shipments" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLineShipments" list="found.line.shipments" skip-form="true" paginate="false">
+                        <field name="shipmentId"><default-field title="Shipment"><display/></default-field></field>
+                        <field name="quantityText"><default-field title="Quantity"><display/></default-field></field>
+                        <field name="statusText"><default-field title="State"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+                <section name="LineAdjustments" condition="found.line.adjustments.length"><widgets>
+                    <label type="h6" text="Discounts and charges" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLineAdjustments" list="found.line.adjustments" skip-form="true" paginate="false">
+                        <field name="description"><default-field title="What"><display/></default-field></field>
+                        <field name="totalText"><default-field title="Amount"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+                <section name="LinePrices" condition="found.line.priceHistory.length"><widgets>
+                    <label type="h6" text="Earlier prices" style="q-mt-md q-mb-xs"/>
+                    <form-list name="OrderLinePrices" list="found.line.priceHistory" skip-form="true" paginate="false">
+                        <field name="dateText"><default-field title="When"><display/></default-field></field>
+                        <field name="userName"><default-field title="Who"><display/></default-field></field>
+                        <field name="fromTo"><default-field title="From, to"><display text="${fromText || '-'} → ${toText || '-'}"/></default-field></field>
+                        <field name="reason"><default-field title="Reason"><display/></default-field></field>
+                    </form-list>
+                </widgets></section>
+            </widgets>
+        </section>
+    </widgets>
+</screen>

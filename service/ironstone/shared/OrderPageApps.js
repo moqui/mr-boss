@@ -3,7 +3,8 @@
 // each linked record opens, and the app's words.
 //
 // A registration is data, never authority: the services it names check the user and the order themselves, and what the user may do is
-// the record's own can. An app with no registration has no order page here, and its answer is that of an order not found.
+// the record's own can. An app with no registration has no order page here, and its answer is that of an order not found. choices is the
+// app's own choice of products for a new line, none in Commerce, which edits no order.
 // hemp: mr-boss:outline/OrderRecord
 const L = text => ec.l10n.localize(text)
 const M = "mantle.order.OrderRecordServices."
@@ -15,6 +16,7 @@ const apps = {
         context: "ironstone.customerservice.AccessServices.get#SharedContext",
         record: C + "get#OrderRecord",
         print: C + "get#OrderPrint",
+        choices: "ironstone.customerservice.AccessServices.get#Choices",
         primary: "newCase",
         // the PDF the customer was sent, which Customer Service's own check opens
         storedConfirmation: true,
@@ -29,6 +31,7 @@ const apps = {
     },
     Sales: {
         context: "ironstone.sales.ContextServices.get#SharedContext",
+        choices: "ironstone.sales.ContextServices.get#Choices",
         record: M + "get#OrderRecord",
         print: M + "get#OrderPrint",
         primary: "edit",

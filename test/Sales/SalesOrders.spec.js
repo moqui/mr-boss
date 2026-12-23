@@ -138,7 +138,6 @@ feature("the rep edits the placed order's part and lines; the approver reads the
         r.approver.parts[0].facilityName == "Biziwork Retail Warehouse"
         r.pages.rep.primary == "edit"
         r.pages.rep.can.changeFacility.shown == true && r.pages.rep.can.changeFacility.reason.includes("reserved")
-
         r.pages.rep.can.newCase.shown == false
         r.pages.rep.can.return.shown == false
         r.pages.rep.can.recurring.shown == false

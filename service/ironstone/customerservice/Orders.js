@@ -604,7 +604,6 @@ function invoiceDetail(p) {
 }
 
 const operations = {serviceOrders, orderDetail, orderRecord, orderPrint, shipmentDetail, invoiceDetail}
-
 ;({
     orderRow,
     shipmentsOf,
