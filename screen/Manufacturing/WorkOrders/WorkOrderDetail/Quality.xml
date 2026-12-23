@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="linkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
     <transition-include name="unlinkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
     <!-- hemp: mr-boss:outline/WorkOrderQuality#e93bk -->
-    <transition name="createInspection">
+    <transition name="createInspection" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"

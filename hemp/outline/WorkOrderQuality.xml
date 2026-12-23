@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
                 itself when the output comes in</response>
             <link type="designs" ref="mr-mantle:story/AssureQuality#af9vj"/>
             <link type="designs" ref="mr-mantle:story/AssureQuality#a48ne"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quality.xml#createInspection:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quality.xml#createInspection:post"/>
         </element>
         <element id="ez5wo" kind="table" label="Inspections of this work order">
             <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>

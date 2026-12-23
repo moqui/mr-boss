@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Components" default-menu-index="2">
     <parameter name="workEffortId"/>
     <!-- hemp: mr-boss:outline/WorkOrderMaterials#e2v7c -->
-    <transition name="storeMaterial">
+    <transition name="storeMaterial" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="mantle.work.ProductionServices.store#ProductionMaterial" out-map="stored"
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P9: a substitute asked, approved or refused (the supervisor's decision on the record, F40) -->
     <!-- hemp: mr-boss:outline/WorkOrderMaterials#e17uf -->
-    <transition name="substituteMaterial">
+    <transition name="substituteMaterial" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="mantle.work.ProductionServices.substitute#ProductionMaterial" out-map="substituted"
