@@ -33,6 +33,8 @@ const capabilityPermissions = {
     orderChangeApprove: "ORDER_CHANGE_APPROVE",
     orderChangeApply: "ORDER_CHANGE_APPLY",
     orderHoldRelease: "ORDER_CHANGE_HOLD_RELEASE",
+    // with orderChangeApply, the order desk: edits its organizations' orders and takes new ones (SalesAccess.js deskScope)
+    orderEdit: "SALES_ORDER_EDIT",
     returnAuthorize: "RETURN_AUTHORIZE",
     returnExceptionApprove: "RETURN_EXCEPTION_APPROVE",
     returnPolicyEdit: "RETURN_POLICY_EDIT",

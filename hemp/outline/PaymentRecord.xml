@@ -86,12 +86,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Refunds.xml#previewGatewayAction:any"/>
         </element>
         <element id="eq0ya" kind="table" label="Gateway">
-            <interaction>Check with the gateway, if an answer is still to come</interaction>
+            <interaction>Check with the gateway, if an answer is still to come; Record the outcome, with the reason, if the gateway
+                cannot be asked or still cannot tell after a day</interaction>
             <response>what became of it is recorded</response>
             <link type="designs" ref="story/KeepAccounts#aplbo"/>
             <link type="designs" ref="mr-mantle:story/BusinessByTheClock#anu15"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#PaymentGatewayAnswers"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#lookupGatewayDetails:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#RecordGatewayOutcome"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#recordGatewayOutcome:any"/>
         </element>
         <element id="ezl1b" kind="table" label="General ledger">
             <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>
