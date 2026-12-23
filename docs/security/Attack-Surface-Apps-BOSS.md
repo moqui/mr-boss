@@ -679,8 +679,9 @@ own project (`set#TaskMilestone`). Commits, branches, merge request items and re
 off, by one who may change it (`requireWork`; a project by `get#ProjectAccess` update), Marble's wiki page links included,
 whose page the user also sees. A file is added by one who sees the work effort (`requireContent`; a request's by one who
 sees the request) and changed by one who may change its files (`requireContentChange`), and stays on its record. The plan
-items of a project (`create#Milestone`, `create#Release`, `create#Component`) are its team's, and `update#Project` its
-managers'. A repository is linked to a project (`add#ProjectRepository`) by one who manages the project and may change the
+items of a project (`create#Milestone`, `create#Release`, `create#Component`), its sprints, its releases and their notes are
+its team's; `update#Project`, its settings and profile, its status updates, its documentation space and its public request
+form are its managers' (`requireProject`). A draft of release notes names the items its reader sees. A repository is linked to a project (`add#ProjectRepository`) by one who manages the project and may change the
 repository's settings (its delete right) or holds `GIT_REPOSITORY_ADMIN`, since the project's roles give rights in it; it is
 made for the project and unlinked by one who manages the project. The record's Chatter changes a meeting for its owner and
 assignees after its own check (`change#Activity`), but not one an application keeps, which is changed there. Marble's My
@@ -699,6 +700,14 @@ change; a production run by the rules of runs. Under the timesheet policy of the
 approves, reads and edits the whole week only of a person who works for the project's organization, for one the manager
 works for, or for none (a contractor); for another organization's person on the project they have the project's own entries
 (`check#TimeEntryPerson`, `find#TimeEntries`), and that person's week is approved by their own organization.
+
+**The work a look-up names.** `WorkAccess.js` `seenWork` is what a drop-down, a look-up by id or a calendar names of projects,
+tasks, runs, picklists and events: what the finds of their app show the user (`lookup#ById`, `get#ProjectParties`,
+`get#ProjectTeams`, `get#ProjectTasks`, `get#ProjectMilestones`, `TaskServices.get#FullCalendarData`), so a Restricted task
+only to its people and its project's managers; Marble's codes and drop-downs ask it too, and My Account's look-ups of
+people, facilities and tasks keep to the user's own organizations. A person's own time goes on work they see
+(`check#TimeEntryPerson`, `start#Timer`), and a task or an event joins a request, or is taken off one, for a person who
+sees the request (`requireRequest`).
 
 **New parties and user accounts.** `PartyServices.create#Person`, `create#Organization`, `create#PersonCustomer` and
 `create#PersonEmployee` ask a person's call (`mantle/party/PartyNotes.js requireNewParty`): a role other than Customer,
