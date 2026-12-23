@@ -217,7 +217,9 @@ along with this software (see the LICENSE.md file). If not, see
             const when = (value, format = 'yyyy-MM-dd HH:mm') => value == null || value === '' ? '' : ec.l10n.format(new Date(Number(String(value))), format)
             // the second factors themselves: a code sent from one (fromFactorId) is a passing sign-in step, not a factor to manage
             userAuthcFactorList = Array.from(userAuthcFactorList ?? []).filter((row) => !row.fromFactorId).map((row) => ({...row,
-                fromDateText: when(row.fromDate, 'yyyy-MM-dd'), thruDateText: when(row.thruDate, 'yyyy-MM-dd')}))
+                fromDateText: when(row.fromDate, 'yyyy-MM-dd'),
+                // a factor that only ran out is still asked for at a sign-in with no other
+                thruDateText: when(row.thruDate, 'yyyy-MM-dd') + (row.lapsed ? ' · ' + ec.l10n.localize('past: remove it to end it') : '')}))
             // the apps and devices signed in by a key of their own: the desktop and mobile clients
             const devicesOut = ec.service.sync().name('org.moqui.impl.UserServices.get#UserDeviceKeys').call() || {}
             deviceList = Array.from(devicesOut.deviceList ?? []).map((row) => ({loginKey: row.loginKey, deviceName: row.deviceName || '',
