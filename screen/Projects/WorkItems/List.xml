@@ -32,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     saved find), the sprint column, the board's sprint group, the bulk Sprint change and the quick-add sprint (the project's open
     sprints, the one in progress first when the find is of the current sprint). The list's state is in the URL; each change answers
     this screen again with it (the keep field, a JSON of the find). -->
+<!-- hemp: mr-boss:outline/WorkItemList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work items" default-menu-include="false">
 
@@ -58,9 +59,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="due_from"/>
     <parameter name="due_thru"/>
 
+    <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
     <transition name="workItemDetail"><default-response url="//Projects/WorkItems/WorkItemDetail"/></transition>
 
     <!-- ========== changes that show the list again, with the find of the keep field ========== -->
+    <!-- hemp: mr-boss:outline/WorkItemList#er8sa -->
     <transition name="quickAdd">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.quickAdd#WorkItem" out-map="addOut" in-map="{workEffortName:(workEffortName || ''),
@@ -82,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the bulk changes: selectedIds (a comma list), the change and its value -->
+    <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
     <transition name="bulkAction">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.bulk#WorkItems" out-map="bulkOut" in-map="{action:bulk, workEffortIds:(selectedIds || ''), value:(value || null)}"/>
@@ -103,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <!-- ========== the in-place edits of a row (m-editable), as JSON ========== -->
+    <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
     <transition name="updateField">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.update#WorkItemField').parameters({workEffortId: workEffortId, field: field,
@@ -111,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
     <transition name="fieldValue" read-only="true">
         <actions><script><![CDATA[
             const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'view', app: 'projects'}).call()
@@ -128,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== the board, calendar and tree views (m-list-views), as JSON ========== -->
     <!-- a card moved to another column: the field it is grouped by (groupField), the status by default, its value under the
         field's name -->
+    <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
     <transition name="moveCard">
         <actions><script><![CDATA[
             const groupBy = groupField || 'statusId'
@@ -138,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- an item moved to another day: its due date -->
+    <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
     <transition name="moveDue">
         <actions><script><![CDATA[
             const day = estimatedCompletionDate == null ? '' : String(estimatedCompletionDate).trim().substring(0, 10)
@@ -148,6 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the tree: a move (a drag, Tab, Shift+Tab, Alt+Up or Down) posts the row, its new parent and its new previous sibling -->
+    <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
     <transition name="moveWorkItem" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
@@ -317,6 +326,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- the quick-add row: a work item in a project the user is on; Enter adds it and the cursor is back in the title -->
             <section name="QuickAddRow" condition="addProjectId"><widgets>
                 <container style="q-px-sm q-pt-sm m-task-quick-add">
+                    <!-- hemp: mr-boss:outline/WorkItemList#er8sa -->
                     <form-single name="NewWorkItem" transition="quickAdd" focus-field="workEffortName">
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="purposeEnumId" from="addTypeId"><default-field title="Type">
@@ -336,10 +346,12 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
             </widgets></section>
 
+            <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
             <form-list name="WorkItemList" list="workItemRows" skip-form="true" paginate="true" show-page-size="false" views="list,board,calendar,tree"
                     header-dialog="true" saved-finds="true" select-columns="true" show-csv-button="true" show-xlsx-button="true" peek-url="//Projects/WorkItems/WorkItemDetail">
                 <row-selection id-field="workEffortId" parameter="selectedIds" list-mode="true" condition="!clientUser">
                     <action><dialog button-text="Assign" button-icon="sym_o_person_add" title="Assign the selected work items to"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkAssign" transition="bulkAction">
                             <field name="bulk" from="'assign'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -347,12 +359,13 @@ along with this software (see the LICENSE.md file). If not, see
                                 <drop-down><dynamic-options transition="assigneeSearch" server-search="true" min-length="0"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Assign"><submit/></default-field></field>
                         </form-single></action>
-                    <action><form-single name="BulkUnassign" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/WorkItemList#ecznf --><form-single name="BulkUnassign" transition="bulkAction">
                         <field name="bulk" from="'unassign'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Unassign"><submit icon="sym_o_person_remove"/></default-field></field>
                     </form-single></action>
                     <action><dialog button-text="Status" button-icon="sym_o_flag" title="Status of the selected work items (along each one's flow)"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkStatus" transition="bulkAction">
                             <field name="bulk" from="'status'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -363,6 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Set status"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Priority" button-icon="sym_o_priority_high" title="Priority of the selected work items"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkPriority" transition="bulkAction">
                             <field name="bulk" from="'priority'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -373,6 +387,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Set priority"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Due" button-icon="sym_o_event" title="Due date of the selected work items"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkDue" transition="bulkAction">
                             <field name="bulk" from="'due'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -380,6 +395,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Set due"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Milestone" button-icon="sym_o_flag_circle" title="Milestone of the selected work items"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkMilestone" transition="bulkAction">
                             <field name="bulk" from="'milestone'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -388,6 +404,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Set milestone"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Release" button-icon="sym_o_new_releases" title="Release of the selected work items"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkRelease" transition="bulkAction">
                             <field name="bulk" from="'release'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -396,6 +413,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Set release"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Sprint" button-icon="sym_o_sprint" title="Sprint of the selected work items"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkSprint" transition="bulkAction">
                             <field name="bulk" from="'sprint'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -404,6 +422,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Set sprint"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Label" button-icon="sym_o_label" title="Add a label to the selected work items"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkLabel" transition="bulkAction">
                             <field name="bulk" from="'label'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -412,6 +431,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Add label"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Unlabel" button-icon="sym_o_label_off" title="Take a label off the selected work items"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkUnlabel" transition="bulkAction">
                             <field name="bulk" from="'unlabel'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -420,6 +440,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Take off"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Visibility" button-icon="sym_o_visibility" title="Visibility of the selected work items"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkVisibility" transition="bulkAction">
                             <field name="bulk" from="'visibility'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -429,6 +450,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Set visibility"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Move to project" button-icon="sym_o_drive_file_move" title="Move the selected work items, with their sub-items, to"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkMoveToProject" transition="bulkAction">
                             <field name="bulk" from="'moveToProject'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -437,6 +459,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Move under" button-icon="sym_o_subdirectory_arrow_right" title="Move the selected work items under an item of their project"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkMoveUnder" transition="bulkAction">
                             <field name="bulk" from="'moveUnder'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -444,6 +467,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Delete" button-icon="sym_o_delete" title="Delete the selected work items (those with no time, sub-items, comments or files)"/>
+                        <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
                         <form-single name="BulkDelete" transition="bulkAction">
                             <field name="bulk" from="'delete'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>

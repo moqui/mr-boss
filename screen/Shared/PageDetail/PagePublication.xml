@@ -19,8 +19,10 @@ along with this software (see the LICENSE.md file). If not, see
     menus that link to it, which must be confirmed) and Cancel what waits. Each goes through
     mantle.public.SiteServices.publish#SitePage with the page's publication revision and an operation key; a scheduled one is
     revalidated as its publisher at its date (the publication job), and a refusal there leaves the live version as it is. -->
+<!-- hemp: mr-boss:outline/SitePageRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Publication" default-menu-index="3">
+    <!-- hemp: mr-boss:outline/SitePageRecord#efery -->
     <transition name="publishPage">
         <actions>
             <service-call name="mantle.public.SiteServices.publish#SitePage" out-map="published"
@@ -64,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Publish ${sitePage.title}" condition="canPublish">
                             <label type="p" text="Shows at ${sitePage.publicUrl || sitePage.routeText}. The site's caches move to its next generation."/>
                             <label type="p" style="text-caption" text="Menus that link to it: ${referencesText}" condition="referencesText"/>
+                            <!-- hemp: mr-boss:outline/SitePageRecord#efery -->
                             <form-single name="PublishPageForm" transition="publishPage" map="publishValues">
                                 <field name="sitePageId"><default-field><hidden/></default-field></field>
                                 <field name="publishAction"><default-field><hidden/></default-field></field>
@@ -93,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Withdraw ${sitePage.title}" condition="canPublish &amp;&amp; sitePage.state == 'published'">
                             <label type="p" text="The site stops showing the page now."/>
                             <label type="p" style="text-warning" text="These menus link to it and lose the link: ${referencesText}" condition="referencesText"/>
+                            <!-- hemp: mr-boss:outline/SitePageRecord#e0kkf -->
                             <form-single name="WithdrawPageForm" transition="publishPage" map="withdrawValues">
                                 <field name="sitePageId"><default-field><hidden/></default-field></field>
                                 <field name="publishAction"><default-field><hidden/></default-field></field>

@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     from its calendar, the organization's holidays and the released operations by their estimated dates
     (ironstone.manufacturing.WorkCenterServices.get#ResourceCalendarEvents). Nothing moves or opens an editor here: schedule
     changes are ProductionSchedule's. The terminal: an agenda of the next two weeks (ResourceCalendarTui). -->
+<!-- hemp: mr-boss:outline/WorkCenterList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Calendar" default-menu-index="3" render-modes="vue,qvue,tui" server-static="vue,qvue">
 
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkCenterList#ei462 -->
     <transition name="calendarEvents" method="get" read-only="true">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- no item here is an event with a popover; an answer keeps the component from failing on a stray click -->
+    <!-- hemp: mr-boss:outline/WorkCenterList#ei462 -->
     <transition name="eventSummary" method="get" read-only="true">
         <actions><script>ec.web.sendJsonResponse({visible: false})</script></actions>
         <default-response type="none"/>

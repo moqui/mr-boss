@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Service levels" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How soon a case is answered and settled, by its priority.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml"/>
+    <section id="smwz9" title="Service levels">
+        <element id="er2ac" kind="table" label="Policies">
+            <shows>the policies, the most specific first, each with whom it is for, its calendar and the times for
+                each priority</shows>
+            <response>a new case takes the first that fits: one for its service agreement, then its customer, queue
+                and kind, then the general one</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aq1zp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#PolicyFacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#PolicyTargets"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#endPolicy:any"/>
+        </element>
+        <element id="exb05" kind="form" label="New policy, Change from a date">
+            <interaction>for each priority the minutes until the first answer and the solution, and how long before
+                to warn; whether a hold stops the time, and what a reopened case gets</interaction>
+            <response>open cases keep the policy they began with</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aq1zp"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#NewPolicyForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#ChangePolicyForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#savePolicy:any"/>
+        </element>
+        <element id="e76tk" kind="form" label="When would a case be due?">
+            <interaction>when it came in, its priority, and a time it waited for the customer</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aq1zp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#SlaSimulation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#SimulatedClocks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#SimulatedHolidays"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#simulate:any"/>
+        </element>
+    </section>
+</screen-outline>

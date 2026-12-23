@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     repository its project shares: the work items shared with it, no Link or Unlink, and no checks (the team's CI). Services:
     ironstone.projects.CodeServices get#CommitDetail, link#CommitItem,
     unlink#CommitItem (org.moqui.git.GitServices get#GitCommit, get#GitCommitDiff, get#GitCommitStatuses). -->
+<!-- hemp: mr-boss:outline/RepositoryRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Commit" default-menu-include="false">
 
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="repositoryDetail"><default-response url="../RepositoryDetail"/></transition>
     <transition name="files"><default-response url="../RepositoryDetail/Files"/></transition>
+    <!-- hemp: mr-boss:outline/RepositoryRecord#e02da -->
     <transition name="linkItem">
         <actions>
             <service-call name="ironstone.projects.CodeServices.link#CommitItem" out-map="linkOut" in-map="{repositoryId:repositoryId, commitId:commitId, workEffortId:workEffortId}"/>
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/><parameter name="commitId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositoryRecord#e02da -->
     <transition name="unlinkItem">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#CommitItem" out-map="linkOut" in-map="{repositoryId:repositoryId, commitId:commitId, workEffortId:workEffortId}"/>
@@ -128,6 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Work items"/>
                         <box-toolbar>
                             <container-dialog id="LinkItemDialog" button-text="Link" icon="sym_o_link" width="420" title="Link ${commit.shortId} to a work item" condition="!clientUser">
+                                <!-- hemp: mr-boss:outline/RepositoryRecord#e02da -->
                                 <form-single name="LinkItem" transition="linkItem">
                                     <field name="repositoryId"><default-field><hidden/></default-field></field>
                                     <field name="commitId" from="commit.commitId"><default-field><hidden/></default-field></field>
@@ -137,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                         </box-toolbar>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/RepositoryRecord#e02da -->
                             <form-list name="CommitWorkItems" list="itemList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="workEffortId"><default-field>
                                     <link url="../../WorkItems/WorkItemDetail" text="${workEffortId}" link-type="anchor" parameter-map="{workEffortId:workEffortId}" style="text-mono"/>
@@ -153,6 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-box>
                     <section name="CommitChecks" condition="!clientUser"><widgets>
                     <container-box><box-header title="Checks"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/RepositoryRecord#e02da -->
                         <form-list name="CommitStatuses" list="statusList" skip-form="true" skip-header="true" paginate="false">
                             <field name="checkContext"><default-field>
                                 <label text="${checkContext}" type="div" style="text-mono"/>
@@ -173,6 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label text="${changedText}" type="div" style="text-subtitle1 q-my-sm"/>
             <section name="CommitFileList" condition="!allDiffs"><widgets>
                 <container-box><box-header title="Open a file to see its diff"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/RepositoryRecord#e02da -->
                     <form-list name="CommitFiles" list="fileList" skip-form="true" skip-header="true" paginate="false">
                         <field name="path"><default-field><link url="." text="${path}" link-type="anchor" style="text-mono"
                                 parameter-map="{repositoryId:repositoryId, commitId:commit.commitId, diffPath:path}"/></default-field></field>

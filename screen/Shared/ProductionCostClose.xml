@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     work order checked by WorkOrderDetail): the same task for the finance groups, whatever their Accounting launcher, and a
     note for the others. Mantle checks the permissions and the organization: preview needs ACCOUNTING_GL_POST or
     PRODUCTION_COST_POST, post and return PRODUCTION_COST_POST, the posted allocations' amounts financial read. -->
+<!-- hemp: mr-boss:outline/ProductionCostClose -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Cost close" default-menu-index="10">
     <parameter name="workEffortId"/>
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="accountingDate"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/ProductionCostClose#e0bpu -->
     <transition name="postClose">
         <actions>
             <service-call name="mantle.ledger.ProductionCostServices.post#CostClose" out-map="posted"
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductionCostClose#ey0rv -->
     <transition name="returnReview">
         <actions>
             <service-call name="mantle.ledger.ProductionCostServices.return#CostReview"
@@ -112,6 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="p" style="q-pa-md" condition="organizationPartyId &amp;&amp; !queueRows.length"/>
                         <section name="QueueList" condition="queueRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ProductionCostClose#ew8fv -->
                                 <form-list name="CostCloseQueue" list="queueRows" skip-form="true" paginate="false">
                                     <field name="workEffortId">
                                         <default-field title="Work order">
@@ -201,6 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="${previewed.mode == 'adjustment' ? 'Post the cost adjustment of' : 'Post the cost close of'} work order ${workEffortId}">
                                 <label text="Posts the ledger lines below at ${previewed.accountingDate}${previewed.mode == 'adjustment' ? '' : ' and closes the work order'}; variance ${money.residual}."
                                         type="p"/>
+                                <!-- hemp: mr-boss:outline/ProductionCostClose#e0bpu -->
                                 <form-single name="PostClose" transition="postClose" map="postForm">
                                     <field name="workEffortId">
                                         <default-field>
@@ -238,6 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="More" icon="more_horiz" condition="returnShown">
                                 <container-dialog id="ReturnReview" button-text="Return to production" icon="sym_o_undo"
                                         title="Return the cost review of work order ${workEffortId}">
+                                    <!-- hemp: mr-boss:outline/ProductionCostClose#ey0rv -->
                                     <form-single name="ReturnReviewForm" transition="returnReview">
                                         <field name="workEffortId" from="workEffortId">
                                             <default-field>
@@ -264,6 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- an adjustment after the close is dated too (today by default, an open period) -->
                 <section name="DateChoice" condition="canPreview">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ProductionCostClose#e9z4p -->
                         <form-single name="CostCloseScope" transition="." map="context">
                             <field name="workEffortId">
                                 <default-field>
@@ -316,6 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="p" style="q-pa-md" condition="!previewed.absorptionRows.length"/>
                                 <section name="AbsorptionList" condition="previewed.absorptionRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/ProductionCostClose#e9z4p -->
                                         <form-list name="Absorption" list="previewed.absorptionRows" skip-form="true" paginate="false">
                                             <field name="eventTypeText">
                                                 <default-field title="Event">
@@ -356,6 +364,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Overhead applied"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/ProductionCostClose#e9z4p -->
                                         <form-list name="Overhead" list="previewed.overheadRows" skip-form="true" paginate="false">
                                             <field name="description">
                                                 <default-field title="Basis">
@@ -385,6 +394,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Scrap of issued material"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/ProductionCostClose#e9z4p -->
                                         <form-list name="Scrap" list="previewed.scrapRows" skip-form="true" paginate="false">
                                             <field name="productId">
                                                 <default-field title="Product">
@@ -421,6 +431,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="!previewed.outputRows.length"/>
                                 <section name="OutputList" condition="previewed.outputRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/ProductionCostClose#es7kt -->
                                         <form-list name="OutputAllocation" list="previewed.outputRows" skip-form="true" paginate="false">
                                             <field name="productName">
                                                 <default-field title="Output">
@@ -479,6 +490,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="!previewed.ledgerRows.length &amp;&amp; closeInfo.closed"/>
                                 <section name="LedgerList" condition="previewed.ledgerRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/ProductionCostClose#es7kt -->
                                         <form-list name="LedgerProposal" list="previewed.ledgerRows" skip-form="true" paginate="false">
                                             <field name="accountText">
                                                 <default-field title="Account">
@@ -517,6 +529,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Posted allocations"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ProductionCostClose#e0bpu -->
                                 <form-list name="PostedAllocations" list="allocationRows" skip-form="true" paginate="false">
                                     <field name="destinationText">
                                         <default-field title="To">

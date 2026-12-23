@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="People: settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For the administrator of People. What human resources and payroll keep themselves, like checklists,
+        leave policies and pay groups, is with their work.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Settings/SettingsHome.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Settings/Preferences.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Settings/Lookups.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml"/>
+    <section id="sspcp" title="Setup">
+        <element id="ee54k" kind="table" label="Setup readiness">
+            <shows>for each employer with employees, what is still missing: departments and managers, positions, pay
+                groups, schedules, leave policies, checklists, who decides in the last resort and who takes confidential
+                concerns; each with the place to put it right</shows>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/SettingsHome.xml#ReadinessFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/SettingsHome.xml#SetupReadinessRows"/>
+        </element>
+        <element id="e3w15" kind="form" label="Preferences">
+            <interaction>whether employees clock in and out, and who receives concerns raised in confidence, each
+                with the reason</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Preferences.xml#PreferencesFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Preferences.xml#EmployerPreferences"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Preferences.xml#ClockingForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Preferences.xml#IntakeForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/Preferences.xml#storeClocking:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/Preferences.xml#storeIntake:any"/>
+        </element>
+        <element id="e8pft" kind="table" label="Lookups">
+            <interaction>reasons for leaving, skills and their levels, kinds of leave and of
+                qualifications</interaction>
+            <response>a value in use is ended, never deleted</response>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Lookups.xml#FindLookups"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Lookups.xml#LookupValues"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Lookups.xml#AddValue"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Lookups.xml#EditValue"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Lookups.xml#EndValue"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/Lookups.xml#storeLookup:any"/>
+        </element>
+        <element id="e6qnj" kind="link" label="Forms">
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="target" ref="outline/SurveyForms"/>
+        </element>
+    </section>
+    <section id="s1o7f" title="Approval rules">
+        <element id="e53o8" kind="table" label="Approval rules">
+            <interaction>for a kind of request the steps and who decides each, for the whole employer, a department
+                or one employee; and who stands in for them</interaction>
+            <response>without a rule the manager decides, or the head of the department for a position. Requests
+                that wait go to who decides now</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#FindPolicies"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#Policies"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#NewRule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#ChangeRule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#EndRule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#storePolicy:any"/>
+        </element>
+        <element id="eh2i1" kind="form" label="Who would decide">
+            <shows>who would decide each step, and why</shows>
+            <interaction>an example: an employee and who asks</interaction>
+            <link type="designs" ref="story/HelpYourself#a3xim"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#ResolvePreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#PreviewSteps"/>
+        </element>
+    </section>
+</screen-outline>

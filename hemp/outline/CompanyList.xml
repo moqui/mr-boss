@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Organizations" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The companies of the group that the user administers. Departments and teams are recorded in
+        People.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Settings/Organizations.xml"/>
+    <section id="s7o2i" title="Organizations">
+        <element id="ehzqn" kind="table" label="Organizations">
+            <shows>each with what it belongs to and how many of its setup checks are still open</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="target" ref="outline/CompanyRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Organizations.xml#OrganizationFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Organizations.xml#OrganizationList"/>
+        </element>
+        <element id="eddqf" kind="form" label="New organization">
+            <interaction>a name and the organization it belongs to</interaction>
+            <response>it has no books, no members and no connections yet. Who administers only some organizations
+                makes it a part of one of those</response>
+            <link type="designs" ref="story/AdministerSuite#ahf3v"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Organizations.xml#CreateOrganization"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/Organizations.xml#createOrganization:any"/>
+        </element>
+        <element id="eg2aw" kind="button" label="Run extended checks">
+            <link type="designs" ref="tools:story/KeepOperating#a4cik"/>
+            <link type="target" ref="outline/AdminOperations"/>
+        </element>
+    </section>
+</screen-outline>

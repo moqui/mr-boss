@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductStock -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Projection" default-menu-index="4">
     <actions>
         <service-call name="ironstone.products.InventoryServices.get#InventoryProjection" in-map="context" out-map="context"/>
@@ -23,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- a projection that cannot be read is unknown, never zero (impl-customer-service F31) -->
                 <label text="${projectionAvailable ? projectionMessage : 'Projected availability is unknown, not zero. ' + projectionMessage}"
                         type="p"/>
+                <!-- hemp: mr-boss:outline/ProductStock#e0v33 -->
                 <form-list name="InventoryProjection" list="projectionRows" skip-form="true" paginate="false">
                     <field name="horizonText">
                         <default-field title="Through date">

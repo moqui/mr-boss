@@ -22,12 +22,14 @@ along with this software (see the LICENSE.md file). If not, see
     (the sites' activations). Publish confirms the site, store and validated draft and switches the site's release
     atomically (publish#Theme); Restore makes an earlier release active again (restore#ThemeRelease); each with the active
     revision the user saw and an operation key. Every Mantle service checks the permission and the store again. -->
+<!-- hemp: mr-boss:outline/WebsiteThemes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Theme" default-menu-include="false">
     <parameter name="themeId" required="true"/>
     <parameter name="validate"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <transition name="themes"><default-response url="../Themes"/></transition>
+    <!-- hemp: mr-boss:outline/WebsiteThemes#e0b6i -->
     <transition name="saveIdentity">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#ThemeDraft"
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="themeId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WebsiteThemes#ettpi -->
     <transition name="publishTheme">
         <actions>
             <service-call name="mantle.public.ThemeServices.publish#Theme" out-map="published"
@@ -48,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="themeId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WebsiteThemes#ecowy -->
     <transition name="restoreRelease">
         <actions>
             <service-call name="mantle.public.ThemeServices.restore#ThemeRelease" out-map="restored"
@@ -59,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="themeId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WebsiteThemes#ecowy -->
     <transition name="exportRelease" read-only="true">
         <actions>
             <service-call name="mantle.public.ThemeServices.export#ThemeRelease" out-map="exported"
@@ -155,6 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Publish ${theme.name}" condition="canPublish &amp;&amp; publishSite">
                             <label type="p" text="${publishSite?.siteName} switches to this draft now, as a new release of the theme, for every page of its shop. ${publishSite?.activeText}."/>
                             <label type="p" style="text-caption" text="The pages and products shown stay what is published for ${storeName}; publishing the theme publishes no product or page."/>
+                            <!-- hemp: mr-boss:outline/WebsiteThemes#ettpi -->
                             <form-single name="PublishThemeForm" transition="publishTheme" map="publishValues">
                                 <field name="themeId"><default-field><hidden/></default-field></field>
                                 <field name="siteId"><default-field><hidden/></default-field></field>
@@ -176,6 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Theme"/>
                 <box-body>
+                    <!-- hemp: mr-boss:outline/WebsiteThemes#e0b6i -->
                     <form-single name="ThemeIdentity" transition="saveIdentity" map="identityValues">
                         <field name="themeId"><default-field><hidden/></default-field></field>
                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -204,6 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box>
                         <box-header title="${validated?.ok ? 'The draft validates: ready to publish' : 'Fix these before publishing'}"/>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/WebsiteThemes#emueo -->
                             <form-list name="Diagnostics" list="diagnostics" skip-form="true" paginate="false">
                                 <field name="severityText"><default-field title="Kind"><display/></default-field></field>
                                 <field name="where"><default-field title="File and line"><display style="text-mono"/></default-field></field>
@@ -223,6 +231,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Where it is used"/>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/WebsiteThemes#e0b6i -->
                     <form-list name="Bindings" list="sites" skip-form="true" paginate="false">
                         <field name="siteName"><default-field title="Site"><display/></default-field></field>
                         <field name="pathPrefix"><default-field title="Shop at"><display/></default-field></field>
@@ -260,6 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box>
                         <box-header title="Pages and products with their own template"/>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/WebsiteThemes#e0b6i -->
                             <form-list name="TemplateBindings" list="resources" skip-form="true" paginate="false">
                                 <field name="pageKind"><default-field title="Kind"><display/></default-field></field>
                                 <field name="resourceText"><default-field title="Page or product"><display/></default-field></field>
@@ -278,6 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Releases"/>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/WebsiteThemes#ecowy -->
                     <form-list name="Releases" list="releases" skip-form="true" paginate="false">
                         <field name="releaseSeq"><default-field title="Release"><display/></default-field></field>
                         <field name="createdDateText"><default-field title="Published"><display/></default-field></field>
@@ -318,6 +329,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box>
                         <box-header title="Activity"/>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/WebsiteThemes#ecowy -->
                             <form-list name="Activations" list="activations" skip-form="true" paginate="false">
                                 <field name="changedDateText"><default-field title="When"><display/></default-field></field>
                                 <field name="siteId"><default-field title="Site"><display/></default-field></field>

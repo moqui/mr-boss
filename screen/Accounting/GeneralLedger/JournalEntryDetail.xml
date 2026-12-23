@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     (preview, then post with the preview's fingerprint and an operation key), and for a posted entry a dated reversal and
     the audited description correction. The record header's primary action is Review posting for a draft; the other
     actions are in its More menu. Opened from a report (reportReturn), it links back with the report's options. -->
+<!-- hemp: mr-boss:outline/LedgerEntry -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Journal entry"
         default-menu-index="1"
@@ -45,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="compareDate_thru"/>
     <parameter name="glAccountId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/LedgerEntry#e9ns1 -->
     <transition name="save">
         <actions>
             <service-call name="mantle.ledger.JournalServices.store#DraftEntry"
@@ -54,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/LedgerEntry#eyy1n -->
     <transition name="line">
         <actions>
             <service-call name="mantle.ledger.JournalServices.store#DraftLine"
@@ -63,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/LedgerEntry#eyy1n -->
     <transition name="removeLine">
         <actions>
             <service-call name="mantle.ledger.JournalServices.delete#DraftLine"
@@ -72,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/LedgerEntry#eyy1n -->
     <transition name="move">
         <actions>
             <service-call name="mantle.ledger.JournalServices.move#DraftLine"
@@ -81,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/LedgerEntry#evpfj -->
     <transition name="metadata">
         <actions>
             <service-call name="mantle.ledger.JournalServices.update#PostedMetadata"
@@ -90,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/LedgerEntry#ei1kr -->
     <transition name="reverse">
         <actions>
             <service-call name="mantle.ledger.JournalServices.reverse#Entry"
@@ -99,6 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/LedgerEntry#e9ns1 -->
     <transition name="delete">
         <actions>
             <service-call name="mantle.ledger.JournalServices.delete#DraftEntry"
@@ -110,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/LedgerEntry#ejbsf -->
     <transition name="preview">
         <actions>
             <service-call name="mantle.ledger.JournalServices.preview#Entry" in-map="{acctgTransId:recordId}" out-map="result"/>
@@ -119,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/LedgerEntry#ersop -->
     <transition name="post">
         <actions>
             <service-call name="mantle.ledger.JournalServices.post#Entry"
@@ -230,6 +240,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         icon="sym_o_add"
                                         title="Add a line to ${entryName}"
                                         condition="isDraft">
+                                    <!-- hemp: mr-boss:outline/LedgerEntry#eyy1n -->
                                     <form-single name="AddLine" transition="line">
                                         <field name="recordId" from="recordId">
                                             <default-field>
@@ -307,6 +318,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         icon="sym_o_edit"
                                         title="${ec.l10n.localize('Edit')} ${entryName}"
                                         condition="isDraft">
+                                    <!-- hemp: mr-boss:outline/LedgerEntry#e9ns1 -->
                                     <form-single name="DraftHeader" transition="save" map="record">
                                         <field name="recordId" from="recordId">
                                             <default-field>
@@ -345,6 +357,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         icon="sym_o_edit_note"
                                         title="Correct the description of ${entryName}"
                                         condition="!isDraft">
+                                    <!-- hemp: mr-boss:outline/LedgerEntry#evpfj -->
                                     <form-single name="CorrectDescription" transition="metadata" map="record">
                                         <field name="recordId" from="recordId">
                                             <default-field>
@@ -378,6 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         icon="sym_o_undo"
                                         title="Reverse ${entryName}"
                                         condition="!isDraft &amp;&amp; !record.reversedByAcctgTransId">
+                                    <!-- hemp: mr-boss:outline/LedgerEntry#ei1kr -->
                                     <form-single name="ReverseEntry" transition="reverse">
                                         <field name="recordId" from="recordId">
                                             <default-field>
@@ -413,6 +427,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         icon="sym_o_delete"
                                         title="Delete ${entryName}"
                                         condition="isDraft">
+                                    <!-- hemp: mr-boss:outline/LedgerEntry#e9ns1 -->
                                     <form-single name="DeleteDraft" transition="delete" map="record">
                                         <field name="recordId" from="recordId">
                                             <default-field>
@@ -453,6 +468,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="No findings: the entry is ready to post."
                                         type="p"
                                         condition="!postingPreviewFindings.length"/>
+                                <!-- hemp: mr-boss:outline/LedgerEntry#ejbsf -->
                                 <form-list name="PostingFindings" list="postingPreviewFindings" skip-form="true" paginate="false">
                                     <field name="code">
                                         <default-field title="Check">
@@ -473,6 +489,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </column>
                                     </columns>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/LedgerEntry#ersop -->
                                 <form-single name="PostEntry" transition="post">
                                     <field name="recordId" from="recordId">
                                         <default-field>
@@ -514,6 +531,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="This draft has no lines yet. Add them from More, Add line."
                         type="p"
                         condition="!lines.length &amp;&amp; isDraft"/>
+                <!-- hemp: mr-boss:outline/LedgerEntry#eyy1n -->
                 <form-list name="TransactionLines"
                         list="lines"
                         skip-form="true"
@@ -548,6 +566,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_edit"
                                     title="Edit line ${acctgTransEntrySeqId} of ${entryName}"
                                     condition="isDraft &amp;&amp; canPost">
+                                <!-- hemp: mr-boss:outline/LedgerEntry#eyy1n -->
                                 <form-single name="EditLine" transition="line" extends="AddLine">
                                     <field name="acctgTransEntrySeqId" from="acctgTransEntrySeqId">
                                         <default-field>
@@ -571,6 +590,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         button-text="Move to another draft"
                                         icon="sym_o_drive_file_move"
                                         title="Move line ${acctgTransEntrySeqId} of ${entryName}">
+                                    <!-- hemp: mr-boss:outline/LedgerEntry#eyy1n -->
                                     <form-single name="MoveDraftLine" transition="move">
                                         <field name="recordId" from="recordId">
                                             <default-field>
@@ -638,6 +658,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Files" type="h6"/>
                 <record-files record-entity="mantle.ledger.transaction.AcctgTrans" record-id="${recordId}"/>
                 <label text="Audit trail" type="h6"/>
+                <!-- hemp: mr-boss:outline/LedgerEntry#exfzi -->
                 <form-list name="Audit"
                         list="auditRows"
                         skip-form="true"

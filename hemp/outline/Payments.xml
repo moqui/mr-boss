@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Payments" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What came in and went out, and money moved between the organization's own accounts.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payments.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payments/Payments.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payments/GatewayTransactions.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payments/TransferReview.xml"/>
+    <link type="code" file="template/AccountingPayments.xml"/>
+    <link type="code" file="service/ironstone/accounting/Payments.js"/>
+    <section id="sjpcs" title="Payments">
+        <element id="eg1gl" kind="table" label="Payments">
+            <shows>direction, date, amount and what of it is not applied</shows>
+            <interaction>a queue chosen: incoming, outgoing, to validate, unapplied, refunds, transfers or all; or
+                found by words, party, instrument, currency, date or status</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
+            <link type="target" ref="outline/PaymentRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/Payments.xml#Payments"/>
+        </element>
+        <element id="egel7" kind="form" label="New payment">
+            <interaction>incoming or outgoing, the party, amount, date, how it was paid, from and to which account,
+                and the reference</interaction>
+            <response>a draft opens; nothing is posted before its next step is confirmed</response>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#a931t"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#am20v"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/Payments.xml#savePaymentDraft:any"/>
+        </element>
+        <element id="enryt" kind="form" label="Transfer funds">
+            <interaction>from which account to which, the amount and day, and a fee with who took it</interaction>
+            <response>the transfer is reviewed before it is made</response>
+            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/Payments.xml#previewInternalTransfer:any"/>
+        </element>
+        <element id="etse7" kind="table" label="Gateway transactions">
+            <shows>every answer of the payment processor: authorized, captured, released, refunded or checked,
+                whether it was accepted, and why not</shows>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ar93c"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#a1xas"/>
+            <link type="designs" ref="story/KeepAccounts#aplbo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/GatewayTransactions.xml#GatewayTransactions"/>
+        </element>
+    </section>
+    <section id="sc4tl" title="Transfer review">
+        <element id="esweo" kind="table" label="Transfer">
+            <shows>what moves, the fee, the payments and the entries it makes, or what keeps it from being made</shows>
+            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#TransferPlannedPayments"/>
+        </element>
+        <element id="e89te" kind="form" label="Change transfer">
+            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#previewInternalTransfer:any"/>
+        </element>
+        <element id="e5egx" kind="button" label="Confirm transfer">
+            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
+            <link type="designs" ref="story/KeepAccounts#apel9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#ConfirmTransfer"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#confirmTransfer:any"/>
+        </element>
+        <element id="eqd0y" kind="table" label="Results">
+            <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>
+            <link type="target" ref="outline/PaymentRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#TransferPayments"/>
+        </element>
+    </section>
+</screen-outline>

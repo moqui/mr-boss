@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     - DraftDocument: counterpartyTitle, and askAmount for a payment;
     - DocumentPrint (invoices and bills): the document as issued (mantle.account.InvoiceServices.get#InvoiceOutput, Mantle's
       print template), with printScreen (its print route) and listPath. -->
+<!-- hemp: mr-boss:outline/AccountingHome mr-boss:outline/CustomerInvoice mr-boss:outline/SupplierBill -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="createDraft">

@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     they manage or (with SALES_TEAM_VIEW) a team or the organization; the team's members' forecasts below it for its manager's review,
     never added to it; product and category allocations reconciled to the forecast. Mantle checks every read and write again and
     names the revision read. Nothing is added across currencies. -->
+<!-- hemp: mr-boss:outline/Forecast -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Forecast" default-menu-index="3">
     <parameter name="organizationPartyId"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="salesForecastId"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
+    <!-- hemp: mr-boss:outline/Forecast#ee604 -->
     <transition name="storeForecast">
         <actions>
             <service-call name="mantle.sales.ForecastServices.store#Forecast" out-map="stored"
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="salesForecastId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Forecast#edr9p -->
     <transition name="storeForecastDetail">
         <actions>
             <service-call name="mantle.sales.ForecastServices.store#ForecastDetail"
@@ -111,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto row q-gutter-sm">
                         <container-dialog id="SubmitForecastDialog" button-text="Submit forecast" icon="sym_o_send" type="primary" width="560"
                                 title="Submit the forecast for ${headlineText}" condition="forecastFound &amp;&amp; forecast.canSubmit">
+                            <!-- hemp: mr-boss:outline/Forecast#ee604 -->
                             <form-single name="SubmitForecast" transition="storeForecast" map="submitValues">
                                 <field name="salesForecastId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -131,6 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </container>
                 </container>
+                <!-- hemp: mr-boss:outline/Forecast#e2x6s -->
                 <form-single name="ForecastFind" transition="." map="findValues">
                     <field name="organizationPartyId">
                         <default-field title="Organization">
@@ -202,6 +207,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Against the quota: ${quotaLine}" type="p" style="text-caption m-muted q-mt-sm" condition="quotaLine"/>
                             </box-body>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/Forecast#ecmol -->
                                 <form-list name="ForecastMetrics" list="measureList" skip-form="true" paginate="false">
                                     <field name="label"><default-field title="Measure"><display/></default-field></field>
                                     <field name="amountText" align="right"><default-field title="Amount"><display/></default-field></field>
@@ -217,6 +223,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Deals behind the pipeline"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/Forecast#evynn -->
                                 <form-list name="ForecastDeals" list="dealList" skip-form="true" paginate="true" show-csv-button="true">
                                     <field name="opportunityName">
                                         <conditional-field title="Deal" condition="detailPath">
@@ -251,6 +258,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Forecasts below this one"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/Forecast#eia4u -->
                                         <form-list name="ForecastChildren" list="childList" skip-form="true" paginate="false">
                                             <field name="subjectName">
                                                 <default-field title="Whose">
@@ -277,6 +285,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-toolbar>
                                         <container-dialog id="AddForecastDetailDialog" button-text="Allocate" icon="sym_o_add" type="default" width="560"
                                                 title="Allocate the forecast" condition="forecast.canSubmit &amp;&amp; forecast.forecastAmount != null">
+                                            <!-- hemp: mr-boss:outline/Forecast#edr9p -->
                                             <form-single name="AddForecastDetail" transition="storeForecastDetail" map="newDetail">
                                                 <field name="salesForecastId"><default-field><hidden/></default-field></field>
                                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -308,6 +317,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </container-dialog>
                                     </box-toolbar>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/Forecast#edr9p -->
                                         <form-list name="ForecastDetail" list="detailList" skip-form="true" paginate="false">
                                             <field name="dimensionText"><default-field title="Product or category"><display/></default-field></field>
                                             <field name="dimensionKindText"><default-field title="Kind"><display/></default-field></field>
@@ -317,6 +327,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <default-field title="">
                                                     <container-dialog id="RemoveDetail_${salesForecastDetailSeqId}" button-text="Remove" icon="sym_o_delete" type="default"
                                                             width="480" title="Remove the allocation to ${dimensionText}" condition="forecast.canSubmit">
+                                                        <!-- hemp: mr-boss:outline/Forecast#edr9p -->
                                                         <form-single name="RemoveForecastDetail" transition="storeForecastDetail"
                                                                 map="{salesForecastId:salesForecastId, salesForecastDetailSeqId:salesForecastDetailSeqId, expectedRevision:revision, remove:'Y'}">
                                                             <field name="salesForecastId"><default-field><hidden/></default-field></field>

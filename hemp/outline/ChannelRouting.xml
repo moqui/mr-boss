@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Channel routing" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How mail, the public form, the forum and chat reach the queues.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml"/>
+    <section id="s457o" title="Channel routing">
+        <element id="en7fk" kind="table" label="Routes">
+            <interaction>for a queue and a channel the kind and priority of its cases, what a message from someone
+                unknown or an automatic one makes, and what the sender gets as a receipt</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#agv0e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#IntakeRoutes"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#AddRouteForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#EditRouteForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#EndRouteForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#saveRoute:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#endRoute:any"/>
+        </element>
+        <element id="elue4" kind="table" label="Mail rules">
+            <shows>the rules of mailboxes that file mail into a queue, to read here</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpService#agv0e"/>
+            <link type="target" ref="basic-comms:outline/MailRules"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#IntakeMailRules"/>
+        </element>
+        <element id="eiyjq" kind="table" label="Public form">
+            <interaction>turned on or off for a queue, or given a new link</interaction>
+            <response>the new link is shown, and the earlier one no longer works</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#agv0e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#IntakeTokens"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#issueToken:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#removeToken:any"/>
+        </element>
+        <element id="ezg8w" kind="table" label="Held for review">
+            <shows>messages of people who are not known as customers, with why each was held</shows>
+            <interaction>made a case, for the sender or for a customer that is named; or dismissed with a
+                reason</interaction>
+            <response>service managers and the administrator do this; the page is not open to others</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#HeldRequests"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#AcceptHeldForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#DismissHeldForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#reviewHeld:any"/>
+        </element>
+        <element id="e13nx" kind="form" label="Test a message">
+            <shows>what would become of the message; nothing is recorded or sent</shows>
+            <interaction>a sender, a subject and a queue</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#agv0e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#RouteTest"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#testRoute:any"/>
+        </element>
+    </section>
+</screen-outline>

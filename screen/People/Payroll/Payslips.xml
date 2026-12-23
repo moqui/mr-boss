@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     recalculated). In this build every pay group is in preview mode: an approved run's slips are previews, payroll's alone and
     never issued. Each opens PayslipDetail. Payroll's area (BOSS_PPL_PAYROLL); Mantle checks every read. Amounts are opted out of AI;
     the person's own issued slips are SelfService's (MyPayslip), not this list. -->
+<!-- hemp: mr-boss:outline/PayslipRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Payslips" default-menu-index="2" menu-image="sym_o_receipt_long" menu-image-type="icon">
     <parameter name="payrollGroupId"/>
@@ -57,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
         <label type="p" style="text-caption m-muted" text="An approved pay run's results are its payslips. While a pay group is in preview mode its slips are previews: payroll's alone, never issued and never paid."/>
+        <!-- hemp: mr-boss:outline/PayslipRecord#ebuqk -->
         <form-single name="FindPayslips" transition="." map="findValues">
             <field name="payrollGroupId">
                 <default-field title="Pay group">
@@ -113,6 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="SlipListSection" condition="slipRows.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/PayslipRecord#ebuqk -->
                         <form-list name="SlipList" list="slipRows" skip-form="true" paginate="true">
                             <field name="personName">
                                 <conditional-field condition="historical" title="Employee">

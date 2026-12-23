@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     OrganizationDetail. CreateOrganization (create#InternalOrganization, ADMIN_SETTINGS_MANAGE) makes the party, its OrgInternal role
     and its parent, which must be one of the user's organizations unless they administer every one; it sets up no accounting,
     membership or secret (Accounting's setup is a SetupLink on OrganizationDetail). Departments and teams are People's. -->
+<!-- hemp: mr-boss:outline/CompanyList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Organizations" menu-image="sym_o_corporate_fare" menu-image-type="icon">
     <parameter name="text"/>
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CompanyList#eddqf -->
     <transition name="createOrganization">
         <actions>
             <service-call name="mantle.party.IdentityServices.create#InternalOrganization" out-map="created"
@@ -92,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New internal organization" disable-condition="!canCreate"
                         disable-message="Needs organization management access, which an administrator can grant.">
                     <label type="p" text="Creates the organization and its place under its parent only. Accounting, members and connections are set up afterwards, each by whoever owns it."/>
+                    <!-- hemp: mr-boss:outline/CompanyList#eddqf -->
                     <form-single name="CreateOrganization" transition="createOrganization" focus-field="organizationName">
                         <field name="organizationName"><default-field title="Name"><text-line size="40"/></default-field></field>
                         <field name="pseudoId"><default-field title="Identifier" tooltip="Empty makes one"><text-line size="20"/></default-field></field>
@@ -107,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/CompanyList#ehzqn -->
         <form-single name="OrganizationFind" transition="." map="findValues">
             <field name="text"><default-field title="Name or identifier"><text-find size="20" hide-options="true"/></default-field></field>
             <field name="parentPartyId">
@@ -128,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/CompanyList#ehzqn -->
                 <form-list name="OrganizationList" list="organizations" skip-form="true" paginate="true">
                     <field name="organizationName">
                         <default-field title="Organization">

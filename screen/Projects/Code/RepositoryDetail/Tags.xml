@@ -17,10 +17,12 @@ along with this software (see the LICENSE.md file). If not, see
     version, or by hand); Link (to a key) and Remove a link for those who may push, Delete for those with the delete right, and
     New tag (annotated when given a message). Services: ironstone.projects.CodeServices get#RepositoryTags, link#RefWorkEffort,
     unlink#RefWorkEffort; org.moqui.git.GitServices create#GitRef, delete#GitRef. -->
+<!-- hemp: mr-boss:outline/RepositoryRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Tags" default-menu-index="4" menu-image="sym_o_tag" menu-image-type="icon">
 
     <transition name="commitDetail"><default-response url="../../CommitDetail"/></transition>
+    <!-- hemp: mr-boss:outline/RepositoryRecord#eze6j -->
     <transition name="createTag">
         <actions>
             <service-call name="org.moqui.git.GitServices.create#GitRef" out-map="refOut" in-map="{repositoryId:repositoryId, refName:refName, refType:'tag',
@@ -30,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositoryRecord#eze6j -->
     <transition name="deleteTag">
         <actions>
             <service-call name="org.moqui.git.GitServices.delete#GitRef" in-map="{repositoryId:repositoryId, refName:refName, refType:'tag'}"/>
@@ -38,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositoryRecord#eze6j -->
     <transition name="linkTag">
         <actions>
             <service-call name="ironstone.projects.CodeServices.link#RefWorkEffort" out-map="linkOut" in-map="{repositoryId:repositoryId, refName:refName, workEffortId:workEffortId}"/>
@@ -46,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositoryRecord#eze6j -->
     <transition name="unlinkTag">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#RefWorkEffort" out-map="linkOut" in-map="{workEffortGitRefId:workEffortGitRefId, repositoryId:repositoryId, refName:refName, workEffortId:workEffortId}"/>
@@ -70,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Tags · ${tagList.length}" type="div" style="text-subtitle1"/>
                 <container style="col"/>
                 <container-dialog id="NewTagDialog" button-text="New tag" icon="sym_o_sell" width="520" title="A new tag of ${repositoryId}" condition="canCreate &amp;&amp; !isArchived">
+                    <!-- hemp: mr-boss:outline/RepositoryRecord#eze6j -->
                     <form-single name="NewTag" transition="createTag" focus-field="refName">
                         <field name="repositoryId"><default-field><hidden/></default-field></field>
                         <field name="refName"><default-field title="Name (a release's version, as v1.4.0, links the release)"><text-line size="30"/></default-field></field>
@@ -80,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
             <container-box><box-body-nopad>
+                <!-- hemp: mr-boss:outline/RepositoryRecord#eze6j -->
                 <form-list name="TagList" list="tagList" skip-form="true" paginate="false">
                     <field name="name"><default-field title="Tag">
                         <link url="../Files" text="${name}" link-type="anchor" parameter-map="{repositoryId:repositoryId, ref:name}" style="text-mono text-weight-medium"/>
@@ -104,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="actions"><default-field title="">
                         <container-dialog id="LinkTagDialog" button-text="Link" icon="sym_o_link" width="440" title="Link ${name} to a project, milestone, release or work item"
                                 condition="canPush">
+                            <!-- hemp: mr-boss:outline/RepositoryRecord#eze6j -->
                             <form-single name="LinkTag" transition="linkTag">
                                 <field name="repositoryId"><default-field><hidden/></default-field></field>
                                 <field name="refName"><default-field><hidden/></default-field></field>

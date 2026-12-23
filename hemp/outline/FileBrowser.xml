@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Files" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The user's own files, the shared drives, and the files kept with records. In a terminal folders can
+        be looked through and files downloaded.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Files.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/FilesTui.xml"/>
+    <section id="sqfxf" title="Find">
+        <element id="e7es5" kind="link" label="My files, Drives, Records, Shared with me, Shared by me, Recent, Favorites, Tags, Trash">
+            <shows>the places files are in, and how much of the storage is used</shows>
+            <link type="designs" ref="framework:story/FilesAndPages#a9rc9"/>
+            <link type="designs" ref="framework:story/FilesAndPages#a03ph"/>
+            <link type="target" ref="outline/Drives"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#filesData:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/FilesTui.xml#FilesTuiDrives"/>
+        </element>
+        <element id="eyesm" kind="table" label="Files">
+            <shows>the files of a folder as a list or as pictures</shows>
+            <interaction>searched by words, type, date or person; looked into without downloading, or downloaded,
+                several as one archive</interaction>
+            <response>the files of a record can be read here, and are changed on the record</response>
+            <link type="designs" ref="framework:story/FilesAndPages#a9rc9"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#rows:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#preview:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#play:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#download:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#downloadZip:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/FilesTui.xml#FilesTuiItems"/>
+        </element>
+    </section>
+    <section id="ssv0s" title="Keep">
+        <element id="eglo7" kind="button" label="Upload">
+            <interaction>files or a whole folder dropped in, a folder made, or a text written</interaction>
+            <response>for a file that is there already: replaced as a new version, both kept, or left out</response>
+            <link type="designs" ref="framework:story/FilesAndPages#a0ym3"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#upload:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#uploadCheck:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#newFolder:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#saveText:any"/>
+        </element>
+        <element id="eci5d" kind="button" label="Rename, Move, Copy, Add to favorites, Add tags">
+            <link type="designs" ref="framework:story/FilesAndPages#a0ym3"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#rename:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#moveCopy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#favorite:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#tags:any"/>
+        </element>
+        <element id="eccbv" kind="button" label="Move to the trash, Restore, Delete forever">
+            <response>what is in the trash can be restored to its place, with its versions; deleted forever it
+                cannot be taken back, though a drive kept as a repository still has it in its history</response>
+            <link type="designs" ref="framework:story/FilesAndPages#ac9og"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#trash:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#restore:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#deleteForever:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#emptyTrash:any"/>
+        </element>
+    </section>
+    <section id="seixw" title="Details">
+        <element id="elze6" kind="form" label="Share">
+            <interaction>people or groups with what they may do and until when; or, by who manages the drive, a link
+                for anyone, to view, to edit or, for a folder, only to add files, with a password and an end
+                date</interaction>
+            <response>the link is shown once</response>
+            <link type="designs" ref="framework:story/FilesAndPages#a03ph"/>
+            <link type="target" ref="outline/Shares"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#share:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#revokeShare:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#answerShare:any"/>
+        </element>
+        <element id="e70ya" kind="table" label="Versions">
+            <shows>each version, who made it, and what they said it changed</shows>
+            <interaction>two compared, or an earlier one made the newest</interaction>
+            <link type="designs" ref="framework:story/FilesAndPages#acv9h"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#versions:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#diff:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#restoreVersion:any"/>
+        </element>
+        <element id="ehe31" kind="button" label="Transcribe">
+            <interaction>for a sound or film file; the page may be left meanwhile</interaction>
+            <response>once the text is ready it is kept as a note or a file of the user's, or discarded</response>
+            <link type="designs" ref="story/KeepOwnOffice#a8ul3"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#transcribeFile:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#transcriptStatus:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#saveTranscript:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#discardTranscript:post"/>
+        </element>
+    </section>
+</screen-outline>

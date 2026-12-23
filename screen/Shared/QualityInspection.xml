@@ -35,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     CustomerService/Returns/QualityInspection for the inspections of its customers' returns
     (ironstone.customerservice.ReturnServices.get#InspectionDetail: the return's link): read for A and R, inspect and dispose
     for the borrowed W capability where Warehouse's scope covers the inspection's facility (Warehouse's transitions). -->
+<!-- hemp: mr-boss:outline/InspectionRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Inspection"
@@ -142,6 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <section name="OperatorPassFail" condition="nextStep.readingTypeEnumId == 'QrtPassFail'">
                                             <widgets>
                                                 <container style="row q-gutter-md">
+                                                    <!-- hemp: mr-boss:outline/InspectionRecord#e9v5p -->
                                                     <form-single name="OperatorPass" transition="saveReading"
                                                             map="{qualityInspectionId:qualityInspectionId,
                                                                 inspectionTemplateItemId:nextStep.inspectionTemplateItemId,
@@ -154,6 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <default-field title=""><submit text="Pass" icon="sym_o_check"/></default-field>
                                                         </field>
                                                     </form-single>
+                                                    <!-- hemp: mr-boss:outline/InspectionRecord#e9v5p -->
                                                     <form-single name="OperatorFail" transition="saveReading"
                                                             map="{qualityInspectionId:qualityInspectionId,
                                                                 inspectionTemplateItemId:nextStep.inspectionTemplateItemId,
@@ -173,6 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </section>
                                         <section name="OperatorValue" condition="nextStep.readingTypeEnumId != 'QrtPassFail'">
                                             <widgets>
+                                                <!-- hemp: mr-boss:outline/InspectionRecord#e9v5p -->
                                                 <form-single name="OperatorValueForm" transition="saveReading"
                                                         map="{qualityInspectionId:qualityInspectionId,
                                                             inspectionTemplateItemId:nextStep.inspectionTemplateItemId,
@@ -243,6 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_task_alt" title="Submit the result of inspection ${qualityInspectionId}"
                                     condition="actions.canSubmit">
                                 <label text="Readings are still needed for ${missingText}." type="p" condition="missingText"/>
+                                <!-- hemp: mr-boss:outline/InspectionRecord#el12v -->
                                 <form-single name="SubmitResult" transition="submitInspection" map="submitDefaults">
                                     <field name="qualityInspectionId">
                                         <default-field>
@@ -285,6 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${inspection.resultText}: ${inspection.quantityAccepted} accepted, ${
                                         inspection.quantityRejected} rejected. Verifying releases no stock; its
                                         disposition does." type="p"/>
+                                <!-- hemp: mr-boss:outline/InspectionRecord#e2nhy -->
                                 <form-single name="VerifyInspection" transition="verifyInspection"
                                         map="{qualityInspectionId:qualityInspectionId, approve:'true'}">
                                     <field name="qualityInspectionId">
@@ -318,6 +324,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Left to dispose: ${detail.acceptedLeft} accepted (Release) and ${
                                         detail.rejectedLeft} rejected (the other dispositions). Release reserves waiting
                                         demand first and makes the stock available." type="p"/>
+                                <!-- hemp: mr-boss:outline/InspectionRecord#eyqs6 -->
                                 <form-single name="DisposeInspection" transition="disposeInspection" map="disposeDefaults">
                                     <field name="qualityInspectionId">
                                         <default-field>
@@ -392,6 +399,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${inspection.heldQuantity} is still held in quarantine (kept by its disposition).
                                         A new inspection of that stock opens; its own disposition releases or scraps it."
                                         type="p"/>
+                                <!-- hemp: mr-boss:outline/InspectionRecord#ekdu8 -->
                                 <form-single name="ReinspectInspection" transition="reinspectInspection"
                                         map="{qualityInspectionId:qualityInspectionId}">
                                     <field name="qualityInspectionId">
@@ -410,6 +418,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="appRoot != 'Purchasing' || actions.canAssign || actions.canCancel">
                                 <container-dialog id="AssignDialog" button-text="Assign" icon="sym_o_person_add"
                                         title="Assign inspection ${qualityInspectionId}" condition="actions.canAssign">
+                                    <!-- hemp: mr-boss:outline/InspectionRecord#ep1vo -->
                                     <form-single name="AssignInspection" transition="assignInspection"
                                             map="{qualityInspectionId:qualityInspectionId,
                                                 inspectorPartyId:inspection.inspectorPartyId}">
@@ -444,6 +453,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="actions.canCancel">
                                     <label text="The stock stays where it is; a quarantined receipt may be inspected again."
                                             type="p"/>
+                                    <!-- hemp: mr-boss:outline/InspectionRecord#ep1vo -->
                                     <form-single name="CancelInspection" transition="cancelInspection"
                                             map="{qualityInspectionId:qualityInspectionId}">
                                         <field name="qualityInspectionId">
@@ -513,6 +523,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="This inspection has no template, so it has no characteristics to read; submit its result."
                                 type="p" style="q-pa-sm" condition="!itemRows.length"/>
+                        <!-- hemp: mr-boss:outline/InspectionRecord#efi7t -->
                         <form-list name="Characteristics" list="itemRows" skip-form="true" paginate="false">
                             <field name="characteristicName">
                                 <default-field title="Characteristic">
@@ -638,6 +649,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="p" style="q-pa-sm" condition="inspection.resultEnumId"/>
                         <label text="Nothing is disposed yet. A verified inspection's quantity is released, kept in quarantine,
                                 returned or scrapped here." type="p" style="q-pa-sm" condition="!dispositionRows.length"/>
+                        <!-- hemp: mr-boss:outline/InspectionRecord#eyqs6 -->
                         <form-list name="Dispositions" list="dispositionRows" skip-form="true" paginate="false">
                             <field name="dispositionText">
                                 <default-field title="Disposition">
@@ -686,6 +698,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="History"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/InspectionRecord#e9clb -->
                         <form-list name="History" list="historyRows" skip-form="true" paginate="false">
                             <field name="whenText">
                                 <default-field title="When">

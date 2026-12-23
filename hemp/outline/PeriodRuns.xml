@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Period runs and depreciation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Costs of a period no document posts, worked out for all at once: what assets lost in value, and the
+        approved work on projects. Depreciation has a page of its own, where each asset is seen before it is
+        posted.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml"/>
+    <section id="s7ke2" title="Runs">
+        <element id="etxr2" kind="table" label="Period runs">
+            <shows>each run with its kind, period, total and how many failed</shows>
+            <link type="designs" ref="mr-mantle:story/ClosePeriod#agxj2"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#aq10d"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#Runs"/>
+        </element>
+        <element id="en4aw" kind="form" label="Start a run">
+            <interaction>the kind, the period and the day it is posted on</interaction>
+            <response>it is worked out; nothing is posted yet</response>
+            <link type="designs" ref="mr-mantle:story/ClosePeriod#agxj2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#StartRun"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#previewRun:any"/>
+        </element>
+        <element id="exlww" kind="table" label="Results">
+            <shows>the amount of each source, and what it was posted as or why it failed</shows>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#RunResults"/>
+        </element>
+        <element id="ei5fo" kind="button" label="Post run">
+            <link type="designs" ref="mr-mantle:story/ClosePeriod#agxj2"/>
+            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#PostRun"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#postRun:any"/>
+        </element>
+    </section>
+    <section id="suhwn" title="Depreciation">
+        <element id="ea9p1" kind="form" label="Calculate">
+            <interaction>the month, all assets or a class or some of them, and the day it is posted on</interaction>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#aq10d"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#DepreciationScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#Recalculate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#previewDepreciation:any"/>
+        </element>
+        <element id="equ63" kind="table" label="Assets">
+            <shows>cost, depreciation before, this month's and what is left, or why it could not be worked out</shows>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#aq10d"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#DepreciationResults"/>
+        </element>
+        <element id="emyw0" kind="button" label="Post depreciation">
+            <response>each asset is posted once for the month; those that failed stay for the next try</response>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#aq10d"/>
+            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#PostDepreciation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#postDepreciation:any"/>
+        </element>
+        <element id="e538b" kind="table" label="Recent runs">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#RecentRuns"/>
+        </element>
+    </section>
+</screen-outline>

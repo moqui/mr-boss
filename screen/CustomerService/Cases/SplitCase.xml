@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     with SUPPORT_CASE_EDIT (ironstone.customerservice.AccessServices.check#Record), then mantle.request.SupportCaseServices
     preview#SplitCase and split#Case; the split opens the new case, assigned by the queue's rules unless an assignee is
     chosen. -->
+<!-- hemp: mr-boss:outline/CaseMerge -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Split case" default-menu-include="false" server-static="qvt">
     <parameter name="requestId" required="true"/>
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="requestContentIds"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- SplitSelection: the screen again with the evidence chosen (a link form) -->
+    <!-- hemp: mr-boss:outline/CaseMerge#eqebs -->
     <transition name="previewSplit">
         <default-response url=".">
             <parameter name="requestId"/>
@@ -39,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="requestContentIds"/>
         </default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseMerge#eku35 -->
     <transition name="splitCase">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -130,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label type="p" style="text-caption m-muted"
                                 text="The new case is ${sourceCase.customerName}'s too: each message keeps who could see it, and case ${requestId} keeps all of it and stays open."/>
+                        <!-- hemp: mr-boss:outline/CaseMerge#eqebs -->
                         <form-single name="SplitSelection" transition="previewSplit" map="splitSelection">
                             <field name="requestId"><default-field><hidden/></default-field></field>
                             <field name="communicationEventIds">
@@ -169,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     : ec.l10n.localize(can.caseManage ? 'No message is chosen: its clock starts when it is made, or at the start you give below with its reason.' : 'No message is chosen: its clock starts when it is made.')}"/>
                         <label type="p" style="text-caption m-muted" condition="splitPreview.chosenCount"
                                 text="${splitPreview.chosenCount} item(s) chosen."/>
+                        <!-- hemp: mr-boss:outline/CaseMerge#eku35 -->
                         <form-single name="SplitNewCase" transition="splitCase" map="splitNew" focus-field="requestName">
                             <field name="requestId"><default-field><hidden/></default-field></field>
                             <field name="messageIdsText"><default-field><hidden/></default-field></field>

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     quantities to send (dispatch) or to bring back (return: what is still at the supplier). No cost or price: the
     instructions go to the supplier. A print (html-print) opened from SubcontractDetail's More menu; it renders in every
     mode. -->
+<!-- hemp: mr-boss:outline/OutsideProcessing -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Instructions" default-menu-include="false">
     <parameter name="workEffortId" required="true"/>
@@ -52,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p"/>
                 <label text="The components remain the property of ${status.run.organizationName} while at the supplier."
                         type="p" style="text-caption"/>
+                <!-- hemp: mr-boss:outline/OutsideProcessing#euqic -->
                 <form-list name="InstructionLines" list="instructionRows" skip-form="true" paginate="false">
                     <field name="productName"><default-field title="Component"><display/></default-field></field>
                     <field name="productId"><default-field title="Product"><display/></default-field></field>

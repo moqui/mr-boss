@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Customers and requests of stores" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Who buys in the stores, and what they ask for or send back. Cases and returns are followed here and
+        settled in Customer Service.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Customers.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Customers/Customers.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Customers/Requests.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Orders/Returns.xml"/>
+    <link type="code" file="template/CommerceRequestDetail.xml"/>
+    <link type="code" file="template/CommerceReturnDetail.xml"/>
+    <link type="code" file="template/CommerceCustomer360.xml"/>
+    <section id="sdv7z" title="Customers and requests of stores">
+        <element id="evip9" kind="table" label="Customers">
+            <shows>those who ordered or have a cart in the user's stores, with their orders, open carts and whether
+                they have an account</shows>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="target" ref="outline/CustomerRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/Customers.xml#CustomerFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/Customers.xml#CustomerList"/>
+        </element>
+        <element id="e0jou" kind="table" label="Requests">
+            <shows>the cases about these stores and their orders, with their status, queue, who has them and when
+                they are due</shows>
+            <link type="designs" ref="story/TendStores#acigv"/>
+            <link type="target" ref="outline/RequestRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/Requests.xml#RequestFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/Requests.xml#RequestList"/>
+        </element>
+        <element id="e82jo" kind="form" label="Conversation, Add note">
+            <response>a note is internal; only Customer Service answers the customer</response>
+            <link type="designs" ref="story/TendStores#a3r38"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+        </element>
+        <element id="e1es5" kind="table" label="Returns">
+            <shows>what comes back from orders of these stores, and how far each return is</shows>
+            <link type="designs" ref="story/TendStores#acigv"/>
+            <link type="target" ref="outline/ReturnRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/Returns.xml#ReturnFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/Returns.xml#ReturnList"/>
+        </element>
+    </section>
+</screen-outline>

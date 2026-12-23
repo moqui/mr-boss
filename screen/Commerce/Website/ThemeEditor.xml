@@ -22,9 +22,11 @@ along with this software (see the LICENSE.md file). If not, see
     is ThemeEditorTui, also the browser's form view. The JSON transitions below call mantle.public.ThemeServices
     (ThemeCalls.js), which checks COMMERCE_THEME_EDIT, the store and the draft revision on every save; publishing stays on
     ThemeDetail. -->
+<!-- hemp: mr-boss:outline/ThemeEditor -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Theme editor" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
     <parameter name="themeId" required="true"/>
+    <!-- hemp: mr-boss:outline/ThemeEditor#esl7k -->
     <transition name="editorData" method="get" read-only="true">
         <actions>
             <script><![CDATA[
@@ -48,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeEditor#esl7k -->
     <transition name="saveComposition" method="post">
         <actions>
             <script><![CDATA[
@@ -57,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeEditor#eus4w -->
     <transition name="saveSettings" method="post">
         <actions>
             <script><![CDATA[
@@ -67,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeEditor#e4omr -->
     <transition name="saveTranslations" method="post">
         <actions>
             <script><![CDATA[
@@ -76,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeEditor#e4omr -->
     <transition name="uploadAsset" method="post">
         <actions>
             <script><![CDATA[
@@ -86,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeEditor#ezh2e -->
     <transition name="assignTemplate" method="post">
         <actions>
             <script><![CDATA[
@@ -96,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeEditor#ecg6h -->
     <transition name="preview" method="post">
         <actions>
             <script><![CDATA[

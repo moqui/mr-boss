@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     - StoreBlockForm: the Plan a blackout dialog's form (blockValues; blockFixed hides the resource);
     - BlockRows: the planned blocks (blockList) as a list and a calendar, each row's Correct and End; no block is moved by
       dragging. -->
+<!-- hemp: mr-boss:outline/FacilityRecord mr-boss:outline/BookableResources mr-boss:outline/ResourceCalendar -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="storePolicy">

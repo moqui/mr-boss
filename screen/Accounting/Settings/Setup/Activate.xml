@@ -16,12 +16,14 @@ along with this software (see the LICENSE.md file). If not, see
     trial balance totals, the open items and the readiness blockers), and the wizard's Activate accounting, which posts the
     reviewed version once (mantle.ledger.SetupServices.activate#Accounting). Its operation key is the run, its version and
     the user, so a repeated click answers the first result. Once active, the step shows the opening entry. -->
+<!-- hemp: mr-boss:outline/AccountingSetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Activate"
         default-menu-index="5"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         server-static="qvt">
     <parameter name="organizationPartyId"/>
+    <!-- hemp: mr-boss:outline/AccountingSetup#eq8op -->
     <transition name="activate">
         <actions>
             <service-call name="mantle.ledger.SetupServices.activate#Accounting"
@@ -99,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         style="text-negative"/>
                             </widgets>
                             <fail-widgets>
+                                <!-- hemp: mr-boss:outline/AccountingSetup#eq8op -->
                                 <form-single name="ActivateAccounting" transition="activate" map="activation">
                                     <field name="organizationPartyId">
                                         <default-field>

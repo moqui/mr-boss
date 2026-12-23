@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- InventoryAvailability's Movements tab, in the Warehouse context only (crosscut §3.7 Movements, D28): the product's stock
     movements in the facility, each with its source and document (mantle.product.TraceabilityServices.find#Movements
     through ironstone.warehouse.InventoryServices.find#Movements), without cost. -->
+<!-- hemp: mr-boss:outline/ProductStock -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Movements" default-menu-index="6">
     <parameter name="pageIndex"/>
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <label text="No movement of this product is recorded in the facility." type="p" style="q-pa-sm"
                         condition="!movementList.length"/>
+                <!-- hemp: mr-boss:outline/ProductStock#e0dmk -->
                 <form-list name="ProductMovements" list="movementList" skip-form="true" paginate="true" show-csv-button="true">
                     <field name="effectiveDateText">
                         <default-field title="Date">

@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     and its offers' state, by text, campaign, dates and state, a page at a time (mantle.work.EventRegistrationServices.find#Events,
     scoped in the query). New event is the primary action (MARKETING_EVENT_MANAGE): a calendar event the user organizes, with its
     organization and campaign. A row opens the event's registration setup for an events manager, else the event. -->
+<!-- hemp: mr-boss:outline/EventRegistrationSetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Events" default-menu-index="1">
     <parameter name="marketingCampaignId"/>
@@ -69,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/EventRegistrationSetup#ed5m4 -->
         <form-single name="EventFind" transition="." map="findValues">
             <field name="term"><default-field title="Find"><text-line size="20"/></default-field></field>
             <field name="marketingCampaignId">
@@ -102,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         </form-single>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/EventRegistrationSetup#ed5m4 -->
                 <form-list name="EventList" list="events" skip-form="true" select-columns="true">
                     <field name="eventName">
                         <default-field title="Event">

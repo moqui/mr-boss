@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Feature groups" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Features that belong together, such as the sizes of shoes, so that a category can take them as
+        one.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Features/FeatureGroups.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Features/FeatureGroups/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Features/FeatureGroups/NewGroup.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Summary.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Features.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Categories.xml"/>
+    <section id="sx37b" title="Feature groups">
+        <element id="e1un4" kind="table" label="Feature groups">
+            <shows>each group with how many features and categories it has</shows>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/List.xml#FeatureGroups"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/NewGroup.xml#NewFeatureGroup"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/NewGroup.xml#create:any"/>
+        </element>
+        <element id="e9cff" kind="form" label="Feature group">
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Summary.xml#FeatureGroup"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail.xml#delete:any"/>
+        </element>
+        <element id="eap8h" kind="table" label="Features">
+            <interaction>a feature added with its place in the group and its dates</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Features.xml#FeaturesRowsList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Features.xml#AddFeaturesRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Features.xml#EditFeaturesRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Features.xml#storeFeaturesRows:any"/>
+        </element>
+        <element id="eyky1" kind="table" label="Categories">
+            <interaction>the group given to a category for its products</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
+            <link type="target" ref="outline/CategoryRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Categories.xml#CategoriesRowsList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Categories.xml#AddCategoriesRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Categories.xml#EditCategoriesRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Categories.xml#storeCategoriesRows:any"/>
+        </element>
+    </section>
+</screen-outline>

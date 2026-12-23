@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Procedures" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How maintenance is done, written once and used for each work order of the kind.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Procedures.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Procedures/Find.xml"/>
+    <link type="code" file="template/MaintenanceProcedureParts.xml"/>
+    <section id="srdb6" title="Procedures">
+        <element id="ed7uq" kind="table" label="Procedures">
+            <shows>each with what it applies to, how many steps it has, since when it holds and whether it is
+                approved; those retired too</shows>
+            <response>who plans work and may not read procedures sees only those that may be used</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="target" ref="outline/ProcedureRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/Find.xml#ProcedureList"/>
+        </element>
+        <element id="ene3z" kind="form" label="New procedure">
+            <interaction>a name, the model of equipment or the kind of facility it is for, or the steps of another
+                one copied</interaction>
+            <response>it is a draft; an approval is not copied. For those who write procedures</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/Find.xml#NewProcedure"/>
+        </element>
+        <element id="e3hb2" kind="button" label="Use procedure">
+            <response>only one that is approved and in effect; for planners and supervisors</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm"/>
+            <link type="target" ref="outline/NewMaintenanceWork"/>
+        </element>
+    </section>
+</screen-outline>

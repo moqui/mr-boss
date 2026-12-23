@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Message templates" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Texts that are used again and again for mail to many people. A published text stays as it is; a
+        change is a new draft beside it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/MessageTemplates.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/MessageTemplateDetail.xml"/>
+    <section id="stqz3" title="Templates">
+        <element id="euzdi" kind="table" label="Templates">
+            <shows>each template with its purpose, language, subject and since when it is in use</shows>
+            <interaction>a new one started, empty or as a copy; Use</interaction>
+            <response>a new send opens with the text of the template</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplates.xml#TemplateList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplates.xml#NewTemplate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplates.xml#createTemplate:any"/>
+        </element>
+    </section>
+    <section id="sw0o5" title="Template">
+        <element id="ejo5w" kind="form" label="Draft">
+            <interaction>subject, body and a plain text, with the places where a recipient's own data goes and what
+                stands there if it is missing</interaction>
+            <response>a text with an unknown place, or with something that is not safe in mail, is refused</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#TemplateHeader"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#TemplateContent"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#storeTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#storeContent:any"/>
+            <field id="fedme" label="Variables">
+                <description>one a line: name, label, what to show without a value, and whether it is
+                    required</description>
+            </field>
+        </element>
+        <element id="e8sk0" kind="form" label="Preview">
+            <shows>the message as it would look with sample values, and what is to be checked</shows>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#TemplatePreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#Findings"/>
+        </element>
+        <element id="eprlq" kind="form" label="Publish, End">
+            <shows>every text that was published, with its dates</shows>
+            <interaction>a day from which it holds, and a reason</interaction>
+            <response>the text used so far ends then; nothing is sent by publishing</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#TemplateRelease"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#EndTemplate"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#ContentHistory"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#publishTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#endTemplate:any"/>
+        </element>
+    </section>
+</screen-outline>

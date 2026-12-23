@@ -16,11 +16,13 @@ along with this software (see the LICENSE.md file). If not, see
     hold and amendment reasons with their category, equipment fault, planned stop and approval threshold, each a dated row
     (mantle.work.ProductionServices.find#ProductionReasons and store#ProductionReasons, PRODUCTION_POLICY_EDIT to change).
     A reason is deactivated, never deleted, so the events that name it keep it; a change applies from its date. -->
+<!-- hemp: mr-boss:outline/ProductionSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Reason codes" default-menu-index="2">
     <parameter name="organizationPartyId"/>
     <parameter name="includeInactive"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
+    <!-- hemp: mr-boss:outline/ProductionSettings#emj7t -->
     <transition name="storeReason">
         <actions>
             <service-call name="mantle.work.ProductionServices.store#ProductionReasons" out-map="stored"
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductionSettings#emj7t -->
     <transition name="setReasonActive">
         <actions>
             <service-call name="mantle.work.ProductionServices.store#ProductionReasons" out-map="stored"
@@ -61,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="newReason" from="{organizationPartyId:found?.organizationPartyId, equipmentFault:'N', plannedStop:'N'}"/>
     </actions>
     <widgets>
+        <!-- hemp: mr-boss:outline/ProductionSettings#emj7t -->
         <form-single name="ReasonScope" transition="." map="{organizationPartyId:organizationPartyId || found?.organizationPartyId,
                 includeInactive:includeInactive}">
             <field name="organizationPartyId">
@@ -101,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddReasonDialog" disable-condition="!canEdit"
                                 disable-message="Needs production settings access, which an administrator can grant." type="primary" button-text="Add reason"
                                 icon="sym_o_add" title="Add a reason code" width="760">
+                            <!-- hemp: mr-boss:outline/ProductionSettings#emj7t -->
                             <form-single name="AddReason" transition="storeReason" map="newReason">
                                 <field name="organizationPartyId">
                                     <default-field>
@@ -196,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="p" style="text-caption m-muted q-pa-md"/>
                         <label text="No reason codes yet. Add the reasons operators and supervisors choose from." type="p"
                                 style="q-pa-md" condition="!reasonRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionSettings#emj7t -->
                         <form-list name="ReasonList" list="reasonRows" skip-form="true" paginate="false">
                             <field name="reasonCode">
                                 <default-field title="Code">
@@ -241,6 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EditReason_${reasonCode}" condition="canEdit &amp;&amp; active"
                                             button-text="Edit" title="Change reason ${reasonCode}" width="760">
+                                        <!-- hemp: mr-boss:outline/ProductionSettings#emj7t -->
                                         <form-single name="EditReason" transition="storeReason"
                                                 map="{organizationPartyId:organizationPartyId, reasonCode:reasonCode,
                                                     productionReasonId, expectedRevision, scheduleRevision, reasonName:reasonName,
@@ -339,6 +346,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <container-dialog id="DeactivateReason_${reasonCode}" condition="canEdit &amp;&amp; active"
                                             button-text="Deactivate" title="Deactivate reason ${reasonCode}" width="480">
+                                        <!-- hemp: mr-boss:outline/ProductionSettings#emj7t -->
                                         <form-single name="DeactivateReason" transition="setReasonActive"
                                                 map="{organizationPartyId:organizationPartyId, reasonCode:reasonCode,
                                                     productionReasonId, expectedRevision, scheduleRevision, active:'N'}">
@@ -375,6 +383,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <container-dialog id="ReactivateReason_${reasonCode}" condition="canEdit &amp;&amp; !active"
                                             button-text="Reactivate" title="Reactivate reason ${reasonCode}" width="480">
+                                        <!-- hemp: mr-boss:outline/ProductionSettings#emj7t -->
                                         <form-single name="ReactivateReason" transition="setReasonActive"
                                                 map="{organizationPartyId:organizationPartyId, reasonCode:reasonCode,
                                                     productionReasonId, expectedRevision, scheduleRevision, active:'Y'}">

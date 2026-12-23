@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Customer invoice" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>An invoice to a customer from draft to paid. What it may not be used for by someone is not offered
+        to them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoicePrint.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Conversation.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Files.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/History.xml"/>
+    <link type="code" file="template/AccountingDocuments.xml"/>
+    <link type="code" file="service/ironstone/accounting/Receivables.js"/>
+    <section id="s9s2a" title="Stages">
+        <element id="ehsew" kind="button" label="Finalize invoice, Approve invoice">
+            <shows>Approve only where the organization wants invoices approved, or for a credit larger than may be
+                written off: for a finance approver who neither wrote nor changed it</shows>
+            <response>once all who must approve did, it counts in the books, and its lines are not changed any
+                more</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#abci4"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#agc4f"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeChangeStatus:any"/>
+        </element>
+        <element id="ealms" kind="form" label="Finalize and send, Send">
+            <interaction>the recipients, a message and which of its files go with it</interaction>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#abci4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#FinanceSendInvoice"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeSendInvoice:any"/>
+        </element>
+        <element id="er4sk" kind="form" label="Edit invoice">
+            <interaction>dates, terms, reference and texts of a draft; or a draft with a total below zero turned
+                into a credit for the customer, with a reason</interaction>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#FinanceInvoiceHeader"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#FinanceReverseDraft"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeSaveHeader:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeReverseInvoice:any"/>
+        </element>
+        <element id="e972g" kind="form" label="Create credit memo">
+            <interaction>the amount and the reason</interaction>
+            <response>a draft of the credit opens, which is finalized and then applied. All credits of an invoice
+                together are never more than its total</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#aff4z"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#FinanceCreditMemo"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeCreditInvoice:any"/>
+        </element>
+        <element id="e6hs5" kind="form" label="Resume changes, Cancel invoice">
+            <interaction>a reason given</interaction>
+            <response>only while nothing of it is posted or paid; after that a credit memo corrects it</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ao3y7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#InvoiceStateResume"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#InvoiceStateCancel"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeChangeStatus:any"/>
+        </element>
+    </section>
+    <section id="s40uj" title="Facts">
+        <element id="e0mzs" kind="table" label="Overview">
+            <shows>total, paid and unpaid, dates and texts, and what is due on which day with the discount for early
+                payment and until when it holds</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Overview.xml#FinanceInvoiceOverview"/>
+        </element>
+        <element id="ebwr0" kind="table" label="Delivery outcomes">
+            <shows>to whom it was sent and when, whether it went out, and with which files</shows>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Overview.xml#InvoiceDeliveries"/>
+        </element>
+        <element id="epzs7" kind="link" label="Print, Download PDF">
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+        </element>
+        <element id="en9en" kind="table" label="History, Conversation, Files">
+            <shows>each change with the value before and after and who made it</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/History.xml#FinanceInvoiceHistory"/>
+        </element>
+    </section>
+</screen-outline>

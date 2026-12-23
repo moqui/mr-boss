@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Quick create's New payment: the payment list's draft form (template/AccountingPayments.xml PaymentDraftForm), which
     opens the new payment. -->
+<!-- hemp: mr-boss:outline/AccountingHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="New payment"
@@ -22,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         server-static="qvt">
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/AccountingHome#ept6n -->
     <transition-include name="savePaymentDraft" location="component://mr-boss/template/AccountingPayments.xml"/>
     <actions>
         <service-call name="ironstone.accounting.PaymentScreenServices.get#PaymentListContext"

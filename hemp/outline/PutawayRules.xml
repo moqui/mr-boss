@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Putaway rules" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Where stock goes when its product has no location of its own. A rule counts from a date, and a
+        change ends the one before it. Everyone can read and test the rules; changing them is for the facility
+        administrator.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml"/>
+    <section id="s6r4v" title="Putaway rules">
+        <element id="eqgkv" kind="form" label="Show rules">
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#assrq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#RuleFacility"/>
+        </element>
+        <element id="e8yks" kind="table" label="Rules">
+            <shows>in the order they are tried, each with what it applies to, from where to where, and since
+                when</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#assrq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#RuleList"/>
+        </element>
+        <element id="e95n5" kind="form" label="New rule, Change, End rule">
+            <interaction>a product, a category or a storage type, or where it comes from; the location or kind of
+                location it goes to; how far each is filled; from which day and why</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#assrq"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#NewRule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#ChangeRule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#EndRule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#storeRule:any"/>
+            <field id="fbrbe" label="Priority">
+                <description>the lower number is tried first</description>
+                <link type="maps" artifact="field:mantle.facility.PutawayRule.priority"/>
+            </field>
+            <field id="fmhzc" label="Fill each location to">
+                <link type="maps" artifact="field:mantle.facility.PutawayRule.capacity"/>
+            </field>
+        </element>
+        <element id="ei04c" kind="form" label="Test the rules">
+            <shows>where it would go, and each location tried with why not</shows>
+            <interaction>a product and a quantity, today or on a later day</interaction>
+            <response>nothing is moved</response>
+            <link type="designs" ref="story/RunWarehouse#a7bm8"/>
+            <link type="designs" ref="story/RunWarehouse#adovg"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#RuleTest"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#RuleTestCandidates"/>
+        </element>
+    </section>
+</screen-outline>

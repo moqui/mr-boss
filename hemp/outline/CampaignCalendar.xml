@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Marketing calendar" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Everything that is planned, on the page of the user's own calendar. In a terminal it is a list of
+        four weeks.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Calendar.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/CalendarTui.xml"/>
+    <section id="stfbj" title="Marketing calendar">
+        <element id="e7ugp" kind="table" label="Month, Week, Day, Agenda">
+            <shows>campaigns, sends, automations, publications and events with their state; never who is written
+                to</shows>
+            <interaction>one of them</interaction>
+            <response>its own page opens, where it is changed</response>
+            <link type="designs" ref="story/PlanMarketing#a2wf7"/>
+            <link type="target" ref="outline/CalendarView"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#calendarSetup:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#calendarEvents:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#eventSummary:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/CalendarTui.xml#CampaignAgenda"/>
+        </element>
+        <element id="ekgqe" kind="table" label="Drag an event">
+            <interaction>an event drawn to another time</interaction>
+            <response>only an event moves here, and only for who may change it; campaigns, sends and publications
+                keep their dates</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a83pk"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
+            <link type="target" ref="outline/EventRecord"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#moveEvent:any"/>
+        </element>
+        <element id="ebg3j" kind="button" label="Yes, Maybe, No, Cancel event">
+            <interaction>an answer to an invitation; or, for who may change the event, that it does not take
+                place</interaction>
+            <response>a cancelled event takes no more registrations and lets nobody in, and its reminders are not
+                sent. Its attendees are not told, and their places are cancelled and paid back, only in
+                Registrations</response>
+            <link type="designs" ref="mr-mantle:story/PlanWork#adagy"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#respond:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#cancelEvent:any"/>
+        </element>
+    </section>
+</screen-outline>

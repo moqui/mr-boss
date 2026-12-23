@@ -19,9 +19,11 @@ along with this software (see the LICENSE.md file). If not, see
     equipment, checklists and access), who decides it when it waits for approval, and the findings. The one primary asks for the
     approval or applies the change (apply#EmploymentChange at the employment's revision read here and the draft's operation key) and
     opens Employee360; the draft record is discarded. -->
+<!-- hemp: mr-boss:outline/EmploymentChange -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Impact and confirm" default-menu-index="2" menu-image="sym_o_fact_check" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/EmploymentChange#eidte -->
     <transition name="applyChange">
         <actions>
             <script><![CDATA[
@@ -95,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <section name="ChangeCompareSection" condition="compareRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/EmploymentChange#e6sd6 -->
                                 <form-list name="ChangeCompare" list="compareRows" skip-form="true" paginate="false">
                                     <field name="label"><default-field title=""><display/></default-field></field>
                                     <field name="now"><default-field title="Now"><display/></default-field></field>
@@ -108,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="ChangeImpactSection" condition="impactRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/EmploymentChange#e6sd6 -->
                                 <form-list name="ChangeImpact" list="impactRows" skip-form="true" paginate="false">
                                     <field name="impactText"><default-field title="What else moves"><display/></default-field></field>
                                 </form-list>
@@ -115,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="ChangeRouteSection" condition="needsApproval &amp;&amp; routeRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/EmploymentChange#e6sd6 -->
                                 <form-list name="ChangeRoute" list="routeRows" skip-form="true" paginate="false">
                                     <field name="stepText"><default-field title="Approval"><display/></default-field></field>
                                     <field name="explanation"><default-field title="Who decides"><display/></default-field></field>
@@ -127,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="ChangeFindingsSection" condition="findingRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/EmploymentChange#e6sd6 -->
                                 <form-list name="ChangeFindings" list="findingRows" skip-form="true" paginate="false">
                                     <field name="severityText">
                                         <default-field title="">
@@ -141,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-list>
                             </widgets>
                         </section>
+                        <!-- hemp: mr-boss:outline/EmploymentChange#eidte -->
                         <form-single name="ConfirmChangeForm" transition="applyChange" map="confirm">
                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
                             <field name="partyRelationshipId"><default-field><hidden/></default-field></field>

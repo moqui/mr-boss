@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     the facility's approved order parts with reservations not available, by line and product reserved with what is still
     reserved and what is short (ironstone.warehouse.PickingServices.get#ShortOfStock; its refusal or error shown in place
     of the list, and a note when there are more lines than are read). -->
+<!-- hemp: mr-boss:outline/CreatePicklists -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Create picklists" default-menu-index="2">
     <parameter name="facilityId"/>
@@ -97,6 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="text-negative q-pa-sm" text="${shortError}" condition="shortError"/>
                         <label type="p" style="m-muted q-pa-sm" condition="shortFound?.shortRowsTruncated"
                                 text="Only the first ${shortRowsCount} short lines are listed and counted; there are more."/>
+                        <!-- hemp: mr-boss:outline/CreatePicklists#ewa5k -->
                         <form-list name="ShortOfStockList" list="shortRows" skip-form="true" paginate="true">
                             <field name="orderId">
                                 <default-field title="Order">
@@ -151,6 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="1. Choose the orders"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/CreatePicklists#e23r1 -->
                         <form-single name="LoadSelection" transition="." map="selection">
                             <field name="facilityId">
                                 <default-field title="Facility">
@@ -214,6 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="2. Preview: ${groups.length} picklists for ${partRows.length} orders"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CreatePicklists#evk28 -->
                                 <form-list name="PreviewGroups" list="partRows" skip-form="true" paginate="false">
                                     <field name="groupKey">
                                         <default-field title="Picklist">
@@ -261,6 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Excluded · ${excludedRows.length}"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/CreatePicklists#enrb8 -->
                                         <form-list name="PreviewExcluded" list="excludedRows" skip-form="true" paginate="false">
                                             <field name="orderId">
                                                 <default-field title="Order">
@@ -293,6 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="3. Create"/>
                                     <box-body>
+                                        <!-- hemp: mr-boss:outline/CreatePicklists#eyqe5 -->
                                         <form-single name="LoadCreate" transition="createWave"
                                                 map="{facilityId:waveFacilityId, operationKey:waveKey, groupsJson:groupsJson,
                                                     workEffortName:selection.workEffortName,

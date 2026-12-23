@@ -33,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     supervisor or its assigned technician, Add video call (a Commons event with a call link, the vendor's expert and the
     technicians invited; add#MaintenanceVideoCall). LL6 (mr-moqui plans/archive/Location-Sharing.md §3.7): on an open customer repair, Share my
     location with the customer (ShareLocation.xml), the assigned technician's, disabled for anyone else. No cost outside the Costs tab. -->
+<!-- hemp: mr-boss:outline/MaintenanceOrder -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work order" default-menu-include="false">
     <parameter name="workEffortId" required="true"/>
@@ -46,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <transition-include name="lifecycleAction" location="component://mr-boss/template/MaintenanceWorkOrderParts.xml"/>
     <!-- P19: the planned window as a calendar file, and a video call about the work order (Mantle checks the work and the authority) -->
+    <!-- hemp: mr-boss:outline/MaintenanceOrder#eqgcf -->
     <transition name="calendarFile" read-only="true">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -57,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/MaintenanceOrder#eu605 -->
     <transition name="videoAttendees" read-only="true">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.search#Attendees" in-map="{term:term}" out-map="found"/>
@@ -64,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/MaintenanceOrder#eu605 -->
     <transition name="addVideoCall">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -195,6 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Video call about work order ${workEffortId}" width="560" condition="canAddCall">
                                 <label text="An event in your calendar with a call link; the person you choose and the work order's technicians are invited. Someone without an account gets the invitation by email and joins from its link."
                                         type="p" style="text-caption m-muted"/>
+                                <!-- hemp: mr-boss:outline/MaintenanceOrder#eu605 -->
                                 <form-single name="VideoCallForm" transition="addVideoCall" map="videoValues">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="operationKey"><default-field><hidden/></default-field></field>

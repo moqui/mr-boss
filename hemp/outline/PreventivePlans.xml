@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Preventive plans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is serviced again and again. Everyone who may read all maintenance work reads the plans;
+        planners and supervisors change them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Preventive.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Preventive/Plans.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Preventive/Plans/Find.xml"/>
+    <link type="code" file="template/MaintenancePlanParts.xml"/>
+    <section id="sik5c" title="Preventive plans">
+        <element id="eh09p" kind="table" label="Preventive plans">
+            <shows>each with what it is for, its procedure, how often, when it is due next and how old the last
+                reading of its meter is</shows>
+            <interaction>narrowed by organization, equipment, model, facility, and whether it goes by the calendar
+                or a meter</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ax5zg"/>
+            <link type="target" ref="outline/PreventivePlan"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/Find.xml#PlanList"/>
+        </element>
+        <element id="ejpn1" kind="form" label="New plan">
+            <interaction>one piece of equipment or one room; every so many weeks or months from a first day, or
+                every so many hours or miles from a reading; a procedure, or only a name and the hours it takes; or what
+                the equipment's model proposes</interaction>
+            <response>it is a draft, and nothing is due from it yet</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ax5zg"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/Find.xml#NewPlan"/>
+            <field id="fu65o" label="Due by">
+                <link type="maps" artifact="field:mantle.work.maintenance.MaintenanceScheduleTerm.triggerEnumId"/>
+            </field>
+        </element>
+    </section>
+</screen-outline>

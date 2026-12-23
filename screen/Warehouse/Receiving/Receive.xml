@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     posting checks the record with the receive capability (AccessServices.check#Record), then calls the guarded entry point
     with the page's operation key (a render token; on the handheld, the product scan's id), so a double submit answers the
     first receipt. -->
+<!-- hemp: mr-boss:outline/ReceiveGoods -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Receive" default-menu-index="2" default-menu-include="false">
     <parameter name="shipmentId"/>
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="closeRemainder" location="component://mr-boss/template/WarehouseReceiptParts.xml"/>
     <transition-include name="receiveAll" location="component://mr-boss/template/WarehouseReceiptParts.xml"/>
     <!-- a scanned receipt (the handheld) chooses the receipt -->
+    <!-- hemp: mr-boss:outline/ReceiveGoods#etl1q -->
     <transition name="selectReceipt">
         <actions>
             <set field="shipmentId" from="receiptCode"/>
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReceiveGoods#ehn5u -->
     <transition name="receiveLine">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -77,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a generated lot range: each lot its quantity, received under the page's one operation key -->
+    <!-- hemp: mr-boss:outline/ReceiveGoods#e0hwi -->
     <transition name="receiveLots">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -97,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReceiveGoods#elduw -->
     <transition name="receiveAdHoc">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -157,6 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                         icon="sym_o_inbox" condition="!handheld"/>
                 <section name="ScanReceiptSection" condition="handheld">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ReceiveGoods#etl1q -->
                         <form-single name="ScanReceipt" transition="selectReceipt">
                             <field name="receiptCode">
                                 <default-field title="Receipt">
@@ -189,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="${[receipt.facilityName, stepText, receipt.dueQuantity + ' due'].filter(Boolean)
                                 .join(' · ')}" type="p" style="q-pa-sm text-caption"/>
+                        <!-- hemp: mr-boss:outline/ReceiveGoods#erlub -->
                         <form-list name="ReceiveLines" list="dueRows" skip-form="true" paginate="false">
                             <field name="productName">
                                 <default-field title="Product">
@@ -242,6 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Receive ${line.productName}: ${line.dueQuantity} ${line.unitText} due"/>
                     <box-body>
                         <label text="${line.trackingText}" type="p" style="text-caption" condition="line.trackingText"/>
+                        <!-- hemp: mr-boss:outline/ReceiveGoods#ehn5u -->
                         <form-single name="ReceiveLine" transition="receiveLine"
                                 map="{shipmentId:shipmentId, productId:line.productId, operationKey:receiveKey,
                                     quantityAccepted:line.serialRequired ? '' : line.dueQuantity,
@@ -357,6 +365,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Generate serials or lots"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ReceiveGoods#e0hwi -->
                         <form-single name="GenerateTracking" transition="."
                                 map="{shipmentId:shipmentId, productId:line.productId,
                                     generateKind:generateKind || (line.serialRequired ? 'serial' : 'lot'),
@@ -409,6 +418,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="text-negative" condition="generated?.duplicateCount"/>
                         <section name="TrackingPreview" condition="identityRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ReceiveGoods#e0hwi -->
                                 <form-list name="IdentityPreview" list="identityRows" skip-form="true" paginate="false">
                                     <field name="value">
                                         <default-field title="Value">
@@ -424,6 +434,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="ConfirmSerials"
                                         condition="generatedKind == 'serial' &amp;&amp; !generated.duplicateCount">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/ReceiveGoods#e0hwi -->
                                         <form-single name="ReceiveSerials" transition="receiveLine"
                                                 map="{shipmentId:shipmentId, productId:line.productId, operationKey:receiveKey,
                                                     quantityAccepted:identityRows.length, serialNumbers:identityText}">
@@ -465,6 +476,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="ConfirmLots"
                                         condition="generatedKind == 'lot' &amp;&amp; !generated.duplicateCount">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/ReceiveGoods#e0hwi -->
                                         <form-single name="ReceiveLots" transition="receiveLots"
                                                 map="{shipmentId:shipmentId, productId:line.productId, operationKey:receiveKey,
                                                     lotNumbers:identityText}">
@@ -522,6 +534,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="Receive stock without an order" width="720"
                         disable-condition="!warehouse.capabilities.receive"
                         disable-message="Needs receiving access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/ReceiveGoods#elduw -->
                     <form-single name="AdHocReceipt" transition="receiveAdHoc"
                             map="{adHocFacilityId:receipt?.facilityId || warehouse.facilityId, operationKey:adHocKey}">
                         <field name="operationKey">

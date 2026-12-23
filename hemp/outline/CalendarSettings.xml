@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Calendars and sharing" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Settings/Calendars.xml"/>
+    <section id="suv50" title="Calendars and sharing">
+        <element id="es12l" kind="table" label="My calendars and calendars shared with me">
+            <response>a calendar deleted is gone, but its events stay with those who are on them; the default one is
+                not deleted</response>
+            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
+            <link type="target" ref="outline/CalendarView"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#Calendars"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#EditCalendar"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#updateCalendar:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#deleteCalendar:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#exportCalendar:any"/>
+        </element>
+        <element id="er86b" kind="form" label="New calendar">
+            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#NewCalendar"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#createCalendar:any"/>
+        </element>
+        <element id="eohm7" kind="form" label="Share">
+            <interaction>for a calendar the user manages: a person, and whether they see only when the user is busy,
+                read the events, change them, or manage the calendar</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#ShareCalendar"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#CalendarShareList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#shareCalendar:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#unshareCalendar:any"/>
+        </element>
+        <element id="ey0e3" kind="form" label="Subscribe">
+            <interaction>the address of a calendar kept elsewhere, such as holidays or a school's</interaction>
+            <response>it is read again at set times and cannot be changed here; if that fails, the reason is
+                told</response>
+            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#Subscribe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#Subscriptions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#subscribe:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#fetchNow:any"/>
+        </element>
+        <element id="ejc3d" kind="form" label="Import .ics">
+            <response>an event that was imported before is updated</response>
+            <link type="designs" ref="mr-mantle:story/PlanWork#aff6t"/>
+            <link type="designs" ref="framework:story/PrintAndConvert#a3pf0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#ImportIcs"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Calendars.xml#importIcs:any"/>
+        </element>
+        <element id="eygab" kind="table" label="Phones and desktop apps">
+            <link type="designs" ref="framework:story/FilesAndPages#avosv"/>
+            <link type="target" ref="outline/DeviceSync"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Calendars.xml#CalDavCalendars"/>
+        </element>
+    </section>
+</screen-outline>

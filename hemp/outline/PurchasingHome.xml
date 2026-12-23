@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Purchasing: home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The first page for who buys, and the frame of the app. Who only asks for things sees this page and
+        their requests.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Home.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Products.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Products/ProductFind.xml"/>
+    <section id="sxr5a" title="Purchasing: home">
+        <element id="ev4qg" kind="table" label="What waits">
+            <shows>requests to source, quotes due, to compare and running out, shortfalls of the last plan,
+                approvals, drafts, orders not sent or not confirmed, late receipts and held bills</shows>
+            <response>each count opens its list; one that cannot be read says so and shows no zero</response>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a6lfj"/>
+        </element>
+        <element id="eblxb" kind="table" label="My work">
+            <shows>what is due within a week and the orders to send, each with its supplier, date, amount and the
+                next step</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Home.xml#WorkRows"/>
+        </element>
+        <element id="e66et" kind="table" label="Spend">
+            <shows>what was ordered and what was billed in the last three months</shows>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="target" ref="outline/PurchaseReports"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Home.xml#SpendSummaryRows"/>
+        </element>
+        <element id="ea4w0" kind="form" label="Purchase request, Purchase order, RFQ">
+            <shows>the three can be begun from any page</shows>
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+        </element>
+        <element id="enhbb" kind="form" label="Find a product">
+            <interaction>a product chosen, to see its supplier prices, stock and what was bought of it</interaction>
+            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="target" ref="outline/ProductRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Products/ProductFind.xml#ProductLookup"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Products/ProductFind.xml#open:any"/>
+        </element>
+    </section>
+</screen-outline>

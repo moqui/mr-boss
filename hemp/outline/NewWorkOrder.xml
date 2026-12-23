@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="New work order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A draft in three steps, or in one from the menu for new records. Only planners create work
+        orders.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/QuickCreate.xml"/>
+    <section id="ssoc2" title="New work order">
+        <element id="ey3jp" kind="form" label="What to make, where and for what demand">
+            <interaction>product, quantity, plant or line, start and due day, and the sales order or requirement it
+                is for</interaction>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#Identity"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#toStep:any"/>
+        </element>
+        <element id="e7opp" kind="form" label="The method">
+            <shows>its routing, and what is wrong with the method; with no released method there is no work
+                order</shows>
+            <interaction>one of the released methods of the product, as of a day</interaction>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#Method"/>
+        </element>
+        <element id="enimt" kind="table" label="Review">
+            <shows>each component with what is needed, free and short, and how many can be made with what is
+                there</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2b97"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#Requirements"/>
+        </element>
+        <element id="e5f2f" kind="button" label="Create draft">
+            <response>the draft is made also when something is short; its release waits</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/NewWorkOrder.xml#createDraft:any"/>
+        </element>
+        <element id="eer8a" kind="form" label="New work order">
+            <interaction>only product, quantity, plant or line and due day; the product's main method is
+                used</interaction>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/QuickCreate.xml#QuickDraft"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/QuickCreate.xml#createDraft:any"/>
+        </element>
+    </section>
+</screen-outline>

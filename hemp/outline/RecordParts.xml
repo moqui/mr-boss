@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Conversation and files of a record" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Beside or below every record in every app: what was said about it, who follows it, what is planned
+        and which files it has. Both parts first look whether the user may see the record; if not, they show nothing.
+        Marble has them too on its records, for who also uses BOSS.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Chatter.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/ChatterTui.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/RecordFiles.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/RecordFilesTui.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/marble/Chatter.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/marble/RecordFiles.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/marble.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Order/OrderDetail.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Party/EditParty.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Return/EditReturn.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Project/EditProject.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Supplier/EditSupplier.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Task/TaskSummary.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Shipment/ShipmentDetail.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Customer/EditCustomer.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Accounting/Payment/EditPayment.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Accounting/Invoice/EditInvoice.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/mr-marble/screen/SimpleScreens/Catalog/Product/EditProduct.xml"/>
+    <link type="code" file="template/marble/RecordPanels.js"/>
+    <link type="code" file="template/FilePickerTransitions.xml"/>
+    <section id="sapms" title="Conversation">
+        <element id="eqh0k" kind="form" label="Send message, Log note">
+            <interaction>a message to other users, or a note that only those who may see the record read; people are
+                mentioned and other records named in it; a mail to people of the record who are outside is written in
+                Comms</interaction>
+            <response>a message or note is on the timeline, and who was mentioned or follows the record hears of it;
+                who may not see the record is not shown it. A confidential case takes only notes</response>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="basic-comms:outline/Compose"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#sendMessage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#logNote:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/ChatterTui.xml#ChatterTuiNote"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/ChatterTui.xml#ChatterTuiClientMessage"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ChatterTui.xml#logNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ChatterTui.xml#sendClientMessage:any"/>
+        </element>
+        <element id="emhp2" kind="table" label="Timeline">
+            <shows>messages, notes, activities and changes, the newest first</shows>
+            <interaction>narrowed to one kind or searched; a message answered; an own note corrected, or deleted
+                while nobody answered it; a message taken off the record by who sent it or who may change the
+                record</interaction>
+            <response>a note that was changed says so</response>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#timeline:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#reply:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#editEntry:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#deleteEntry:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#unlink:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/ChatterTui.xml#ChatterTuiTimeline"/>
+        </element>
+        <element id="er8l8" kind="button" label="Discuss">
+            <interaction>Discuss</interaction>
+            <response>the chat room of the record opens, and is made at the first use; what is said there is on the
+                timeline too</response>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="basic-comms:outline/ChatRoom"/>
+        </element>
+    </section>
+    <section id="s2st3" title="Who and what next">
+        <element id="etr7d" kind="button" label="Follow, Add followers">
+            <shows>who follows the record</shows>
+            <interaction>Follow or Unfollow, what of it to be told of, or others added</interaction>
+            <response>followers hear of new messages, notes and activities, and of changes if they asked for
+                it</response>
+            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#follow:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#unfollow:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#addFollowers:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#searchUsers:any"/>
+        </element>
+        <element id="ebq18" kind="form" label="Schedule activity">
+            <shows>what is planned for the record: a call, an email, a to-do or a meeting, with its day and who does
+                it</shows>
+            <interaction>one planned; by who planned it or is to do it, changed, cancelled or marked as done with
+                what came of it, and the next one planned with that</interaction>
+            <response>it is among the tasks of who is to do it; what came of it is a note on the record</response>
+            <link type="designs" ref="story/WorkOnRecord#a3kjj"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#scheduleActivity:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#updateActivity:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#markDone:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#cancelActivity:any"/>
+        </element>
+    </section>
+    <section id="scuni" title="Files">
+        <element id="ew29g" kind="table" label="Files">
+            <shows>the files of the record with their type, size, who added them and when; a picture, a document or
+                a sheet is looked at without leaving the record</shows>
+            <interaction>files dropped or chosen, with a type and a description; or copied from Files; one or all of
+                them downloaded; one removed by who added it or who may change the record</interaction>
+            <response>what is removed is in the trash</response>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#upload:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#addFromFiles:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#remove:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#download:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#preview:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#downloadZip:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RecordFilesTui.xml#RecordFilesTuiList"/>
+        </element>
+        <element id="e8del" kind="table" label="Versions">
+            <shows>the versions of a file, with who made them and what changed</shows>
+            <interaction>a new version uploaded, or an earlier one restored as the newest</interaction>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#versions:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#uploadVersion:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#restoreVersion:any"/>
+        </element>
+    </section>
+</screen-outline>

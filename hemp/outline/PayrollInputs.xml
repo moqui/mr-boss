@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Hours for pay and adjustments" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What a pay run pays from. Payroll prepares it; a manager can read the hours of their reports, never
+        amounts.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/HoursForPay.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Payroll/PayAdjustments.xml"/>
+    <section id="scrw1" title="Hours for pay">
+        <element id="eebkb" kind="table" label="Hours for pay">
+            <shows>for each employee the hours planned, present, sent and approved, the leave, and what keeps them
+                from being paid</shows>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ay89u"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#apdw4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#FindReconciliation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#ReconciliationList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#DayRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#SheetRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#LeaveRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#InputRows"/>
+        </element>
+        <element id="ev2r3" kind="form" label="Prepare">
+            <response>approved hours, leave, pieces and claims are taken once; what changed since is taken anew; an
+                employee with an unapproved week or a missing time is left out</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ay89u"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#PrepareInputs"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/HoursForPay.xml#prepareInputs:any"/>
+        </element>
+        <element id="e2mdz" kind="form" label="Resolve a day">
+            <interaction>the hours or pieces to be paid for a day, the reason and what proves it</interaction>
+            <response>it waits for a payroll approver; then only these hours count for the day</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#apdw4"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HoursForPay.xml#ResolveInput"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/HoursForPay.xml#resolveInput:any"/>
+        </element>
+    </section>
+    <section id="s251r" title="Pay adjustments">
+        <element id="eqy7k" kind="form" label="New adjustment">
+            <interaction>a bonus or a deduction, once or in each period until a day, or an advance taken back; with
+                the reason</interaction>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#NewAdjustment"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#storeAdjustment:any"/>
+        </element>
+        <element id="eegwp" kind="table" label="Pay adjustments">
+            <response>approved by a payroll approver, never by who made it or whom it is for</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#FindAdjustments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#AdjustmentList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#ApproveSelected"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#EditAdjustment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#WithdrawAdjustment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#RefuseAdjustment"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#changeAdjustment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#decideAdjustment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#approveSelected:any"/>
+        </element>
+        <element id="en6yx" kind="form" label="Correct">
+            <interaction>the difference to something that was paid already, and why</interaction>
+            <response>a new adjustment, approved like any other; what was paid stays as it was</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#akcp5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#CorrectAdjustment"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAdjustments.xml#storeAdjustment:any"/>
+        </element>
+    </section>
+</screen-outline>

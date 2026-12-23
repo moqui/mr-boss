@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     (ironstone.warehouse.FacilityServices.get#FacilityChoices) and the createFacility transition with its NewFacility
     dialog, which Facilities and FacilityDetail's Children tab share. A screen includes each transition it uses by name
     and the section; a parentFacilityId in its context is the new facility's parent. -->
+<!-- hemp: mr-boss:outline/FacilityRecord mr-boss:outline/WarehouseFacilities -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="facilityChoices" read-only="true">

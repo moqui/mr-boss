@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Store" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A store, with a tab for each part of it. A store manager changes it; others read it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/StoreDetail/History.xml"/>
+    <section id="srixq" title="Store">
+        <element id="e4sea" kind="table" label="Readiness">
+            <shows>each thing a store needs before it opens, whether it is there, and a link to where it is put
+                right</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#au89t"/>
+            <link type="target" ref="outline/CheckoutSettings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#Readiness"/>
+        </element>
+        <element id="ep2za" kind="form" label="General">
+            <interaction>name, organization, currency, language, sales channel, and after how many minutes an order
+                is approved by itself</interaction>
+            <response>a change of these, but for the name, needs a reason; once the store has orders, its
+                organization stays. How its orders reserve stock is shown, and is set in Warehouse</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#assg5"/>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#StoreGeneral"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#StoreReservationView"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#saveStore:any"/>
+        </element>
+        <element id="etprn" kind="form" label="Clone store">
+            <interaction>what to copy; the warehouses, staff and tax gateway it takes over confirmed</interaction>
+            <response>the new store shows nothing yet, and has no site, customers, promotions, ways to pay or
+                deliver, or credentials of the first</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#assg5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#CloneStoreForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#CloneSections"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#CloneReferenceList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#cloneStore:any"/>
+        </element>
+        <element id="eijrn" kind="link" label="Print summary, Export summary (CSV)">
+            <response>it tells which gateways are used, never their credentials</response>
+            <link type="designs" ref="story/TendStores#ax4w5"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#printSummary:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#exportSummary:get"/>
+        </element>
+        <element id="edhze" kind="table" label="History">
+            <shows>the latest changes, with what it was before, by whom and why</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/History.xml#StoreHistory"/>
+        </element>
+    </section>
+</screen-outline>

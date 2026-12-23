@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Rates" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What an hour costs a customer and what the person gets for it. Projects shows it to those who
+        manage money, People to payroll.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Billing/Rates.xml"/>
+    <section id="sseq3" title="Rates">
+        <element id="ectgi" kind="table" label="Client billing, Worker pay, Labor costing">
+            <shows>each rate with the project, person, kind of work or position it is for, and its days</shows>
+            <interaction>days or amount changed, or a rate ended</interaction>
+            <response>what an employee is paid is seen and changed only by payroll; an amount changed here also
+                counts for time not invoiced yet; labor costing rates are only read here</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#RateList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#EditRate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#saveRate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#endRate:any"/>
+        </element>
+        <element id="esn3h" kind="form" label="New rate">
+            <interaction>for whom, for what, from which day and the amount</interaction>
+            <response>what a rate is for is not changed later: it is ended and another one made; one shared by all
+                organizations only by the administrator</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#NewRate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#saveRate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#people:any"/>
+        </element>
+        <element id="eynpb" kind="form" label="Which rate">
+            <shows>the rates that apply then, and why these</shows>
+            <interaction>a person, a project or work item, the kind of work and a day</interaction>
+            <link type="designs" ref="story/FollowProjects#ay1gr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Rates.xml#WhichRate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Rates.xml#whichRate:any"/>
+        </element>
+    </section>
+</screen-outline>

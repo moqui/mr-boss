@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Resource calendar and blackouts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>When rooms and equipment are taken, and when they are kept free on purpose.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendarTui.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Scheduling/Blackouts.xml"/>
+    <link type="code" file="template/MaintenanceSchedulingParts.xml"/>
+    <section id="smudh" title="Resource calendar">
+        <element id="ee4ad" kind="table" label="Resource calendar">
+            <shows>over a day or a week what is booked, asked for, blocked and out of service, for the rooms and
+                equipment the user looks after or approves for</shows>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="target" ref="outline/RoomsAndEquipment"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml#resources:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml#bookings:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendarTui.xml#ResourceCalendarTuiResources"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendarTui.xml#ResourceCalendarTuiIntervals"/>
+        </element>
+        <element id="ec2ti" kind="form" label="Book, Cancel">
+            <interaction>a time booked for oneself, or an own booking cancelled</interaction>
+            <response>the same rules hold as for everyone</response>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml#bookSlot:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/ResourceCalendar.xml#cancelBooking:any"/>
+        </element>
+    </section>
+    <section id="seq1k" title="Blackouts">
+        <element id="ef5ac" kind="table" label="Blackouts">
+            <shows>the times planned, with the reason, who planned them and the bookings they fall on; also the time
+                production takes a work center off; as a list or a calendar</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#alita"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/Blackouts.xml#BlockFind"/>
+        </element>
+        <element id="e65fw" kind="form" label="Plan blackout">
+            <interaction>a room, a building with its rooms or a piece of equipment, from when to when and
+                why</interaction>
+            <response>new bookings in that time are refused, those made before are kept and pointed out. For
+                supervisors and those who look after booking rules</response>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#alita"/>
+        </element>
+        <element id="ext7t" kind="form" label="Correct, End">
+            <response>one that has not begun is withdrawn, one in effect ends now; what was planned first is kept on
+                record</response>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#alita"/>
+        </element>
+    </section>
+</screen-outline>

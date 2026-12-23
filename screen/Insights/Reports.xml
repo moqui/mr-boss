@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     A catalog report is an owner's screen: scheduling one for a group waits for its owner to register it as a legacy
     adapter (the framework's ReportLegacyAdapter, P7); dashboards and digests are scheduled in Scheduled reports. P4 replaced the legacy saved-report picker this screen held (F20); saved
     work is SavedReports. -->
+<!-- hemp: mr-boss:outline/InsightsReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Reports" default-menu-index="6" menu-image="sym_o_summarize" menu-image-type="icon">
 
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="reportDate_from"/>
     <parameter name="reportDate_thru"/>
 
+    <!-- hemp: mr-boss:outline/InsightsReports#exhpr -->
     <transition name="pin" method="post">
         <service-call name="ironstone.insights.RegistryServices.store#ReportPins"
                 in-map="{entryId:entryId, pinned:pinned, expectedRevision:expectedRevision}"/>
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="pinnedOnly"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/InsightsReports#e5w0f -->
     <transition name="openReport">
         <!-- the range (reportDate, half-open) goes to the owner as its first and last days, the last inclusive; a report with
             no start takes the as-of day (thruDate) alone, one with no end its first day (fromDate) alone. A caller that posts
@@ -71,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the fiscal periods of the organization chosen in the options, as it changes (ACC-UI-042): get#ReportOptions checks
         the entry and the organization -->
+    <!-- hemp: mr-boss:outline/InsightsReports#e5w0f -->
     <transition name="periodChoices" read-only="true">
         <actions>
             <service-call name="ironstone.insights.RegistryServices.get#ReportOptions" out-map="periodOptions"
@@ -125,6 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                         style="text-caption m-muted q-mb-none"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/InsightsReports#e3t9t -->
         <form-single name="ReportFind" transition="." map="findValues">
             <field name="text"><default-field title="Find a report"><text-line size="24"/></default-field></field>
             <field name="ownerApp">
@@ -161,6 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label type="p" style="text-negative" condition="optionsFailure" text="${optionsFailure}"/>
                         <section name="ReportContextShown" condition="options"><widgets>
+                            <!-- hemp: mr-boss:outline/InsightsReports#e5w0f -->
                             <form-single name="ReportContext" transition="openReport" map="contextValues">
                                 <field name="entryId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId" hide="!optionFields.organizationPartyId">
@@ -198,6 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/InsightsReports#e3t9t -->
                 <form-list name="ReportCatalog" list="reports" skip-form="true" paginate="false">
                     <row-actions>
                         <set field="pinParameters" from="{entryId:entryId, pinned:(!pinned).toString(), expectedRevision:pinRevision,

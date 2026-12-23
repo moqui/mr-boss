@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The invoices chosen on Invoices, to send, print or export together: each with its customer, total, status and
     recipients, or named as not available; the batch (mantle.account.InvoiceServices.process#InvoiceBatch) goes on past a
     failed invoice and names it in the results, with each recipient's outcome and each printed PDF. -->
+<!-- hemp: mr-boss:outline/CustomerInvoices -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Invoice batch"
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="sourceVersions"/>
     <parameter name="toAddresses"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/CustomerInvoices#e5lhs -->
     <transition name="processBatch">
         <actions>
             <set field="invoiceIdList"
@@ -56,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CustomerInvoices#e5lhs -->
     <transition name="exportInvoices" read-only="true">
         <actions>
             <service-call name="ironstone.accounting.ReceivableServices.get#InvoiceBatchContext"
@@ -67,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an invoice the batch printed no PDF for (not selected, failed, another operation's) answers 404 with the reason, not
         an empty 200 (ACC-UI-038) -->
+    <!-- hemp: mr-boss:outline/CustomerInvoices#eb5gq -->
     <transition name="downloadPrintedInvoice" read-only="true">
         <actions>
             <script><![CDATA[
@@ -123,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="exportParameters"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CustomerInvoices#e5lhs -->
                         <form-list name="InvoiceBatchReview" list="batchRows" skip-form="true" paginate="false">
                             <field name="invoiceId">
                                 <header-field title="Invoice"/>
@@ -186,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Send or print"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/CustomerInvoices#e5lhs -->
                                 <form-single name="InvoiceBatchConfirm" transition="processBatch" map="context">
                                     <field name="organizationPartyId" from="organizationPartyId">
                                         <default-field title="">
@@ -239,6 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link url="." text="Send again" link-type="anchor-button" parameter-map="againParameters"/>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerInvoices#eb5gq -->
                                 <form-list name="InvoiceBatchResults" list="batchResults" skip-form="true" paginate="false">
                                     <field name="invoiceId">
                                         <default-field title="Invoice">

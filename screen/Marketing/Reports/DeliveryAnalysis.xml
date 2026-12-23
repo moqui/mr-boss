@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     delivered needs a receipt), bounces and complaints, and the engagement of the accepted recipients who allowed tracking (unique opens and
     clicks, automated fetches apart, conversions), each rate with its denominator; an experiment's variants beside. A report reader's;
     Mantle checks again. CSV of each list; print. -->
+<!-- hemp: mr-boss:outline/MarketingReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Delivery analysis" default-menu-index="2" menu-image="sym_o_outgoing_mail" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -69,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="." text="Print" icon="sym_o_print" target-window="_blank" condition="report" parameter-map="printParameters"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/MarketingReports#eaqj3 -->
         <form-single name="ReportOptions" transition="." map="optionValues">
             <field name="organizationPartyId">
                 <default-field title="Organization"><drop-down allow-empty="true">
@@ -105,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box condition="sendRows.length">
                     <box-header title="Delivery by send"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MarketingReports#ey5dq -->
                         <form-list name="DeliveryMeasures" list="sendRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="sendName">
                                 <conditional-field title="Send" condition="sendPath">
@@ -134,6 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box condition="sendRows.length">
                     <box-header title="Engagement"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MarketingReports#ey5dq -->
                         <form-list name="EngagementMeasures" list="sendRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="sendName"><default-field title="Send"><display/></default-field></field>
                             <field name="trackedAcceptedCount" align="right"><default-field title="Tracked accepted" tooltip="Accepted recipients who allowed tracking: the denominator of the rates"><display/></default-field></field>
@@ -153,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box condition="variantRows.length">
                     <box-header title="Experiment variants"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MarketingReports#em4ol -->
                         <form-list name="VariantMeasures" list="variantRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="campaignSendId"><default-field title="Send"><display/></default-field></field>
                             <field name="variantLabel"><default-field title="Variant"><display/></default-field></field>

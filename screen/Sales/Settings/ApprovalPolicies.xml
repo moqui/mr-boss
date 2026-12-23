@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     an approver other than its author, which the page says. The approval preview of a quote (preview#Quote) shows here when a quote
     is named (orderId, from OrderDetail's Approval box), with each rule's inputs and the approver it needs; a floor's cost is never
     shown. SALES_CONFIGURE, which Mantle checks with the organization. -->
+<!-- hemp: mr-boss:outline/QuoteApprovalRules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Approval rules" default-menu-index="8"
         default-menu-include="ec.user.hasPermission('SALES_CONFIGURE')">
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="includeEnded"/>
     <parameter name="orderId"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
+    <!-- hemp: mr-boss:outline/QuoteApprovalRules#edytu -->
     <transition name="storeRule">
         <actions>
             <service-call name="mantle.order.SalesApprovalServices.store#SalesApprovalPolicy"
@@ -84,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="rulesFound"
                         disable-condition="!found.canConfigure"
                         disable-message="Needs sales settings access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/QuoteApprovalRules#edytu -->
                     <form-single name="NewRule" transition="storeRule" map="newRule">
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="purposeEnumId">
@@ -129,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/QuoteApprovalRules#edqbx -->
         <form-single name="RulesFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -146,6 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box condition="preview">
             <box-header title="Approval of quote ${orderId} · revision ${preview?.orderRevision}"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/QuoteApprovalRules#epkza -->
                 <form-list name="ApprovalPreview" list="previewRows" skip-form="true" paginate="false">
                     <field name="ruleText"><default-field title="Rule"><display/></default-field></field>
                     <field name="inputsText"><default-field title="What meets it"><display/></default-field></field>
@@ -169,6 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <label type="p" style="text-caption m-muted q-px-sm" condition="!found.configured"
                         text="No quote rule is in effect: a manual price on a quote needs an approver other than the one who entered it."/>
+                <!-- hemp: mr-boss:outline/QuoteApprovalRules#edqbx -->
                 <form-list name="ApprovalRules" list="ruleList" skip-form="true" paginate="false">
                     <field name="ruleText">
                         <default-field title="Rule">
@@ -188,6 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field title="">
                             <container-dialog id="EditRule_${approvalPolicyId}" button-text="Edit" icon="sym_o_edit" type="default" width="560"
                                     title="Change ${ruleText}" condition="!ended &amp;&amp; found.canConfigure">
+                                <!-- hemp: mr-boss:outline/QuoteApprovalRules#ey1ft -->
                                 <form-single name="EditRule" transition="storeRule"
                                         map="{approvalPolicyId:approvalPolicyId, revision:revision, organizationPartyId:organizationPartyId,
                                             discountPercent:discountPercent, thresholdAmount:thresholdAmount, currencyUomId:currencyUomId,
@@ -234,6 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="EndRule_${approvalPolicyId}" button-text="End" icon="sym_o_event_busy" type="danger" width="480"
                                     title="End ${ruleText}" condition="!ended &amp;&amp; found.canConfigure">
+                                <!-- hemp: mr-boss:outline/QuoteApprovalRules#ey1ft -->
                                 <form-single name="EndRule" transition="storeRule"
                                         map="{approvalPolicyId:approvalPolicyId, revision:revision, endPolicy:'Y'}">
                                     <field name="approvalPolicyId"><default-field><hidden/></default-field></field>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Returns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Goods that come back from customers or go back to suppliers. Warehouse takes in and sends out; who
+        authorizes a return works in Customer Service or Purchasing, and who settles it in Accounting.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Returns.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Returns/Returns.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Returns/ReturnSlip.xml"/>
+    <link type="code" file="template/WarehouseReturnParts.xml"/>
+    <link type="code" file="template/WarehouseReturnDetail.xml"/>
+    <section id="sh1yt" title="Returns">
+        <element id="ew467" kind="table" label="Returns">
+            <shows>each with its direction, whether it is authorized, what was received or sent, inspected and
+                settled</shows>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#azpl2"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#aia9d"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Returns/Returns.xml#ReturnList"/>
+        </element>
+        <element id="e8kab" kind="form" label="New return">
+            <interaction>from a customer with the order it came with, or to a supplier</interaction>
+            <response>a customer's return is for people who may receive, one to a supplier for the quality
+                manager</response>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa"/>
+        </element>
+    </section>
+    <section id="sxg9y" title="Return">
+        <element id="e90h5" kind="link" label="Return">
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/ReturnRecord"/>
+        </element>
+        <element id="ez5ma" kind="table" label="Eligible items, Items">
+            <shows>what may still go back of what was invoiced or received, and what is on the return</shows>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa"/>
+        </element>
+        <element id="eebzv" kind="button" label="Submit for authorization, Create return shipment">
+            <response>it is authorized by someone in Customer Service or Purchasing, not here; the shipment is
+                created after that, by who may receive or the quality manager</response>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#avskd"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa"/>
+        </element>
+    </section>
+    <section id="stl1y" title="Return shipment">
+        <element id="e5mcd" kind="table" label="Return items">
+            <interaction>what arrived and is kept, and what is refused at the door with a reason</interaction>
+            <response>what is kept goes to quarantine for its inspection; for people who may receive</response>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#azpl2"/>
+        </element>
+        <element id="ew44w" kind="table" label="Send back">
+            <interaction>the stock to send for each item</interaction>
+            <response>for people who may issue stock; stock held in quarantine goes back only if its inspection
+                decided that, and only by the quality manager</response>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#aia9d"/>
+        </element>
+        <element id="eol7z" kind="form" label="Ship">
+            <interaction>the carrier's tracking number, if there is one</interaction>
+            <response>for people who may ship</response>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#avskd"/>
+        </element>
+        <element id="e0wie" kind="link" label="Print RMA receiving slip, Print supplier-return slip">
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Returns/ReturnSlip.xml#SlipLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Returns/ReturnSlip.xml#SlipReceiptRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Returns/ReturnSlip.xml#SlipIssueRows"/>
+        </element>
+    </section>
+</screen-outline>

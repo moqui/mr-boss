@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     (get#ProductionSchedule for the plant and days) as of now, with its work centers (slots, calendar, offline times), every
     operation with its work order, product, dates, hours, status and conflicts, and the conflicts listed; the operations list
     exports as CSV. A print (html-print) opened from the schedule's Snapshot; it renders in every mode. -->
+<!-- hemp: mr-boss:outline/ProductionSchedule -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Schedule snapshot" default-menu-include="false">
     <parameter name="plantId"/>
@@ -58,12 +59,14 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p"/>
                 <label text="${snapshotRows.length} operations, ${(snapshot.conflictList || []).length} conflicts${snapshot.truncated ? '; only the first 300 operations' : ''}"
                         type="p" style="m-muted"/>
+                <!-- hemp: mr-boss:outline/ProductionSchedule#e1gdm -->
                 <form-list name="SnapshotCenters" list="laneRows" skip-form="true" paginate="false">
                     <field name="facilityName"><default-field title="Work center"><display/></default-field></field>
                     <field name="slots" align="right"><default-field title="Slots"><display/></default-field></field>
                     <field name="calendarText"><default-field title="Work calendar"><display/></default-field></field>
                     <field name="offlineText"><default-field title="Offline"><display/></default-field></field>
                 </form-list>
+                <!-- hemp: mr-boss:outline/ProductionSchedule#e1gdm -->
                 <form-list name="SnapshotOperations" list="snapshotRows" skip-form="true" paginate="false" show-csv-button="true">
                     <field name="workCenter"><default-field title="Work center"><display/></default-field></field>
                     <field name="operation"><default-field title="Operation"><display/></default-field></field>

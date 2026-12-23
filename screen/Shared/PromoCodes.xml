@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     numbered, previewed first with its collisions, then made code by code under an operation key, each failure named).
     The context is the mounting app's registration (service/ironstone/shared/PromotionApps.js; impl-marketing
     P19, F22): Commerce's and Marketing's. -->
+<!-- hemp: mr-boss:outline/PromoCodes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Promotion codes" default-menu-index="2">
     <parameter name="storePromotionId"/>
@@ -43,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <transition-include name="promotionOptions" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/PromoCodes#eeqxb -->
     <transition name="createCode">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#PromoCode" out-map="saved"
@@ -58,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the batch's preview: the page again with the dialog open on its result -->
+    <!-- hemp: mr-boss:outline/PromoCodes#e5uz3 -->
     <transition name="previewCodes">
         <actions>
             <set field="generatePreview" value="Y"/>
@@ -70,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="genUseLimitPerCode"/><parameter name="genUseLimitPerCustomer"/><parameter name="genRequireParty"/>
         </default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/PromoCodes#e5uz3 -->
     <transition name="generateCodes">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.generate#PromoCodes" out-map="generated"
@@ -134,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row q-gutter-sm">
                 <container-dialog id="GenerateCodes" button-text="Generate codes" icon="sym_o_auto_awesome" width="760"
                         title="Generate promotion codes" condition="can.promotionEdit">
+                    <!-- hemp: mr-boss:outline/PromoCodes#e5uz3 -->
                     <form-single name="GenerateCodesForm" transition="previewCodes" map="generateValues">
                         <field name="storePromotionId"><default-field><hidden/></default-field></field>
                         <field name="genPromotionId">
@@ -168,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label type="p" style="text-negative" condition="previewError" text="${previewError}"/>
                     <section name="GeneratePreview" condition="previewText"><widgets>
                         <label type="p" style="q-mt-md text-weight-medium" text="${previewText}"/>
+                        <!-- hemp: mr-boss:outline/PromoCodes#e5uz3 -->
                         <form-single name="GenerateCodesConfirm" transition="generateCodes" map="generateValues">
                             <field name="genPromotionId"><default-field><hidden/></default-field></field>
                             <field name="genCount"><default-field><hidden/></default-field></field>
@@ -189,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
                 <container-dialog id="NewCode" button-text="New code" icon="sym_o_add" type="primary" width="640"
                         title="New promotion code" condition="can.promotionEdit">
+                    <!-- hemp: mr-boss:outline/PromoCodes#eeqxb -->
                     <form-single name="NewCodeForm" transition="createCode" map="newCode">
                         <field name="newStorePromotionId">
                             <default-field title="Promotion">
@@ -216,6 +223,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/PromoCodes#eeqxb -->
         <form-single name="CodeFind" transition="." map="findValues">
             <field name="storePromotionId">
                 <default-field title="Promotion">
@@ -251,6 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
         </form-single>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/PromoCodes#eeqxb -->
                 <form-list name="CodeList" list="codes" skip-form="true">
                     <field name="promoCode">
                         <default-field title="Code">

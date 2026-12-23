@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     review services the public forum's staff use. The queue is the default subscreen Moderation/Queue and one item is
     Moderation/Review. Public accounts never moderate here, even when they moderate a public site. The menu shows it only to an
     internal user who moderates a site or category (check#ModerationShown); the queue still says so to anyone who opens it. -->
+<!-- hemp: mr-boss:outline/ForumModeration -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Moderation" default-menu-index="6" menu-image="sym_o_gavel" menu-image-type="icon"
         default-menu-include="ec.service.sync().name('ironstone.comms.ModerationServices.check#ModerationShown').disableAuthz().call()?.shown === true">

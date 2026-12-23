@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     parts, the maintenance expense mapping, the technicians' labor costing rates and the preventive generation job's last result.
     Each finding names its owner's place, resolved here from its route key (fixRoute, the keys Admin.js mountRoutes gives Admin);
     a ready check needs none. The organization chosen, or each of the administrator's organizations that uses Maintenance. -->
+<!-- hemp: mr-boss:outline/MaintenanceSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Readiness" default-menu-index="6"
         default-menu-include="ec.user.hasPermission('MAINTENANCE_SETTINGS_EDIT')">
@@ -60,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Maintenance's settings are the Maintenance administrator's." type="p" style="m-muted" condition="!can.settingsEdit"/>
         <section name="ReadinessChecks" condition="can.settingsEdit">
             <widgets>
+                <!-- hemp: mr-boss:outline/MaintenanceSettings#ey81j -->
                 <form-single name="ReadinessFind" transition="." map="findValues">
                     <field name="organizationPartyId">
                         <default-field title="Organization">
@@ -80,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                         text="No organization of yours uses Maintenance yet: choose one to check it."/>
                 <container-box condition="checkRows.length">
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MaintenanceSettings#ey81j -->
                         <form-list name="ReadinessRows" list="checkRows" skip-form="true" paginate="false">
                             <field name="title"><default-field title="Check"><display/></default-field></field>
                             <field name="subject"><default-field title="Organization"><display/></default-field></field>

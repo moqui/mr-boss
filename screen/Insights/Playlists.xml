@@ -28,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     Register as display opens Admin's RegisterDevice for the playlist (a holder of ADMIN_ACCESS_MANAGE, whose service checks
     it); the devices showing each playlist are listed, read only, to a holder of ADMIN_ACCESS_VIEW or ADMIN_ACCESS_MANAGE
     (Mantle's find#SharedDevices, within their identity scope; another organization's device is not named). -->
+<!-- hemp: mr-boss:outline/InsightsWall -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Wall display" default-menu-index="4" menu-image="sym_o_slideshow" menu-image-type="icon">
 
@@ -81,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets><fail-widgets>
             <section-include name="PlaylistsHeader" location="component://tools/screen/Dashboards/Playlists.xml"/>
             <section name="PlaylistList" condition="playlistView.playlists.length"><widgets>
+                <!-- hemp: mr-boss:outline/InsightsWall#ej8x4 -->
                 <form-list name="Playlists" extends="component://tools/screen/Dashboards/Playlists.xml#Playlists" list="playlistView.playlists" skip-form="true" paginate="false">
                     <field name="sharedText"><conditional-field condition="playlistView.mayShare &amp;&amp; owned &amp;&amp; otherGroupName" title="Wall displays">
                             <link url="sharePlaylist" text="Share with wall displays" link-type="hidden-form-link"

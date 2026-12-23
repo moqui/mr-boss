@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Product labels" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Labels with the numbers products already have. Each symbol is read back before it is
+        printed.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Labels.xml"/>
+    <section id="snd0s" title="Product labels">
+        <element id="e7sbm" kind="form" label="Prepare labels">
+            <interaction>products, which of their numbers, how many copies, the template, and the price on it if
+                wanted</interaction>
+            <link type="designs" ref="story/KeepCatalog#aegi9"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Labels.xml#LabelSelection"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#prepareLabels:any"/>
+        </element>
+        <element id="e1a32" kind="table" label="Label preview">
+            <shows>each label as it will look, the product its symbol stands for, and the products no label could be
+                made for</shows>
+            <response>if a product changes after this, the labels have to be prepared again</response>
+            <link type="designs" ref="story/KeepCatalog#aegi9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Labels.xml#LabelPreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Labels.xml#LabelFindings"/>
+        </element>
+        <element id="exxrh" kind="form" label="Render PDF, Send to printer">
+            <interaction>a printable page or a PDF opened, or a printer chosen</interaction>
+            <response>a failed job can be sent again</response>
+            <link type="designs" ref="story/KeepCatalog#aegi9"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Labels.xml#RenderLabels"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Labels.xml#PrintLabels"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#renderLabels:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#printLabels:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#printable:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#download:get"/>
+        </element>
+    </section>
+</screen-outline>

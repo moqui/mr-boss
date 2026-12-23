@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     and the shortcuts (New case, Request return) arrive with their phases, each for the roles the dashboard's panels name.
     P14: each rate's change against the previous period of the same length, and for a user who works queued cases the My and
     Team split (their own cases beside their queues'), all counted in the query. -->
+<!-- hemp: mr-boss:outline/ServiceHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
     <parameter name="lookupType"/>
@@ -112,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P14: My and Team (design Home: a user who works queued cases sees their own figures beside their team's) -->
         <section name="ServiceMetricsSplit" condition="splitRows.length">
             <widgets>
+                <!-- hemp: mr-boss:outline/ServiceHome#entbj -->
                 <form-list name="ServiceMetricsSplit" list="splitRows" skip-form="true" paginate="false">
                     <field name="label"><default-field title="Measure"><display/></default-field></field>
                     <field name="myText" align="right"><default-field title="My cases"><display/></default-field></field>
@@ -134,6 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link url="${sharedLinks['Cases/Cases']}" text="All my cases" link-type="anchor" parameter-map="{view:'mine'}"/>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ServiceHome#e05u3 -->
                                 <form-list name="MyCaseList" list="myCases" skip-form="true" paginate="false">
                                     <field name="requestId">
                                         <default-field title="Case">
@@ -165,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Team queues"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ServiceHome#ezxei -->
                                 <form-list name="TeamQueueList" list="teamQueues" skip-form="true" paginate="false">
                                     <field name="queueName">
                                         <default-field title="Queue">
@@ -196,6 +200,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Returns awaiting approval"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ServiceHome#eon52 -->
                                 <form-list name="AwaitingReturnList" list="awaitingReturns" skip-form="true" paginate="false">
                                     <field name="returnId">
                                         <default-field title="Return">
@@ -224,6 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Approvals waiting"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ServiceHome#ey0qr -->
                                 <form-list name="ApprovalsWaitingList" list="approvalsWaiting" skip-form="true" paginate="false">
                                     <field name="title">
                                         <default-field title="Decision">

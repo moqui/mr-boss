@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/SearchEverything -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Search" default-menu-include="false">
     <!-- One search box over the authorized Mantle documents (mantle.search.UniversalSearchServices.search#Universal), and the
@@ -23,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="q"/><parameter name="entityType"/><parameter name="mode"/><parameter name="pageIndex"/>
 
     <!-- autocomplete for the search box: titles that start with the text, or whose words start with its words -->
+    <!-- hemp: mr-boss:outline/SearchEverything#evp1n -->
     <transition name="suggest" read-only="true">
         <parameter name="term"/>
         <actions>
@@ -112,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
     </actions>
     <widgets>
+        <!-- hemp: mr-boss:outline/SearchEverything#evp1n -->
         <form-single name="UniversalSearch" transition="." focus-field="q">
             <field name="q"><default-field title="" tooltip="Words match the start of words; use quotes for a phrase and field:value to search one field">
                 <text-line size="60" ac-transition="suggest" ac-min-length="2"/></default-field></field>

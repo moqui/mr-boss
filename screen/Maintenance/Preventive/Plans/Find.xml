@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     a maintenance default of its model, whose values it takes where it names none) or one facility, with a procedure or with none
     (then P14's work order is ad hoc, with the plan's name and estimate: the user's call, Nov 12); activation is on PlanDetail,
     where a missing time zone or a procedure that does not qualify is named. -->
+<!-- hemp: mr-boss:outline/PreventivePlans -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Plans" default-menu-index="1">
     <parameter name="text"/>
@@ -66,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-message="Needs maintenance planning access, which an administrator can grant.">
                     <label text="A plan starts as a draft; activate it on the plan once its time zone is set. With no procedure, its work is made from its name and estimate." type="p"
                             style="text-caption m-muted"/>
+                    <!-- hemp: mr-boss:outline/PreventivePlans#ejpn1 -->
                     <form-single name="NewPlan" transition="storePlan" map="newPlan">
                         <field name="operationKey"><default-field><hidden/></default-field></field>
                         <field name="targetKind">
@@ -162,6 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/PreventivePlans#eh09p -->
                 <form-list name="PlanList" list="scheduleList" skip-form="true" paginate="true" header-dialog="true" select-columns="true">
                     <field name="text">
                         <header-field title="Plan"><text-line/></header-field>

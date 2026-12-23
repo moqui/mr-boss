@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     moves a department's employees to another department; Mantle refuses a cycle, another employer, a stale date and a stale
     revision, and every row is ended and kept, never deleted. A reader sees the same tree with no action.
     A tree row fetched as its parent opens shows its text; a unit is opened from a row of the page (or found by name). -->
+<!-- hemp: mr-boss:outline/OrganizationUnits -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Organization" default-menu-index="2" menu-image="sym_o_account_tree" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="unitPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a level of the tree: the children of a unit on the date, in the user's scope -->
+    <!-- hemp: mr-boss:outline/OrganizationUnits#ej27t -->
     <transition name="unitChildren" read-only="true">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.find#Units" out-map="children"
@@ -41,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a new unit, or a unit's name, parent or lead: Mantle checks the editor, the scope, the dates and the revision read -->
+    <!-- hemp: mr-boss:outline/OrganizationUnits#ehibf -->
     <transition name="storeUnit">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.store#Unit" out-map="stored"
@@ -54,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P6: a unit closed from a date, a department's employees moved to another department: Mantle checks the units, positions
         and memberships left and the revision read -->
+    <!-- hemp: mr-boss:outline/OrganizationUnits#eik9z -->
     <transition name="closeUnit">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.store#Unit" out-map="closed"
@@ -66,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="unitPartyId" from="partyId"/></error-response>
     </transition>
     <!-- a team's member or lead joins, or a membership ends (a department's members are its assignments') -->
+    <!-- hemp: mr-boss:outline/OrganizationUnits#epy2i -->
     <transition name="storeMembership">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.store#Membership"
@@ -118,6 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New department or team" disable-condition="!(can.staff &amp;&amp; canEdit)"
                         disable-message="Needs HR editing access, which an administrator can grant.">
                     <label type="p" text="A department belongs to an employer or another department; a team to either or to a department. It starts under its parent on the date given."/>
+                    <!-- hemp: mr-boss:outline/OrganizationUnits#ehibf -->
                     <form-single name="NewUnit" transition="storeUnit" map="newUnit">
                         <field name="unitKind">
                             <default-field title="Kind">
@@ -164,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="Departments and teams under each employer you read, as of a date. Open a unit for its parents and members."
                         type="p" style="text-caption m-muted"/>
+                <!-- hemp: mr-boss:outline/OrganizationUnits#ej27t -->
                 <form-single name="FindUnits" transition="." map="findValues">
                     <field name="organizationPartyId">
                         <default-field title="Employer">
@@ -191,6 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <widgets>
                         <container-box>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OrganizationUnits#ej27t -->
                                 <form-list name="OrganizationTree" list="units" views="tree,list" skip-form="true" paginate="false">
                                     <view-tree parent-field="parentPartyId" key-fields="partyId" child-count-field="childCount"
                                             children-transition="unitChildren"/>
@@ -235,6 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditUnitDialog" button-text="Edit" icon="sym_o_edit" type="default" width="640"
                                         title="Edit ${unit.organizationName}" condition="isUnit &amp;&amp; unit.canEdit">
                                     <label type="p" text="A move goes under another unit of the same employer and a new lead takes over, each from the date given; the rows before are kept."/>
+                                    <!-- hemp: mr-boss:outline/OrganizationUnits#eik9z -->
                                     <form-single name="EditUnit" transition="storeUnit" map="editUnit">
                                         <field name="partyId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -274,6 +283,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="CloseUnitDialog" button-text="Close unit" icon="sym_o_block" type="default" width="600"
                                         title="Close ${unit.organizationName}" condition="isUnit &amp;&amp; unit.canEdit">
                                     <label type="p" text="${unit.organizationName} closes from the date given and leaves the tree; its record stays. ${unit.unitKind == 'department' ? 'Its people move to the department you choose. Move or end its positions, and the units under it, first.' : 'Its memberships end.'}"/>
+                                    <!-- hemp: mr-boss:outline/OrganizationUnits#eik9z -->
                                     <form-single name="CloseUnit" transition="closeUnit"
                                             map="{partyId: unit.partyId, expectedRevision: unit.revision}">
                                         <field name="partyId"><default-field><hidden/></default-field></field>
@@ -304,6 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         style="text-caption m-muted" condition="!isUnit"/>
                                 <section name="UnitParentsSection" condition="parents.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/OrganizationUnits#eik9z -->
                                         <form-list name="UnitParents" list="parents" skip-form="true" paginate="false">
                                             <field name="parentName"><default-field title="Belongs to"><display/></default-field></field>
                                             <field name="fromDateText"><default-field title="From"><display/></default-field></field>
@@ -332,6 +343,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <container-dialog id="AddMemberDialog" button-text="Add member" icon="sym_o_person_add" type="default" width="600"
                                                 title="Add a member to ${unit.organizationName}" condition="unit.membersEditable">
                                             <label type="p" text="A member is an employee or agent (a contractor) of ${unit.employerName}; membership changes no employment. A new lead's predecessor stays on as a member."/>
+                                            <!-- hemp: mr-boss:outline/OrganizationUnits#epy2i -->
                                             <form-single name="AddMember" transition="storeMembership" map="{unitPartyId:unit.partyId, memberRole:'member'}">
                                                 <field name="unitPartyId"><default-field><hidden/></default-field></field>
                                                 <field name="partyId">
@@ -356,6 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-body-nopad>
                                         <section name="TeamMembersSection" condition="members.length">
                                             <widgets>
+                                                <!-- hemp: mr-boss:outline/OrganizationUnits#epy2i -->
                                                 <form-list name="TeamMembers" list="members" skip-form="true" paginate="false">
                                                     <field name="personName">
                                                         <default-field title="Person">
@@ -378,6 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                                     width="520" title="End ${personName}'s membership"
                                                                     condition="unit.membersEditable &amp;&amp; state !== 'ended'">
                                                                 <label type="p" text="${personName} leaves ${unit.organizationName} on the date given; the membership stays on record."/>
+                                                                <!-- hemp: mr-boss:outline/OrganizationUnits#epy2i -->
                                                                 <form-single name="EndMember" transition="storeMembership"
                                                                         map="{unitPartyId:unit.partyId, partyRelationshipId:partyRelationshipId, expectedRevision:revision}">
                                                                     <field name="unitPartyId"><default-field><hidden/></default-field></field>

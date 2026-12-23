@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Stock policies" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How the organization and each of its facilities work with stock. What a facility does not set comes
+        from the organization. Each change counts from a day and has a reason, and earlier policies stay as they were.
+        Everyone in Warehouse can read them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/Index.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/StockPolicies.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/StockPolicies/OperationPolicy.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/StockPolicies/TrackingPolicy.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/StockPolicies/ProductTrackingExceptions.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/StockPolicies/PolicyPreview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml"/>
+    <link type="code" file="template/WarehousePolicyParts.xml"/>
+    <section id="spsf7" title="Stock policies">
+        <element id="e6beo" kind="table" label="Warehouse settings">
+            <shows>each kind of rule with what is in effect at the facility, and who may change it</shows>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/Index.xml#SettingsIndex"/>
+        </element>
+        <element id="ee8f0" kind="form" label="Show policy">
+            <interaction>a facility, or the organization itself</interaction>
+            <link type="designs" ref="story/RunWarehouse#aa2p4"/>
+        </element>
+        <element id="exbbf" kind="form" label="Change operations">
+            <interaction>in how many steps goods come and go, the locations for that, how much more than ordered may
+                come or go, what happens when stock is short, blind counts and automatic printing</interaction>
+            <response>for the warehouse manager</response>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+        </element>
+        <element id="e0wt6" kind="form" label="Change tracking">
+            <interaction>whether lots or serial numbers are required, how they look, how long goods keep, when to
+                warn, whether expired stock is blocked and whether receipts are inspected</interaction>
+            <response>for the warehouse manager; a facility cannot lift a block on expired stock that the
+                organization set</response>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/TrackingPolicy.xml#TrackingPolicy"/>
+            <field id="fcc4l" label="Block expired stock">
+                <link type="maps" artifact="field:mantle.facility.WarehousePolicy.expiryBlock"/>
+            </field>
+        </element>
+        <element id="eb0rg" kind="table" label="Product tracking exceptions">
+            <shows>the products with rules of their own</shows>
+            <response>a stock planner may add these too</response>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/ProductTrackingExceptions.xml#Exceptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/ProductTrackingExceptions.xml#NewExceptionForm"/>
+        </element>
+        <element id="ei59c" kind="table" label="Count schedule">
+            <interaction>locations or products counted every so many days, once a year, or a location when it
+                becomes empty; who counts and whether blind</interaction>
+            <response>for the warehouse manager</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a7oje"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#CountScheduleList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#AddCountSchedule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#EndCountSchedule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#storeCountSchedule:any"/>
+            <field id="frdve" label="Every how many days">
+                <link type="maps" artifact="field:mantle.facility.CountSchedule.frequencyDays"/>
+            </field>
+        </element>
+        <element id="ef9t3" kind="form" label="Policy in effect">
+            <shows>every value with where it was set: organization, facility, store or product</shows>
+            <interaction>a facility, a product, a store and a day</interaction>
+            <link type="designs" ref="story/RunWarehouse#aa2p4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/PolicyPreview.xml#PreviewFor"/>
+        </element>
+        <element id="e0ro0" kind="table" label="Policies set here">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+        </element>
+    </section>
+</screen-outline>

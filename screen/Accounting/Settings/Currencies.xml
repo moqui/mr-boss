@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     from the organization's rate provider as proposals a finance administrator accepts or rejects
     (mantle.ledger.CurrencyServices). This is the only writer of either; postings convert to the base currency at these
     rates. -->
+<!-- hemp: mr-boss:outline/ExchangeRates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Currencies"
         default-menu-index="5"
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/ExchangeRates#e16oj -->
     <transition name="rate">
         <actions>
             <service-call name="mantle.ledger.CurrencyServices.store#Rate" in-map="context" out-map="result"/>
@@ -33,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ExchangeRates#ewg6e -->
     <transition name="currency">
         <actions>
             <service-call name="mantle.ledger.CurrencyServices.store#Currency" in-map="context" out-map="result"/>
@@ -41,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- no transaction: refresh#Rates asks the provider outside one and writes its proposals in their own -->
+    <!-- hemp: mr-boss:outline/ExchangeRates#ef9fm -->
     <transition name="fetchRates" begin-transaction="false">
         <actions>
             <set field="chosenUomIds"
@@ -54,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ExchangeRates#ef9fm -->
     <transition name="acceptRates">
         <actions>
             <service-call name="mantle.ledger.CurrencyServices.accept#RateProposals" out-map="result"
@@ -66,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ExchangeRates#ef9fm -->
     <transition name="rejectRates">
         <actions>
             <service-call name="mantle.ledger.CurrencyServices.reject#RateProposals" out-map="result"
@@ -77,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ExchangeRates#e5gvn -->
     <transition name="import">
         <actions>
             <service-call name="mantle.ledger.CurrencyServices.import#Rates" in-map="context" out-map="result"/>
@@ -119,6 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                             title="Add a dated exchange rate"
                             disable-condition="!rateAccess.mayStoreRates"
                             disable-message="${rateAccess.rateAccessText}">
+                        <!-- hemp: mr-boss:outline/ExchangeRates#e16oj -->
                         <form-single name="ExchangeRate" transition="rate">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>
@@ -180,6 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-single>
                     </container-dialog>
                     <container-dialog id="NewCurrencyDialog" button-text="New currency" icon="sym_o_add" title="New currency">
+                        <!-- hemp: mr-boss:outline/ExchangeRates#ewg6e -->
                         <form-single name="Currency" transition="currency">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>
@@ -218,6 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
                             icon="sym_o_sync"
                             title="Fetch the day's rates from the provider"
                             condition="rateProviderName">
+                        <!-- hemp: mr-boss:outline/ExchangeRates#ef9fm -->
                         <form-single name="FetchRates" transition="fetchRates">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>
@@ -254,6 +264,7 @@ along with this software (see the LICENSE.md file). If not, see
                             title="Import exchange rates from CSV"
                             disable-condition="!rateAccess.mayStoreRates"
                             disable-message="${rateAccess.rateAccessText}">
+                        <!-- hemp: mr-boss:outline/ExchangeRates#e5gvn -->
                         <form-single name="ImportRates" transition="import">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>
@@ -286,6 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         row.success).length} stored, ${importResults.filter(row =&gt;
                                         !row.success).length} refused"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/ExchangeRates#e5gvn -->
                                 <form-list name="RateImportResults"
                                         list="importResults"
                                         skip-form="true"
@@ -326,6 +338,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Proposed rates: ${proposals.length} to accept or reject"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ExchangeRates#ef9fm -->
                                 <form-list name="RateProposals"
                                         list="proposals"
                                         skip-form="true"
@@ -334,6 +347,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <row-selection id-field="rateProposalId" parameter="rateProposalIdList" list-mode="true">
                                         <action>
                                             <dialog button-text="Accept selected" title="Make the selected rates active"/>
+                                            <!-- hemp: mr-boss:outline/ExchangeRates#ef9fm -->
                                             <form-single name="AcceptRates" transition="acceptRates">
                                                 <field name="organizationPartyId" from="organizationPartyId">
                                                     <default-field>
@@ -354,6 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </action>
                                         <action>
                                             <dialog button-text="Reject selected" title="Reject the selected rates"/>
+                                            <!-- hemp: mr-boss:outline/ExchangeRates#ef9fm -->
                                             <form-single name="RejectRates" transition="rejectRates">
                                                 <field name="organizationPartyId" from="organizationPartyId">
                                                     <default-field>
@@ -410,6 +425,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <label text="Exchange rates" type="h6"/>
                 <label text="No exchange rates yet. Add one, or import them from CSV." type="p" condition="!rates.length"/>
+                <!-- hemp: mr-boss:outline/ExchangeRates#e16oj -->
                 <form-list name="ExchangeRates"
                         list="rates"
                         skip-form="true"
@@ -454,6 +470,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </columns>
                 </form-list>
                 <label text="Currency units" type="h6"/>
+                <!-- hemp: mr-boss:outline/ExchangeRates#ewg6e -->
                 <form-list name="CurrencyList"
                         list="currencies"
                         skip-form="true"

@@ -31,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     its totals, impl-projects.md P6b), Money (12, ProjectDetail/Money: the budget, billing, milestone shares, invoices and order of the
     project for those who manage money, impl-projects.md P8b), Files (13) and Settings (14, managers, BOSS_PROJECTS_MANAGERS); the
     Modules box of Settings keeps which are on. A project the user may not see is "not available". -->
+<!-- hemp: mr-boss:outline/ProjectRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Project" default-menu-include="false">
 
@@ -72,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
     </subscreens>
 
     <transition name="projects"><default-response url="../List"/></transition>
+    <!-- hemp: mr-boss:outline/ProjectRecord#enbj7 -->
     <transition name="changeStatus">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.set#ProjectStatus" out-map="statusOut" in-map="{workEffortId:workEffortId, statusId:statusId}"/>
@@ -80,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectRecord#eg7kg -->
     <transition name="postUpdate">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.post#ProjectUpdate" out-map="updateOut" in-map="{workEffortId:workEffortId, healthEnumId:healthEnumId,
@@ -89,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectRecord#enbj7 -->
     <transition name="follow">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.follow#Record" out-map="followOut" in-map="{recordEntityName:'mantle.work.effort.WorkEffort', recordId:workEffortId}"/>
@@ -97,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectRecord#enbj7 -->
     <transition name="unfollow">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.unfollow#Record" out-map="followOut" in-map="{recordEntityName:'mantle.work.effort.WorkEffort', recordId:workEffortId}"/>
@@ -105,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectRecord#ek93c -->
     <transition name="cloneProject">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.create#NewProject" out-map="cloneOut" in-map="{workEffortId:newWorkEffortId, workEffortName:newWorkEffortName,
@@ -115,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectRecord#ek93c -->
     <transition name="saveAsTemplate">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.save#ProjectAsTemplate" out-map="templateOut" in-map="{baseWorkEffortId:workEffortId,
@@ -204,6 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets></section>
                         <container-dialog id="ProjectPostUpdateDialog" button-text="Post update" icon="sym_o_campaign" width="640" title="Status update of ${header.workEffortName}"
                                 condition="canChange">
+                            <!-- hemp: mr-boss:outline/ProjectRecord#eg7kg -->
                             <form-single name="PostUpdate" transition="postUpdate" focus-field="body">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="healthEnumId" from="healthToday"><default-field title="Health">
@@ -235,6 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="follow" link-type="hidden-form-link" text="Follow" icon="sym_o_visibility" condition="!isFollower" parameter-map="{workEffortId:workEffortId}"/>
                             <link url="unfollow" link-type="hidden-form-link" text="Unfollow" icon="sym_o_visibility_off" condition="isFollower" parameter-map="{workEffortId:workEffortId}"/>
                             <container-dialog id="ProjectCloneDialog" button-text="Clone" icon="sym_o_content_copy" width="520" title="A copy of ${header.workEffortName}" condition="isProjectsManager">
+                                <!-- hemp: mr-boss:outline/ProjectRecord#ek93c -->
                                 <form-single name="CloneProject" transition="cloneProject" focus-field="newWorkEffortName">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="isTemplate" from="header.isTemplate ? 'Y' : 'N'"><default-field><hidden/></default-field></field>
@@ -246,6 +255,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="ProjectTemplateDialog" button-text="Save as template" icon="sym_o_content_paste" width="520" title="A template from ${header.workEffortName}"
                                     condition="isProjectsManager &amp;&amp; !header.isTemplate">
+                                <!-- hemp: mr-boss:outline/ProjectRecord#ek93c -->
                                 <form-single name="SaveAsTemplate" transition="saveAsTemplate" focus-field="templateName">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="templateName" from="header.workEffortName + ' template'"><default-field title="Template name"><text-line size="40"/></default-field></field>

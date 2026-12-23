@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Asset" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One piece or one lot of stock, with all that happened to it. Its quantity never changes here: that
+        is what moves, counts and adjustments are for.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/AssetDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/AssetDetail/Ledger.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/AssetDetail/Reservations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/AssetDetail/Audit.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/AssetDetail/Files.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/AssetDetail/Notes.xml"/>
+    <section id="s0wrg" title="Asset">
+        <element id="ezn4e" kind="label" label="Asset">
+            <shows>product, lot or serial number, status, owner, on hand, still free to promise and location; the
+                unit cost only for those who may read financial figures</shows>
+            <interaction>on to the product's stock, its trace, its lot or its container</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+        </element>
+        <element id="eerb4" kind="link" label="Move, Record adjustment, Scrap">
+            <response>moving is for people who may move stock, the others for people who may adjust it; none is
+                offered for equipment</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aj5i4"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#auoo0"/>
+            <link type="target" ref="outline/StockAdjustment"/>
+        </element>
+        <element id="er7fv" kind="form" label="Change status">
+            <interaction>a status the stock may take now, with a reason</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aqeu3"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a23um"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/AssetDetail.xml#ChangeAssetStatus"/>
+        </element>
+        <element id="efwp2" kind="form" label="Edit details">
+            <interaction>only its name and comments</interaction>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/AssetDetail.xml#EditAsset"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/AssetDetail.xml#storeMetadata:any"/>
+        </element>
+        <element id="ercg0" kind="table" label="Ledger">
+            <shows>each change of the quantity with its source, document and reason, and the correction that
+                followed it</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/AssetDetail/Ledger.xml#AssetLedger"/>
+        </element>
+        <element id="epo5f" kind="table" label="Reservations">
+            <shows>the orders that hold it, what is still to go out for each, and what was found missing</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/AssetDetail/Reservations.xml#AssetReservations"/>
+        </element>
+        <element id="ewxhn" kind="table" label="Audit">
+            <shows>each field that was changed, by whom and when</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/AssetDetail/Audit.xml#AssetAudit"/>
+        </element>
+        <element id="e7eom" kind="table" label="Notes, Files">
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+        <element id="emfas" kind="link" label="Serial label">
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6"/>
+            <link type="target" ref="outline/WarehouseFacilities"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Buyer turns what the organization needs into orders, and follows it to the bill"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Suppliers, quotes, orders and returns are told in Mantle's stories. This is the buyer's work across
+        them.</description>
+    <activity id="aw7z4" actors="mr-mantle:Buyer">
+        <condition>When requests are approved</condition>
+        <action>gathers those that can be bought together, and chooses a supplier for each line</action>
+    </activity>
+    <activity id="as52w" actors="mr-mantle:Buyer">
+        <action>reviews the order each supplier would get, and has the orders drafted</action>
+    </activity>
+    <activity id="aosgz" actors="mr-mantle:Buyer">
+        <condition>If one of them could not be made</condition>
+        <action>puts the cause right and has it made again</action>
+    </activity>
+    <activity id="a5sej" actors="mr-mantle:Buyer">
+        <condition>Before an order is changed</condition>
+        <action>reviews what the change does, and what was received or billed already</action>
+    </activity>
+    <break/>
+    <activity id="aangn" actors="mr-mantle:Buyer">
+        <condition>If someone asks where their request is</condition>
+        <action>follows it from the request to the order, the receipt and the bill</action>
+    </activity>
+    <activity id="a8hyq" actors="mr-mantle:Buyer">
+        <condition>If a supplier's bill is held</condition>
+        <action>finds what does not agree, and asks for its release once it is settled</action>
+    </activity>
+    <activity id="agz3o" actors="mr-mantle:Buyer">
+        <condition>If a supplier answers by phone or mail</condition>
+        <action>records its quote or its confirmation for it</action>
+    </activity>
+</process-story>

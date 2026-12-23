@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="People reports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Each report is there only for those whose work it is, and the payroll register for payroll
+        alone.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Reports.xml"/>
+    <section id="s399r" title="People reports">
+        <element id="e09jv" kind="form" label="Report">
+            <interaction>the report, employer, dates or a day</interaction>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#ReportOptionsForm"/>
+        </element>
+        <element id="e3yru" kind="table" label="Headcount, Recruiting">
+            <shows>people at the start and the end, who joined and left and the turnover, with what it is a share
+                of; applications by stage and where they came from</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#HeadcountRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#FunnelRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#SourceRows"/>
+        </element>
+        <element id="e1wts" kind="table" label="Attendance, Leave, Expenses">
+            <shows>days with something missing, leave balances as of a day, and claims by state in each currency
+                apart</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#AttendanceRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#LeaveRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#ExpenseRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#ExpenseCurrencyRows"/>
+        </element>
+        <element id="e518g" kind="table" label="Qualifications, Reviews">
+            <shows>what has run out or soon will, and how far each round of reviews is</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#QualificationRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#ReviewRows"/>
+        </element>
+        <element id="e89sd" kind="table" label="Payroll register">
+            <shows>gross, deductions, net and cost of each employee by pay date</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#PayrollRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Reports.xml#PayrollCurrencyRows"/>
+        </element>
+        <element id="e27fo" kind="link" label="Export CSV">
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Reports.xml#exportCsv:get"/>
+        </element>
+        <element id="ec9ju" kind="table" label="Workforce">
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="target" ref="outline/InsightsRecord"/>
+        </element>
+    </section>
+</screen-outline>

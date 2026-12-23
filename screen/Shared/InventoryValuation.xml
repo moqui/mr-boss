@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     product, as of a day, with values only for a user with financial read (Mantle's run#InventoryValuation refuses others;
     the screen says so and links the quantity reports); revaluation and cost repair stay in Accounting's context. Mantle
     checks the organization and the permissions. -->
+<!-- hemp: mr-boss:outline/StockValue -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Inventory valuation"
@@ -52,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="reportChoices" location="component://mr-boss/template/WarehouseReportParts.xml"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <transition-include name="repairCost" location="component://mr-boss/template/AccountingInventory.xml"/>
+    <!-- hemp: mr-boss:outline/StockValue#ery9n -->
     <transition name="preview">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.preview#Revaluation" in-map="context" out-map="result"/>
@@ -64,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StockValue#ef2jl -->
     <transition name="post">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.post#Revaluation" in-map="context" out-map="result"/>
@@ -142,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Approved estimate ${standardCost.productStandardCostId} · ${standardCost.productId}" type="h6"/>
                 <label text="Review the current owned stock position. Posting records a value adjustment and its ledger entries." type="p"/>
                 <container-dialog id="ValuationAdjustmentDialog" condition="revaluationEnabled" button-text="Preview revaluation" title="Valuation adjustment" width="640">
+                    <!-- hemp: mr-boss:outline/StockValue#ery9n -->
                     <form-single name="ValuationAdjustment" transition="preview">
                         <field name="productStandardCostId">
                             <default-field>
@@ -186,6 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <widgets>
                         <label text="Affected quantity ${quantity} · value adjustment ${totalAmount} ${amountUomId}" type="h6"/>
                         <label text="${stale ? &quot;Inputs changed or the review expired. Preview again.&quot; : complete ? &quot;Reviewed inputs are complete.&quot; : &quot;Resolve the findings before posting.&quot;}" type="p"/>
+                        <!-- hemp: mr-boss:outline/StockValue#ery9n -->
                         <form-list name="RevaluationFindings" list="findings" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="recordId">
                                 <default-field title="Asset">
@@ -198,6 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                         </form-list>
+                        <!-- hemp: mr-boss:outline/StockValue#ery9n -->
                         <form-list name="RevaluationRows" list="bookRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="assetId">
                                 <default-field title="Asset">
@@ -256,6 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                         <container-dialog id="PostRevaluationDialog" button-text="Post reviewed revaluation" title="Post revaluation" condition="complete &amp;&amp; !posted" width="640">
                             <label text="Post ${totalAmount} ${amountUomId} for ${quantity} units? This creates balanced ledger entries and linked book events." type="p"/>
+                            <!-- hemp: mr-boss:outline/StockValue#ef2jl -->
                             <form-single name="PostRevaluation" transition="post">
                                 <field name="productStandardCostId">
                                     <default-field>
@@ -308,6 +315,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         link-type="anchor"
                                         condition="appRoot == 'Accounting'"
                                         parameter-map="{recordId:acctgTransId, organizationPartyId:organizationPartyId}"/>
+                                <!-- hemp: mr-boss:outline/StockValue#ef2jl -->
                                 <form-list name="RevaluationLedgerEntries" list="ledgerRows || []" skip-form="true" paginate="false">
                                     <field name="glAccountId">
                                         <default-field title="Account">

@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/BillOfMaterials -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Method" default-menu-include="false">
     <parameter name="appRoot" />
     <parameter name="productId" />
@@ -20,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId" />
     <parameter name="asOfDate" />
     <parameter name="selectedBomItemId" />
+    <!-- hemp: mr-boss:outline/BillOfMaterials#etzho -->
     <transition name="saveItem">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#BomItem" in-map="context" />
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Released components and outputs" />
                             <box-body>
+                                <!-- hemp: mr-boss:outline/BillOfMaterials#efpto -->
                                 <form-list name="ReleasedBomItems" list="bomItemRows" skip-form="true" paginate="false" show-csv-button="true">
                                     <field name="productName">
                                         <default-field title="Component">
@@ -111,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="EditLine" condition="methodAccess.edit">
                                     <widgets>
                                         <container-dialog id="BomItemDialog" button-text="Add component" icon="sym_o_add" title="Component draft" width="720">
+                                            <!-- hemp: mr-boss:outline/BillOfMaterials#etzho -->
                                             <form-single name="BomItem" transition="saveItem" map="bomItemEdit">
                                                 <field name="productId" from="productId || null">
                                                     <default-field>
@@ -225,6 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </box-toolbar>
                             <box-body>
                                 <label text="Released values and draft edits are separate. Approval starts the dated lines; it does not change stock or released runs." type="p" style="text-caption m-muted"/>
+                                <!-- hemp: mr-boss:outline/BillOfMaterials#etzho -->
                                 <form-list name="DraftBomItems" list="draftItemRows" skip-form="true" paginate="false" show-csv-button="true">
                                     <field name="productName">
                                         <default-field title="Component">
@@ -276,6 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Approval history" />
                             <box-body>
+                                <!-- hemp: mr-boss:outline/BillOfMaterials#e3ezj -->
                                 <form-list name="BomReleaseHistory" list="releaseHistory" skip-form="true" paginate="false" show-csv-button="true">
                                     <field name="fromDateText">
                                         <default-field title="Effective from">
@@ -308,6 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </actions>
                                     <widgets>
                                         <label text="The legacy component import is incomplete:" type="p" style="q-mt-md text-weight-medium"/>
+                                        <!-- hemp: mr-boss:outline/BillOfMaterials#e3ezj -->
                                         <form-list name="LegacyImportIssues" list="legacyImportIssueRows" skip-form="true" paginate="false">
                                             <field name="recordId">
                                                 <default-field title="Component">

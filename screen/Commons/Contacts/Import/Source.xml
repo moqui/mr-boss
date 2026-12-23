@@ -15,12 +15,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Import step 1, ImportSource (design-drawers-commons.md §6): the file (vCard .vcf, or CSV with the Google Contacts, Outlook
     or a generic header), its kind and character set. saveSource keeps it in the import's draft
     (ironstone.commons.ContactServices.save#ImportSource) and answers the importId the next steps carry. -->
+<!-- hemp: mr-boss:outline/ContactImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Source" default-menu-index="1" server-static="qvt" menu-image="sym_o_dynamic_feed" menu-image-type="icon">
 
     <parameter name="importId"/>
     <parameter name="fresh"><description>Y: a new import, leaving the one in the URL</description></parameter>
 
+    <!-- hemp: mr-boss:outline/ContactImport#el6kc -->
     <transition name="saveSource">
         <service-call name="ironstone.commons.ContactServices.save#ImportSource" in-map="{importId:importId, contactFile:contactFile, presetId:presetId,
                 characterSet:characterSet}" out-map="sourceOut"/>
@@ -42,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section name="CurrentFile" condition="hasFile"><widgets>
                 <label type="p" text="Now: ${draft.fileName} (${draft.rowCount} ${draft.rowCount == 1 ? 'contact' : 'contacts'}, ${draft.fileKind == 'vcard' ? 'vCard' : 'CSV'}). Choose another file to replace it, or go on."/>
             </widgets></section>
+            <!-- hemp: mr-boss:outline/ContactImport#el6kc -->
             <form-single name="ImportSource" transition="saveSource" map="source">
                 <field name="importId"><default-field><hidden/></default-field></field>
                 <field name="contactFile"><default-field title="File"><file/></default-field></field>

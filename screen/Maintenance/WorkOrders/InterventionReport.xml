@@ -19,9 +19,11 @@ along with this software (see the LICENSE.md file). If not, see
     downloads it (the stored one when there is one), and Store for the customer (the work's planner, supervisor or assigned
     technician, once the work is complete) stores it on the work order with the customer's acknowledgment file
     (store#InterventionReport); Customer Service's RepairLinks sends the stored report. Printing and storing post nothing. -->
+<!-- hemp: mr-boss:outline/CustomerRepair -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Intervention report" default-menu-include="false">
     <parameter name="workEffortId" required="true"/>
+    <!-- hemp: mr-boss:outline/CustomerRepair#eg0ku -->
     <transition name="reportPdf" read-only="true">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -38,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/CustomerRepair#efwiv -->
     <transition name="storeReport">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -104,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     parameter-map="{workEffortId:workEffortId, stored:'true'}" condition="report.stored"/>
                             <container-dialog id="StoreInterventionReport" button-text="Store for the customer" icon="sym_o_save" type="primary"
                                     width="560" title="Store the intervention report of work order ${workEffortId}" condition="canStore">
+                                <!-- hemp: mr-boss:outline/CustomerRepair#efwiv -->
                                 <form-single name="StoreInterventionReportForm" transition="storeReport" map="storeValue">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="operationKey"><default-field><hidden/></default-field></field>

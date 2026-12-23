@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Projects" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The projects the user sees: all but those kept to their own members.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/List.xml"/>
+    <section id="stbhl" title="Projects">
+        <element id="egtsq" kind="link" label="Active, Mine, Planned, On hold, At risk">
+            <shows>ready lists, each with its count</shows>
+            <link type="designs" ref="story/FollowProjects#ayp8w"/>
+        </element>
+        <element id="ezx9e" kind="table" label="Projects">
+            <shows>client, manager, health, progress, next milestone, open items, hours and target date; for who may
+                see it how much of the budget is used</shows>
+            <interaction>as a list or a board, with the projects of a program under it</interaction>
+            <link type="designs" ref="story/FollowProjects#ayp8w"/>
+            <link type="designs" ref="story/FollowProjects#ah06k"/>
+            <link type="target" ref="outline/ProjectRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#ProjectList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/List.xml#projectDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/List.xml#moveCard:any"/>
+        </element>
+        <element id="em07k" kind="form" label="Set manager, Hold, Close">
+            <response>each project is changed on its own, and only by who manages it</response>
+            <link type="designs" ref="story/FollowProjects#aie5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#BulkManager"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#BulkHold"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#BulkClose"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/List.xml#bulkAction:any"/>
+        </element>
+        <element id="em2mo" kind="link" label="New project">
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="target" ref="outline/NewProject"/>
+        </element>
+    </section>
+</screen-outline>

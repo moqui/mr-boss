@@ -19,9 +19,11 @@ along with this software (see the LICENSE.md file). If not, see
     Supplier360's always-actions (ironstone.purchasing.SupplierServices.get#SupplierContext); the changes are
     mantle.party.SupplierServices' store#SupplierProfile, store#SupplierBuyer and set#SupplierCategory
     (SUPPLIER_PROFILE_EDIT, an approval decision PURCHASE_APPROVE), after the supplier's check#Record. -->
+<!-- hemp: mr-boss:outline/SupplierRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Buying profile" default-menu-index="6">
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/SupplierRecord#ehs7y -->
     <transition name="storeProfile">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierRecord#e6un9 -->
     <transition name="storeBuyer">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -55,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierRecord#e6un9 -->
     <transition name="storeCategory">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -98,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="ChangeProfileDialog" button-text="Change profile" icon="sym_o_edit" width="760"
                                 title="Change the buying profile of ${supplier.supplierName}" condition="canEdit">
+                            <!-- hemp: mr-boss:outline/SupplierRecord#ehs7y -->
                             <form-single name="SupplierProfile" transition="storeProfile" map="profileForm">
                                 <field name="vendorPartyId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -188,6 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierRecord#ehs7y -->
                         <form-list name="ProfileFacts" list="facts" skip-form="true" skip-header="true" paginate="false">
                             <field name="label">
                                 <default-field>
@@ -213,6 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="ChangeBuyerDialog" button-text="Change buyer" icon="sym_o_person" width="560"
                                 title="The buyer of ${supplier.supplierName}" condition="canEdit">
+                            <!-- hemp: mr-boss:outline/SupplierRecord#e6un9 -->
                             <form-single name="SupplierBuyer" transition="storeBuyer"
                                     map="{vendorPartyId:vendorPartyId, organizationPartyId:organizationPartyId, buyerPartyId:buyer?.buyerPartyId}">
                                 <field name="vendorPartyId"><default-field><hidden/></default-field></field>
@@ -242,6 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${buyerText}" type="p"/>
                     </box-body>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierRecord#e6un9 -->
                         <form-list name="BuyerHistory" list="buyerRows" skip-form="true" paginate="false">
                             <field name="buyerName">
                                 <default-field title="Buyer">
@@ -270,6 +278,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="ChangeCategoryDialog" button-text="Change category" icon="sym_o_category"
                                 width="560" title="The category of ${supplier.supplierName}" condition="canEdit">
+                            <!-- hemp: mr-boss:outline/SupplierRecord#e6un9 -->
                             <form-single name="SupplierCategory" transition="storeCategory"
                                     map="{vendorPartyId:vendorPartyId, organizationPartyId:organizationPartyId,
                                         partyClassificationId:category?.partyClassificationId}">
@@ -300,6 +309,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Profile history"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierRecord#ehs7y -->
                 <form-list name="ProfileHistory" list="profileRows" skip-form="true" paginate="false">
                     <field name="fromDateText">
                         <default-field title="From">

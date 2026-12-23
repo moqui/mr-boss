@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Report a problem" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For anyone who sees that a machine or a building is not in order, whether or not they work in
+        maintenance.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/ReportProblem.xml"/>
+    <section id="s0pr4" title="Report a problem">
+        <element id="ezmbo" kind="label" label="From">
+            <shows>the chat message, voicemail or mail the report is made from; its words are filled in below</shows>
+            <link type="designs" ref="story/StartTheDay#apen8"/>
+        </element>
+        <element id="eeg1v" kind="form" label="Report problem">
+            <interaction>the equipment or facility chosen, or its tag scanned; what is wrong, since when, how urgent
+                it is, and a photo</interaction>
+            <response>maintenance gets the request, and the user can follow it among their own requests</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/ReportProblem.xml#ReportProblem"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/ReportProblem.xml#reportProblem:any"/>
+            <field id="f6nb9" label="Urgency">
+                <description>urgent if it stops work or is unsafe</description>
+            </field>
+        </element>
+    </section>
+</screen-outline>

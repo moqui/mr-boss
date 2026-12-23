@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Warehouse Home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The start of a day in one facility. Each user sees the queues of the work they may do. The facility
+        chosen here is the one the other pages start with.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Home.xml"/>
+    <link type="code" file="template/WarehouseParts.xml"/>
+    <section id="sm4ak" title="Warehouse Home">
+        <element id="es9ct" kind="form" label="Facility">
+            <interaction>one of the facilities of the user's organizations chosen</interaction>
+            <response>it is kept for the next visit; it gives no access to another facility</response>
+            <link type="designs" ref="story/StartTheDay#aqlva"/>
+        </element>
+        <element id="ern7o" kind="table" label="Operation queues">
+            <shows>for receiving, putaway, inspection, picking, packing, shipping, returns, transfers and counts,
+                what is ready, what waits and what is late; for picking also the approved orders that are short of
+                stock</shows>
+            <interaction>a queue opened, already narrowed to what was counted</interaction>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Home.xml#QueueRows"/>
+        </element>
+        <element id="eo60z" kind="table" label="Your work">
+            <shows>the picklists, counts and inspections assigned to the user, with the next step, the due day and
+                what is wrong</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Home.xml#WorkRows"/>
+        </element>
+        <element id="eju4w" kind="form" label="Scan or look up">
+            <interaction>the code of an asset, container, location, product, shipment, return, count or
+                lot</interaction>
+            <response>what it is and where, with a link to it; nothing is changed; a code of another organization is
+                not found</response>
+            <link type="designs" ref="story/RunWarehouse#ahphk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Home.xml#ScanOrPack"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Home.xml#lookup:any"/>
+        </element>
+        <element id="esf6e" kind="label" label="Stock at the facility">
+            <shows>products in stock, stock lines on hold and stock lines in quarantine, and the way to the
+                reports</shows>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="target" ref="outline/StockAtDate"/>
+        </element>
+        <element id="exfb2" kind="link" label="Receipt, Transfer, Stock request, Count">
+            <response>only what the user may create is offered; everyone in the app may ask for stock</response>
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="target" ref="outline/QuickCreate"/>
+        </element>
+    </section>
+</screen-outline>

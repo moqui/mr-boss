@@ -20,12 +20,14 @@ along with this software (see the LICENSE.md file). If not, see
     not named, and the file as it would be sent. Its schedule is an ordinary schedule of it (Scheduled reports), personal or to
     owner-equivalent recipients: there is no separate timer, snapshot or mailer, and a digest adds nothing across recipients.
     Show on Home sets which digest Home previews for the caller. -->
+<!-- hemp: mr-boss:outline/ManagementDigest -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Management digest" default-menu-index="9" menu-image="sym_o_summarize" menu-image-type="icon">
 
     <parameter name="definitionId"/>
 
     <transition-include name="previewFile" location="component://mr-boss/template/InsightsDeliveryTransitions.xml"/>
+    <!-- hemp: mr-boss:outline/ManagementDigest#e6d11 -->
     <transition name="storeDigest" method="post">
         <actions>
             <service-call name="ironstone.insights.DeliveryServices.store#Digest" out-map="stored"
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."><parameter name="definitionId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ManagementDigest#eo8cd -->
     <transition name="showOnHome" method="post">
         <actions>
             <service-call name="ironstone.insights.DeliveryServices.store#DefaultDigest" in-map="{definitionId:homeDefinitionId}" out-map="stored"/>
@@ -69,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="${sharedLinks['ScheduledReports/Schedules']}" text="Schedule" link-type="anchor-button" btn-type="primary" icon="sym_o_schedule"
                         condition="digest &amp;&amp; found.canSchedule" parameter-map="{definitionId:digest?.definitionId, _openDialog:'NewSchedule'}"/>
                 <container-dialog id="NewDigest" button-text="New digest" icon="sym_o_add" type="${digest ? 'default' : 'primary'}" disable-condition="!canCompose" disable-message="Needs digest composing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/ManagementDigest#e6d11 -->
                     <form-single name="DigestComposition" transition="storeDigest" map="newValues">
                         <field name="title"><default-field title="Name"><text-line size="50"/></default-field></field>
                         <field name="dashboardIds"><default-field title="Dashboards" tooltip="One to six dashboards you may read, in the order chosen">
@@ -86,6 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-single>
                 </container-dialog>
                 <container-dialog id="EditDigest" button-text="Edit" icon="sym_o_edit" condition="digest?.own &amp;&amp; canCompose">
+                    <!-- hemp: mr-boss:outline/ManagementDigest#e6d11 -->
                     <form-single name="EditDigestForm" extends="DigestComposition" map="editValues">
                         <field name="digestDefinitionId"><default-field><hidden/></default-field></field>
                         <field name="expectedVersion"><default-field><hidden/></default-field></field>
@@ -132,6 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-body-nopad>
                     <section name="DigestListSection" condition="digestList.length">
                         <widgets>
+                            <!-- hemp: mr-boss:outline/ManagementDigest#evd97 -->
                             <form-list name="DigestList" list="digestList" skip-form="true" paginate="false">
                                 <field name="title"><default-field title="Digest">
                                     <link url="." text="${title}" link-type="anchor" parameter-map="{definitionId:definitionId}"/>

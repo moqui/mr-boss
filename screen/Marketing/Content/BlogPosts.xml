@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     and New from page (an existing page of the space) beside it, for an author (MARKETING_CONTENT_EDIT) in a space the wiki lets them
     write (store#BlogPost over create#WikiBlog, which refuses a title outside its characters: letters, digits and . , ' - _ : ( ) ! ?).
     Each row opens BlogPostDetail; a post public on its space's blog links there. -->
+<!-- hemp: mr-boss:outline/BlogPosts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Blog posts" default-menu-index="2">
     <parameter name="term"/>
@@ -70,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewBlogPost" button-text="New post" icon="sym_o_add" type="primary" width="760" title="New blog post"
                         disable-condition="!canEdit"
                         disable-message="Needs content editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/BlogPosts#eoa79 -->
                     <form-single name="NewBlogPostForm" transition="storeBlogPost" map="newPostValues">
                         <field name="wikiSpaceId">
                             <default-field title="Wiki space" tooltip="A space the wiki lets you write">
@@ -97,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewBlogPostFromPage" button-text="New from page" icon="sym_o_note_add" width="640"
                         title="New blog post from a page" disable-condition="!canEdit"
                         disable-message="Needs content editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/BlogPosts#eoa79 -->
                     <form-single name="NewBlogPostFromPageForm" transition="storeBlogPost" map="newPostValues">
                         <field name="wikiSpaceId">
                             <default-field title="Wiki space">
@@ -132,6 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/BlogPosts#e35v9 -->
         <form-single name="BlogPostFind" transition="." map="findValues">
             <field name="term"><default-field title="Title"><text-line size="24"/></default-field></field>
             <field name="author"><default-field title="Author"><text-line size="16"/></default-field></field>
@@ -166,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
         </form-single>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/BlogPosts#e35v9 -->
                 <form-list name="BlogPostList" list="posts" skip-form="true" select-columns="true">
                     <field name="title">
                         <default-field title="Post">

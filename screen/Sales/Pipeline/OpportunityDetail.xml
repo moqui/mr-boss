@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     opportunity being a Chatter and files host (get#RecordLinkInfo, F69). Every change is Mantle's guarded service at the revision
     read; a stage move is not a closure. An account the user may not see is unnamed. P5: Inquiries, the intakes that made or
     joined a lead (what the inquirer submitted, until purged), which QualifyLead's new account and contact start from. -->
+<!-- hemp: mr-boss:outline/OpportunityRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Opportunity" default-menu-include="false">
     <parameter name="salesOpportunityId" required="true"/>
@@ -152,6 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="CloseDialog" button-text="Close" icon="sym_o_flag"
                                     title="Close ${deal.opportunityName}" width="560" condition="detail.canClose &amp;&amp; !deal.isLead">
+                                <!-- hemp: mr-boss:outline/OpportunityRecord#eb0td -->
                                 <form-single name="CloseOpportunity" transition="closeOpportunity" map="dealRef">
                                     <field name="salesOpportunityId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -176,6 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="ReopenDialog" button-text="Reopen" icon="sym_o_replay" type="primary"
                                     title="Reopen ${deal.opportunityName}" width="560" condition="detail.canReopen">
+                                <!-- hemp: mr-boss:outline/OpportunityRecord#ewx76 -->
                                 <form-single name="ReopenOpportunity" transition="reopenOpportunity" map="stageValues">
                                     <field name="salesOpportunityId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -197,6 +200,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="ActivityDialog" button-text="Schedule activity" icon="sym_o_event"
                                     title="Schedule an activity on ${deal.opportunityName}" width="560" condition="detail.canAddActivity">
+                                <!-- hemp: mr-boss:outline/OpportunityRecord#e3lls -->
                                 <form-single name="AddActivity" transition="addActivity" map="activityValues">
                                     <field name="salesOpportunityId"><default-field><hidden/></default-field></field>
                                     <field name="workEffortName"><default-field title="Activity" required="true"><text-line size="40"/></default-field></field>
@@ -216,6 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="More" icon="more_horiz">
                                 <container-dialog id="ChangeStageDialog" button-text="Change stage" icon="sym_o_swap_horiz"
                                         title="Change the stage of ${deal.opportunityName}" width="520" condition="canEdit &amp;&amp; stageList.length">
+                                    <!-- hemp: mr-boss:outline/OpportunityRecord#egf35 -->
                                     <form-single name="ChangeStage" transition="changeStage" map="stageValues">
                                         <field name="salesOpportunityId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -242,6 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="DisqualifyDialog" button-text="Disqualify" icon="sym_o_block"
                                         title="Disqualify ${deal.opportunityName}" width="520" condition="detail.canClose &amp;&amp; deal.isLead">
+                                    <!-- hemp: mr-boss:outline/OpportunityRecord#ea7ut -->
                                     <form-single name="DisqualifyLead" transition="closeOpportunity" map="dealRef">
                                         <field name="salesOpportunityId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -274,6 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="EditDialog" button-text="Edit" icon="sym_o_edit" title="Edit ${deal.opportunityName}" width="760"
                                         condition="canEdit">
+                                    <!-- hemp: mr-boss:outline/OpportunityRecord#e5x5v -->
                                     <form-single name="Opportunity" transition="updateOpportunity" map="editValues">
                                         <field name="salesOpportunityId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -385,6 +392,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="AddContactDialog" button-text="Add contact" icon="sym_o_person_add"
                                         title="Add a contact to ${deal.opportunityName}" width="520" condition="canEdit">
+                                    <!-- hemp: mr-boss:outline/OpportunityRecord#e5yzf -->
                                     <form-single name="AddContactParty" transition="storeParty" map="dealRef">
                                         <field name="salesOpportunityId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -402,6 +410,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="ChangeOwnerDialog" button-text="Change owner" icon="sym_o_manage_accounts"
                                         title="Change the owner of ${deal.opportunityName}" width="520" condition="canEdit">
+                                    <!-- hemp: mr-boss:outline/OpportunityRecord#e5yzf -->
                                     <form-single name="ChangeOwnerParty" transition="storeParty" map="dealRef">
                                         <field name="salesOpportunityId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -419,6 +428,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="SetTeamDialog" button-text="Set team" icon="sym_o_groups"
                                         title="Set the team of ${deal.opportunityName}" width="520" condition="canEdit">
+                                    <!-- hemp: mr-boss:outline/OpportunityRecord#e5yzf -->
                                     <form-single name="SetTeamParty" transition="storeParty" map="dealRef">
                                         <field name="salesOpportunityId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -436,6 +446,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OpportunityRecord#e5yzf -->
                                 <form-list name="PartyList" list="partyList" skip-form="true" paginate="false">
                                     <field name="name"><default-field title="Name"><display/></default-field></field>
                                     <field name="roleText"><default-field title="As"><display/></default-field></field>
@@ -467,6 +478,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Inquiries"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OpportunityRecord#evfwg -->
                                 <form-list name="IntakeList" list="intakeList" skip-form="true" paginate="false">
                                     <field name="kindText"><default-field title="Came by"><display/></default-field></field>
                                     <field name="receivedText"><default-field title="Received"><display/></default-field></field>
@@ -491,6 +503,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Activities"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OpportunityRecord#e3lls -->
                                 <form-list name="ActivityList" list="activityList" skip-form="true" paginate="false">
                                     <field name="workEffortName">
                                         <conditional-field title="Activity" condition="workItemPath">
@@ -514,6 +527,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Competitors"/>
                             <box-toolbar>
                                 <container-dialog id="AddCompetitorDialog" button-text="Add" icon="sym_o_add" title="Add a competitor" width="560" condition="canEdit">
+                                    <!-- hemp: mr-boss:outline/OpportunityRecord#e5yzf -->
                                     <form-single name="Competitors" transition="storeCompetitor" map="dealRef">
                                         <field name="salesOpportunityId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -540,6 +554,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OpportunityRecord#e5yzf -->
                                 <form-list name="CompetitorList" list="competitorList" skip-form="true" paginate="false">
                                     <field name="name"><default-field title="Competitor"><display/></default-field></field>
                                     <field name="positionText"><default-field title="Position"><display/></default-field></field>
@@ -569,6 +584,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Quotes · ${dealQuoteList.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OpportunityRecord#efx0e -->
                                 <form-list name="DealQuoteList" list="dealQuoteList" skip-form="true" paginate="false">
                                     <field name="orderName">
                                         <conditional-field title="Quote" condition="quoteDetailPath">
@@ -593,6 +609,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Orders"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OpportunityRecord#efx0e -->
                                 <form-list name="RelatedSalesList" list="orderList" skip-form="true" paginate="false">
                                     <field name="orderName">
                                         <conditional-field title="Order" condition="quoteDetailPath">

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Quote templates" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Standard offers. A template that is published is never changed; another replaces it, and quotes
+        already made keep what they have.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Quotes/QuoteTemplates.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml"/>
+    <link type="code" file="template/SalesQuoteTemplates.xml"/>
+    <section id="s17iu" title="Quote templates">
+        <element id="eqdhf" kind="table" label="Templates">
+            <shows>each template with its state, since when it is published, and how many lines it has; who does not
+                keep templates sees the published ones</shows>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#asfa4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplates.xml#TemplateList"/>
+        </element>
+        <element id="e27si" kind="form" label="New template">
+            <link type="designs" ref="mr-mantle:story/QuotePrices#asfa4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplates.xml#NewTemplate"/>
+        </element>
+        <element id="ezfry" kind="table" label="Items">
+            <interaction>products and quantities; a fixed price with its reason, or the price each customer has on
+                the day of the quote</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#asfa4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml#TemplateLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml#TemplateAddLineForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml#TemplateEditLine"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml#TemplateAddShippingForm"/>
+        </element>
+        <element id="er8vg" kind="form" label="Overview">
+            <interaction>name, description, and for how many days its quotes hold</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#asfa4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml#TemplateOverview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml#TemplateEditForm"/>
+        </element>
+        <element id="ep0hu" kind="table" label="Preview">
+            <shows>what a quote from it would cost them</shows>
+            <interaction>a customer and a day</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#asfa4"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml#TemplatePreviewFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml#TemplatePreviewLines"/>
+        </element>
+        <element id="evq9f" kind="form" label="Publish, Replace, End">
+            <interaction>from when until when it can be used</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#asfa4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml#TemplatePublishForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml#TemplateEndForm"/>
+        </element>
+        <element id="ebi16" kind="table" label="History">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteTemplateDetail.xml#TemplateHistory"/>
+        </element>
+    </section>
+</screen-outline>

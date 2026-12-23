@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Comms in BOSS" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Mail, chat, calls and boards are the pages of basic-comms. This is what BOSS adds to them from its
+        records.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Comms.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Home.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Settings/Index.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Compose.xml"/>
+    <section id="s6vmd" title="Comms in BOSS">
+        <element id="ev0ws" kind="link" label="Home, Inbox, Chat, Calls, Boards">
+            <link type="designs" ref="basic-comms:story/Communicate#a2mb3"/>
+            <link type="designs" ref="basic-comms:story/Communicate#azgrh"/>
+            <link type="designs" ref="basic-comms:story/Communicate#ab9ug"/>
+            <link type="target" ref="basic-comms:outline/CommsHome"/>
+        </element>
+        <element id="ektzt" kind="table" label="Follow-ups due">
+            <shows>the calls and emails the user planned for this week, on whatever record</shows>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>
+            <link type="target" ref="outline/OwnTasks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Home.xml#FollowUps"/>
+        </element>
+        <element id="en1lo" kind="table" label="Upcoming meetings">
+            <shows>the meetings of today and the next two days</shows>
+            <interaction>joined, if the meeting is a call</interaction>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="target" ref="outline/CalendarView"/>
+            <link type="implements" artifact="form:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Home.xml#Meetings"/>
+        </element>
+        <element id="eiva6" kind="button" label="Attach from Files">
+            <shows>the folders of records under the names of the records</shows>
+            <link type="designs" ref="basic-comms:story/HandleMail#a3qbw"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="basic-comms:outline/Compose"/>
+        </element>
+        <element id="eolay" kind="link" label="Calls, Reading and keys">
+            <link type="designs" ref="story/KeepOwnOffice#aihw5"/>
+            <link type="target" ref="outline/Preferences"/>
+        </element>
+    </section>
+</screen-outline>

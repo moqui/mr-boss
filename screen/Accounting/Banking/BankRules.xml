@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     direction and amount it matches; Add rule, Edit and End (mantle.account.ReconciliationServices.store#Rule), and Test,
     which shows every open line the rule matches, its candidates and whether it would apply (test#Rule), changing
     nothing. A rule applies on its own only to an exact, unambiguous match. -->
+<!-- hemp: mr-boss:outline/OpenBankLines -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Bank rules"
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="includeEnded"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/OpenBankLines#eyeou -->
     <transition name="storeRule">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.store#Rule"
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OpenBankLines#eyeou -->
     <transition name="endRule">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.store#Rule"
@@ -84,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="primary"
                                 disable-condition="!canReconcile"
                                 disable-message="Needs bank reconciliation access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/OpenBankLines#eyeou -->
                             <form-single name="AddRule" transition="storeRule">
                                 <field name="organizationPartyId" from="organizationPartyId">
                                     <default-field>
@@ -206,6 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         style="q-pa-md"/>
                                 <section name="RuleTestResult" condition="testRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/OpenBankLines#ev9c5 -->
                                         <form-list name="RuleTestRows" list="testRows" skip-form="true" paginate="false">
                                             <field name="postedDateText">
                                                 <default-field title="Posted">
@@ -266,6 +271,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Rules"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OpenBankLines#eyeou -->
                                 <form-list name="BankRules" list="records" skip-form="true" paginate="false">
                                     <field name="sequenceNum" align="right">
                                         <default-field title="Priority">
@@ -322,6 +328,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     width="760"
                                                     type="default"
                                                     condition="canReconcile &amp;&amp; active">
+                                                <!-- hemp: mr-boss:outline/OpenBankLines#eyeou -->
                                                 <form-single name="EditRule" transition="storeRule" extends="AddRule">
                                                     <field name="bankMatchRuleId">
                                                         <default-field>

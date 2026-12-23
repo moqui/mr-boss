@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     occurrence keys, F26), where a node reached again is shown without its children, and the page of its movements with
     their export. A gap shows Unknown provenance with its first known movement; stock outside the user's facilities is
     "Stock outside your facilities", not named. Cost only for financial read. -->
+<!-- hemp: mr-boss:outline/StockTrace -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Traceability" default-menu-index="5">
     <parameter name="rootType"/>
@@ -42,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Trace"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/StockTrace#e1rd7 -->
                 <form-single name="TraceFind" transition="." map="{rootType:rootType, rootId:rootId, direction:direction,
                         maxDepth:maxDepth}">
                     <field name="rootType">
@@ -108,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Lineage"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StockTrace#elwtl -->
                         <form-list name="TraceTree" list="treeRows" skip-form="true" paginate="false" views="tree,list">
                             <field name="label">
                                 <conditional-field condition="link" title="Step">
@@ -159,6 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Movements in this trace"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StockTrace#e15sv -->
                         <form-list name="TraceLines" list="edgeList" skip-form="true" paginate="true" show-csv-button="true">
                             <field name="dateText">
                                 <default-field title="Date">

@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The payment list (style-guide §3.2 List): the organization's payments by queue (incoming, outgoing, to validate,
     unapplied, refunds, transfers, all), their filters in Find options, New payment (the shared draft form,
     template/AccountingPayments.xml) and Transfer funds, which opens its review in Payments/TransferReview. -->
+<!-- hemp: mr-boss:outline/Payments -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Payments"
@@ -35,7 +36,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/Payments#egel7 -->
     <transition-include name="savePaymentDraft" location="component://mr-boss/template/AccountingPayments.xml"/>
+    <!-- hemp: mr-boss:outline/Payments#enryt -->
     <transition-include name="previewInternalTransfer" location="component://mr-boss/template/AccountingPayments.xml"/>
     <actions>
         <!-- the payment dates of the find (a date-period), as the service's fromDay and throughDay: its first and last
@@ -111,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="${paymentList.queueTitle}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Payments#eg1gl -->
                         <form-list name="Payments"
                                 list="records"
                                 skip-form="true"

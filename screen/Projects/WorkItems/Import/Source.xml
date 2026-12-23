@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     Redmine, GitHub issues or other CSV), its character set and the project the work items go into (one the user works in).
     saveSource keeps it in the import's draft (ironstone.projects.WorkItemImportServices.save#ImportSource) and answers the importId the
     next steps carry. -->
+<!-- hemp: mr-boss:outline/WorkItemImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Source" default-menu-index="1" server-static="qvt" menu-image="sym_o_dynamic_feed" menu-image-type="icon">
 
@@ -23,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="fresh"><description>Y: a new import, leaving the one in the URL</description></parameter>
     <parameter name="rootWorkEffortId"/>
 
+    <!-- hemp: mr-boss:outline/WorkItemImport#exgdi -->
     <transition name="saveSource">
         <service-call name="ironstone.projects.WorkItemImportServices.save#ImportSource" in-map="{importId:importId, workItemFile:workItemFile, presetId:presetId,
                 characterSet:characterSet, rootWorkEffortId:rootWorkEffortId}" out-map="sourceOut"/>
@@ -50,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section name="CurrentFile" condition="hasFile"><widgets>
                 <label type="p" text="Now: ${draft.fileName} (${draft.rowCount} ${draft.rowCount == 1 ? 'row' : 'rows'}, ${presetLabel}). Choose another file to replace it, or go on."/>
             </widgets></section>
+            <!-- hemp: mr-boss:outline/WorkItemImport#exgdi -->
             <form-single name="ImportSource" transition="saveSource" map="source">
                 <field name="importId"><default-field><hidden/></default-field></field>
                 <field name="workItemFile"><default-field title="File"><file/></default-field></field>

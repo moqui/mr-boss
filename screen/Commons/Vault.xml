@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     people the user's own vault records name (service/ironstone/commons/VaultPeopleServices.xml). Its path names Vault, so the page gets
     the framework's vault screens' Content-Security-Policy (vault@screen-policy), loads as a page of its own, and in the desktop and
     mobile apps may call their native vault, as Settings/VaultKey, Contacts/VaultContacts and Admin › Security › Recovery keys. -->
+<!-- hemp: mr-boss:outline/Vault -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Vault" default-menu-index="9" render-modes="vue,qvue,tui" server-static="vue,qvue" menu-image="sym_o_encrypted" menu-image-type="icon">
 
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- the settings, the item types and the integrity hashes (SRI: sha256 of the file, base64) the page loads VaultClient.js,
         its worker and the module with; the page refuses to start the vault when any is missing -->
+    <!-- hemp: mr-boss:outline/Vault#ehgnu -->
     <transition name="setup" method="get" read-only="true">
         <actions><script><![CDATA[
             const base = 'component://webroot/screen/webroot/js/vault/'
@@ -76,6 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- people with a vault key the user may reach, to add as a member or send an item to: [{value (userId), label}];
         holders=true: those who also hold VAULT_RECOVERY, to split a recovery key to -->
+    <!-- hemp: mr-boss:outline/Vault#epclr -->
     <transition name="userChoices" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.VaultPeopleServices.search#VaultPeople')
@@ -85,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the names of the users the user's own vault records name: userIds a comma list -->
+    <!-- hemp: mr-boss:outline/Vault#epclr -->
     <transition name="userNames" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.VaultPeopleServices.get#VaultUserNames').parameter('userIds', userIds || '').call()
@@ -93,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the groups a recovery key may be kept for (they hold VAULT_RECOVERY): [{value, label}] -->
+    <!-- hemp: mr-boss:outline/Vault#epclr -->
     <transition name="groupChoices" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.VaultPeopleServices.search#RecoveryGroups').parameter('term', term || '').call()

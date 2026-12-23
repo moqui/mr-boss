@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="People of an organization work, each in the apps of their role"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The summary. What people do for the business is told in Mantle's stories, and what they do with
+        mail, chat and calls in those of basic-comms; the outlines of this set are linked to them. The stories here tell
+        what is BOSS's own.</description>
+    <activity id="auguv" actors="framework:Administrator" detail="story/SetUpApp">
+        <condition>Before an app is used</condition>
+        <action>sets it up</action>
+    </activity>
+    <activity id="aw8co" actors="framework:Administrator mr-mantle:ProductManager" detail="story/BringInRecords">
+        <condition>If the organization has records elsewhere</condition>
+        <action>bring them in</action>
+    </activity>
+    <activity id="a1mlx" actors="framework:User" detail="story/StartTheDay">
+        <action>starts the day with what waits for them</action>
+    </activity>
+    <activity id="ak0fd" actors="framework:User" detail="story/WorkOnRecord">
+        <action>works on a record together with others</action>
+    </activity>
+    <activity id="a0n4s" actors="mr-mantle:Employee" detail="mr-mantle:story/PlanWork">
+        <action>keeps their own calendar, tasks, contacts and files</action>
+    </activity>
+    <activity id="ardnr" actors="framework:User" detail="basic-comms:story/Communicate">
+        <action>writes, talks and meets</action>
+    </activity>
+    <break/>
+    <activity id="a283u" actors="mr-mantle:SalesRepresentative" detail="mr-mantle:story/WinCustomers">
+        <action>wins customers</action>
+    </activity>
+    <activity id="ailo7" actors="mr-mantle:Marketer" detail="mr-mantle:story/RunCampaigns">
+        <action>makes the organization known</action>
+    </activity>
+    <activity id="a5evu" actors="mr-mantle:CustomerServiceRepresentative" detail="mr-mantle:story/HandleRequests">
+        <action>settles what customers ask for</action>
+    </activity>
+    <activity id="a2a5c" actors="mr-mantle:StoreManager" detail="mr-mantle:story/RunStore">
+        <action>runs the online stores</action>
+    </activity>
+    <break/>
+    <activity id="ackd6" actors="mr-mantle:ProductManager" detail="mr-mantle:story/ManageProducts">
+        <action>keeps the catalog</action>
+    </activity>
+    <activity id="aj9vp" actors="mr-mantle:Buyer" detail="mr-mantle:story/BuyProducts">
+        <action>orders from suppliers</action>
+    </activity>
+    <activity id="ato6t" actors="mr-mantle:Stocker mr-mantle:WarehouseManager" detail="mr-mantle:story/KeepStock">
+        <action>keep stock in its place and its records right</action>
+    </activity>
+    <activity id="ap237" actors="mr-mantle:Picker mr-mantle:Packer mr-mantle:ShipmentClerk" detail="mr-mantle:story/FulfillOrder">
+        <action>ship what was ordered</action>
+    </activity>
+    <activity id="aeicb" actors="mr-mantle:ProductionManager mr-mantle:ProductionWorker" detail="mr-mantle:story/MakeProducts">
+        <action>make products</action>
+    </activity>
+    <activity id="a97t9" actors="mr-mantle:MaintenanceManager mr-mantle:MaintenanceTechnician" detail="mr-mantle:story/MaintainAssets">
+        <action>keep equipment and buildings in order</action>
+    </activity>
+    <break/>
+    <activity id="apytt" actors="mr-mantle:Accountant mr-mantle:Controller" detail="mr-mantle:story/ClosePeriod">
+        <action>keep the books and close them</action>
+    </activity>
+    <activity id="ams52" actors="mr-mantle:HumanResourcesManager" detail="mr-mantle:story/EmployPeople">
+        <action>looks after employment</action>
+    </activity>
+    <activity id="ajhom" actors="mr-mantle:ProjectManager mr-mantle:Worker" detail="mr-mantle:story/RunProjects">
+        <action>carry out projects</action>
+    </activity>
+    <break/>
+    <activity id="a5lyh" actors="mr-mantle:Manager mr-mantle:Executive" detail="story/ReadReports">
+        <action>decide from reports</action>
+    </activity>
+    <activity id="apy6l" actors="mr-mantle:Visitor" detail="story/OpenByLink">
+        <condition>If they were sent a link</condition>
+        <action>opens what is meant for them, without an account</action>
+    </activity>
+</process-story>

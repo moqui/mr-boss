@@ -35,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     shows is left out. The wrapper sets routeLinks false before the include, so the framework's own section of a record's links
     (MapRoute rows of the host app, then of no app) is not shown beside MapLinks.js's, and routeApp boss, which Open in Maps
     carries to Browse, whose links then prefer BOSS's MapRoute rows (none yet). -->
+<!-- hemp: mr-boss:outline/PlaceOnMap -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Map" default-menu-include="false" history="false">
 

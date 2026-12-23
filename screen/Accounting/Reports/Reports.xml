@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     period, the fiscal period and the period to compare with. Below, for an accounting reader, what the organizations invoiced
     by month in each currency (Big-Reviews1 D-1, report/boss-accounting-revenue.json over Mantle's mantle-sales-invoices),
     only when the viewer reads its dataset, so another sees no panel rather than "Not available". -->
+<!-- hemp: mr-boss:outline/AccountingReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="All reports"
         default-menu-index="1"
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- opens a report with its options and changes nothing: a report reader's, whose grant is view only -->
+    <!-- hemp: mr-boss:outline/AccountingReports#eicf7 -->
     <transition name="openReport" authz-action="view">
         <actions>
             <service-call name="ironstone.accounting.ReportServices.check#ReportChoice"
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Accounting reports" type="h5"/>
         <label text="Open a report for the organization, or set its options first." type="p" style="m-muted"/>
         <label text="No reports are available to you." type="p" condition="!reportRows.length"/>
+        <!-- hemp: mr-boss:outline/AccountingReports#eicf7 -->
         <form-list name="ReportCatalog" list="reportRows" skip-form="true" paginate="false">
             <field name="title">
                 <default-field title="Report">
@@ -71,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="quickOptions">
                 <default-field title="">
                     <container-dialog id="ReportOptions_${reportId}" button-text="Options" title="Run ${title}">
+                        <!-- hemp: mr-boss:outline/AccountingReports#eicf7 -->
                         <form-single name="QuickOptions" transition="openReport">
                             <field name="reportId" from="reportId">
                                 <default-field>

@@ -19,12 +19,14 @@ along with this software (see the LICENSE.md file). If not, see
     results, each one left out with Leave out; and the bills left out with the reason (a hold, no bank account, another
     run, the user). Every change is a mantle.account.PaymentRunServices service; a run the user may not see is "not
     available". -->
+<!-- hemp: mr-boss:outline/PaymentRun -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Payment run"
         default-menu-include="false">
     <parameter name="organizationPartyId"/>
     <parameter name="paymentRunId"/>
+    <!-- hemp: mr-boss:outline/PaymentRun#e6sws -->
     <transition name="selectBills">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.select#Bills" in-map="context" out-map="selected"/>
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentRun#e6sws -->
     <transition name="storeItem">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.store#RunItem" in-map="context"/>
@@ -44,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentRun#e5945 -->
     <transition name="requestApproval">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.request#RunApproval" in-map="context"/>
@@ -52,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentRun#e5945 -->
     <transition name="approveRun">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.approve#Run" in-map="context" out-map="approved"/>
@@ -61,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentRun#egz1f -->
     <transition name="executeRun">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.execute#Run" in-map="context" out-map="executed"/>
@@ -77,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentRun#e590p -->
     <transition name="downloadFile">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.generate#RunFile" in-map="context" out-map="runFile"/>
@@ -88,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentRun#epdk7 -->
     <transition name="importReturn">
         <actions>
             <!-- a return file is at most 10 MB, refused before it is read whole (SEC-BOS-124) -->
@@ -103,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentRun#ezitd -->
     <transition name="cancelRun">
         <actions>
             <service-call name="mantle.account.PaymentRunServices.cancel#Run" in-map="context"/>
@@ -244,6 +253,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Import the bank's returns for run ${paymentRunId}"
                                         width="640"
                                         condition="runCapabilities.canImportReturn">
+                                    <!-- hemp: mr-boss:outline/PaymentRun#epdk7 -->
                                     <form-single name="RunBankReturnForm" transition="importReturn">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field title="">
@@ -278,6 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Cancel payment run ${paymentRunId}"
                                         condition="runCapabilities.canCancel"
                                         type="danger">
+                                    <!-- hemp: mr-boss:outline/PaymentRun#ezitd -->
                                     <form-single name="RunCancelForm" transition="cancelRun">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field>
@@ -317,6 +328,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Bills in the run"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PaymentRun#e6sws -->
                         <form-list name="RunBills" list="selectedItems" skip-form="true" paginate="false">
                             <field name="invoiceId">
                                 <header-field title="Bill"/>
@@ -400,6 +412,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             button-text="Leave out"
                                             title="Leave bill ${invoiceId} out of the run"
                                             condition="runCapabilities.canSelect">
+                                        <!-- hemp: mr-boss:outline/PaymentRun#e6sws -->
                                         <form-single name="RunLeaveOutForm" transition="storeItem">
                                             <field name="organizationPartyId" from="organizationPartyId">
                                                 <default-field>
@@ -457,6 +470,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Left out"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PaymentRun#e6sws -->
                                 <form-list name="RunExcludedBills" list="excludedItems" skip-form="true" paginate="false">
                                     <field name="invoiceId">
                                         <header-field title="Bill"/>

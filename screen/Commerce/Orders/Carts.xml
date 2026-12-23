@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     the customer (a guest's cart shows "Guest", never an invented identity), lines, value, activity, its Shop checkout's
     phase and its state (active; abandoned: inactive past the store's delay with no live checkout; checking out; placement
     waiting; a staff cart made by Order again). Recovery is P10's. A row opens CartDetail. -->
+<!-- hemp: mr-boss:outline/StoreCarts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Carts" default-menu-index="2">
     <parameter name="productStoreId"/>
@@ -48,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col"><label text="Carts" type="h5"/></container>
         </container>
+        <!-- hemp: mr-boss:outline/StoreCarts#ec23x -->
         <form-single name="CartFind" transition="." map="findValues">
             <field name="customerPartyId"><default-field><hidden/></default-field></field>
             <field name="productStoreId">
@@ -81,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StoreCarts#ec23x -->
                 <form-list name="CartList" list="carts" skip-form="true">
                     <field name="orderId">
                         <default-field title="Cart">

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     and snooze; a stock planner (STOCK_POLICY_PLAN) adds and edits a rule, snoozes it with a thru date and reason, through
     store#ProductFacilityPolicy (storeRule). A snooze stops automatic conversion, not the shortage: the supply plan still
     suggests it. Each product opens InventoryAvailability with the Purchasing context. -->
+<!-- hemp: mr-boss:outline/Replenishment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Rules" default-menu-index="1">
     <parameter name="productId"/>
@@ -49,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-toolbar>
                 <container-dialog id="NewReorderRule" button-text="New rule" title="Add a reorder rule" width="640"
                         type="primary" icon="sym_o_add" condition="can.stockPolicy">
+                    <!-- hemp: mr-boss:outline/Replenishment#ecfur -->
                     <form-single name="NewReorderRuleForm" transition="storeRule">
                         <field name="productId">
                             <default-field title="Product">
@@ -118,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </box-toolbar>
             <box-body>
+                <!-- hemp: mr-boss:outline/Replenishment#ecfur -->
                 <form-single name="ReorderFind" transition="." map="{productId:productId, facilityId:facilityId,
                         supplierPartyId:supplierPartyId, belowMinimum:belowMinimum, snoozedOnly:snoozedOnly}">
                     <field name="productId">
@@ -184,6 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p" style="q-pa-md m-muted" condition="!ruleList.length &amp;&amp; !filtered"/>
                 <section name="RuleListSection" condition="ruleList.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/Replenishment#ecfur -->
                         <form-list name="ReorderRuleList" list="ruleList" skip-form="true" select-columns="true">
                             <field name="pseudoId">
                                 <default-field title="Product">

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Payment runs" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Bills that are due are paid together, once someone has looked over what is to be paid and someone
+        else has approved it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/PaymentRuns.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml"/>
+    <link type="code" file="service/ironstone/accounting/PaymentRuns.js"/>
+    <section id="sz44z" title="Proposal">
+        <element id="ezxyf" kind="table" label="Runs">
+            <shows>bank account, day, total, how far each run is and its status</shows>
+            <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRuns.xml#PaymentRunList"/>
+        </element>
+        <element id="ex8dq" kind="form" label="New run">
+            <interaction>the account, by bank transfer or by check, bills due up to which day, and the day of
+                payment</interaction>
+            <response>approved bills that are due are in the run</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRuns.xml#NewRunForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRuns.xml#createRun:any"/>
+        </element>
+        <element id="e6sws" kind="table" label="Bills in the run, Left out">
+            <shows>each bill with the account it is paid to, what is due, the discount and until when, and what is
+                paid; those left out with the reason</shows>
+            <interaction>a bill left out with a reason or put back, or the selection made anew</interaction>
+            <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#RunBills"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#RunLeaveOutForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#RunExcludedBills"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#storeItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#selectBills:any"/>
+        </element>
+    </section>
+    <section id="sokub" title="Payment">
+        <element id="e5945" kind="button" label="Send for approval, Approve run">
+            <interaction>sent to those who approve runs; approved by one of them who neither made nor changed it,
+                unless the organization allows that</interaction>
+            <response>the approval holds for the run as it is; a later change to it, or a new bank account of a
+                supplier in it, ends the approval, and the page says why</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#an70q"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#requestApproval:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#approveRun:any"/>
+        </element>
+        <element id="egz1f" kind="button" label="Execute run, Resume execution">
+            <interaction>an approved run, by who may make payments, until its day of payment</interaction>
+            <response>each supplier gets one payment; one that fails keeps the reason on its bills, and resuming
+                pays only what is not paid yet</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#am20v"/>
+            <link type="designs" ref="story/KeepAccounts#aplbo"/>
+            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#executeRun:any"/>
+        </element>
+        <element id="e590p" kind="button" label="Download bank file">
+            <link type="designs" ref="mr-mantle:story/PayBills#a9fqb"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#downloadFile:any"/>
+        </element>
+        <element id="epdk7" kind="form" label="Import bank returns">
+            <interaction>the bank's file of returned transfers</interaction>
+            <response>the bills of a returned payment are open again, with the bank's reason</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#azvg1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#RunBankReturnForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#importReturn:any"/>
+        </element>
+        <element id="ezitd" kind="form" label="Cancel run">
+            <interaction>a reason</interaction>
+            <response>only a run that was not executed</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#RunCancelForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#cancelRun:any"/>
+        </element>
+    </section>
+</screen-outline>

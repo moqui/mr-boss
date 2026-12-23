@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Parts of a work item" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What Projects adds to a work item: its parts, what it waits for and the code written for it. A task
+        in Commons has its sub-tasks in the same place.</description>
+    <section id="swk2e" title="Parts of a work item">
+        <element id="etcpn" kind="table" label="Sub-items, Sub-tasks">
+            <shows>the work item as a tree, each part with who does it, when it is due, and its hours with those of
+                the parts below it</shows>
+            <interaction>a part added in a row, moved within the tree, opened or checked off</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#NewSubItem"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#SubItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#NewSubTask"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#SubTasks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#PeekSubItemList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addSubItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#subItemLevel:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#moveSubItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addSubTask:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#toggleSubTask:any"/>
+        </element>
+        <element id="e4fvz" kind="form" label="Links">
+            <interaction>another item named that this one waits for, holds up, repeats or has to do with, and by how
+                many days</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemAddLink"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemLinks"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addLink:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#removeLink:any"/>
+        </element>
+        <element id="e9f3t" kind="form" label="Create branch, New merge request">
+            <shows>the branches made for it: how far each is from the main one, and its merge request and checks</shows>
+            <interaction>a branch created with a name by the project's pattern</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemCreateBranch"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemBranches"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#createBranch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#unlinkBranch:any"/>
+        </element>
+        <element id="ej5j8" kind="table" label="Merge requests, Commits, Tags">
+            <shows>merge requests and commits that name the work item, and the versions they went into</shows>
+            <interaction>one that does not belong here unlinked</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemMergeRequests"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemCommits"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemTags"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#unlinkCommit:any"/>
+        </element>
+    </section>
+</screen-outline>

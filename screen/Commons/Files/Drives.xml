@@ -17,15 +17,18 @@ along with this software (see the LICENSE.md file). If not, see
     database or on disk, with members and a quota) and, for administrators, Add mirror (a read-only drive over a git URL).
     A drive's name opens it in Files; Settings opens its settings and members (DriveSettings). Through
     org.moqui.resource.FileServices (get#UserDrives, create#Drive), which check who may do what (R21). -->
+<!-- hemp: mr-boss:outline/Drives -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Drives" default-menu-index="1" server-static="qvt" menu-image="sym_o_hard_drive" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/Drives#eijya -->
     <transition name="createDrive">
         <service-call name="ironstone.commons.DriveServices.create#SharedDrive" in-map="{driveName:driveName, description:description, storage:(storage || 'folder'),
                 quotaMb:(quotaMb || null), memberUserIds:(memberUserIds || null), memberPermissionEnumId:(memberPermissionEnumId || 'RdpEdit')}" out-map="createOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">${createOut.message}</message></if></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Drives#e4cyl -->
     <transition name="createMirror">
         <service-call name="ironstone.commons.DriveServices.create#SharedDrive" in-map="{driveName:driveName, description:description, storage:'mirror',
                 remoteUrl:remoteUrl, branch:(branch || null), username:(username || null), accessToken:(accessToken || null),
@@ -63,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="Drives" style="q-my-none"/>
             <container style="col"/>
             <container-dialog id="NewDriveDialog" button-text="New drive" icon="sym_o_add" width="600" title="New shared drive">
+                <!-- hemp: mr-boss:outline/Drives#eijya -->
                 <form-single name="NewDrive" transition="createDrive" focus-field="driveName">
                     <field name="driveName"><default-field title="Name"><text-line size="40"/></default-field></field>
                     <field name="description"><default-field title="Description"><text-area rows="2" cols="50"/></default-field></field>
@@ -82,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
             </container-dialog>
             <container-dialog id="NewMirrorDialog" button-text="Add mirror" icon="sym_o_lock" width="600" title="Add a read-only mirror" disable-condition="!isAdmin" disable-message="Needs system administrator access, which an administrator can grant.">
+                <!-- hemp: mr-boss:outline/Drives#e4cyl -->
                 <form-single name="NewMirror" transition="createMirror" focus-field="driveName">
                     <field name="driveName"><default-field title="Name"><text-line size="40"/></default-field></field>
                     <field name="remoteUrl"><default-field title="HTTPS URL of the git repository"><text-line size="60"/></default-field></field>
@@ -98,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
 
         <container-box><box-header title="Your drives"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/Drives#esmjk -->
             <form-list name="DriveList" list="driveList" skip-form="true" paginate="false">
                 <field name="shownName"><default-field title="Name">
                     <link url="//Commons/Files" link-type="anchor" text="${shownName}" parameter-map="{drive:driveId}"/></default-field></field>

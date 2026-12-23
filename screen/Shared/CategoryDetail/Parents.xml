@@ -12,7 +12,9 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CategoryRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Parents &amp; children" default-menu-index="2">
+    <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
     <transition name="storeParents">
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
@@ -24,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
     <transition name="storeChildren">
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
@@ -35,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
     <transition name="moveParent">
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
@@ -46,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
     <transition name="endParent">
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
@@ -72,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Parents"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
                         <form-list name="ParentsList" list="detail.parents" skip-form="true" paginate="false">
                             <field name="parentProductCategoryId">
                                 <header-field title="Parent"/>
@@ -100,6 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditParents" button-text="Edit" icon="sym_o_edit" title="Edit parent edge" width="640">
+                                        <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
                                         <form-single name="EditParents" transition="storeParents">
                                             <field name="productCategoryId">
                                                 <default-field title="Category">
@@ -135,6 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-single>
                                     </container-dialog>
                                     <container-dialog condition="canEdit" id="MoveParent" button-text="Move" icon="sym_o_drive_file_move" title="Move this parent edge; other parents stay" width="640">
+                                        <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
                                         <form-single name="MoveCategoryParent" transition="moveParent">
                                             <field name="productCategoryId">
                                                 <default-field>
@@ -180,6 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="ParentsEditor" condition="canEdit">
                             <widgets>
                                 <container-dialog id="AddParents" button-text="Add parent" icon="sym_o_add" title="Place the category under a parent" width="640">
+                                    <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
                                     <form-single name="AddParents" transition="storeParents">
                                         <field name="productCategoryId">
                                             <default-field title="Category">
@@ -222,6 +231,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Children"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
                         <form-list name="ChildrenList" list="childRows" skip-form="true" paginate="false">
                             <field name="childProductCategoryId">
                                 <header-field title="Child"/>
@@ -250,6 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditChildren" button-text="Edit" icon="sym_o_edit" title="Children" width="640">
+                                        <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
                                         <form-single name="EditChildren" transition="storeChildren">
                                             <field name="childProductCategoryId">
                                                 <default-field title="Child">
@@ -288,6 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="ChildrenEditor" condition="canEdit">
                             <widgets>
                                 <container-dialog id="AddChildren" button-text="Add child" icon="sym_o_add" title="Place a category under this one" width="640">
+                                    <!-- hemp: mr-boss:outline/CategoryRecord#elvb3 -->
                                     <form-single name="AddChildren" transition="storeChildren">
                                         <field name="childProductCategoryId">
                                             <default-field title="Child">

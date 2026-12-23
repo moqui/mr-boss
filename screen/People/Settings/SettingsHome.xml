@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     from its readiness registry (people.setup). An employer with no employees has no check yet. P29: every phase's checks (payroll,
     positions, the approval rules' HR fallback, an onboarding checklist, a working schedule, a leave policy, the confidential case
     intake), each linking the place that sets it up; PeoplePreferences is the Preferences tab. -->
+<!-- hemp: mr-boss:outline/PeopleSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="1">
     <parameter name="organizationPartyId"/>
@@ -46,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
                 condition="!people.capabilities.configure"/>
         <section name="SetupReadiness" condition="people.capabilities.configure">
             <widgets>
+                <!-- hemp: mr-boss:outline/PeopleSettings#ee54k -->
                 <form-single name="ReadinessFind" transition="." map="findValues">
                     <field name="organizationPartyId">
                         <default-field title="Employer">
@@ -69,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Setup readiness"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PeopleSettings#ee54k -->
                                 <form-list name="SetupReadinessRows" list="checkRows" skip-form="true" paginate="false">
                                     <field name="organizationName"><default-field title="Employer"><display/></default-field></field>
                                     <field name="title"><default-field title="Check"><display/></default-field></field>

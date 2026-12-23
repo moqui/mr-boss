@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Audit" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What was changed and who has read what, for auditors and the administrator of Admin. Nothing can be
+        changed here.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Audit.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Audit/AccessLog.xml"/>
+    <section id="swkoa" title="Audit">
+        <element id="e82b5" kind="link" label="Changes">
+            <shows>changes of accounts, access, organizations, connections and other records of administration, with
+                before, after and reason; only for organizations the user administers, and never a secret</shows>
+            <link type="designs" ref="tools:story/AdministerAccess#a346c"/>
+            <link type="target" ref="tools:outline/AccessEvidence"/>
+        </element>
+        <element id="e11im" kind="table" label="Access log">
+            <shows>who asked for or received reports and files, and what was done in monitoring; recipients are
+                counted, and addresses are not told; of the people of the organizations the user administers</shows>
+            <interaction>narrowed to one user, one report or one trace; printed or taken out as a file</interaction>
+            <response>it goes back only as far as the instance keeps its logs, a week unless set otherwise</response>
+            <link type="designs" ref="story/AdministerSuite#ahjcl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Audit/AccessLog.xml#AccessFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Audit/AccessLog.xml#AccessEvidence"/>
+        </element>
+    </section>
+</screen-outline>

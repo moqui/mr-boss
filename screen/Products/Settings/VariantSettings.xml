@@ -12,9 +12,11 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CatalogSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Variant settings" default-menu-index="2">
     <parameter name="organizationPartyId"/>
     <parameter name="asOfDate"/>
+    <!-- hemp: mr-boss:outline/CatalogSettings#eew44 -->
     <transition name="save">
         <actions>
             <service-call name="mantle.product.ProductServices.store#VariantSettings" in-map="{organizationPartyId:organizationPartyId,productVariantSettingId:productVariantSettingId,expectedRevision:expectedRevision,scheduleRevision:scheduleRevision,fromDate:effectiveFromDate,changeReason:changeReason,settings:{batchLimit:batchLimit,copyFields:copyFields,copyCategoryMembers:copyCategoryMembers,identifierPattern:identifierPattern}}"/>
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Changes take effect on their start date. Each save ends the prior policy and preserves its history." type="p"/>
                 <section name="Administrator" condition="access.capabilities.catalogAdmin">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/CatalogSettings#eew44 -->
                         <form-single name="VariantPolicy" transition="save">
                             <field name="organizationPartyId">
                                 <default-field>
@@ -106,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Policy history"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/CatalogSettings#eew44 -->
                 <form-list name="VariantPolicyHistory" list="history" skip-form="true" paginate="false">
                     <field name="fromDate">
                         <default-field title="Effective from">

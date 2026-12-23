@@ -19,11 +19,13 @@ along with this software (see the LICENSE.md file). If not, see
     space changes them (ironstone.commons.KnowledgeServices update#SpaceSettings, store#SpaceMember, remove#SpaceMember,
     set#PageRestriction, store#PageMember, remove#PageMember); any other user who may read the space sees them. Archiving a
     space is not offered: WikiSpace has no archived state. -->
+<!-- hemp: mr-boss:outline/KnowledgeSpaces -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Space" default-menu-include="false">
 
     <parameter name="wikiSpaceId" required="true"/>
 
+    <!-- hemp: mr-boss:outline/KnowledgeSpaces#eqlqh -->
     <transition name="updateSettings">
         <service-call name="ironstone.commons.KnowledgeServices.update#SpaceSettings" in-map="{wikiSpaceId:wikiSpaceId, description:description,
                 publicPageUrl:(publicPageUrl || ''), publicAttachmentUrl:(publicAttachmentUrl || ''), restrictView:restrictView, restrictUpdate:restrictUpdate,
@@ -31,15 +33,18 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><if condition="!ec.message.hasError()"><message type="success">Settings saved</message></if></actions>
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgeSpaces#eai2s -->
     <transition name="storeMember">
         <service-call name="ironstone.commons.KnowledgeServices.store#SpaceMember" in-map="{wikiSpaceId:wikiSpaceId, userId:userId, permission:(permission || 'view')}"/>
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgeSpaces#eai2s -->
     <transition name="removeMember">
         <service-call name="ironstone.commons.KnowledgeServices.remove#SpaceMember" in-map="{wikiSpaceId:wikiSpaceId, userId:userId}"/>
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
     </transition>
     <!-- a page restricted, or opened up again: by its path in the space -->
+    <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
     <transition name="restrictPage">
         <actions><script><![CDATA[
             const ref = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId || null,
@@ -51,10 +56,12 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
     <transition name="storePageMember">
         <service-call name="ironstone.commons.KnowledgeServices.store#PageMember" in-map="{wikiPageId:wikiPageId, userId:userId, permission:(permission || 'view')}"/>
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
     <transition name="removePageMember">
         <service-call name="ironstone.commons.KnowledgeServices.remove#PageMember" in-map="{wikiPageId:wikiPageId, userId:userId}"/>
         <default-response url="."><parameter name="wikiSpaceId"/></default-response>
@@ -112,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <row-col md="6">
                     <container-box><box-header title="Settings"/><box-body>
                         <section name="SettingsForm" condition="canAdmin"><widgets>
+                            <!-- hemp: mr-boss:outline/KnowledgeSpaces#eqlqh -->
                             <form-single name="SpaceSettings" transition="updateSettings" map="space">
                                 <field name="wikiSpaceId"><default-field><hidden/></default-field></field>
                                 <field name="description"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -143,10 +151,12 @@ along with this software (see the LICENSE.md file). If not, see
                 </row-col>
                 <row-col md="6">
                     <container-box><box-header title="Members"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/KnowledgeSpaces#eai2s -->
                         <form-list name="Members" list="memberList" skip-form="true" paginate="false">
                             <field name="name"><default-field title="Who"><display text="${name}${isMe ? ' (you)' : ''}"/></default-field></field>
                             <field name="permissionText"><conditional-field condition="canAdmin" title="May">
                                     <container-dialog id="MemberDialog" button-text="${permissionText}" width="440" title="${name}">
+                                        <!-- hemp: mr-boss:outline/KnowledgeSpaces#eai2s -->
                                         <form-single name="MemberForm" transition="storeMember">
                                             <field name="wikiSpaceId" from="wikiSpaceId"><default-field><hidden/></default-field></field>
                                             <field name="userId" from="userId"><default-field><hidden/></default-field></field>
@@ -167,6 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body-nopad></container-box>
                     <section name="AddMember" condition="canAdmin"><widgets>
                         <container-box><box-header title="Add a member"/><box-body>
+                            <!-- hemp: mr-boss:outline/KnowledgeSpaces#eai2s -->
                             <form-single name="AddMember" transition="storeMember">
                                 <field name="wikiSpaceId"><default-field><hidden/></default-field></field>
                                 <field name="userId"><default-field title="User">
@@ -181,6 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container-row>
 
             <container-box><box-header title="Restricted pages"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
                 <form-list name="RestrictedPages" list="restrictedPageList" skip-form="true" paginate="false">
                     <field name="pagePath"><default-field title="Page">
                         <link url="openSpace" link-type="anchor" text="${pagePath || 'Home'}" parameter-map="{wikiSpaceId:wikiSpaceId, pagePath:pagePath}"/></default-field></field>
@@ -189,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="usersText"><default-field title="People"><display style="text-caption"/></default-field></field>
                     <field name="actions" align="right"><conditional-field condition="canAdmin" title="">
                             <container-dialog id="PageMemberDialog" button-text="Add a person" width="460" title="${pagePath}">
+                                <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
                                 <form-single name="PageMemberForm" transition="storePageMember">
                                     <field name="wikiSpaceId" from="wikiSpaceId"><default-field><hidden/></default-field></field>
                                     <field name="wikiPageId" from="wikiPageId"><default-field><hidden/></default-field></field>
@@ -212,6 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body-nopad></container-box>
             <section name="RestrictForm" condition="canAdmin &amp;&amp; pageOptions.length"><widgets>
                 <container-box><box-header title="Restrict a page"/><box-body>
+                    <!-- hemp: mr-boss:outline/KnowledgeSpaces#esl9y -->
                     <form-single name="RestrictPage" transition="restrictPage">
                         <field name="wikiSpaceId"><default-field><hidden/></default-field></field>
                         <field name="pagePath"><default-field title="Page"><drop-down><list-options list="pageOptions" key="${key}" text="${text}"/></drop-down></default-field></field>

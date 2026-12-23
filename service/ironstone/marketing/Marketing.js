@@ -12,6 +12,7 @@
 // Later phases extend the tables below rather than the functions: mountRoots (the app roots that mount Marketing's shared
 // screens), areas (menu areas whose authorization is a capability), recordKinds (a kind of record: its check and, once built, its
 // screen), searchFinds (the palette), choiceSources (the drop-downs) and linkPaths (sharedLinks).
+// hemp: mr-boss:outline/MarketingHome
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const marketingAccess = ec.resource.script("component://mr-mantle/service/mantle/marketing/MarketingAccess.js")
 const segments = () => ec.resource.script("component://mr-mantle/service/mantle/marketing/MarketingSegments.js")

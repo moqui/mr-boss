@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Manufacturing method" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What a product is made of and how. It is written and released in Manufacturing; on a product's page
+        elsewhere it can only be read. Changes wait beside the lines in use until they are released from a
+        date.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/BillOfMaterialsExplosion.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/BillOfMaterialsCompare.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/WhereUsed.xml"/>
+    <section id="s38wn" title="Method">
+        <element id="ewm3l" kind="form" label="Show method">
+            <interaction>one of the product's methods, and a day to see it at</interaction>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#MethodSelection"/>
+        </element>
+        <element id="edhmu" kind="form" label="New method, Edit method draft">
+            <interaction>name, the quantity the method makes, its routing and lead time; or components recorded in
+                the older form taken over</interaction>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#NewBom"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#BomHeader"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#ImportLegacyBom"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#saveHeader:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#importLegacy:any"/>
+            <field id="f4433" label="Base quantity">
+                <link type="maps" artifact="field:mantle.product.bom.ProductBom.baseQuantity"/>
+            </field>
+        </element>
+        <element id="efpto" kind="table" label="Released components and outputs">
+            <shows>each component and by-product with its quantity, scrap, operation and dates</shows>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#aq85z"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#ReleasedBomItems"/>
+        </element>
+        <element id="etzho" kind="table" label="Draft changes">
+            <interaction>a component or by-product added, or a released line changed or removed</interaction>
+            <response>nothing in use changes until the draft is released</response>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#aq85z"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a1tt7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#DraftBomItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#BomItem"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#saveItem:any"/>
+            <field id="ft0qr" label="Scrap factor">
+                <link type="maps" artifact="field:mantle.product.bom.ProductBomItem.scrapFactor"/>
+            </field>
+        </element>
+        <element id="e3ezj" kind="form" label="Validate draft, Request release, Approve method">
+            <shows>what the checks find, and who released what before and why</shows>
+            <interaction>a release asked for; or approved from a date, by who may, and not by the one who asked
+                unless the organization allows it</interaction>
+            <response>a draft that fails its checks is not sent; who may release it is notified; a released method
+                counts for new work orders only</response>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a4lyq"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#azr2r"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a6216"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#BomValidation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#BomRequest"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#BomRelease"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#BomReleaseHistory"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsDetail/Overview.xml#LegacyImportIssues"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#validate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#requestRelease:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/BillOfMaterialsDetail.xml#release:any"/>
+        </element>
+        <element id="e3an0" kind="table" label="Method discussion and files">
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+    <section id="sk9ul" title="Views">
+        <element id="ephg1" kind="table" label="Explosion">
+            <shows>all components on every level for a quantity, what is in stock of each, how many can be built
+                from it, and the cost for who may read it</shows>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a4lyq"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsExplosion.xml#BillOfMaterialsExplosionParameters"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsExplosion.xml#BillOfMaterialsExplosionRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsExplosion.xml#BillOfMaterialsExplosionFindings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsExplosion.xml#ExplosionCostFindings"/>
+        </element>
+        <element id="e0i68" kind="table" label="Compare dates">
+            <shows>what is different between two releases or two days; in Manufacturing also the work orders already
+                released, for which the change can be asked for</shows>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a1tt7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsCompare.xml#BillOfMaterialsCompareParameters"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsCompare.xml#BillOfMaterialsCompareRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsCompare.xml#BillOfMaterialsCompareFindings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsCompare.xml#BomHeaderChanges"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsCompare.xml#BomOperationChanges"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/BillOfMaterialsCompare.xml#AmendableRuns"/>
+        </element>
+        <element id="e2b61" kind="table" label="Where used">
+            <shows>the products and kits that contain it, on every level</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a1tt7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WhereUsed.xml#WhereUsedParameters"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WhereUsed.xml#WhereUsedRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WhereUsed.xml#WhereUsedFindings"/>
+        </element>
+    </section>
+</screen-outline>

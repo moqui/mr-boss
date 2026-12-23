@@ -29,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
       production template's stage, sample basis and the method or operation it attaches to.
     Under the Manufacturing root (impl-manufacturing P8) the record check is ironstone.manufacturing.AccessServices'
     (a production inspection) and the choices are Manufacturing's; the Mantle verbs are the same. -->
+<!-- hemp: mr-boss:outline/InspectionRecord mr-boss:outline/InspectionTemplates mr-boss:outline/WarehouseInspections -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="inspectionChoices" read-only="true">

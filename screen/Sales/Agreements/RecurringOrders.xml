@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     recurring opens with the order chosen), edits its schedule, agreement and dates, and pauses, resumes, ends or retries the due
     order, each at the base's revision; a holder of SALES_TEAM_VIEW reads them. Billing each order as it is approved needs the finance
     right. Mantle's SalesRecurrenceServices check everything again. A Shop subscription's base is Commerce's (Subscriptions). -->
+<!-- hemp: mr-boss:outline/RecurringOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Recurring orders" default-menu-index="4">
     <parameter name="state"/>
@@ -67,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto row q-gutter-sm">
                         <container-dialog id="NewRecurrence" button-text="New recurring order" title="Repeat an approved order" icon="sym_o_event_repeat"
                                 width="720" type="primary" condition="can.recurrenceManage">
+                            <!-- hemp: mr-boss:outline/RecurringOrders#e9zn1 -->
                             <form-single name="NewRecurrenceForm" transition="salesStoreRecurrence" map="newDefaults">
                                 <field name="sourceOrderId">
                                     <default-field title="Order to repeat" tooltip="An approved sales order; it stays as it is and a copy holds the schedule">
@@ -134,6 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets>
                     </section-iterate>
                 </container>
+                <!-- hemp: mr-boss:outline/RecurringOrders#exh5f -->
                 <form-list name="RecurrenceList" list="recurrenceList" skip-form="true" paginate="true" header-dialog="true" select-columns="true">
                     <field name="text"><header-field title="Id or name"><text-line size="20"/></header-field></field>
                     <field name="organizationPartyId">
@@ -193,6 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field title="">
                             <container-dialog id="RecurrenceSettings_${baseOrderId}" button-text="Edit" icon="sym_o_edit" width="720"
                                     title="Schedule of recurring order ${baseOrderId}" condition="canEdit">
+                                <!-- hemp: mr-boss:outline/RecurringOrders#eukb7 -->
                                 <form-single name="RecurrenceSettingsForm" transition="salesStoreRecurrence"
                                         map="{baseOrderId:baseOrderId, recurRevision:recurRevision, frequency:frequency, dayOfMonth:dayOfMonth,
                                             dayOfWeek:dayOfWeek, month:month, hourOfDay:hourOfDay, recurCronExpression:recurCronExpression,
@@ -252,6 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="More" icon="more_horiz" condition="canEdit">
                                 <container-dialog id="RecurrenceRetry_${baseOrderId}" button-text="Make the due order now" icon="sym_o_replay" width="520"
                                         title="Make the due order of ${baseOrderId} now" condition="canRetry">
+                                    <!-- hemp: mr-boss:outline/RecurringOrders#edch4 -->
                                     <form-single name="RecurrenceRetryForm" transition="salesChangeRecurrence"
                                             map="{baseOrderId:baseOrderId, recurRevision:recurRevision, operation:'retry', operationKey:'retry-' + ec.user.randomString(24)}">
                                         <field name="baseOrderId"><default-field><hidden/></default-field></field>
@@ -265,6 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="RecurrencePause_${baseOrderId}" button-text="Pause" icon="sym_o_pause_circle" width="520"
                                         title="Pause recurring order ${baseOrderId}" condition="canPause">
+                                    <!-- hemp: mr-boss:outline/RecurringOrders#eukb7 -->
                                     <form-single name="RecurrencePauseForm" transition="salesChangeRecurrence"
                                             map="{baseOrderId:baseOrderId, recurRevision:recurRevision, operation:'pause'}">
                                         <field name="baseOrderId"><default-field><hidden/></default-field></field>
@@ -279,6 +285,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         confirmation="Resume recurring order ${baseOrderId}? The orders due while it was paused are not made."/>
                                 <container-dialog id="RecurrenceEnd_${baseOrderId}" button-text="End" icon="sym_o_block" width="520"
                                         title="End recurring order ${baseOrderId}" condition="canEnd">
+                                    <!-- hemp: mr-boss:outline/RecurringOrders#ezyx9 -->
                                     <form-single name="RecurrenceEndForm" transition="salesChangeRecurrence"
                                             map="{baseOrderId:baseOrderId, recurRevision:recurRevision, operation:'end'}">
                                         <field name="baseOrderId"><default-field><hidden/></default-field></field>

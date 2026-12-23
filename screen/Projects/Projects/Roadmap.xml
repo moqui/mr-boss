@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     project in projectTabId, so the project is fixed (its column and find field are left out), and the project's sprints are a
     third kind (Sprints). Services: ironstone.projects.PlanningServices find#RoadmapItems, save#PlanItem, update#PlanItemField,
     get#PlanItemStatusOptions. -->
+<!-- hemp: mr-boss:outline/Roadmap -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Roadmap" default-menu-index="1" menu-image="sym_o_travel_explore" menu-image-type="icon">
 
@@ -41,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="due_thru"/>
 
     <!-- a new milestone or release (planWorkEffortId empty); in a project's tab workEffortId is the project's, kept by the response -->
+    <!-- hemp: mr-boss:outline/Roadmap#ep7bq mr-boss:outline/Roadmap#etob6 -->
     <transition name="savePlanItem">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#PlanItem" out-map="saveOut" in-map="{workEffortId:null,
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the in-place edits of a row (m-editable), as JSON: due and status -->
+    <!-- hemp: mr-boss:outline/Roadmap#edy75 -->
     <transition name="updateField">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.update#PlanItemField').parameters({workEffortId: planWorkEffortId || '', field: field || '',
@@ -60,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Roadmap#edy75 -->
     <transition name="fieldValue" read-only="true">
         <actions><script><![CDATA[
             let answer = {value: ''}
@@ -143,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="row q-gutter-xs">
                 <link url="${timelinePath}" text="Timeline" icon="sym_o_view_timeline" link-type="anchor-button" parameter-map="timelineParameters"/>
                 <container-dialog id="NewMilestoneDialog" button-text="New milestone" icon="sym_o_flag" width="520" title="New milestone" disable-condition="!canAdd" disable-message="Needs project planning access, which an administrator can grant." type="primary">
+                    <!-- hemp: mr-boss:outline/Roadmap#ep7bq -->
                     <form-single name="NewMilestone" transition="savePlanItem" focus-field="workEffortName">
                         <field name="workEffortId" from="pageWorkEffortId"><default-field><hidden/></default-field></field>
                         <field name="kind" from="'milestone'"><default-field><hidden/></default-field></field>
@@ -167,6 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-single>
                 </container-dialog>
                 <container-dialog id="NewReleaseDialog" button-text="New release" icon="sym_o_new_releases" width="520" title="New release" disable-condition="!canAdd" disable-message="Needs project planning access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/Roadmap#etob6 -->
                     <form-single name="NewRelease" transition="savePlanItem" focus-field="workEffortName">
                         <field name="workEffortId" from="pageWorkEffortId"><default-field><hidden/></default-field></field>
                         <field name="kind" from="'release'"><default-field><hidden/></default-field></field>
@@ -207,6 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
 
         <container-box><box-header title="${listLabel} · ${roadmapRowsCount}"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/Roadmap#edy75 -->
             <form-list name="RoadmapList" list="roadmapRows" skip-form="true" paginate="false" header-dialog="true" saved-finds="true" views="list,calendar">
                 <field name="list"><header-field><hidden/></header-field></field>
                 <field name="kind"><header-field><hidden/></header-field></field>

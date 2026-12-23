@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Costs" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What a product should cost and what it did cost. The estimate changes nothing in the books until
+        Accounting revalues the stock.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/StandardCosts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CostRollup.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CostHistory.xml"/>
+    <section id="s6ewv" title="Standard costs">
+        <element id="eyda8" kind="table" label="Standard costs">
+            <shows>each estimate with its state, dates, material, labor, machine and overhead; the open one with its
+                components and what is missing in it</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#StandardCostFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#StandardCosts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#StandardCostComponents"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#StandardCostFindings"/>
+        </element>
+        <element id="eetde" kind="form" label="New draft, Clone estimate">
+            <interaction>an estimate written by hand, component by component, or copied from another</interaction>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#NewStandardCost"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#StandardCostComponent"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#CloneStandardCost"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#store:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#component:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#clone:any"/>
+        </element>
+        <element id="eyxl4" kind="form" label="Approve estimate">
+            <interaction>the date it counts from and the reason</interaction>
+            <response>it can no longer be changed, and its PDF is kept; an incomplete estimate is refused, and so is
+                the approval by anyone who wrote a part of it, unless the settings allow it; stock keeps its
+                value</response>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#aaij9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StandardCosts.xml#ApproveStandardCost"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#approve:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#approvedPdf:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/StandardCosts.xml#estimatePrint:any"/>
+        </element>
+        <element id="e1m5n" kind="link" label="Request revaluation">
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8"/>
+            <link type="target" ref="outline/StockValue"/>
+        </element>
+    </section>
+    <section id="sf2mz" title="Cost roll-up">
+        <element id="e0qtj" kind="form" label="Cost roll-up">
+            <interaction>product or method, facility, quantity and day, and what materials are priced by: the
+                approved estimate, the main supplier's price, the average or the last receipt</interaction>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostRollupInputs"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CostRollup.xml#preview:any"/>
+        </element>
+        <element id="en356" kind="table" label="Cost roll-up lines">
+            <shows>the total and the cost of a unit, each component with its quantity, rate and source, the share of
+                by-products, and which inputs are missing</shows>
+            <interaction>kept as a draft estimate with a reason</interaction>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostRollupLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostRollupFindings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostOutputAllocation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostRollup.xml#CostRollupSave"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CostRollup.xml#save:any"/>
+        </element>
+    </section>
+    <section id="sepm1" title="Cost history">
+        <element id="elg4v" kind="table" label="Cost history">
+            <shows>standard costs, what receipts cost and changes of the stock's value over time, each kind as its
+                own line in the chart</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ajqha"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostHistory.xml#CostHistoryFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CostHistory.xml#CostHistory"/>
+        </element>
+    </section>
+</screen-outline>

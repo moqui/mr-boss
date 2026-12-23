@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     due dates not yet acted on, coalesced into one catch-up or the next skipped, with a reason; and Correct on a completed one (the
     obligation open again, its work order kept and named not counted), with a reason (reconcile#MaintenanceSchedule). Reads the
     plan itself, so it renders alone. -->
+<!-- hemp: mr-boss:outline/PreventivePlan -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Due history" default-menu-index="2">
     <parameter name="maintenanceScheduleId"/>
@@ -54,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="canReconcile">
                                     <label text="Coalesce them into one catch-up (its completion counts for each, late) or skip the next one. Either keeps its reason."
                                             type="p" style="text-caption"/>
+                                    <!-- hemp: mr-boss:outline/PreventivePlan#ek23l -->
                                     <form-single name="DecideMissed" transition="resolveDue"
                                             map="{maintenanceScheduleId:maintenanceScheduleId, decision:(missedList.length &gt; 1 ? 'coalesce' : 'skip')}">
                                         <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>
@@ -76,6 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Due history"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PreventivePlan#eoagp -->
                         <form-list name="OccurrenceHistory" list="occurrenceList" skip-form="true" paginate="true">
                             <field name="dueText"><default-field title="Due"><display/></default-field></field>
                             <field name="statusText">
@@ -106,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             title="Correct the completion of ${dueText}" width="520" condition="canCorrect">
                                         <label text="The due date is open again and its work order is kept, no longer counted for the plan; work made since is named for review."
                                                 type="p" style="text-caption"/>
+                                        <!-- hemp: mr-boss:outline/PreventivePlan#e1qyj -->
                                         <form-single name="CorrectCompletion" transition="resolveDue"
                                                 map="{maintenanceScheduleId:maintenanceScheduleId, maintenanceOccurrenceId:maintenanceOccurrenceId, decision:'correct'}">
                                             <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>

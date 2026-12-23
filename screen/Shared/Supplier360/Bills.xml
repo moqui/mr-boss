@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     Supplier360; impl-purchasing P6): the supplier's last bills to the user's organizations with their match and holds, each
     opening Purchasing's InvoiceDetail, the open and held counts, and the unpaid amount per currency for a finance reader
     (withheld otherwise), from ironstone.purchasing.BillServices.get#SupplierBills. -->
+<!-- hemp: mr-boss:outline/SupplierDealings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Bills &amp; payments" default-menu-index="9">
     <condition>
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Bills"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierDealings#elol8 -->
                         <form-list name="SupplierBillRows" list="sb.billRows" skip-form="true" paginate="false">
                             <field name="invoiceId">
                                 <default-field title="Bill">

@@ -30,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     Files and Conversation; Work orders join with P3 and Schedules with P15, and the Warehouse tabs are Warehouse's only. Edit
     facility checks the mounting app's own record check (Warehouse's or Maintenance's), then Mantle's store#Facility checks
     FACILITY_EDIT. Other apps add their contexts when they are built. -->
+<!-- hemp: mr-boss:outline/FacilityRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Facility"
@@ -43,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Maintenance's drop-downs (the parent, owner, type and time zone of Edit facility under Maintenance) -->
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <!-- the facility's identity and contact (Mantle's store#Facility checks FACILITY_EDIT, the owner and the parent cycle) -->
+    <!-- hemp: mr-boss:outline/FacilityRecord#e8gy2 -->
     <transition name="updateFacility">
         <actions>
             <!-- the mounting app's own record check (impl-maintenance F22): Maintenance's under Maintenance, Warehouse's otherwise -->
@@ -205,6 +207,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="MoveFacilityDialog" button-text="Move" title="${ec.l10n.localize('Move')} ${facility.facilityName}"
                                     icon="sym_o_drive_file_move" width="600" condition="appRoot == 'Maintenance' &amp;&amp; detail.canEdit">
                                 <label text="Choose the facility it goes inside; what the move changes is shown before it is made." type="p"/>
+                                <!-- hemp: mr-boss:outline/FacilityRecord#eaey5 -->
                                 <form-single name="MoveFacilityPreview" transition=".">
                                     <field name="facilityId" from="facilityId">
                                         <default-field>
@@ -236,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     width="760"
                                     type="primary"
                                     condition="detail.canEdit">
+                                <!-- hemp: mr-boss:outline/FacilityRecord#e8gy2 -->
                                 <form-single name="EditFacility" transition="updateFacility" map="editDefaults">
                                     <field name="facilityId" from="facilityId">
                                         <default-field>
@@ -454,6 +458,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${moveRefusal}" type="p" style="text-negative" condition="moveRefusal"/>
                                 <section name="MoveFacilityRowsSection" condition="moveRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/FacilityRecord#eaey5 -->
                                         <form-list name="MoveFacilityRows" list="moveRows" skip-form="true" skip-header="true" paginate="false">
                                             <field name="label">
                                                 <default-field>
@@ -470,6 +475,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="MoveFacilitySection" condition="moveEffect">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/FacilityRecord#eaey5 -->
                                         <form-single name="MoveFacility" transition="updateFacility" map="moveValues">
                                             <field name="facilityId">
                                                 <default-field>

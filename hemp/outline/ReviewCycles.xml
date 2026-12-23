@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Review cycles" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A round of reviews for an employer or a department. Only who looks after reviews runs it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Performance/ReviewCycles.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Performance/ReviewForms.xml"/>
+    <section id="swmnu" title="Review cycles">
+        <element id="ewwj7" kind="table" label="Review cycles">
+            <shows>how many reviews are done</shows>
+            <interaction>the period, who is reviewed, the template and until when each part is due</interaction>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#FindCycles"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#CycleList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#NewCycle"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#ChangeCycle"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewCycles.xml#storeCycle:any"/>
+        </element>
+        <element id="edusy" kind="table" label="Preview, Start reviews">
+            <shows>who will be reviewed by whom, and who is left out because they have no manager</shows>
+            <response>each review begins, and the employee and the reviewer are told; those left out can be added by
+                starting it again</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q"/>
+            <link type="designs" ref="story/HelpYourself#ani52"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#ParticipantList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewCycles.xml#startCycle:any"/>
+        </element>
+        <element id="e7yyo" kind="form" label="Close">
+            <response>reviews still open have to be left out with a reason first</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#CloseCycle"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewCycles.xml#storeCycle:any"/>
+        </element>
+        <element id="eu262" kind="table" label="Templates">
+            <interaction>whether there is a self assessment, feedback and an approval, whether the employee reads
+                the feedback, and the form for each</interaction>
+            <response>a template in use is not changed; it is ended and another one made</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a6f8q"/>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#TemplateList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#NewTemplate"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewCycles.xml#ChangeTemplate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewCycles.xml#storeTemplate:any"/>
+        </element>
+        <element id="eeysm" kind="link" label="Review forms">
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="target" ref="outline/SurveyForms"/>
+        </element>
+    </section>
+</screen-outline>

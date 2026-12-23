@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Events and their registration" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The registration is only for who manages events of the organization; others see the event itself.
+        An event that repeats has a registration for each time it takes place.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Events.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Events/Events.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml"/>
+    <link type="code" file="template/MarketingEvents.xml"/>
+    <section id="se00d" title="Events">
+        <element id="ed5m4" kind="table" label="Events">
+            <shows>each event with its time, whether registration is open, and how many places are taken</shows>
+            <interaction>the event opened, where its time and place are changed or it is cancelled</interaction>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a83pk"/>
+            <link type="target" ref="outline/EventRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Events.xml#EventFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Events.xml#EventList"/>
+        </element>
+    </section>
+    <section id="syr5e" title="Registration setup">
+        <element id="e3gly" kind="form" label="New offer, Edit offer">
+            <interaction>site, number of places, from when until when people register, waiting list, and what a
+                cancellation gives back and until when</interaction>
+            <response>there are never fewer places than are taken; terms changed after it was published hold for
+                those who register from then on</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a4nhs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#NewOffer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#EditOffer"/>
+        </element>
+        <element id="er4i7" kind="form" label="Add a video call">
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a83pk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#AddVideoCall"/>
+        </element>
+        <element id="e12hw" kind="table" label="Tickets">
+            <interaction>kinds of tickets, free or with a price that comes from a product, and how many of
+                each</interaction>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a4nhs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#NewTicket"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#TicketList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#EditTicket"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#EndTicket"/>
+        </element>
+        <element id="eb4sk" kind="form" label="Questions">
+            <interaction>a published form that attendees answer when they register</interaction>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a4nhs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#Questions"/>
+        </element>
+        <element id="eb9j0" kind="table" label="Notices">
+            <interaction>which message goes out how long before or after the event</interaction>
+            <response>what is about the visit goes to attendees or to those who bought the places, offers only to
+                those of them who agreed to get them</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#anz9y"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#NewNotice"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#NoticeList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#EndNotice"/>
+        </element>
+        <element id="en75l" kind="form" label="Publish">
+            <shows>what is still missing, such as a site, a ticket, a sender or a way to pay</shows>
+            <response>only when nothing is missing, the page opens for registration</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aazmu"/>
+            <link type="designs" ref="story/PlanMarketing#aa1s8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#PublishOffer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#ReadinessList"/>
+        </element>
+        <element id="e63ic" kind="form" label="Close registration">
+            <response>nobody can register any more, and it is not opened again: for more places a new offer is made.
+                Places taken stay taken</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aazmu"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationSetup.xml#CloseOffer"/>
+        </element>
+    </section>
+</screen-outline>

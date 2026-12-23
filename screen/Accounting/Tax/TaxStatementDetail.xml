@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     version), Delete in More while it is not exported, its amounts, a sales tax statement's invoice lines and its form's
     fields (ironstone.accounting.TaxServices.get#StatementDetail). A statement the user may not see is "not
     available". -->
+<!-- hemp: mr-boss:outline/TaxStatements -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Tax statement"
         default-menu-include="false"
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="taxStatementId"/>
     <!-- the export records who exported the statement and when, which keeps it: a posted form, not a link -->
+    <!-- hemp: mr-boss:outline/TaxStatements#eezdx -->
     <transition name="exportStatement">
         <actions>
             <service-call name="mantle.other.TaxServices.export#Statement" in-map="{taxStatementId:taxStatementId}"
@@ -33,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/TaxStatements#eezdx -->
     <transition name="deleteStatement">
         <actions>
             <service-call name="ironstone.accounting.TaxServices.get#StatementDetail"
@@ -154,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="StatementLines" condition="statement.formId == 'LocalSalesTaxReturn'">
                     <widgets>
                         <label text="Invoice tax lines" type="h6"/>
+                        <!-- hemp: mr-boss:outline/TaxStatements#elhhl -->
                         <form-list name="StatementTaxLines" list="lines" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="invoiceId">
                                 <default-field title="Invoice">
@@ -211,6 +215,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="StatementForm" condition="formFields.length">
                     <widgets>
                         <label text="Statement data" type="h6"/>
+                        <!-- hemp: mr-boss:outline/TaxStatements#elhhl -->
                         <form-list name="StatementFormFields" list="formFields" skip-form="true" paginate="false">
                             <field name="title">
                                 <default-field title="Field">

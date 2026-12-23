@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Shared files" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What a link made in Files opens.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/PublicShare.xml"/>
+    <section id="sbxst" title="Shared files">
+        <element id="ep7u5" kind="form" label="Password">
+            <shows>that the link has a password, before anything else is told</shows>
+            <link type="designs" ref="story/OpenByLink#aidos"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/PublicShare.xml#open:post"/>
+        </element>
+        <element id="ejpvd" kind="table" label="Shared files">
+            <shows>the file, or the folder with what is in it</shows>
+            <interaction>looked at in the browser, or downloaded, a folder as one archive</interaction>
+            <link type="designs" ref="story/OpenByLink#aidos"/>
+            <link type="designs" ref="framework:story/FilesAndPages#al3cz"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/PublicShare.xml#files:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/PublicShare.xml#download:get"/>
+        </element>
+        <element id="ee9kf" kind="form" label="Send files">
+            <interaction>files dropped in, with the visitor's name</interaction>
+            <response>they are in the folder of the one who shared it; if the link is only for sending, the visitor
+                does not see the others</response>
+            <link type="designs" ref="story/OpenByLink#ae95p"/>
+            <link type="designs" ref="framework:story/FilesAndPages#al3cz"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/PublicShare.xml#upload:post"/>
+        </element>
+    </section>
+</screen-outline>

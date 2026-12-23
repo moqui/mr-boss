@@ -16,11 +16,13 @@ along with this software (see the LICENSE.md file). If not, see
     the file names that the project does not have are made (or the rows are imported without them); rows already imported (an
     item of the project with the row's original key) are skipped or updated; people are matched by user name, email or full name,
     else left unassigned; the original key is kept on each item. saveOptions keeps them in the import's draft. -->
+<!-- hemp: mr-boss:outline/WorkItemImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Options" default-menu-index="3" server-static="qvt" menu-image="sym_o_tune" menu-image-type="icon">
 
     <parameter name="importId"/>
 
+    <!-- hemp: mr-boss:outline/WorkItemImport#ehlfk -->
     <transition name="saveOptions">
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
         <section name="OptionsForm" condition="hasDraft"><widgets>
             <container-box><box-header title="How"/><box-body>
+                <!-- hemp: mr-boss:outline/WorkItemImport#ehlfk -->
                 <form-single name="ImportOptions" transition="saveOptions" map="options">
                     <field name="importId"><default-field><hidden/></default-field></field>
                     <field name="createMissing"><default-field title="Milestones, releases, components, sprints and labels the project does not have">

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Duplicate accounts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For sales managers, among the accounts of their own organizations.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Accounts/MergeAccounts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Accounts/MergeCompare.xml"/>
+    <section id="sf4n8" title="Duplicate accounts">
+        <element id="em2qv" kind="table" label="Possible duplicates">
+            <shows>pairs that share an email, phone, name, address or number</shows>
+            <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/MergeAccounts.xml#DuplicateFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/MergeAccounts.xml#DuplicateAccounts"/>
+        </element>
+        <element id="e14hm" kind="button" label="Not a duplicate">
+            <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Accounts/MergeAccounts.xml#notDuplicate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Accounts/MergeCompare.xml#notDuplicate:any"/>
+        </element>
+        <element id="egd9e" kind="table" label="Side by side">
+            <shows>both accounts, with how many opportunities, quotes, orders and agreements each has</shows>
+            <link type="designs" ref="story/FollowDeals#a470e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/MergeCompare.xml#MergeCompareRows"/>
+        </element>
+        <element id="e83zs" kind="form" label="Merge">
+            <interaction>which one is kept</interaction>
+            <response>it has the contacts, deals, orders, agreements, files and history of both, and keeps its own
+                name; the other is disabled; it is not taken apart again. Refused if they belong to different
+                organizations, or if something of the other is still running, such as a campaign</response>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a3pd4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/MergeCompare.xml#MergeAccountsForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Accounts/MergeCompare.xml#mergeAccounts:any"/>
+        </element>
+    </section>
+</screen-outline>

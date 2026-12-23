@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Movements and traceability" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What happened to stock, and where it came from and went.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/Movements.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/Traceability.xml"/>
+    <section id="s7693" title="Movements">
+        <element id="e58ps" kind="table" label="Stock movements">
+            <shows>every change of a quantity in the user's facilities with its source, document, reason and
+                user</shows>
+            <interaction>narrowed by facility, product, lot, source, reason and dates; taken out as a file</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Movements.xml#MovementList"/>
+        </element>
+        <element id="ert0e" kind="link" label="Correct">
+            <response>the adjustment opens for that stock and names the movement it corrects; for people who may
+                adjust stock</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aj5i4"/>
+            <link type="target" ref="outline/StockAdjustment"/>
+        </element>
+    </section>
+    <section id="szo5t" title="Traceability">
+        <element id="e1rd7" kind="form" label="Trace">
+            <interaction>a lot, an asset or a shipment, back to its source or on to who got it, and how many
+                steps</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Traceability.xml#TraceFind"/>
+        </element>
+        <element id="elwtl" kind="table" label="Lineage">
+            <shows>each step with its quantity, date and document</shows>
+            <response>steps whose source is not known are counted, and it says when the trace stopped at its
+                limit</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Traceability.xml#TraceTree"/>
+        </element>
+        <element id="e15sv" kind="table" label="Movements in this trace">
+            <shows>the same as a list, from where to where; can be taken out as a file</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Traceability.xml#TraceLines"/>
+        </element>
+    </section>
+</screen-outline>

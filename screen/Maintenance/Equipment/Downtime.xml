@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     why); and Correct (a correction in force over
     the outage kept). With resourceUnavailabilityId its correction history shows. Open to a work or resource reader; Mantle checks
     every action again. -->
+<!-- hemp: mr-boss:outline/MaintenanceDowntime -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Downtime" default-menu-index="3">
     <parameter name="assetId"/>
@@ -76,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Correction history of outage ${resourceUnavailabilityId}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MaintenanceDowntime#e613d -->
                         <form-list name="OutageHistoryList" list="historyRows" skip-form="true" paginate="false">
                             <field name="resourceUnavailabilityId"><default-field title="Outage"><display/></default-field></field>
                             <field name="stateText"><default-field title="State"><display/></default-field></field>
@@ -96,6 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="Outages" condition="outageAvailable">
             <widgets>
+                <!-- hemp: mr-boss:outline/MaintenanceDowntime#el026 -->
                 <form-single name="DowntimeFind" transition="." map="{assetId:assetId, facilityId:facilityId,
                         unavailabilityReasonEnumId:unavailabilityReasonEnumId, planned:planned, open:open, source:source}">
                     <field name="assetId">

@@ -27,10 +27,12 @@ along with this software (see the LICENSE.md file). If not, see
     QuoteAwards over ironstone.purchasing.AwardServices.get#QuoteAwards: an awarded quote's lines with the quantity awarded,
     the request line and requirement each supplies and the RFQ item's demand left, and its purchase order; a quote not
     awarded with the reason. An awarded quote shows here read-only and changes as a purchase order. -->
+<!-- hemp: mr-boss:outline/SupplierQuote -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quote" default-menu-include="false">
     <parameter name="orderId" required="true"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/SupplierQuote#eltsu -->
     <transition name="storeQuote">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierQuote#e41d0 -->
     <transition name="storeQuoteItem">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -61,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierQuote#et3j7 -->
     <transition name="publishPrice">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -74,6 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierQuote#e41d0 -->
     <transition name="storeFreight">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -166,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="QuoteAnswer" button-text="${primaryAction == 'answer' ? 'Record the answer' : 'Edit quote'}"
                                 icon="sym_o_edit_note" type="primary" width="720" title="Quote ${orderId} from ${quote.supplierName}"
                                 condition="primaryAction">
+                            <!-- hemp: mr-boss:outline/SupplierQuote#eltsu -->
                             <form-single name="QuoteHeaderForm" transition="storeQuote" map="answerValue">
                                 <field name="orderId"><default-field><hidden/></default-field></field>
                                 <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
@@ -233,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="QuoteAddLine" button-text="Add line" icon="sym_o_add" width="560"
                                 title="Add a line to quote ${orderId}" condition="quote.canEdit &amp;&amp; !quote.rfqId">
+                            <!-- hemp: mr-boss:outline/SupplierQuote#e41d0 -->
                             <form-single name="AddQuoteLine" transition="storeQuoteItem" map="{orderId:orderId}">
                                 <field name="orderId"><default-field><hidden/></default-field></field>
                                 <field name="productId">
@@ -251,6 +258,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierQuote#e41d0 -->
                         <form-list name="QuoteLines" list="quote.lineRows" skip-form="true" paginate="false">
                             <field name="orderItemSeqId">
                                 <default-field title="Line">
@@ -276,6 +284,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="QuoteLine_${orderItemSeqId}" button-text="Edit price" icon="sym_o_edit"
                                             width="560" title="Line ${orderItemSeqId} of quote ${orderId}" condition="quote.canEdit">
+                                        <!-- hemp: mr-boss:outline/SupplierQuote#e41d0 -->
                                         <form-single name="EditQuoteLine" transition="storeQuoteItem"
                                                 map="{orderId:orderId, orderItemSeqId:orderItemSeqId, unitAmount:unitAmount, quantity:quantity,
                                                     promisedDate:promisedDate, otherPartyProductId:otherPartyProductId}">
@@ -298,6 +307,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="QuotePublish_${orderItemSeqId}" button-text="Publish price"
                                             icon="sym_o_sell" width="520" title="Publish the price of line ${orderItemSeqId}"
                                             condition="quote.canPublish &amp;&amp; productId">
+                                        <!-- hemp: mr-boss:outline/SupplierQuote#et3j7 -->
                                         <form-single name="PublishPrice" transition="publishPrice"
                                                 map="{orderId:orderId, orderItemSeqId:orderItemSeqId, price:unitAmount, minQuantity:'0'}">
                                             <field name="orderId"><default-field><hidden/></default-field></field>
@@ -336,6 +346,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="QuoteFreight" button-text="Freight estimate" icon="sym_o_local_shipping" width="440"
                                 title="The freight estimate of quote ${orderId}" condition="quote.canEdit">
+                            <!-- hemp: mr-boss:outline/SupplierQuote#e41d0 -->
                             <form-single name="QuoteFreightForm" transition="storeFreight" map="freightValue">
                                 <field name="orderId"><default-field><hidden/></default-field></field>
                                 <field name="amount">
@@ -362,6 +373,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Amendments"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SupplierQuote#e7e34 -->
                                 <form-list name="QuoteTermHistoryList" list="quote.termHistoryRows" skip-form="true" paginate="false">
                                     <field name="dateText"><default-field title="When"><display/></default-field></field>
                                     <field name="whatText"><default-field title="Change"><display/></default-field></field>
@@ -382,6 +394,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Evidence"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierQuote#e7e34 -->
                         <form-list name="QuoteEvidence" list="quote.evidenceRows" skip-form="true" paginate="false">
                             <field name="dateText"><default-field title="Received"><display/></default-field></field>
                             <field name="description">
@@ -412,6 +425,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="m-muted q-pa-sm q-mb-none" text="${awards.awardText || 'No part of this quote is awarded.'}"/>
                         <section name="QuoteAwardRows" condition="awards.awardRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/SupplierQuote#e7e34 -->
                                 <form-list name="QuoteAwardList" list="awards.awardRows" skip-form="true" paginate="false">
                                     <field name="orderItemSeqId">
                                         <default-field title="Line">

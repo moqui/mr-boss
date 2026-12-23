@@ -1,5 +1,6 @@
 // Payment screen contexts and the inputs of the payment write services. Mantle owns every financial decision and change;
 // this shapes its answers for the payment screens and decodes the reviewed id~version tokens of their forms.
+// hemp: mr-boss:outline/PaymentRecord mr-boss:outline/Payments
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, rows, today, money, statusText, recordParameters, tokenOf, factRows} = lib
 const native = "mantle.account.PaymentServices."

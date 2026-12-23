@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- StockAtDate's History tab: the movements of the period, oldest first, with their effective and recorded dates, source
     document, asset and the place's balance after each; a revaluation split's pair of rows is one row -->
+<!-- hemp: mr-boss:outline/StockAtDate -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="History"
@@ -64,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No movement in this period." type="p" style="q-pa-md m-muted"
                                 condition="!historyRows.length"/>
+                        <!-- hemp: mr-boss:outline/StockAtDate#et0zt -->
                         <form-list name="StockHistory" list="historyRows" skip-form="true" paginate="true"
                                 select-columns="true" show-csv-button="true" show-xlsx-button="true">
                             <field name="effectiveDateText">

@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     (salesStoreLine and salesDeleteLine: a product priced on the quote's date, or a fixed price with its reason, or a charge); Preview
     (preview#QuoteTemplate: the lines priced for a customer on a date, with warnings); History. A published template is not changed:
     its successor, a draft copy, replaces it when published, and the quotes made from it keep their terms. No cost or margin. -->
+<!-- hemp: mr-boss:outline/QuoteTemplates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quote template" default-menu-include="false">
     <parameter name="orderId" required="true"/>
@@ -104,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="row items-center q-gutter-xs m-record-actions">
                         <container-dialog id="TemplateAddLine" button-text="Add line" icon="sym_o_add" width="640"
                                 type="${primaryAction == 'addLine' ? 'primary' : 'default'}" title="Add a line to template ${orderId}" condition="tp.canEdit">
+                            <!-- hemp: mr-boss:outline/QuoteTemplates#ezfry -->
                             <form-single name="TemplateAddLineForm" transition="salesStoreLine" map="lineDefaults">
                                 <field name="orderId"><default-field><hidden/></default-field></field>
                                 <field name="orderRevision"><default-field><hidden/></default-field></field>
@@ -132,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="TemplatePublish" button-text="Publish" icon="sym_o_publish" width="520" type="primary"
                                 title="Publish template ${orderId}" condition="primaryAction == 'publish'">
+                            <!-- hemp: mr-boss:outline/QuoteTemplates#evq9f -->
                             <form-single name="TemplatePublishForm" transition="salesPublishTemplate" map="stateActions">
                                 <field name="orderId"><default-field><hidden/></default-field></field>
                                 <field name="orderRevision"><default-field><hidden/></default-field></field>
@@ -156,6 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <button-menu text="More" icon="more_horiz">
                             <container-dialog id="TemplateAddShipping" button-text="Add shipping charge" icon="sym_o_local_shipping"
                                     width="520" title="Add a shipping charge to template ${orderId}" condition="tp.canEdit">
+                                <!-- hemp: mr-boss:outline/QuoteTemplates#ezfry -->
                                 <form-single name="TemplateAddShippingForm" transition="salesStoreLine" map="shippingDefaults">
                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                     <field name="orderRevision"><default-field><hidden/></default-field></field>
@@ -167,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="TemplateEdit" button-text="Edit template" icon="sym_o_edit" width="640"
                                     title="Edit template ${orderId}" condition="tp.canEdit">
+                                <!-- hemp: mr-boss:outline/QuoteTemplates#er8vg -->
                                 <form-single name="TemplateEditForm" transition="salesStoreTemplate" map="templateValues">
                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                     <field name="orderRevision"><default-field><hidden/></default-field></field>
@@ -180,6 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="TemplateEnd" button-text="${tp.state == 'draft' ? 'Set aside' : 'End'}" icon="sym_o_event_busy"
                                     width="520" title="${tp.state == 'draft' ? 'Set aside' : 'End'} template ${orderId}" condition="tp.canEnd">
+                                <!-- hemp: mr-boss:outline/QuoteTemplates#evq9f -->
                                 <form-single name="TemplateEndForm" transition="salesEndTemplate" map="stateActions">
                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                     <field name="orderRevision"><default-field><hidden/></default-field></field>
@@ -207,6 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Overview"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/QuoteTemplates#er8vg -->
                                 <form-list name="TemplateOverview" list="overviewRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="label"><default-field><label text="${label}" type="span" style="m-muted text-no-wrap"/></default-field></field>
                                     <field name="value"><default-field><display/></default-field></field>
@@ -218,6 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Items · ${templateLines.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/QuoteTemplates#ezfry -->
                                 <form-list name="TemplateLines" list="templateLines" skip-form="true" paginate="false">
                                     <field name="orderItemSeqId"><default-field title="#"><display/></default-field></field>
                                     <field name="description">
@@ -240,6 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="TemplateEditLine_${orderItemSeqId}" button-text="Edit" icon="sym_o_edit"
                                                     width="560" title="Edit line ${orderItemSeqId}" condition="tp.canEdit">
+                                                <!-- hemp: mr-boss:outline/QuoteTemplates#ezfry -->
                                                 <form-single name="TemplateEditLine" transition="salesStoreLine">
                                                     <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
                                                     <field name="orderRevision" from="tp.orderRevision"><default-field><hidden/></default-field></field>
@@ -284,6 +293,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Preview${preview ? ' · ' + preview.customerName + ' · ' + preview.validText : ''}"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/QuoteTemplates#ep0hu -->
                         <form-single name="TemplatePreviewFind" transition="." map="previewValues">
                             <field name="orderId"><default-field><hidden/></default-field></field>
                             <field name="previewCustomerPartyId">
@@ -304,6 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${previewRefusal}" type="p" style="text-negative" condition="previewRefusal"/>
                     </box-body>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/QuoteTemplates#ep0hu -->
                         <form-list name="TemplatePreviewLines" list="previewLines" skip-form="true" paginate="false">
                             <field name="description">
                                 <default-field title="Item">
@@ -335,6 +346,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="History · ${templateHistory.length}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/QuoteTemplates#ebi16 -->
                         <form-list name="TemplateHistory" list="templateHistory" skip-form="true" paginate="false">
                             <field name="changedText"><default-field title="When"><display/></default-field></field>
                             <field name="fieldText">

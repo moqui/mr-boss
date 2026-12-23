@@ -16,12 +16,14 @@ along with this software (see the LICENSE.md file). If not, see
     the organization offers it for cases (ironstone.customerservice.ConfigurationServices.get#ServiceSettings), and Edit over
     mantle.request.SupportCaseServices.save#ServiceRequestType from now: service-enabled (a customer's request of the type
     with no category goes into its default queue and is a case), the customer label, the default queue and priority. -->
+<!-- hemp: mr-boss:outline/CaseTypes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Case types" default-menu-index="4">
     <parameter name="organizationPartyId"/>
     <transition name="chooseOrganization">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTypes#egl5x -->
     <transition name="saveType">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceRequestType"
@@ -63,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CaseTypes#egl5x -->
                         <form-list name="ServiceTypes" list="types" skip-form="true" paginate="false">
                             <field name="typeText"><default-field title="Request type"><display/></default-field></field>
                             <field name="serviceText">
@@ -78,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EditType_${requestTypeEnumId}" button-text="Edit" icon="sym_o_edit" width="560"
                                             title="${typeText} for cases" condition="can.policyEdit">
+                                        <!-- hemp: mr-boss:outline/CaseTypes#egl5x -->
                                         <form-single name="EditTypeForm" transition="saveType"
                                                 map="{organizationPartyId:cfgOrganizationPartyId, requestTypeEnumId:requestTypeEnumId,
                                                     serviceEnabled:serviceEnabled, customerLabel:customerLabel, defaultCategoryId:defaultCategoryId,

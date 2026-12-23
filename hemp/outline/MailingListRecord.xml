@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="List" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml"/>
+    <link type="code" file="template/MarketingAudiences.xml"/>
+    <section id="schmz" title="What it is">
+        <element id="ek9zz" kind="form" label="Edit">
+            <link type="designs" ref="mr-mantle:story/KeepLists#az64u"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#EditList"/>
+        </element>
+        <element id="e98rp" kind="form" label="Subscription policy">
+            <interaction>whether anyone may sign up, on which site and from when until when; whether they must
+                confirm; and what the offer and the messages about it say</interaction>
+            <response>the new terms hold from now; the earlier ones stay on record with the consent that was given
+                under them</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az64u"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#EditPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#PolicyHistory"/>
+        </element>
+        <element id="e1j6a" kind="table" label="Messages of the list">
+            <interaction>which template is used for mail to the list, and to have someone confirm that they leave;
+                one to welcome and one to say goodbye can be named, but are not sent yet</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az64u"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#BindTemplate"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#ListTemplates"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#EndTemplate"/>
+        </element>
+        <element id="eqk7a" kind="form" label="Archive">
+            <response>it takes no new members and no new sends; what was recorded stays, and links to unsubscribe go
+                on working</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az1fu"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#ArchiveList"/>
+        </element>
+    </section>
+    <section id="sjfy3" title="Members">
+        <element id="e6z2i" kind="form" label="Add members">
+            <interaction>people, and what they agreed to, when and how</interaction>
+            <response>each waits as unconfirmed and gets nothing: they are not written to. The subscription begins
+                when someone who may edit consent accepts what was recorded, or when the person signs up themselves; who
+                left the list or is blocked stays so</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#AddMembers"/>
+        </element>
+        <element id="eo1ug" kind="table" label="Members">
+            <shows>each with their state and since when; addresses are masked in the list</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/ListMember"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#MemberFilter"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/ListDetail.xml#Members"/>
+        </element>
+        <element id="ef5gd" kind="button" label="Export members">
+            <response>a file with the members, only for those who were given the right to take them out</response>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Stock at date" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What was on hand at the end of a past day.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/StockAtDate.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/StockAtDate/Places.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/StockAtDate/History.xml"/>
+    <link type="code" file="template/CustomerServiceAvailability.xml"/>
+    <section id="sxy19" title="Stock at date">
+        <element id="ean5k" kind="form" label="Show stock">
+            <interaction>a product, facility, location, lot or owner, from a day to a day</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StockAtDate.xml#StockDateFind"/>
+        </element>
+        <element id="eykba" kind="table" label="Stock by place">
+            <shows>for each place what there was at the start, what came, went and was corrected, and what was left;
+                if the records do not go back far enough, that is said</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StockAtDate/Places.xml#StockTotals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StockAtDate/Places.xml#StockRows"/>
+        </element>
+        <element id="et0zt" kind="table" label="Stock history">
+            <shows>each movement of the days with the balance after it; its paper opens</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/StockAtDate/History.xml#StockHistory"/>
+        </element>
+        <element id="em8md" kind="link" label="In Customer Service">
+            <shows>the same for one product, for a question about a past order</shows>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+        </element>
+    </section>
+</screen-outline>

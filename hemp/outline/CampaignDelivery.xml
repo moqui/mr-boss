@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Delivery of a send" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What became of each message of one send. Addresses are masked for who may not read an
+        audience.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CampaignDelivery.xml"/>
+    <link type="code" file="template/MarketingSends.xml"/>
+    <section id="st2g6" title="Delivery of a send">
+        <element id="ec1x8" kind="table" label="Delivery">
+            <shows>each recipient with whether the message was sent, failed or is uncertain, how often it was tried,
+                the latest report on it and the reason</shows>
+            <interaction>found by state or address</interaction>
+            <response>an uncertain one is settled on the recipient's own page, and never sent again by itself</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#alt98"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CampaignDelivery.xml#DeliveryRows"/>
+        </element>
+        <element id="ezhbf" kind="button" label="Retry failures">
+            <interaction>recipients whose message is known to have failed selected, or all of them</interaction>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CampaignDelivery.xml#RetrySelected"/>
+        </element>
+        <element id="e67iw" kind="link" label="CSV, PDF">
+            <shows>all rows as a file</shows>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+        </element>
+    </section>
+</screen-outline>

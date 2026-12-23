@@ -17,11 +17,13 @@ along with this software (see the LICENSE.md file). If not, see
     allocated on it (mantle.work.ResourceServices.create#Allocation through ironstone.projects.ResourceServices.save#Allocation: requested,
     for another approver to decide, and allocated at once only where the organization's rule lets an approver approve their own
     (the one approval model, kind WakAllocation); impl-projects.md P7), and the project's allocations are listed below. Next goes on. -->
+<!-- hemp: mr-boss:outline/NewProject -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Team" default-menu-index="2" menu-image="sym_o_groups" menu-image-type="icon">
 
     <parameter name="workEffortId"/>
 
+    <!-- hemp: mr-boss:outline/NewProject#ezbfq -->
     <transition name="addMember">
         <actions>
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
@@ -38,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/NewProject#ezbfq -->
     <transition name="endMember">
         <actions>
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
@@ -85,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box><box-header title="Who works on it"/>
                 <box-toolbar>
                     <container-dialog id="NewProjectAddMember" button-text="Add member" icon="sym_o_person_add" width="520" title="Add a member">
+                        <!-- hemp: mr-boss:outline/NewProject#ezbfq -->
                         <form-single name="AddMember" transition="addMember">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="partyId"><default-field title="Person">
@@ -104,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                <!-- hemp: mr-boss:outline/NewProject#ezbfq -->
                 <form-list name="NewProjectMembers" list="memberList" skip-form="true" paginate="false">
                     <field name="name"><default-field title="Person"><display/></default-field></field>
                     <field name="roleText"><default-field title="Role"><display/></default-field></field>
@@ -115,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </widgets></section>
             </box-body-nopad></container-box>
             <container-box><box-header title="Allocations · ${allocationList.length}"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/NewProject#ezbfq -->
                 <form-list name="NewProjectAllocations" list="allocationList" skip-form="true" paginate="false">
                     <field name="whoText"><default-field title="Person or role"><display/></default-field></field>
                     <field name="periodText"><default-field title="When"><display/></default-field></field>

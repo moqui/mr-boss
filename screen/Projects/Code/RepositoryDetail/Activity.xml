@@ -16,12 +16,14 @@ along with this software (see the LICENSE.md file). If not, see
     (push, mirror fetch, import, a write through Moqui), the transport, the refs changed, and the state of its gitECA rules with
     a failure's error; Run again (process#GitUpdate) for a failed one, for the repository's maintainers. Services:
     ironstone.projects.CodeServices.get#RepositoryActivity (org.moqui.git.GitServices.find#GitUpdates). -->
+<!-- hemp: mr-boss:outline/RepositoryRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Activity" default-menu-index="6" menu-image="sym_o_history" menu-image-type="icon">
 
     <parameter name="source"/>
     <parameter name="pageIndex"/>
 
+    <!-- hemp: mr-boss:outline/RepositoryRecord#e2up8 -->
     <transition name="runAgain">
         <actions><script><![CDATA[
             const access = ec.service.sync().name('org.moqui.git.GitServices.get#GitRepositoryAccess').parameters({repositoryId: repositoryId}).call() || {}
@@ -62,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </widgets></section-iterate>
             </container>
             <container-box><box-header title="Push log · ${updateCount}"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/RepositoryRecord#e2up8 -->
                 <form-list name="PushLog" list="updateList" skip-form="true" paginate="false">
                     <field name="whenText"><default-field title="When">
                         <label text="${whenText}" type="div" style="text-no-wrap"/>

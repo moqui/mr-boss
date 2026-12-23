@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Material for work" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Taking material out of stock for a kit, a production run or a maintenance job, and putting back
+        what it makes or leaves over. The same page serves Warehouse, Manufacturing and Maintenance.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml"/>
+    <section id="syt65" title="Material for work">
+        <element id="ezzxp" kind="table" label="Components">
+            <shows>each component with what is needed, issued, returned and left, and the stock there is</shows>
+            <interaction>a lot or container and a quantity chosen</interaction>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#axy6b"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#a1aib"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#MaterialLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#MaterialActionForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#materialAction:any"/>
+        </element>
+        <element id="eba2z" kind="button" label="Backflush">
+            <shows>for a production run, what each component would be taken from, and what is short</shows>
+            <response>all that is left to issue is issued at once; if one line cannot be, none is</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#axy6b"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#BackflushLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#ConfirmBackflushForm"/>
+        </element>
+        <element id="e85ot" kind="table" label="Output, Tracking">
+            <interaction>the quantity made, with its lot or serial numbers and its location</interaction>
+            <response>it is in stock, or waits for its inspection</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#alshp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#OutputLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#ReceiveOutputForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#OutputTracking"/>
+        </element>
+        <element id="ey0if" kind="table" label="Unused returns">
+            <interaction>what was issued and not used, put back to a location</interaction>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#axy6b"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#UnusedReturns"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#ReturnUnusedForm"/>
+        </element>
+        <element id="ebr8a" kind="table" label="Issues and receipts">
+            <shows>each movement of the work with its lot, quantity and date</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#MaterialHistory"/>
+        </element>
+    </section>
+</screen-outline>

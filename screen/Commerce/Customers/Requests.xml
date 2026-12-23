@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     case's store, linked to one of the stores' orders, or filed in a store's checkout support queue): subject, customer,
     source order, status, queue, assignee and due date. A store-filtered view of Customer Service's cases (X7): a row opens
     the shared RequestDetail read only, with Open in Customer Service for a user who works cases there. -->
+<!-- hemp: mr-boss:outline/StoreCustomers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Requests" default-menu-index="3">
     <parameter name="productStoreId"/>
@@ -48,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col"><label text="Requests" type="h5"/></container>
         </container>
+        <!-- hemp: mr-boss:outline/StoreCustomers#e0jou -->
         <form-single name="RequestFind" transition="." map="findValues">
             <field name="customerPartyId"><default-field><hidden/></default-field></field>
             <field name="productStoreId">
@@ -77,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StoreCustomers#e0jou -->
                 <form-list name="RequestList" list="requests" skip-form="true">
                     <field name="requestId">
                         <default-field title="Case">

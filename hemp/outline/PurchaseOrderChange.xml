@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Change of a purchase order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>An order that was placed is changed in three steps: proposed, its effects reviewed,
+        applied.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml"/>
+    <link type="code" file="template/PurchasingOrderRevisions.xml"/>
+    <section id="shnzo" title="Change of a purchase order">
+        <element id="ejsqm" kind="form" label="Change order">
+            <interaction>the reason of the change</interaction>
+            <response>the order is on hold until the change is applied and approved, or let go</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#ahhar"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#StartOrderChange"/>
+        </element>
+        <element id="etvk7" kind="form" label="Proposed change">
+            <interaction>quantity, price, date or substitute of a line; supplier, place, delivery date and terms of
+                the order</interaction>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#ahhar"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#ProposedLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#ProposedOrder"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#propose:any"/>
+        </element>
+        <element id="emjfy" kind="table" label="Effects">
+            <shows>each change now and proposed, and what forbids it; for each line what was received, billed and
+                returned, and the least it can be lowered to; the budget</shows>
+            <link type="designs" ref="story/SourceSupplies#a5sej"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#RevisionEffects"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#RevisionLineEffects"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#RevisionBudgetEffects"/>
+        </element>
+        <element id="e6mbn" kind="form" label="Apply revision, Let the change go">
+            <response>the new revision has to be approved and sent again; if something was received or billed since
+                the review, nothing is changed and the effects are reviewed again. A change can be let go until it is
+                applied, and leaves the order as it was</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#ahhar"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#ApplyRevision"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#applyChange:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#cancelChange:any"/>
+        </element>
+        <element id="ej3ou" kind="table" label="Revisions">
+            <shows>on the order's page, each revision with its changes, the reason and the PDF that was sent</shows>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#ahhar"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+        </element>
+    </section>
+</screen-outline>

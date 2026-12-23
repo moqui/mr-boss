@@ -20,10 +20,12 @@ along with this software (see the LICENSE.md file). If not, see
     revision) and removes requirements (store#JobRequirement: a removed one is ended and kept) and ends the class (End job class):
     an ended class keeps its positions and is offered for no new one. The skills matrix opens on the class's people. The assist-prompt "Draft a job description" (design §1.4) waits for its skill file (P16). No pay band is part
     of it. -->
+<!-- hemp: mr-boss:outline/JobClassRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Job class" default-menu-include="false">
     <parameter name="emplPositionClassId"/>
     <!-- the profile: Mantle checks the editor, the title, the work types and the revision read -->
+    <!-- hemp: mr-boss:outline/JobClassRecord#evrdx -->
     <transition name="storeJobClass">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#JobClass"
@@ -34,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="emplPositionClassId"/></default-response>
         <error-response url="."><parameter name="emplPositionClassId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/JobClassRecord#evrdx -->
     <transition name="endJobClass">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#JobClass"
@@ -44,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="emplPositionClassId"/></error-response>
     </transition>
     <!-- a skill required, changed (P18: its level, certificate, required or desired, at its revision) or removed (ended) -->
+    <!-- hemp: mr-boss:outline/JobClassRecord#ebfta -->
     <transition name="storeRequirement">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#JobRequirement"
@@ -118,6 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
                             <container-dialog id="EditJobClassDialog" button-text="Edit profile" icon="sym_o_edit" type="primary" width="720"
                                     title="Edit ${jobClass.title}" condition="canEdit">
+                                <!-- hemp: mr-boss:outline/JobClassRecord#evrdx -->
                                 <form-single name="EditJobClass" transition="storeJobClass" map="editValues">
                                     <field name="emplPositionClassId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -161,6 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddSkillDialog" button-text="Add skill" icon="sym_o_add" type="default" width="520"
                                 title="Add a skill ${jobClass.title} requires" condition="canEdit">
+                            <!-- hemp: mr-boss:outline/JobClassRecord#ebfta -->
                             <form-single name="AddSkill" transition="storeRequirement" map="{emplPositionClassId:jobClass.emplPositionClassId}">
                                 <field name="emplPositionClassId"><default-field><hidden/></default-field></field>
                                 <field name="skillTypeEnumId">
@@ -202,6 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="RequirementsSection" condition="skills.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/JobClassRecord#ebfta -->
                                 <form-list name="Requirements" list="skills" skip-form="true" paginate="false">
                                     <field name="skillName"><default-field title="Skill"><display/></default-field></field>
                                     <field name="minimumLevelText"><default-field title="At least"><display/></default-field></field>
@@ -212,6 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="ChangeRequirement_${skillTypeEnumId}" button-text="Change" icon="sym_o_edit" type="default"
                                                     width="520" title="Change ${skillName} for ${jobClass.title}" condition="canEdit">
+                                                <!-- hemp: mr-boss:outline/JobClassRecord#ebfta -->
                                                 <form-single name="ChangeRequirement" transition="storeRequirement"
                                                         map="{emplPositionClassId:jobClass.emplPositionClassId, emplPositionClassSkillId:emplPositionClassSkillId,
                                                             skillTypeEnumId:skillTypeEnumId, change:'true',

@@ -29,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
       decide#OrderChange at the proposal's revision); ApplyChange (apply#OrderChange with the revisions, the preview's
       version and an operation key, once confirmed); the applied change's stored PDF (its OrderContent) and the confirmation
       email (send#OrderChangeConfirmation). Withdraw is in More. -->
+<!-- hemp: mr-boss:outline/OrderChange -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Order change" default-menu-include="false">
     <parameter name="requestId"/>
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- impl-sales P14: Sales' choices for its proposal form (the order's lines, the customer's addresses, carriers) -->
     <transition-include name="salesChangeChoices" location="component://mr-boss/template/SalesOrderChanges.xml"/>
+    <!-- hemp: mr-boss:outline/OrderChange#eqov8 -->
     <transition name="saveChange">
         <actions>
             <!-- impl-sales P14: in Sales the change or the order is Sales' (check#Record); Mantle checks who may file it -->
@@ -74,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId" from="saved?.requestId || requestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OrderChange#ecqie -->
     <transition name="decideChange">
         <actions>
             <if condition="appRoot == 'Sales'"><then>
@@ -92,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OrderChange#eqjy7 -->
     <transition name="applyChange">
         <actions>
             <if condition="appRoot == 'Sales'"><then>
@@ -112,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OrderChange#ewyy2 -->
     <transition name="withdrawChange">
         <actions>
             <if condition="appRoot == 'Sales'"><then>
@@ -127,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OrderChange#ewxoa -->
     <transition name="sendChangeConfirmation">
         <actions>
             <if condition="appRoot == 'Sales'"><then>
@@ -146,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OrderChange#ewxoa -->
     <transition name="appliedFile" read-only="true" method="get">
         <actions>
             <if condition="appRoot == 'Sales'"><then>
@@ -261,6 +268,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Change proposal"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/OrderChange#eqov8 -->
                         <form-single name="ChangeProposal" transition="saveChange" map="proposeValue">
                             <field name="orderId"><default-field><hidden/></default-field></field>
                             <field name="caseRequestId"><default-field><hidden/></default-field></field>
@@ -364,6 +372,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="OrderChangeDecide" button-text="Decide" icon="sym_o_approval" type="primary"
                                 title="Decide order change ${requestId}" width="560"
                                 condition="change.state == 'requested' &amp;&amp; change.actions.decide.allowed">
+                            <!-- hemp: mr-boss:outline/OrderChange#ecqie -->
                             <form-single name="ChangeDecision" transition="decideChange" map="decideValue">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                 <field name="sourceRevision"><default-field><hidden/></default-field></field>
@@ -384,6 +393,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="OrderChangeApply" button-text="Apply" icon="sym_o_published_with_changes" type="primary"
                                 title="Apply order change ${requestId}" width="560"
                                 condition="change.state == 'approved' &amp;&amp; change.actions.apply.allowed">
+                            <!-- hemp: mr-boss:outline/OrderChange#eqjy7 -->
                             <form-single name="ApplyChange" transition="applyChange" map="applyValue">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                 <field name="sourceRevision"><default-field><hidden/></default-field></field>
@@ -401,6 +411,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="OrderChangeConfirm" button-text="Send confirmation" icon="sym_o_forward_to_inbox"
                                 type="primary" title="Send the change to order ${change.orderId}" width="600"
                                 condition="change.actions.confirm.allowed &amp;&amp; change.orderContentId">
+                            <!-- hemp: mr-boss:outline/OrderChange#ewxoa -->
                             <form-single name="ChangeConfirmation" transition="sendChangeConfirmation" map="confirmValue">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                 <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -423,6 +434,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <button-menu text="More" icon="more_horiz">
                             <container-dialog id="OrderChangeEdit" button-text="Edit" icon="sym_o_edit" width="640"
                                     title="Edit order change ${requestId}" condition="change.actions.save.allowed &amp;&amp; !salesRoot">
+                                <!-- hemp: mr-boss:outline/OrderChange#eqov8 -->
                                 <form-single name="ChangeProposalEdit" transition="saveChange" map="editValue">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="orderId"><default-field><hidden/></default-field></field>
@@ -469,6 +481,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     parameter-map="{requestId:change.caseRequestId}" condition="change.caseRequestId &amp;&amp; caseLink"/>
                             <container-dialog id="OrderChangeWithdraw" button-text="Withdraw" icon="sym_o_cancel" type="danger"
                                     title="Withdraw order change ${requestId}" width="480" condition="change.actions.withdraw.allowed">
+                                <!-- hemp: mr-boss:outline/OrderChange#ewyy2 -->
                                 <form-single name="ChangeWithdraw" transition="withdrawChange" map="withdrawValue">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="reason"><default-field title="Reason"><text-area rows="2" cols="50"/></default-field></field>
@@ -499,6 +512,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Decisions · ${change.decisions.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OrderChange#ecqie -->
                                 <form-list name="ChangeDecisions" list="change.decisions" skip-form="true" paginate="false">
                                     <field name="decisionText"><default-field title="Decision"><display/></default-field></field>
                                     <field name="decidedByName"><default-field title="By"><display/></default-field></field>
@@ -520,6 +534,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Impact"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OrderChange#ee2ns -->
                                 <form-list name="ChangeImpact" list="impactLines" skip-form="true" paginate="false">
                                     <field name="orderItemSeqId"><default-field title="Line"><display/></default-field></field>
                                     <field name="actionText"><default-field title="Change"><display/></default-field></field>

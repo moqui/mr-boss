@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     settingsRoutes gives Admin too). Infrastructure configuration stays Admin's, under its own permission. Later phases add their
     entries and checks. P6: the sending profiles and templates (Comms', Marketing's mount) and the links to Consent and Suppressions
     (design §12). -->
+<!-- hemp: mr-boss:outline/MarketingSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="1">
     <parameter name="organizationPartyId"/>
@@ -55,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box condition="entryRows.length">
             <box-header title="Settings"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/MarketingSettings#ekh2s -->
                 <form-list name="SettingsIndex" list="entryRows" skip-form="true" paginate="false">
                     <field name="title">
                         <default-field title="Setting">
@@ -72,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body-nopad>
         </container-box>
         <label text="Setup readiness" type="h6"/>
+        <!-- hemp: mr-boss:outline/MarketingSettings#ew17u -->
         <form-single name="ReadinessFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -88,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
                 text="This organization is not available to you, or readiness cannot be checked just now."/>
         <container-box condition="checkRows.length">
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/MarketingSettings#ew17u -->
                 <form-list name="ReadinessRows" list="checkRows" skip-form="true" paginate="false">
                     <field name="title"><default-field title="Check"><display/></default-field></field>
                     <field name="state">

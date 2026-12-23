@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CustomerInvoices -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Invoices"
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/CustomerInvoices#ejzti -->
     <transition name="createReceivable">
         <actions>
             <service-call name="mantle.account.InvoiceServices.create#Receivable" in-map="context" out-map="created"/>
@@ -48,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CustomerInvoices#e6852 -->
     <transition name="reviewSelection" authz-action="view">
         <actions>
             <set field="invoiceIdList"
@@ -98,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                             type="primary"
                             disable-condition="!accounting.capabilities.arEdit"
                             disable-message="Needs accounts receivable access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/CustomerInvoices#ejzti -->
                         <form-single name="CreateReceivable" transition="createReceivable">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field title="">
@@ -254,6 +258,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="${queueTitle}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerInvoices#ea9xo -->
                                 <form-list name="InvoiceList"
                                         list="records"
                                         skip-form="true"
@@ -271,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <action>
                                             <dialog button-text="Send, print or export"
                                                     title="Send, print or export the selected invoices"/>
+                                            <!-- hemp: mr-boss:outline/CustomerInvoices#e6852 -->
                                             <form-single name="ReviewInvoiceSelection" transition="reviewSelection">
                                                 <field name="organizationPartyId" from="organizationPartyId">
                                                     <default-field title="">

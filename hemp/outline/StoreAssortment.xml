@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Assortment" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What a store shows and sells. A merchandiser prepares it; only a publisher publishes and withdraws.
+        The products themselves are kept in the catalog.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Merchandising.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Merchandising/Documents.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Merchandising/PriceLists.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Promotions.xml"/>
+    <section id="sdha4" title="Assortment">
+        <element id="enwuy" kind="table" label="Products">
+            <shows>the products of a store, and whether each is published, starts later, was withdrawn or was never
+                published</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="target" ref="outline/ProductRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#AssortmentFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#Assortment"/>
+        </element>
+        <element id="etqzl" kind="table" label="Nothing is published in this store yet">
+            <shows>in a new store, the products of its categories that could be sold</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#ProposalList"/>
+        </element>
+        <element id="e1znh" kind="form" label="Storefront details">
+            <interaction>badge, place in lists, page template and whether delivery needs a signature, from a
+                date</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#storeProduct:any"/>
+        </element>
+        <element id="ew219" kind="form" label="Publish or withdraw">
+            <interaction>products selected, and published, withdrawn, or a variant left out or let in
+                again</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#SelectedPublication"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#reviewPublication:any"/>
+        </element>
+        <element id="ejr5i" kind="form" label="Review publication">
+            <shows>for each product and its variants whether it can be done, and warnings, such as no price or no
+                name</shows>
+            <interaction>from when, and the reason</interaction>
+            <response>a warning keeps nothing back; those that cannot be done, as they are published already or
+                changed since, are left out with why, and the others are done</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#PublicationItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#PublicationVariants"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#PublishForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#publish:any"/>
+        </element>
+        <element id="elfer" kind="link" label="Price lists, Explain price">
+            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="target" ref="outline/PriceLists"/>
+        </element>
+        <element id="er2iq" kind="link" label="Promotions, Promo codes">
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="target" ref="outline/Promotions"/>
+        </element>
+        <element id="etle6" kind="link" label="Documents">
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a0l1x"/>
+            <link type="target" ref="outline/CatalogDocuments"/>
+        </element>
+    </section>
+</screen-outline>

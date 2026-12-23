@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     status or by inspector. Moving a card assigns work only (to another inspector; a move to another status goes back with
     the reason), and Reassign gives the selected inspections to one inspector, naming each result. There is no bulk
     acceptance: each inspection has its own readings and disposition. -->
+<!-- hemp: mr-boss:outline/WarehouseInspections -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Inspections" default-menu-index="1">
@@ -54,12 +55,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link url="${sharedLinks['Inspection/InspectionTemplates']}" text="Inspection templates" link-type="anchor"
                     icon="sym_o_rule"/>
         </container>
+        <!-- hemp: mr-boss:outline/WarehouseInspections#e2lu8 -->
         <form-list name="InspectionList" list="inspections" skip-form="true" header-dialog="true" select-columns="true"
                 show-csv-button="true">
             <row-selection id-field="qualityInspectionId" parameter="qualityInspectionIdList" list-mode="true"
                     condition="canAssign">
                 <action>
                     <dialog button-text="Reassign" title="Assign the selected inspections"/>
+                    <!-- hemp: mr-boss:outline/WarehouseInspections#eusqv -->
                     <form-single name="ReassignInspections" transition="reassignInspections"
                             map="{facilityId:listFacilityId}">
                         <field name="facilityId">

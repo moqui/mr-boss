@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Supplier in Accounting" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A supplier as those who pay it see it. What Purchasing has of a supplier is on a page of its
+        own.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/Supplier360.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/Supplier360/Bills.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/Supplier360/Terms.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/Supplier360/FinanceDetails.xml"/>
+    <link type="code" file="template/AccountingFinanceDetails.xml"/>
+    <section id="snsxe" title="Supplier in Accounting">
+        <element id="eo714" kind="label" label="Supplier">
+            <shows>what is owed to it in each currency, and how much of that is in review, held or overdue</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/SupplierRecord"/>
+        </element>
+        <element id="ejgg4" kind="table" label="Bills and payments">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
+            <link type="target" ref="outline/SupplierBill"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Supplier360/Bills.xml#SupplierBills"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Supplier360/Bills.xml#SupplierPayments"/>
+        </element>
+        <element id="e6jnu" kind="form" label="Change terms">
+            <shows>the terms its bills start with, who makes the bills, what held before and why it was changed, and
+                the agreements</shows>
+            <interaction>other terms, or that the organization makes the bill when products are received, with the
+                reason</interaction>
+            <link type="designs" ref="mr-mantle:story/PayBills#aidhj"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Supplier360/Terms.xml#SupplierTermsForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Supplier360/Terms.xml#SupplierProfileRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Supplier360/Terms.xml#SupplierAgreements"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/Supplier360/Terms.xml#saveTerms:any"/>
+        </element>
+        <element id="ebwyx" kind="link" label="Finance details">
+            <shows>its bank accounts, tax numbers and tax registrations, as on a customer's page</shows>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aae3o"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#azvg1"/>
+            <link type="target" ref="outline/CustomerMoney"/>
+        </element>
+    </section>
+</screen-outline>

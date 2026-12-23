@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/UnitsAndPacks -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Packaging" default-menu-include="false">
     <parameter name="appRoot"/>
     <always-actions>
@@ -21,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
+    <!-- hemp: mr-boss:outline/UnitsAndPacks#emaes -->
     <transition name="storePack">
         <actions>
             <script>if(!sharedMountContext.capabilities.catalogEdit)throw new Error(ec.l10n.localize('Catalog editor access is required'))</script>
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <label text="Product packaging" type="h5"/>
         <label text="A pack is a product containing a dated quantity of its base product. These definitions do not move stock." type="p"/>
+        <!-- hemp: mr-boss:outline/UnitsAndPacks#emaes -->
         <form-single name="PackagingFind" transition=".">
             <field name="baseProductId">
                 <default-field title="Base product">
@@ -78,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
         </form-single>
         <container style="scroll full-width">
+            <!-- hemp: mr-boss:outline/UnitsAndPacks#emaes -->
             <form-list name="Packaging" list="packagingRows" skip-form="true" paginate="false" show-csv-button="true">
                 <field name="packProductId">
                     <default-field title="Pack">
@@ -134,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="New pack definition or dated change" type="h6"/>
                 <link text="New pack definition" url="." parameter-map="{selectedPackProductId:''}"/>
+                <!-- hemp: mr-boss:outline/UnitsAndPacks#emaes -->
                 <form-single name="ProductPackaging" transition="storePack" map="packagingForm">
                     <field name="expectedRevision">
                         <default-field>
@@ -202,6 +207,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
         <label text="Resolve a scan" type="h6"/>
+        <!-- hemp: mr-boss:outline/UnitsAndPacks#exy6h -->
         <form-single name="PackagingScan" transition=".">
             <field name="scanId">
                 <default-field title="Scanned identifier">
@@ -234,6 +240,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="${scanResult.found ? &quot;Resolved&quot; : scanResult.ambiguous ? &quot;Ambiguous code&quot; : &quot;No matching product&quot;}" type="p"/>
                 <label text="Product ${scanResult.productId || &quot;&quot;}; pack ${scanResult.packProductId || &quot;&quot;}; contained ${scanResult.containedQuantity || &quot;&quot;} ${scanResult.quantityUomId || &quot;&quot;}" condition="scanResult.found" type="p"/>
                 <container style="scroll full-width">
+                    <!-- hemp: mr-boss:outline/UnitsAndPacks#exy6h -->
                     <form-list name="ScanCandidates" list="scanResult.ambiguityList" skip-form="true" paginate="false">
                         <field name="matchedProductId">
                             <default-field title="Matched product">
@@ -259,6 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
         <container style="scroll full-width">
+            <!-- hemp: mr-boss:outline/UnitsAndPacks#emaes -->
             <form-list name="PackagingFindings" list="findings" skip-form="true" paginate="false">
                 <field name="packProductId">
                     <default-field title="Pack">

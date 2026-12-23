@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     decide#Adjustment, a payroll approver's who neither made nor changed it). Under Payroll, payroll's area (BOSS_PPL_PAYROLL);
     amounts only to a payroll reader (PAYROLL_VIEW), which Mantle checks with every read and change. Approving changes no money.
     The amounts are opted out of AI (the user's call of Nov 12, 2026, PE-21). -->
+<!-- hemp: mr-boss:outline/PayrollInputs -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pay adjustments" default-menu-index="4">
     <parameter name="organizationPartyId"/>
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new adjustment, waiting for a payroll approver -->
+    <!-- hemp: mr-boss:outline/PayrollInputs#en6yx mr-boss:outline/PayrollInputs#eqy7k -->
     <transition name="storeAdjustment">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.store#Adjustment" out-map="stored"
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="organizationPartyId"/></error-response>
     </transition>
     <!-- a waiting adjustment changed, or a live one withdrawn, at its revision -->
+    <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
     <transition name="changeAdjustment">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.store#Adjustment"
@@ -58,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- an adjustment approved or refused (with a reason) by its approver -->
+    <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
     <transition name="decideAdjustment">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.decide#Adjustment"
@@ -68,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="show"/></error-response>
     </transition>
     <!-- the selected adjustments approved, each on its own -->
+    <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
     <transition name="approveSelected">
         <actions>
             <script><![CDATA[
@@ -133,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New pay adjustment" disable-condition="!canEdit"
                         disable-message="Needs payroll editing access, which an administrator can grant.">
                     <label type="p" text="An amount of an earning or a deduction for an employee, or the recovery of an advance they were paid, in their pay group's currency. It waits for a payroll approver who did not make it. A recurring one is one adjustment a pay period through its end."/>
+                    <!-- hemp: mr-boss:outline/PayrollInputs#eqy7k -->
                     <form-single name="NewAdjustment" transition="storeAdjustment" map="{organizationPartyId:organizationPartyId, inputTypeEnumId:'PitAdjustment'}">
                         <field name="organizationPartyId">
                             <default-field title="Employer">
@@ -206,6 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="Adjustments" condition="adjustmentsFound">
             <widgets>
+                <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
                 <form-single name="FindAdjustments" transition="." map="findValues">
                     <field name="show">
                         <default-field title="Show">
@@ -242,9 +249,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="AdjustmentListSection" condition="adjustmentRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
                                 <form-list name="AdjustmentList" list="adjustmentRows" skip-form="true" paginate="true">
                                     <row-selection id-field="payrollInputId" parameter="selectedIds" list-mode="true" condition="showing == 'decide'">
-                                        <action><form-single name="ApproveSelected" transition="approveSelected">
+                                        <action><!-- hemp: mr-boss:outline/PayrollInputs#eegwp --><form-single name="ApproveSelected" transition="approveSelected">
                                             <field name="show" from="'decide'"><default-field><hidden/></default-field></field>
                                             <field name="submitButton"><default-field title="Approve selected"><submit icon="sym_o_done_all"
                                                     confirmation="Approve the selected adjustments?"/></default-field></field>
@@ -269,6 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     parameter-map="{payrollInputId:leadInputId, decision:'approve', show:showing}" condition="canDecide"/>
                                             <container-dialog id="RefuseAdjustment_${payrollInputId}" button-text="Refuse" icon="sym_o_block" width="480"
                                                     title="Refuse the adjustment of ${personName}" condition="canDecide">
+                                                <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
                                                 <form-single name="RefuseAdjustment" transition="decideAdjustment"
                                                         map="{payrollInputId:leadInputId, decision:'refuse', show:showing}">
                                                     <field name="payrollInputId"><default-field><hidden/></default-field></field>
@@ -281,6 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <button-menu text="More" icon="more_horiz" condition="canChange || canWithdraw || canCorrect">
                                                 <container-dialog id="EditAdjustment_${payrollInputId}" button-text="Edit" icon="sym_o_edit" width="520"
                                                         title="Edit the adjustment of ${personName}" condition="canChange">
+                                                    <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
                                                     <form-single name="EditAdjustment" transition="changeAdjustment"
                                                             map="{payrollInputId:payrollInputId, expectedRevision:revision, amount:amount, reason:reason, evidence:evidence}">
                                                         <field name="payrollInputId"><default-field><hidden/></default-field></field>
@@ -296,6 +306,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </container-dialog>
                                                 <container-dialog id="WithdrawAdjustment_${payrollInputId}" button-text="Withdraw" icon="sym_o_cancel" width="480"
                                                         title="Withdraw the adjustment of ${personName}" condition="canWithdraw">
+                                                    <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
                                                     <form-single name="WithdrawAdjustment" transition="changeAdjustment"
                                                             map="{payrollInputId:payrollInputId, expectedRevision:revision, withdraw:'true'}">
                                                         <field name="payrollInputId"><default-field><hidden/></default-field></field>
@@ -310,6 +321,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <container-dialog id="CorrectAdjustment_${payrollInputId}" button-text="Correct" icon="sym_o_difference" width="520"
                                                         title="Correct a finalized adjustment of ${personName}" condition="canCorrect">
                                                     <label type="p" text="A finalized input is never changed: the correction is a new adjustment of the difference, linked to it."/>
+                                                    <!-- hemp: mr-boss:outline/PayrollInputs#en6yx -->
                                                     <form-single name="CorrectAdjustment" transition="storeAdjustment"
                                                             map="{partyRelationshipId:partyRelationshipId, correctionOfInputId:payrollInputId, payrollComponentId:payrollComponentId,
                                                                 inputTypeEnumId:inputTypeEnumId, differenceOf:(amount != null ? 'amount' : 'quantity')}">

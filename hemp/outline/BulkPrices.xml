@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Bulk price change" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>New prices for many products, reviewed before they are recorded.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Products/BulkPrice.xml"/>
+    <section id="si9d7" title="Bulk price change">
+        <element id="ehd9m" kind="form" label="Price change setup">
+            <interaction>the products or prices, a fixed price or a change by percent or amount, how it is rounded,
+                the day it starts and the reason</interaction>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
+            <link type="designs" ref="story/KeepCatalog#a0lra"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/BulkPrice.xml#BulkPriceSetup"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/BulkPrice.xml#preview:any"/>
+        </element>
+        <element id="e4jmg" kind="table" label="Reviewed prices">
+            <shows>each price before and after, and those that cannot be changed with the reason</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/BulkPrice.xml#PriceChangePreview"/>
+        </element>
+        <element id="e4ph8" kind="form" label="Apply reviewed changes">
+            <response>each present price is followed by its new one from the day; a price someone changed meanwhile
+                is left out and named; done again, only the rest is taken</response>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/BulkPrice.xml#ApplyPriceChanges"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/BulkPrice.xml#PriceChangeResults"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/BulkPrice.xml#apply:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- FacilityDetail's Overview tab: the facility's identity and dates, its contact, and the equipment there that has not
     left, each opening EquipmentDetail. Edit facility is in the header. Under Maintenance (impl-maintenance P2) also its time zone
     (own or inherited), people capacity and booking, and the equipment Maintenance's scoped find gives. -->
+<!-- hemp: mr-boss:outline/FacilityRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview &amp; contact"
@@ -71,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Facility"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/FacilityRecord#euxsi -->
                                 <form-list name="FacilityFacts" list="factRows" skip-form="true" skip-header="true"
                                         paginate="false">
                                     <field name="label">
@@ -91,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Contact"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/FacilityRecord#euxsi -->
                                 <form-list name="FacilityContact" list="contactRows" skip-form="true" skip-header="true"
                                         paginate="false">
                                     <field name="label">
@@ -113,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Equipment here"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/FacilityRecord#euxsi -->
                         <form-list name="FacilityEquipment" list="equipmentList" skip-form="true" paginate="false">
                             <field name="assetName">
                                 <default-field title="Equipment">

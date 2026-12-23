@@ -18,10 +18,12 @@ along with this software (see the LICENSE.md file). If not, see
     a Marketing reader of its organization); the user reads and edits the text, then files it as a note on that record
     (mantle.party.CommunicationServices.log#RecordNote, which checks the record again), seen in its Conversation by those who may see the
     record. Nothing is filed until the user submits. -->
+<!-- hemp: mr-boss:outline/MarketingAnswers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Log as note" default-menu-include="false">
     <parameter name="entityName"/>
     <parameter name="recordId"/>
+    <!-- hemp: mr-boss:outline/MarketingAnswers#egxeb -->
     <transition name="logNote">
         <actions>
             <set field="recordType" from="({'mantle.marketing.campaign.MarketingCampaign': 'campaign', 'mantle.marketing.campaign.CampaignSend': 'send'})[entityName] || null"/>
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets><label type="p" style="m-muted" text="Open a campaign or a send to log a note on it."/></widgets>
         </section>
         <section name="LogNoteFormShown" condition="noteRecord"><widgets>
+            <!-- hemp: mr-boss:outline/MarketingAnswers#egxeb -->
             <form-single name="LogNoteForm" transition="logNote" map="noteValues">
                 <field name="entityName"><default-field><hidden/></default-field></field>
                 <field name="recordId"><default-field title="Record"><display/></default-field></field>

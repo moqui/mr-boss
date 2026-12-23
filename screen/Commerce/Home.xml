@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     period, each card opening it for a user of Reports; a strip that cannot be read says so and the work cards still show.
     P14: Integration errors counts a channel operator's channel message errors and failing or blocked feeds of the last 30
     days (get#ChannelHealth), opening Channel health. -->
+<!-- hemp: mr-boss:outline/CommerceHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
     <parameter name="productStoreId"/>
@@ -117,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="StoreHome" condition="hasStores">
             <widgets>
+                <!-- hemp: mr-boss:outline/CommerceHome#eyvw6 -->
                 <form-single name="HomeScope" transition="." map="scope">
                     <field name="productStoreId">
                         <default-field title="Store">
@@ -171,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Recent orders"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CommerceHome#eyohw -->
                         <form-list name="RecentOrders" list="recentOrders" skip-form="true" paginate="false">
                             <field name="orderId">
                                 <default-field title="Order">

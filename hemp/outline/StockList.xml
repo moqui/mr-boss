@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Assets" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The stock of the user's facilities, piece by piece or lot by lot, and what is done with several at
+        once.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/Assets.xml"/>
+    <link type="code" file="template/WarehouseMoveParts.xml"/>
+    <link type="code" file="template/WarehouseCountParts.xml"/>
+    <link type="code" file="template/WarehouseInventoryParts.xml"/>
+    <section id="sgdu0" title="Assets">
+        <element id="e6fu3" kind="table" label="Assets">
+            <shows>each with product, serial number or lot, status, location, on hand, still free to promise and
+                owner; the unit cost only for those who may read financial figures</shows>
+            <interaction>searched and narrowed; stock that is used up shown on request; taken out as a
+                file</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3gl0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Assets.xml#AssetList"/>
+        </element>
+        <element id="efjjv" kind="table" label="Stock by product, lot, location or owner">
+            <shows>the same stock added up</shows>
+            <response>a group opens the assets in it</response>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Assets.xml#GroupList"/>
+        </element>
+        <element id="eruwa" kind="link" label="Stock of a product">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/ProductStock"/>
+        </element>
+        <element id="er95s" kind="form" label="Relocate">
+            <interaction>several marked, one location chosen</interaction>
+            <response>each is checked by itself, and one that cannot move is named; for people who may move
+                stock</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Assets.xml#RelocateAssets"/>
+        </element>
+        <element id="exzpp" kind="form" label="Request a count">
+            <interaction>who counts, and whether the expected quantity is hidden from them</interaction>
+            <response>it is listed as due until someone starts it; for people who may count</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Assets.xml#RequestCount"/>
+        </element>
+        <element id="e7sje" kind="form" label="Change status">
+            <interaction>stock held, put in quarantine or released, with a reason</interaction>
+            <response>each has its own result; stock in quarantine is released only by its inspection; for people
+                who may adjust stock</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aqeu3"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a23um"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Assets.xml#ChangeStockStatus"/>
+        </element>
+    </section>
+</screen-outline>

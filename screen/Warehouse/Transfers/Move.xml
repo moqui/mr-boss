@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     double submit answers the first move. Reserved stock keeps its reservations; quarantined stock moves only where it stays
     quarantined; a move to another facility is a transfer (Transfers). With workEffortId, Move stages stock for that
     production run (Manufacturing's Stage action), its products the default filter. -->
+<!-- hemp: mr-boss:outline/MoveStock -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Move" default-menu-index="2">
     <parameter name="facilityId"/>
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <!-- a scanned asset, location, container or product chooses the stock to move -->
+    <!-- hemp: mr-boss:outline/MoveStock#erk4n -->
     <transition name="selectScan">
         <actions>
             <set field="scanType" from="scanCode_type || ''"/>
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MoveStock#e0o1a -->
     <transition name="moveStock">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -114,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="HandheldMove" condition="handheld &amp;&amp; moveFound &amp;&amp; move.canMove">
             <widgets>
                 <label text="${move.facilityName}" type="p" style="text-caption m-muted"/>
+                <!-- hemp: mr-boss:outline/MoveStock#eowzw -->
                 <form-single name="HandheldMoveForm" transition="moveStock">
                     <field name="facilityId" from="moveFacilityId">
                         <default-field>
@@ -151,6 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Choose the stock"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/MoveStock#erk4n -->
                         <form-single name="ScanSelect" transition="selectScan">
                             <field name="facilityId" from="moveFacilityId">
                                 <default-field>
@@ -172,6 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                         </form-single>
+                        <!-- hemp: mr-boss:outline/MoveStock#erk4n -->
                         <form-single name="MoveSelect" transition="." map="selectParams">
                             <field name="workEffortId">
                                 <default-field>
@@ -234,6 +240,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Nothing is on hand here." type="p" style="q-pa-sm" condition="!contentRows.length"/>
                         <label text="Showing the first 200 assets; choose a location or product to see the rest." type="p"
                                 style="q-pa-sm m-muted" condition="move.contentTruncated"/>
+                        <!-- hemp: mr-boss:outline/MoveStock#e1l2q -->
                         <form-list name="MoveContents" list="contentRows" skip-form="true" paginate="false">
                             <field name="assetId">
                                 <default-field title="Asset">
@@ -318,6 +325,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 link-type="anchor-button" icon="sym_o_delete"
                                 condition="warehouse.capabilities.adjust &amp;&amp; !selectedAsset.held"
                                 parameter-map="{assetId:selectedAsset.assetId, _openDialog:'ScrapDialog'}"/>
+                        <!-- hemp: mr-boss:outline/MoveStock#e0o1a -->
                         <form-single name="MoveConfirm" transition="moveStock"
                                 map="Object.assign({}, selectParams, {assetId:selectedAsset.assetId,
                                     operationKey:moveOperationKey, quantity:selectedAsset.quantityOnHand})">
@@ -399,6 +407,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-header title="Your recent moves"/>
             <box-body-nopad>
                 <label text="You have not moved stock yet." type="p" style="q-pa-sm" condition="!recentRows.length"/>
+                <!-- hemp: mr-boss:outline/MoveStock#ebfzf -->
                 <form-list name="RecentMoves" list="recentRows" skip-form="true" paginate="false">
                     <field name="whenText">
                         <default-field title="When">

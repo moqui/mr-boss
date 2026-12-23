@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- PaymentDetail's Files tab: the payment's files and issued documents, and the shared record files to add more for a
     user who may. It reads the payment when the client loads the tab alone. -->
+<!-- hemp: mr-boss:outline/PaymentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Files"
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Payment files and issued documents"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/PaymentRecord#ei3hc -->
                         <form-list name="PaymentFiles" list="financePayment.contentRows" skip-form="true" paginate="false">
                             <field name="fileName">
                                 <default-field title="File">

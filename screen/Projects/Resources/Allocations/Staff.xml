@@ -18,11 +18,13 @@ along with this software (see the LICENSE.md file). If not, see
     role and the free hours; each with the free hours against the hours needed, the weeks short, the skill and role, their current
     projects and, for those who manage money, their cost rate. Staff names the person (an approver allocates it too) and adds them to
     the project in the role. -->
+<!-- hemp: mr-boss:outline/TeamPlanner -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Staff" default-menu-include="false">
 
     <parameter name="workEffortAllocationId" required="true"/>
 
+    <!-- hemp: mr-boss:outline/TeamPlanner#e1a2f -->
     <transition name="staff">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.decide#Allocation" out-map="staffOut" in-map="{workEffortAllocationId:workEffortAllocationId, action:'staff',
@@ -54,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="StaffFound" condition="found"><widgets>
             <label text="${allocation.whoText}" type="h6" style="q-my-none"/>
             <label text="${summaryText}" type="p" style="text-caption m-muted"/>
+            <!-- hemp: mr-boss:outline/TeamPlanner#e1a2f -->
             <form-list name="StaffCandidates" list="candidateList" skip-form="true" paginate="false">
                 <field name="name"><default-field title="Candidate">
                     <link url="${personUrl}" url-type="plain" text="${name}" link-type="anchor"/>

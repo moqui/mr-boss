@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- PersonDetail's Work items (design-projects.md §9 PersonDetail): the open work items assigned to the person in the projects the
     viewer sees (ironstone.projects.WorkItemServices.find#WorkItems list open with the assignee), by due date, fifty; the list opens WorkItems on
     the person. -->
+<!-- hemp: mr-boss:outline/ProjectPerson -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work items" default-menu-index="3" menu-image="sym_o_checklist" menu-image-type="icon">
 
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box><box-header title="Open work items · ${workItemList.length} · ${remainingText}"/><box-toolbar>
             <link url="../../../WorkItems" link-type="anchor" text="In Work items" parameter-map="{list:'open', assigneePartyId:partyId}"/>
         </box-toolbar><box-body-nopad>
+            <!-- hemp: mr-boss:outline/ProjectPerson#eb4m0 -->
             <form-list name="PersonWorkItems" list="workItemList" skip-form="true" paginate="false">
                 <field name="workEffortId"><default-field title="Key">
                     <link url="../../../WorkItems/WorkItemDetail" text="${workEffortId}" parameter-map="{workEffortId:workEffortId}" link-type="anchor" style="text-mono text-no-wrap"/></default-field></field>

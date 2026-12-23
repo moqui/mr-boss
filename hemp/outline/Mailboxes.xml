@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Mailboxes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A shared place for internal messages, beside the mail accounts in the Inbox.</description>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml"/>
+    <section id="s23cu" title="Mailboxes">
+        <element id="elsua" kind="table" label="Browse mailboxes">
+            <shows>the public mailboxes and those the user is in</shows>
+            <interaction>joined, or left</interaction>
+            <response>a private one is not listed; whoever has its link asks to join, and is in once somebody who
+                looks after it agrees</response>
+            <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
+            <link type="target" ref="basic-comms:outline/Inbox"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxes:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxJoin:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxLeave:any"/>
+        </element>
+        <element id="e18yf" kind="form" label="New mailbox">
+            <interaction>a name, what it is for, and whether anyone may join; later changed, or archived</interaction>
+            <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxCreate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxUpdate:any"/>
+        </element>
+        <element id="eaiq4" kind="table" label="Members">
+            <interaction>someone added or removed, or a request to join answered</interaction>
+            <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxAddMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxRemoveMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxDecline:any"/>
+        </element>
+        <element id="eb5u8" kind="form" label="Delivery">
+            <interaction>whether its messages also come to the user's inbox, or only show in the mailbox</interaction>
+            <link type="designs" ref="story/KeepOwnOffice#akp2m"/>
+            <link type="designs" ref="framework:story/Notify#a92f3"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/Mail.xml#mailboxDelivery:any"/>
+        </element>
+    </section>
+</screen-outline>

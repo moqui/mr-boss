@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     The boxes: the registration (buyer, source, the terms it accepted in that revision's words, its order and payment, the refund,
     the entry code's revision, never the code), its answers (the shared response page) and its history (every action with who,
     when, the states, the code revision and the reason: check-ins from P18 join it). Each write is Mantle's at the revision read. -->
+<!-- hemp: mr-boss:outline/EventRegistrations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Registration" default-menu-include="false">
     <parameter name="registrationId" required="true"/>
@@ -104,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ConfirmDialog" button-text="${reg.statusId == 'EvrReview' ? 'Give a seat' : 'Confirm'}" icon="sym_o_check_circle"
                                 type="primary" width="520" title="Confirm the registration of ${reg.attendeeName}" condition="found.canConfirm">
                             <label type="p" text="${reg.statusId == 'EvrReview' ? 'Its payment arrived after the hold ended. Where seats are free for every place it paid for, they are taken and its order is placed; its approval confirms them.' : 'A free place held for this attendee is confirmed and its ticket sent.'}"/>
+                            <!-- hemp: mr-boss:outline/EventRegistrations#ezam6 -->
                             <form-single name="ConfirmRegistration" transition="confirmRegistration" map="changeValues">
                                 <field name="registrationId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -115,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="CorrectDialog" button-text="Correct or substitute" icon="sym_o_person_edit" width="560"
                                     title="Correct or substitute the attendee" condition="found.canCorrect">
                                 <label type="p" text="A new person replaces the attendee; the earlier entry code stops working and a confirmed place's new code goes to the new attendee. Check-ins stay as they were."/>
+                                <!-- hemp: mr-boss:outline/EventRegistrations#et8rn -->
                                 <form-single name="CorrectRegistration" transition="correctRegistration" map="correctValues">
                                     <field name="registrationId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -126,6 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="NotifyDialog" button-text="Send again" icon="sym_o_forward_to_inbox" width="480"
                                     title="Send the ticket or status again" condition="found.canNotify">
+                                <!-- hemp: mr-boss:outline/EventRegistrations#ev2en -->
                                 <form-single name="NotifyRegistration" transition="applyRegistrations" map="batchValues">
                                     <field name="registrationIds"><default-field><hidden/></default-field></field>
                                     <field name="batch"><default-field><hidden/></default-field></field>
@@ -135,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="ReissueDialog" button-text="New entry code" icon="sym_o_qr_code" width="480"
                                     title="Issue a new entry code" condition="found.canReissue">
                                 <label type="p" text="The attendee's entry code is replaced: the earlier code no longer admits, and the new one is sent in a ticket."/>
+                                <!-- hemp: mr-boss:outline/EventRegistrations#ev2en -->
                                 <form-single name="ReissueRegistrationCode" transition="reissueRegistrationCode" map="changeValues">
                                     <field name="registrationId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -146,6 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Cancel the registration of ${reg.attendeeName}" condition="found.canCancel">
                                 <label type="p" text="Its place is released once and its entry code stops working; a paid place's refund is handed to Accounting and shows pending until the provider's answer."/>
                                 <label type="p" text="The terms it accepted give a refund of ${termsRefundText} now. Another percentage is recorded with the reason." condition="termsRefundText"/>
+                                <!-- hemp: mr-boss:outline/EventRegistrations#e7ft0 -->
                                 <form-single name="CancelRegistration" transition="cancelRegistration" map="cancelValues">
                                     <field name="registrationId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -181,6 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <container style="col-12 col-md-6">
                     <container-box><box-header title="Attendance and history"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/EventRegistrations#eo3yg -->
                         <form-list name="RegistrationHistory" list="actionList" skip-form="true">
                             <field name="whenText"><default-field title="When"><display/></default-field></field>
                             <field name="actionText"><default-field title="What"><display/></default-field></field>

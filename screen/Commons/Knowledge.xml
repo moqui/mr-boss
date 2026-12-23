@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     a change the user may not make is refused. ProjectDetail mounts this screen as its Docs tab (design-projects.md §4 ProjectDocs):
     there setup answers the project's documentation space as the only space, with its linked pages, and the transitions
     setupProjectDocs, linkProjectPage and searchLinkPages serve the tab (Knowledge.qvue's project mode). -->
+<!-- hemp: mr-boss:outline/KnowledgePages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Knowledge" default-menu-index="7" menu-image="sym_o_menu_book" menu-image-type="icon"
         render-modes="vue,qvue,tui" server-static="vue,qvue">
@@ -77,6 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a project's Docs tab: Set up documentation (managers), Link page and Unlink (the team), the pages to link -->
+    <!-- hemp: mr-boss:outline/KnowledgePages#eklnk -->
     <transition name="setupProjectDocs">
         <actions><script><![CDATA[
             const projectId = ec.context.get('projectTabId')
@@ -87,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#eklnk -->
     <transition name="linkProjectPage">
         <actions><script><![CDATA[
             const projectId = ec.context.get('projectTabId')
@@ -111,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- in Customer Service (impl-customer-service P12): Link to case, Send to customer (the Compose address, a draft or an
         internal article refused) and Suggest edit (a task for the review team), each after the case's check; the case is the
         requestId the mount was opened with -->
+    <!-- hemp: mr-boss:outline/KnowledgePages#eklnk -->
     <transition name="linkCaseArticle">
         <actions><script><![CDATA[
             if (!ec.context.get('inCustomerService')) ec.message.addError(ec.l10n.localize('Not available here'))
@@ -122,6 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#eklnk -->
     <transition name="sendArticle">
         <actions><script><![CDATA[
             if (!ec.context.get('inCustomerService')) ec.message.addError(ec.l10n.localize('Not available here'))
@@ -131,6 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#eklnk -->
     <transition name="suggestArticleEdit">
         <actions><script><![CDATA[
             if (!ec.context.get('inCustomerService')) ec.message.addError(ec.l10n.localize('Not available here'))
@@ -143,6 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the pages under a page of the tree (pagePath empty: the space's top pages) -->
+    <!-- hemp: mr-boss:outline/KnowledgePages#efotd -->
     <transition name="children" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageChildren').parameters({wikiSpaceId: wikiSpaceId || '',
@@ -152,6 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the page, or a version of it -->
+    <!-- hemp: mr-boss:outline/KnowledgePages#e09x7 -->
     <transition name="page" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageView').parameters({wikiPageId: wikiPageId || null,
@@ -160,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#edpfy -->
     <transition name="history" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#History').parameters({wikiPageId: wikiPageId || null,
@@ -170,6 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#edpfy -->
     <transition name="diff" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#VersionDiff').parameters({wikiPageId: wikiPageId || null,
@@ -181,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the search line: pages of the spaces the user may view, in one space or all -->
+    <!-- hemp: mr-boss:outline/KnowledgePages#efotd -->
     <transition name="search" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.search#Pages').parameters({text: text || '', wikiSpaceId: wikiSpaceId || null,
@@ -227,6 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Writes ========== -->
 
+    <!-- hemp: mr-boss:outline/KnowledgePages#ecn11 -->
     <transition name="savePage">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.save#Page').parameters({wikiPageId: wikiPageId || null,
@@ -241,6 +253,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#eeryt -->
     <transition name="createPage">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.create#Page').parameters({wikiSpaceId: wikiSpaceId || '',
@@ -251,6 +264,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a whiteboard at the top of the space (the framework's create#WikiBoard), opened in Comms' board editor -->
+    <!-- hemp: mr-boss:outline/KnowledgePages#eeryt -->
     <transition name="createBoard">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.WikiServices.create#WikiBoard').parameters({wikiSpaceId: wikiSpaceId || '',
@@ -262,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#eeryt -->
     <transition name="renamePage">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.rename#Page').parameters({wikiPageId: wikiPageId || '', pageName: pageName || ''}).call()
@@ -270,6 +285,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#eeryt -->
     <transition name="movePage">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.move#Page').parameters({wikiPageId: wikiPageId || '',
@@ -281,6 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- Duplicate page: a copy of the page (and with withChildren the pages under it) under a new name, here or in another space -->
+    <!-- hemp: mr-boss:outline/KnowledgePages#eeryt -->
     <transition name="duplicatePage">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.duplicate#Page').parameters({wikiPageId: wikiPageId || '',
@@ -297,6 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a page dropped on the tree: before, after or inside another page -->
+    <!-- hemp: mr-boss:outline/KnowledgePages#eeryt -->
     <transition name="dropPage">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.drop#Page').parameters({wikiPageId: wikiPageId || '',
@@ -305,6 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#eeryt -->
     <transition name="deletePage">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.delete#Page').parameter('wikiPageId', wikiPageId || '').call()
@@ -313,6 +332,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#efx04 -->
     <transition name="publishVersion">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.publish#Version').parameters({wikiPageId: wikiPageId || '',
@@ -322,6 +342,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#edpfy -->
     <transition name="restoreVersion">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.restore#Version').parameters({wikiPageId: wikiPageId || '',
@@ -331,6 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#e32mh -->
     <transition name="requestReview">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.request#Review').parameters({wikiPageId: wikiPageId || '',
@@ -340,6 +362,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#e32mh -->
     <transition name="decideReview">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.decide#Review').parameters({wikiPageReviewId: wikiPageReviewId || '',
@@ -349,6 +372,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#e32mh -->
     <transition name="cancelReview">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.cancel#Review').parameters({wikiPageReviewId: wikiPageReviewId || '',
@@ -357,6 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#el3n3 -->
     <transition name="setTags">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.set#PageTags').parameters({wikiPageId: wikiPageId || '', tags: tags || ''}).call()
@@ -372,6 +397,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#ecn11 -->
     <transition name="uploadAttachment">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.upload#Attachment').parameters({wikiPageId: wikiPageId || '',
@@ -381,6 +407,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#ecn11 -->
     <transition name="deleteAttachment">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.KnowledgeServices.delete#Attachment').parameters({wikiPageId: wikiPageId || '', filename: filename || ''}).call()
@@ -388,6 +415,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#e09x7 -->
     <transition name="followPage">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.follow#Page').parameters({wikiPageId: wikiPageId || '',
@@ -397,6 +425,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#el3n3 -->
     <transition name="linkRecord">
         <actions><script><![CDATA[
             // the drop-down's value is entity|id
@@ -410,6 +439,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgePages#el3n3 -->
     <transition name="unlinkRecord">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.KnowledgeServices.unlink#PageRecord').parameters({wikiPageId: wikiPageId || '',

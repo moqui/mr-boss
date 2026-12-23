@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Posting defaults, terms and methods" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Which account each kind of business posts to, and how the organization pays and is paid.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml"/>
+    <section id="sl4fy" title="Posting defaults, terms and methods">
+        <element id="etiwf" kind="table" label="Posting defaults">
+            <interaction>a kind chosen, like items, payments, assets or products, and the account for each of its
+                values</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#amhvk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#MappingFilter"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#PostingMappings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#PostingMapping"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#EditMapping"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#save:any"/>
+        </element>
+        <element id="evmkm" kind="table" label="Missing mappings">
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#amhvk"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#MissingMappings"/>
+        </element>
+        <element id="e3axp" kind="table" label="Postings waiting in the error journal">
+            <shows>what was not posted because an account was missing</shows>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#adwyr"/>
+            <link type="target" ref="outline/LedgerEntry"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PostingDefaults.xml#ErrorJournal"/>
+        </element>
+        <element id="ezc8l" kind="table" label="Payment terms">
+            <interaction>after how many days it is due, in how many portions, and the discount for paying
+                early</interaction>
+            <response>an invoice that was issued keeps the days it has</response>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#akz00"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#SettlementTerms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#DueTerm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#TermLines"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PaymentTerms.xml#saveLines:any"/>
+        </element>
+        <element id="en9zd" kind="table" label="Payment methods">
+            <interaction>name, currency, dates, and which of the payment processors allowed for the organization it
+                uses; the access to those is kept in Admin</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#ag7ng"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#at6hs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#PaymentMethodList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#NewMethod"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#EditMethod"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/PaymentMethods.xml#save:any"/>
+        </element>
+    </section>
+</screen-outline>

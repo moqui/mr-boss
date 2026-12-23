@@ -1,5 +1,6 @@
 // Settlement screen state is a draft only, kept by Mantle behind a draft ID. Mantle owns eligibility, previews, money,
 // posting, confirmation and the operation key.
+// hemp: mr-boss:outline/SettlementWorkbench
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, plain, rows, day} = lib
 const native = "mantle.account.PaymentServices."

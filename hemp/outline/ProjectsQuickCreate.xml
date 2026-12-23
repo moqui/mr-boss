@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Create in Projects" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The + of every page for the work of projects, over the page one is on.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/QuickCreate.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/QuickProject.xml"/>
+    <section id="s6u92" title="Create in Projects">
+        <element id="ewog6" kind="form" label="Work item">
+            <interaction>project, kind, title, who does it, priority, day and sprint</interaction>
+            <response>only in a project the user is on</response>
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/QuickCreate.xml#QuickWorkItem"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#createWorkItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#sprintOptions:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#searchPeople:any"/>
+        </element>
+        <element id="eoo5z" kind="form" label="Time">
+            <interaction>the work item, day, hours, whether it is billable and what was done</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/QuickCreate.xml#QuickTime"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#createTime:any"/>
+        </element>
+        <element id="ez3j9" kind="form" label="Project">
+            <interaction>name, key, client and template</interaction>
+            <response>only for project managers; who creates it manages it, and everyone in the organization sees it
+                until that is changed</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/QuickProject.xml#QuickProject"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickProject.xml#createProject:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickProject.xml#searchClients:any"/>
+        </element>
+    </section>
+</screen-outline>

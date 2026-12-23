@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Pay runs" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The pay of a group for a period, step by step. Everything here is for payroll only. As long as a
+        pay group is not live, a run is a preview: nobody is paid by it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Payroll.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Payroll/PayRuns.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Payroll/PayRunDetail.xml"/>
+    <section id="s15yg" title="Pay runs">
+        <element id="e1us9" kind="table" label="Pay runs">
+            <shows>each with its employees, errors, gross and net</shows>
+            <interaction>the regular run of a period, or one in between for approved adjustments only</interaction>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRuns.xml#FindRuns"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRuns.xml#RunList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRuns.xml#NewRun"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRuns.xml#createRun:any"/>
+        </element>
+    </section>
+    <section id="shp24" title="A run">
+        <element id="ern8x" kind="table" label="Population">
+            <shows>who the group pays in the period</shows>
+            <interaction>someone left out, with the reason, or taken in again</interaction>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#RefreshPopulation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#PopulationList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ExcludeEmployment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#IncludeEmployment"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#selectEmployments:any"/>
+        </element>
+        <element id="ef4ny" kind="form" label="Inputs">
+            <shows>how many are ready, blocked or changed since</shows>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ay89u"/>
+            <link type="target" ref="outline/PayrollInputs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#PrepareInputs"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#prepareInputs:any"/>
+        </element>
+        <element id="evfli" kind="table" label="Calculate and review">
+            <shows>for each employee gross, deductions, net, cost and the change from the last run; each line with
+                how it was worked out</shows>
+            <response>an error of one employee is named and the others go on; after a change only those it concerns
+                are worked out again</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#apdw4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#CalculateRun"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#UnitList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ResultLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#TakenInputs"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#calculateRun:any"/>
+        </element>
+        <element id="ea93p" kind="form" label="Approval">
+            <response>by a payroll approver who did not prepare or calculate it and is not paid by it; approved,
+                each employee has a pay slip. Any change afterwards needs a new approval</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#a70c6"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#SubmitRun"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ApproveRun"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ReturnRun"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#ExcludedList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#submitRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#decideRun:any"/>
+        </element>
+        <element id="eat45" kind="button" label="Finalize">
+            <shows>for a group that is not live, why the run stays a preview</shows>
+            <response>the wages become bills to be paid, what was kept back is owed to those it is for, and each
+                employee gets their pay slip; nothing is released before the pay of all is final</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ai58y"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#FinalizeRun"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#LiveReasons"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#finalizeRun:any"/>
+        </element>
+        <element id="e0sop" kind="table" label="Settlement">
+            <shows>what is to be paid to whom, what is paid, and what is to be taken back</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/PaymentRun"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#SettlementPeople"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#SettlementObligations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#SettlementRecoveries"/>
+        </element>
+        <element id="ei3w7" kind="form" label="Cancel run">
+            <response>its hours and adjustments are free for another run of the period; only before it is approved,
+                with a reason</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#ao14t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#CancelRun"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRunDetail.xml#cancelRun:any"/>
+        </element>
+    </section>
+</screen-outline>

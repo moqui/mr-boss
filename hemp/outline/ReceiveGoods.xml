@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Receive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Taking in one receipt line by line, at the desk or with a handheld. Everyone in Warehouse can read
+        the receipt; recording needs the right to receive.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Receiving/Receive.xml"/>
+    <section id="svhe2" title="Receive">
+        <element id="etl1q" kind="form" label="Receipt">
+            <interaction>on a handheld, the receipt scanned</interaction>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#ScanReceipt"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#selectReceipt:any"/>
+        </element>
+        <element id="erlub" kind="table" label="Lines due">
+            <shows>what is still due of each product, and in how many steps this facility receives</shows>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#ReceiveLines"/>
+        </element>
+        <element id="ehn5u" kind="form" label="Receive">
+            <interaction>the quantity accepted and rejected in the unit it came in, the reason of a rejection, the
+                lot with its expiration date, or one serial number a piece</interaction>
+            <response>accepted goods are in stock at the location, on hold or in quarantine, as the steps and the
+                product's rules say; rejected goods never become stock; more than ordered is refused beyond the
+                tolerance, which is zero unless one is set; the same receipt sent twice counts once</response>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#azyi2"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#ag9g5"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#az1bj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#ReceiveLine"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#receiveLine:any"/>
+            <field id="fq4jv" label="Accepted">
+                <link type="maps" artifact="field:mantle.product.receipt.AssetReceipt.quantityAccepted"/>
+            </field>
+            <field id="fpxyz" label="Rejected">
+                <link type="maps" artifact="field:mantle.product.receipt.AssetReceipt.quantityRejected"/>
+            </field>
+            <field id="fjgs9" label="Rejection reason">
+                <link type="maps" artifact="field:mantle.product.receipt.AssetReceipt.rejectionReasonEnumId"/>
+            </field>
+        </element>
+        <element id="e0hwi" kind="form" label="Generate serials or lots">
+            <shows>the numbers before they are used, with those that exist already</shows>
+            <interaction>how many, and the first value or the product's own pattern</interaction>
+            <response>all are received at once when none exists already</response>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#azyi2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#GenerateTracking"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#IdentityPreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#ReceiveSerials"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#ReceiveLots"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#receiveLots:any"/>
+        </element>
+        <element id="elduw" kind="form" label="Receive without an order">
+            <interaction>product, quantity, location and the reason</interaction>
+            <response>it is stock of the facility's owner at the product's standard or last cost; only someone who
+                may read financial figures can give another cost</response>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aenzt"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#AdHocReceipt"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#receiveAdHoc:any"/>
+        </element>
+        <element id="e17yl" kind="form" label="Finish receipt, Receive all as expected">
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aoanf"/>
+            <link type="target" ref="outline/WarehouseReceipts"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Work orders" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The production orders of the user's organizations, and what is done with several at once.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml"/>
+    <section id="shv5s" title="Work orders">
+        <element id="eojlb" kind="table" label="Work orders">
+            <shows>product, planned, good and remaining quantity, due day, plant or line, and what keeps each from
+                going on; as a list, a board or a calendar</shows>
+            <interaction>searched and narrowed; taken out as a file</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#WorkOrderList"/>
+        </element>
+        <element id="eezya" kind="link" label="Ready, Late, Blocked, Mine">
+            <shows>ready are released ones with nothing short; blocked are those on hold or short</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+        </element>
+        <element id="evgdf" kind="button" label="A card moved on the board">
+            <response>the same checks and rights as on the work order; a card that may not move goes back and says
+                why</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#aheji"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac6c6"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ah2gt"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#moveCard:any"/>
+        </element>
+        <element id="egqjp" kind="form" label="Release, Hold, Cancel">
+            <interaction>several marked</interaction>
+            <response>each is done by itself and has its own result; releasing is for planners, holding and
+                cancelling for supervisors</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#aheji"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac6c6"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ah2gt"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#BulkRelease"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#BulkHold"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#BulkCancel"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/Find.xml#bulkAction:any"/>
+        </element>
+        <element id="e685l" kind="link" label="New work order">
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="target" ref="outline/NewWorkOrder"/>
+        </element>
+        <element id="embn8" kind="link" label="Disassembly">
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ag5hn"/>
+            <link type="target" ref="outline/KitDisassembly"/>
+        </element>
+    </section>
+</screen-outline>

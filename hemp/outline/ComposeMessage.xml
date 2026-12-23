@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Compose" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The message of a send, for mail or as a text message.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Sends/Compose.xml"/>
+    <link type="code" file="template/MarketingSends.xml"/>
+    <section id="stpfq" title="Compose">
+        <element id="emij3" kind="form" label="Message">
+            <shows>for a text message, how long it is, in how many parts it goes out and what it costs</shows>
+            <interaction>subject and text, from a template or new, with the places where a recipient's own data
+                goes</interaction>
+            <response>a change ends the approval; what was released is not changed any more, a copy is</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#MessageContent"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#MessageSmsContent"/>
+        </element>
+        <element id="evomf" kind="table" label="Attachments">
+            <interaction>files of the send or its campaign</interaction>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#MessageAssets"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#AssetList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#RemoveAsset"/>
+        </element>
+        <element id="eqfuo" kind="form" label="Preview">
+            <shows>the message as it will look, and what has to be put right before it can go out</shows>
+            <interaction>seen as one person would get it, only by who may read audiences</interaction>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="story/PlanMarketing#aa1s8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#MessagePreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#PreviewFindings"/>
+        </element>
+        <element id="etn78" kind="form" label="Send a test">
+            <interaction>one or more of the organization's test addresses</interaction>
+            <response>a message marked as a test goes to them and to nobody else, at most 20 a day</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#alu3e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#TestSend"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Compose.xml#TestList"/>
+        </element>
+    </section>
+</screen-outline>

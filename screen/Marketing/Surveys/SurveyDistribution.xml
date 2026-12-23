@@ -22,10 +22,12 @@ along with this software (see the LICENSE.md file). If not, see
     respondent's page as the preview shows it), Readiness and Invitations (each invitation send with its topic, state, invited and
     answered counts, opening SendDetail, where it is approved and released as every send). P13: a lead form's Lead handoff (its rule's team
     and mapping and its handoff counts, opening LeadRuleDetail). Every change is Mantle's guarded service. -->
+<!-- hemp: mr-boss:outline/SurveyDistribution -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Distribution" default-menu-include="false">
     <parameter name="formId"/>
     <parameter name="publicationId"/>
+    <!-- hemp: mr-boss:outline/SurveyDistribution#evwrg -->
     <transition name="storePublication">
         <actions>
             <service-call name="mantle.marketing.MarketingFormServices.store#Publication" out-map="stored"
@@ -39,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="publicationId" from="stored.publicationId"/></default-response>
         <error-response url="."><parameter name="formId"/><parameter name="publicationId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/SurveyDistribution#e2rcn -->
     <transition name="publishPublication">
         <actions>
             <service-call name="mantle.marketing.MarketingFormServices.publish#Publication"
@@ -48,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="publicationId"/></default-response>
         <error-response url="."><parameter name="publicationId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/SurveyDistribution#er1yt -->
     <transition name="closePublication">
         <actions>
             <service-call name="mantle.party.FormPublicationServices.close#Publication"
@@ -57,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="publicationId"/></default-response>
         <error-response url="."><parameter name="publicationId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/SurveyDistribution#e3g3n -->
     <transition name="createInvitations">
         <actions>
             <service-call name="mantle.marketing.MarketingFormServices.create#Invitations" out-map="invited"
@@ -148,6 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="m-record-actions">
                         <container-dialog id="NewPublication" button-text="New publication" icon="sym_o_add" type="primary" width="560"
                                 title="Publish ${formView.formName}" condition="can.edit">
+                            <!-- hemp: mr-boss:outline/SurveyDistribution#evwrg -->
                             <form-single name="NewPublicationForm" transition="storePublication" map="newValue">
                                 <field name="formId"><default-field><hidden/></default-field></field>
                                 <field name="accessEnumId">
@@ -180,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Publications"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SurveyDistribution#evwrg -->
                         <form-list name="FormPublicationList" list="publicationRows" skip-form="true" paginate="false">
                             <field name="description">
                                 <default-field title="Publication">
@@ -220,6 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- PublishForm -->
                         <container-dialog id="PublishForm" button-text="Publish" icon="sym_o_publish" type="primary" width="520"
                                 title="Publish ${publication.description || formView.formName}" condition="can.publish">
+                            <!-- hemp: mr-boss:outline/SurveyDistribution#e2rcn -->
                             <form-single name="PublishFormForm" transition="publishPublication"
                                     map="{publicationId:publication.publicationId, expectedRevision:String(publication.revision)}">
                                 <field name="publicationId"><default-field><hidden/></default-field></field>
@@ -234,6 +242,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="NewInvitationSend" button-text="New invitation send" icon="sym_o_forward_to_inbox" width="560"
                                 title="Invite a list to answer" condition="can.invite">
+                            <!-- hemp: mr-boss:outline/SurveyDistribution#e3g3n -->
                             <form-single name="NewInvitationSendForm" transition="createInvitations" map="{publicationId:publication.publicationId}">
                                 <field name="publicationId"><default-field><hidden/></default-field></field>
                                 <field name="contactListId">
@@ -248,6 +257,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <button-menu text="More" icon="more_horiz">
                             <container-dialog id="ClosePublication" button-text="Close" icon="sym_o_block" width="480"
                                     title="Close ${publication.description || formView.formName}" condition="can.close">
+                                <!-- hemp: mr-boss:outline/SurveyDistribution#er1yt -->
                                 <form-single name="ClosePublicationForm" transition="closePublication"
                                         map="{publicationId:publication.publicationId, expectedRevision:String(publication.revision)}">
                                     <field name="publicationId"><default-field><hidden/></default-field></field>
@@ -269,6 +279,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Publication"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/SurveyDistribution#ewaak -->
                                 <form-single name="FormPublication" transition="storePublication" map="publicationValue">
                                     <field name="publicationId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -334,6 +345,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Invitations"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SurveyDistribution#e3g3n -->
                                 <form-list name="Invitations" list="sendRows" skip-form="true" paginate="false">
                                     <field name="sendName">
                                         <default-field title="Send">
@@ -389,6 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Readiness"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SurveyDistribution#eamek -->
                                 <form-list name="PublicationReadiness" list="readinessRows" skip-form="true" paginate="false" skip-header="true">
                                     <field name="label"><default-field title=""><display/></default-field></field>
                                     <field name="stateText"><default-field title=""><display/></default-field></field>
@@ -401,6 +414,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body>
                                 <label text="${preview?.page?.title || ''}" type="h6"/>
                                 <label text="${preview?.page?.intro || ''}" type="p" condition="preview?.page?.intro"/>
+                                <!-- hemp: mr-boss:outline/SurveyDistribution#eamek -->
                                 <form-list name="PreviewFields" list="pageFields" skip-form="true" paginate="false">
                                     <field name="title"><default-field title="Question"><display/></default-field></field>
                                     <field name="kind"><default-field title="Kind"><display/></default-field></field>

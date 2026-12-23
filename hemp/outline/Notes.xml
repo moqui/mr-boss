@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Notes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Only the user reads their notes. In a terminal they can be read, and new ones written.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Notes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/NotesTui.xml"/>
+    <section id="st4xc" title="Notes">
+        <element id="ejnn2" kind="table" label="Notes">
+            <shows>the notes, those pinned first</shows>
+            <interaction>found by words or tag</interaction>
+            <link type="designs" ref="story/KeepOwnOffice#a3v29"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#notes:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#setPinned:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#setTags:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/NotesTui.xml#NotesTuiList"/>
+        </element>
+        <element id="ed2sr" kind="form" label="New note">
+            <response>the text is saved while it is written; if the note was changed on another device, the user
+                chooses which text stays</response>
+            <link type="designs" ref="story/KeepOwnOffice#a3v29"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#createNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#saveNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#deleteNote:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/NotesTui.xml#NotesTuiNew"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/NotesTui.xml#createNote:any"/>
+        </element>
+        <element id="ewqd3" kind="table" label="History, Save a named version">
+            <link type="designs" ref="framework:story/FilesAndPages#acv9h"/>
+            <link type="designs" ref="framework:story/FilesAndPages#aqdjx"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#history:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#diff:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#restoreVersion:any"/>
+        </element>
+        <element id="ec6p8" kind="form" label="Move to a space">
+            <interaction>the space, the page it goes under, and its name</interaction>
+            <response>the note is a page there with its history, and those who read the space can read it</response>
+            <link type="designs" ref="story/KeepOwnOffice#aoodd"/>
+            <link type="target" ref="outline/KnowledgePages"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#moveNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#moveTargets:get"/>
+        </element>
+        <element id="ew8vu" kind="table" label="Linked tasks and requests">
+            <link type="designs" ref="story/KeepOwnOffice#arwlh"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#linkRecord:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notes.xml#unlinkRecord:any"/>
+        </element>
+    </section>
+</screen-outline>

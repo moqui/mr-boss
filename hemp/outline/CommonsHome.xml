@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Commons home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Where most people start. Each app has a home of its own; this one is for what everybody
+        has.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Home.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/People.xml"/>
+    <section id="sou12" title="The day">
+        <element id="ebejq" kind="table" label="Today">
+            <shows>the first eight of what is overdue or due today, from every app the user has, and how many more
+                there are</shows>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="target" ref="outline/TodayPanel"/>
+        </element>
+        <element id="exbcs" kind="link" label="Tasks today, Overdue tasks, Events today, Notifications, My requests">
+            <interaction>a figure chosen</interaction>
+            <response>the list it counts opens</response>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+        </element>
+        <element id="ehypg" kind="table" label="Tasks this week">
+            <shows>the user's tasks that are due this week</shows>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="target" ref="outline/OwnTasks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Home.xml#TasksThisWeek"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#taskDetail:any"/>
+        </element>
+        <element id="epd20" kind="table" label="Requests assigned">
+            <shows>the requests the user is to answer, with their status and when they are due</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="outline/OwnRequests"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Home.xml#RequestsAssigned"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#requestDetail:any"/>
+        </element>
+        <element id="exsxg" kind="table" label="Upcoming events">
+            <shows>the events of the next seven days</shows>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="target" ref="outline/CalendarView"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Home.xml#UpcomingEvents"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#eventDetail:any"/>
+        </element>
+    </section>
+    <section id="sef4r" title="More">
+        <element id="eretg" kind="table" label="Get started">
+            <shows>for a new user, what is worth doing first: add a mail account, import contacts, connect a
+                calendar, install on the phone</shows>
+            <interaction>a step opened, or marked Done or Dismiss</interaction>
+            <response>it is not shown again</response>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Home.xml#SetupItemList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#setSetup:any"/>
+        </element>
+        <element id="eomzg" kind="link" label="My employment">
+            <link type="designs" ref="mr-mantle:story/EmployPeople#ac2dg"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
+            <link type="target" ref="outline/PeopleSelfService"/>
+        </element>
+        <element id="ei21o" kind="link" label="Shortcuts">
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="target" ref="outline/QuickCreate"/>
+        </element>
+        <element id="emf5j" kind="table" label="Recent pages, Recent files">
+            <shows>the pages and files the user opened last, and where each is</shows>
+            <link type="designs" ref="framework:story/FilesAndPages#a9rc9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Home.xml#RecentPages"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Home.xml#RecentFiles"/>
+        </element>
+    </section>
+</screen-outline>

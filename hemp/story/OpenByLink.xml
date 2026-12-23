@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Visitor opens what is meant for them by a link, without an account"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Each link was sent or published by someone in the organization.</description>
+    <activity id="aa9lj" actors="mr-mantle:Visitor">
+        <condition>If invited to work with the organization</condition>
+        <action>accepts with the account they have, or with a new one</action>
+    </activity>
+    <activity id="aidos" actors="mr-mantle:Visitor">
+        <condition>If someone shared a file or a folder with them</condition>
+        <action>reads it or takes a copy</action>
+    </activity>
+    <activity id="ae95p" actors="mr-mantle:Visitor">
+        <condition>If they were asked for files</condition>
+        <action>leaves them in the folder</action>
+    </activity>
+    <activity id="astmg" actors="mr-mantle:Visitor">
+        <action>reads a calendar someone published</action>
+    </activity>
+    <activity id="aycmx" actors="mr-mantle:Visitor">
+        <condition>If they have something to ask of a project</condition>
+        <action>sends its team a request</action>
+    </activity>
+    <activity id="a2z1h" actors="mr-mantle:Subscriber">
+        <condition>If they get mail they no longer want</condition>
+        <action>chooses which lists to stay on, or leaves them all</action>
+    </activity>
+</process-story>

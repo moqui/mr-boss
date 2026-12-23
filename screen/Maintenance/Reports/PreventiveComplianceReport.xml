@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     target, due date or threshold, outcome, when it was satisfied, its work order and a note (coalesced into a catch-up, a skip's
     reason, the reading at a meter completion); its CSV is the form-list's own (P17: the columns chosen, every row, each outcome
     named; the summary left out, review R2). No cost. -->
+<!-- hemp: mr-boss:outline/MaintenanceReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="PM compliance" default-menu-index="2">
     <parameter name="dueDate_period"/>
@@ -84,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <context title="PM compliance"/>
         <label text="Preventive maintenance compliance" type="h5"/>
+        <!-- hemp: mr-boss:outline/MaintenanceReports#ebn3m -->
         <form-single name="ComplianceOptions" transition="." map="options">
             <field name="dueDate"><default-field title="Due" tooltip="The last 90 days when empty"><date-period allow-empty="true"/></default-field></field>
             <field name="organizationPartyId">
@@ -125,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body>
                                 <label text="On time is satisfied by its due date, over every obligation due; a skipped or coalesced one is not compliant. ${summary.excludedText}."
                                         type="p" style="text-caption m-muted"/>
+                                <!-- hemp: mr-boss:outline/MaintenanceReports#ebn3m -->
                                 <form-list name="ComplianceSummary" list="summaryRows" skip-form="true" paginate="false">
                                     <field name="label">
                                         <default-field title="Obligations">
@@ -145,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="." text="All outcomes" link-type="anchor" parameter-map="options" condition="outcome"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MaintenanceReports#ebn3m -->
                         <form-list name="ComplianceRows" list="complianceList" skip-form="true" paginate="true" select-columns="true"
                                 show-csv-button="true">
                             <field name="maintenanceScheduleId">

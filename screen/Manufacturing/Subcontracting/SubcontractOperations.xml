@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     filtered by supplier, plant, state and exceptions. New outside processing (the planner, PRODUCTION_PLAN) asks for an
     operation of a released work order to be done by a supplier (request#SubcontractService), after
     ironstone.manufacturing.AccessServices checks the operation; a buyer converts it in Planning's supply plan. -->
+<!-- hemp: mr-boss:outline/OutsideProcessing -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Outside processing" default-menu-include="false">
     <parameter name="supplierPartyId"/>
@@ -59,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewOutsideProcessing" button-text="New outside processing" type="primary" icon="sym_o_add"
                         width="760" title="Ask for an operation to be done by a supplier" disable-condition="!canRequest"
                         disable-message="Needs production planning access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/OutsideProcessing#eb6vb -->
                     <form-single name="RequestService" transition="requestService" map="{}">
                         <field name="operationKey" from="operationKey"><default-field><hidden/></default-field></field>
                         <field name="operationWorkEffortId">
@@ -146,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                     (select-columns), so a reader without them gets the list without the field (extends, its default ignored) -->
                 <section name="SubcontractListFull" condition="priceRead">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/OutsideProcessing#eqxsg -->
                         <form-list name="SubcontractList" list="operationList" skip-form="true" paginate="true" header-dialog="true"
                                 select-columns="true">
                             <field name="supplierPartyId">
@@ -245,6 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                     </widgets>
                     <fail-widgets>
+                        <!-- hemp: mr-boss:outline/OutsideProcessing#eqxsg -->
                         <form-list name="SubcontractListUnpriced" list="operationList" extends="SubcontractList" skip-form="true"
                                 paginate="true" header-dialog="true" select-columns="true">
                             <field name="unitAmount"><default-field><ignored/></default-field></field>

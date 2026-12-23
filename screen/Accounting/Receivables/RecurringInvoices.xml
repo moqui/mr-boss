@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     New schedule, Preview the next period, Make draft now (one draft per period however often it is asked), Pause, Resume
     and End. Then the recurring sales orders, read only (their recurrence is edited in Sales' Recurring orders, impl-sales P16, which
     "Manage in Sales" opens for a keeper of recurrence), with their last copy and invoice, and the last run of the create_RecurringOrders job that copies them. -->
+<!-- hemp: mr-boss:outline/RecurringInvoices -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Recurring invoices"
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/RecurringInvoices#e0fw2 mr-boss:outline/RecurringInvoices#e2o8u -->
     <transition name="storeSchedule">
         <actions>
             <service-call name="mantle.account.RecurringInvoiceServices.store#Schedule" in-map="context" out-map="stored"/>
@@ -38,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the period the confirmation named (occurrenceDate): a second confirmation of the same prompt answers that
         period's draft rather than making the next one (ACC-UI-032) -->
+    <!-- hemp: mr-boss:outline/RecurringInvoices#e0fw2 -->
     <transition name="generateInvoice">
         <actions>
             <service-call name="mantle.account.RecurringInvoiceServices.generate#Invoices" in-map="context" out-map="made"/>
@@ -77,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                             icon="sym_o_add"
                             disable-condition="!recurringCapabilities.canEdit"
                             disable-message="Needs accounts receivable access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/RecurringInvoices#e2o8u -->
                         <form-single name="NewScheduleForm" transition="storeSchedule">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>
@@ -169,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         style="q-pa-sm q-mb-none text-negative"
                                         condition="period.errorMessage &amp;&amp; !period.invoiceId"
                                         text="Not made: ${period.errorMessage}"/>
+                                <!-- hemp: mr-boss:outline/RecurringInvoices#ekvwk -->
                                 <form-list name="PeriodLines" list="period.lines" skip-form="true" paginate="false">
                                     <field name="description">
                                         <default-field title="Line">
@@ -201,6 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Invoice schedules"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/RecurringInvoices#e0fw2 -->
                         <form-list name="InvoiceSchedules"
                                 list="scheduleRows"
                                 skip-form="true"
@@ -335,6 +341,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="q-pa-sm q-mb-none ${jobResult.failed ? 'text-negative' : 'm-muted'}"
                                 text="Copied by the nightly job: last run ${jobResult.startText || 'never'}${jobResult.endText
                                     ? ' to ' + jobResult.endText : ''} · ${jobResult.resultText}"/>
+                        <!-- hemp: mr-boss:outline/RecurringInvoices#egmal -->
                         <form-list name="RecurringOrders" list="orderRows" skip-form="true" paginate="false">
                             <field name="orderId">
                                 <default-field title="Order">

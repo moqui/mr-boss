@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Work centers and equipment" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The places and machines of production, and when each is free.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkCenters.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkCenters/Centers.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkCenters/Equipment.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkCenters/ResourceCalendar.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkCenters/ResourceCalendarTui.xml"/>
+    <section id="s698r" title="Work centers and equipment">
+        <element id="exi9w" kind="table" label="Work centers">
+            <shows>each with its capacity and efficiency, the hours booked and available in the days ahead, when it
+                is next free, why it is offline, and what is not set</shows>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="target" ref="outline/WorkCenterRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkCenters/Centers.xml#Centers"/>
+        </element>
+        <element id="ewnlk" kind="form" label="New work center">
+            <interaction>a facility there is, or a new line of a plant; its calendar, how many operations run at a
+                time, its efficiency and target</interaction>
+            <response>for the resource administrator</response>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkCenters/Centers.xml#NewCenter"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkCenters/Centers.xml#createCenter:any"/>
+        </element>
+        <element id="eu20f" kind="table" label="Equipment">
+            <shows>each machine with where it is, the operation it is on, whether it can be used and when it is next
+                serviced</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#af72w"/>
+            <link type="target" ref="outline/EquipmentRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkCenters/Equipment.xml#EquipmentList"/>
+        </element>
+        <element id="ei462" kind="table" label="Calendar">
+            <shows>working hours, holidays, offline times and booked operations of each work center</shows>
+            <response>only to read; operations are moved in the production schedule</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkCenters/ResourceCalendar.xml#calendarEvents:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkCenters/ResourceCalendar.xml#eventSummary:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkCenters/ResourceCalendarTui.xml#ResourceAgenda"/>
+        </element>
+        <element id="etauw" kind="link" label="Maintenance request">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/RequestRecord"/>
+        </element>
+    </section>
+</screen-outline>

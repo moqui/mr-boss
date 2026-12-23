@@ -29,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     facility, equipment, run and operation it is for, as OperationExecution's Pause will pass them); MaintenanceForm is
     EquipmentDetail's maintenance request (maintenanceValues). ProductionStops lists a maintenance request's stops and equipment
     (productionRequest) for template/ManufacturingRequestParts.xml. -->
+<!-- hemp: mr-boss:outline/EquipmentRecord mr-boss:outline/Downtime -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="downtimeChoices" read-only="true">

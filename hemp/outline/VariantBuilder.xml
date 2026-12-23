@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Variant builder" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Makes the variants of a virtual product from the features it can have.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Products/VariantBuilder.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml"/>
+    <section id="s2qp9" title="Variant builder">
+        <element id="eoqrx" kind="form" label="Build variants">
+            <interaction>the virtual product, the type of the variants, and what they take over from it</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a01yd"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilder.xml#preview:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#VariantSetup"/>
+        </element>
+        <element id="eh3qg" kind="table" label="Choose combinations">
+            <shows>every combination as a table of two features or as a list, with the number it would get, the
+                variant that exists already, or why it is not allowed</shows>
+            <interaction>the ones that are offered selected</interaction>
+            <response>a product is created for each; those that exist stay as they are</response>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a01yd"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilder.xml#generate:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#VariantCombinations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#GenerateSelection"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#GeneratePageSelection"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#generate:any"/>
+        </element>
+        <element id="e8s9v" kind="form" label="Results and durable operations">
+            <shows>the result of each combination</shows>
+            <interaction>a selection too large for one go kept under a name, and worked off step by step, also
+                later</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a01yd"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilder.xml#queue:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilder.xml#batch:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilder.xml#run:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#QueueSelection"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#QueuePageSelection"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#ResumeOperation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#VariantResults"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#queue:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#run:any"/>
+        </element>
+    </section>
+</screen-outline>

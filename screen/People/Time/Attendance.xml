@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     (find#Clocking: their own setting or the employer's default), turned on or off for one, or set to follow the employer again, by
     an HR editor (store#Clocking). Every People user's and a self-service employee's (the time
     area's own grant, BOSS_PPL_TIME); what each reads and may do is Mantle's check. -->
+<!-- hemp: mr-boss:outline/AttendanceDays -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Attendance" default-menu-index="8" menu-image="sym_o_fact_check" menu-image-type="icon">
     <parameter name="show"/>
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="attendanceDayId"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a correction asked of the day open (or of a missed day of the user's own): Mantle checks who asks and keeps the punches -->
+    <!-- hemp: mr-boss:outline/AttendanceDays#e885c -->
     <transition name="requestCorrection">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.request#Correction" out-map="asked"
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- approve, refuse (with its reason) or withdraw the correction waiting -->
+    <!-- hemp: mr-boss:outline/AttendanceDays#ejt11 -->
     <transition name="decideCorrection">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.decide#Correction" out-map="decided"
@@ -62,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- AttendanceDecision: approve the corrections of the selected days, each on its own; a refusal is named and the rest go on -->
+    <!-- hemp: mr-boss:outline/AttendanceDays#ejt11 -->
     <transition name="approveSelected">
         <actions>
             <script><![CDATA[
@@ -97,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Who clocks: an HR editor turns clocking on or off for an employment (an exception to the employer's default), or sets it to
         follow the employer again (E, posted as empty), with a reason -->
+    <!-- hemp: mr-boss:outline/AttendanceDays#e2hft -->
     <transition name="storeClocking">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.store#Clocking" out-map="stored"
@@ -109,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P29: an HR editor sets the employer's clocking default (the PartySetting PeopleClocking, People's preferences: store#Settings,
         audit-logged with the reason); an employee set apart keeps their own setting -->
+    <!-- hemp: mr-boss:outline/AttendanceDays#e2hft -->
     <transition name="storeEmployerClocking">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#Settings" out-map="stored"
@@ -193,6 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="CorrectMissedDay" button-text="Correct a missed day" icon="sym_o_edit_calendar" type="default" width="600"
                         title="Correct a missed day" condition="caps.self &amp;&amp; ownEmployments.length">
                     <label type="p" style="text-caption m-muted" text="For a day you worked with no punch: the times you worked and why. Your manager approves it."/>
+                    <!-- hemp: mr-boss:outline/AttendanceDays#e885c -->
                     <form-single name="CorrectMissedDay" transition="requestCorrection"
                             map="{partyRelationshipId:(ownEmployments[0]?.partyRelationshipId || null), operationKey:correctionKey}">
                         <field name="partyRelationshipId">
@@ -242,6 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 width="640" title="Correct the attendance of ${day.personName} on ${day.attendanceDate}" condition="opened.canCorrect">
                             <label type="p" style="text-caption m-muted"
                                     text="Recorded: ${day.firstInText || 'no in-punch'} to ${day.lastOutText || 'no out-punch'}${day.flagsText ? ' (' + day.flagsText.toLowerCase() + ')' : ''}. The punches stay as they are; the correction is the day's time once approved."/>
+                            <!-- hemp: mr-boss:outline/AttendanceDays#e885c -->
                             <form-single name="CorrectAttendance" transition="requestCorrection"
                                     map="{attendanceDayId:day.attendanceDayId, operationKey:correctionKey}">
                                 <field name="attendanceDayId"><default-field><hidden/></default-field></field>
@@ -264,6 +272,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <section name="DecideShown" condition="opened.canDecide">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/AttendanceDays#ejt11 -->
                                 <form-single name="ApproveCorrection" transition="decideCorrection"
                                         map="{attendanceCorrectionId:waitingCorrectionId, attendanceDayId:day.attendanceDayId, decision:'approve'}">
                                     <field name="attendanceCorrectionId"><default-field><hidden/></default-field></field>
@@ -273,6 +282,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                                 <container-dialog id="RefuseCorrection_${waitingCorrectionId}" button-text="Refuse" icon="sym_o_close" type="danger"
                                         width="520" title="Refuse the correction of ${day.personName} on ${day.attendanceDate}">
+                                    <!-- hemp: mr-boss:outline/AttendanceDays#ejt11 -->
                                     <form-single name="RefuseCorrection" transition="decideCorrection"
                                             map="{attendanceCorrectionId:waitingCorrectionId, attendanceDayId:day.attendanceDayId, decision:'refuse'}">
                                         <field name="attendanceCorrectionId"><default-field><hidden/></default-field></field>
@@ -288,6 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="WithdrawShown" condition="opened.canWithdraw &amp;&amp; !opened.canDecide">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/AttendanceDays#e885c -->
                                 <form-single name="WithdrawCorrection" transition="decideCorrection"
                                         map="{attendanceCorrectionId:waitingCorrectionId, attendanceDayId:day.attendanceDayId, decision:'withdraw'}">
                                     <field name="attendanceCorrectionId"><default-field><hidden/></default-field></field>
@@ -312,6 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="text-warning" text="${day.flagsText}" condition="day.flagsText"/>
                         <section name="DayPunchesSection" condition="punches.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/AttendanceDays#eaf0o -->
                                 <form-list name="DayPunches" list="punches" skip-form="true" paginate="false">
                                     <field name="directionText"><default-field title="Punch"><display/></default-field></field>
                                     <field name="timeText"><default-field title="Time"><display/></default-field></field>
@@ -328,6 +340,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="m-muted" condition="!punches.length" text="No punch was recorded this day."/>
                         <section name="DayCorrectionsSection" condition="corrections.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/AttendanceDays#ejt11 -->
                                 <form-list name="DayCorrections" list="corrections" skip-form="true" paginate="false">
                                     <field name="intervalsText"><default-field title="Corrected to"><display/></default-field></field>
                                     <field name="workedText" align="right"><default-field title="Worked"><display/></default-field></field>
@@ -352,6 +365,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
 
+        <!-- hemp: mr-boss:outline/AttendanceDays#eaf0o -->
         <form-single name="FindAttendance" transition="." map="findValues">
             <field name="show">
                 <default-field title="Show">
@@ -384,9 +398,10 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="AttendanceDaysSection" condition="days.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/AttendanceDays#eaf0o -->
                                 <form-list name="AttendanceDays" list="days" skip-form="true" paginate="true" show-csv-button="true">
                                     <row-selection id-field="attendanceDayId" parameter="selectedIds" list-mode="true" condition="showing == 'decide'">
-                                        <action><form-single name="ApproveSelected" transition="approveSelected">
+                                        <action><!-- hemp: mr-boss:outline/AttendanceDays#ejt11 --><form-single name="ApproveSelected" transition="approveSelected">
                                             <field name="submitButton"><default-field title="Approve selected"><submit icon="sym_o_done_all"
                                                     confirmation="Approve the corrections of the selected days?"/></default-field></field>
                                         </form-single></action>
@@ -438,6 +453,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="ClockingOn" button-text="Turn clocking on" icon="sym_o_timer" type="primary" width="560"
                                 title="Turn clocking on for an employee" condition="caps.hrEdit">
+                            <!-- hemp: mr-boss:outline/AttendanceDays#e2hft -->
                             <form-single name="ClockingOn" transition="storeClocking" map="{clockingEnabled:'Y'}">
                                 <field name="clockingEnabled"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId">
@@ -463,6 +479,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="EmployerClocking" button-text="Employer's default" icon="sym_o_domain" width="560"
                                 title="An employer's clocking default" condition="caps.hrEdit">
                             <label type="p" text="Whether the employer's employees clock in and out unless set apart here. Each change is kept with its reason."/>
+                            <!-- hemp: mr-boss:outline/AttendanceDays#e2hft -->
                             <form-single name="EmployerClocking" transition="storeEmployerClocking" map="{clocking:'Y'}">
                                 <field name="organizationPartyId">
                                     <default-field title="Employer">
@@ -488,6 +505,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="ClockingRowsSection" condition="clockingRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/AttendanceDays#e2hft -->
                                 <form-list name="ClockingRows" list="clockingRows" skip-form="true" paginate="true">
                                     <field name="personName"><default-field title="Person"><display/></default-field></field>
                                     <field name="organizationName"><default-field title="Employer"><display/></default-field></field>
@@ -498,6 +516,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="ClockingOff_${partyRelationshipId}" button-text="Turn off" icon="sym_o_timer_off" type="default"
                                                     width="520" title="Turn clocking off for ${personName}" condition="canChange &amp;&amp; clockingEnabled">
                                                 <label type="p" text="Their punches are kept; their self-service no longer offers the clock."/>
+                                                <!-- hemp: mr-boss:outline/AttendanceDays#e2hft -->
                                                 <form-single name="ClockingOff" transition="storeClocking"
                                                         map="{partyRelationshipId:partyRelationshipId, clockingEnabled:'N'}">
                                                     <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
@@ -512,6 +531,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     type="default" width="520" title="Clocking of ${personName} as the employer's default"
                                                     condition="canChange &amp;&amp; clockingSetting">
                                                 <label type="p" text="Their clocking follows the employer's default again: ${employerDefault ? 'they clock' : 'they do not clock'}."/>
+                                                <!-- hemp: mr-boss:outline/AttendanceDays#e2hft -->
                                                 <form-single name="ClockingFollow" transition="storeClocking"
                                                         map="{partyRelationshipId:partyRelationshipId, clockingEnabled:'E'}">
                                                     <field name="partyRelationshipId"><default-field><hidden/></default-field></field>

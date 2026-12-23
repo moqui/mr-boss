@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     or dates, stops awaiting approval, an open stop or outage) - mantle.work.ProductionPlanningServices.get#WorkCenterLoad, which
     checks PRODUCTION_VIEW and the organization. A center opens FacilityDetail (its offline times) and the production schedule
     of its plant; the list exports as CSV. -->
+<!-- hemp: mr-boss:outline/ProductionCapacity -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Capacity" default-menu-index="3">
     <parameter name="plantId"/>
@@ -90,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
         <!-- Parameters -->
+        <!-- hemp: mr-boss:outline/ProductionCapacity#e00w8 -->
         <form-single name="CapacityParameters" transition="." map="parameterValues">
             <field name="plantId">
                 <default-field title="Plant">
@@ -126,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="." text="Print" icon="sym_o_print" link-type="anchor" target-window="_blank"
                         parameter-map="{renderMode:'html-print', lastStandalone:'true', pageNoLimit:'true'}"/>
                 <!-- Load -->
+                <!-- hemp: mr-boss:outline/ProductionCapacity#exn9v -->
                 <form-list name="CapacityLoadList" list="loadRows" skip-form="true" paginate="true"
                         show-csv-button="true" select-columns="true">
                     <field name="facilityName">
@@ -164,6 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Missing data"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ProductionCapacity#epeao -->
                                 <form-list name="CapacityMissingList" list="missingRows" skip-form="true" paginate="false">
                                     <field name="facilityName"><default-field title="Work center"><display/></default-field></field>
                                     <field name="missingText"><default-field title="What is missing"><display/></default-field></field>

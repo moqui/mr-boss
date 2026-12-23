@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Production settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The rules of production for an organization, and for a plant where it differs. The area opens for
+        production and resource administrators.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml"/>
+    <section id="srw4y" title="Rules">
+        <element id="e2e2e" kind="form" label="Show policy">
+            <interaction>a plant, or the organization itself</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#PolicyScope"/>
+        </element>
+        <element id="ejupd" kind="form" label="Consumption">
+            <shows>each value in effect and where it was set</shows>
+            <interaction>how components are issued, how much more may be used or made, whether substitutes need an
+                approval, supervisors may approve their own, output is inspected, and released orders may still
+                change</interaction>
+            <response>a change counts from its day; a released work order keeps the rules it was released
+                with</response>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#ConsumptionPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#ConsumptionTrace"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#storeProductionPolicy:any"/>
+            <field id="f7ioe" label="Overproduction tolerance %">
+                <link type="maps" artifact="field:mantle.work.production.ProductionPolicy.overProducePercent"/>
+            </field>
+            <field id="fasfr" label="Supervisors approve their own">
+                <description>no, unless it is set</description>
+                <link type="maps" artifact="field:mantle.work.production.ProductionPolicy.allowSelfApproval"/>
+            </field>
+        </element>
+        <element id="elqc6" kind="form" label="Time and cost">
+            <interaction>how strictly time and machine runtime are recorded, whether pieces are counted for pay,
+                whether approved time becomes labor cost, and whether the cost close needs a review</interaction>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#TimeAndCostPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#TimeAndCostTrace"/>
+        </element>
+        <element id="e5qbr" kind="form" label="Planning">
+            <interaction>how far ahead is planned, within how many days nothing firm is changed, what may start
+                short, and the calendar used where a work center has none</interaction>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#PlanningPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#PlanningTrace"/>
+            <field id="frwj1" label="Shortage release">
+                <link type="maps" artifact="field:mantle.work.production.ProductionPolicy.shortageReleaseEnumId"/>
+            </field>
+        </element>
+        <element id="e7mgc" kind="table" label="Policies set here">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#PolicyHistory"/>
+        </element>
+    </section>
+    <section id="sluog" title="Lists">
+        <element id="emj7t" kind="table" label="Reason codes">
+            <shows>the reasons for losses, stops, holds and amendments</shows>
+            <interaction>whether it is a fault of a machine or a planned stop, and above what an approval is
+                needed</interaction>
+            <response>a reason can be put out of use but never deleted, as records name it</response>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#ax1qn"/>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#ReasonScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#ReasonList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#AddReason"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#EditReason"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#DeactivateReason"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#ReactivateReason"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#storeReason:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#setReasonActive:any"/>
+            <field id="fevm0" label="Approval above">
+                <description>a loss in percent of the quantity, a stop in minutes</description>
+                <link type="maps" artifact="field:mantle.work.production.ProductionReason.approvalThreshold"/>
+            </field>
+        </element>
+        <element id="ei4uh" kind="table" label="Work calendars">
+            <shows>the working hours of each calendar and the work centers that keep them</shows>
+            <interaction>the holiday calendar on which work stops too</interaction>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml#WorkCalendars"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml#HolidaysForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml#storeHolidays:any"/>
+        </element>
+    </section>
+</screen-outline>

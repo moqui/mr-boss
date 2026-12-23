@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- FacilityDetail's Work orders tab, Maintenance's (design-maintenance §6 Facilities "Work orders"; impl-maintenance P3): the work
     orders of the facility and the facilities inside it (Mantle's find#MaintenanceWorkOrders, open ones and, with All, every status),
     each opening WorkOrderDetail; Create work opens New work order for the facility, for a planner or supervisor. -->
+<!-- hemp: mr-boss:outline/FacilityRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work orders"
@@ -44,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <label text="${can.workRead ? 'No work order is open here.' : 'Work orders are not yours to read.'}" type="p"
                         style="m-muted q-pa-sm" condition="!facilityWorkOrders.length"/>
+                <!-- hemp: mr-boss:outline/FacilityRecord#ex1yr -->
                 <form-list name="FacilityWorkOrders" list="facilityWorkOrders" skip-form="true" paginate="false">
                     <field name="workEffortId">
                         <default-field title="Work order">

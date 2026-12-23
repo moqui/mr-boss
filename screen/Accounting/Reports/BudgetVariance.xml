@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     revision, what is committed, the actual (posted debits less credits) and what remains, over the budget's period or one
     of its sub periods (mantle.other.BudgetReportServices.run#BudgetVariance, which checks the organization and that the
     period is the budget's own). An account opens its general ledger for the period. -->
+<!-- hemp: mr-boss:outline/BudgetControls -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Budget variance"
         default-menu-index="14"
@@ -59,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <section name="VarianceOptionsForm" condition="sri.getRenderMode() != 'html-print'">
             <widgets>
+                <!-- hemp: mr-boss:outline/BudgetControls#ewp7t -->
                 <form-single name="VarianceOptions" transition="." map="context">
                     <field name="organizationPartyId">
                         <default-field title="Organization">
@@ -132,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="${captionText}" type="p" style="text-subtitle2"/>
                 <label text="This budget has no amounts." type="p" condition="!varianceRows.length"/>
+                <!-- hemp: mr-boss:outline/BudgetControls#ewp7t -->
                 <form-list name="VarianceRows"
                         list="varianceRows"
                         skip-form="true"

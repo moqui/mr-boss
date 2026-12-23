@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     delivery steps, which choose the default locations and the queues that show, the default locations, over-receipt and
     over-shipment tolerances (zero unless set), the short-quantity choice, blind counts and auto-print, each with its
     source; a manager changes it by a dated row (mantle.facility.WarehousePolicyServices.store#OperationPolicy). -->
+<!-- hemp: mr-boss:outline/StockPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Operations" default-menu-index="1">

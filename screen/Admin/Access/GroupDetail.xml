@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     System screen's "Open in System" link in its header, to that page. Every change the framework refuses (an unregistered bundle, a sealed
     permission the user does not hold, a privileged group the user is not in, a stale revision, the last administration
     path) is shown as its reason, never written. For the access administrator and the administrator (BOSS_ADM_ACCESS). -->
+<!-- hemp: mr-boss:outline/AccessRoles -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Group" default-menu-include="false">
     <parameter name="userGroupId" required="true"/>
@@ -43,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition-include name="grantItems" location="component://tools/screen/System/Access/GroupDetail.xml"/>
     <transition-include name="storeGroup" location="component://tools/screen/System/Access/GroupDetail.xml"/>
+    <!-- hemp: mr-boss:outline/AccessRoles#ebcm9 -->
     <transition name="addMember">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
@@ -59,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="userGroupId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/AccessRoles#ebcm9 -->
     <transition name="endMember">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
@@ -109,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Add a member to ${group.description || userGroupId}" disable-condition="!canManage"
                                 disable-message="Needs access management access, which an administrator can grant.">
                             <label type="p" text="The member gets this group's permissions and app gates from the date given. Ending a membership keeps it on record."/>
+                            <!-- hemp: mr-boss:outline/AccessRoles#ebcm9 -->
                             <form-single name="AddMember" extends="component://tools/screen/System/Access/GroupDetail.xml#AddMember" transition="addMember"
                                     map="{userGroupId:userGroupId}">
                                 <field name="memberUserId">
@@ -124,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-toolbar>
                     <box-body-nopad>
                         <!-- the row's End dialog is repeated here: a form inside an extended form's field is the other screen's -->
+                        <!-- hemp: mr-boss:outline/AccessRoles#ebcm9 -->
                         <form-list name="GroupMembers" extends="component://tools/screen/System/Access/GroupDetail.xml#GroupMembers" list="members" skip-form="true"
                                 paginate="true">
                             <field name="actions">
@@ -131,6 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EndMember_${userGroupMemberId}" button-text="End" icon="sym_o_person_remove" width="520"
                                             title="End ${userFullName}'s membership" condition="canManage &amp;&amp; !ended">
                                         <label type="p" text="${userFullName} loses this group's permissions and app gates from the date given; the membership stays on record."/>
+                                        <!-- hemp: mr-boss:outline/AccessRoles#ebcm9 -->
                                         <form-single name="EndMember" transition="endMember"
                                                 map="{userGroupId:userGroupId, memberUserId:userId, userGroupMemberId:userGroupMemberId, expectedRevision:revision}">
                                             <field name="userGroupId"><default-field><hidden/></default-field></field>

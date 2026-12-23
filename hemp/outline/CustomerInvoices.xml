@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Invoices" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The invoices and credits of an organization to its customers.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/Invoices.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceBatch.xml"/>
+    <section id="sl5bc" title="Invoices">
+        <element id="ea9xo" kind="table" label="Invoices">
+            <shows>date, due day, total, paid, unpaid and status of each</shows>
+            <interaction>a queue chosen, or invoices found by words, customer, kind, currency, dates or
+                status</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ad1vf"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/CustomerInvoice"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Invoices.xml#InvoiceList"/>
+        </element>
+        <element id="ejzti" kind="form" label="New invoice">
+            <interaction>the customer, an invoice or a credit, dates, terms, reference and description</interaction>
+            <response>a draft opens for its lines</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ahd1b"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#aff4z"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Invoices.xml#CreateReceivable"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Invoices.xml#createReceivable:any"/>
+        </element>
+        <element id="eeuac" kind="table" label="Totals by customer, Chart by customer">
+            <shows>what is open by customer, each currency on its own; if not every invoice could be read, the page
+                says so</shows>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ad1vf"/>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+        </element>
+        <element id="e6852" kind="button" label="Action">
+            <interaction>invoices selected, and whether to send, print or export them</interaction>
+            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Invoices.xml#ReviewInvoiceSelection"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Invoices.xml#reviewSelection:any"/>
+        </element>
+        <element id="e5lhs" kind="form" label="Selected invoices">
+            <shows>customer, total, status and recipients of each; one that cannot be used says why</shows>
+            <interaction>other recipients given if needed, and confirmed</interaction>
+            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceBatch.xml#InvoiceBatchReview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceBatch.xml#InvoiceBatchConfirm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceBatch.xml#processBatch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceBatch.xml#exportInvoices:any"/>
+        </element>
+        <element id="eb5gq" kind="table" label="Results">
+            <shows>for each invoice and recipient whether it went out, or why not, and the printed documents; one
+                that fails does not stop the others</shows>
+            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceBatch.xml#InvoiceBatchResults"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceBatch.xml#downloadPrintedInvoice:any"/>
+        </element>
+    </section>
+</screen-outline>

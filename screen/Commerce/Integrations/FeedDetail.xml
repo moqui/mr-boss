@@ -19,11 +19,13 @@ along with this software (see the LICENSE.md file). If not, see
     now, build#StoreFeed; the chosen build's sample rows as the public sees them, its skipped products with why, its errors,
     get#FeedBuild; the artifact download) and PublishFeed (a complete build at the feed's revision with an operation key,
     publish#StoreFeed; refused while a product in it was withdrawn after it was built). For the channel operator. -->
+<!-- hemp: mr-boss:outline/ProductFeeds -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Feed" default-menu-include="false">
     <parameter name="productStoreFeedId" required="true"/>
     <parameter name="feedBuildId"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/ProductFeeds#ers7p -->
     <transition name="saveFeed">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.store#StoreFeed" out-map="saved"
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreFeedId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductFeeds#ers7p -->
     <transition name="endFeed">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.store#StoreFeed"
@@ -46,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreFeedId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductFeeds#er0h8 -->
     <transition name="buildFeed">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.build#StoreFeed" out-map="built" in-map="{productStoreFeedId:productStoreFeedId}"/>
@@ -60,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreFeedId"/><parameter name="feedBuildId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductFeeds#e2uqf -->
     <transition name="publishFeed">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.publish#StoreFeed" out-map="published"
@@ -69,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreFeedId"/><parameter name="feedBuildId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductFeeds#er0h8 -->
     <transition name="downloadBuild" read-only="true" method="get">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.get#FeedBuild" out-map="downloaded" in-map="{feedBuildId:feedBuildId, withArtifact:'Y'}"/>
@@ -126,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="Served at ${feed.publicPath} on ${feed.siteName}" type="p" style="text-caption text-mono" condition="feed.publicPath"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
+                            <!-- hemp: mr-boss:outline/ProductFeeds#er0h8 -->
                             <form-single name="BuildFeed" transition="buildFeed" map="{productStoreFeedId:productStoreFeedId}">
                                 <field name="productStoreFeedId"><default-field><hidden/></default-field></field>
                                 <field name="submitButton"><default-field title="Build now"><submit/></default-field></field>
@@ -133,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="EndFeed" button-text="End feed" icon="sym_o_block" width="560" title="End ${feed.feedName}"
                                     condition="feed.current">
                                 <label type="p" text="The feed stops being served at once; its builds stay for the record."/>
+                                <!-- hemp: mr-boss:outline/ProductFeeds#ers7p -->
                                 <form-single name="EndFeedForm" transition="endFeed" map="{productStoreFeedId:productStoreFeedId, expectedRevision:feed.revision}">
                                     <field name="productStoreFeedId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -146,6 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Configuration"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ProductFeeds#ers7p -->
                         <form-single name="FeedConfig" transition="saveFeed" map="config">
                             <field name="productStoreFeedId"><default-field><hidden/></default-field></field>
                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -210,6 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Builds"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProductFeeds#er0h8 -->
                         <form-list name="FeedBuilds" list="builds" skip-form="true" paginate="false">
                             <field name="startedDateText">
                                 <default-field title="Built">
@@ -240,6 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Publish the build of ${shownBuild.startedDateText}" condition="shownBuild.canPublish">
                                     <label type="p" text="${shownBuild.rowCount} products, ${shownBuild.skipCount} skipped and ${shownBuild.errorCount} errors, made at publication generation ${shownBuild.generation} (now ${shownBuild.currentGeneration})."/>
                                     <label type="p" style="text-caption m-muted" text="The feed address serves this build from now on, until a product in it is withdrawn or another build is published."/>
+                                    <!-- hemp: mr-boss:outline/ProductFeeds#e2uqf -->
                                     <form-single name="PublishFeedForm" transition="publishFeed" map="publishValues">
                                         <field name="productStoreFeedId"><default-field><hidden/></default-field></field>
                                         <field name="feedBuildId"><default-field><hidden/></default-field></field>
@@ -256,6 +267,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" style="text-positive" condition="shownBuild.isActive" text="This build is serving."/>
                             </box-body>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ProductFeeds#er0h8 -->
                                 <form-list name="FeedSample" list="sampleRows" skip-form="true" paginate="false">
                                     <field name="id"><default-field title="Product"><display style="text-mono"/></default-field></field>
                                     <field name="title"><default-field title="Title"><display/></default-field></field>
@@ -274,11 +286,13 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Skipped and failed products"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ProductFeeds#er0h8 -->
                                 <form-list name="FeedSkips" list="skipRows" skip-form="true" paginate="false">
                                     <field name="productId"><default-field title="Product"><display style="text-mono"/></default-field></field>
                                     <field name="productName"><default-field title="Name"><display/></default-field></field>
                                     <field name="reasonCode"><default-field title="Why"><display/></default-field></field>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/ProductFeeds#er0h8 -->
                                 <form-list name="FeedErrors" list="errorRows" skip-form="true" paginate="false">
                                     <field name="productId"><default-field title="Product"><display style="text-mono"/></default-field></field>
                                     <field name="message"><default-field title="Error"><display/></default-field></field>

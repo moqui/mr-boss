@@ -12,7 +12,9 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/Features -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Groups" default-menu-index="2">
+    <!-- hemp: mr-boss:outline/Features#edbqg -->
     <transition name="storeGroupsRows">
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#FeatureRow" in-map="Object.assign({},context,{rowKind:'groupFeature'})"/>
@@ -26,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Groups"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/Features#edbqg -->
                         <form-list name="GroupsRowsList" list="detail.groups" skip-form="true" paginate="false">
                             <field name="productFeatureGroupId">
                                 <header-field title="Group"/>
@@ -54,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditGroupsRows" button-text="Edit" icon="sym_o_edit" title="Edit group membership" width="640">
+                                        <!-- hemp: mr-boss:outline/Features#edbqg -->
                                         <form-single name="EditGroupsRows" transition="storeGroupsRows">
                                             <field name="productFeatureId">
                                                 <default-field title="Feature">
@@ -100,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="GroupsRowsEditor" condition="canEdit">
                             <widgets>
                                 <container-dialog id="AddGroupsRows" button-text="Add to group" icon="sym_o_add" title="Add the feature to a group" width="640">
+                                    <!-- hemp: mr-boss:outline/Features#edbqg -->
                                     <form-single name="AddGroupsRows" transition="storeGroupsRows">
                                         <field name="productFeatureId">
                                             <default-field title="Feature">

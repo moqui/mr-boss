@@ -19,10 +19,12 @@ along with this software (see the LICENSE.md file). If not, see
     (renderMode=html-print), and Send to the customer mails the customer-visible summary to an address of the customer or its
     contacts through send#CaseSummary, which stores it as the case's RequestContent first. The case is checked as the user's
     (ironstone.customerservice.AccessServices.check#Record); printing posts nothing. -->
+<!-- hemp: mr-boss:outline/CaseSummary -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Case summary" default-menu-include="false">
     <parameter name="requestId" required="true"/>
     <parameter name="audience"/>
+    <!-- hemp: mr-boss:outline/CaseSummary#esqzs -->
     <transition name="sendSummary">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -94,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     parameter-map="{requestId:requestId, audience:summaryAudience, renderMode:'html-print'}"/>
                             <container-dialog id="SendCaseSummary" button-text="Send to the customer" icon="sym_o_send" width="560"
                                     title="Send the summary of case ${requestId}" condition="canSend &amp;&amp; recipientOptions.length">
+                                <!-- hemp: mr-boss:outline/CaseSummary#esqzs -->
                                 <form-single name="SendCaseSummaryForm" transition="sendSummary"
                                         map="{requestId:requestId, operationKey:opKey, toAddress:recipientOptions[0]?.value,
                                             emailAccountId:senderOptions[0]?.value}">

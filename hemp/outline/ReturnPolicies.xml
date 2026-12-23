@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Return policies" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What may come back. Without a policy that fits, a person looks at each return. For the
+        administrator of customer service.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml"/>
+    <section id="s4ijl" title="Return policies">
+        <element id="emqcz" kind="form" label="Policies">
+            <shows>the policies, the most specific first, each with its store, customers and products</shows>
+            <interaction>how many days there are to return, how long an authorization holds, for which reasons and
+                in return for what; where the goods go, the fee, whether customers can ask on the site, and whether a
+                credit is given before the goods are back</interaction>
+            <response>a return is checked again by the policy of the day it is authorized, and keeps that one</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#auupc"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#NewReturnPolicyForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#ReturnPolicyEditForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#savePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#endPolicy:any"/>
+        </element>
+        <element id="etzj1" kind="table" label="Return reasons">
+            <interaction>what customers call a reason, whether they may choose it, and whether it needs evidence or
+                an inspection</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#auupc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#ReturnReasonRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#SaveReturnReasonForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#saveReason:any"/>
+        </element>
+        <element id="e8krh" kind="form" label="Policy preview">
+            <shows>for each of its lines which policy holds, what could be returned and until when</shows>
+            <interaction>an order</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#auupc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#ReturnPolicyPreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#ReturnPolicyPreviewLines"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#previewPolicy:any"/>
+        </element>
+    </section>
+</screen-outline>

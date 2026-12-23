@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     in-service day, cost, accumulated depreciation, net book, location and book state, found by class, type, facility,
     method, acquired days and disposal (ironstone.accounting.AssetBookServices.find#Assets). An asset opens EquipmentDetail
     on its book; Run depreciation opens DepreciationRunDetail. -->
+<!-- hemp: mr-boss:outline/FixedAssets -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Assets"
         default-menu-index="1"
@@ -68,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                         parameter-map="{organizationPartyId:organizationPartyId}"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/FixedAssets#erxno -->
         <form-list name="Assets"
                 list="records"
                 skip-form="true"

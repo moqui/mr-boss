@@ -1,3 +1,4 @@
+<#-- hemp: mr-boss:outline/SuiteAppList -->
 <#-- The IronStone suite on the App List (screen-extend/webroot/screen/webroot/apps/AppList.xml): one row, wrapping as the width
     needs, of the tiles group and then the other groups as columns of links; a group with none of the user's apps is left out. -->
 <#assign named = suite.groups.flatMap(function (group) { return group.names })>

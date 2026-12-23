@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Requests in Projects" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What customers and others ask of the projects, sorted before it becomes work.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Requests.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Requests/List.xml"/>
+    <section id="se9bt" title="Requests in Projects">
+        <element id="ei609" kind="table" label="Requests">
+            <shows>new ones first for managers, those given to them for the team; each with its project, customer,
+                how it came and the work made of it</shows>
+            <interaction>as a list or a board</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="target" ref="outline/RequestRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#ProjectRequestList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#requestDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#moveCard:any"/>
+        </element>
+        <element id="eo617" kind="form" label="New request">
+            <interaction>what is asked for, its type and priority; a customer sends one for a project shared with
+                them, with a file</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a72oi"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#NewProjectRequest"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#NewClientRequest"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#createRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#raiseClientRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#customerSearch:any"/>
+        </element>
+        <element id="eujri" kind="form" label="Assign, Set project, Accept, Make work items">
+            <response>by who works on the project; each is changed on its own, and those that could not be are
+                named</response>
+            <link type="designs" ref="story/FollowProjects#aie5p"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkAssign"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkProject"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkPriority"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkAccept"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkStart"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkCancel"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkMakeWork"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Requests/List.xml#BulkLinkWork"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#bulkAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#workItemSearch:any"/>
+        </element>
+        <element id="e67j7" kind="button" label="Intake">
+            <shows>in a project, the mail address and the link of its public form</shows>
+            <interaction>the form turned on or off, or given a new link</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="target" ref="outline/RequestForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Requests/List.xml#changeForm:any"/>
+        </element>
+    </section>
+</screen-outline>

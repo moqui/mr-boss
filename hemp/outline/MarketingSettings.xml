@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Marketing settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Only for the administrator of Marketing.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Settings/Index.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml"/>
+    <section id="sf2u8" title="Settings">
+        <element id="ekh2s" kind="table" label="Settings">
+            <shows>each setting with who looks after it and whether it is ready</shows>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Index.xml#SettingsIndex"/>
+        </element>
+        <element id="ew17u" kind="table" label="Setup readiness">
+            <shows>what was checked, what was found and where it is put right</shows>
+            <interaction>an organization</interaction>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Index.xml#ReadinessFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Index.xml#ReadinessRows"/>
+        </element>
+        <element id="emhz9" kind="link" label="Sending profiles">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#avks8"/>
+            <link type="target" ref="outline/SendingProfiles"/>
+        </element>
+        <element id="e56lz" kind="link" label="Lead sources">
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g"/>
+            <link type="target" ref="outline/LeadSources"/>
+        </element>
+    </section>
+    <section id="s83ek" title="Campaign defaults">
+        <element id="e2ggb" kind="form" label="Policy">
+            <interaction>currency; whether a campaign needs a manager; whether the organization is a one-person
+                team, whose author may approve their own campaigns and release their own messages to fewer than 500
+                people, but no automation; how many people a message may go to, and how many messages a person gets in
+                how many days; how long recipients are kept; the test addresses; and where tracking links may
+                lead</interaction>
+            <response>it holds from now, and the earlier policy ends</response>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#PolicyScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#MarketingPolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#storePolicy:any"/>
+        </element>
+        <element id="esnkz" kind="form" label="What a change would do">
+            <shows>what would be different; nothing is changed yet</shows>
+            <interaction>another currency, another choice for the one-person team or for the manager</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#PolicyPreviewChoice"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#PolicyPreview"/>
+        </element>
+        <element id="e5a3s" kind="table" label="History">
+            <shows>each policy with its time and why it was made</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/CampaignDefaults.xml#PolicyHistory"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Match" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A supplier's bill beside what was ordered and received. The same task in Accounting and, for buyers
+        who may match, in Purchasing.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InvoiceMatch.xml"/>
+    <section id="saacy" title="Match">
+        <element id="eg8n5" kind="table" label="Bill lines">
+            <shows>each line of the bill with how much of it is matched and the result</shows>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceMatch.xml#MatchBillLines"/>
+        </element>
+        <element id="ecarq" kind="table" label="Order and receipt sources">
+            <shows>the order lines and receipts the bill may be for: how much was accepted, is in quarantine, was
+                billed before and is left to bill, and the price ordered</shows>
+            <interaction>a purchase order chosen if there are several, and the quantity of each source
+                corrected</interaction>
+            <response>the match is recorded; a difference beyond what is allowed puts the bill on hold</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceMatch.xml#MatchScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceMatch.xml#MatchSources"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceMatch.xml#applyMatch:any"/>
+        </element>
+        <element id="ewi93" kind="table" label="Exceptions">
+            <shows>what does not agree, and which of it holds the bill</shows>
+            <link type="designs" ref="mr-mantle:story/PayBills#a34n9"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akkja"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceMatch.xml#MatchExceptionList"/>
+        </element>
+        <element id="esmiv" kind="label" label="Applied match">
+            <shows>who matched it and when; and if the order or a receipt changed since, that it is compared
+                again</shows>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="designs" ref="mr-mantle:story/BusinessByTheClock#aqua0"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+        </element>
+        <element id="eawlj" kind="button" label="Unapply match">
+            <response>the links between the bill and its sources end, and it can be matched anew; a hold the match
+                placed stays until it is released</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceMatch.xml#unapplyMatch:any"/>
+        </element>
+    </section>
+</screen-outline>

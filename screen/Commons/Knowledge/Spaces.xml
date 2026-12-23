@@ -17,9 +17,11 @@ along with this software (see the LICENSE.md file). If not, see
     (create#WikiSpace: database files, or a git repository in the database or on disk; a read-only mirror of a git URL for
     administrators) and Clone (clone#WikiSpace, with or without the history), each opening the new space; a row's settings are
     SpaceDetail. -->
+<!-- hemp: mr-boss:outline/KnowledgeSpaces -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Spaces" default-menu-index="1" menu-image="sym_o_domain" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/KnowledgeSpaces#ejd29 -->
     <transition name="createSpace">
         <service-call name="ironstone.commons.KnowledgeServices.create#Space" in-map="{wikiSpaceId:wikiSpaceId, description:description, storage:(storage || 'db'),
                 remoteUrl:remoteUrl, restrictView:(restrictView == 'Y' ? 'Y' : 'N'), restrictUpdate:(restrictUpdate == 'Y' ? 'Y' : 'N')}" out-map="createOut"/>
@@ -27,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url=".."><parameter name="wikiSpaceId" from="createOut.wikiSpaceId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgeSpaces#ejd29 -->
     <transition name="cloneSpace">
         <service-call name="ironstone.commons.KnowledgeServices.clone#Space" in-map="{baseWikiSpaceId:baseWikiSpaceId, wikiSpaceId:wikiSpaceId,
                 description:description, storage:(storage || 'db'), copyHistory:(copyHistory == 'Y'), copyAttachments:(copyAttachments != 'N')}" out-map="cloneOut"/>
@@ -34,7 +37,9 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url=".."><parameter name="wikiSpaceId" from="cloneOut.wikiSpaceId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgeSpaces#eyl1n -->
     <transition name="spaceDetail"><default-response url="../SpaceDetail"/></transition>
+    <!-- hemp: mr-boss:outline/KnowledgeSpaces#eyl1n -->
     <transition name="openSpace"><default-response url=".."/></transition>
 
     <actions>
@@ -48,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="Spaces" style="q-my-none"/>
             <container style="col"/>
             <container-dialog id="CloneSpaceDialog" button-text="Clone" icon="sym_o_content_copy" width="600" title="Clone a space" condition="spaceList.length">
+                <!-- hemp: mr-boss:outline/KnowledgeSpaces#ejd29 -->
                 <form-single name="CloneSpace" transition="cloneSpace" focus-field="wikiSpaceId">
                     <field name="baseWikiSpaceId"><default-field title="Copy of"><drop-down><list-options list="spaceOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                     <field name="wikiSpaceId"><default-field title="Short id" tooltip="3 to 8 letters and digits, starting with a letter: part of each page's address"><text-line size="10" maxlength="8"/></default-field></field>
@@ -62,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
             </container-dialog>
             <container-dialog id="NewSpaceDialog" button-text="New space" icon="add" width="600" title="New space">
+                <!-- hemp: mr-boss:outline/KnowledgeSpaces#ejd29 -->
                 <form-single name="NewSpace" transition="createSpace" focus-field="description">
                     <field name="description"><default-field title="Name"><text-line size="40"/></default-field></field>
                     <field name="wikiSpaceId"><default-field title="Short id" tooltip="3 to 8 letters and digits, starting with a letter: part of each page's address"><text-line size="10" maxlength="8"/></default-field></field>
@@ -85,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
 
         <container-box><box-header title="Your spaces"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/KnowledgeSpaces#eyl1n -->
             <form-list name="SpaceList" list="spaceList" skip-form="true" paginate="false">
                 <field name="description"><default-field title="Space">
                     <link url="openSpace" link-type="anchor" text="${description}" parameter-map="{wikiSpaceId:wikiSpaceId}"/></default-field></field>

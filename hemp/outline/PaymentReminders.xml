@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Payment reminders" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Reminders for all customers who are late, looked over before any of them goes out.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/Dunning.xml"/>
+    <section id="sr1w6" title="Payment reminders">
+        <element id="edawm" kind="form" label="New reminder run">
+            <interaction>the day as of which invoices are overdue</interaction>
+            <response>nothing is sent yet</response>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#NewDunningRunForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#previewDunning:any"/>
+        </element>
+        <element id="eirgk" kind="table" label="Run">
+            <shows>for each customer the level of the reminder, the invoices, the amount and the recipients; later
+                whether it was sent, or why not</shows>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#DunningNotices"/>
+        </element>
+        <element id="ebu9p" kind="table" label="Left out">
+            <shows>overdue invoices nobody is reminded of in this run, with the reason</shows>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aykx8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#DunningLeftOutList"/>
+        </element>
+        <element id="e7d7m" kind="button" label="Send reminders">
+            <response>one that fails keeps its reason; sending again sends only what has not gone out</response>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
+            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#SendDunningForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#sendDunning:any"/>
+        </element>
+        <element id="e82zk" kind="form" label="Settle">
+            <interaction>for a reminder of which it is not known whether it went out: sent or failed, and how that
+                was found out</interaction>
+            <link type="designs" ref="story/KeepAccounts#aplbo"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#resolveNotice:any"/>
+        </element>
+        <element id="e0k5c" kind="table" label="Reminder runs">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#DunningRunList"/>
+        </element>
+    </section>
+</screen-outline>

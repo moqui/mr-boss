@@ -18,9 +18,11 @@ along with this software (see the LICENSE.md file). If not, see
     the panel, optionally picks a dashboard of their own, and ironstone.insights.AssistServices.add#AssistPanel saves it through
     Analysis' own checked service, so it needs Insights authoring and the dataset, its class, each field and the engine's guards
     are checked again. Nothing is saved until the user submits; a reader is told who can save it. -->
+<!-- hemp: mr-boss:outline/InsightsPanels -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Add to my dashboard" default-menu-include="false">
 
+    <!-- hemp: mr-boss:outline/InsightsPanels#ehjgz -->
     <transition name="addPanel" method="post">
         <actions>
             <service-call name="ironstone.insights.AssistServices.add#AssistPanel" out-map="added"
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
         <section name="AddPanelShown" condition="canAdd"><widgets>
             <label type="p" style="m-muted" text="Saves the query this answer ends with as a library panel of your own. It shows each viewer their own organizations' numbers."/>
+            <!-- hemp: mr-boss:outline/InsightsPanels#ehjgz -->
             <form-single name="AddPanelForm" transition="addPanel" map="panelValues">
                 <field name="panelTitle"><default-field title="Panel name"><text-line size="50"/></default-field></field>
                 <field name="visualization"><default-field title="Show as">

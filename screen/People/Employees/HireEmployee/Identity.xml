@@ -20,12 +20,14 @@ along with this software (see the LICENSE.md file). If not, see
     until chosen, or the new person confirmed) and keeps the draft. P17: the accepted offers of the user's employers to hire from
     (mantle.humanres.RecruitingServices.find#Offers; OfferDetail's Hire opens this step with its offer): Start from the offer keeps a
     draft of the offer's employer, applicant and terms (get#Offer's hireTerms, never pay), whose hire consumes the offer once. -->
+<!-- hemp: mr-boss:outline/HireEmployee -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Identity" default-menu-index="1" menu-image="sym_o_person_search" menu-image-type="icon">
     <parameter name="employmentOfferId"/>
 
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- P17: a hire from an accepted offer: the draft starts again from the offer's employer, applicant and terms -->
+    <!-- hemp: mr-boss:outline/HireEmployee#endwh -->
     <transition name="startFromOffer">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.get#Offer" out-map="offerFound" in-map="{employmentOfferId:employmentOfferId}"/>
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/HireEmployee#e4xhc -->
     <transition name="saveIdentity">
         <actions>
             <script><![CDATA[
@@ -126,6 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Accepted offers to hire from"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/HireEmployee#endwh -->
                         <form-list name="AcceptedOfferRows" list="acceptedRows" skip-form="true" paginate="false">
                             <field name="applicantName"><default-field title="Applicant"><display/></default-field></field>
                             <field name="positionName"><default-field title="Position"><display/></default-field></field>
@@ -152,6 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body>
                 <label type="p" style="m-muted"
                         text="Find the person first: someone already known (a contractor, a former employee, a person another employer employs) is hired as they are, not made again. Give a new person's names only when no one found is them."/>
+                <!-- hemp: mr-boss:outline/HireEmployee#e4xhc -->
                 <form-single name="HireIdentity" transition="saveIdentity" map="identity" focus-field="partyId">
                     <field name="organizationPartyId">
                         <default-field title="Employer">

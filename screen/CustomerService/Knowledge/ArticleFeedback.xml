@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     improvement makes one task per article (or links the task given) for the assignee or the source's review team, and the
     article itself never changes; each failure is named. For the knowledge author and the service manager
     (BOSS_CS_ARTICLE_FEEDBACK); the manager reads, the author reviews (SUPPORT_KNOWLEDGE_EDIT). -->
+<!-- hemp: mr-boss:outline/ArticleReview -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Article feedback" default-menu-index="2">
     <parameter name="wikiSpaceId"/>
@@ -35,11 +36,13 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- FeedbackFind: the list again with the filters (a link form) -->
+    <!-- hemp: mr-boss:outline/ArticleReview#ebpwt -->
     <transition name="findFeedback">
         <default-response url="."/>
     </transition>
     <!-- FeedbackReview: the selected feedback reviewed (a transition with actions, so the row selection posts its ids), the
         result of each named -->
+    <!-- hemp: mr-boss:outline/ArticleReview#eask7 -->
     <transition name="reviewFeedback">
         <actions>
             <set field="articleFeedbackIds" from="(Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(','))
@@ -108,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                         text="What readers said of the articles. Reviewing a report makes or links a task; the article changes only when its authors edit and publish it."/>
                 <container-box>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ArticleReview#ebpwt -->
                         <form-single name="FeedbackFind" transition="findFeedback" map="findValues">
                             <field name="wikiSpaceId">
                                 <default-field title="Space">
@@ -137,10 +141,12 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ArticleReview#ebpwt -->
                         <form-list name="FeedbackList" list="feedbackList" skip-form="true" paginate="true">
                             <row-selection id-field="articleFeedbackId" parameter="selectedIds" list-mode="true" condition="canReview">
                                 <action>
                                     <dialog button-text="Review" button-icon="sym_o_rate_review" title="Review the selected feedback"/>
+                                    <!-- hemp: mr-boss:outline/ArticleReview#eask7 -->
                                     <form-single name="FeedbackReview" transition="reviewFeedback">
                                         <field name="decisionEnumId">
                                             <default-field title="Decision">

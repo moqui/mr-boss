@@ -20,10 +20,12 @@ along with this software (see the LICENSE.md file). If not, see
     notes are read only by those get#RecordLinkInfo lets see the record: an account's where the reader's organization filters
     reach it (found through mantle.party.UserAccountOrganization, Mantle's identity scope), a group's by an ADMIN_ACCESS_VIEW
     holder (impl-admin F75, the P4 follow-up). Nothing is filed until the user submits. -->
+<!-- hemp: mr-boss:outline/AdminAnswers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Log as note" default-menu-include="false">
     <parameter name="entityName"/>
     <parameter name="recordId"/>
+    <!-- hemp: mr-boss:outline/AdminAnswers#eb0cv -->
     <transition name="logNote">
         <actions>
             <set field="recordType" from="entityName == 'moqui.security.UserAccount' ? 'user' : entityName == 'moqui.security.UserGroup' ? 'group' : null"/>
@@ -48,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets><label type="p" style="m-muted" text="Open a user or a group to log a note on it."/></widgets>
         </section>
         <section name="LogNoteFormShown" condition="noteRecord"><widgets>
+            <!-- hemp: mr-boss:outline/AdminAnswers#eb0cv -->
             <form-single name="LogNoteForm" transition="logNote" map="noteValues">
                 <field name="entityName"><default-field><hidden/></default-field></field>
                 <field name="recordId"><default-field title="Record"><display/></default-field></field>

@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     queue, Edit, End) over mantle.request.SupportCaseServices.save#ServiceQueue: a category the organization owns with its
     effective-dated service row (offered types, visibility, responsible team, fallback assignee). Saving starts a row from
     now and ends the one it replaces; End refuses a queue new cases still go to. -->
+<!-- hemp: mr-boss:outline/ServiceQueues -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Queues" default-menu-index="2">
     <parameter name="organizationPartyId"/>
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/ServiceQueues#e3ovj -->
     <transition name="saveQueue">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceQueue" out-map="saved"
@@ -58,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto">
                         <container-dialog id="NewQueue" button-text="New queue" icon="sym_o_add" type="primary" width="640"
                                 title="New queue" condition="can.policyEdit">
+                            <!-- hemp: mr-boss:outline/ServiceQueues#e3ovj -->
                             <form-single name="NewQueueForm" transition="saveQueue" map="newQueue">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="description"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -122,6 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ServiceQueues#e3ovj -->
                         <form-list name="QueueList" list="queues" skip-form="true" paginate="false">
                             <field name="treeText">
                                 <default-field title="Queue">
@@ -136,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EditQueue_${requestCategoryId}" button-text="Edit" icon="sym_o_edit" width="640"
                                             title="Queue ${description}" condition="can.policyEdit">
+                                        <!-- hemp: mr-boss:outline/ServiceQueues#e3ovj -->
                                         <form-single name="EditQueueForm" transition="saveQueue"
                                                 map="{requestCategoryId:requestCategoryId, organizationPartyId:cfgOrganizationPartyId,
                                                     description:description, parentCategoryId:parentCategoryId,

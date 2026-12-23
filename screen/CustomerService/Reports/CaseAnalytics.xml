@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.request.SlaServices.get#CaseSlaHistory after the case's check (ironstone.customerservice.AccessServices.check#Record).
     Events are not edited here; a manager corrects a clock on CaseDetail's Service level tab. The terminal prints the same
     times and durations. -->
+<!-- hemp: mr-boss:outline/CaseWork -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Case analytics" default-menu-index="2">
     <parameter name="requestId"/>
@@ -70,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="${clock.label}: ${clock.stateText}"/>
                                     <box-body>
+                                        <!-- hemp: mr-boss:outline/CaseWork#ev2tf -->
                                         <form-single name="ClockFacts" map="clock">
                                             <field name="startText"><default-field title="Started"><display/></default-field></field>
                                             <field name="dueText"><default-field title="Due"><display/></default-field></field>
@@ -92,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Events"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CaseWork#e9nj9 -->
                         <form-list name="CaseEvents" list="slaEvents" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="dateText"><default-field title="When"><display/></default-field></field>
                             <field name="typeText"><default-field title="Event"><display/></default-field></field>

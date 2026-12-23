@@ -17,9 +17,11 @@ along with this software (see the LICENSE.md file). If not, see
     days), through mantle.order.SourcingServices.create#QuoteRequest; it opens the draft in QuoteRequestDetail to add its items
     and invite suppliers. For the buyers and the administrator (BOSS_PUR_NEW_RFQ), at the root and out of the menu, as
     NewPurchaseOrder. -->
+<!-- hemp: mr-boss:outline/QuoteRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="New RFQ" default-menu-include="false" server-static="qvt">
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/QuoteRequests#eg1bq -->
     <transition name="createRfq">
         <actions>
             <service-call name="mantle.order.SourcingServices.create#QuoteRequest" out-map="created"
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="New RFQ" type="h5"/>
         <label text="A draft request for quotation; add its items and invite suppliers on it, then send it." type="p"
                 style="text-caption m-muted"/>
+        <!-- hemp: mr-boss:outline/QuoteRequests#eg1bq -->
         <form-single name="QuickQuoteRequest" transition="createRfq" map="draftValue">
             <field name="organizationPartyId">
                 <default-field title="Buying organization">

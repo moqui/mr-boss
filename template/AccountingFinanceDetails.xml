@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     changed through Mantle's CustomerFinanceServices writers with the side, which decide the permission.
     - saveIdentification, saveTaxRegistration, saveFinanceBank: the writers' transitions;
     - FinanceDetails: the three boxes. -->
+<!-- hemp: mr-boss:outline/CustomerMoney mr-boss:outline/SupplierMoney -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="saveIdentification">

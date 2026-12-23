@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     may not read is absent, with nothing named. A flow editor may copy the map for an organization (CopyMap) and edit
     their own. The map's text is shown as text only. Print (P12, design §14 Business map) is this page in html-print: the same
     version, lanes and ordered list. -->
+<!-- hemp: mr-boss:outline/FlowMaps -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Flow map" default-menu-index="1">
 
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="stepId"/>
     <parameter name="counts"/>
 
+    <!-- hemp: mr-boss:outline/FlowMaps#emez2 -->
     <transition name="copyMap" method="post">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.copy#Map" out-map="copied"
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <conditional-response url="../FlowMapEditor" condition="copied?.applied"><parameter name="definitionId"/></conditional-response>
         <default-response url="."><parameter name="definitionId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/FlowMaps#e7778 -->
     <transition name="setDefault" method="post">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.store#DefaultMap" in-map="{definitionId:definitionId}" out-map="stored"/>
@@ -99,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                         parameter-map="{definitionId:flowDoc?.definitionId}"/>
                 <container-dialog id="CopyMap" button-text="Copy for an organization" condition="flowDoc?.canCopy">
                     <label type="p" style="m-muted" text="Your copy is yours to change: rename its steps, choose their worklists and link your procedures. It records what it was copied from; a later change of this map leaves your copy as it is."/>
+                    <!-- hemp: mr-boss:outline/FlowMaps#emez2 -->
                     <form-single name="CopyMapForm" transition="copyMap" map="copyValues">
                         <field name="sourceDefinitionId"><default-field><hidden/></default-field></field>
                         <field name="sourceVersion"><default-field><hidden/></default-field></field>
@@ -125,6 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <section name="MapBody" condition="flowDoc"><widgets>
             <!-- MapContext -->
+            <!-- hemp: mr-boss:outline/FlowMaps#ea5pq -->
             <form-single name="MapContext" transition="." map="contextValues">
                 <field name="definitionId"><default-field title="Map">
                     <drop-down><list-options list="mapOptions" key="${value}" text="${label}"/></drop-down>
@@ -212,6 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box>
                         <box-header title="Steps in order"/>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/FlowMaps#ea5pq -->
                             <form-list name="StepList" list="flowSteps" skip-form="true" paginate="false">
                                 <field name="position"><default-field title="#"><display/></default-field></field>
                                 <field name="title"><default-field title="Step">

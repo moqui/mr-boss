@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Identification types" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Which numbers an organization gives its products. Each change counts from a date.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/IdentificationTypes.xml"/>
+    <section id="spyes" title="Identification types">
+        <element id="enns9" kind="table" label="Identification types">
+            <shows>each type with whether it may be given, its form and where it must be unique, now and before</shows>
+            <link type="designs" ref="story/KeepCatalog#akrp1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/IdentificationTypes.xml#IdentifierPolicyFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/IdentificationTypes.xml#IdentificationTypes"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/IdentificationTypes.xml#IdentifierPolicyHistory"/>
+        </element>
+        <element id="exdrf" kind="form" label="Open policy">
+            <interaction>new numbers allowed or not, the form, unique everywhere or in the organization, typed or
+                made from a prefix and the product's number</interaction>
+            <link type="designs" ref="story/KeepCatalog#akrp1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/IdentificationTypes.xml#IdentifierPolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/IdentificationTypes.xml#storePolicy:any"/>
+        </element>
+        <element id="e1bmy" kind="form" label="Test an identifier">
+            <shows>whether a number would be accepted, and why not; nothing is recorded</shows>
+            <link type="designs" ref="story/KeepCatalog#akrp1"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a2tty"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/IdentificationTypes.xml#IdentifierTest"/>
+        </element>
+    </section>
+</screen-outline>

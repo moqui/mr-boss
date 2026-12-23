@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Administrator sets up an app for the people who work with it"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What the business itself decides, like prices, accounts and approval rules, is told in Mantle's
+        stories.</description>
+    <activity id="atzls" actors="framework:Administrator">
+        <condition>Before people start with an app</condition>
+        <action>goes through what is still missing in it, and has it put right</action>
+    </activity>
+    <activity id="apvo3" actors="framework:Administrator">
+        <action>decides how the app works for an organization</action>
+    </activity>
+    <activity id="ayorb" actors="framework:Administrator">
+        <action>sets what a new record starts with, and which choices people have</action>
+    </activity>
+    <activity id="a00e1" actors="framework:Administrator">
+        <condition>If a rule changes from a day on</condition>
+        <action>records it with that day, and what was done before keeps the rule it had</action>
+    </activity>
+    <activity id="a6uwj" actors="framework:SecurityAdministrator">
+        <action>decides who may use the app, and what each of them may do in it</action>
+    </activity>
+</process-story>

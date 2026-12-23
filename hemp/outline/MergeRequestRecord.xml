@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Merge request" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One change, from its review to the merge.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Commits.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml"/>
+    <section id="s6phx" title="Merge request">
+        <element id="eo800" kind="form" label="Overview">
+            <shows>what it is about, its commits, work items and who reviews it, with the opinion of each</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="target" ref="outline/WorkItemRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#MergeRequestItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#LinkMergeRequestItem"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#MergeRequestReviewers"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#OverviewAddReviewers"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#linkItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#unlinkItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#addReviewers:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#removeReviewer:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Commits.xml#MergeRequestCommits"/>
+        </element>
+        <element id="e5y2j" kind="table" label="Changes">
+            <shows>each file with what changed, in one column or two, and the comments at their line</shows>
+            <interaction>a line commented on, an answer given, a thread resolved; a file marked as viewed</interaction>
+            <link type="designs" ref="framework:story/GitHosting#ai69z"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#changes:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#comment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#resolveThread:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#ChangesTuiFiles"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#ChangesTuiLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#ChangesTuiCommentForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#ChangesTuiReplyForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#ChangesTuiThreads"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#comment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#resolveThread:any"/>
+        </element>
+        <element id="e3twj" kind="form" label="Submit review">
+            <interaction>approved, changes asked for, or only a comment</interaction>
+            <response>only who may push approves, and nobody a change of their own; anyone who sees it may comment
+                or ask for changes</response>
+            <link type="designs" ref="framework:story/GitHosting#ai69z"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#SubmitReview"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#submitReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#submitReview:any"/>
+        </element>
+        <element id="el6fa" kind="form" label="Merge">
+            <shows>the checks, the approvals given of those needed, and what still stands in the way</shows>
+            <response>by who may push to the repository, once every rule of the branch is met and nothing conflicts;
+                its work items are then completed if that was said</response>
+            <link type="designs" ref="framework:story/GitHosting#ae8yh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#MergeBox"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#MergeChecks"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#mergeMergeRequest:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#MergeHeader"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#mergeMergeRequest:any"/>
+        </element>
+        <element id="ek0i0" kind="form" label="Edit, Add reviewers, Mark ready, Close, Reopen">
+            <response>by its author or who may push to the repository; a draft cannot be merged until it is marked
+                ready</response>
+            <link type="designs" ref="framework:story/GitHosting#ah6ro"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#EditMergeRequest"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#AddReviewers"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#editMergeRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#addReviewers:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#markReady:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#closeMergeRequest:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Budgets (design-accounting §12 Budgets): the organization's budgets with their period, type, state, total and last
     revision. A budget editor starts a draft on a fiscal period (mantle.other.BudgetServices.create#Budget), which opens
     in BudgetDetail. -->
+<!-- hemp: mr-boss:outline/BudgetRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Budgets"
         default-menu-index="1"
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/BudgetRecord#e25ly -->
     <transition name="createBudget">
         <actions>
             <if condition="!accounting.capabilities.budgetEdit">
@@ -72,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                         width="640"
                         disable-condition="!canEdit"
                         disable-message="Needs budget editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/BudgetRecord#e25ly -->
                     <form-single name="NewBudget" transition="createBudget" map="newBudget">
                         <field name="organizationPartyId">
                             <default-field>
@@ -138,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/BudgetRecord#e9qie -->
         <form-single name="FindBudgets" transition="." map="context">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -180,6 +184,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </field-row>
             </field-layout>
         </form-single>
+        <!-- hemp: mr-boss:outline/BudgetRecord#e9qie -->
         <form-list name="BudgetList"
                 list="records"
                 skip-form="true"

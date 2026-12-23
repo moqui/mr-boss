@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Disassembly" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Taking a kit apart that was put together at packing and is still in stock. Other products cannot be
+        taken apart here. For supervisors.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/Disassembly.xml"/>
+    <section id="s33mt" title="Disassembly">
+        <element id="ehzka" kind="form" label="Assembly">
+            <interaction>a kit in stock, how many, and the reason</interaction>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ag5hn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Disassembly.xml#Assembly"/>
+        </element>
+        <element id="esqdu" kind="table" label="Preview">
+            <shows>each component that goes back, with its lot; or why the kit cannot be taken apart: sold, held or
+                counted since</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ag5hn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Disassembly.xml#ReversalComponents"/>
+        </element>
+        <element id="e687j" kind="form" label="Reverse the kit">
+            <response>only where the organization's accounting settings allow it, which they do not at first: the
+                kit leaves stock and the components are back at the cost they went out with; both are posted as of
+                today</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ag5hn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Disassembly.xml#ConfirmReversalForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/Disassembly.xml#reverseKit:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -24,12 +24,14 @@ along with this software (see the LICENSE.md file). If not, see
     run tests or delivers), with Link requirement (of its output products), Add requirement (of an output product, linked to the
     run) and Unlink for PRODUCTION_SUPERVISE, QUALITY_INSPECT or QUALITY_VERIFY (template/WorkRequirementParts.xml); the quality
     certificate lists them. -->
+<!-- hemp: mr-boss:outline/WorkOrderQuality -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quality" default-menu-index="8">
     <parameter name="workEffortId"/>
     <transition-include name="storeWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
     <transition-include name="linkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
     <transition-include name="unlinkWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>
+    <!-- hemp: mr-boss:outline/WorkOrderQuality#e93bk -->
     <transition name="createInspection">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
@@ -91,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Gates"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkOrderQuality#ehm8n -->
                         <form-list name="Gates" list="gateRows" skip-form="true" paginate="false">
                             <field name="stageText">
                                 <default-field title="Gate"><display text="${stageText} · ${whereText}"/></default-field>
@@ -164,6 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Inspections of this work order"/>
                     <box-body-nopad>
                         <label text="No inspection yet." type="p" style="q-pa-md" condition="!inspectionRows.length"/>
+                        <!-- hemp: mr-boss:outline/WorkOrderQuality#ez5wo -->
                         <form-list name="RunInspections" list="inspectionRows" skip-form="true" paginate="false">
                             <field name="qualityInspectionId">
                                 <default-field title="Inspection">

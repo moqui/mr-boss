@@ -29,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     without input, and reloads itself after half an hour idle, so a revoked device shows the server's refusal page and a quiet one
     stays seen. A signed-in user who opens it (People's Time area grants) sees that it records punches only on a registered device;
     its punches are refused. -->
+<!-- hemp: mr-boss:outline/ClockingKiosk -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Clocking kiosk" default-menu-include="false" standalone="true" history="false" density="handheld"
         screen-theme-type-enum-id="STT_INTERNAL_QUASAR">
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a punch by the badge and PIN given (the PIN's field is named password, which the framework never echoes or keeps): the refusal
         answered as a message (not an error, whose response would keep the badge's number in the session for the next request), the
         screen loaded again empty -->
+    <!-- hemp: mr-boss:outline/ClockingKiosk#e7zok -->
     <transition name="punch">
         <actions><script><![CDATA[
             const given = name => (typeof ec.context[name] === 'undefined' || ec.context[name] === '' ? null : ec.context[name])
@@ -140,6 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
+                <!-- hemp: mr-boss:outline/ClockingKiosk#e7zok -->
                 <form-single name="IdentifyAndClock" transition="punch" focus-field="badgeText">
                     <field name="badgeText">
                         <default-field title="Badge" tooltip="Scan your badge, or type the number on it">

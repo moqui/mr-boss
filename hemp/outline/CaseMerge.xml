@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Merge, split and follow up" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Cases that belong together, and those that do not.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases/MergeCases.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases/SplitCase.xml"/>
+    <link type="code" file="template/CustomerServiceLineage.xml"/>
+    <section id="se496" title="Merge">
+        <element id="e36w0" kind="form" label="The case to keep and its duplicates">
+            <interaction>other open cases of the same customer, and why</interaction>
+            <response>only a service manager can merge; a case of another customer can be linked, not merged</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5nd0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/MergeCases.xml#MergeSelection"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/MergeCases.xml#previewMerge:any"/>
+        </element>
+        <element id="e8i0y" kind="table" label="What the merge does">
+            <shows>the cases side by side, with their messages, files, work and what is due; and what keeps them
+                from being merged</shows>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5nd0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/MergeCases.xml#MergeComparison"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/MergeCases.xml#MergeCarriedClocks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/MergeCases.xml#MergeProblemList"/>
+        </element>
+        <element id="e7xw9" kind="form" label="Merge">
+            <response>the case that is kept has all messages, records and work; the others are closed, and later
+                replies to them go to the one kept. What was due or late in them stays so</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5nd0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/MergeCases.xml#MergeConfirmForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/MergeCases.xml#mergeCases:any"/>
+        </element>
+    </section>
+    <section id="s3l0v" title="Split">
+        <element id="eqebs" kind="form" label="What the new case takes">
+            <interaction>messages, linked records, work and files chosen</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#axfst"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/SplitCase.xml#SplitSelection"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/SplitCase.xml#previewSplit:any"/>
+        </element>
+        <element id="eku35" kind="form" label="The new case">
+            <interaction>its subject, kind, queue and priority</interaction>
+            <response>for who has the case, or a service manager: the first case keeps everything and stays open;
+                the time of the new one runs from the earliest message chosen, or from the time a service manager gives
+                with a reason</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#axfst"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a4net"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/SplitCase.xml#SplitNewCase"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/SplitCase.xml#splitCase:any"/>
+        </element>
+    </section>
+    <section id="sunsk" title="Afterwards">
+        <element id="ercig" kind="form" label="Open a follow-up case">
+            <shows>on a case that is closed, or can no longer be reopened</shows>
+            <response>a new case of the same customer opens, linked to the earlier one</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a6xid"/>
+        </element>
+        <element id="elrdb" kind="table" label="Lineage">
+            <shows>the cases it was merged with, split from or follows, when, by whom and why</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+        </element>
+    </section>
+</screen-outline>

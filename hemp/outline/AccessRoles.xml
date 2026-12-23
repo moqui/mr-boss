@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Access" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Roles of the apps, called groups here, and who has them. The area is for those who manage access
+        and for the administrator of Admin.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Access.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Access/Groups.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Access/GroupDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Access/AccessReview.xml"/>
+    <section id="slu1x" title="Access">
+        <element id="e1jz7" kind="table" label="Groups, New group">
+            <shows>the roles that come with the apps, and groups made here</shows>
+            <link type="designs" ref="tools:story/AdministerAccess#alzyw"/>
+            <link type="designs" ref="tools:story/AdministerAccess#aasn8"/>
+            <link type="target" ref="tools:outline/AccessGroups"/>
+        </element>
+        <element id="eiltk" kind="form" label="Capabilities, Grant">
+            <response>only what an app registered can be granted; a protected right only by one who has it, and a
+                group of administrators is changed only by its members. Nobody adds a right to a group they are in
+                themselves; the administrator of the whole instance may, and that is marked in the record. The change
+                holds for all members, also those of organizations the user does not administer</response>
+            <link type="designs" ref="tools:story/AdministerAccess#asdio"/>
+            <link type="designs" ref="tools:story/AdministerAccess#az70g"/>
+            <link type="designs" ref="tools:story/AdministerAccess#agoau"/>
+            <link type="designs" ref="story/SetUpApp#a6uwj"/>
+            <link type="target" ref="tools:outline/Capabilities"/>
+        </element>
+        <element id="ebcm9" kind="table" label="Members">
+            <shows>those who work for an organization the user administers; the others are counted, not named</shows>
+            <interaction>one added, or ended from a day on, with the reason</interaction>
+            <response>a group of administrators is changed only by its members, and nobody adds themselves to one
+                with sensitive rights; refused if afterwards nobody could administer the instance any more</response>
+            <link type="designs" ref="tools:story/AdministerAccess#ahdin"/>
+            <link type="designs" ref="story/SetUpApp#a6uwj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Access/GroupDetail.xml#GroupMembers"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Access/GroupDetail.xml#AddMember"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Access/GroupDetail.xml#EndMember"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Access/GroupDetail.xml#addMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Access/GroupDetail.xml#endMember:any"/>
+        </element>
+        <element id="ezrue" kind="link" label="Row rules">
+            <link type="designs" ref="tools:story/AdministerAccess#a8r0g"/>
+            <link type="target" ref="tools:outline/Capabilities"/>
+        </element>
+        <element id="evnak" kind="link" label="Access review">
+            <shows>what the chosen groups could do on a day and who was in them, for paper or a file; members of
+                other organizations are counted, not named</shows>
+            <link type="designs" ref="tools:story/AdministerAccess#aush1"/>
+            <link type="target" ref="tools:outline/AccessEvidence"/>
+        </element>
+    </section>
+</screen-outline>

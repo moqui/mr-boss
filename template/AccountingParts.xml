@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     - ReportOptions: the shared options of the ledger reports, which set reportOptions for their links; printed,
       AccountingReportParts' ReportPrintCaption in their place;
     - BackToReport: the way back from a report's drill-down, with the report's options (reportReturn names the report). -->
+<!-- hemp: mr-boss:outline/AccountingHome mr-boss:outline/LedgerEntries mr-boss:outline/LedgerReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="choices" read-only="true">

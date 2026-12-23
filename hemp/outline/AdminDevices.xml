@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Devices, sign-in and recovery keys" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What each finds here depends on their task: rules and identity providers are for those who manage
+        access, settings or connections, devices only for those who manage access.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Security.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Security/Devices.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Security/RecoveryKeys.xml"/>
+    <section id="s3zhg" title="Devices, sign-in and recovery keys">
+        <element id="e6xiy" kind="link" label="Sign-in policy, Identity providers">
+            <response>how a provider is connected is for who manages connections; what a group's members need to
+                sign in, which access a provider's users get and whether it is in use, for who manages access</response>
+            <link type="designs" ref="tools:story/AdministerSignIn#aecd0"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#a955t"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#a6ent"/>
+            <link type="target" ref="tools:outline/SignInRules"/>
+        </element>
+        <element id="e7l4e" kind="form" label="Register device">
+            <interaction>where the screen is, what it opens, such as a playlist of Insights, the clock of People or
+                the check-in of an event, the display account it runs as, which someone who looks after accounts has
+                made, and for how long</interaction>
+            <response>a code is shown once and typed in on the screen; from then on it opens that one thing with no
+                one signed in; if it is not seen for longer than allowed, it stops and is registered again</response>
+            <link type="designs" ref="story/AdministerSuite#axa4b"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Security/Devices.xml#RegisterDevice"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Security/Devices.xml#registerDevice:any"/>
+        </element>
+        <element id="ec5ar" kind="table" label="Devices">
+            <shows>each screen with what it opens, its account, site, who registered it, when it was last seen and
+                its state</shows>
+            <interaction>one revoked</interaction>
+            <response>it stops the next time it asks for anything</response>
+            <link type="designs" ref="story/AdministerSuite#axa4b"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Security/Devices.xml#DeviceFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Security/Devices.xml#DeviceList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Security/Devices.xml#revokeDevice:any"/>
+        </element>
+        <element id="eazqz" kind="table" label="Recovery keys">
+            <shows>each key with how many of its holders are needed; and the recoveries under way</shows>
+            <interaction>a key made and divided among holders; a recovery started for someone who lost their vault
+                key, a share given, and finished or cancelled</interaction>
+            <response>only holders of the right to recover, after a recent sign-in; no one of them can open a vault
+                alone, and the vault's members are told and can cancel it. A key used once has to be replaced</response>
+            <link type="designs" ref="framework:story/Secrets#a9e60"/>
+            <link type="designs" ref="framework:story/Secrets#ak5pv"/>
+        </element>
+    </section>
+</screen-outline>

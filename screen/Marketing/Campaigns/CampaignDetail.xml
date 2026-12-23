@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     publishes nothing), Tracking links its links with New link (P15), Events its events with New event (P16: an events manager who also edits
     campaigns) and Link an event (the campaign's editor); Promotions its store promotions with Link a promotion (P19: the campaign's editor
     who also holds Commerce's promotion permission). -->
+<!-- hemp: mr-boss:outline/CampaignRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Campaign" default-menu-include="false">
     <parameter name="marketingCampaignId" required="true"/>
@@ -190,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- the primary action by status: Request approval, Approve, Start, Complete -->
                             <container-dialog id="RequestApprovalDialog" button-text="Request approval" icon="sym_o_approval" type="primary"
                                     title="Request approval of ${campaign.campaignName}" width="520" condition="can.canRequestApproval">
+                                <!-- hemp: mr-boss:outline/CampaignRecord#eaf51 -->
                                 <form-single name="RequestApproval" transition="requestApproval" map="decisionRef">
                                     <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                     <field name="targetRevision"><default-field><hidden/></default-field></field>
@@ -199,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="DecideDialog" button-text="Approve" icon="sym_o_check_circle" type="primary"
                                     title="Decide on ${campaign.campaignName}, revision ${campaign.campaignRevision}" width="560" condition="can.canDecide">
+                                <!-- hemp: mr-boss:outline/CampaignRecord#etefd -->
                                 <form-single name="DecideApproval" transition="decideApproval" map="decisionRef">
                                     <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                     <field name="targetRevision"><default-field><hidden/></default-field></field>
@@ -215,6 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="StartDialog" button-text="Start" icon="sym_o_play_arrow" type="primary"
                                     title="Start ${campaign.campaignName}" width="480" condition="can.canStart">
+                                <!-- hemp: mr-boss:outline/CampaignRecord#ejg8k -->
                                 <form-single name="StartCampaign" transition="changeStatus" map="campaignRef">
                                     <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -224,6 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="CompleteDialog" button-text="Complete" icon="sym_o_flag" type="primary"
                                     title="Complete ${campaign.campaignName}" width="480" condition="can.canComplete">
+                                <!-- hemp: mr-boss:outline/CampaignRecord#en7in -->
                                 <form-single name="CompleteCampaign" transition="changeStatus" map="campaignRef">
                                     <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -236,6 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="More" icon="more_horiz">
                                 <container-dialog id="DuplicateDialog" button-text="Duplicate" icon="sym_o_content_copy"
                                         title="Duplicate ${campaign.campaignName}" width="560" condition="can.canDuplicate">
+                                    <!-- hemp: mr-boss:outline/CampaignRecord#edc9c -->
                                     <form-single name="DuplicateCampaign" transition="duplicateCampaign" map="{marketingCampaignId:marketingCampaignId}">
                                         <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                         <field name="campaignName"><default-field title="Name" tooltip="Copy of this one when empty"><text-line size="40"/></default-field></field>
@@ -248,6 +254,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         parameter-map="printParameters"/>
                                 <container-dialog id="CancelDialog" button-text="Cancel campaign" icon="sym_o_block"
                                         title="Cancel ${campaign.campaignName}" width="520" condition="can.canCancel">
+                                    <!-- hemp: mr-boss:outline/CampaignRecord#en7in -->
                                     <form-single name="CancelCampaign" transition="changeStatus" map="campaignRef">
                                         <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -269,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="EditCampaignDialog" button-text="Edit" icon="sym_o_edit" title="Edit ${campaign.campaignName}"
                                 width="760" condition="can.canEdit">
+                            <!-- hemp: mr-boss:outline/CampaignRecord#eg2uj -->
                             <form-single name="EditCampaign" transition="storeCampaign" map="editValues">
                                 <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -309,6 +317,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="Children" condition="childList.length">
                             <widgets>
                                 <label text="Related campaigns" type="h6"/>
+                                <!-- hemp: mr-boss:outline/CampaignRecord#eg2uj -->
                                 <form-list name="ChildCampaigns" list="childList" skip-form="true" paginate="false">
                                     <field name="campaignName">
                                         <default-field title="Campaign">
@@ -332,6 +341,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddPartyDialog" button-text="Add" icon="sym_o_person_add" title="Add to ${campaign.campaignName}"
                                 width="560" condition="can.canEdit">
+                            <!-- hemp: mr-boss:outline/CampaignRecord#e9hvs -->
                             <form-single name="AddParty" transition="storeParty" map="partyValues">
                                 <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -357,6 +367,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="ChangeOrganizationDialog" button-text="Change organization" icon="sym_o_corporate_fare"
                                 title="Move ${campaign.campaignName} to another organization" width="560" condition="can.canEditMaterial">
+                            <!-- hemp: mr-boss:outline/CampaignRecord#e9hvs -->
                             <form-single name="ChangeOrganization" transition="storeParty" map="partyValues">
                                 <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -377,6 +388,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/CampaignRecord#e9hvs -->
                         <form-list name="CampaignParties" list="currentParties" skip-form="true" paginate="false">
                             <field name="partyName"><default-field title="Who"><display/></default-field></field>
                             <field name="roleText"><default-field title="Role"><display/></default-field></field>
@@ -385,6 +397,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EndParty_${roleTypeId}_${partyId}" button-text="End" icon="sym_o_person_remove"
                                             title="End ${partyName} as ${roleText}" width="440" condition="can.canEdit &amp;&amp; roleTypeId != 'MarketingOrganization'">
+                                        <!-- hemp: mr-boss:outline/CampaignRecord#e9hvs -->
                                         <form-single name="EndParty" transition="storeParty"
                                                 map="{marketingCampaignId:marketingCampaignId, expectedRevision:campaign.revision, roleTypeId:roleTypeId,
                                                     marketingCampaignPartyId:marketingCampaignPartyId, partyId:partyId}">
@@ -414,6 +427,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="EditBudgetDialog" button-text="Edit budget" icon="sym_o_account_balance_wallet"
                                 title="Budget of ${campaign.campaignName}" width="560" condition="can.canEditMaterial">
+                            <!-- hemp: mr-boss:outline/CampaignWork#eskkd -->
                             <form-single name="EditBudget" transition="storeBudget" map="budgetValues">
                                 <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -435,6 +449,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="AddCostDialog" button-text="Record a cost" icon="sym_o_receipt_long"
                                 title="Record a cost of ${campaign.campaignName}" width="640" condition="can.canAddCost">
+                            <!-- hemp: mr-boss:outline/CampaignWork#ereaj -->
                             <form-single name="AddCost" transition="storeCost" map="costValues">
                                 <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                 <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -472,6 +487,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No costs recorded yet." type="p" style="m-muted" condition="!costList.length"/>
                         <section name="CostEntriesSection" condition="costList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/CampaignWork#ereaj -->
                                 <form-list name="CostEntries" list="costList" skip-form="true" paginate="false">
                                     <field name="costDateText"><default-field title="Date"><display/></default-field></field>
                                     <field name="sourceText"><default-field title="Source"><display/></default-field></field>
@@ -482,6 +498,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="ReverseCost_${campaignCostId}" button-text="Reverse" icon="sym_o_undo"
                                                     title="Reverse cost ${campaignCostId}" width="440" condition="can.canAddCost &amp;&amp; !reversal &amp;&amp; !reversed">
+                                                <!-- hemp: mr-boss:outline/CampaignWork#ereaj -->
                                                 <form-single name="ReverseCost" transition="storeCost" map="{marketingCampaignId:marketingCampaignId, reversalOfCostId:campaignCostId}">
                                                     <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                                     <field name="reversalOfCostId"><default-field><hidden/></default-field></field>
@@ -508,6 +525,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddLinkDialog" button-text="Link a list or segment" icon="sym_o_link"
                                 title="Link ${campaign.campaignName}" width="560" condition="can.canEdit">
+                            <!-- hemp: mr-boss:outline/CampaignWork#ekijm -->
                             <form-single name="AddLink" transition="storeAssociation" map="{marketingCampaignId:marketingCampaignId}">
                                 <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
                                 <field name="associationKindEnumId">
@@ -540,6 +558,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No lists or segments linked yet." type="p" style="m-muted" condition="!associationList.length"/>
                         <section name="RelatedWorkSection" condition="associationList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/CampaignWork#ekijm -->
                                 <form-list name="RelatedWork" list="associationList" skip-form="true" paginate="false">
                                     <field name="kindText"><default-field title="Kind"><display/></default-field></field>
                                     <field name="label"><default-field title="Name"><display/></default-field></field>
@@ -549,6 +568,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="EndLink_${campaignAssociationId}" button-text="End" icon="sym_o_link_off"
                                                     title="End the link to ${label}" width="440" condition="can.canEdit">
+                                                <!-- hemp: mr-boss:outline/CampaignWork#ekijm -->
                                                 <form-single name="EndLink" transition="storeAssociation"
                                                         map="{marketingCampaignId:marketingCampaignId, campaignAssociationId:campaignAssociationId}">
                                                     <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
@@ -585,6 +605,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No sends yet." type="p" style="m-muted" condition="!campaignSendList.length"/>
                         <section name="CampaignSendsSection" condition="campaignSendList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/CampaignWork#etobu -->
                                 <form-list name="CampaignSends" list="campaignSendList" skip-form="true" paginate="false">
                                     <field name="sendName">
                                         <conditional-field title="Send" condition="sendDetailPath">
@@ -619,6 +640,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No automations yet." type="p" style="m-muted" condition="!campaignAutomationList.length"/>
                         <section name="CampaignAutomationsSection" condition="campaignAutomationList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/CampaignWork#etobu -->
                                 <form-list name="CampaignAutomations" list="campaignAutomationList" skip-form="true" paginate="false">
                                     <field name="automationName">
                                         <conditional-field title="Automation" condition="automationDetailPath">
@@ -675,6 +697,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No content planned yet." type="p" style="m-muted" condition="!campaignContentList.length"/>
                         <section name="CampaignContentListSection" condition="campaignContentList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/CampaignWork#eybpf -->
                                 <form-list name="CampaignContentList" list="campaignContentList" skip-form="true" paginate="false">
                                     <field name="title">
                                         <default-field title="Content">
@@ -708,6 +731,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No tracking link yet." type="p" style="m-muted" condition="!campaignLinkList.length"/>
                         <section name="CampaignLinkListSection" condition="campaignLinkList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/CampaignWork#eybpf -->
                                 <form-list name="CampaignLinkList" list="campaignLinkList" skip-form="true" paginate="false">
                                     <field name="label">
                                         <default-field title="Link">
@@ -735,6 +759,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="LinkPromotionDialog" button-text="Link a promotion" icon="sym_o_local_offer"
                                 title="Link a promotion to ${campaign.campaignName}" width="560"
                                 condition="can.canEdit &amp;&amp; marketing.capabilities.promotionEdit">
+                            <!-- hemp: mr-boss:outline/CampaignWork#el1pw -->
                             <form-single name="LinkPromotion" transition="storeAssociation"
                                     map="{marketingCampaignId:marketingCampaignId, associationKindEnumId:'CakPromotion'}">
                                 <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
@@ -758,6 +783,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No promotion linked yet." type="p" style="m-muted" condition="!campaignPromotionList.length"/>
                         <section name="CampaignPromotionListSection" condition="campaignPromotionList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/CampaignWork#el1pw -->
                                 <form-list name="CampaignPromotionList" list="campaignPromotionList" skip-form="true" paginate="false">
                                     <field name="label">
                                         <default-field title="Promotion">
@@ -789,6 +815,7 @@ along with this software (see the LICENSE.md file). If not, see
                             registration event of the organization an events manager made -->
                         <container-dialog id="LinkEventDialog" button-text="Link an event" icon="sym_o_link" title="Link an event to ${campaign.campaignName}"
                                 width="560" condition="can.canEdit">
+                            <!-- hemp: mr-boss:outline/CampaignWork#el1pw -->
                             <form-single name="LinkEvent" transition="storeAssociation"
                                     map="{marketingCampaignId:marketingCampaignId, associationKindEnumId:'CakEvent', purpose:'Event'}">
                                 <field name="marketingCampaignId"><default-field><hidden/></default-field></field>
@@ -810,6 +837,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No event yet." type="p" style="m-muted" condition="!campaignEventList.length"/>
                         <section name="CampaignEventListSection" condition="campaignEventList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/CampaignWork#el1pw -->
                                 <form-list name="CampaignEventList" list="campaignEventList" skip-form="true" paginate="false">
                                     <field name="eventName">
                                         <default-field title="Event">
@@ -835,6 +863,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No approval asked yet." type="p" style="m-muted" condition="!decisionList.length"/>
                         <section name="DecisionsSection" condition="decisionList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/CampaignRecord#e4r33 -->
                                 <form-list name="Decisions" list="decisionList" skip-form="true" paginate="false">
                                     <field name="decisionDateText"><default-field title="When"><display/></default-field></field>
                                     <field name="decisionText"><default-field title="Decision"><display/></default-field></field>
@@ -858,6 +887,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="NativeNotes" condition="noteList.length">
                             <widgets>
                                 <label text="Earlier notes" type="h6"/>
+                                <!-- hemp: mr-boss:outline/CampaignWork#e8eh8 -->
                                 <form-list name="CampaignNotes" list="noteList" skip-form="true" paginate="false">
                                     <field name="noteDateText"><default-field title="When"><display/></default-field></field>
                                     <field name="noteText"><default-field title="Note"><display/></default-field></field>

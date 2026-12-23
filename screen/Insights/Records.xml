@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     report. They are reached from a drill's records, not from the menu. Employee360 (People P2, an owner contract) shows a person's
     Overview alone, read only, as People's scope admits the person to the viewer (Shared/Employee360 with Insights' context in
     ironstone.people's employee360Apps), with the return to the report. -->
+<!-- hemp: mr-boss:outline/InsightsDashboards -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Records"

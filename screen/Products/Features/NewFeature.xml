@@ -12,7 +12,9 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/Features -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="New feature" default-menu-include="false">
+    <!-- hemp: mr-boss:outline/Features#ec6tu -->
     <transition name="create">
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#Feature" in-map="Object.assign({},context,{createOnly:true})" out-map="created"/>
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Create feature"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/Features#ec6tu -->
                         <form-single name="NewFeature" transition="create" map="newMaster">
                             <field name="productFeatureId">
                                 <default-field title="ID" tooltip="Leave empty to have one generated">

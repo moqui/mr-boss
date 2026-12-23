@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductsHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
     <!-- the catalog landing (style-guide §3.1, design-products Home): counts that open their filtered lists, the shortcuts,
         recent products and the user's catalog tasks -->
@@ -58,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Recently changed"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProductsHome#e3wjs -->
                         <form-list name="RecentProducts" list="recentProducts" skip-form="true" skip-header="true" paginate="false">
                             <field name="productId">
                                 <default-field>
@@ -100,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="My catalog tasks"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProductsHome#e0dhw -->
                         <form-list name="MyActivities" list="activityRows" skip-form="true" skip-header="true" paginate="false">
                             <field name="workEffortId">
                                 <default-field>

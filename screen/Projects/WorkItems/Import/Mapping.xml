@@ -21,11 +21,13 @@ along with this software (see the LICENSE.md file). If not, see
     (a target's field, val_ fields by position); Auto-map goes back to the preset. saveMapping keeps it all in the import's draft.
     (The design's "each column to a field" is the other way round here, a field to a column: an export with a hundred columns
     would otherwise be a hundred fields, impl-projects.md P4c.) -->
+<!-- hemp: mr-boss:outline/WorkItemImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Mapping" default-menu-index="2" server-static="qvt" menu-image="sym_o_merge_type" menu-image-type="icon">
 
     <parameter name="importId"/>
 
+    <!-- hemp: mr-boss:outline/WorkItemImport#ej7fh -->
     <transition name="saveMapping">
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- back to the preset's mapping and the value maps from the words -->
+    <!-- hemp: mr-boss:outline/WorkItemImport#ej7fh -->
     <transition name="autoMap">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.projects.WorkItemImportServices.store#ImportDraft').parameters({importId: importId, fields: {columnMapping: null, valueMaps: null}}).call()
@@ -78,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-toolbar>
                 <box-body>
                 <label type="p" text="${summaryText}" style="m-muted"/>
+                <!-- hemp: mr-boss:outline/WorkItemImport#ej7fh -->
                 <form-single name="ImportMapping" transition="saveMapping" map="mappingValues">
                     <field name="importId"><default-field><hidden/></default-field></field>
                     <field name="map_sourceKey" from="info.targets[0].column"><default-field title="${info.targets[0].description}">

@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     the people, a bucket at a time. An audience reader sees names and whole addresses; an author or a dispatcher (who reach this screen
     past the area's deny, BOSS_MKT_AUDIENCE_PREVIEW) counts and masked addresses only. A preview subscribes no one and is no send
     authority; its identity is what a send is prepared from (P8). -->
+<!-- hemp: mr-boss:outline/AudiencePreview -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Audience preview" default-menu-index="6">
     <parameter name="topicListId"/>
@@ -105,6 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Audience"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/AudiencePreview#eo3cs -->
                         <form-single name="AudienceSelection" transition="." map="selection">
                             <field name="topicListId">
                                 <default-field title="Topic list" tooltip="The subscription a send is for: everyone must be an accepted member of it">
@@ -178,6 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Why people are left out"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/AudiencePreview#edl2d -->
                                 <form-list name="Reasons" list="reasonList" skip-form="true" paginate="false">
                                     <field name="reasonText"><default-field title="Reason"><display/></default-field></field>
                                     <field name="count" align="right"><default-field title="People"><display format="#,##0"/></default-field></field>
@@ -191,6 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="People · ${bucketLabel} · ${recipientListCount || 0}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/AudiencePreview#e1or9 -->
                                 <form-list name="RecipientPreview" list="recipientList" skip-form="true" paginate="true">
                                     <field name="partyName">
                                         <conditional-field title="Contact" condition="showNames"><display/></conditional-field>

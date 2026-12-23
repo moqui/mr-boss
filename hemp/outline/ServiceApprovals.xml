@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Approvals in Customer Service" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The inbox of the outline Notifications, with the decisions of Customer Service only: exceptions of
+        returns and changes of orders. For service managers and those who authorize returns.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Approvals.xml"/>
+    <section id="s6j1o" title="Approvals in Customer Service">
+        <element id="e7evn" kind="table" label="Approvals">
+            <shows>the return with its customer and the exception asked for, or the order with the kind of change;
+                never an amount</shows>
+            <interaction>approved, or refused with a reason</interaction>
+            <response>a decision holds for the return or the proposal as it was when it was asked for; if it was
+                changed since, the decision is refused. Who asked for it decides only where the organization allows
+                that</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a5v7w"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5"/>
+            <link type="target" ref="outline/NotificationCenter"/>
+        </element>
+    </section>
+</screen-outline>

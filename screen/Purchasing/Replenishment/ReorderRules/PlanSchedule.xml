@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     SUPPLY_PLAN_RUN; the same one the SupplyPlanning mounts keep), or a new one for the facility; the organization's other
     schedules; and a preview run before it is enabled (previewRun: run#SupplyPlan for the facility now), whose result shows
     here with a link to the plan. -->
+<!-- hemp: mr-boss:outline/Replenishment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Plan schedule" default-menu-index="3">
     <!-- the schedule shown: the one named, else the one that plans the facility. planFacilityId stays with it, as the facility
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="planFacilityId"/>
     <parameter name="planScheduleId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingReplenishmentParts.xml"/>
+    <!-- hemp: mr-boss:outline/Replenishment#eto1p -->
     <transition name="storeSchedule">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Replenishment#eto1p -->
     <transition name="removeSchedule">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -57,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Replenishment#eto1p -->
     <transition name="previewRun">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -105,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Plan schedule" type="h5"/>
+        <!-- hemp: mr-boss:outline/Replenishment#eto1p -->
         <form-single name="ScheduleScope" transition="." map="{planFacilityId:planFacilityId}">
             <field name="planFacilityId">
                 <default-field title="Facility">
@@ -158,6 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="schedule.lastRunMessage"/>
                         <section name="ScheduleEdit" condition="can.plan">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/Replenishment#eto1p -->
                                 <form-single name="PlanScheduleForm" transition="storeSchedule" map="scheduleForm">
                                     <field name="planScheduleId">
                                         <default-field>

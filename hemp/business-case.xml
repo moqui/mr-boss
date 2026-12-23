@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<business-case title="IronStone" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Why there is an application for each role, all on the same records, from README.md and
+        plan/initial-design.md; a draft for BOSS's users to correct. What the business gains from its records is in
+        Mantle's business case.</description>
+    <narrative title="Mission">BOSS is a whole organization's software in one place: the mail, calendar, files and
+        calls everyone uses, and an app for each role in sales, supply, service, finance and people. All of it works on
+        the same records, on the organization's own servers. A large organization gives each person the apps of their
+        role; in a small one a single person has many of them, and each app has to stand on its own.</narrative>
+    <objective id="o5vmy" priority="high">
+        <text>Everyone finds what waits for them, and what to do about it, in the app of their role.</text>
+        <objective id="oectl" priority="high">
+            <text>A person sees at once what needs them today.</text>
+            <link type="objective" ref="story/StartTheDay#a18ik"/>
+            <link type="objective" ref="story/StartTheDay#aji6o"/>
+        </objective>
+        <objective id="oe6s0" priority="medium">
+            <text>Who does something for the first time can do it right.</text>
+            <link type="objective" ref="story/SetUpApp#atzls"/>
+            <link type="objective" ref="story/WorkOnRecord#ax7ii"/>
+        </objective>
+    </objective>
+    <objective id="o9lyl" priority="high">
+        <text>What one department records is there for all others who may see it.</text>
+        <objective id="os2xo" priority="high">
+            <text>A customer, a product or an order is the same record in every app.</text>
+            <link type="objective" ref="story/WorkOnRecord#aaug0"/>
+            <link type="objective" ref="story/WorkOnRecord#agb5p"/>
+        </objective>
+        <objective id="oipfc" priority="medium">
+            <text>What was said about a record is kept with it.</text>
+            <link type="objective" ref="story/WorkOnRecord#akod1"/>
+            <link type="objective" ref="story/WorkOnRecord#a252s"/>
+        </objective>
+    </objective>
+    <objective id="osdrh" priority="medium">
+        <text>The organization keeps its own mail, files and conversations.</text>
+        <link type="objective" ref="story/StartTheDay#a18ik"/>
+    </objective>
+    <objective id="o5ur6" priority="medium">
+        <text>Those who decide do so from figures they can follow back to the records.</text>
+        <link type="objective" ref="story/ReadReports#ad8er"/>
+    </objective>
+    <objective id="ord2q" priority="medium">
+        <text>An organization can start with the records it has.</text>
+        <link type="objective" ref="story/BringInRecords#a825n"/>
+        <link type="objective" ref="story/BringInRecords#aczdm"/>
+    </objective>
+</business-case>

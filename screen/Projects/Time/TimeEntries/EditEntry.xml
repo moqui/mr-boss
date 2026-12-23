@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     workerRateShown and workerRateEditable); without them the field is left out and not sent. The worker rate is opted out of AI
     (PE-21: an agent's render shows its placeholder). Each change answers the list
     again (in ProjectDetail's Time tab, with its project), or MyTime's originating person and week. -->
+<!-- hemp: mr-boss:outline/TimeEntries -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Time entry" default-menu-include="false">
 
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="myTimeWeek"/>
     <parameter name="myTimePartyId"/>
 
+    <!-- hemp: mr-boss:outline/TimeEntries#e6xqg -->
     <transition name="saveEntry">
         <actions>
             <service-call name="ironstone.projects.TimeServices.save#TimeEntry" out-map="saveOut" in-map="{timeEntryId:(timeEntryId || null), partyId:(partyId || null),
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url=".."><parameter name="workEffortId"/></default-response>
         <error-response url=".."><parameter name="workEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/TimeEntries#egeb5 -->
     <transition name="saveRates">
         <actions>
             <service-call name="ironstone.projects.TimeServices.store#TimeEntryRates" out-map="ratesOut" in-map="{timeEntryId:timeEntryId, clientHourRate:clientHourRate,
@@ -58,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url=".."><parameter name="workEffortId"/></default-response>
         <error-response url=".."><parameter name="workEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/TimeEntries#e6xqg -->
     <transition name="deleteEntry">
         <actions>
             <service-call name="ironstone.projects.TimeServices.delete#WeekEntry" out-map="deleteOut" in-map="{timeEntryId:timeEntryId}"/>
@@ -104,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body></container-box>
             </widgets></section>
             <section name="EntryEditable" condition="edit.canEdit"><widgets>
+                <!-- hemp: mr-boss:outline/TimeEntries#e6xqg -->
                 <form-single name="EntryForm" transition="saveEntry" map="entryValue" focus-field="hours">
                     <field name="timeEntryId"><default-field><hidden/></default-field></field>
                     <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -143,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Rates"/><box-body>
                     <label type="p" text="Set by hand, the rates stay as given; Find again takes them from the rates of the project, person and work type." style="text-caption m-muted"/>
                     <label type="p" text="The worker rate of an employee is their pay, set by payroll." style="text-caption m-muted" condition="!edit.workerRateShown"/>
+                    <!-- hemp: mr-boss:outline/TimeEntries#egeb5 -->
                     <form-single name="RatesForm" transition="saveRates" map="ratesValue">
                         <field name="timeEntryId"><default-field><hidden/></default-field></field>
                         <field name="workEffortId"><default-field><hidden/></default-field></field>

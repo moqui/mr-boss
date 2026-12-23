@@ -12,8 +12,10 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="New product" default-menu-include="false">
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
+    <!-- hemp: mr-boss:outline/ProductList#ed7e0 -->
     <transition name="create">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#Product" in-map="Object.assign({},context,{createOnly:true})" out-map="created"/>
@@ -38,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Create draft product"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ProductList#ed7e0 -->
                         <form-single name="NewProduct" transition="create" map="newProduct">
                             <field name="productId">
                                 <default-field title="ID" tooltip="Leave empty to have one generated">

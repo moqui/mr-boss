@@ -16,9 +16,11 @@ along with this software (see the LICENSE.md file). If not, see
     quantity, line or plant and due date, from the product's MAIN or only released BOM as of now
     (mantle.work.ProductionServices.create#ProductionOrder, PRODUCTION_PLAN); it opens the draft in WorkOrderDetail. New work
     order has the method and review steps. For planners (BOSS_MFG_NEW_WORK_ORDER), so quick create offers it to them only. -->
+<!-- hemp: mr-boss:outline/NewWorkOrder -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="New work order" default-menu-include="false" server-static="qvt">
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
+    <!-- hemp: mr-boss:outline/NewWorkOrder#eer8a -->
     <transition name="createDraft">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record" out-map="facilityCheck"
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="New work order" type="h5"/>
         <label text="A draft from the product's released BOM; review and release it on the work order." type="p"
                 style="text-caption m-muted"/>
+        <!-- hemp: mr-boss:outline/NewWorkOrder#eer8a -->
         <form-single name="QuickDraft" transition="createDraft" map="draftValue">
             <field name="operationKey"><default-field><hidden/></default-field></field>
             <field name="productId">

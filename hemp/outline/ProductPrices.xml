@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Prices" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Sales prices and supplier prices with their dates. A price in use is not overwritten: a new one
+        follows it from a date.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Prices.xml"/>
+    <section id="s10gk" title="Prices">
+        <element id="efgn0" kind="form" label="Price scope">
+            <interaction>a product, an organization, sales or supplier prices, a type, a currency and a day; ended
+                and coming prices on request</interaction>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Prices.xml#PriceFind"/>
+        </element>
+        <element id="elyvf" kind="table" label="Price rows">
+            <shows>each price with its currency, least quantity, customer, store or agreement, its dates and whether
+                it is in effect</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#amh4g"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ajqha"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Prices.xml#Prices"/>
+        </element>
+        <element id="epi6m" kind="form" label="New sales price, New supplier price">
+            <interaction>price, currency, dates and the least quantity it is for; a customer or a store if it is
+                only for them</interaction>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#amh4g"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Prices.xml#NewSalesPrice"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Prices.xml#NewSupplierPrice"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Prices.xml#store:any"/>
+            <field id="fsn4g" label="Type">
+                <link type="maps" artifact="field:mantle.product.ProductPrice.priceTypeEnumId"/>
+            </field>
+            <field id="fsaw7" label="Minimum quantity">
+                <link type="maps" artifact="field:mantle.product.ProductPrice.minQuantity"/>
+            </field>
+        </element>
+        <element id="esfo4" kind="form" label="Schedule, End">
+            <interaction>the new price, the date it starts and the reason</interaction>
+            <response>the present price ends when the new one starts; a price ended stays in the history</response>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#amh4g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Prices.xml#ChangePrice"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Prices.xml#EndPrice"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Prices.xml#replace:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Prices.xml#expire:any"/>
+        </element>
+        <element id="emsg3" kind="form" label="Correct">
+            <response>only a price that no order has used yet is corrected in place</response>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#amh4g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Prices.xml#CorrectPrice"/>
+        </element>
+        <element id="e5lku" kind="button" label="Review bulk change">
+            <interaction>prices selected</interaction>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
+            <link type="target" ref="outline/BulkPrices"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Prices.xml#SelectedPriceChanges"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Prices.xml#bulk:any"/>
+        </element>
+        <element id="emhl2" kind="link" label="Explain price, History">
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="target" ref="outline/PriceExplanation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Prices.xml#history:any"/>
+        </element>
+    </section>
+</screen-outline>

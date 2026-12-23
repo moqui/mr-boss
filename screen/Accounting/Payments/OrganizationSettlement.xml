@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     part, and both books clear it. Review settlement plans it (mantle.account.OrganizationSettlementServices
     .preview#OrganizationSettlement) and the page then shows the review to confirm (create#OrganizationSettlement). Below are the
     pair's settlements, with Reverse (reverse#OrganizationSettlement). Reports/OrganizationBalances opens it. -->
+<!-- hemp: mr-boss:outline/BetweenOrganizations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settle between organizations"
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="thruDate"/>
     <parameter name="previewId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/BetweenOrganizations#es2yh -->
     <transition name="previewSettlement">
         <actions>
             <set field="payments" value="component://mr-boss/service/ironstone/accounting/Payments.js"/>
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BetweenOrganizations#egqfn -->
     <transition name="confirmSettlement">
         <actions>
             <service-call name="mantle.account.OrganizationSettlementServices.create#OrganizationSettlement"
@@ -44,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BetweenOrganizations#e7d0a -->
     <transition name="reverseSettlement">
         <actions>
             <service-call name="mantle.account.OrganizationSettlementServices.reverse#OrganizationSettlement"
@@ -85,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Confirm by ${review.expiresDateText}; the review expires then."
                                         type="p"
                                         style="text-caption m-muted"/>
+                                <!-- hemp: mr-boss:outline/BetweenOrganizations#egqfn -->
                                 <form-single name="ConfirmSettlement" transition="confirmSettlement" map="review.confirmParameters">
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                     <field name="otherOrganizationPartyId"><default-field><hidden/></default-field></field>
@@ -122,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${settlement.stopText}" type="p" condition="!settlement.maySettle"/>
                         <section name="SettlementForm" condition="settlement.maySettle">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/BetweenOrganizations#es2yh -->
                                 <form-single name="SettleOrganizations" transition="previewSettlement" map="settlement.value">
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                     <field name="otherOrganizationPartyId"><default-field><hidden/></default-field></field>
@@ -212,6 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Settlements"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/BetweenOrganizations#e7d0a -->
                         <form-list name="SettlementRows" list="settlement.rows" skip-form="true" paginate="false">
                             <field name="paymentId">
                                 <default-field title="Payment">

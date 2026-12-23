@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     find#Advances with finance), each with its bill and what was delivered, applied and is outstanding, and Apply applies a paid
     advance to the employee's claim approved for payment (apply#Advance: a credit on the employee advances account), which needs
     PAYMENT_EDIT in the organization. -->
+<!-- hemp: mr-boss:outline/ExpensePosting -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Expense posting"
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="view"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/ExpensePosting#e08si -->
     <transition name="approveExpense">
         <actions>
             <service-call name="mantle.account.InvoiceServices.approve#Payable" in-map="context"/>
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ExpensePosting#e9xx8 -->
     <transition name="applyAdvance">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.apply#Advance" out-map="applied"
@@ -53,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="view" value="advances"/></default-response>
         <error-response url="."><parameter name="view" value="advances"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ExpensePosting#e08si -->
     <transition name="holdExpense">
         <actions>
             <service-call name="mantle.account.InvoiceServices.hold#Invoice" in-map="context"/>
@@ -109,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="${statusId == 'InvoiceApproved' ? 'Approved for payment' : 'Awaiting finance'}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ExpensePosting#eqank -->
                                 <form-list name="ExpenseQueue" list="records" skip-form="true" paginate="true">
                                     <field name="invoiceId">
                                         <header-field title="Bill"/>

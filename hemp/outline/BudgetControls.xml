@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Budget controls and variance" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Where the budget holds back spending, and how it compares with what was spent.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/BudgetVariance.xml"/>
+    <section id="srayi" title="Budget controls and variance">
+        <element id="es8s7" kind="form" label="Add policy">
+            <interaction>for a budget or an account and a stage of spending: whether going over is ignored, warned
+                about or stopped, from which share of the budget on, and from when</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#acnm4"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#BudgetPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#Policies"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#PolicyVersion"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#EndPolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#storePolicy:any"/>
+        </element>
+        <element id="en0xr" kind="table" label="Exceptions">
+            <shows>spending that was stopped, and what was let through, by whom and why; it is allowed on the order
+                or bill itself, not here</shows>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#Exceptions"/>
+        </element>
+        <element id="enpxn" kind="table" label="Commitments">
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#FindCommitments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetControls.xml#CommitmentList"/>
+        </element>
+        <element id="ewp7t" kind="table" label="Budget variance">
+            <shows>for each account the budget, what is ordered, what was spent, and what is left or over</shows>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a4ct7"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/BudgetVariance.xml#VarianceOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/BudgetVariance.xml#VarianceRows"/>
+        </element>
+    </section>
+</screen-outline>

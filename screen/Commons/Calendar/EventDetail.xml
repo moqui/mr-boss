@@ -29,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     the same layout read-only, and one an application keeps (a People training session or interview) says where it is changed
     (Commons calendar editors, Nov 12, 2026). A mounting app's own links show above the tabs (eventAppLinks: Marketing's Registration
     setup, impl-marketing P16). -->
+<!-- hemp: mr-boss:outline/EventRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Event" default-menu-include="false">
 
@@ -39,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="calendar"><default-response url=".."/></transition>
 
     <!-- ========== changes, each showing the event again on its tab ========== -->
+    <!-- hemp: mr-boss:outline/EventRecord#ef4de -->
     <transition name="saveOverview">
         <actions>
             <service-call name="ironstone.commons.EventServices.save#EventOverview" out-map="saveOut" in-map="{workEffortId:workEffortId, instanceStart:instanceStart,
@@ -58,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#ef4de -->
     <transition name="saveRecurrence">
         <actions>
             <service-call name="ironstone.commons.EventServices.save#Recurrence" out-map="recurOut" in-map="{workEffortId:workEffortId, freq:freq, interval:interval,
@@ -67,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#ecqr3 -->
     <transition name="respond">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.respond#Invitation" out-map="answerOut" in-map="{workEffortId:workEffortId, response:response, message:message}"/>
@@ -76,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#eyj5r -->
     <transition name="sendInvitations">
         <actions>
             <service-call name="ironstone.commons.EventServices.send#Invitations" out-map="sendOut" in-map="{workEffortId:workEffortId, resendAll:resendAll, note:note}"/>
@@ -84,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#enf4x -->
     <transition name="addAttendees">
         <actions>
             <service-call name="ironstone.commons.EventServices.add#Attendees" out-map="addOut" in-map="{workEffortId:workEffortId, partyIds:partyIds, emails:emails,
@@ -93,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab" value="attendees"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#enf4x -->
     <transition name="removeAttendee">
         <actions>
             <!-- the organizer stays; a removed attendee who had the invitation is told (mantle.work.EventServices.remove#EventAttendee) -->
@@ -106,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab" value="attendees"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#enf4x -->
     <transition name="setOptional">
         <actions>
             <service-call name="ironstone.commons.EventServices.set#AttendeeOptional" out-map="optOut" in-map="{workEffortId:workEffortId, partyId:partyId, optional:optional}"/>
@@ -113,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab" value="attendees"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#ee3ap -->
     <transition name="addReminder">
         <actions>
             <service-call name="ironstone.commons.EventServices.store#MyReminders" out-map="remOut" in-map="{workEffortId:workEffortId, offsetMinutes:offsetMinutes, methodEnumId:methodEnumId}"/>
@@ -121,6 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab" value="reminders"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#ee3ap -->
     <transition name="removeReminder">
         <actions>
             <service-call name="ironstone.commons.EventServices.store#MyReminders" out-map="remOut" in-map="{workEffortId:workEffortId, removeSeqId:reminderSeqId}"/>
@@ -129,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab" value="reminders"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#ethpu -->
     <transition name="bookResource">
         <actions>
             <service-call name="ironstone.commons.EventServices.book#EventResource" out-map="bookOut" in-map="{workEffortId:workEffortId, facilityId:facilityId, assetId:assetId,
@@ -138,6 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#ethpu -->
     <transition name="cancelBooking">
         <actions>
             <service-call name="ironstone.commons.EventServices.cancel#EventResource" out-map="cancelOut" in-map="{workEffortId:workEffortId, facilityId:facilityId, assetId:assetId, workEffortAssetAssignId:workEffortAssetAssignId}"/>
@@ -146,6 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#e5v7t -->
     <transition name="duplicateEvent">
         <actions>
             <service-call name="ironstone.commons.EventServices.duplicate#Event" out-map="dupOut" in-map="{workEffortId:workEffortId}"/>
@@ -155,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#eec0w -->
     <transition name="cancelEvent">
         <actions>
             <!-- one instance of a repeating event is left out of its series (an EXDATE), this and following end the series before it -->
@@ -168,6 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#eec0w -->
     <transition name="restoreEvent">
         <actions>
             <!-- what cancelEvent cancelled comes back: an instance's EXDATE is taken off its series, a cancelled event or series restored -->
@@ -182,6 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- LinkedRecords: put the event on a record the user may see, or take it off one -->
+    <!-- hemp: mr-boss:outline/EventRecord#e2bsz -->
     <transition name="linkRecord">
         <actions>
             <service-call name="ironstone.commons.EventServices.link#EventRecord" out-map="linkOut" in-map="{workEffortId:workEffortId, record:record,
@@ -191,6 +207,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="instanceStart"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EventRecord#e2bsz -->
     <transition name="unlinkRecord">
         <actions>
             <service-call name="ironstone.commons.EventServices.unlink#EventRecord" out-map="unlinkOut" in-map="{workEffortId:workEffortId,
@@ -209,6 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the event as an .ics download -->
+    <!-- hemp: mr-boss:outline/EventRecord#e5v7t -->
     <transition name="exportIcs" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.EventServices.export#EventFile').parameters({workEffortId: workEffortId}).call()
@@ -373,6 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="respond" link-type="hidden-form" text="No" icon="sym_o_close" btn-type="${myStatusId == 'WeptDeclined' ? 'primary' : 'default'}"
                                     parameter-map="{workEffortId:workEffortId, instanceStart:instanceStart, tab:tab, response:'decline'}"/>
                             <container-dialog id="EventAnswerDialog" button-text="With a note" icon="sym_o_chat" width="480" title="Answer ${event.name}">
+                                <!-- hemp: mr-boss:outline/EventRecord#ecqr3 -->
                                 <form-single name="EventAnswer" transition="respond" focus-field="message">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="instanceStart"><default-field><hidden/></default-field></field>
@@ -390,6 +409,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     width="520" title="Send the invitations of ${event.name}">
                                 <label type="p" text="${pendingInvites ? pendingInvites + ' of the attendees have not had the latest: they get an invitation or an update, the others nothing.' : 'Everyone has the latest invitation. Send it to everyone again?'}"
                                         style="text-body2"/>
+                                <!-- hemp: mr-boss:outline/EventRecord#eyj5r -->
                                 <form-single name="EventSend" transition="sendInvitations">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="instanceStart"><default-field><hidden/></default-field></field>
@@ -407,6 +427,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="CancelAction" condition="canEdit &amp;&amp; !event.cancelled"><widgets>
                             <container-dialog id="EventCancelDialog" button-text="${hasAttendees || isRecurring ? 'Cancel event' : 'Delete'}" icon="sym_o_event_busy" width="480"
                                     title="Cancel ${event.name}" type="danger">
+                                <!-- hemp: mr-boss:outline/EventRecord#eec0w -->
                                 <form-single name="EventCancel" transition="cancelEvent">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="instanceStart"><default-field><hidden/></default-field></field>
@@ -424,6 +445,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="EventRestoreDialog" button-text="Restore this event" icon="sym_o_event_available" width="480"
                                     title="Restore ${event.name}" type="primary">
                                 <label type="p" style="text-body2" text="${event.excluded || event.isInstance ? 'This event comes back to its series as it was before it was cancelled.' : 'The event comes back as it was before it was cancelled.'}"/>
+                                <!-- hemp: mr-boss:outline/EventRecord#eec0w -->
                                 <form-single name="EventRestore" transition="restoreEvent">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="instanceStart"><default-field><hidden/></default-field></field>
@@ -467,6 +489,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container style="col-12 col-md-6">
                                 <container-box><box-header title="When"/><box-body>
                                     <section name="WhenEdit" condition="canEdit"><widgets>
+                                        <!-- hemp: mr-boss:outline/EventRecord#ef4de -->
                                         <form-single name="EventWhen" transition="saveOverview" map="edit">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="instanceStart"><default-field><hidden/></default-field></field>
@@ -502,6 +525,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box><box-header title="Repeat"/><box-body>
                                     <label type="p" text="${event.recurrenceText || 'Does not repeat'}" style="text-body2 text-weight-medium"/>
                                     <section name="RepeatEdit" condition="canEdit &amp;&amp; !event.isInstance"><widgets>
+                                        <!-- hemp: mr-boss:outline/EventRecord#ef4de -->
                                         <form-single name="EventRepeat" transition="saveRecurrence" map="recurrenceFields">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="tab"><default-field><hidden/></default-field></field>
@@ -538,6 +562,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label type="p" text="${event.location || 'No place set'}" style="text-body2"/>
                                     </widgets></section>
                                     <section name="RoomsList" condition="roomRows.length || equipmentRows.length"><widgets>
+                                        <!-- hemp: mr-boss:outline/EventRecord#ethpu -->
                                         <form-list name="EventRooms" list="roomRows" skip-form="true" skip-header="true" paginate="false">
                                             <field name="name"><default-field><label text="${name}" type="span"/></default-field></field>
                                             <field name="statusHtml"><default-field><render-mode><text type="qvt"><![CDATA[${statusHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(statusHtml ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()})}]]></text></render-mode></default-field></field>
@@ -546,6 +571,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         confirmation="Cancel the booking of ${name}?" parameter-map="{workEffortId:workEffortId, instanceStart:instanceStart, facilityId:facilityId}"/>
                                             </conditional-field><default-field title=""><label text="" type="span"/></default-field></field>
                                         </form-list>
+                                        <!-- hemp: mr-boss:outline/EventRecord#ethpu -->
                                         <form-list name="EventEquipment" list="equipmentRows" skip-form="true" skip-header="true" paginate="false">
                                             <field name="name"><default-field><label text="${name}" type="span"/></default-field></field>
                                             <field name="statusHtml"><default-field><render-mode><text type="qvt"><![CDATA[${statusHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(statusHtml ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()})}]]></text></render-mode></default-field></field>
@@ -556,6 +582,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-list>
                                     </widgets></section>
                                     <section name="WhereEdit" condition="canEdit &amp;&amp; !event.cancelled"><widgets>
+                                        <!-- hemp: mr-boss:outline/EventRecord#ethpu -->
                                         <form-single name="EventWhere" transition="saveOverview" map="edit">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="instanceStart"><default-field><hidden/></default-field></field>
@@ -567,6 +594,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-single>
                                     </widgets></section>
                                     <section name="WhereBook" condition="canBook &amp;&amp; !event.cancelled"><widgets>
+                                        <!-- hemp: mr-boss:outline/EventRecord#ethpu -->
                                         <form-single name="EventBookRoom" transition="bookResource">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="instanceStart"><default-field><hidden/></default-field></field>
@@ -576,6 +604,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <field name="submitButton"><default-field title="Book"><submit icon="sym_o_meeting_room"/></default-field></field>
                                             <field-layout><field-row-big><field-ref name="facilityId"/><field-ref name="submitButton"/></field-row-big></field-layout>
                                         </form-single>
+                                        <!-- hemp: mr-boss:outline/EventRecord#ethpu -->
                                         <form-single name="EventBookEquipment" transition="bookResource">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="instanceStart"><default-field><hidden/></default-field></field>
@@ -590,6 +619,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </box-body></container-box>
                                 <container-box><box-header title="Details"/><box-body>
                                     <section name="DetailsEdit" condition="canEdit"><widgets>
+                                        <!-- hemp: mr-boss:outline/EventRecord#e2bsz -->
                                         <form-single name="EventDetails" transition="saveOverview" map="edit">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="instanceStart"><default-field><hidden/></default-field></field>
@@ -625,6 +655,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </widgets></section-iterate>
                                         <label type="p" text="Not on any record yet" style="m-muted text-caption q-mb-xs" condition="!linkedRecordList.length"/>
                                         <section name="LinkRecordAdd" condition="canEdit"><widgets>
+                                            <!-- hemp: mr-boss:outline/EventRecord#e2bsz -->
                                             <form-single name="EventLinkRecord" transition="linkRecord">
                                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                                 <field name="instanceStart"><default-field><hidden/></default-field></field>
@@ -652,6 +683,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section name="AttendeesTab" condition="tab == 'attendees'"><widgets>
                 <container-box><box-header title="Attendees"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/EventRecord#enf4x -->
                         <form-list name="EventAttendees" list="attendeeRows" skip-form="true" paginate="false">
                             <field name="name"><default-field title="Who">
                                 <label text="${name}${isMe ? ' (' + ec.l10n.localize('you') + ')' : ''}" type="span" style="${statusId == 'WeptDeclined' ? 'm-muted' : ''}"/>
@@ -675,6 +707,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
                 <section name="AddAttendees" condition="canEdit &amp;&amp; !event.cancelled"><widgets>
                     <container-box><box-header title="Invite people"/><box-body>
+                        <!-- hemp: mr-boss:outline/EventRecord#enf4x -->
                         <form-single name="EventAddAttendees" transition="addAttendees">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="instanceStart"><default-field><hidden/></default-field></field>
@@ -696,6 +729,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- ===== Reminders: the user's own ===== -->
             <section name="RemindersTab" condition="tab == 'reminders'"><widgets>
                 <container-box><box-header title="My reminders"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/EventRecord#ee3ap -->
                     <form-list name="EventReminders" list="reminderList" skip-form="true" skip-header="true" paginate="false">
                         <field name="offsetText"><default-field><label text="${offsetText}" type="span"/></default-field></field>
                         <field name="methodText"><default-field><label text="${methodText}" type="span" style="m-muted"/></default-field></field>
@@ -710,6 +744,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section>
                     <section name="AddReminder" condition="canSetReminders &amp;&amp; !event.cancelled"><widgets>
                         <container style="q-pa-sm">
+                            <!-- hemp: mr-boss:outline/EventRecord#ee3ap -->
                             <form-single name="EventAddReminder" transition="addReminder">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="instanceStart"><default-field><hidden/></default-field></field>

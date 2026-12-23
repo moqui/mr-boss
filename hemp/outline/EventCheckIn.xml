@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Check-in" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>At the entrance, from a day before the start until twelve hours after the end, by someone who
+        manages the event or on a tablet registered for the door. It needs a connection.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Events/CheckIn.xml"/>
+    <section id="srefl" title="Check-in">
+        <element id="e4ttx" kind="form" label="Scan a ticket">
+            <shows>who it is and whether they may enter; on the tablet only a first name and an initial</shows>
+            <interaction>the code of the ticket scanned, then the entry confirmed</interaction>
+            <response>a ticket scanned twice gives the first answer again and is not counted twice; a ticket of
+                another event, cancelled or not confirmed is turned away</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#abifr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/CheckIn.xml#EntryLookup"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Events/CheckIn.xml#checkIn:any"/>
+        </element>
+        <element id="e2avj" kind="form" label="Find an attendee, Check in">
+            <interaction>a name, and the reason why there is no ticket, or that someone who was there was
+                missed</interaction>
+            <response>only for who manages the event, never on the tablet. An entry made by mistake cannot be taken
+                back</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#abifr"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#an9k9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/CheckIn.xml#FindAttendee"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/CheckIn.xml#Candidates"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/CheckIn.xml#CheckInByName"/>
+        </element>
+        <element id="e81se" kind="form" label="Admit anyway">
+            <interaction>the reason</interaction>
+            <response>only for who manages the event, and only for a place that is held or not confirmed; what is
+                owed stays owed. Never for a place cancelled, run out, on the waiting list or under review</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#alswx"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Events/CheckIn.xml#checkIn:any"/>
+        </element>
+    </section>
+</screen-outline>

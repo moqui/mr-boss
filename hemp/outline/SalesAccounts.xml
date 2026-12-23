@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Accounts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A customer or a prospect of one of the user's organizations. The account's own page is the
+        customer's, with the tabs of Sales.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Accounts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Accounts/Accounts.xml"/>
+    <link type="code" file="template/MarketingAudiences.xml"/>
+    <section id="ses2n" title="Accounts">
+        <element id="ehucl" kind="table" label="Accounts">
+            <shows>each account with its kind, organization, manager, main contact and how many orders are open</shows>
+            <interaction>narrowed by role, kind, manager or parent account</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="target" ref="outline/CustomerSelling"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/Accounts.xml#AccountList"/>
+        </element>
+        <element id="eip4d" kind="form" label="New account">
+            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu"/>
+            <link type="target" ref="outline/SalesQuickCreate"/>
+        </element>
+        <element id="e9isd" kind="form" label="Add to list">
+            <interaction>several accounts put on a list of Marketing, with what shows that they agreed</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/Accounts.xml#AccountAddToList"/>
+        </element>
+        <element id="e8xg8" kind="link" label="Duplicates">
+            <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
+            <link type="target" ref="outline/MergeAccounts"/>
+        </element>
+    </section>
+</screen-outline>

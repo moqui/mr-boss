@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Payslips" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What an approved run gives each person, for payroll. Employees find their own on their self-service
+        page.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Payroll/Payslips.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Payroll/PayslipDetail.xml"/>
+    <section id="s4l3l" title="Payslips">
+        <element id="ebuqk" kind="table" label="Payslips">
+            <shows>each with period, pay date, gross and net; also corrections, and pay records of an earlier
+                program</shows>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/Payslips.xml#FindPayslips"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/Payslips.xml#SlipList"/>
+        </element>
+        <element id="eezr4" kind="table" label="Pay breakdown, Inputs paid">
+            <shows>each line with how it was worked out, the hours, leave and claims behind it, and how it was
+                paid</shows>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#SlipLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#InputList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#SlipObligations"/>
+        </element>
+        <element id="e98p6" kind="table" label="Year to date">
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#YearToDateLines"/>
+        </element>
+        <element id="ezzcn" kind="button" label="Issue">
+            <response>the statement is made once and kept, and the employee is told that it is there, without an
+                amount; a slip of a preview is never issued</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#IssuePayslip"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#issuePayslip:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#statementFile:any"/>
+        </element>
+        <element id="ezf75" kind="form" label="Correct">
+            <shows>the slip and its corrections, and what they come to together</shows>
+            <interaction>what changed, and the pay date</interaction>
+            <response>a pay run of its own works out the difference and is approved like any other; the slip stays
+                as it was</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#arhc8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#CorrectPay"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#ChainList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#createCorrection:any"/>
+        </element>
+        <element id="ed6z9" kind="link" label="Files">
+            <shows>for payroll, never shown to the employee</shows>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

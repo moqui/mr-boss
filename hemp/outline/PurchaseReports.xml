@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Purchasing reports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Each report tells as of when it is and what it leaves out, and can be printed or taken out as a
+        file. Amounts of different kinds or currencies are never added together.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Performance.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Performance/Spend.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Performance/Commitments.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Performance/ProcurementTracker.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Performance/PurchaseHistory.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Performance/SupplierStatement.xml"/>
+    <link type="code" file="template/PurchasingReportParts.xml"/>
+    <section id="srli4" title="Purchasing reports">
+        <element id="e08in" kind="table" label="Spend">
+            <shows>what was ordered, received, billed and paid, by supplier, product or month</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Spend.xml#SpendOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Spend.xml#SpendTotals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Spend.xml#SpendRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/Spend.xml#exportCsv:get"/>
+        </element>
+        <element id="egjop" kind="table" label="Commitments">
+            <shows>what requests and orders hold of the budget and what bills used of it, each amount once</shows>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a4ct7"/>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Commitments.xml#CommitmentsOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Commitments.xml#CommitmentTotals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Commitments.xml#CommitmentsRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/Commitments.xml#exportCsv:get"/>
+        </element>
+        <element id="e7ulg" kind="table" label="Procurement tracker">
+            <shows>each line from its request over quotes, award and order to receipt, inspection, bill and
+                payment</shows>
+            <link type="designs" ref="story/SourceSupplies#aangn"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ProcurementTracker.xml#ProcurementTrackerOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ProcurementTracker.xml#ProcurementTrackerRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/ProcurementTracker.xml#exportCsv:get"/>
+        </element>
+        <element id="e9d8v" kind="table" label="Purchase history">
+            <shows>the prices a product was quoted, ordered and billed at, with supplier, date and quantity</shows>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/PurchaseHistory.xml#PurchaseHistoryOptions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/PurchaseHistory.xml#exportCsv:get"/>
+        </element>
+        <element id="eu1i5" kind="table" label="Supplier statement">
+            <shows>for who may read finance, the bills, credits and payments of a supplier with the balance before
+                and after</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/SupplierStatement.xml#SupplierStatementOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/SupplierStatement.xml#StatementBalances"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/SupplierStatement.xml#SupplierStatementRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/SupplierStatement.xml#exportCsv:get"/>
+        </element>
+    </section>
+</screen-outline>

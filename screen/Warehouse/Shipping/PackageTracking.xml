@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     each named), and RecordDelivery records a delivery with no carrier event, with who received it or the evidence
     (record#PackageDelivery), which delivers the shipment once every package is. Tracking never reships anything. Incoming
     and return deliveries go through Receive and ReturnReceipt. -->
+<!-- hemp: mr-boss:outline/PackageTracking -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Package tracking" default-menu-index="4">
@@ -51,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-gutter-sm">
             <label text="Package tracking" type="h5"/>
             <container-dialog id="TrackingFindDialog" button-text="Find" icon="sym_o_search" title="Find packages" width="520">
+                <!-- hemp: mr-boss:outline/PackageTracking#er3fx -->
                 <form-single name="TrackingFind" transition="." map="{show:show || 'due', carrierPartyId:carrierPartyId,
                         trackingCode:trackingCode, shipmentId:shipmentId}">
                     <field name="show">
@@ -91,10 +93,12 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <label type="p" style="m-muted" text="${trackingRowsCount} package${trackingRowsCount == 1 ? '' : 's'} ·
                 ${showOptions.find(row =&gt; row.value == (show || 'due')).label}"/>
+        <!-- hemp: mr-boss:outline/PackageTracking#er3fx -->
         <form-list name="TrackingList" list="trackingRows" skip-form="true" paginate="true">
             <row-selection id-field="shipmentId" parameter="selectedShipmentIds" list-mode="true" condition="canShip">
                 <action>
                     <dialog button-text="Refresh tracking" title="Refresh the chosen shipments' tracking"/>
+                    <!-- hemp: mr-boss:outline/PackageTracking#etl27 -->
                     <form-single name="RefreshTrackingForm" transition="trackPackages">
                         <field name="submit">
                             <default-field title="">
@@ -153,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="RecordDelivery_${shipmentId}_${shipmentPackageSeqId}" button-text="Record delivery"
                             icon="sym_o_done_all" title="Record the delivery of package ${shipmentPackageSeqId} of ${shipmentId}"
                             width="520">
+                        <!-- hemp: mr-boss:outline/PackageTracking#e7a8r -->
                         <form-single name="RecordDeliveryForm" transition="recordDelivery"
                                 map="{shipmentId:shipmentId, shipmentPackageSeqId:shipmentPackageSeqId,
                                     operationKey:'delivery-' + shipmentId + '-' + shipmentPackageSeqId + '-' + pageKey}">

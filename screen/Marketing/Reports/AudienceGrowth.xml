@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     organization (or one), from its evidenced consent records: opening and closing subscribers, grants, a merge's carried grants apart,
     withdrawals, expired requests, pending requests and members now; the reasons people gave for leaving; the reach across the lists
     (each person once) and the suppressions in force, apart. A report reader's; Mantle checks again. CSV of each list; print. -->
+<!-- hemp: mr-boss:outline/MarketingReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Audience growth" default-menu-index="3" menu-image="sym_o_group_add" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -65,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="." text="Print" icon="sym_o_print" target-window="_blank" condition="report" parameter-map="printParameters"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/MarketingReports#eaqj3 -->
         <form-single name="ReportOptions" transition="." map="optionValues">
             <field name="organizationPartyId">
                 <default-field title="Organization"><drop-down allow-empty="true">
@@ -94,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box condition="listRows.length">
                     <box-header title="Changes by list"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MarketingReports#e1cga -->
                         <form-list name="AudienceChanges" list="listRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="listName"><default-field title="List"><display/></default-field></field>
                             <field name="openingCount" align="right"><default-field title="Opening"><display/></default-field></field>
@@ -114,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box condition="reasonRows.length">
                     <box-header title="Why people leave"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MarketingReports#e1cga -->
                         <form-list name="OptOutReasons" list="reasonRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="reason"><default-field title="Reason"><display/></default-field></field>
                             <field name="listName"><default-field title="List"><display/></default-field></field>

@@ -31,11 +31,13 @@ along with this software (see the LICENSE.md file). If not, see
     second POST changes nothing; it needs no session token, as a mail provider's POST has none. A GET of /u/<token>/oneClick
     (a mail program that opens the URL) goes to the page. The token is the capability on every call, so the page's own posts
     need no session token either. -->
+<!-- hemp: mr-boss:outline/EmailPreferencesPage -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-include="false" default-menu-title="Email preferences" render-modes="vue,qvue,tui" server-static="vue,qvue">
 
     <!-- what the page shows: the organization, the token's list and the party's status on it, the masked address, the
         organization's other lists the party is on (resolve#UnsubscribeToken, read only) -->
+    <!-- hemp: mr-boss:outline/EmailPreferencesPage#e5rtt -->
     <transition name="state" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.party.ConsentServices.resolve#UnsubscribeToken').parameters({token: token || ''}).call()
@@ -50,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- Confirm: this list (choice=list) or all marketing email of the organization (choice=all), with the reason; with the
         verification email's verifyCode, the confirmation of an unsubscribe that waits for it -->
+    <!-- hemp: mr-boss:outline/EmailPreferencesPage#e6e6k -->
     <transition name="unsubscribe" method="post" require-session-token="false">
         <actions><script><![CDATA[
             let baseUrl = null
@@ -65,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <!-- the lists one by one (listChoices as JSON: [{contactListId, subscribed}]), and Resubscribe, the done page's undo -->
+    <!-- hemp: mr-boss:outline/EmailPreferencesPage#e5rtt -->
     <transition name="preferences" method="post" require-session-token="false">
         <actions><script><![CDATA[
             let choices = []
@@ -84,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- RFC 8058: the one-click POST of a mail provider, List-Unsubscribe=One-Click, to /u/<token> (the route's post-transition)
         or /u/<token>/oneClick -->
+    <!-- hemp: mr-boss:outline/EmailPreferencesPage#e6e6k -->
     <transition name="oneClick" method="post" require-session-token="false">
         <actions><script><![CDATA[
             const field = context.get('List-Unsubscribe') || context.get('listUnsubscribe') || ''

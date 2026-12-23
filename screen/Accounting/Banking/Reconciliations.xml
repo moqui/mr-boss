@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The statement sessions (style-guide §3.2 List): each bank statement with its period, balances, cleared total and
     the difference still to explain (ironstone.accounting.BankServices.find#Reconciliations), and Start a statement
     (mantle.account.ReconciliationServices.create#Reconciliation), which opens its ReconciliationDetail. -->
+<!-- hemp: mr-boss:outline/BankReconciliation -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Statements"
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/BankReconciliation#ey896 -->
     <transition name="createReconciliation">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.create#Reconciliation" out-map="created"
@@ -67,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="primary"
                                 disable-condition="!canReconcile"
                                 disable-message="Needs bank reconciliation access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/BankReconciliation#ey896 -->
                             <form-single name="StartReconciliation" transition="createReconciliation">
                                 <field name="organizationPartyId" from="organizationPartyId">
                                     <default-field>
@@ -137,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Statements"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/BankReconciliation#eoyor -->
                         <form-list name="Reconciliations" list="records" skip-form="true" paginate="true" header-dialog="true">
                             <field name="organizationPartyId">
                                 <header-field>

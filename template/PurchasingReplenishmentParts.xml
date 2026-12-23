@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     - storeRule: a product's reorder rule at a facility, its levels, method and snooze, after the facility's check with the
       stock planner's capability (stockPolicy), through Warehouse's mantle.facility.FacilityServices.store#ProductFacilityPolicy,
       which checks STOCK_POLICY_PLAN and the organization again. -->
+<!-- hemp: mr-boss:outline/Replenishment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="choices" read-only="true">

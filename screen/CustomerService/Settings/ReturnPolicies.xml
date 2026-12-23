@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     the administrator's (RETURN_POLICY_EDIT); ReturnReasons, the organization's dated row per return reason (save#ReturnReason);
     and ReturnPolicyPreview (evaluate#ReturnPolicy): an order's lines against the policies now. With no policy a return is
     manual review; a return keeps the row it was evaluated against. -->
+<!-- hemp: mr-boss:outline/ReturnPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Return policies" default-menu-index="12">
     <parameter name="organizationPartyId"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/ReturnPolicies#emqcz -->
     <transition name="savePolicy">
         <actions>
             <set field="multi" from="(value) =&gt; Array.isArray(value) ? value.join(',') : (value ?? '')"/>
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReturnPolicies#emqcz -->
     <transition name="endPolicy">
         <actions>
             <service-call name="mantle.order.ReturnPolicyServices.save#Policy"
@@ -55,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReturnPolicies#etzj1 -->
     <transition name="saveReason">
         <actions>
             <service-call name="mantle.order.ReturnPolicyServices.save#ReturnReason"
@@ -67,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReturnPolicies#e8krh -->
     <transition name="previewPolicy">
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="previewOrderId"/></default-response>
     </transition>
@@ -105,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-dialog id="NewReturnPolicy" button-text="New policy" type="primary" icon="sym_o_add" title="New return policy"
                 width="720" disable-condition="!cfg.canEdit"
                 disable-message="Needs return policy editing access, which an administrator can grant.">
+            <!-- hemp: mr-boss:outline/ReturnPolicies#emqcz -->
             <form-single name="NewReturnPolicyForm" transition="savePolicy" map="newPolicy" extends="component://mr-boss/screen/CustomerService/Settings/ReturnPolicies.xml#ReturnPolicyEditForm"/>
         </container-dialog>
         <section-iterate name="ReturnPolicyList" list="policies" entry="policy">
@@ -134,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Return reasons"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/ReturnPolicies#etzj1 -->
                 <form-list name="ReturnReasonRows" list="reasons" skip-form="true" paginate="false">
                     <field name="reasonText"><default-field title="Reason"><display/></default-field></field>
                     <field name="customerLabel"><default-field title="Customer label"><display/></default-field></field>
@@ -147,6 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-dialog id="SaveReturnReason" button-text="Set a reason" type="default" title="A return reason" width="560"
                 disable-condition="!cfg.canEdit"
                 disable-message="Needs return policy editing access, which an administrator can grant.">
+            <!-- hemp: mr-boss:outline/ReturnPolicies#etzj1 -->
             <form-single name="SaveReturnReasonForm" transition="saveReason"
                     map="{organizationPartyId:cfg.organizationPartyId, customerVisible:'Y'}">
                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -179,6 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Policy preview"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/ReturnPolicies#e8krh -->
                 <form-single name="ReturnPolicyPreview" transition="previewPolicy"
                         map="{organizationPartyId:cfg.organizationPartyId, previewOrderId:previewOrderId}">
                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -190,6 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="strong" text="${preview.outcomeText}"/>
                         <label type="p" style="text-caption m-muted" text="${[ec.resource.expand('authorization valid until $' + '{when}', '', {when: preview.expireText}),
                                 preview.feeText, preview.approvalText].join(' · ')}"/>
+                        <!-- hemp: mr-boss:outline/ReturnPolicies#e8krh -->
                         <form-list name="ReturnPolicyPreviewLines" list="preview.lineRows" skip-form="true" paginate="false">
                             <field name="productText"><default-field title="Product"><display/></default-field></field>
                             <field name="policyName"><default-field title="Policy"><display/></default-field></field>
@@ -206,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- ReturnPolicyEdit, the form a new policy and a change extend (never shown itself) -->
         <section name="ReturnPolicyEditBase" condition="false">
             <widgets>
+                <!-- hemp: mr-boss:outline/ReturnPolicies#emqcz -->
                 <form-single name="ReturnPolicyEditForm" transition="savePolicy">
                     <field name="returnPolicyId"><default-field><hidden/></default-field></field>
                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>

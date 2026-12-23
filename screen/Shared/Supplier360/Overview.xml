@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/SupplierRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Overview &amp; contacts" default-menu-index="1">
     <widgets>
         <container-row>
@@ -23,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{partyId:vendorPartyId}"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierRecord#e6n33 -->
                         <form-list name="SupplierContacts" list="contactRows" skip-form="true" skip-header="true" paginate="false">
                             <field name="kindLabel">
                                 <default-field>
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Addresses"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierRecord#e6n33 -->
                         <form-list name="SupplierAddresses" list="addressRows" skip-form="true" skip-header="true" paginate="false">
                             <field name="address1">
                                 <default-field>
@@ -79,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Roles"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierRecord#e6n33 -->
                         <form-list name="SupplierRoles" list="roleRows" skip-form="true" skip-header="true" paginate="false">
                             <field name="roleTypeId">
                                 <default-field>

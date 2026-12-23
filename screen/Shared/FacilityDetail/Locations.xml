@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     state (ironstone.warehouse.FacilityServices.get#FacilityLocations). A facility
     administrator adds and edits locations, sets a type's status, and closes a location (Mantle's close#FacilityLocation,
     which refuses while stock or open work is there, naming each) or reopens it. -->
+<!-- hemp: mr-boss:outline/FacilitySetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Locations"
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="includeClosed"/>
     <parameter name="pageIndex"/>
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
+    <!-- hemp: mr-boss:outline/FacilitySetup#egd9i -->
     <transition name="storeLocation">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FacilitySetup#edcim -->
     <transition name="closeLocation">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -57,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FacilitySetup#edcim -->
     <transition name="reopenLocation">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -69,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FacilitySetup#e3nho -->
     <transition name="storeLocationType">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -104,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Location types"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/FacilitySetup#e3nho -->
                         <form-list name="LocationTypes" list="locationTypeList" skip-form="true" paginate="false">
                             <field name="typeText">
                                 <default-field title="Type">
@@ -127,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             icon="sym_o_edit"
                                             title="Status of stock put in a ${typeText} location"
                                             condition="canEdit">
+                                        <!-- hemp: mr-boss:outline/FacilitySetup#e3nho -->
                                         <form-single name="EditLocationType" transition="storeLocationType">
                                             <field name="facilityId" from="facilityId">
                                                 <default-field>
@@ -184,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="New location"
                                 width="720"
                                 condition="canEdit">
+                            <!-- hemp: mr-boss:outline/FacilitySetup#egd9i -->
                             <form-single name="NewLocation" transition="storeLocation">
                                 <field name="facilityId" from="facilityId">
                                     <default-field>
@@ -305,6 +313,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{kind:'location', facilityId:facilityId, renderMode:'html-print'}"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/FacilitySetup#egd9i -->
                         <form-list name="Locations"
                                 list="locationList"
                                 skip-form="true"
@@ -385,6 +394,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             title="Edit location ${locationSeqId}"
                                             width="720"
                                             condition="canEdit &amp;&amp; !closed">
+                                        <!-- hemp: mr-boss:outline/FacilitySetup#egd9i -->
                                         <form-single name="EditLocation" transition="storeLocation">
                                             <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
                                             <field name="facilityId" from="facilityId">
@@ -511,6 +521,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label text="A location closes only when no stock, equipment, container, open pick, open
                                             count or product location policy is there. Move what is there first."
                                                 type="p"/>
+                                        <!-- hemp: mr-boss:outline/FacilitySetup#edcim -->
                                         <form-single name="CloseLocation" transition="closeLocation">
                                             <field name="facilityId" from="facilityId">
                                                 <default-field>
@@ -540,6 +551,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             icon="sym_o_undo"
                                             title="Reopen location ${locationSeqId}"
                                             condition="canEdit &amp;&amp; closed">
+                                        <!-- hemp: mr-boss:outline/FacilitySetup#edcim -->
                                         <form-single name="ReopenLocation" transition="reopenLocation">
                                             <field name="facilityId" from="facilityId">
                                                 <default-field>

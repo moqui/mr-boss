@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     Customer360; impl-customer-service P3): the customer's contact mechanisms and the people who are its contacts (each
     opening Customer Service's ContactDetail), its identifications (masked, to a RECEIVABLE_EDIT holder only, SEC-BAP-98) and tax registrations read only, and its held orders.
     Payment details never show here. -->
+<!-- hemp: mr-boss:outline/CustomerCare -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview" default-menu-index="1">
     <parameter name="customerPartyId"/>
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Contact information"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerCare#ewpzp -->
                                 <form-list name="ServiceCustomerContacts" list="customerDetail.contacts" skip-form="true"
                                         paginate="false">
                                     <field name="kindText"><default-field title="Kind"><display/></default-field></field>
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Contacts · ${customerDetail.people.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerCare#ewpzp -->
                                 <form-list name="ServiceCustomerPeople" list="customerDetail.people" skip-form="true"
                                         paginate="false">
                                     <field name="name">
@@ -90,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Identifications and tax registrations"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerCare#ewpzp -->
                                 <form-list name="ServiceCustomerIdentifications" list="customerDetail.identifications"
                                         skip-form="true" paginate="false">
                                     <field name="typeText"><default-field title="Type"><display/></default-field></field>
@@ -100,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <column><field-ref name="value"/></column>
                                     </columns>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/CustomerCare#ewpzp -->
                                 <form-list name="ServiceCustomerTax" list="customerDetail.taxRows" skip-form="true"
                                         paginate="false">
                                     <field name="authorityText"><default-field title="Tax authority"><display/></default-field></field>

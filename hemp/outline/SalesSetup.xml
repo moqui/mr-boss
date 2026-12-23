@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Sales settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What an organization sets before it sells, and what is still missing.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Settings/Readiness.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml"/>
+    <section id="skewj" title="Sales settings">
+        <element id="e1xhv" kind="table" label="Setup readiness">
+            <shows>each check with what was found</shows>
+            <interaction>the place where it is put right opened</interaction>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Readiness.xml#ReadinessFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Readiness.xml#ReadinessRows"/>
+        </element>
+        <element id="eagdf" kind="form" label="Publish new defaults">
+            <interaction>how long quotes hold, when customers are reminded, which team and facility are taken, how
+                customers are told of orders and invoices, above which amount an online acceptance needs a sign-in; from
+                a day on, with the reason</interaction>
+            <response>tried out first, if wanted, without publishing</response>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#PublishDefaults"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#publishDefaults:any"/>
+        </element>
+        <element id="emnud" kind="table" label="In effect, Scheduled and earlier">
+            <shows>what holds today, and what held or will hold with the reason</shows>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#DefaultsFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#DefaultsInEffect"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#DefaultsVersions"/>
+        </element>
+        <element id="euqcs" kind="form" label="Commercial revision">
+            <shows>whether only changes the customer would see make a new version of a quote; without it no quote
+                can be issued</shows>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#CommercialRevision"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/SalesDefaults.xml#setCommercialRevision:any"/>
+        </element>
+    </section>
+</screen-outline>

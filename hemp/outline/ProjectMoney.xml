@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Money of a project" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For those who manage money; anyone else is told so.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/EstimatePrint.xml"/>
+    <section id="stl9p" title="Money of a project">
+        <element id="ev96i" kind="table" label="Budget and actuals">
+            <shows>the value of the work, how much of the budget is used, invoiced and not billed yet</shows>
+            <interaction>how it is billed and the budget in hours and money</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#BudgetActuals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#EditBudget"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#saveBudget:any"/>
+        </element>
+        <element id="eyk7z" kind="form" label="Send estimate, Print estimate">
+            <interaction>how far the work is broken down in it, and a message</interaction>
+            <response>it is kept with the project and the customer is asked to approve it, in place of one sent
+                before; the project's open orders are proposals until they do. Then the project and its orders are
+                approved</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ad176"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#SendEstimate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#sendEstimate:any"/>
+        </element>
+        <element id="e6do7" kind="table" label="Commercial, Milestone billing">
+            <shows>the lines of a sales order the project fulfills, and what share of them each milestone bills</shows>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
+            <link type="target" ref="outline/OrderRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#CommercialLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#LinkOrderLine"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#MilestoneBilling"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#linkOrderLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#orderLineSearch:any"/>
+        </element>
+        <element id="ed4z3" kind="button" label="Create invoice">
+            <link type="designs" ref="mr-mantle:story/RunProjects#aoxog"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8"/>
+            <link type="target" ref="outline/UnbilledWork"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#UnbilledBox"/>
+        </element>
+        <element id="e23mt" kind="table" label="Invoices, Expenses, Maintenance, Rates">
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/InvoiceRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#ProjectInvoices"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#ProjectExpenses"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#ProjectMaintenance"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#ProjectMoneyRates"/>
+        </element>
+    </section>
+</screen-outline>

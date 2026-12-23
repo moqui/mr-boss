@@ -17,10 +17,12 @@ along with this software (see the LICENSE.md file). If not, see
     PurchasePolicy's), RequestPurposes (RequestCategory, editable rows: ironstone.purchasing.SettingsServices.
     store#RequestPurpose) and SupplierClassifications (PartyClassification of PcltSupplierCategory, editable rows:
     store#SupplierCategory), all read by get#PurchasingSettings. Writes need PURCHASE_POLICY_EDIT. -->
+<!-- hemp: mr-boss:outline/PurchasingSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="1">
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PurchasingSettings#e9q9p -->
     <transition name="storePurpose">
         <actions>
             <service-call name="ironstone.purchasing.SettingsServices.store#RequestPurpose"
@@ -31,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingSettings#e9q9p -->
     <transition name="storeCategory">
         <actions>
             <service-call name="ironstone.purchasing.SettingsServices.store#SupplierCategory"
@@ -60,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Settings"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PurchasingSettings#e8vjo -->
                         <form-list name="SettingsLinks" list="settingsRows" skip-form="true" paginate="false">
                             <field name="area">
                                 <conditional-field condition="url" title="Area">
@@ -92,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewPurposeDialog" button-text="New purpose" icon="sym_o_add" width="640"
                                 title="New request purpose" disable-condition="!canEdit"
                                 disable-message="Needs purchasing settings access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/PurchasingSettings#e9q9p -->
                             <form-single name="NewPurpose" transition="storePurpose">
                                 <field name="description">
                                     <default-field title="Purpose">
@@ -122,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PurchasingSettings#e9q9p -->
                         <form-list name="RequestPurposes" list="purposeRows" skip-form="true" paginate="false">
                             <field name="description">
                                 <default-field title="Purpose">
@@ -142,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EditPurpose_${requestCategoryId}" button-text="Edit" icon="sym_o_edit"
                                             width="640" title="${ec.l10n.localize('Edit')} ${description}" condition="canEdit">
+                                        <!-- hemp: mr-boss:outline/PurchasingSettings#e9q9p -->
                                         <form-single name="EditPurpose" transition="storePurpose"
                                                 map="{requestCategoryId:requestCategoryId, description:description,
                                                     parentCategoryId:parentCategoryId, responsiblePartyId:responsiblePartyId}">
@@ -189,6 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewCategoryDialog" button-text="New category" icon="sym_o_add" width="640"
                                 title="New supplier category" disable-condition="!canEdit"
                                 disable-message="Needs purchasing settings access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/PurchasingSettings#e9q9p -->
                             <form-single name="NewCategory" transition="storeCategory">
                                 <field name="description">
                                     <default-field title="Category">
@@ -216,6 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PurchasingSettings#e9q9p -->
                         <form-list name="SupplierClassifications" list="categoryRows" skip-form="true" paginate="false">
                             <field name="description">
                                 <default-field title="Category">
@@ -236,6 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EditCategory_${partyClassificationId}" button-text="Edit"
                                             icon="sym_o_edit" width="640" title="${ec.l10n.localize('Edit')} ${description}" condition="canEdit">
+                                        <!-- hemp: mr-boss:outline/PurchasingSettings#e9q9p -->
                                         <form-single name="EditCategory" transition="storeCategory"
                                                 map="{partyClassificationId:partyClassificationId, description:description,
                                                     parentClassificationId:parentClassificationId, standardCode:standardCode}">

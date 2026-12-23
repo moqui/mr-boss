@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Overview of a work order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What the work is, who does it and when, and what belongs to it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Files.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Conversation.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/History.xml"/>
+    <link type="code" file="template/MaintenanceWorkOrderParts.xml"/>
+    <link type="code" file="template/WorkRequirementParts.xml"/>
+    <section id="s8w8m" title="Overview of a work order">
+        <element id="epdp1" kind="form" label="Work">
+            <shows>what it is for, how severe and urgent, the procedure as it was when the work was made from it,
+                and the cost center and project it is charged to</shows>
+            <interaction>corrected by a planner or supervisor</interaction>
+            <response>once the work is approved, only a supervisor changes the estimated hours</response>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Overview.xml#WorkFacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Overview.xml#WorkHeaderEdit"/>
+        </element>
+        <element id="enecv" kind="form" label="Team and technicians">
+            <shows>the technicians in the order they fit: free hours by their schedule and leave, skill, certificate
+                and team</shows>
+            <interaction>the team, the technicians and the time</interaction>
+            <response>they are told. A certificate that is missing or has run out is pointed out, or the assignment
+                is refused, as the organization decided</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm"/>
+            <link type="designs" ref="story/DispatchMaintenance#agq20"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Overview.xml#AssignmentRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Overview.xml#AssignScheduleForm"/>
+        </element>
+        <element id="ej4u4" kind="table" label="Fulfills">
+            <shows>the requirements the work meets, such as a test by a standard</shows>
+            <interaction>one linked, added or taken off, by a planner or supervisor</interaction>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+        </element>
+        <element id="emkwh" kind="table" label="Follow-up tasks">
+            <link type="designs" ref="story/WorkOnRecord#a3kjj"/>
+            <link type="target" ref="outline/WorkItemRecord"/>
+        </element>
+        <element id="eqjao" kind="table" label="Files, Conversation, History">
+            <shows>beside messages and files, who changed the status, priority, estimate or the equipment, and
+                when</shows>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="target" ref="outline/RecordParts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/History.xml#HistoryRows"/>
+        </element>
+    </section>
+</screen-outline>

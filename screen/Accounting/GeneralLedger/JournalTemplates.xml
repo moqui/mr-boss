@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Journal templates (design-accounting §8 JournalTemplates; AC-13): versioned recurring entries. A draft template's
     lines are edited, then it is validated and published; a published version is immutable, and a change is a new
     version from a date. A published template makes a draft journal entry, with the amounts of its amount parameters. -->
+<!-- hemp: mr-boss:outline/EntryTemplates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Journal templates"
         default-menu-index="5"
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/EntryTemplates#efgw8 mr-boss:outline/EntryTemplates#ey9n0 -->
     <transition name="saveTemplate">
         <actions>
             <service-call name="mantle.ledger.JournalServices.store#Template" in-map="context" out-map="result"/>
@@ -33,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EntryTemplates#eqcv5 -->
     <transition name="fromTemplate">
         <actions>
             <!-- the amount form-list posts parameterName_N and parameterValue_N for each amount parameter -->
@@ -49,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EntryTemplates#e5mw0 -->
     <transition name="line">
         <actions>
             <service-call name="mantle.ledger.JournalServices.store#TemplateLine" in-map="context" out-map="result"/>
@@ -56,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EntryTemplates#ey9n0 -->
     <transition name="publish">
         <actions>
             <service-call name="mantle.ledger.JournalServices.publish#Template" in-map="context" out-map="result"/>
@@ -63,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EntryTemplates#e5mw0 -->
     <transition name="removeTemplateLine">
         <actions>
             <service-call name="mantle.ledger.JournalServices.delete#TemplateLine" in-map="context" out-map="result"/>
@@ -104,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New journal template"
                         disable-condition="!canPost"
                         disable-message="Needs general ledger posting access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/EntryTemplates#efgw8 -->
                     <form-single name="TemplateHeader" transition="saveTemplate">
                         <field name="organizationPartyId" from="organizationPartyId">
                             <default-field title="Organization">
@@ -163,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
         <section-include name="FindRecords" location="component://mr-boss/template/AccountingParts.xml"/>
+        <!-- hemp: mr-boss:outline/EntryTemplates#efgw8 -->
         <form-list name="Records"
                 list="records"
                 skip-form="true"
@@ -260,6 +268,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         icon="sym_o_add"
                                         title="Add a line to ${selectedName}"
                                         condition="!isPublished">
+                                    <!-- hemp: mr-boss:outline/EntryTemplates#e5mw0 -->
                                     <form-single name="AddTemplateLine" transition="line">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field>
@@ -336,6 +345,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         icon="sym_o_difference"
                                         title="A new version of ${selectedName}"
                                         condition="isPublished">
+                                    <!-- hemp: mr-boss:outline/EntryTemplates#ey9n0 -->
                                     <form-single name="NewTemplateVersion" transition="saveTemplate" map="template">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field>
@@ -376,6 +386,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="This template has no lines yet. Add them from More, Add line."
                         type="p"
                         condition="!templateLines.length"/>
+                <!-- hemp: mr-boss:outline/EntryTemplates#e5mw0 -->
                 <form-list name="TemplateLines" list="templateLines" skip-form="true" paginate="false">
                     <field name="glAccountId">
                         <default-field title="Account">
@@ -404,6 +415,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_edit"
                                     title="Edit line ${entrySeqId} of ${selectedName}"
                                     condition="!isPublished &amp;&amp; canPost">
+                                <!-- hemp: mr-boss:outline/EntryTemplates#e5mw0 -->
                                 <form-single name="EditTemplateLine" transition="line" extends="AddTemplateLine">
                                     <field name="entrySeqId" from="entrySeqId">
                                         <default-field>
@@ -452,6 +464,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Make a draft entry" type="h6"/>
                         <section name="CreateWithAmounts" condition="templateAmountParameters.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/EntryTemplates#eqcv5 -->
                                 <form-list name="TemplateAmounts"
                                         list="templateAmountParameters"
                                         transition="fromTemplate"

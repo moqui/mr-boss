@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     refuse and the notification settings. The current user's own notifications only, through
     org.moqui.ui.NotificationServices; the rows are decorated by ironstone.commons.CommonsServices.decorate#Notifications. The
     reading pane from 1440 px comes later. -->
+<!-- hemp: mr-boss:outline/NotificationCenter -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Notifications" default-menu-index="9" menu-image="sym_o_notifications" menu-image-type="icon">
 
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="text"/>
 
     <!-- a row opens its link in the canvas (or another page) and is read -->
+    <!-- hemp: mr-boss:outline/NotificationCenter#eefp7 -->
     <transition name="openNotification">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Standard's and the terminal's title (DC-UI-042), and the drawer's in the terminal (transition-include): a post, as Mark read is, that reads the row and opens its record under /apps, or the center
         with the notice of a record that is gone; a link out of the shell goes as it is -->
+    <!-- hemp: mr-boss:outline/NotificationCenter#eefp7 -->
     <transition name="openRead">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
@@ -57,25 +60,30 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the others change the list, which shows again -->
+    <!-- hemp: mr-boss:outline/NotificationCenter#egidx -->
     <transition name="markRead">
         <service-call name="ironstone.commons.CommonsServices.mark#NotificationsRead" in-map="{notificationMessageId:notificationMessageId}"/>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/NotificationCenter#egidx -->
     <transition name="markAllRead">
         <service-call name="ironstone.commons.CommonsServices.mark#InboxRead" in-map="{inboxEnumId:(inboxEnumId || 'NinNotifications')}" out-map="readOut"/>
         <actions><message type="success">${readOut.viewedCount || 0} marked read</message></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
     <transition name="approve">
         <service-call name="org.moqui.ui.NotificationServices.approve#NotificationMessage" in-map="{notificationMessageId:notificationMessageId}"/>
         <actions><message type="success">Approved</message></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
     <transition name="approveSelected">
         <service-call name="ironstone.commons.CommonsServices.approve#Notifications" in-map="{notificationMessageId:notificationMessageId}" out-map="approveOut"/>
         <actions><message type="success">${approveOut.approvedCount} approved</message></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/NotificationCenter#efvv0 -->
     <transition name="refuse">
         <service-call name="org.moqui.ui.NotificationServices.refuse#NotificationMessage" in-map="{notificationMessageId:notificationMessageId, reason:reason}"/>
         <actions><message type="success">Refused</message></actions>
@@ -207,6 +215,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <row-col md="9" sm="8">
                 <!-- the find: two or three filters are used all the time, so a find form above the lists -->
+                <!-- hemp: mr-boss:outline/NotificationCenter#ezvhe -->
                 <form-single name="NotificationFind" transition=".">
                     <field name="inboxEnumId"><default-field><hidden/></default-field></field>
                     <field name="reasonEnumId"><default-field title="Reason">
@@ -232,10 +241,11 @@ along with this software (see the LICENSE.md file). If not, see
                     other notification of the app's kinds in the box below -->
                 <section name="ApprovalsSection" condition="!isUpdates"><widgets>
                     <container-box type="info"><box-header title="${topicFilter ? 'Approve here' : 'Approvals waiting'}"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
                         <form-list name="ApprovalList" list="approvalList" transition="approveSelected" multi="true" skip-header="false" paginate="false"
                                 row-open-field="titleText">
                             <row-selection id-field="notificationMessageId" list-mode="true">
-                                <action><form-single name="ApproveSelectedForm" transition="approveSelected">
+                                <action><!-- hemp: mr-boss:outline/NotificationCenter#emkq9 --><form-single name="ApproveSelectedForm" transition="approveSelected">
                                     <field name="approveButton"><default-field title="Approve selected"><submit/></default-field></field>
                                     <field-layout><field-row-big><field-ref name="approveButton"/></field-row-big></field-layout>
                                 </form-single></action>
@@ -261,6 +271,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <section name="RefuseReason" condition="refuseReasonRequired"><widgets>
                                         <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" type="danger" width="440" title="Refuse">
                                             <label type="p" text="${titleText}" style="text-body2"/>
+                                            <!-- hemp: mr-boss:outline/NotificationCenter#efvv0 -->
                                             <form-single name="RefuseForm" transition="refuse">
                                                 <field name="notificationMessageId"><default-field><hidden/></default-field></field>
                                                 <field name="reason"><default-field title="Reason"><text-area rows="3" cols="50"/></default-field></field>
@@ -299,10 +310,11 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- everything else; on an app's Approvals, every other notification of the app's kinds: those decided on their own
                     record (a bill, a payment run, an order held for credit), the ones read or already decided, and their outcomes -->
                 <container-box><box-header title="${topicFilter &amp;&amp; !isUpdates ? 'Other notifications of these kinds' : (isUpdates ? 'Updates' : 'Notifications')}"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/NotificationCenter#eefp7 -->
                     <form-list name="NotificationList" list="notificationList" transition="markRead" multi="true" paginate="true"
                             row-open-field="titleText">
                         <row-selection id-field="notificationMessageId" list-mode="true">
-                            <action><form-single name="MarkSelectedReadForm" transition="markRead">
+                            <action><!-- hemp: mr-boss:outline/NotificationCenter#egidx --><form-single name="MarkSelectedReadForm" transition="markRead">
                                 <field name="markButton"><default-field title="Mark read"><submit/></default-field></field>
                                 <field-layout><field-row-big><field-ref name="markButton"/></field-row-big></field-layout>
                             </form-single></action>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Lines and sources of an invoice or bill" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The tabs an invoice and a supplier's bill have in common.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Payments.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Orders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Shipments.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Budget.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/GeneralLedger.xml"/>
+    <section id="s7xpg" title="Lines and sources of an invoice or bill">
+        <element id="ejsc8" kind="table" label="Items and taxes">
+            <interaction>a line of a draft added, changed or removed, with its type, product, quantity and
+                amount</interaction>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#FinanceAddInvoiceItem"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#FinanceEditInvoiceItem"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#FinanceInvoiceItems"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#financeStoreItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml#financeDeleteItem:any"/>
+        </element>
+        <element id="egkla" kind="table" label="Payments and credits">
+            <shows>what was applied to it, and when</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
+            <link type="target" ref="outline/PaymentRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Payments.xml#FinanceInvoicePayments"/>
+        </element>
+        <element id="edxlq" kind="form" label="Apply a credit">
+            <interaction>the credit memo, the amount and a reason</interaction>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#aff4z"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#art4d"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Payments.xml#FinanceApplyCredit"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Payments.xml#financeApplyCredit:any"/>
+        </element>
+        <element id="ea2aq" kind="table" label="Orders, Shipments">
+            <shows>the order lines and shipped or received items it is for; if the supplier sent the bill for an
+                order and its lines are not matched yet, that order</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/OrderRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Orders.xml#FinanceInvoiceOrders"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Shipments.xml#FinanceInvoiceShipments"/>
+        </element>
+        <element id="e7rkh" kind="table" label="Budget details">
+            <shows>which budget and account it counts against, the order it was counted for before, and why a budget
+                was overrun</shows>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg"/>
+            <link type="target" ref="outline/BudgetRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Budget.xml#FinanceInvoiceBudgets"/>
+        </element>
+        <element id="epmk3" kind="table" label="General ledger">
+            <shows>the entries posted from it, for who may read the ledger</shows>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>
+            <link type="target" ref="outline/LedgerEntry"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/GeneralLedger.xml#FinanceInvoiceLedger"/>
+        </element>
+    </section>
+</screen-outline>

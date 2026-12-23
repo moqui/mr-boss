@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     flag and open deals, moved up or down or numbered, renamed, and retired: a stage that holds open deals is retired only with
     the stage they move to (store#Stage, which moves them and leaves closed deals). Nothing is deleted. SALES_CONFIGURE, which
     Mantle checks with the organization. -->
+<!-- hemp: mr-boss:outline/PipelineSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Stages" default-menu-index="2"
         default-menu-include="ec.user.hasPermission('SALES_CONFIGURE')">
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="salesPipelineId"/>
     <parameter name="includeEnded"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
+    <!-- hemp: mr-boss:outline/PipelineSettings#e4nez -->
     <transition name="storePipeline">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#Pipeline" out-map="stored"
@@ -42,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="salesPipelineId"/></default-response>
         <error-response url="."><parameter name="organizationPartyId"/><parameter name="salesPipelineId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/PipelineSettings#e2k93 -->
     <transition name="storeStage">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#Stage" out-map="stored"
@@ -92,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto">
                 <container-dialog id="NewPipelineDialog" button-text="New pipeline" icon="sym_o_add" type="primary" width="560"
                         title="New pipeline" condition="setupFound">
+                    <!-- hemp: mr-boss:outline/PipelineSettings#e4nez -->
                     <form-single name="NewPipeline" transition="storePipeline" map="newPipeline">
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="pipelineName"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -110,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/PipelineSettings#e4nez -->
         <form-single name="StagesFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -129,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box condition="setupFound">
             <box-header title="Pipelines"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/PipelineSettings#e4nez -->
                 <form-list name="PipelineDefinition" list="pipelineList" skip-form="true" paginate="false">
                     <field name="pipelineName">
                         <default-field title="Pipeline">
@@ -145,6 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field title="">
                             <container-dialog id="EditPipeline_${salesPipelineId}" button-text="Edit" icon="sym_o_edit" type="default" width="560"
                                     title="Edit ${pipelineName}" condition="canEdit">
+                                <!-- hemp: mr-boss:outline/PipelineSettings#e4nez -->
                                 <form-single name="EditPipeline" transition="storePipeline"
                                         map="{organizationPartyId:organizationPartyId, salesPipelineId:salesPipelineId, expectedRevision:revision,
                                             pipelineName:pipelineName, description:description, teamPartyId:teamPartyId, defaultFlag:(isDefault ? 'Y' : 'N')}">
@@ -170,6 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="EndPipeline_${salesPipelineId}" button-text="End" icon="sym_o_event_busy" type="default" width="520"
                                     title="End ${pipelineName}" condition="canEdit">
                                 <label type="p" text="A pipeline is ended once no open deal is on its stages; its history stays."/>
+                                <!-- hemp: mr-boss:outline/PipelineSettings#e4nez -->
                                 <form-single name="EndPipeline" transition="storePipeline"
                                         map="{organizationPartyId:organizationPartyId, salesPipelineId:salesPipelineId, expectedRevision:revision, endPipeline:'Y'}">
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -196,6 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewStageDialog" button-text="Add stage" icon="sym_o_add" type="default" width="520"
                         title="Add a stage to ${pipeline?.pipelineName}" disable-condition="!pipeline?.canEdit"
                         disable-message="Needs sales settings access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/PipelineSettings#e2k93 -->
                     <form-single name="NewStage" transition="storeStage" map="newStage">
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="salesPipelineId"><default-field><hidden/></default-field></field>
@@ -210,6 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <label type="p" style="text-caption m-muted q-px-sm" condition="pipeline?.shared &amp;&amp; !pipeline?.canEdit"
                         text="The shared pipeline is changed by an administrator of every organization; create a pipeline of your own to change its stages."/>
+                <!-- hemp: mr-boss:outline/PipelineSettings#e2k93 -->
                 <form-list name="PipelineStages" list="stageList" skip-form="true" paginate="false">
                     <field name="sequenceNum" align="right"><default-field title="Order"><display/></default-field></field>
                     <field name="description"><default-field title="Stage"><display/></default-field></field>
@@ -227,6 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         opportunityStageId:opportunityStageId, expectedRevision:revision, move:'down'}"/>
                             <container-dialog id="EditStage_${opportunityStageId}" button-text="Edit" icon="sym_o_edit" type="default" width="520"
                                     title="Edit ${description}" condition="canEdit">
+                                <!-- hemp: mr-boss:outline/PipelineSettings#e2k93 -->
                                 <form-single name="EditStage" transition="storeStage"
                                         map="{organizationPartyId:organizationPartyId, salesPipelineId:salesPipelineId, opportunityStageId:opportunityStageId,
                                             expectedRevision:revision, description:description, defaultProbability:defaultProbability,
@@ -245,6 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="RetireStage_${opportunityStageId}" button-text="Retire" icon="sym_o_event_busy" type="default" width="560"
                                     title="Retire ${description}" condition="canEdit">
                                 <label type="p" text="${openCount ? description + ' holds ' + openCount + ' open deals: choose the stage they move to. Closed deals keep it.' : 'No open deal is on ' + description + '. Closed deals keep it.'}"/>
+                                <!-- hemp: mr-boss:outline/PipelineSettings#erpjm -->
                                 <form-single name="RetireStage" transition="storeStage"
                                         map="{organizationPartyId:organizationPartyId, salesPipelineId:salesPipelineId, opportunityStageId:opportunityStageId,
                                             expectedRevision:revision, retireStage:'Y'}">

@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     out, D15), with NewBillOfMaterials (store#Bom), Clone revision (clone#Bom: a new method of the product as drafts), the
     legacy import of a product's PatMfgBom rows (import#LegacyBom) and the CSV import with its preview (import#BomCsv: each
     version atomic, a bad one named, kits left out). Nothing here releases; release is the approver's, on the method. -->
+<!-- hemp: mr-boss:outline/MethodList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="BOMs" default-menu-include="false">
     <parameter name="organizationPartyId"/>
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
+    <!-- hemp: mr-boss:outline/MethodList#e1inb -->
     <transition name="createBom">
         <actions>
             <service-call name="mantle.product.BomServices.store#Bom"
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MethodList#e1inb -->
     <transition name="cloneBom">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -52,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MethodList#e69yl -->
     <transition name="importLegacy">
         <actions>
             <service-call name="mantle.product.BomServices.import#LegacyBom"
@@ -66,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MethodList#e6g9g -->
     <transition name="importCsv">
         <actions>
             <service-call name="mantle.product.BomServices.import#BomCsv"
@@ -108,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewBomDialog" disable-condition="!canEdit"
                         disable-message="Needs manufacturing method editing access, which an administrator can grant." type="primary" button-text="New BOM" icon="sym_o_add"
                         title="New BOM" width="720">
+                    <!-- hemp: mr-boss:outline/MethodList#e1inb -->
                     <form-single name="NewBom" transition="createBom" map="{organizationPartyId:organizationPartyId, methodCode:'MAIN'}">
                         <field name="organizationPartyId">
                             <default-field title="Organization">
@@ -179,6 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                             title="Import a product's legacy components" width="720">
                         <label text="The product's current manufacturing components become draft lines of its MAIN method, checked before
                                 any release. Pick kits keep their Kit components." type="p"/>
+                        <!-- hemp: mr-boss:outline/MethodList#e69yl -->
                         <form-single name="ImportLegacy" transition="importLegacy" map="{organizationPartyId:organizationPartyId}">
                             <field name="organizationPartyId">
                                 <default-field>
@@ -218,6 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 quantityUomId, scrapFactor, sequenceNum and role (Consume or Byproduct). Each product and method code
                                 imports as a unit. Preview shows how many draft lines would be added. After correcting rejected rows, you can
                                 submit the whole file again. Previously imported lines are skipped." type="p"/>
+                        <!-- hemp: mr-boss:outline/MethodList#e6g9g -->
                         <form-single name="ImportCsv" transition="importCsv" map="{organizationPartyId:organizationPartyId, preview:'true'}">
                             <field name="organizationPartyId">
                                 <default-field>
@@ -265,6 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="BOMs"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/MethodList#ehprz -->
                 <form-list name="BomList" list="bomRows" skip-form="true" paginate="true" header-dialog="true"
                         show-csv-button="true" select-columns="true">
                     <field name="text">
@@ -336,6 +345,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Clone ${bomName} into a new method" width="640">
                                 <label text="The released method (or the draft, before a first release) becomes the draft of a new method of
                                         this product. The source stays as it is." type="p"/>
+                                <!-- hemp: mr-boss:outline/MethodList#e1inb -->
                                 <form-single name="CloneBom" transition="cloneBom" map="{sourceProductBomId:productBomId}">
                                     <field name="sourceProductBomId">
                                         <default-field>

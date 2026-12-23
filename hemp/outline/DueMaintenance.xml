@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Due maintenance" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What the plans make due now. If the nightly job is switched on, it makes the same work by
+        itself.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml"/>
+    <link type="code" file="template/MaintenancePlanParts.xml"/>
+    <section id="sgf76" title="Due maintenance">
+        <element id="ex1sk" kind="table" label="Due maintenance">
+            <shows>what is due, overdue or cannot be told, the most overdue first: the date or the meter's
+                threshold, the last reading and its age, the dates missed, and whether work would be made; as a list, or
+                the dated ones as a calendar</shows>
+            <interaction>narrowed by organization, equipment, facility and state, or up to a day; taken out as a
+                file</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="outline/PreventivePlan"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#DueList"/>
+        </element>
+        <element id="e18lh" kind="form" label="Generate due work">
+            <shows>for each plan what would be made</shows>
+            <interaction>all that are ready, some of them, or one</interaction>
+            <response>one work order for each plan, and none while an earlier one is open; work above the
+                organization's limit waits for a supervisor. For planners and supervisors</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#GeneratePreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#GenerateWork"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#GenerateSelected"/>
+        </element>
+        <element id="epdnl" kind="form" label="Record reading">
+            <response>for who looks after equipment</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#aplr3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#RecordReading"/>
+        </element>
+        <element id="e8iky" kind="form" label="Resolve">
+            <interaction>for a plan by the calendar: two or more dates missed made up for by one work order, or the
+                next one skipped, with the reason</interaction>
+            <response>for planners and supervisors; the reason is kept with the plan. A date whose work order is
+                open is not skipped</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ateu1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/DueMaintenance.xml#DecideDue"/>
+        </element>
+        <element id="e3wao" kind="link" label="Add to calendar">
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+        </element>
+    </section>
+</screen-outline>

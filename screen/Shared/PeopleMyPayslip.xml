@@ -23,12 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
     (BOSS_PPL_PAYSLIP_SELF, non-inheritable, data/BossSetupData15PeopleTimeAndPayroll.xml). P26 review (the user's call of Nov 12, 2026): with legacyKey, the
     user's own legacy pay record (EmploymentPayHistory, by its key), labelled historical, read only and never recalculated; the
     download asks get#MyPayslipStatement, since get#MyPayslip (the Assistant's tool) names no stored statement's location. -->
+<!-- hemp: mr-boss:outline/PeopleMyPayslip -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="My payslip" default-menu-include="false" menu-image="sym_o_receipt_long" menu-image-type="icon">
     <parameter name="payslipId"/>
     <parameter name="legacyKey"/>
 
     <!-- the statement as it was issued (Mantle's get#MyPayslipStatement admits the caller's own issued slip alone) -->
+    <!-- hemp: mr-boss:outline/PeopleMyPayslip#e4hsg -->
     <transition name="myStatement" read-only="true">
         <parameter name="payslipId"/>
         <actions>
@@ -111,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="MySlipLinesSection" condition="itemRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PeopleMyPayslip#ei33z -->
                                         <form-list name="MySlipLines" list="itemRows" skip-form="true" paginate="false">
                                             <field name="groupText"><default-field title="Group"><display/></default-field></field>
                                             <field name="itemName"><default-field title="Line"><display/></default-field></field>
@@ -140,6 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" style="q-px-md q-pt-sm text-caption" text="${yearToDate.basisText}. Gross ${yearToDate.grossText}, net ${yearToDate.netText}."/>
                                 <section name="MyYearToDateLinesSection" condition="ytdRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PeopleMyPayslip#ezu3l -->
                                         <form-list name="MyYearToDateLines" list="ytdRows" skip-form="true" paginate="false">
                                             <field name="itemName"><default-field title="Line"><display/></default-field></field>
                                             <field name="yearToDateText" align="right"><default-field title="Year to date"><display/></default-field></field>
@@ -156,6 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Original and corrections"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PeopleMyPayslip#ezkik -->
                                 <form-list name="MyChainList" list="chainRows" skip-form="true" paginate="false">
                                     <field name="payDateText">
                                         <conditional-field condition="current" title="Pay date"><display text="${payDateText} (this one)"/></conditional-field>
@@ -180,6 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="What was paid from"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PeopleMyPayslip#ei33z -->
                                 <form-list name="MyInputList" list="inputRows" skip-form="true" paginate="false">
                                     <field name="inputDateText"><default-field title="Day"><display/></default-field></field>
                                     <field name="typeText"><default-field title="Input"><display/></default-field></field>

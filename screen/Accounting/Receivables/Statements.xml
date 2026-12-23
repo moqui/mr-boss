@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CustomerStatements -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Statements"
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="showStatements"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/CustomerStatements#eljsa -->
     <transition name="previewStatements" authz-action="view">
         <actions>
             <set field="showStatements" value="Y"/>
@@ -31,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CustomerStatements#ella6 -->
     <transition name="sendStatements">
         <actions>
             <set field="statementSelection"
@@ -79,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="StatementOrganizationChosen" condition="organizationPartyId">
             <widgets>
                 <label text="Customer statements" type="h5"/>
+                <!-- hemp: mr-boss:outline/CustomerStatements#eljsa -->
                 <form-single name="StatementOptions" transition="previewStatements" map="context">
                     <field name="organizationPartyId" from="organizationPartyId">
                         <default-field title="">
@@ -144,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label type="p"
                                                 style="text-caption m-muted"
                                                 text="Recipients: ${statementRow.recipients.join(', ') || 'none'}"/>
+                                        <!-- hemp: mr-boss:outline/CustomerStatements#e699q -->
                                         <form-list name="StatementInvoices"
                                                 list="statementRow.invoiceRows"
                                                 skip-form="true"
@@ -187,6 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </column>
                                             </columns>
                                         </form-list>
+                                        <!-- hemp: mr-boss:outline/CustomerStatements#e699q -->
                                         <form-list name="StatementReceipts"
                                                 list="statementRow.paymentRows"
                                                 skip-form="true"
@@ -233,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         parameter-map="printParameters"/>
                                 <section name="StatementSend" condition="accounting.capabilities.arEdit">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/CustomerStatements#ella6 -->
                                         <form-single name="StatementDelivery" transition="sendStatements">
                                             <field name="organizationPartyId" from="organizationPartyId">
                                                 <default-field title="">

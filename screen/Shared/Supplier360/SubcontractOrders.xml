@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     impl-manufacturing P14): the outside-processing operations of the user's organizations this supplier does, each with its
     work order, service, purchase order and status, quantities and state, the price only for a buyer or price reader. Read by
     Supplier360's always-actions (ironstone.manufacturing.SubcontractServices.get#SupplierContext). -->
+<!-- hemp: mr-boss:outline/SupplierDealings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Subcontract orders" default-menu-index="2">
     <condition>
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Subcontract orders"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierDealings#e3b7j -->
                 <form-list name="SupplierSubcontracts" list="rows" skip-form="true" paginate="false">
                     <field name="operationName">
                         <default-field title="Operation">

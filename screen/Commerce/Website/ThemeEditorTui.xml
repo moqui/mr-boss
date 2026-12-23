@@ -18,11 +18,13 @@ along with this software (see the LICENSE.md file). If not, see
     and Settings; SectionSettings: the chosen section's settings from its schema, each saved on its own
     (store#ThemeSettings); ThemeSettings: the global settings. Preview makes a preview address on the site's preview host
     to open in a browser (create#ThemePreview); Publish opens ThemeDetail, where the publisher publishes. -->
+<!-- hemp: mr-boss:outline/ThemeEditor -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Theme as forms" default-menu-include="false">
     <parameter name="themeId" required="true"/>
     <parameter name="template"/>
     <parameter name="sectionId"/>
+    <!-- hemp: mr-boss:outline/ThemeEditor#esl7k -->
     <transition name="moveSection">
         <actions>
             <service-call name="mantle.public.ThemeServices.get#ThemeComposition" out-map="current" in-map="{themeId:themeId}"/>
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="themeId"/><parameter name="template"/><parameter name="sectionId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeEditor#eus4w -->
     <transition name="saveSetting">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#ThemeSettings"
@@ -56,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="themeId"/><parameter name="template"/><parameter name="sectionId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeEditor#ecg6h -->
     <transition name="previewLink">
         <actions>
             <service-call name="mantle.public.ThemeServices.create#ThemePreview" out-map="made"
@@ -114,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
                             condition="can.themePublish"/>
                 </container>
             </container>
+            <!-- hemp: mr-boss:outline/ThemeEditor#esl7k -->
             <form-single name="Template" transition="." map="templateValues">
                 <field name="themeId"><default-field><hidden/></default-field></field>
                 <field name="template">
@@ -127,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Sections of ${template}"/>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/ThemeEditor#esl7k -->
                     <form-list name="Sections" list="sectionRows" skip-form="true" paginate="false">
                         <field name="sectionId"><default-field title="Section"><display/></default-field></field>
                         <field name="typeName"><default-field title="Type"><display/></default-field></field>
@@ -152,6 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box>
                         <box-header title="Settings of ${sectionId}"/>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ThemeEditor#esl7k -->
                             <form-list name="SectionSettings" list="settingRows" transition="saveSetting" paginate="false">
                                 <field name="themeId"><default-field><hidden default-value="${themeId}"/></default-field></field>
                                 <field name="template"><default-field><hidden default-value="${template}"/></default-field></field>
@@ -179,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Theme settings"/>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/ThemeEditor#eus4w -->
                     <form-list name="ThemeSettings" list="globalRows" transition="saveSetting" paginate="false">
                         <field name="themeId"><default-field><hidden default-value="${themeId}"/></default-field></field>
                         <field name="template"><default-field><hidden default-value="${template}"/></default-field></field>

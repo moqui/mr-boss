@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     NewPurchaseRequest (New purchase request: mantle.request.RequestServices.create#PurchaseRequest, for the groups that file
     requests; it opens the draft in RequestDetail to add its lines); and, for a buyer, Source the selected requests, which
     opens RequestSourcing with them. -->
+<!-- hemp: mr-boss:outline/PurchaseRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Purchase requests" default-menu-index="1">
     <parameter name="view"/>
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PurchaseRequests#ee3zz -->
     <transition name="createRequest">
         <actions>
             <service-call name="mantle.request.RequestServices.create#PurchaseRequest" out-map="created"
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the selected requests to RequestSourcing (a transition with an action, so the row selection posts its ids) -->
+    <!-- hemp: mr-boss:outline/PurchaseRequests#ei1ua -->
     <transition name="sourceRequests">
         <actions>
             <set field="requestIds" from="(Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(','))
@@ -84,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row items-center q-gutter-xs">
                 <container-dialog id="NewPurchaseRequestDialog" button-text="New purchase request" type="primary" icon="sym_o_add"
                         title="New purchase request" width="720" condition="can.requestCreate">
+                    <!-- hemp: mr-boss:outline/PurchaseRequests#ee3zz -->
                     <form-single name="CreatePurchaseRequest" transition="createRequest" map="newRequest">
                         <field name="organizationPartyId">
                             <default-field title="Buying organization">
@@ -135,12 +139,14 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/PurchaseRequests#eix9l -->
                 <form-list name="PurchaseRequestList" list="requestRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true" show-csv-button="true">
                     <row-selection id-field="requestId" parameter="selectedIds" list-mode="true" condition="can.buy">
                         <action>
                             <dialog button-text="Source" button-icon="sym_o_receipt_long"
                                     title="Source the selected purchase requests"/>
+                            <!-- hemp: mr-boss:outline/PurchaseRequests#ei1ua -->
                             <form-single name="SourceRequests" transition="sourceRequests">
                                 <field name="submitButton">
                                     <default-field title="Review their lines"><submit/></default-field>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Orders, shipments and returns in Accounting" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What Accounting has to know of the records other apps work on, and the documents it makes from
+        them. The product's costs are there too.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Records.xml"/>
+    <link type="code" file="template/AccountingRecords.xml"/>
+    <link type="code" file="template/AccountingInventory.xml"/>
+    <link type="code" file="service/ironstone/accounting/Returns.js"/>
+    <section id="s2ba0" title="Orders, shipments and returns in Accounting">
+        <element id="eym1e" kind="link" label="Order">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/OrderRecord"/>
+        </element>
+        <element id="e73w3" kind="table" label="Shipment">
+            <shows>what was shipped, accepted and rejected, for which order, and where it is billed</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/ShipmentRecord"/>
+        </element>
+        <element id="e146w" kind="button" label="Bill accepted receipts">
+            <response>the bill has only what was accepted; charges and services come with the supplier's own
+                bill</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#aidhj"/>
+        </element>
+        <element id="e2alu" kind="table" label="Return">
+            <shows>for each item what was authorized, received, accepted and settled and what is still to be
+                settled, and the credits and refunds made for it</shows>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a3dzh"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/ReturnRecord"/>
+        </element>
+        <element id="ebt48" kind="form" label="Settle">
+            <shows>what will be credited, refunded or replaced</shows>
+            <interaction>confirmed; or, by who may do that, a credit given with a reason for products that were not
+                received, which is recorded with the user's name and makes no stock</interaction>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a3dzh"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+        </element>
+    </section>
+</screen-outline>

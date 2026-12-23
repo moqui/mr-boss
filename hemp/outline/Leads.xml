@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Leads" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A lead is a deal nobody has looked into yet. It stays the same record when it is
+        qualified.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Pipeline.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Pipeline/Leads.xml"/>
+    <link type="code" file="template/SalesOpportunities.xml"/>
+    <link type="code" file="template/SalesOpportunityForms.xml"/>
+    <section id="sq1gj" title="Leads">
+        <element id="emxjs" kind="table" label="Leads">
+            <shows>each lead with its account, source and campaign, how it came in and whether its address was
+                confirmed, and who has it</shows>
+            <interaction>narrowed by organization, owner, team, outcome, campaign or source</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#aen43"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="outline/OpportunityRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Leads.xml#LeadList"/>
+        </element>
+        <element id="ed88m" kind="form" label="New lead">
+            <link type="designs" ref="mr-mantle:story/WinCustomers#aen43"/>
+            <link type="target" ref="outline/SalesQuickCreate"/>
+        </element>
+        <element id="el7os" kind="form" label="Qualify">
+            <interaction>an account and a contact that exist, or the names of new ones; stage and amount</interaction>
+            <response>the lead is an opportunity, with its activities and files</response>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a0a4h"/>
+        </element>
+        <element id="euq4c" kind="form" label="Assign">
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7"/>
+            <link type="designs" ref="story/FollowDeals#abb10"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Leads.xml#LeadAssign"/>
+        </element>
+        <element id="e1ko3" kind="form" label="Disqualify">
+            <interaction>several leads chosen, and the reason</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#aresk"/>
+            <link type="designs" ref="story/FollowDeals#abb10"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Leads.xml#LeadDisqualify"/>
+        </element>
+        <element id="edtg6" kind="form" label="Add to list">
+            <interaction>a list of Marketing, and what shows that they agreed</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Leads.xml#LeadAddToList"/>
+        </element>
+        <element id="eqjmr" kind="link" label="Import">
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="target" ref="outline/ImportData"/>
+        </element>
+    </section>
+</screen-outline>

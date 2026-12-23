@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     period, the reviewer, the self and reviewer assessments' states, the feedback given of asked (never to the person reviewed), the
     earliest due date, what the user has to do and the state as a chip; never a rating. Every People user's and a self-service
     employee's (the area's own grant, BOSS_PPL_PERFORMANCE); what each reads is Mantle's. -->
+<!-- hemp: mr-boss:outline/ReviewRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Reviews" default-menu-index="1" menu-image="sym_o_rate_review" menu-image-type="icon">
     <parameter name="show"/>
@@ -58,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
 
+        <!-- hemp: mr-boss:outline/ReviewRecord#eftqu -->
         <form-single name="FindReviews" transition="." map="findValues">
             <field name="show">
                 <default-field title="Show">
@@ -80,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="ReviewListSection" condition="reviews.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ReviewRecord#eftqu -->
                         <form-list name="ReviewList" list="reviews" skip-form="true" paginate="true">
                             <field name="personName">
                                 <default-field title="Person">

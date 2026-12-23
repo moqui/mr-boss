@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     loses the chosen deals, each on its own, naming each refused one. A stage move is not a closure: Won and Lost are
     OpportunityDetail's. P6: the filtered result as CSV or XLSX (the same scoped query, every page, up to its export cap), and Import
     (the shared wizard's `opportunities` target) for a manager who imports. -->
+<!-- hemp: mr-boss:outline/Opportunities -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Opportunities" default-menu-index="1">
     <parameter name="text"/>
@@ -121,10 +122,12 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Opportunities#ewt1j -->
                         <form-list name="OpportunityList" list="opportunityList" skip-form="true" paginate="true" header-dialog="true"
                                 saved-finds="true" select-columns="true" views="board,list,calendar" show-csv-button="true" show-xlsx-button="true">
                             <row-selection id-field="selectionKey" parameter="selectedKeys" list-mode="true" condition="canEdit">
                                 <action>
+                                    <!-- hemp: mr-boss:outline/Opportunities#ebtoz -->
                                     <form-single name="BatchMove" transition="applyBatch">
                                         <field name="batch" from="'move'"><default-field><hidden/></default-field></field>
                                         <field name="listFilters"><default-field><hidden/></default-field></field>
@@ -141,6 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </action>
                                 <action>
+                                    <!-- hemp: mr-boss:outline/Opportunities#ebtoz -->
                                     <form-single name="BatchAssign" transition="applyBatch">
                                         <field name="batch" from="'assign'"><default-field><hidden/></default-field></field>
                                         <field name="listFilters"><default-field><hidden/></default-field></field>
@@ -160,6 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </action>
                                 <action>
+                                    <!-- hemp: mr-boss:outline/Opportunities#ebtoz -->
                                     <form-single name="BatchLose" transition="applyBatch">
                                         <field name="batch" from="'lose'"><default-field><hidden/></default-field></field>
                                         <field name="listFilters"><default-field><hidden/></default-field></field>
@@ -272,6 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="ChangeStage_${salesOpportunityId}" button-text="Change stage" icon="sym_o_swap_horiz"
                                             title="Change the stage of ${opportunityName}" width="520" condition="canEdit &amp;&amp; statusId == 'SalesOppOpen'">
+                                        <!-- hemp: mr-boss:outline/Opportunities#ejz3c -->
                                         <form-single name="ChangeStage" transition="changeStage"
                                                 map="{salesOpportunityId:salesOpportunityId, expectedRevision:revision, opportunityStageId:opportunityStageId,
                                                     listFilters:listFilters}">

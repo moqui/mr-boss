@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     and Send estimate for approval (ironstone.projects.BillingServices.send#Estimate: a file of the Estimate milestone, its gate asked of the
     client). The project of a transition is the tab's (projectTabId), else workEffortId (impl-projects.md F43). Material estimates and
     the agreement and opportunity behind the project are later (impl-projects.md §7). -->
+<!-- hemp: mr-boss:outline/ProjectMoney -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Money" default-menu-index="12" menu-image="sym_o_account_balance_wallet" menu-image-type="icon">
 
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <subscreens-item name="CreateInvoice" location="component://mr-boss/screen/Projects/Billing/Unbilled/CreateInvoice.xml" menu-include="false"/>
     </subscreens>
 
+    <!-- hemp: mr-boss:outline/ProjectMoney#ev96i -->
     <transition name="saveBudget">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.save#ProjectMoney" out-map="saveOut" in-map="{workEffortId:(ec.context.get('projectTabId') || workEffortId || ''),
@@ -41,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectMoney#e6do7 -->
     <transition name="linkOrderLine">
         <actions>
             <service-call name="ironstone.projects.BillingServices.link#OrderLine" out-map="linkOut" in-map="{workEffortId:(ec.context.get('projectTabId') || workEffortId || ''),
@@ -50,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectMoney#eyk7z -->
     <transition name="sendEstimate">
         <actions>
             <service-call name="ironstone.projects.BillingServices.send#Estimate" out-map="sendOut" in-map="{workEffortId:(ec.context.get('projectTabId') || workEffortId || ''),
@@ -59,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectMoney#e6do7 -->
     <transition name="orderLineSearch" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.BillingServices.search#OrderLines').parameters({workEffortId: ec.context.get('projectTabId') || workEffortId || '', term: term || ''}).call() || {}
@@ -115,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                             parameter-map="{workEffortId:workEffortId, renderMode:'html-print'}"/>
                     <container-dialog id="SendEstimateDialog" button-text="Send estimate for approval" icon="sym_o_send" width="560" title="Send the estimate for approval"
                             condition="money.canManage &amp;&amp; money.hasClient">
+                        <!-- hemp: mr-boss:outline/ProjectMoney#eyk7z -->
                         <form-single name="SendEstimate" transition="sendEstimate">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="depth" from="'2'"><default-field title="Work breakdown to">
@@ -141,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Budget and actuals"/>
                         <box-toolbar>
                             <container-dialog id="EditBudgetDialog" button-text="Edit" icon="sym_o_edit" width="520" title="Budget of the project" condition="money.canManage &amp;&amp; canChange">
+                                <!-- hemp: mr-boss:outline/ProjectMoney#ev96i -->
                                 <form-single name="EditBudget" transition="saveBudget" map="budgetValue">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="billingBasis"><default-field title="Billing basis">
@@ -153,6 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                         </box-toolbar>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectMoney#ev96i -->
                             <form-list name="BudgetActuals" list="budgetRows" skip-form="true" skip-header="true" paginate="false">
                                 <field name="label"><default-field><label text="${label}" type="span" style="m-muted text-no-wrap"/></default-field></field>
                                 <field name="value" align="right"><default-field><label text="${value}" type="span" style="text-weight-medium ${style}"/></default-field></field>
@@ -168,6 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="${money.timeUrl}" url-type="plain" text="Review time" icon="sym_o_schedule" link-type="anchor-button"/>
                         </box-toolbar>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectMoney#ed4z3 -->
                             <form-list name="UnbilledBox" list="unbilledLines" skip-form="true" skip-header="true" paginate="false">
                                 <field name="label"><default-field><label text="${label}" type="span" style="m-muted text-no-wrap"/></default-field></field>
                                 <field name="value" align="right"><default-field><label text="${value}" type="span" style="text-weight-medium"/></default-field></field>
@@ -179,6 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-toolbar>
                             <container-dialog id="LinkOrderLineDialog" button-text="Link an order line" icon="sym_o_add_link" width="560" title="An order line this project fulfils"
                                     condition="money.canManage &amp;&amp; money.hasClient">
+                                <!-- hemp: mr-boss:outline/ProjectMoney#e6do7 -->
                                 <form-single name="LinkOrderLine" transition="linkOrderLine">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="orderLine"><default-field title="Order line (the client's sales orders)">
@@ -188,6 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                         </box-toolbar>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectMoney#e6do7 -->
                             <form-list name="CommercialLines" list="lineRows" skip-form="true" paginate="false">
                                 <field name="description"><default-field title="Order line">
                                     <link url="${url}" url-type="plain" text="${orderId} ${orderItemSeqId} · ${description}" link-type="anchor"/>
@@ -210,6 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container-row>
 
             <container-box><box-header title="Milestone billing · ${shareRows.length}"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/ProjectMoney#e6do7 -->
                 <form-list name="MilestoneBilling" list="shareRows" skip-form="true" paginate="false">
                     <field name="milestoneName"><default-field title="Milestone">
                         <link url="${milestoneUrl}" url-type="plain" text="${milestoneName}" link-type="anchor"/>
@@ -231,6 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-row>
                 <row-col lg="6">
                     <container-box><box-header title="Invoices · ${invoiceRows.length} · ${money.invoicedText}"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProjectMoney#e23mt -->
                         <form-list name="ProjectInvoices" list="invoiceRows" skip-form="true" paginate="false">
                             <field name="invoiceId"><default-field title="Invoice"><link url="${url}" url-type="plain" text="${invoiceId}" link-type="anchor" style="text-mono"/></default-field></field>
                             <field name="dateText"><default-field title="Date"><label text="${dateText}" type="span" style="text-no-wrap"/></default-field></field>
@@ -247,6 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </row-col>
                 <row-col lg="6">
                     <container-box><box-header title="Expenses · ${expenseRows.length} · ${money.expenseTotalText}"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProjectMoney#e23mt -->
                         <form-list name="ProjectExpenses" list="expenseRows" skip-form="true" paginate="false">
                             <field name="invoiceId"><default-field title="Invoice"><link url="${url}" url-type="plain" text="${invoiceId}" link-type="anchor" style="text-mono"/></default-field></field>
                             <field name="partyName"><default-field title="From"><display/></default-field></field>
@@ -264,6 +278,7 @@ along with this software (see the LICENSE.md file). If not, see
                         parts, labor and outside service by currency, from the issuances and the time that carry the project -->
                     <section name="MaintenanceCharged" condition="money.maintenanceRows?.length"><widgets>
                         <container-box><box-header title="Maintenance · ${money.maintenanceRows.length} · ${money.maintenanceTotalText}"/><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectMoney#e23mt -->
                             <form-list name="ProjectMaintenance" list="money.maintenanceRows" skip-form="true" paginate="false">
                                 <field name="workEffortId"><default-field title="Work order"><display text="${workEffortId} · ${workEffortName}"/></default-field></field>
                                 <field name="statusText"><default-field title="Status"><display/></default-field></field>
@@ -279,6 +294,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Rates on this project"/>
                         <box-toolbar><link url="../../../Billing/Rates" text="All rates" icon="sym_o_sell" link-type="anchor-button" parameter-map="{rootWorkEffortId:workEffortId}"/></box-toolbar>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectMoney#e23mt -->
                             <form-list name="ProjectMoneyRates" list="rateRows" skip-form="true" paginate="false">
                                 <field name="purposeText"><default-field title="For"><display/></default-field></field>
                                 <field name="appliesText"><default-field title="Applies to"><display/></default-field></field>

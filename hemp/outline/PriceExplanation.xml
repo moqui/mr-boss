@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Explain price" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Where a price comes from. In Sales it tells the price of one line of a quote; elsewhere any
+        product, customer and day can be tried.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PriceExplain.xml"/>
+    <section id="ssqpj" title="Explain price">
+        <element id="er272" kind="form" label="Transaction price context">
+            <interaction>product, organization, customer or supplier, quantity and day; a price list, an agreement
+                or a store if one is meant</interaction>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceExplain.xml#PriceContext"/>
+        </element>
+        <element id="eqh0i" kind="form" label="Resolved price">
+            <shows>the price, the list price, the row, list and rule it comes from; for who may read costs, also the
+                standard cost and the margin</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ajqha"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceExplain.xml#PriceResult"/>
+        </element>
+        <element id="en4ke" kind="table" label="Price explanation">
+            <shows>each step in order, what applied and what did not and why, with the price before and after it</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceExplain.xml#PriceTrace"/>
+        </element>
+        <element id="ekflq" kind="label" label="Price of quote">
+            <shows>in Sales, the price of a quote's line: from which list or agreement it is, what was calculated,
+                what was typed instead and why, and today's price if it differs</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+        </element>
+    </section>
+</screen-outline>

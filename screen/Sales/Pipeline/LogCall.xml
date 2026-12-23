@@ -21,10 +21,12 @@ along with this software (see the LICENSE.md file). If not, see
     link to the deal. Big-Reviews1 6.11 (B-7): from a call the form starts with its number, direction, minutes and the caller's
     open deal the user sees (get#CallLogValues), and a host of an ended call that kept a transcript may file the transcript, or
     its summary by the set-up model, with what they write; the option says where a summary is made. -->
+<!-- hemp: mr-boss:outline/LogCall -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Log call on opportunity" default-menu-include="false" server-static="qvt">
     <parameter name="voicemailId"/>
     <parameter name="callSessionId"/>
+    <!-- hemp: mr-boss:outline/LogCall#ei1h7 -->
     <transition name="deals" read-only="true">
         <actions>
             <service-call name="ironstone.sales.ContextServices.get#DealOptions" out-map="found" in-map="{term:(term || null)}"/>
@@ -32,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/LogCall#ei1h7 -->
     <transition name="logCall">
         <actions>
             <script><![CDATA[
@@ -67,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="From the voicemail: an inbound call, its transcript the summary unless you write one." type="p"
                 style="text-caption m-muted" condition="voicemailId"/>
         <label text="From the call with ${fromCall.number}" type="p" style="text-caption m-muted" condition="fromCall?.number"/>
+        <!-- hemp: mr-boss:outline/LogCall#ei1h7 -->
         <form-single name="LogCall" transition="logCall" map="callValues" focus-field="salesOpportunityId">
             <field name="voicemailId"><default-field><hidden/></default-field></field>
             <field name="callSessionId"><default-field><hidden/></default-field></field>

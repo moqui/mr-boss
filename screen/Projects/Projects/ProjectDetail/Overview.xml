@@ -21,9 +21,11 @@ along with this software (see the LICENSE.md file). If not, see
     Members, Repositories (with their HTTPS clone URLs, as text: a copy button wants a framework helper; empty without git
     hosting in the build) and Recent activity (status changes,
     comments, updates and commits). Every box is read by ironstone.projects.ProjectServices.get#ProjectOverview, each on its own. -->
+<!-- hemp: mr-boss:outline/ProjectRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/ProjectRecord#ev0z3 -->
     <transition name="saveDescription">
         <actions><script><![CDATA[
             const access = ec.service.sync().name('mantle.work.ProjectServices.get#ProjectAccess').parameters({workEffortId: workEffortId, need: 'change'}).call()
@@ -94,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </box-body></container-box>
 
                         <container-box><box-header title="Next milestones and releases"/><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectRecord#ev0z3 -->
                             <form-list name="NextMilestones" list="milestoneList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="workEffortName"><default-field><link url="${url}" url-type="plain" text="${workEffortName}" link-type="anchor"/></default-field></field>
                                 <field name="typeLabel"><default-field><label text="${typeLabel} · ${dueText}" type="span" style="text-caption m-muted text-no-wrap"/></default-field></field>
@@ -126,6 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </box-body></container-box>
 
                         <container-box><box-header title="Breakdown"/><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectRecord#ev0z3 -->
                             <form-list name="TopLevelProgress" list="topItemList" skip-form="true" paginate="false">
                                 <field name="workEffortName"><default-field title="Item"><link url="${url}" url-type="plain" text="${workEffortId} ${workEffortName}" link-type="anchor"/></default-field></field>
                                 <field name="statusLabel"><default-field title="Status">
@@ -164,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box><box-header title="Description"/>
                             <box-toolbar>
                                 <container-dialog id="ProjectDescriptionDialog" button-text="Edit" icon="sym_o_edit" width="720" title="Description of ${project.workEffortName}" condition="canChange">
+                                    <!-- hemp: mr-boss:outline/ProjectRecord#ev0z3 -->
                                     <form-single name="ProjectDescription" transition="saveDescription">
                                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                                         <field name="description" from="descriptionText"><default-field title="Description (markdown)"><text-area rows="10" cols="80" editor-type="md"/></default-field></field>
@@ -180,6 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box><box-header title="Members · ${memberList.length}"/><box-toolbar>
                             <link url="../Team" link-type="anchor" text="Team" parameter-map="{workEffortId:workEffortId}"/>
                         </box-toolbar><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectRecord#ev0z3 -->
                             <form-list name="Members" list="memberList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="name"><default-field>
                                     <render-mode><text type="qvt"><![CDATA[<span class="row inline no-wrap items-center"><m-avatar name="${WebUtilities.encodeHtml(name ?? '')}"${userId ? ' user-id="' + WebUtilities.encodeHtml(userId) + '"' : ''} size="24px" class="q-mr-sm"></m-avatar>${WebUtilities.encodeHtml(name ?? '')}</span>]]></text>
@@ -194,6 +200,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                         <section name="RepositoriesBoxShown" condition="!clientView || repositoryList.length"><widgets>
                         <container-box><box-header title="Repositories"/><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectRecord#ev0z3 -->
                             <form-list name="RepositoriesBox" list="repositoryList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="repositoryId"><default-field>
                                     <link url="../../../Code/RepositoryDetail" text="${repositoryId}" link-type="anchor" parameter-map="{repositoryId:repositoryId}"
@@ -210,6 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets></section>
 
                         <container-box><box-header title="Recent activity"/><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectRecord#ev0z3 -->
                             <form-list name="RecentActivity" list="activityList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="title"><default-field>
                                     <render-mode><text type="qvt"><![CDATA[<div class="row no-wrap items-start"><q-icon name="${icon}" size="xs" class="q-mr-sm q-mt-xs m-muted"></q-icon><div>]]></text><text type="tui" template="false">[]</text></render-mode>

@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Document settings (design-accounting §15 DocumentSettings): the organization's invoice and order numbering, kept on
     PartyAcctgPreference where Mantle reads it (issued numbers are never rewritten), and the document layouts, with a
     preview of the invoice layout over a sample invoice (ironstone.accounting.DocumentServices.preview#Output). -->
+<!-- hemp: mr-boss:outline/AccountingSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Document settings"
         default-menu-index="7"
@@ -22,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/AccountingSettings#ezj4t -->
     <transition name="save">
         <actions>
             <service-call name="mantle.ledger.SetupServices.store#Preferences"
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="OrganizationPicker" location="component://mr-boss/template/AccountingParts.xml"/>
         <section name="Documents" condition="organizationPartyId">
             <widgets>
+                <!-- hemp: mr-boss:outline/AccountingSettings#ezj4t -->
                 <form-single name="DocumentDefaults" transition="save" map="settings">
                     <field name="organizationPartyId" from="organizationPartyId">
                         <default-field>

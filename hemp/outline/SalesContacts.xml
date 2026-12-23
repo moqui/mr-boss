@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Contacts of accounts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Accounts/Contacts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Accounts/ContactDetail.xml"/>
+    <link type="code" file="template/SalesAccounts.xml"/>
+    <link type="code" file="template/SalesInvite.xml"/>
+    <section id="sqh27" title="Contacts of accounts">
+        <element id="eh2s7" kind="table" label="Contacts">
+            <shows>each contact with their account, title, email and phone</shows>
+            <interaction>one who no longer works there ended</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#au34v"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/Contacts.xml#ContactList"/>
+        </element>
+        <element id="ec0fb" kind="form" label="New contact">
+            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu"/>
+            <link type="target" ref="outline/SalesQuickCreate"/>
+        </element>
+        <element id="edpa5" kind="table" label="Accounts">
+            <shows>every account the contact belongs to, with their title there</shows>
+            <link type="designs" ref="mr-mantle:story/ManageParties#arzjs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/ContactDetail.xml#ContactAccounts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Accounts/ContactDetail.xml#AddToAccount"/>
+        </element>
+        <element id="esq4i" kind="label" label="Contact">
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a1qye"/>
+            <link type="target" ref="outline/ContactRecord"/>
+        </element>
+        <element id="e7np7" kind="form" label="Invite">
+            <interaction>one of the contact's own addresses chosen</interaction>
+            <response>a link is shown once, for the user to send; signed in, the contact reads the quotes of their
+                account and accepts them</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apl19"/>
+        </element>
+    </section>
+</screen-outline>

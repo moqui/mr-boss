@@ -13,6 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- A new draft journal entry, from quick create or the journal list; its lines are added on the entry. -->
+<!-- hemp: mr-boss:outline/AccountingHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="New journal entry"
         default-menu-index="1"
@@ -20,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/AccountingHome#ecz3c -->
     <transition name="create">
         <actions>
             <service-call name="mantle.ledger.JournalServices.store#DraftEntry"
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <label text="New journal entry" type="h5"/>
         <label text="The entry starts as a draft; add its lines, then review and post it." type="p" style="text-caption m-muted"/>
+        <!-- hemp: mr-boss:outline/AccountingHome#ecz3c -->
         <form-single name="CreateDraft" transition="create" map="context">
             <field name="organizationPartyId">
                 <default-field title="Organization">

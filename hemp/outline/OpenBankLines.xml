@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Open bank lines and rules" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Bank lines nobody has matched yet, and the rules that say whose they are.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Banking/UnmatchedTransactions.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Banking/BankRules.xml"/>
+    <section id="svepf" title="Open bank lines and rules">
+        <element id="etn69" kind="table" label="Open bank lines">
+            <shows>each line with the payment that is suggested, and whether more than one would fit</shows>
+            <link type="designs" ref="mr-mantle:story/ManageCash#apv80"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#adv17"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/UnmatchedTransactions.xml#OpenLines"/>
+        </element>
+        <element id="ep0ik" kind="button" label="Apply rules">
+            <response>only lines that fit exactly one payment are matched; the others wait for a person</response>
+            <link type="designs" ref="mr-mantle:story/ManageCash#apv80"/>
+            <link type="designs" ref="mr-mantle:story/BusinessByTheClock#a4ni9"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/UnmatchedTransactions.xml#applyRules:any"/>
+        </element>
+        <element id="e9iff" kind="form" label="Record as payment">
+            <interaction>a bank fee, interest or a receipt, with the party and the account</interaction>
+            <response>after a review it is recorded with the amount and day of the line, and matched with it</response>
+            <link type="designs" ref="mr-mantle:story/ManageCash#a00et"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/UnmatchedTransactions.xml#LinePayment"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/UnmatchedTransactions.xml#reviewLinePayment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/UnmatchedTransactions.xml#recordLinePayment:any"/>
+        </element>
+        <element id="eyeou" kind="table" label="Bank rules">
+            <interaction>words in the line, the account, in or out, an amount from and to, the party, and whether a
+                match is suggested or made</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageCash#abacs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankRules.xml#BankRules"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankRules.xml#AddRule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankRules.xml#EditRule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankRules.xml#storeRule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankRules.xml#endRule:any"/>
+        </element>
+        <element id="ev9c5" kind="table" label="Test">
+            <shows>the open lines the rule fits and what it would do with each; nothing is changed</shows>
+            <link type="designs" ref="mr-mantle:story/ManageCash#abacs"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankRules.xml#RuleTestRows"/>
+        </element>
+    </section>
+</screen-outline>

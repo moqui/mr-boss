@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     warranty claim (RqtWarranty, from WarrantyClaims' New claim or a row of Customer360's Delivered items with its serial,
     assetId, and sale) takes its type's template before the queue's, and after create#Case its serial (else the template's
     serial number), sale and fault go to mantle.request.WarrantyServices.save#WarrantyClaim; it opens WarrantyAssessment. -->
+<!-- hemp: mr-boss:outline/NewCase -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="New case" default-menu-index="2">
     <parameter name="organizationPartyId"/>
@@ -40,8 +41,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P11: a warranty claim's serial (Customer360's Delivered items), recorded on the claim after the case is made -->
     <parameter name="assetId"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/NewCase#enu4g -->
     <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- CaseIdentity: the screen again with the customer, organization and type chosen (a link form) -->
+    <!-- hemp: mr-boss:outline/NewCase#enu4g -->
     <transition name="identify">
         <default-response url=".">
             <parameter name="organizationPartyId"/>
@@ -53,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="assetId"/>
         </default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/NewCase#e9gw8 -->
     <transition name="createCase">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -145,6 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="1. Customer and type"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/NewCase#enu4g -->
                         <form-single name="CaseIdentity" transition="identify" map="identity">
                             <field name="customerPartyId">
                                 <default-field title="Customer" tooltip="By name, account, email or phone">
@@ -197,6 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box type="warning">
                             <box-header title="${prepared.customerName} has ${prepared.duplicates.length} open case(s): is this one of them?"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/NewCase#e1i05 -->
                                 <form-list name="DuplicateCases" list="prepared.duplicates" skip-form="true" paginate="false">
                                     <field name="requestId">
                                         <default-field title="Case">
@@ -237,6 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Articles that may answer it"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/NewCase#e28n4 -->
                                         <form-list name="SuggestedArticles" list="suggestedArticles" skip-form="true" paginate="false">
                                             <field name="title">
                                                 <default-field title="Article">
@@ -269,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="p" style="text-caption m-muted" condition="templateChoice?.templateName"/>
                                 <!-- P7: the template's fields as of now without its drafts (DbForm#..., no db-form-as-of or
                                     db-form-include-drafts), else none -->
+                                <!-- hemp: mr-boss:outline/NewCase#e9gw8 -->
                                 <form-single name="SubmitCase" transition="createCase" map="caseValues" focus-field="requestName"
                                         dynamic="true" extends="${caseTemplateFormId ? 'DbForm#' + caseTemplateFormId : 'CaseNoTemplate'}">
                                     <field name="templateFormId"><default-field><hidden/></default-field></field>

@@ -18,11 +18,13 @@ along with this software (see the LICENSE.md file). If not, see
     whose generation the change advances), then the batch (publish#StoreProducts: one reason and effective time, a result per
     product, keyed by an operation key so a resubmit answers the first result). For a publisher (COMMERCE_PUBLISH), checked
     again in Mantle. -->
+<!-- hemp: mr-boss:outline/StoreAssortment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Review publication" default-menu-include="false">
     <parameter name="productStoreId" required="true"/>
     <parameter name="productIds"/>
     <parameter name="publishAction"/>
+    <!-- hemp: mr-boss:outline/StoreAssortment#ejr5i -->
     <transition name="publish">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.publish#StoreProducts" out-map="done"
@@ -85,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Products"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StoreAssortment#ejr5i -->
                         <form-list name="PublicationItems" list="items" skip-form="true" paginate="false">
                             <field name="productName"><default-field title="Product"><display/></default-field></field>
                             <field name="productId"><default-field title="ID"><display/></default-field></field>
@@ -108,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Variants the publication covers"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/StoreAssortment#ejr5i -->
                                 <form-list name="PublicationVariants" list="variants" skip-form="true" paginate="false">
                                     <field name="productName"><default-field title="Variant"><display/></default-field></field>
                                     <field name="productId"><default-field title="ID"><display/></default-field></field>
@@ -129,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="${actionText} ${allowedCount} products"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/StoreAssortment#ejr5i -->
                                 <form-single name="PublishForm" transition="publish" map="publishForm">
                                     <field name="productStoreId"><default-field><hidden/></default-field></field>
                                     <field name="productIds"><default-field><hidden/></default-field></field>

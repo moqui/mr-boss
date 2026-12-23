@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     acknowledged and recorded what. The acknowledgment is a record of its own (mantle.work.ProductionServices
     record#InstructionStep, after ironstone.manufacturing.AccessServices.check#Record with operate), which Start requires.
     Print opens the operator instructions print (InstructionsPrint). -->
+<!-- hemp: mr-boss:outline/OperationInstructions -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Instructions" default-menu-include="false" density="handheld">
     <parameter name="operationWorkEffortId" required="true"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true" in-map="{appRoot:appRoot, recordType:'operation', recordId:operationWorkEffortId || '_NA_'}"/>
         <set field="recordFound" from="!!operationCheck?.recordId"/>
     </always-actions>
+    <!-- hemp: mr-boss:outline/OperationInstructions#e28ct -->
     <transition name="recordStep">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -105,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="AcknowledgeStep"
                                         condition="currentStep?.workEffortContentId == step.workEffortContentId &amp;&amp; instructions.canRecord">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/OperationInstructions#e28ct -->
                                         <form-single name="AcknowledgeForm" transition="recordStep" map="step">
                                             <field name="operationKey"><default-field><hidden/></default-field></field>
                                             <field name="operationWorkEffortId"><default-field><hidden/></default-field></field>
@@ -127,6 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Recorded" type="p" style="text-positive" condition="evidence.recorded"/>
                                 <section name="EvidenceEntry" condition="instructions.canRecord">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/OperationInstructions#e31yj -->
                                         <form-single name="EvidenceForm" transition="recordStep" map="evidenceValues">
                                             <field name="operationKey"><default-field><hidden/></default-field></field>
                                             <field name="operationWorkEffortId"><default-field><hidden/></default-field></field>
@@ -147,6 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Acknowledgments and evidence"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OperationInstructions#ejfxk -->
                                 <form-list name="AcknowledgmentList" list="acknowledgmentRows" skip-form="true" paginate="false">
                                     <field name="stepText"><default-field title="Step"><display/></default-field></field>
                                     <field name="personName"><default-field title="By"><display/></default-field></field>

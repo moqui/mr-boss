@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     and assessment form, a published form of the training assessment purpose under People's Forms) and the Courses box (New course,
     Change, End: store#TrainingClass, what passing grants and for how long). Every People user's and a self-service employee's (the
     area's own grant, BOSS_PPL_DEVELOPMENT); what each reads is Mantle's. -->
+<!-- hemp: mr-boss:outline/Training -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Training" default-menu-index="3" menu-image="sym_o_cast_for_education" menu-image-type="icon">
     <parameter name="show"/>
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a session scheduled: Mantle checks the development editor, the course, the time, the trainer, the seats and the form -->
+    <!-- hemp: mr-boss:outline/Training#eorgs -->
     <transition name="storeTraining">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.store#Training" out-map="stored"
@@ -42,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a course added, changed or ended by a development editor of its employer -->
+    <!-- hemp: mr-boss:outline/Training#e4riq -->
     <transition name="storeTrainingClass">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.store#TrainingClass" out-map="stored"
@@ -56,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the user's own place asked for: it waits for approval (Mantle checks the employment, the seats and a second place) -->
+    <!-- hemp: mr-boss:outline/Training#evl32 -->
     <transition name="requestPlace">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.enroll#Training" out-map="enrolled"
@@ -110,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-message="Needs training access, which an administrator can grant.">
                     <label type="p" style="text-caption m-muted"
                             text="The session is a private event in the calendars of its trainer and the people enrolled. A room is booked for it, by the room's rules; its results answer the assessment form."/>
+                    <!-- hemp: mr-boss:outline/Training#eorgs -->
                     <form-single name="ScheduleSession" transition="storeTraining">
                         <field name="trainingClassId">
                             <default-field title="Course"><drop-down><list-options list="courseOptions" key="${key}" text="${text}"/></drop-down></default-field>
@@ -155,6 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
 
+        <!-- hemp: mr-boss:outline/Training#eorgs -->
         <form-single name="FindTraining" transition="." map="findValues">
             <field name="show">
                 <default-field title="Show">
@@ -186,6 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="SessionListSection" condition="sessions.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/Training#eorgs -->
                         <form-list name="SessionList" list="sessions" skip-form="true" paginate="true">
                             <field name="title">
                                 <default-field title="Course">
@@ -214,6 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="RequestPlace_${workEffortId}" button-text="Ask for a place" icon="sym_o_how_to_reg" type="default" width="520"
                                             title="Ask for a place in ${title}, ${startText}" condition="canRequest">
                                         <label type="p" text="Your place waits for your manager's approval."/>
+                                        <!-- hemp: mr-boss:outline/Training#evl32 -->
                                         <form-single name="RequestPlace" transition="requestPlace" map="{workEffortId:workEffortId}">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="reason"><default-field title="Why" tooltip="Your approver reads it"><text-area rows="2"/></default-field></field>
@@ -240,6 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Courses"/>
                     <box-toolbar>
                         <container-dialog id="NewCourseDialog" button-text="New course" icon="sym_o_add" width="760" title="Add a course">
+                            <!-- hemp: mr-boss:outline/Training#e4riq -->
                             <form-single name="NewCourse" transition="storeTrainingClass" map="newCourse">
                                 <field name="organizationPartyId">
                                     <default-field title="Employer">
@@ -289,6 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="CourseListSection" condition="courses.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/Training#e4riq -->
                                 <form-list name="CourseList" list="courses" skip-form="true" paginate="false">
                                     <field name="title"><default-field title="Course"><display/></default-field></field>
                                     <field name="organizationName"><default-field title="Employer"><display/></default-field></field>
@@ -298,6 +308,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="actions">
                                         <default-field title="">
                                             <container-dialog id="ChangeCourse_${trainingClassId}" button-text="Change" icon="sym_o_edit" width="720" title="Change ${title}">
+                                                <!-- hemp: mr-boss:outline/Training#e4riq -->
                                                 <form-single name="ChangeCourse" transition="storeTrainingClass"
                                                         map="{trainingClassId:trainingClassId, expectedRevision:revision, title:title, trainingClassTypeEnumId:trainingClassTypeEnumId,
                                                             qualificationTypeEnumId:qualificationTypeEnumId, validityMonths:validityMonths, assessmentRequired:(assessmentRequired ? 'Y' : 'N'),

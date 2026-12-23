@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Case: saved replies and articles" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What was written before for others, used to answer a case.</description>
+    <link type="code" file="template/CustomerServiceReplies.xml"/>
+    <link type="code" file="template/CustomerServiceReplyPreview.xml"/>
+    <link type="code" file="template/CustomerServiceKnowledge.xml"/>
+    <section id="s2w5u" title="Saved reply">
+        <element id="e9ka3" kind="form" label="Reply with a saved reply">
+            <shows>the text with the customer's name and the case's facts put in, who gets it, and what else it does
+                to the case and whether that is allowed</shows>
+            <interaction>one of their own replies, their team's or everyone's</interaction>
+            <response>a reply with a value the case does not have is refused rather than sent with a gap</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="target" ref="outline/SavedReplies"/>
+        </element>
+        <element id="ewg1j" kind="form" label="Apply">
+            <interaction>the text changed if needed; sent with its actions, or only the actions done</interaction>
+            <response>the message is sent and the status, tags, priority or note of the reply are set at once, or
+                nothing is if one of them is refused</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a9ts1"/>
+        </element>
+    </section>
+    <section id="sf5go" title="Knowledge">
+        <element id="ehh9e" kind="table" label="Suggested articles">
+            <shows>articles that match the case or other words, in the customer's language first</shows>
+            <interaction>one linked to the case</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+        </element>
+        <element id="ep9md" kind="form" label="Send to the customer">
+            <response>a mail with the public address of the article opens; a draft or an internal article cannot be
+                sent</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="target" ref="basic-comms:outline/Compose"/>
+        </element>
+        <element id="epo5h" kind="form" label="Did it help?, Suggest an edit">
+            <interaction>yes or no, and what was missing; or what is to change</interaction>
+            <response>the report waits for a review; a suggestion is a task of those who keep the article</response>
+            <link type="designs" ref="story/AnswerCustomers#ak6qk"/>
+        </element>
+        <element id="efrlr" kind="link" label="Make an article">
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+            <link type="target" ref="outline/ArticleReview"/>
+        </element>
+    </section>
+</screen-outline>

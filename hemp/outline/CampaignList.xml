@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Campaigns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Campaigns.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Campaigns/Campaigns.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Promotions.xml"/>
+    <section id="sswng" title="Campaigns">
+        <element id="em129" kind="table" label="List, Board, Calendar">
+            <shows>each campaign with its state, dates, manager and organization; as a list, by state, or by
+                date</shows>
+            <interaction>narrowed to the user's own, or to a state, manager or time</interaction>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/CampaignRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/Campaigns.xml#CampaignList"/>
+        </element>
+        <element id="eojkt" kind="button" label="New campaign">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="target" ref="outline/MarketingQuickCreate"/>
+        </element>
+        <element id="eoml2" kind="link" label="Approvals">
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="target" ref="outline/MarketingApprovals"/>
+        </element>
+        <element id="egtnh" kind="link" label="Promotions">
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="target" ref="outline/Promotions"/>
+        </element>
+        <element id="ecl2f" kind="link" label="CSV">
+            <shows>the rows found, as a file</shows>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+        </element>
+    </section>
+</screen-outline>

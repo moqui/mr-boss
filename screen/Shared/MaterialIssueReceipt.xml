@@ -35,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     check#Record of the work order), the work order's planned parts as the lines (Issue through issue#MaintenanceMaterial to the
     root or step they are planned on), Return unused (return#MaintenanceMaterial) and History, no output, tracking or files. Any
     other app sees "not available". -->
+<!-- hemp: mr-boss:outline/MaterialWork -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Material issue and receipt" default-menu-include="false">
@@ -43,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Manufacturing's run and Maintenance's work order (P9) -->
     <parameter name="workEffortId"/>
     <!-- a line's posting: the source's entry names the record to check, the capability and the Mantle entry point -->
+    <!-- hemp: mr-boss:outline/MaterialWork#ezzxp -->
     <transition name="materialAction">
         <actions>
             <if condition="appRoot != 'Warehouse' &amp;&amp; appRoot != 'Manufacturing' &amp;&amp; appRoot != 'Maintenance'">
@@ -189,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="${material.source.emptyText}" type="p" style="q-pa-md m-muted"
                                 condition="!materialRows.length"/>
+                        <!-- hemp: mr-boss:outline/MaterialWork#ezzxp -->
                         <form-list name="MaterialLines" list="materialRows" skip-form="true" paginate="false">
                             <field name="productName">
                                 <default-field title="Component">
@@ -233,6 +236,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="MaterialAction_${lineKey}" button-text="${material.source.actionText}"
                                             icon="sym_o_inventory_2" title="${material.source.actionText} ${lineTitle}"
                                             width="480">
+                                        <!-- hemp: mr-boss:outline/MaterialWork#ezzxp -->
                                         <form-single name="MaterialActionForm" transition="materialAction"
                                                 map="{sourceId:material.source.sourceId, lineKey:lineKey,
                                                     assemblyProductId:assemblyProductId, quantity:left,
@@ -331,6 +335,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             type="p"/>
                                     <!-- the page's key, not the preview's: a later backflush (after a return) can show the
                                         same preview and must not answer the first one's result -->
+                                    <!-- hemp: mr-boss:outline/MaterialWork#eba2z -->
                                     <form-single name="ConfirmBackflushForm" transition="materialAction"
                                             map="{workEffortId:material.source.sourceId, actionKind:'backflush',
                                                 previewKey:backflush.previewKey, operationKey:'backflush-' + pageKey}">
@@ -350,6 +355,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <label text="${backflush.findingText}" type="p" style="q-pa-md m-muted"
                                         condition="backflush.findingText"/>
+                                <!-- hemp: mr-boss:outline/MaterialWork#eba2z -->
                                 <form-list name="BackflushLines" list="backflushRows" skip-form="true" paginate="false">
                                     <field name="productName">
                                         <default-field title="Component">
@@ -391,6 +397,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Output · ${outputRows.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/MaterialWork#e85ot -->
                                 <form-list name="OutputLines" list="outputRows" skip-form="true" paginate="false">
                                     <field name="productName">
                                         <default-field title="Product">
@@ -424,6 +431,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="ReceiveOutput_${lineKey}" button-text="Receive"
                                                     icon="sym_o_move_to_inbox" title="Receive ${productName}" width="480">
+                                                <!-- hemp: mr-boss:outline/MaterialWork#e85ot -->
                                                 <form-single name="ReceiveOutputForm" transition="materialAction"
                                                         map="{sourceId:material.source.sourceId, sourceType:material.sourceType,
                                                             lineKey:lineKey, actionKind:'receive', quantity:left,
@@ -484,6 +492,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <label text="No output is received yet." type="p" style="q-pa-md m-muted"
                                         condition="!trackingRows.length"/>
+                                <!-- hemp: mr-boss:outline/MaterialWork#e85ot -->
                                 <form-list name="OutputTracking" list="trackingRows" skip-form="true" paginate="false">
                                     <field name="assetId">
                                         <default-field title="Asset">
@@ -548,6 +557,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <label text="Nothing issued is left to return." type="p" style="q-pa-md m-muted"
                                         condition="!returnRows.length"/>
+                                <!-- hemp: mr-boss:outline/MaterialWork#ey0if -->
                                 <form-list name="UnusedReturns" list="returnRows" skip-form="true" paginate="false">
                                     <field name="productName">
                                         <default-field title="Component">
@@ -576,6 +586,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="ReturnUnused_${assetIssuanceId}" button-text="Return"
                                                     icon="sym_o_undo" title="Return ${productName}" width="480">
+                                                <!-- hemp: mr-boss:outline/MaterialWork#ey0if -->
                                                 <form-single name="ReturnUnusedForm" transition="materialAction"
                                                         map="{sourceId:material.source.sourceId, sourceType:material.sourceType,
                                                             lineKey:assetIssuanceId, actionKind:'return', quantity:returnable,
@@ -627,6 +638,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="${words.historyEmpty || 'Nothing is issued to this kit yet.'}" type="p"
                                 style="q-pa-md m-muted" condition="!movementRows.length"/>
+                        <!-- hemp: mr-boss:outline/MaterialWork#ebr8a -->
                         <form-list name="MaterialHistory" list="movementRows" skip-form="true" paginate="false">
                             <field name="kind">
                                 <default-field title="Movement">

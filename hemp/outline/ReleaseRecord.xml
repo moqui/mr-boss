@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Release" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A version of what the project makes.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml"/>
+    <section id="sz7s4" title="Release">
+        <element id="eeqvr" kind="table" label="Work items">
+            <shows>what goes into the version, by kind, with how far it is</shows>
+            <response>a work item is in one release at a time</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#AddReleaseItems"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#addItems:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#removeItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#searchItems:any"/>
+        </element>
+        <element id="eys3q" kind="form" label="Release">
+            <interaction>what happens to work not done, whether a tag is made in the repository, and where the notes
+                are published</interaction>
+            <response>it is complete with today's day; if the tag or the notes fail, that is told and the release
+                holds</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseRelease"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#releaseRelease:any"/>
+        </element>
+        <element id="ez8ok" kind="form" label="Release notes">
+            <interaction>a draft made from the finished work, edited, then published in the documentation or the
+                repository</interaction>
+            <response>a customer reads them once they are published</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#amed2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseNotesForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#PublishNotes"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#saveNotes:any"/>
+        </element>
+        <element id="er32u" kind="table" label="Merge requests, Tag">
+            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="target" ref="outline/MergeRequestRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseMergeRequestList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseTagList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#CreateReleaseTag"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#LinkReleaseTag"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#createTag:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#linkTag:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#unlinkTag:any"/>
+        </element>
+        <element id="eyrmf" kind="form" label="Edit, Hold, Close, Re-open">
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#savePlanItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#changeStatus:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Change of employment" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Another position or manager, a leave of absence, the return from it or the end of employment. Human
+        resources begin it on the page of the employee.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/EmploymentChange.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/EmploymentChange/Change.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/EmploymentLetter.xml"/>
+    <section id="sv0ti" title="Change of employment">
+        <element id="e8p6b" kind="form" label="Change">
+            <shows>the terms now, and whether this kind of change waits for an approval</shows>
+            <interaction>from which day, what changes, and why</interaction>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aei48"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a8leu"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#au4nn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/Change.xml#EmploymentChangeForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange/Change.xml#saveChange:any"/>
+        </element>
+        <element id="e6sd6" kind="table" label="What else moves, Who decides">
+            <shows>the terms now and from the day on; the position that becomes vacant, people left without a
+                manager, teams left without a lead; who has to approve</shows>
+            <link type="designs" ref="story/HelpYourself#ani52"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#ChangeCompare"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#ChangeImpact"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#ChangeRoute"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#ChangeFindings"/>
+        </element>
+        <element id="eidte" kind="button" label="Confirm">
+            <response>a transfer or the end of employment waits for the person's manager, unless the employer's
+                rules name someone else; a new manager alone, a leave of absence and the return from it hold without an
+                approval</response>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aei48"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a8leu"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#au4nn"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#ConfirmChangeForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#applyChange:any"/>
+        </element>
+        <element id="e3v5r" kind="button" label="Resumed, Discard it">
+            <link type="designs" ref="story/HelpYourself#ah7c4"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange.xml#discardDraft:any"/>
+        </element>
+        <element id="e94nx" kind="label" label="Letter">
+            <shows>the letter about the change as it would be issued, to be printed; one that is issued is kept as
+                it was</shows>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a31yr"/>
+        </element>
+    </section>
+</screen-outline>

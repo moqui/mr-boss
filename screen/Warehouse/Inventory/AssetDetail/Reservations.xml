@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- AssetDetail's reservations (Reservations): the orders the asset is allocated to, with what is still to issue and what
     was found unavailable; reservations change only through their order and pick flows. -->
+<!-- hemp: mr-boss:outline/AssetRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Reservations" default-menu-index="2">
     <parameter name="assetId" required="true"/>
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="No order holds this asset." type="p" condition="!reservationRows.length"/>
+        <!-- hemp: mr-boss:outline/AssetRecord#epo5f -->
         <form-list name="AssetReservations" list="reservationRows" skip-form="true" paginate="false">
             <field name="orderId">
                 <default-field title="Order">

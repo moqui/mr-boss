@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     Mantle's guarded mantle.shipment.WarehouseTaskServices.repack#Asset with the page's operation key: the issue and the
     receipt of an organization-owned assembling work effort, netting to zero. The repackStock transition checks the asset
     with the move capability first. -->
+<!-- hemp: mr-boss:outline/Repack -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Repack" default-menu-index="3">
     <parameter name="facilityId"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <!-- a scanned asset or product chooses the stock to repack -->
+    <!-- hemp: mr-boss:outline/Repack#eqfmz -->
     <transition name="selectScan">
         <actions>
             <set field="scanType" from="scanCode_type || ''"/>
@@ -41,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Repack#eeeci -->
     <transition name="repackStock">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -102,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Choose the stock"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/Repack#eqfmz -->
                         <form-single name="ScanSelect" transition="selectScan">
                             <field name="facilityId" from="repackFacilityId">
                                 <default-field>
@@ -117,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                         </form-single>
+                        <!-- hemp: mr-boss:outline/Repack#eqfmz -->
                         <form-single name="RepackSelect" transition="." map="selectParams">
                             <field name="facilityId">
                                 <default-field title="Facility">
@@ -156,6 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <label text="Nothing of this product is on hand here." type="p" style="q-pa-sm"
                                         condition="!sourceRows.length"/>
+                                <!-- hemp: mr-boss:outline/Repack#eqfmz -->
                                 <form-list name="RepackSources" list="sourceRows" skip-form="true" paginate="false">
                                     <field name="assetId">
                                         <default-field title="Asset">
@@ -213,6 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${sourceSummary}" type="p"/>
                         <label text="This product has no packaging to unpack or repack into." type="p"
                                 style="text-caption text-negative" condition="!targetOptions.length"/>
+                        <!-- hemp: mr-boss:outline/Repack#euygr -->
                         <form-single name="RepackTarget" transition="."
                                 map="Object.assign({}, selectParams, {assetId:sourceAsset.assetId,
                                     targetProductId:targetProductId || (targetOptions[0] ? targetOptions[0].value : ''),
@@ -278,6 +285,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label text="${repack.previewText}" type="p" style="text-subtitle1"/>
                         <label text="${repack.costText}" type="p" condition="repack.costText"/>
+                        <!-- hemp: mr-boss:outline/Repack#eeeci -->
                         <form-single name="RepackConfirm" transition="repackStock"
                                 map="{facilityId:repackFacilityId, assetId:sourceAsset.assetId, quantity:preview.quantity,
                                     targetProductId:preview.targetProductId, operationKey:repackOperationKey,
@@ -343,6 +351,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-header title="Your recent repacks"/>
             <box-body-nopad>
                 <label text="You have no recent repacks." type="p" style="q-pa-sm m-muted" condition="!recentRows.length"/>
+                <!-- hemp: mr-boss:outline/Repack#efqhc -->
                 <form-list name="RecentRepacks" list="recentRows" skip-form="true" paginate="false">
                     <field name="whenText">
                         <default-field title="When">

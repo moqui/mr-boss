@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     credited at the as-of time (ReturnItem, its receipts and ReturnItemBilling), and the amounts requested and credited per
     currency, never added across currencies, withheld without a price or accounting view; cancelled returns counted apart. The
     export holds the same rows -->
+<!-- hemp: mr-boss:outline/ServiceReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Return analysis" default-menu-index="5">
     <parameter name="organizationPartyId"/>
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="returnResponseEnumId"/>
     <parameter name="productId"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/ServiceReports#eqlph -->
     <transition name="exportCsv" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.customerservice.ReportingServices.get#ReturnAnalysis" out-map="exported"
@@ -89,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="${sharedLinks['Reports']}" text="All reports" icon="arrow_back" link-type="anchor-button"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/ServiceReports#e5rwb -->
         <form-single name="ReturnAnalysisFind" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -167,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="All returns"/>
                     <box-body-nopad>
                         <label text="No return in this period." type="p" style="q-pa-md m-muted" condition="!totalRows.length"/>
+                        <!-- hemp: mr-boss:outline/ServiceReports#ewtcn -->
                         <form-list name="ReturnTotal" list="totalRows" skip-form="true" paginate="false">
                         <field name="groupText"><default-field title="Scope"><display/></default-field></field>
                         <field name="returnCount" align="right"><default-field title="Returns"><display/></default-field></field>
@@ -193,6 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="By ${answer.groupLabel.toLowerCase()}"/>
                     <box-body-nopad>
                         <label text="No return in this period." type="p" style="q-pa-md m-muted" condition="!groupRows.length"/>
+                        <!-- hemp: mr-boss:outline/ServiceReports#ewtcn -->
                         <form-list name="ReturnAnalysisResults" list="groupRows" skip-form="true" paginate="false">
                         <field name="groupText"><default-field title="${answer.groupLabel}"><display/></default-field></field>
                         <field name="returnCount" align="right"><default-field title="Returns"><display/></default-field></field>
@@ -219,6 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Amounts per currency"/>
                     <box-body-nopad>
                         <label text="No amount in this period." type="p" style="q-pa-md m-muted" condition="!amountRows.length"/>
+                        <!-- hemp: mr-boss:outline/ServiceReports#ewtcn -->
                         <form-list name="ReturnAmounts" list="amountRows" skip-form="true" paginate="false">
                         <field name="groupText"><default-field title="${answer.groupLabel}"><display/></default-field></field>
                         <field name="currencyUomId"><default-field title="Currency"><display/></default-field></field>

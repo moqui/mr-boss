@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     The tab is an m-dynamic-container (m-tray-notifications) of its own: the toggle and the chips load the tab again with
     their parameters, and the actions answer JSON messages (the tab reloads on the shellCounts topic their changes publish,
     a refuse form reloads it itself); opening a row answers the screen to show in the canvas. -->
+<!-- hemp: mr-boss:outline/NotificationCenter -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Notifications" default-menu-include="false">
 
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="reasonEnumId"/>
     <parameter name="appName"/>
 
+    <!-- hemp: mr-boss:outline/NotificationCenter#eefp7 -->
     <transition name="openNotification">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the terminal's title: the center's post that reads the row and opens its record under /apps -->
     <transition-include name="openRead" location="component://mr-boss/screen/Commons/Notifications.xml"/>
+    <!-- hemp: mr-boss:outline/NotificationCenter#egidx -->
     <transition name="markRead">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
@@ -55,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a reminder snoozed from its row (Easy-Wins C2-4): the user's own reminder of the task or event, sent again when the snooze ends -->
+    <!-- hemp: mr-boss:outline/NotificationCenter#e9076 -->
     <transition name="snooze">
         <parameter name="notificationMessageId" required="true"/>
         <parameter name="snoozeMinutes"/>
@@ -66,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/NotificationCenter#egidx -->
     <transition name="markAllRead">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CommonsServices.mark#InboxRead').parameters({inboxEnumId: inboxEnumId || 'NinNotifications'}).call()
@@ -74,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
     <transition name="approve">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
@@ -82,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/NotificationCenter#efvv0 -->
     <transition name="refuse">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
@@ -207,6 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- in the terminal a list: a row an approval, its title a post that reads it and opens its record (DC-UI-042, Enter),
                 as the center's title, and its decisions on F10 -->
             <section name="ApprovalsTui" condition="sri.getRenderMode() === 'tui'"><widgets>
+                <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
                 <form-list name="ApprovalTuiList" list="approvalRows" skip-form="true" skip-header="true" paginate="false" row-open-field="titleText">
                     <field name="titleText"><default-field title="What"><link url="openRead" link-type="hidden-form-link" text="${titleText}"
                             parameter-map="{notificationMessageId:notificationMessageId}"/></default-field></field>
@@ -214,6 +222,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="decide"><default-field title="">
                         <link url="approve" link-type="hidden-form-link" text="Approve" parameter-map="{notificationMessageId:notificationMessageId}"/>
                         <container-dialog id="RefuseRowDialog" button-text="Refuse" title="Refuse" condition="refuseReasonRequired">
+                            <!-- hemp: mr-boss:outline/NotificationCenter#efvv0 -->
                             <form-single name="RefuseRowForm" transition="refuse">
                                 <field name="notificationMessageId"><default-field><hidden/></default-field></field>
                                 <field name="reason"><default-field title="Reason"><text-area rows="3" cols="40"/></default-field></field>
@@ -241,6 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="RefuseWithReason" condition="row.refuseReasonRequired"><widgets>
                         <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" type="danger" button-style="m-btn-flat" width="400" title="Refuse">
                             <label type="p" text="${row.titleText}" style="text-body2"/>
+                            <!-- hemp: mr-boss:outline/NotificationCenter#efvv0 -->
                             <form-single name="RefuseForm" transition="refuse" background-reload-id="m-tray-notifications">
                                 <field name="notificationMessageId" from="row.notificationMessageId"><default-field><hidden/></default-field></field>
                                 <field name="reason"><default-field title="Reason"><text-area rows="3" cols="40"/></default-field></field>
@@ -271,6 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- in the terminal a list: a row a notification, its title a post that reads it and opens its record (Enter), as the
                     center's title, and Snooze and Mark read of an unread one on F10 -->
                 <section name="NotificationsTui" condition="sri.getRenderMode() === 'tui'"><widgets>
+                    <!-- hemp: mr-boss:outline/NotificationCenter#eefp7 -->
                     <form-list name="NotificationTuiList" list="group.rows" skip-form="true" skip-header="true" paginate="false" row-open-field="titleText">
                         <field name="titleText"><default-field title="What"><link url="openRead" link-type="hidden-form-link" text="${titleText}"
                                 parameter-map="{notificationMessageId:notificationMessageId}"/></default-field></field>

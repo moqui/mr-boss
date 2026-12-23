@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
       with the move capability (ironstone.warehouse.AccessServices.check#Record), then all those pass to
       mantle.shipment.WarehouseTaskServices.relocate#Assets, which moves each in its own operation; every asset's result
       is a message of its own, so one that cannot move is named and the others move. -->
+<!-- hemp: mr-boss:outline/ProductStock mr-boss:outline/StockList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="relocateAssets">

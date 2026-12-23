@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Import of an audience" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Needs the right to import beside that to edit audiences.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml"/>
+    <link type="code" file="template/MarketingAudiences.xml"/>
+    <section id="s6e1h" title="Import of an audience">
+        <element id="ex4bd" kind="form" label="File">
+            <interaction>a table or contact cards of at most 1000 people, the list, and what shows that they agreed:
+                for all of them, or in columns of the file</interaction>
+            <response>the file is read and checked; nobody is added yet</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aunlp"/>
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#ImportFile"/>
+        </element>
+        <element id="ey8c1" kind="table" label="Preview">
+            <shows>which column was read as what, and for each row whether it is accepted, is there already or is
+                refused, with the reason</shows>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aunlp"/>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#ImportMapping"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#ImportRows"/>
+        </element>
+        <element id="eurgx" kind="form" label="Apply">
+            <response>the people of the accepted rows are added. They get nothing until someone who may edit consent
+                accepts what was recorded about them, here for all or later for each; they are not written to. Who left
+                the list before or is blocked is not brought back</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aunlp"/>
+            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#ApplyImport"/>
+        </element>
+        <element id="es8z9" kind="form" label="Retry failed rows">
+            <link type="designs" ref="story/BringInRecords#aay5z"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#RetryImport"/>
+        </element>
+        <element id="ecqou" kind="link" label="Download errors">
+            <shows>the refused rows with their reasons, as a file to put right</shows>
+            <link type="designs" ref="story/BringInRecords#a0m0h"/>
+        </element>
+        <element id="egbcj" kind="table" label="Recent imports">
+            <link type="designs" ref="story/BringInRecords#awzi6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceImport.xml#RecentImports"/>
+        </element>
+    </section>
+</screen-outline>

@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     the dock with the reason, lot or serial, the quarantine location), or for a supplier return the stock sent back, as of
     the print time. Printed from ReturnReceipt and SupplierReturnShipment as html-print
     (/apps/Warehouse/Returns/ReturnSlip?renderMode=html-print); printing posts nothing. -->
+<!-- hemp: mr-boss:outline/WarehouseReturns -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Return slip" default-menu-include="false">
     <parameter name="shipmentId" required="true"/>
@@ -39,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="${[(returnShipment.supplierReturn ? 'to ' : 'from ') + returnShipment.partyName,
                         returnShipment.facilityName, 'return ' + returnShipment.returnIds.join(', '),
                         'printed ' + returnShipment.printedText].filter(Boolean).join(' · ')}" type="p"/>
+                <!-- hemp: mr-boss:outline/WarehouseReturns#e0wie -->
                 <form-list name="SlipLines" list="returnLineRows" skip-form="true" paginate="false">
                     <field name="productName">
                         <default-field title="Product">
@@ -90,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="SlipReceipts" condition="!returnShipment.supplierReturn &amp;&amp; returnReceiptRows.length">
                     <widgets>
                         <label text="Received" type="h6"/>
+                        <!-- hemp: mr-boss:outline/WarehouseReturns#e0wie -->
                         <form-list name="SlipReceiptRows" list="returnReceiptRows" skip-form="true" paginate="false">
                             <field name="receivedText">
                                 <default-field title="Received">
@@ -142,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="SlipIssues" condition="returnShipment.supplierReturn &amp;&amp; issuanceRows.length">
                     <widgets>
                         <label text="Sent back" type="h6"/>
+                        <!-- hemp: mr-boss:outline/WarehouseReturns#e0wie -->
                         <form-list name="SlipIssueRows" list="issuanceRows" skip-form="true" paginate="false">
                             <field name="issuedText">
                                 <default-field title="Sent">

@@ -21,10 +21,12 @@ along with this software (see the LICENSE.md file). If not, see
     administrator's, as the rest of Settings (BOSS_PPL_SETTINGS); an HR editor sets the clocking default from Who clocks. The other
     preferences of design §12 link to their own editors (leave policies, holidays, approval rules, checklists): Settings links to
     domain editors rather than arbitrary settings. -->
+<!-- hemp: mr-boss:outline/PeopleSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Preferences" default-menu-index="5">
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
+    <!-- hemp: mr-boss:outline/PeopleSettings#e3w15 -->
     <transition name="storeClocking">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#Settings" out-map="stored"
@@ -35,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."><parameter name="organizationPartyId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/PeopleSettings#e3w15 -->
     <transition name="storeIntake">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#Settings" out-map="stored"
@@ -71,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Each employer's People preferences; every change is kept with its reason." type="p" style="m-muted"/>
         <label text="People's preferences are the People administrator's." type="p" style="m-muted" condition="settingsError &amp;&amp; !organizationPartyId"/>
         <label text="This employer is not available to you." type="p" style="text-negative" condition="organizationPartyId &amp;&amp; !employer"/>
+        <!-- hemp: mr-boss:outline/PeopleSettings#e3w15 -->
         <form-single name="PreferencesFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Employer">
@@ -87,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- with no employer chosen: each employer's preferences in brief, opening it -->
         <section name="EmployerSummary" condition="!organizationPartyId &amp;&amp; employerRows.length">
             <widgets>
+                <!-- hemp: mr-boss:outline/PeopleSettings#e3w15 -->
                 <form-list name="EmployerPreferences" list="employerRows" skip-form="true" paginate="false">
                     <field name="organizationName">
                         <default-field title="Employer">
@@ -112,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Clocking at ${employer.organizationName}" disable-condition="!employer.canChangeClocking"
                                 disable-message="Needs employer settings access, which an administrator can grant.">
                             <label type="p" text="The employer's default. An employee HR set apart in Attendance's Who clocks keeps their own setting."/>
+                            <!-- hemp: mr-boss:outline/PeopleSettings#e3w15 -->
                             <form-single name="ClockingForm" transition="storeClocking" map="clockingValues">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -135,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ChangeIntake" button-text="Change" icon="sym_o_edit" width="600"
                                 title="Who takes confidential cases at ${employer.organizationName}">
                             <label type="p" text="A confidential case filed at this employer goes to these people. Only someone who may handle cases and works for the employer can be named."/>
+                            <!-- hemp: mr-boss:outline/PeopleSettings#e3w15 -->
                             <form-single name="IntakeForm" transition="storeIntake" map="intakeValues">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>

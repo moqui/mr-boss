@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Settings of a repository" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For its maintainers, who are the leads of its projects, and for administrators.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml"/>
+    <section id="sg0s7" title="Settings of a repository">
+        <element id="eyouw" kind="form" label="General, Projects">
+            <interaction>description, main branch, how changes are merged, and the projects it belongs to</interaction>
+            <link type="designs" ref="framework:story/GitHosting#axwo1"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#RepositoryGeneral"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#RepositoryProjects"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#LinkProject"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#saveGeneral:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#linkProject:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#unlinkProject:any"/>
+        </element>
+        <element id="e7rdu" kind="table" label="Branch rules">
+            <interaction>for a branch, who may push to it, how many approvals and which checks a merge
+                needs</interaction>
+            <response>they hold for each push and merge, whoever makes it; only release notes the app writes pass
+                them</response>
+            <link type="designs" ref="framework:story/GitHosting#a3gqi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#BranchRules"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#NewRule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#EditRule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#storeRule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#deleteRule:any"/>
+        </element>
+        <element id="etjpp" kind="table" label="Webhooks">
+            <shows>another system that is told of pushes and merge requests, and what became of each message</shows>
+            <link type="designs" ref="framework:story/GitHosting#apxkp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#Webhooks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#WebhookDeliveries"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#NewWebhook"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#EditWebhook"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#storeWebhook:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#deleteWebhook:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#testWebhook:any"/>
+        </element>
+        <element id="ebg77" kind="form" label="Large files, Mirror, Storage, Export and import">
+            <response>mirror, storage, export and import are for administrators</response>
+            <link type="designs" ref="framework:story/GitHosting#axwo1"/>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#LargeFiles"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#MirrorSource"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#ExportRepository"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#ImportRepository"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#setupLfs:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#saveMirror:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#fetchNow:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#collect:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#checkStorage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#exportRepository:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#importRepository:any"/>
+        </element>
+        <element id="ezz3f" kind="button" label="Archive, Unarchive">
+            <response>an archived repository can only be read, and its open merge requests are closed</response>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#archive:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#unarchive:any"/>
+        </element>
+    </section>
+</screen-outline>

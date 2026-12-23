@@ -12,7 +12,9 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CategoryRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Feature defaults" default-menu-index="4">
+    <!-- hemp: mr-boss:outline/CategoryRecord#er4d4 -->
     <transition name="storeFeatureDefaultsRows">
         <actions>
             <service-call name="ironstone.products.CategoryServices.store#CategoryRow" in-map="Object.assign({},context,{rowKind:'categoryGroup'})"/>
@@ -30,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Feature defaults"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/CategoryRecord#er4d4 -->
                         <form-list name="FeatureDefaultsRowsList" list="detail.groups" skip-form="true" paginate="false">
                             <field name="productFeatureGroupId">
                                 <header-field title="Feature group"/>
@@ -58,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditFeatureDefaultsRows" button-text="Edit" icon="sym_o_edit" title="Edit default feature" width="640">
+                                        <!-- hemp: mr-boss:outline/CategoryRecord#er4d4 -->
                                         <form-single name="EditFeatureDefaultsRows" transition="storeFeatureDefaultsRows">
                                             <field name="productCategoryId">
                                                 <default-field title="Category">
@@ -108,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="FeatureDefaultsRowsEditor" condition="canEdit">
                             <widgets>
                                 <container-dialog id="AddFeatureDefaultsRows" button-text="Add default feature" icon="sym_o_add" title="Add a default feature" width="640">
+                                    <!-- hemp: mr-boss:outline/CategoryRecord#er4d4 -->
                                     <form-single name="AddFeatureDefaultsRows" transition="storeFeatureDefaultsRows">
                                         <field name="productCategoryId">
                                             <default-field title="Category">

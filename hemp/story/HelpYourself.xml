@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Employee, Manager and Human Resources Manager see what follows before they ask or decide"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Leave, expenses, employment and approvals are told in Mantle's stories. This is what spares a
+        question, a mistake or a second request.</description>
+    <activity id="a9w8t" actors="mr-mantle:Employee">
+        <condition>Before they ask for leave</condition>
+        <action>sees which days it takes, what is left after it and who decides</action>
+    </activity>
+    <activity id="aqxpp" actors="mr-mantle:Employee">
+        <condition>If the text of a receipt is at hand</condition>
+        <action>has the expense proposed from it, and corrects what is wrong</action>
+    </activity>
+    <activity id="avohd" actors="mr-mantle:Employee">
+        <condition>After they asked for something</condition>
+        <action>sees who has to decide next</action>
+    </activity>
+    <activity id="ak6hr" actors="mr-mantle:Manager">
+        <action>sees in one place who is away, whose timesheet is missing and which reviews are due</action>
+    </activity>
+    <activity id="aicf8" actors="mr-mantle:Manager mr-mantle:ProjectManager">
+        <condition>If someone with a certain skill is needed</condition>
+        <action>find who has it and is free at that time</action>
+    </activity>
+    <break/>
+    <activity id="ani52" actors="mr-mantle:HumanResourcesManager mr-mantle:PayrollManager">
+        <condition>Before a change to employment, leave or pay is made</condition>
+        <action>see whom it concerns, what else changes and what stands in the way</action>
+    </activity>
+    <activity id="ah7c4" actors="mr-mantle:HumanResourcesManager">
+        <condition>If a hire or a change was left halfway</condition>
+        <action>goes on with it, or drops it</action>
+    </activity>
+    <activity id="a3xim" actors="mr-mantle:HumanResourcesManager">
+        <condition>If it is not clear who decides on a kind of request</condition>
+        <action>tries an example, and sees who would and why</action>
+    </activity>
+</process-story>

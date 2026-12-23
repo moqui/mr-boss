@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     (WorkEffortProduct, consumed), equipment needed (WorkEffortAssetNeeded) and skills (WorkEffortSkillStandard with People's least
     level and, P8, the qualification type that proves it, which assignment checks), each copied to the work made of the procedure. For
     an author: Add requirement and Remove (store#ProcessRequirements). No cost. -->
+<!-- hemp: mr-boss:outline/ProcedureRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Resources" default-menu-index="3">
     <parameter name="workEffortId"/>
@@ -50,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddRequirement" button-text="Add requirement" icon="sym_o_add" title="Add a requirement"
                                 width="640" condition="canEdit">
+                            <!-- hemp: mr-boss:outline/ProcedureRecord#e5r6p -->
                             <form-single name="AddRequirementForm" transition="storeRequirement" map="newRequirement">
                                 <field name="rootWorkEffortId"><default-field><hidden/></default-field></field>
                                 <field name="stepWorkEffortId">
@@ -110,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProcedureRecord#e5r6p -->
                         <form-list name="RequirementList" list="requirementList" skip-form="true">
                             <field name="stepName"><header-field title="Step"/><default-field><display/></default-field></field>
                             <field name="kindText"><header-field title="Kind"/><default-field><display/></default-field></field>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Agents of the suite" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Agents and models are set up in System; this is the way there, for the administrator of
+        Admin.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Agents.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Agents/AgentsHome.xml"/>
+    <section id="s4m44" title="Agents of the suite">
+        <element id="exd65" kind="table" label="Agents">
+            <shows>agents, models, tools and usage, each with its state</shows>
+            <response>a link opens only for who may administer agents, a right that no role of Admin brings</response>
+            <link type="designs" ref="tools:story/FollowAgents#a7cgo"/>
+            <link type="target" ref="tools:outline/AgentOverview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Agents/AgentsHome.xml#AgentAdminLinks"/>
+        </element>
+    </section>
+</screen-outline>

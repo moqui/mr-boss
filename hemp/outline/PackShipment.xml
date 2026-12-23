@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Pack" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Packing one shipment into its boxes, at the desk or with a handheld. For people who may
+        pack.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Shipping/Pack.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Shipping/PackingSlip.xml"/>
+    <link type="code" file="template/WarehousePackParts.xml"/>
+    <section id="sjw4p" title="Pack">
+        <element id="e3v62" kind="table" label="Shipments to pack">
+            <interaction>one chosen, or scanned on a handheld</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ae5zk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#ShipmentsToPack"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#ScanWork"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#selectWork:any"/>
+        </element>
+        <element id="e6r1b" kind="form" label="Pack into a package">
+            <shows>for each line what was ordered, picked, packed and is left</shows>
+            <interaction>a product, asset or serial number scanned, with the quantity and the box</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ae5zk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#PackScan"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#PackLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#PackLineForm"/>
+        </element>
+        <element id="eders" kind="table" label="Kit components">
+            <shows>what a kit needs, and what of it is packed</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#a1aib"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#AssemblyComponents"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#PackComponentForm"/>
+        </element>
+        <element id="ekm0f" kind="table" label="Packages">
+            <interaction>a box added with its type, weighed, changed or removed</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ae5zk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#PackagesList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#AddPackage"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#EditPackageForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#WeighPackage"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#RemovePackage"/>
+        </element>
+        <element id="efzk9" kind="table" label="Package contents">
+            <interaction>something moved to another box</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ae5zk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#PackageContents"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#MoveContentForm"/>
+        </element>
+        <element id="e3ru9" kind="form" label="Complete pack">
+            <interaction>what is not packed is left for another shipment, once that is confirmed</interaction>
+            <response>refused for an empty box or one without a weight, and while something picked is neither packed
+                nor put back; then the shipment waits to be shipped, and its sales invoice is made; no label is bought
+                yet</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ae5zk"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a2zt2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#CompletePack"/>
+        </element>
+        <element id="e5dth" kind="form" label="Reopen package">
+            <interaction>a reason</interaction>
+            <response>its content is reserved for the order again; refused after the shipment left or its invoice is
+                final</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ajvmy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#ReopenPackageForm"/>
+        </element>
+        <element id="e04rf" kind="link" label="Packing slip, Package contents, Package inserts">
+            <shows>what was ordered, what is in it and what follows later; one paper for each box</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ax1zo"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/PackingSlip.xml#PackingSlipLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/PackingSlip.xml#PackageContentLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/PackingSlip.xml#InsertContents"/>
+        </element>
+    </section>
+</screen-outline>

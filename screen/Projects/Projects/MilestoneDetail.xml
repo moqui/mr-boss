@@ -30,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     save#PlanItem, set#PlanItemItems, move#UnfinishedItems, search#PlanItemCandidates, get#MilestoneExtras, decide#MilestoneGate,
     save#Deliverable, update#DeliverableState; ironstone.projects.BillingServices save#MilestoneShare, invoice#Milestone. A milestone of a project
     the user does not see is "not available". -->
+<!-- hemp: mr-boss:outline/MilestoneRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Milestone" default-menu-include="false">
 
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="workItemDetail"><default-response url="//Projects/WorkItems/WorkItemDetail"/></transition>
     <transition name="roadmap"><default-response url="../Roadmap"/></transition>
+    <!-- hemp: mr-boss:outline/MilestoneRecord#eq4y1 -->
     <transition name="savePlanItem">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#PlanItem" out-map="saveOut" in-map="{workEffortId:workEffortId, workEffortName:workEffortName,
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MilestoneRecord#eq4y1 -->
     <transition name="changeStatus">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.update#PlanItemField" out-map="statusOut" in-map="{workEffortId:workEffortId, field:'status', value:statusId}"/>
@@ -55,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MilestoneRecord#erdvt -->
     <transition name="addItems">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.set#PlanItemItems" out-map="itemsOut" in-map="{workEffortId:workEffortId, workEffortIds:itemWorkEffortIds}"/>
@@ -63,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MilestoneRecord#erdvt -->
     <transition name="removeItem">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.set#PlanItemItems" out-map="itemsOut" in-map="{workEffortId:workEffortId, workEffortIds:itemWorkEffortId, remove:true}"/>
@@ -71,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MilestoneRecord#eq4y1 -->
     <transition name="moveUnfinished">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.move#UnfinishedItems" out-map="moveOut" in-map="{workEffortId:workEffortId, toWorkEffortId:toWorkEffortId}"/>
@@ -81,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a client contact approves or refuses the gate it is the approver of (ironstone.client.ClientServices.decide#ClientGate,
         impl-projects.md P10b); the team's gate actions are PlanningServices' -->
+    <!-- hemp: mr-boss:outline/MilestoneRecord#e3wgy -->
     <transition name="decideGate">
         <actions>
             <if condition="ec.user.userId &amp;&amp; ec.user.hasPermission('PROJECT_CLIENT')"><then>
@@ -95,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MilestoneRecord#el2pd -->
     <transition name="saveShare">
         <actions>
             <service-call name="ironstone.projects.BillingServices.save#MilestoneShare" out-map="shareOut" in-map="{workEffortId:workEffortId, orderLine:orderLine, kind:shareKind,
@@ -104,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MilestoneRecord#el2pd -->
     <transition name="invoiceMilestone">
         <actions>
             <service-call name="ironstone.projects.BillingServices.invoice#Milestone" out-map="invoiceOut" in-map="{workEffortId:workEffortId}"/>
@@ -113,6 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MilestoneRecord#e93t3 -->
     <transition name="saveDeliverable">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#Deliverable" out-map="deliverableOut" in-map="{workEffortId:workEffortId, deliverableId:(deliverableId || null),
@@ -122,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MilestoneRecord#e93t3 -->
     <transition name="deliverableState">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.update#DeliverableState" out-map="stateOut" in-map="{workEffortId:workEffortId, deliverableId:deliverableId, action:action}"/>
@@ -131,6 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the estimate a request asks to approve (PlanningServices.get#MilestoneEstimateFile: SEC-BOS-96) -->
+    <!-- hemp: mr-boss:outline/MilestoneRecord#e7b6n -->
     <transition name="estimateFile" read-only="true">
         <actions><script><![CDATA[
             const found = ec.service.sync().name('ironstone.projects.PlanningServices.get#MilestoneEstimateFile').parameters({workEffortId: workEffortId || '',
@@ -142,6 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- Add items: the project's work items not in it, by key or words -->
+    <!-- hemp: mr-boss:outline/MilestoneRecord#erdvt -->
     <transition name="searchItems" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.search#PlanItemCandidates').parameters({workEffortId: workEffortId || '', term: term || ''}).call() || {}
@@ -253,6 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-12 col-md-auto row items-center q-gutter-y-xs m-record-actions">
                         <container-dialog id="MilestoneAskApproval" button-text="Ask for approval" icon="sym_o_approval" width="520" type="primary"
                                 title="Ask ${extras.approverName} to approve ${milestone.workEffortName}" condition="extras.canRequest">
+                            <!-- hemp: mr-boss:outline/MilestoneRecord#e7b6n -->
                             <form-single name="AskApproval" transition="decideGate" focus-field="comments">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="action" from="'request'"><default-field><hidden/></default-field></field>
@@ -265,6 +279,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="decideGate" link-type="hidden-form" text="Approve" btn-type="primary" icon="sym_o_thumb_up"
                                     confirmation="Approve ${milestone.workEffortName}? It is reached. ${approveNote}" parameter-map="{workEffortId:workEffortId, action:'approve'}"/>
                             <container-dialog id="MilestoneRefuse" button-text="Refuse" icon="sym_o_thumb_down" width="480" title="Refuse ${milestone.workEffortName}">
+                                <!-- hemp: mr-boss:outline/MilestoneRecord#e3wgy -->
                                 <form-single name="RefuseApproval" transition="decideGate" focus-field="comments">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="action" from="'refuse'"><default-field><hidden/></default-field></field>
@@ -279,6 +294,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     confirmation="${primaryMove.label}: ${milestone.workEffortName}?" parameter-map="{workEffortId:workEffortId, statusId:primaryMove.statusId}"/>
                         </widgets></section>
                         <container-dialog id="MilestoneEditDialog" button-text="Edit" icon="sym_o_edit" width="520" title="${ec.l10n.localize('Edit')} ${milestone.workEffortName}" condition="canUpdate">
+                            <!-- hemp: mr-boss:outline/MilestoneRecord#eq4y1 -->
                             <form-single name="MilestoneForm" transition="savePlanItem" focus-field="workEffortName">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="workEffortName" from="milestone.workEffortName"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -306,6 +322,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="MilestoneMoveDialog" button-text="Move unfinished items" icon="sym_o_low_priority" width="480" title="Move the unfinished items of ${milestone.workEffortName}"
                                     condition="unfinishedCount">
                                 <label type="p" text="${unfinishedCount} work items are not done."/>
+                                <!-- hemp: mr-boss:outline/MilestoneRecord#eq4y1 -->
                                 <form-single name="MoveUnfinished" transition="moveUnfinished">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="toWorkEffortId" from="milestone.otherOptions.length ? milestone.otherOptions[0].key : ''"><default-field title="To">
@@ -349,6 +366,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Work items · ${itemRowsCount}"/>
                         <box-toolbar>
                             <container-dialog id="MilestoneAddItemsDialog" button-text="Add items" icon="sym_o_add" width="560" title="Add work items to ${milestone.workEffortName}" condition="canUpdate">
+                                <!-- hemp: mr-boss:outline/MilestoneRecord#erdvt -->
                                 <form-single name="AddMilestoneItems" transition="addItems">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="itemWorkEffortIds"><default-field title="Work items (key or words)">
@@ -359,6 +377,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                         </box-toolbar>
                         <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MilestoneRecord#erdvt -->
                         <form-list name="MilestoneItems" list="itemRows" skip-form="true" paginate="false" select-columns="true">
                             <field name="workEffortId"><default-field title="Key">
                                 <link url="workItemDetail" text="${workEffortId}" parameter-map="{workEffortId:workEffortId}" link-type="anchor" style="text-mono text-no-wrap"/></default-field></field>
@@ -399,6 +418,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Gate · ${extras.gateText}"/>
                         <box-toolbar>
                             <container-dialog id="MilestoneGateDialog" button-text="Set the gate" icon="sym_o_tune" width="520" title="The gate of ${milestone.workEffortName}" condition="extras.canSetGate">
+                                <!-- hemp: mr-boss:outline/MilestoneRecord#e7b6n -->
                                 <form-single name="MilestoneGateForm" transition="decideGate" map="gateValue">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="action" from="'gate'"><default-field><hidden/></default-field></field>
@@ -416,6 +436,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label type="p" text="Reaching this milestone needs no approval. Set the gate when a manager or the client signs it off." style="m-muted q-mb-none" condition="!extras.required &amp;&amp; !requestRows.length"/>
                         </box-body>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/MilestoneRecord#e7b6n -->
                             <form-list name="MilestoneRequests" list="requestRows" skip-form="true" paginate="false">
                                 <field name="statusText"><default-field title="Request">
                                     <status-chip text="${statusText ?? ''}" color="${statusColor}"/></default-field></field>
@@ -444,6 +465,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         confirmation="Invoice the share of ${milestone.workEffortName} due? A new draft invoice to the client is made." parameter-map="{workEffortId:workEffortId}"/>
                                 <container-dialog id="MilestoneShareDialog" button-text="Add share" icon="sym_o_add" width="560" title="A billing share of ${milestone.workEffortName}"
                                         condition="extras.canEditShares &amp;&amp; extras.lineOptions.length">
+                                    <!-- hemp: mr-boss:outline/MilestoneRecord#el2pd -->
                                     <form-single name="MilestoneShareForm" transition="saveShare">
                                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                                         <field name="orderLine"><default-field title="Order line">
@@ -456,6 +478,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/MilestoneRecord#el2pd -->
                                 <form-list name="MilestoneShares" list="shareRows" skip-form="true" paginate="false">
                                     <field name="lineText"><default-field title="Order line">
                                         <link url="${orderUrl}" url-type="plain" text="${lineText}" link-type="anchor"/>
@@ -485,6 +508,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-toolbar>
                             <container-dialog id="MilestoneDeliverableDialog" button-text="Add deliverable" icon="sym_o_add" width="520" title="A deliverable of ${milestone.workEffortName}"
                                     condition="extras.canEditDeliverables">
+                                <!-- hemp: mr-boss:outline/MilestoneRecord#e93t3 -->
                                 <form-single name="MilestoneDeliverableForm" transition="saveDeliverable" focus-field="deliverableName">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="deliverableName"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -496,6 +520,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                         </box-toolbar>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/MilestoneRecord#e93t3 -->
                             <form-list name="MilestoneDeliverables" list="deliverableRows" skip-form="true" paginate="false">
                                 <field name="deliverableName"><default-field title="Deliverable">
                                     <label text="${deliverableName}" type="div" style="text-weight-medium"/>

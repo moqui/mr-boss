@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Merge lists" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Audiences/AudienceMerge.xml"/>
+    <link type="code" file="template/MarketingAudiences.xml"/>
+    <section id="se8kq" title="Merge lists">
+        <element id="ejucd" kind="form" label="Lists to merge">
+            <interaction>the lists to take from and the one to keep, of one organization and one channel</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a41wp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceMerge.xml#MergeSelection"/>
+        </element>
+        <element id="e6zfe" kind="table" label="What would happen">
+            <shows>for each person whether they are carried over, wait unconfirmed or stay out</shows>
+            <response>consent goes along only if it is on record and was given for the same purpose; who left stays
+                out</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a41wp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceMerge.xml#MergeMembers"/>
+        </element>
+        <element id="ekh28" kind="form" label="Merge">
+            <interaction>the reason, and whether the lists taken from are archived</interaction>
+            <response>consent is carried over only by who may edit it; if a list changed since the preview, nothing
+                is merged and it is looked at again</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a41wp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudienceMerge.xml#ApplyMerge"/>
+        </element>
+    </section>
+</screen-outline>

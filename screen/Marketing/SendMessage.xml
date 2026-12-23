@@ -18,11 +18,13 @@ along with this software (see the LICENSE.md file). If not, see
     ironstone.comms.ComposeServices.send#Compose, from the user, to recipients its search offers them), filed on the page's record when
     Marketing admits the user to it (a campaign or a send, check#Record; Compose checks it again). Never a message to a recipient of a
     campaign: a send is Marketing's own, with its approval. Nothing is sent until the user submits. -->
+<!-- hemp: mr-boss:outline/MarketingAnswers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Send as message" default-menu-include="false">
     <parameter name="entityName"/>
     <parameter name="recordId"/>
     <!-- the people and mailboxes the user may message (Comms' internal recipients) -->
+    <!-- hemp: mr-boss:outline/MarketingAnswers#e0mhh -->
     <transition name="recipients" read-only="true">
         <actions>
             <service-call name="ironstone.comms.ComposeServices.search#Recipients" in-map="{term:term, mode:'internal'}" out-map="found"/>
@@ -30,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/MarketingAnswers#e0mhh -->
     <transition name="sendMessage">
         <actions>
             <script><![CDATA[
@@ -71,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Send as message" type="h6"/>
+        <!-- hemp: mr-boss:outline/MarketingAnswers#e0mhh -->
         <form-single name="SendMessageForm" transition="sendMessage" map="messageValues">
             <field name="entityName"><default-field><hidden/></default-field></field>
             <field name="recordId"><default-field><hidden/></default-field></field>

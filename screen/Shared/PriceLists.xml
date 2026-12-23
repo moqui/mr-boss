@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/PriceLists -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Price lists" default-menu-index="3">
     <parameter name="appRoot"/>
     <parameter name="organizationPartyId"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
+    <!-- hemp: mr-boss:outline/PriceLists#eiotz -->
     <transition name="store">
         <actions>
             <service-call name="mantle.product.PriceServices.store#ProductPriceList" in-map="context" out-map="saved"/>
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Find price lists"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/PriceLists#eks0b -->
                 <form-single name="PriceListFind" transition=".">
                     <field name="organizationPartyId">
                         <default-field title="Organization">
@@ -108,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="NewListAllowed">
             <widgets>
                 <container-dialog id="NewPriceListDialog" title="New price list" button-text="New price list" width="960" disable-condition="!(pricingAccess.canPriceEdit || pricingAccess.canSupplierEdit)" disable-message="Needs price or supplier price editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/PriceLists#eiotz -->
                     <form-single name="NewPriceList" transition="store" map="newList">
                         <field name="priceListId">
                             <default-field>
@@ -226,6 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Price lists"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/PriceLists#eks0b -->
                 <form-list name="PriceLists" list="priceListRows" skip-form="true" paginate="false">
                     <field name="open">
                         <default-field title="Open">

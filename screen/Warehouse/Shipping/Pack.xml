@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     (pack#ShipmentAssembly). CompletePack checks the packed quantities and releases the shipment to shipping with no label
     requested (complete#Pack). ReopenPackage takes a package's contents (or one asset's) back off before ship, releasing the
     in-process invoice first (reopen#ShipmentPackage). Every posting checks the shipment with the pack capability first. -->
+<!-- hemp: mr-boss:outline/PackShipment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pack" default-menu-index="2">
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="completePack" location="component://mr-boss/template/WarehousePackParts.xml"/>
     <transition-include name="reopenPackage" location="component://mr-boss/template/WarehousePackParts.xml"/>
     <!-- a scanned shipment (the handheld) chooses the work -->
+    <!-- hemp: mr-boss:outline/PackShipment#e3v62 -->
     <transition name="selectWork">
         <actions>
             <set field="shipmentId" from="workCode"/>
@@ -74,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="${noWorkText}" type="p"/>
                 <section name="ScanWorkSection" condition="handheld &amp;&amp; packCapability">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/PackShipment#e3v62 -->
                         <form-single name="ScanWork" transition="selectWork">
                             <field name="workCode">
                                 <default-field title="Shipment">
@@ -93,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <label text="No shipment is waiting to be packed here." type="p" style="q-pa-md m-muted"
                                         condition="!shipmentRows.length"/>
+                                <!-- hemp: mr-boss:outline/PackShipment#e3v62 -->
                                 <form-list name="ShipmentsToPack" list="shipmentRows" skip-form="true" paginate="false">
                                     <field name="shipmentId">
                                         <default-field title="Shipment">
@@ -145,6 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" text="${packedCount} packed in ${packages.length} package${packages.length == 1 ? ''
                                 : 's'}${leftCount &gt; 0 ? '; ' + leftCount + ' not packed ships later on another shipment' : ''}.
                                 The shipment goes to shipping; no label is bought here."/>
+                        <!-- hemp: mr-boss:outline/PackShipment#e3ru9 -->
                         <form-single name="CompletePack" transition="completePack"
                                 map="{shipmentId:shipment.shipmentId, operationKey:'complete-' + pageKey}">
                             <field name="shipmentId">
@@ -203,6 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Pack into a package"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PackShipment#e6r1b -->
                                 <form-single name="PackScan" transition="packStock"
                                         map="{shipmentId:shipment.shipmentId, operationKey:'scan-' + pageKey, quantity:1,
                                             shipmentPackageSeqId:activePackageSeqId}">
@@ -257,6 +263,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Lines · ${lines.length}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PackShipment#e6r1b -->
                         <form-list name="PackLines" list="lines" skip-form="true" paginate="false">
                             <field name="productName">
                                 <default-field title="Product">
@@ -295,6 +302,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="PackLine_${shipmentItemSourceId}" button-text="Pack"
                                             icon="sym_o_inventory_2" title="Pack ${productName}" width="480">
+                                        <!-- hemp: mr-boss:outline/PackShipment#e6r1b -->
                                         <form-single name="PackLineForm" transition="packStock"
                                                 map="{shipmentId:shipment.shipmentId,
                                                     shipmentItemSourceId:shipmentItemSourceId,
@@ -356,6 +364,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Kit components · ${assemblyLines.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PackShipment#eders -->
                                 <form-list name="AssemblyComponents" list="assemblyLines" skip-form="true" paginate="false">
                                     <field name="productName">
                                         <default-field title="Component">
@@ -385,6 +394,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="PackComponent_${productId}" button-text="Pack"
                                                     icon="sym_o_inventory_2" title="Pack ${productName} for ${assemblyName}"
                                                     width="480">
+                                                <!-- hemp: mr-boss:outline/PackShipment#eders -->
                                                 <form-single name="PackComponentForm" transition="packAssembly"
                                                         map="{shipmentId:shipment.shipmentId, productId:productId,
                                                             assemblyProductId:assemblyProductId, quantity:left,
@@ -455,6 +465,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddPackageDialog" button-text="Add package" icon="sym_o_add_box"
                                 title="Add a package" width="480" condition="canPack">
+                            <!-- hemp: mr-boss:outline/PackShipment#ekm0f -->
                             <form-single name="AddPackage" transition="editPackage"
                                     map="{shipmentId:shipment.shipmentId, packageAction:'create',
                                         operationKey:'add-' + pageKey}">
@@ -491,6 +502,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No package yet: Add package, or pack and the first one starts." type="p"
                                 style="q-pa-md m-muted" condition="!packages.length"/>
+                        <!-- hemp: mr-boss:outline/PackShipment#ekm0f -->
                         <form-list name="PackagesList" list="packages" skip-form="true" paginate="false">
                             <field name="packageNumber">
                                 <default-field title="Package">
@@ -518,6 +530,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <container-dialog id="EditPackage_${shipmentPackageSeqId}" button-text="Edit"
                                                 icon="sym_o_edit" title="Package ${packageNumber}" width="480"
                                                 condition="canPack">
+                                            <!-- hemp: mr-boss:outline/PackShipment#ekm0f -->
                                             <form-single name="EditPackageForm" transition="editPackage"
                                                     map="{shipmentId:shipment.shipmentId, packageAction:'update',
                                                         shipmentPackageSeqId:shipmentPackageSeqId,
@@ -570,6 +583,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </field>
                                             </form-single>
                                         </container-dialog>
+                                        <!-- hemp: mr-boss:outline/PackShipment#ekm0f -->
                                         <form-single name="WeighPackage" transition="editPackage"
                                                 map="{shipmentId:shipment.shipmentId, packageAction:'weigh',
                                                     shipmentPackageSeqId:shipmentPackageSeqId,
@@ -603,6 +617,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </default-field>
                                             </field>
                                         </form-single>
+                                        <!-- hemp: mr-boss:outline/PackShipment#ekm0f -->
                                         <form-single name="RemovePackage" transition="editPackage"
                                                 map="{shipmentId:shipment.shipmentId, packageAction:'delete',
                                                     shipmentPackageSeqId:shipmentPackageSeqId,
@@ -643,6 +658,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <label type="p" text="Takes ${contentsText} back off the shipment; the stock
                                                     stays where it is, for another pack or a put back. A sales invoice in
                                                     process is released first; a final invoice keeps the package closed."/>
+                                            <!-- hemp: mr-boss:outline/PackShipment#e5dth -->
                                             <form-single name="ReopenPackageForm" transition="reopenPackage"
                                                     map="{shipmentId:shipment.shipmentId,
                                                         shipmentPackageSeqId:shipmentPackageSeqId,
@@ -716,6 +732,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Package contents"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PackShipment#efzk9 -->
                                 <form-list name="PackageContents" list="contentRows" skip-form="true" paginate="false">
                                     <field name="shipmentPackageSeqId">
                                         <default-field title="Package">
@@ -740,6 +757,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="MoveContent_${shipmentPackageSeqId}_${productId}"
                                                     button-text="Move" icon="sym_o_move_item"
                                                     title="Move ${productName} to another package" width="480">
+                                                <!-- hemp: mr-boss:outline/PackShipment#efzk9 -->
                                                 <form-single name="MoveContentForm" transition="editPackage"
                                                         map="{shipmentId:shipment.shipmentId, packageAction:'move',
                                                             shipmentPackageSeqId:shipmentPackageSeqId, productId:productId,

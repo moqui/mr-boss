@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Product feeds" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The store's products as a file that search engines and marketplaces fetch.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Integrations/Feeds.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml"/>
+    <section id="sh136" title="Product feeds">
+        <element id="e458a" kind="table" label="Product feeds">
+            <shows>each feed with its store, whether it is served, and how the last build went</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#FeedFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#FeedList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#NewFeedForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#createFeed:any"/>
+        </element>
+        <element id="ers7p" kind="form" label="Feed">
+            <interaction>the site, address, format and category, and whether it is built by hand, each hour or each
+                day</interaction>
+            <response>after a change of site, address, format or category it is not served until it is published
+                again</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedConfig"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#EndFeedForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#saveFeed:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#endFeed:any"/>
+        </element>
+        <element id="er0h8" kind="form" label="Build">
+            <shows>the first products as they will be sent, those left out and why, and errors</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#BuildFeed"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedBuilds"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedSample"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedSkips"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedErrors"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#buildFeed:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#downloadBuild:get"/>
+        </element>
+        <element id="e2uqf" kind="form" label="Publish this build">
+            <response>refused if a product in it was withdrawn since; a feed that is built each hour or day is
+                published by itself if it has no errors</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#PublishFeedForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#publishFeed:any"/>
+        </element>
+    </section>
+</screen-outline>

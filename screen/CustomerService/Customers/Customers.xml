@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     find#Customers over CaseServices.find#ServiceCustomers, F30: empty criteria list nothing, so no search pages through every
     party), each row with its email, phone, open cases, latest order and a held order's reason read only (a credit hold's for
     a credit reader only). A row opens Customer360. -->
+<!-- hemp: mr-boss:outline/ServiceCustomers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Customers" default-menu-index="1">
     <parameter name="term"/>
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Customers" type="h5"/>
         <container-box>
             <box-body>
+                <!-- hemp: mr-boss:outline/ServiceCustomers#eq75v -->
                 <form-single name="CustomerFind" transition="." map="findValues" focus-field="term">
                     <field name="term">
                         <default-field title="Customer" tooltip="A name, account id, email address or phone number">
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Customers · ${customers.length}"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/ServiceCustomers#eq75v -->
                 <form-list name="CustomerList" list="customers" skip-form="true" paginate="false">
                     <field name="name">
                         <default-field title="Customer">

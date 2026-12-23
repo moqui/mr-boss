@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Unbilled" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What can be invoiced, project by project. For those who manage money.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Billing.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Billing/Unbilled.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Billing/Unbilled/CreateInvoice.xml"/>
+    <section id="s0ga8" title="Unbilled">
+        <element id="euyqp" kind="table" label="Client billing">
+            <shows>for each project the hours and amount ready, what still waits for approval, expenses, the last
+                invoice and an open draft</shows>
+            <link type="designs" ref="mr-mantle:story/RunProjects#aoxog"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Unbilled.xml#UnbilledList"/>
+        </element>
+        <element id="e65vf" kind="form" label="Create invoice">
+            <interaction>the entries and milestones, whether lines are kept by entry, person or task, terms and day,
+                or an open draft they are added to</interaction>
+            <response>by who manages the project too: a draft is made; only approved time is taken, and none without
+                a rate; expenses of the project not billed yet go with it</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
+            <link type="target" ref="outline/InvoiceRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Unbilled/CreateInvoice.xml#CreateProjectInvoice"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Unbilled/CreateInvoice.xml#createInvoice:any"/>
+        </element>
+        <element id="e6ven" kind="table" label="Milestones due">
+            <shows>shares of an order that are due because their milestone is reached</shows>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Unbilled.xml#MilestonesDueList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Unbilled.xml#invoiceMilestone:any"/>
+        </element>
+    </section>
+</screen-outline>

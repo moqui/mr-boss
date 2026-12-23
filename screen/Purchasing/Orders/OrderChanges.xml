@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     reason and the preview's basis, so a receipt posted since fails it by name; then the new revision waits for its approval
     on OrderDetail, which releases the hold, and is sent again from there. Let the change go (cancel#PurchaseRevision) while
     nothing is applied. For a buyer; a purchase approver reads it. -->
+<!-- hemp: mr-boss:outline/PurchaseOrderChange -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Order change" default-menu-include="false">
     <parameter name="orderId" required="true"/>
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="startRevision" location="component://mr-boss/template/PurchasingOrderRevisions.xml"/>
     <!-- the grid posts orderItemSeqId_N with quantity_N, unitAmount_N, requiredByDate_N and productId_N; the order's form
         posts partForm with its fields; each replaces its part of the proposed change -->
+    <!-- hemp: mr-boss:outline/PurchaseOrderChange#etvk7 -->
     <transition name="propose">
         <actions>
             <script><![CDATA[
@@ -64,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchaseOrderChange#e6mbn -->
     <transition name="applyChange">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -81,6 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="changesText"/>
         </error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchaseOrderChange#e6mbn -->
     <transition name="cancelChange">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -172,6 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="Purchase order ${orderId} is not placed, approved or sent; a draft is edited on its record."/>
                                 <section name="StartOrderChangeForm" condition="revisable &amp;&amp; can.buy">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PurchaseOrderChange#ejsqm -->
                                         <form-single name="StartOrderChange" transition="startRevision">
                                             <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
                                             <field name="orderRevision" from="String(preview.orderRevision)"><default-field><hidden/></default-field></field>
@@ -213,6 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="ProposedLinesForm" condition="editing">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PurchaseOrderChange#etvk7 -->
                                         <form-list name="ProposedLines" list="lineValues" transition="propose" multi="true">
                                             <hidden-parameters parameter-map="{orderId:orderId, changesText:changesText || ''}"/>
                                             <field name="orderItemSeqId"><default-field title="#"><display also-hidden="true"/></default-field></field>
@@ -249,6 +255,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body>
                                 <section name="ProposedOrderForm" condition="editing">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PurchaseOrderChange#etvk7 -->
                                         <form-single name="ProposedOrder" transition="propose" map="partValue">
                                             <field name="orderId"><default-field><hidden/></default-field></field>
                                             <field name="changesText"><default-field><hidden/></default-field></field>
@@ -321,6 +328,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="Nothing is changed yet: change a line or the order above and review the change."/>
                                 <section name="RevisionEffectRows" condition="changeRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PurchaseOrderChange#emjfy -->
                                         <form-list name="RevisionEffects" list="changeRows" skip-form="true" paginate="false"
                                                >
                                             <field name="whatText"><default-field title="Change"><display/></default-field></field>
@@ -338,6 +346,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-list>
                                     </widgets>
                                 </section>
+                                <!-- hemp: mr-boss:outline/PurchaseOrderChange#emjfy -->
                                 <form-list name="RevisionLineEffects" list="preview.lineRows" skip-form="true" paginate="false">
                                     <field name="orderItemSeqId"><default-field title="#"><display/></default-field></field>
                                     <field name="productText"><default-field title="Product"><display/></default-field></field>
@@ -354,6 +363,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-list>
                                 <section name="RevisionBudgetRows" condition="budgetRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PurchaseOrderChange#emjfy -->
                                         <form-list name="RevisionBudgetEffects" list="budgetRows" skip-form="true" paginate="false"
                                                >
                                             <field name="orderItemSeqId"><default-field title="Line"><display/></default-field></field>
@@ -378,6 +388,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="3 · Apply revision ${preview.proposedRevision}"/>
                                     <box-body>
+                                        <!-- hemp: mr-boss:outline/PurchaseOrderChange#e6mbn -->
                                         <form-single name="ApplyRevision" transition="applyChange" map="applyValue">
                                             <field name="orderId"><default-field><hidden/></default-field></field>
                                             <field name="orderRevision"><default-field><hidden/></default-field></field>

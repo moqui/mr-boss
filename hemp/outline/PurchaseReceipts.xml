@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Receipts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What suppliers deliver, followed by the buyer. Receiving is the warehouse's work; who does both can
+        receive here.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Receiving.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Receiving/Receipts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Receiving/Inspections.xml"/>
+    <link type="code" file="template/PurchasingReceiptDetail.xml"/>
+    <link type="code" file="template/PurchasingReceiptPegs.xml"/>
+    <section id="svefj" title="Expected and received">
+        <element id="ew08f" kind="table" label="Receipts">
+            <shows>each order line with when it is due and what is expected, received, accepted, rejected and held;
+                late ones in a list of their own</shows>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#am55b"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#aldh6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Receiving/Receipts.xml#ExpectedReceipts"/>
+        </element>
+        <element id="enybr" kind="form" label="Expected receipt (ASN)">
+            <interaction>when the supplier's shipment should arrive</interaction>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#am55b"/>
+        </element>
+        <element id="ez1fr" kind="table" label="Inspections">
+            <shows>what is held for inspection, and the results</shows>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#ayetb"/>
+            <link type="target" ref="outline/InspectionRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Receiving/Inspections.xml#InspectionList"/>
+        </element>
+    </section>
+    <section id="sxncs" title="Receipt">
+        <element id="eh5e2" kind="table" label="Items and sources, Receipts">
+            <shows>each line with what was expected and what came, by whom it was received, and its inspections</shows>
+            <interaction>for who may receive, the quantity accepted and rejected of a line</interaction>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#ag9g5"/>
+            <link type="target" ref="outline/ShipmentRecord"/>
+        </element>
+        <element id="e0non" kind="form" label="Finish receipt, Receive all as expected">
+            <interaction>what did not come kept open on a new receipt, or closed on the order with a
+                reason</interaction>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aoanf"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
+        </element>
+        <element id="efv22" kind="table" label="Bought for customer orders">
+            <shows>the customers' orders the products were bought for</shows>
+            <interaction>what came reserved for one of them</interaction>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aq0b6"/>
+        </element>
+        <element id="e3qil" kind="button" label="Create draft bill">
+            <response>a draft for what was accepted and is not billed</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#aidhj"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+        </element>
+    </section>
+</screen-outline>

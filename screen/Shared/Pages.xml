@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     Marketing mount serves the user's organizations, no policy role or template, its contentEdit both editing and publishing);
     mantle.public.ThemeServices.find#SitePages and store#SitePage, with the registration's app, check the permission and the
     site's store or organization again. The Forum's guidelines and about pages are the site's own (PASS Sites) and are not listed. -->
+<!-- hemp: mr-boss:outline/SitePages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pages" default-menu-index="1">
     <parameter name="siteId"/>
@@ -44,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/SitePages#ehlo6 -->
     <transition name="createPage">
         <actions>
             <if condition="!pagesContext.app"><return error="true" message="The pages are not available here"/></if>
@@ -91,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto">
                 <container-dialog id="NewPage" button-text="New page" icon="sym_o_add" type="primary" width="640" title="New page"
                         condition="pagesCan.themeEdit">
+                    <!-- hemp: mr-boss:outline/SitePages#ehlo6 -->
                     <form-single name="NewPageForm" transition="createPage" map="newPageValues">
                         <field name="siteId">
                             <default-field title="Site">
@@ -141,6 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/SitePages#ee894 -->
         <form-single name="PageFind" transition="." map="findValues">
             <field name="siteId">
                 <default-field title="Site">
@@ -188,6 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
         </form-single>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SitePages#ee894 -->
                 <form-list name="PageList" list="pages" skip-form="true" select-columns="true">
                     <field name="title">
                         <default-field title="Page">

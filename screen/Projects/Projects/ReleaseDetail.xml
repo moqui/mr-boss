@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     ironstone.projects.PlanningServices get#PlanItemDetail, get#ReleaseCode, get#ReleaseNotesInfo, save#PlanItem, set#PlanItemItems,
     create#ReleaseTag, save#ReleaseNotes, release#ReleaseBoss; ironstone.projects.CodeServices link# and unlink#RefWorkEffort. A release
     of a project the user does not see is "not available". -->
+<!-- hemp: mr-boss:outline/ReleaseRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Release" default-menu-include="false">
 
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="workItemDetail"><default-response url="//Projects/WorkItems/WorkItemDetail"/></transition>
     <transition name="roadmap"><default-response url="../Roadmap"/></transition>
+    <!-- hemp: mr-boss:outline/ReleaseRecord#eyrmf -->
     <transition name="savePlanItem">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#PlanItem" out-map="saveOut" in-map="{workEffortId:workEffortId, workEffortName:workEffortName,
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReleaseRecord#eyrmf -->
     <transition name="changeStatus">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.update#PlanItemField" out-map="statusOut" in-map="{workEffortId:workEffortId, field:'status', value:statusId}"/>
@@ -48,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReleaseRecord#eys3q -->
     <transition name="releaseRelease">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.release#ReleaseBoss" out-map="releaseOut" in-map="{workEffortId:workEffortId,
@@ -58,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReleaseRecord#eeqvr -->
     <transition name="addItems">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.set#PlanItemItems" out-map="itemsOut" in-map="{workEffortId:workEffortId, workEffortIds:itemWorkEffortIds}"/>
@@ -66,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReleaseRecord#eeqvr -->
     <transition name="removeItem">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.set#PlanItemItems" out-map="itemsOut" in-map="{workEffortId:workEffortId, workEffortIds:itemWorkEffortId, remove:true}"/>
@@ -74,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReleaseRecord#eeqvr -->
     <transition name="searchItems" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.search#PlanItemCandidates').parameters({workEffortId: workEffortId || '', term: term || ''}).call() || {}
@@ -82,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReleaseRecord#er32u -->
     <transition name="createTag">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.create#ReleaseTag" out-map="tagOut" in-map="{workEffortId:workEffortId, repositoryId:repositoryId,
@@ -92,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Link an existing tag: tagKey is repositoryId|refName -->
+    <!-- hemp: mr-boss:outline/ReleaseRecord#er32u -->
     <transition name="linkTag">
         <actions>
             <script>const tagText = String(tagKey || ''); const tagBar = tagText.indexOf('|'); const tagParts = tagBar &gt; 0 ? [tagText.substring(0, tagBar), tagText.substring(tagBar + 1)] : [tagText, '']</script>
@@ -101,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReleaseRecord#er32u -->
     <transition name="unlinkTag">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#RefWorkEffort" out-map="linkOut" in-map="{repositoryId:repositoryId, refName:refName, workEffortId:workEffortId}"/>
@@ -110,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the notes: Save (the text), Generate draft (generate Y) and Publish (publish Y with where) -->
+    <!-- hemp: mr-boss:outline/ReleaseRecord#ez8ok -->
     <transition name="saveNotes">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#ReleaseNotes" out-map="notesOut" in-map="{workEffortId:workEffortId, notesText:notesText,
@@ -207,6 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ReleaseReleaseDialog" button-text="Release" icon="sym_o_rocket_launch" width="560" title="Release ${release.workEffortName}"
                                 condition="canUpdate &amp;&amp; isOpen" type="primary">
                             <label type="p" text="${releaseNote}. The release is complete today."/>
+                            <!-- hemp: mr-boss:outline/ReleaseRecord#eys3q -->
                             <form-single name="ReleaseRelease" transition="releaseRelease">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="moveUnfinishedTo" from="moveDefault"><conditional-field condition="unfinishedCount" title="The work items not done go to">
@@ -230,6 +242,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label type="p" text="The notes as saved are published, or a draft from the done work items when none are saved." style="text-caption m-muted"/>
                         </container-dialog>
                         <container-dialog id="ReleaseEditDialog" button-text="Edit" icon="sym_o_edit" width="520" title="${ec.l10n.localize('Edit')} ${release.workEffortName}" condition="canUpdate">
+                            <!-- hemp: mr-boss:outline/ReleaseRecord#eyrmf -->
                             <form-single name="ReleaseForm" transition="savePlanItem" focus-field="workEffortName">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="workEffortName" from="release.workEffortName"><default-field title="Version"><text-line size="20"/></default-field></field>
@@ -273,6 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Work items · ${itemRowsCount}"/>
                         <box-toolbar>
                             <container-dialog id="ReleaseAddItemsDialog" button-text="Add items" icon="sym_o_add" width="560" title="Add work items to ${release.workEffortName}" condition="canUpdate">
+                                <!-- hemp: mr-boss:outline/ReleaseRecord#eeqvr -->
                                 <form-single name="AddReleaseItems" transition="addItems">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="itemWorkEffortIds"><default-field title="Work items (key or words)">
@@ -283,6 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                         </box-toolbar>
                         <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ReleaseRecord#eeqvr -->
                         <form-list name="ReleaseItems" list="itemRows" skip-form="true" paginate="false" select-columns="true">
                             <field name="groupLabel"><default-field title="Kind"><label text="${groupLabel}" type="span" style="text-caption text-weight-medium"/></default-field></field>
                             <field name="workEffortId"><default-field title="Key">
@@ -320,6 +335,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     confirmation="Make the notes again from the work items and merge requests? The text now is replaced." parameter-map="{workEffortId:workEffortId, generate:'Y'}"/>
                             <container-dialog id="ReleasePublishDialog" button-text="Publish" icon="sym_o_publish" width="520" title="Publish the notes of ${release.workEffortName}" condition="canUpdate">
                                 <label type="p" text="The notes as saved are published${notes.draft ? ' (the draft, as none are saved yet)' : ''}."/>
+                                <!-- hemp: mr-boss:outline/ReleaseRecord#ez8ok -->
                                 <form-single name="PublishNotes" transition="saveNotes">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="publish" from="'Y'"><default-field><hidden/></default-field></field>
@@ -346,6 +362,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container>
                             </widgets></section>
                             <section name="ReleaseNotesEdit" condition="canUpdate"><widgets>
+                                <!-- hemp: mr-boss:outline/ReleaseRecord#ez8ok -->
                                 <form-single name="ReleaseNotesForm" transition="saveNotes">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="notesText" from="notes.notesText"><default-field title="Notes (markdown)"><text-area rows="14" cols="80" editor-type="md"/></default-field></field>
@@ -359,6 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                     <container-box><box-header title="Merge requests · ${mergeRequestRows.length}"/><box-body-nopad>
                         <section name="ReleaseMergeRequests" condition="code.hosting"><widgets>
+                            <!-- hemp: mr-boss:outline/ReleaseRecord#er32u -->
                             <form-list name="ReleaseMergeRequestList" list="mergeRequestRows" skip-form="true" paginate="false">
                                 <field name="numText"><default-field title="Merge request">
                                     <link url="${url}" url-type="plain" text="${numText} ${title}" link-type="anchor"/></default-field></field>
@@ -377,6 +395,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Tag"/>
                         <box-toolbar>
                             <container-dialog id="ReleaseCreateTagDialog" button-text="Create tag" icon="sym_o_sell" width="480" title="A tag for ${release.workEffortName}" condition="canTag">
+                                <!-- hemp: mr-boss:outline/ReleaseRecord#er32u -->
                                 <form-single name="CreateReleaseTag" transition="createTag">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="repositoryId" from="defaultRepositoryId"><default-field title="Repository">
@@ -388,6 +407,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="ReleaseLinkTagDialog" button-text="Link a tag" icon="sym_o_link" width="480" title="Link a tag to ${release.workEffortName}"
                                     condition="canUpdate &amp;&amp; code.tagOptions.length">
+                                <!-- hemp: mr-boss:outline/ReleaseRecord#er32u -->
                                 <form-single name="LinkReleaseTag" transition="linkTag">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="tagKey"><default-field title="Tag"><drop-down><list-options list="code.tagOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -397,6 +417,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </box-toolbar>
                         <box-body-nopad>
                         <section name="ReleaseTags" condition="code.hosting"><widgets>
+                            <!-- hemp: mr-boss:outline/ReleaseRecord#er32u -->
                             <form-list name="ReleaseTagList" list="tagRows" skip-form="true" paginate="false">
                                 <field name="tagName"><default-field title="Tag">
                                     <link url="${repositoryUrl}" url-type="plain" text="${tagName}" link-type="anchor" style="text-mono ${ended ? 'm-muted' : ''}"/></default-field></field>

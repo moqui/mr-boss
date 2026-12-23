@@ -19,11 +19,13 @@ along with this software (see the LICENSE.md file). If not, see
     is running); a larger one runs on as a job, and the step shows how far it is (the ImportProgress screen, on the topic
     contactImportProgress) until it is done, then the outcome. The user may leave the page; the import goes on. An import that
     stopped shows why and can be run again. -->
+<!-- hemp: mr-boss:outline/ContactImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Import" default-menu-index="5" menu-image="sym_o_cloud_done" menu-image-type="icon">
 
     <parameter name="importId"/>
 
+    <!-- hemp: mr-boss:outline/ContactImport#eyduv -->
     <transition name="runImport">
         <parameter name="background"/>
         <actions>
@@ -35,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the rows that failed, as a CSV file with the reason first -->
+    <!-- hemp: mr-boss:outline/ContactImport#er0dr -->
     <transition name="failuresCsv">
         <actions><script><![CDATA[
             const current = ec.service.sync().name('ironstone.commons.ContactServices.get#ImportDraft').parameters({importId: importId}).call()
@@ -99,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="p" text="${ready ? planText : 'Choose the options first.'}"/>
                 <label type="p" text="Each row is imported on its own: a row that fails is listed with its reason and the others are imported." style="m-muted"/>
                 <section name="RunForm" condition="ready"><widgets>
+                    <!-- hemp: mr-boss:outline/ContactImport#eyduv -->
                     <form-single name="ImportRun" transition="runImport">
                         <field name="importId" from="importId"><default-field><hidden/></default-field></field>
                     </form-single>
@@ -108,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="Done" condition="hasDraft &amp;&amp; isDone"><widgets>
             <container-box type="${result.failedCount ? 'warning' : 'success'}"><box-header title="Imported"/><box-body>
                 <render-mode><text type="qvt"><![CDATA[${progressHtml}]]></text><text type="tui" template="false"><![CDATA[[]]]></text></render-mode>
+                <!-- hemp: mr-boss:outline/ContactImport#er0dr -->
                 <form-single name="ImportCounts" map="result">
                     <field name="createdCount"><default-field title="Created"><display/></default-field></field>
                     <field name="updatedCount"><default-field title="Updated"><display/></default-field></field>
@@ -126,6 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body></container-box>
             <section name="Failures" condition="failureRows.length"><widgets>
                 <container-box><box-header title="Rows that failed"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/ContactImport#er0dr -->
                     <form-list name="ImportFailures" list="failureRows" skip-form="true" paginate="false">
                         <field name="rowNumber" align="right"><default-field title="Row"><display/></default-field></field>
                         <field name="error"><default-field title="Reason"><display style="text-negative"/></default-field></field>

@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     code of the work order, revision and release time, the product and quantity, the operation sequence with work centers and
     predecessors, and the material lines with their operation and quantity. A print (html-print) opened from WorkOrderDetail's
     More menu; it renders in every mode. -->
+<!-- hemp: mr-boss:outline/WorkOrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Traveler" default-menu-include="false">
     <parameter name="workEffortId"/>
@@ -54,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </container>
                 <label text="Operations" type="h6"/>
+                <!-- hemp: mr-boss:outline/WorkOrderRecord#e0j68 -->
                 <form-list name="TravelerOperations" list="operationRows" skip-form="true" paginate="false">
                     <field name="sequenceNum"><default-field title="#"><display/></default-field></field>
                     <field name="workEffortName"><default-field title="Operation"><display/></default-field></field>
@@ -64,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-list>
                 <label text="No routing." type="p" condition="!operationRows.length"/>
                 <label text="Materials" type="h6"/>
+                <!-- hemp: mr-boss:outline/WorkOrderRecord#e0j68 -->
                 <form-list name="TravelerMaterials" list="materialRows" skip-form="true" paginate="false">
                     <field name="productName"><default-field title="Component"><display/></default-field></field>
                     <field name="quantity" align="right"><default-field title="Quantity"><display format="#,##0.###"/></default-field></field>

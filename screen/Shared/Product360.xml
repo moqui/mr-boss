@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Product" default-menu-include="false">
     <parameter name="appRoot"/>
     <parameter name="productId" required="true"/>
@@ -55,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
     <transition-include name="storeProductGl" location="component://mr-boss/template/AccountingInventory.xml"/>
+    <!-- hemp: mr-boss:outline/ProductRecord#ebq1c -->
     <transition name="save">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#Product" in-map="context"/>
@@ -64,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductRecord#ek8xp -->
     <transition name="status">
         <actions>
             <!-- this app root's edit gate (get#ProductDetail's canEdit: no catalog edit from a Purchasing, Warehouse,
@@ -76,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductRecord#efmwk -->
     <transition name="clone">
         <actions>
             <service-call name="ironstone.products.CatalogServices.clone#Product" in-map="Object.assign({},context,{baseProductId:productId,productId:newProductId,productName:newProductName})" out-map="cloned"/>
@@ -88,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductRecord#efmwk -->
     <transition name="deleteDraft">
         <actions>
             <!-- this app root's edit gate (get#ProductDetail's canEdit: no catalog edit from a Purchasing, Warehouse,
@@ -257,6 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link url="status" text="Make obsolete" link-type="hidden-form-link" icon="sym_o_block" condition="canEdit &amp;&amp; detail.effectiveStatusId === 'PrdDiscontinued'"
                                         confirmation="Make ${product.productName} obsolete? New order lines will be refused." parameter-map="{productId:productId,statusId:'PrdObsolete',expectedStatusId:detail.effectiveStatusId}"/>
                                 <container-dialog id="CloneProductDialog" condition="canEdit" button-text="Clone" icon="sym_o_content_copy" title="Clone ${product.productName}" width="640">
+                                    <!-- hemp: mr-boss:outline/ProductRecord#efmwk -->
                                     <form-single name="CloneProduct" transition="clone">
                                         <field name="productId">
                                             <default-field>
@@ -379,6 +385,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Publication in your stores"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ProductRecord#erfqh -->
                                 <form-list name="ProductPublications" list="publications" skip-form="true" paginate="false">
                                     <field name="storeName">
                                         <default-field title="Store">

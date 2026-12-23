@@ -12,10 +12,12 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CatalogSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Catalog" default-menu-index="1" menu-image="sym_o_settings" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
     <parameter name="asOfDate"/>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
+    <!-- hemp: mr-boss:outline/CatalogSettings#emqsv -->
     <transition name="save">
         <actions>
             <service-call name="mantle.product.ProductServices.store#CatalogSettings" in-map="{organizationPartyId:organizationPartyId,productCatalogSettingId:productCatalogSettingId,expectedRevision:expectedRevision,scheduleRevision:scheduleRevision,fromDate:effectiveFromDate,changeReason:changeReason,settings:Object.fromEntries(Object.entries({defaultProductTypeEnumId:defaultProductTypeEnumId,defaultAmountUomId:defaultAmountUomId,defaultCurrencyUomId:defaultCurrencyUomId,requiredFields:requiredFields,idPolicy:idPolicy,variantsEnabled:variantsEnabled,packagingEnabled:packagingEnabled,priceListsEnabled:priceListsEnabled,allowCostSelfApproval:allowCostSelfApproval}).filter((entry) =&gt; entry[0] != 'allowCostSelfApproval' || entry[1] != null))}"/>
@@ -50,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-toolbar>
             <box-body>
                 <label text="${organizationName} · ${fromDate ? 'effective from ' + ec.l10n.format(new Date(Number(String(fromDate))), 'yyyy-MM-dd HH:mm') : 'the default policy'}" type="p"/>
+                <!-- hemp: mr-boss:outline/CatalogSettings#emqsv -->
                 <form-single name="CatalogPolicyDate" transition=".">
                     <field name="organizationPartyId">
                         <default-field>
@@ -69,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
                 <section name="Administrator" condition="access.capabilities.catalogAdmin">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/CatalogSettings#emqsv -->
                         <form-single name="CatalogSettings" transition="save" map="settings">
                             <field name="organizationPartyId">
                                 <default-field>
@@ -167,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
                 <label text="Each save starts a dated policy and preserves earlier settings. Future policies apply on their start date." type="p"/>
+                <!-- hemp: mr-boss:outline/CatalogSettings#emqsv -->
                 <form-list name="CatalogPolicyHistory" list="history" skip-form="true" paginate="false">
                     <field name="fromDateText">
                         <default-field title="Effective from">

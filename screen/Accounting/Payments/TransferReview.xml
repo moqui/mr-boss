@@ -17,12 +17,14 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.account.PaymentServices.create#InternalTransfer) and Change transfer, which reviews it again. Once confirmed it
     shows the transfer and fee payments, the posted transactions and the issued detail. A review that expired or is another
     user's is "not available". -->
+<!-- hemp: mr-boss:outline/Payments -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Transfer review"
         default-menu-include="false">
     <parameter name="organizationPartyId"/>
     <parameter name="previewId"/>
+    <!-- hemp: mr-boss:outline/Payments#e5egx -->
     <transition name="confirmTransfer">
         <actions>
             <service-call name="mantle.account.PaymentServices.create#InternalTransfer"
@@ -32,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Payments#e89te -->
     <transition-include name="previewInternalTransfer" location="component://mr-boss/template/AccountingPayments.xml"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <actions>
@@ -94,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Confirm by ${review.expiresDateText}; the review expires then."
                                         type="p"
                                         style="text-caption m-muted"/>
+                                <!-- hemp: mr-boss:outline/Payments#e5egx -->
                                 <form-single name="ConfirmTransfer" transition="confirmTransfer" map="review.confirmParameters">
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                     <field name="previewId"><default-field><hidden/></default-field></field>
@@ -118,6 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Planned payments"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/Payments#esweo -->
                                 <form-list name="TransferPlannedPayments"
                                         list="review.plannedLegRows"
                                         skip-form="true"
@@ -163,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         parameter-map="review.confirmParameters"/>
                             </box-toolbar>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/Payments#eqd0y -->
                                 <form-list name="TransferPayments" list="review.actualLegRows" skip-form="true" paginate="false">
                                     <field name="paymentId">
                                         <conditional-field condition="canOpen" title="Payment">

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Consent" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Whether a contact may be written to, for what, and what shows it. Marketing opens the same page
+        from its lists. Only who looks after contacts, or in Marketing after lists, changes it; everybody who sees a
+        contact sees its state.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Comms/Consent.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Comms/Consent/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Comms/Consent/Contact.xml"/>
+    <link type="code" file="template/ConsentRecord.xml"/>
+    <section id="s82sk" title="All contacts">
+        <element id="ed8j2" kind="table" label="Contacts">
+            <shows>each contact with email and phone, the lists they are on, and what they agreed to</shows>
+            <interaction>found by name, list, status, purpose or when it changed; taken out as a file</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#ConsentFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#Consents"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#exportCsv:any"/>
+        </element>
+        <element id="ec5o4" kind="form" label="Record consent">
+            <interaction>given or withdrawn, for which purpose, since when, and what shows it: the form with its
+                words, the mail or call, or the file it came from</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#RecordConsentForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#recordConsent:any"/>
+            <field id="fi183" label="Evidence">
+                <link type="maps" artifact="field:mantle.party.PartyConsent.evidenceText"/>
+            </field>
+        </element>
+        <element id="e1ivi" kind="form" label="Unsubscribe">
+            <interaction>several contacts taken off a list, with where they asked for it</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aa5v1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#BulkUnsubscribe"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#unsubscribeParties:any"/>
+        </element>
+    </section>
+    <section id="s4e62" title="One contact">
+        <element id="edlim" kind="table" label="Addresses and numbers">
+            <shows>each address with whether it may be used, and by which consent</shows>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#axjbu"/>
+        </element>
+        <element id="e6kip" kind="table" label="Lists">
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aa5v1"/>
+        </element>
+        <element id="e6q5x" kind="table" label="The contact as a whole">
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+        </element>
+        <element id="eu50m" kind="table" label="History, Export for a data request">
+            <shows>every grant and withdrawal with its date, source, evidence and who recorded it</shows>
+            <response>the history is taken out as a file, for the contact who asks for it</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a5iq2"/>
+        </element>
+    </section>
+</screen-outline>

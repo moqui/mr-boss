@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     stage and reason it is given, and the revision read), so a screen that includes one adds no authority, and a second root that
     mounts Sales' Leads (Marketing's, impl-marketing P13) includes the same ones. A screen includes each transition it uses by name
     (transition-include); the links go through the mounting root's `sales.sharedLinks`. -->
+<!-- hemp: mr-boss:outline/Leads mr-boss:outline/Opportunities mr-boss:outline/OpportunityRecord mr-boss:outline/SalesQuickCreate -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new lead or opportunity (NewLead, NewOpportunity): OpportunityDetail of the new deal under Sales, else the list again -->

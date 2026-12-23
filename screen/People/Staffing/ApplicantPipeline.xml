@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     application is named. Add application (the one primary) records one for an open opening: the person chosen or named, the
     source and referral, the contact permission and a resume. Panel members read their interviews' applications from
     ApplicantDetail and the interviews calendar, never this list. -->
+<!-- hemp: mr-boss:outline/Applicants -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Applicants" default-menu-index="5" menu-image="sym_o_view_kanban" menu-image-type="icon">
     <parameter name="jobOpeningId"/>
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a card dragged to a stage: the same guarded change as the bulk move -->
+    <!-- hemp: mr-boss:outline/Applicants#er926 -->
     <transition name="moveStage">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.change#ApplicationStage" out-map="moved"
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the selected applications moved together, each on its own; the refused ones named -->
+    <!-- hemp: mr-boss:outline/Applicants#e5pr7 -->
     <transition name="moveSelected">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.change#ApplicationStage" out-map="moved"
@@ -55,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a new application and its resume: Mantle checks the recruiter, the opening, the person and the referral -->
+    <!-- hemp: mr-boss:outline/Applicants#e538q -->
     <transition name="addApplication">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.create#Application" out-map="made"
@@ -107,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="Record an application" disable-condition="!canEdit"
                         disable-message="Needs recruiting access, which an administrator can grant.">
                     <label type="p" text="Choose a person who already works for or applied to the employer, or name a new applicant; an address someone already has finds them, so no one is made twice."/>
+                    <!-- hemp: mr-boss:outline/Applicants#e538q -->
                     <form-single name="AddApplication" transition="addApplication" map="newApplication">
                         <field name="jobOpeningId">
                             <default-field title="Opening">
@@ -165,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="ApplicationRows" condition="applicationsFound">
             <widgets>
+                <!-- hemp: mr-boss:outline/Applicants#er926 -->
                 <form-single name="FindApplications" transition="." map="findValues">
                     <field name="jobOpeningId">
                         <default-field title="Opening">
@@ -194,11 +200,13 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Applicants#er926 -->
                         <form-list name="ApplicationList" list="applications" skip-form="true" paginate="true" select-columns="true"
                                 views="board,list" show-csv-button="true">
                             <row-selection id-field="employmentApplicationId" parameter="employmentApplicationIds" list-mode="true" condition="canEdit">
                                 <action>
                                     <dialog button-text="Move to stage" button-icon="sym_o_move_item" title="Move the selected applications"/>
+                                    <!-- hemp: mr-boss:outline/Applicants#e5pr7 -->
                                     <form-single name="MoveSelected" transition="moveSelected">
                                         <field name="targetStatusId">
                                             <default-field title="Stage">

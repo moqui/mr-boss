@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Shares" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Everything the user shares, and what others share with them, in one place.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Files/Shares.xml"/>
+    <section id="svb81" title="Shares">
+        <element id="ejtbd" kind="table" label="Shared with me">
+            <shows>what others share with the user, those not answered yet first</shows>
+            <interaction>accepted or declined</interaction>
+            <link type="designs" ref="framework:story/FilesAndPages#a03ph"/>
+            <link type="target" ref="outline/FileBrowser"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/Shares.xml#IncomingShares"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Shares.xml#answerShare:any"/>
+        </element>
+        <element id="exbvc" kind="table" label="Shared by me">
+            <shows>with whom each is shared, what they may do and until when</shows>
+            <interaction>a share ended</interaction>
+            <link type="designs" ref="framework:story/FilesAndPages#a03ph"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/Shares.xml#OutgoingShares"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Shares.xml#revokeShare:any"/>
+        </element>
+        <element id="eai36" kind="table" label="Links">
+            <shows>each link with what visitors may do, whether it asks for a password, when it ends, and how often
+                it was opened</shows>
+            <link type="designs" ref="framework:story/FilesAndPages#a03ph"/>
+            <link type="designs" ref="story/KeepOwnOffice#a4apu"/>
+            <link type="target" ref="outline/SharedFilesPage"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/Shares.xml#Links"/>
+        </element>
+    </section>
+</screen-outline>

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     with its target, good and remaining quantity, due date, days late and what blocks it (StatusRows), with the totals
     per unit and the count per status. The report's scope, as-of time, units and any partition it could not read show
     above the results (ReportStatus). The export holds the parameters and columns. Every Manufacturing reader reads it. -->
+<!-- hemp: mr-boss:outline/ProductionReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Status" default-menu-index="2">
     <parameter name="organizationPartyId"/>
@@ -76,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p" style="text-caption m-muted q-mb-none"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/ProductionReports#e51pf -->
         <form-single name="StatusFind" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization" tooltip="Every organization of yours when empty">
@@ -155,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No totals." type="p" style="q-pa-md m-muted"
                                 condition="!totalRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#e51pf -->
                         <form-list name="StatusTotals" list="totalRows" skip-form="true" paginate="false">
                             <field name="unitText">
                                 <default-field title="Unit">
@@ -213,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No work order matches." type="p" style="q-pa-md m-muted"
                                 condition="!statusRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#e51pf -->
                         <form-list name="StatusRows" list="statusRows" skip-form="true" paginate="true"
                                 select-columns="true" show-csv-button="true" show-xlsx-button="true">
                             <field name="workEffortId">
@@ -304,6 +308,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No work order." type="p" style="q-pa-md m-muted"
                                 condition="!statusCounts.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#e51pf -->
                         <form-list name="StatusCounts" list="statusCounts" skip-form="true" paginate="false">
                             <field name="statusText">
                                 <default-field title="Status">

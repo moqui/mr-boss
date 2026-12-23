@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     recount, on-hand unchanged); PutBack returns the picked stock of a line whose balance was cancelled, only once the
     picker confirms (reverse#Pick); FinishPick finishes a shipment, backordering what is outstanding (finish#Pick). Every
     posting checks the shipment with the pick capability first. -->
+<!-- hemp: mr-boss:outline/PickStock -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pick" default-menu-index="3">
     <parameter name="workEffortId"/>
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="putBack" location="component://mr-boss/template/WarehousePickParts.xml"/>
     <transition-include name="finishPick" location="component://mr-boss/template/WarehousePickParts.xml"/>
     <!-- PickScan: the line's product must be the scanned one (the scanner cannot change the product) -->
+    <!-- hemp: mr-boss:outline/PickStock#evhdm -->
     <transition name="pickCurrent">
         <actions>
             <if condition="scannedProductId &amp;&amp; scannedProductId != productId">
@@ -54,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a scanned picklist or shipment (the handheld) chooses the work -->
+    <!-- hemp: mr-boss:outline/PickStock#et0nr -->
     <transition name="selectWork">
         <actions>
             <set field="shipmentId" from="workCode"/>
@@ -96,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                         icon="sym_o_shopping_cart" condition="!handheld"/>
                 <section name="ScanWorkSection" condition="handheld">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/PickStock#et0nr -->
                         <form-single name="ScanWork" transition="selectWork">
                             <field name="workCode">
                                 <default-field title="Shipment">
@@ -121,6 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="FinishPickDialog" button-text="Finish" icon="sym_o_task_alt"
                             title="Finish picking a shipment" width="520" condition="canPick &amp;&amp; finishOptions.length">
                         <label type="p" text="What is not picked must be backordered: it ships later on a new shipment."/>
+                        <!-- hemp: mr-boss:outline/PickStock#eir11 -->
                         <form-single name="FinishPick" transition="finishPick"
                                 map="{workEffortId:workEffortId, shipmentId:finishOptions[0]?.value, operationKey:finishKey}">
                             <field name="workEffortId">
@@ -174,6 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             line.containerId ? 'into ' + line.containerId : '',
                                             line.lotId ? 'lot ' + line.lotId : '',
                                             'reserved at ' + line.locationText].filter(Boolean).join(' · ')}"/>
+                                <!-- hemp: mr-boss:outline/PickStock#evhdm -->
                                 <form-single name="PickScan" transition="pickCurrent"
                                         map="{lineShipmentId:line.shipmentId, shipmentItemSourceId:line.shipmentItemSourceId,
                                             productId:line.productId, operationKey:pickKey, quantity:line.open,
@@ -251,6 +257,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label type="p" style="text-caption"
                                                 text="Records what was not found and asks for a recount; on-hand is not
                                                         changed."/>
+                                        <!-- hemp: mr-boss:outline/PickStock#ermr4 -->
                                         <form-single name="ShortPick" transition="shortPick"
                                                 map="{shipmentId:line.shipmentId, shipmentItemSourceId:line.shipmentItemSourceId,
                                                     operationKey:shortKey, quantityShort:line.open,
@@ -342,6 +349,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Put back · ${putBackRows.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PickStock#ewr9x -->
                                 <form-list name="PutBackLines" list="putBackRows" skip-form="true" paginate="false">
                                     <field name="productName">
                                         <default-field title="Product">
@@ -365,6 +373,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="PutBackDialog" button-text="Put back" icon="sym_o_undo"
                                                     title="Put back ${productName}" width="480">
+                                                <!-- hemp: mr-boss:outline/PickStock#ewr9x -->
                                                 <form-single name="PutBackLine" transition="putBack"
                                                         map="{shipmentId:shipmentId, shipmentItemSourceId:shipmentItemSourceId,
                                                             operationKey:'putback-' + shipmentItemSourceId + '-' + pickKey,
@@ -432,6 +441,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Lines · ${lines.length}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PickStock#e1gti -->
                         <form-list name="PickLines" list="lines" skip-form="true" paginate="false">
                             <field name="locationText">
                                 <default-field title="Location">

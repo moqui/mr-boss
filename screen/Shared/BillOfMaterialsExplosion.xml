@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/BillOfMaterials -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="BOM explosion" default-menu-include="false">
     <parameter name="appRoot"/>
     <parameter name="productId"/>
@@ -44,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
                         parameter-map="{productId:productId,productBomId:productBomId,asOfDate:asOfDate || '',quantity:quantity || '',quantityUomId:quantityUomId || '',facilityId:facilityId || '',renderMode:'html-print'}"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/BillOfMaterials#ephg1 -->
         <form-single name="BillOfMaterialsExplosionParameters" transition=".">
             <field name="productId" from="productId || null">
                 <default-field>
@@ -103,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field-layout>
         </form-single>
         <label text="${reportMessage || &quot;&quot;}" type="p"/>
+        <!-- hemp: mr-boss:outline/BillOfMaterials#ephg1 -->
         <form-list name="BillOfMaterialsExplosionFindings" list="findings || []" skip-form="true" paginate="false" show-csv-button="true">
             <field name="recordId">
                 <default-field title="Record">
@@ -115,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </default-field>
             </field>
         </form-list>
+        <!-- hemp: mr-boss:outline/BillOfMaterials#ephg1 -->
         <form-list name="BillOfMaterialsExplosionRows" list="explosionRows || []" skip-form="true" paginate="false" show-csv-button="true" views="tree,list">
             <view-tree parent-field="parentPath" key-fields="path"/>
             <field name="productId">
@@ -196,6 +200,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="ExplosionCostSummary" condition="canCostRead &amp;&amp; (!!costSummary || !!costFindings?.length)">
             <widgets>
                 <label text="Estimated total ${costSummary.totalCost == null ? 'Unvalued' : costSummary.totalCost} ${costSummary.priceUomId}" type="p" condition="!!costSummary"/>
+                <!-- hemp: mr-boss:outline/BillOfMaterials#ephg1 -->
                 <form-list name="ExplosionCostFindings" list="costFindings || []" skip-form="true" paginate="false">
                     <field name="recordId">
                         <default-field title="Cost input">

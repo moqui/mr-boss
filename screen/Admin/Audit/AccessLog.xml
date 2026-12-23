@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     addresses a report went to) are never shown. A reader of some organizations reads the lines of those organizations'
     people; one whose organizations hold more than 5,000 accounts is told the log is not narrowed that far. The print and
     the CSV are the same projection, one bounded page of it. Reading needs ADMIN_AUDIT_VIEW; raw logs, traces and replay keep their own grants in System › Monitor. -->
+<!-- hemp: mr-boss:outline/AdminAudit -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Access log" menu-image="sym_o_receipt_long" menu-image-type="icon">
     <parameter name="source"/>
@@ -87,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <section name="AccessFindSection" condition="!printing">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/AdminAudit#e11im -->
                         <form-single name="AccessFind" transition="." map="findValues">
                             <field name="actorUserId"><default-field><hidden/></default-field></field>
                             <field name="subject"><default-field><hidden/></default-field></field>
@@ -112,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <label type="p" style="text-warning" condition="found.truncated" text="Only the newest ${found.exportRows} lines are in this print or file: narrow the dates for the rest."/>
                 <label type="p" style="m-muted" condition="!accessList.length" text="No line matches."/>
+                <!-- hemp: mr-boss:outline/AdminAudit#e11im -->
                 <form-list name="AccessEvidence" list="accessList" skip-form="true" paginate="true" show-csv-button="true">
                     <field name="timeText"><default-field title="When"><display/></default-field></field>
                     <field name="sourceText"><default-field title="Source"><display/></default-field></field>

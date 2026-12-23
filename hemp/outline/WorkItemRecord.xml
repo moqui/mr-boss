@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Task or work item" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One page for a task in Commons and a work item in Projects. Other apps open it for the tasks of
+        their own records, such as a case, a deal or a checklist, with the way back to them. How a work item is broken
+        down and coded is in an outline of its own.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/WorkItemDetail.xml"/>
+    <link type="code" file="template/ManufacturingRequestParts.xml"/>
+    <link type="code" file="template/PeopleWorkItem.xml"/>
+    <link type="code" file="template/WorkRequirementParts.xml"/>
+    <section id="shxbr" title="Head">
+        <element id="ewexs" kind="button" label="Status">
+            <shows>the stages of the task, and those it may go to from here</shows>
+            <interaction>the next one chosen, or another such as On Hold or Cancelled</interaction>
+            <response>a request that waited for the work is completed with the last of it; a case is left to
+                customer service, who hear of it</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#changeStatus:any"/>
+        </element>
+        <element id="e5grc" kind="form" label="Reassign, Set due, Add to Today, Edit">
+            <interaction>given to someone else or taken, put to another day or to today; in Projects also its type,
+                estimate, milestone, release, sprint and who may see it</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskReassign"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskSetDue"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskEdit"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemEdit"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#reassign:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#setDue:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addToToday:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#assignToMe:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#updateTask:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#saveWorkItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#moveToProject:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemMove"/>
+        </element>
+        <element id="echrq" kind="form" label="Repeat">
+            <interaction>how often, until when, and whether it counts from the day it was due or done</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a6npx"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemRepeat"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#setRepeat:any"/>
+        </element>
+        <element id="ercco" kind="button" label="Clone, Convert to request, Delete, Watch">
+            <response>only a task with no time on it is deleted</response>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#cloneTask:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#convertToRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#deleteTask:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#watch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#unwatch:any"/>
+        </element>
+    </section>
+    <section id="sevc1" title="Overview">
+        <element id="elj15" kind="table" label="Details, People, Linked records">
+            <shows>what is to be done, for whom, and the records it is about; in People, the checklist it is a step
+                of, and the exit interview if that is the step</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#akoze"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskFacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskPeople"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemDetails"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemPeople"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemRequestList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemAddLabel"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addLabel:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#removeLabel:any"/>
+        </element>
+        <element id="esqts" kind="table" label="Requirements">
+            <shows>what the work must meet, such as a standard, and whether it does</shows>
+            <interaction>a requirement added or linked, or taken off</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
+        </element>
+        <element id="e5f62" kind="label" label="Public conversation">
+            <shows>if the work item is an issue of a public repository, what is read and written there, apart from
+                the conversation of the team</shows>
+            <link type="designs" ref="mr-mantle:story/HostCode#a8qvw"/>
+        </element>
+    </section>
+    <section id="sgzip" title="Time and talk">
+        <element id="eec5q" kind="form" label="Start timer, Clock in, Add time">
+            <shows>the user's own time on it, and for managers of the project everyone's with its amounts</shows>
+            <interaction>a timer started and stopped, or hours given with what was done</interaction>
+            <response>a timer that runs on another task stops</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskAddTime"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskTime"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#ItemTime"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#startTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#stopTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#clockIn:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#clockOut:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addTime:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#deleteTime:any"/>
+        </element>
+        <element id="ejg2f" kind="table" label="Files, Chatter">
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

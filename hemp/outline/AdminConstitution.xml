@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Constitution of an organization" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The rules that people and agents are to keep. An organization follows those of the instance, or has
+        its own. Every member reads them beside the assistant, with no access to Admin.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Settings/Constitution.xml"/>
+    <section id="skqpu" title="Constitution of an organization">
+        <element id="ep6g9" kind="form" label="Organization, Language">
+            <shows>the rules, whose they are, and who changed them last</shows>
+            <link type="designs" ref="tools:story/SetUpAgents#aw3ou"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#ConstitutionScope"/>
+        </element>
+        <element id="e4jqk" kind="form" label="Customize, Reset">
+            <response>the organization gets a copy of its own, which no longer follows the instance; or goes back to
+                the instance's. Changing an organization's rules needs a right of its own in that organization, and
+                changing those of the instance a protected one</response>
+            <link type="designs" ref="tools:story/SetUpAgents#aw3ou"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#CustomizeForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#ResetForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/Constitution.xml#customize:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/Constitution.xml#reset:any"/>
+        </element>
+        <element id="e23ue" kind="table" label="Rules">
+            <interaction>a rule written, moved or removed, and whether an agent stops at it or only points it
+                out</interaction>
+            <response>agents follow the change from their next run; a save is refused if someone else changed the
+                rules meanwhile</response>
+            <link type="designs" ref="tools:story/SetUpAgents#aw3ou"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#ConstitutionRules"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#ConstitutionEdit"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#AddRuleForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#EditRuleForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#RuleOptionsForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/Constitution.xml#applyEdit:any"/>
+        </element>
+        <element id="e9vvq" kind="table" label="Groups, References, Application notes">
+            <interaction>headings, pages that support a rule, and how it applies in one kind of work</interaction>
+            <link type="designs" ref="tools:story/SetUpAgents#aw3ou"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#ConstitutionGroups"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#AddGroupForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#EditGroupForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#ConstitutionReferences"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#AddReferenceForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#EditReferenceForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#ConstitutionApplications"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#AddApplicationForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#EditApplicationForm"/>
+        </element>
+        <element id="ezzx1" kind="table" label="Languages">
+            <shows>the languages it is translated to; what is not translated is read in the default language</shows>
+            <link type="designs" ref="tools:story/SetUpAgents#aw3ou"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#ConstitutionLocales"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#DefaultLocaleForm"/>
+        </element>
+        <element id="eb71i" kind="label" label="What an agent gets">
+            <link type="designs" ref="tools:story/SetUpAgents#a33kt"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#ConstitutionFallbacks"/>
+        </element>
+    </section>
+</screen-outline>

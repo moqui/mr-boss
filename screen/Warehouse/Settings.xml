@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     policies and asset pools. Every Warehouse user reads the effective policy; warehouse managers (STOCK_POLICY_MANAGE)
     change it, and product tracking exceptions also take the stock planner (STOCK_POLICY_PLAN). Each change goes to
     Mantle's WarehousePolicyServices or AssetPoolServices, which check again. -->
+<!-- hemp: mr-boss:outline/StockPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="13" menu-image="sym_o_settings" menu-image-type="icon"

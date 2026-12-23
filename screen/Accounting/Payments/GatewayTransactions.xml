@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The organization's gateway answers (style-guide §3.2 List): authorizations, captures, releases, refunds and checks
     with the gateway, with their outcome, payment and refund payment, for treasury users
     (ironstone.accounting.PaymentScreenServices.get#GatewayTransactionsContext). Their filters are in Find options. -->
+<!-- hemp: mr-boss:outline/Payments -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Gateway transactions"
@@ -74,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Gateway transactions"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Payments#etse7 -->
                         <form-list name="GatewayTransactions"
                                 list="records"
                                 skip-form="true"

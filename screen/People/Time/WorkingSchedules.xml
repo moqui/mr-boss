@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     WorkingScheduleDetail. An HR editor (PEOPLE_HR_EDIT) starts a dated schedule (New schedule, the one primary: name, employer, time
     zone, holiday calendar and start; no five-day week or holiday calendar is assumed) and copies one (Copy, a new schedule with its
     lines from the new start, never the same identity). -->
+<!-- hemp: mr-boss:outline/WorkingSchedules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Working schedules" default-menu-index="5" menu-image="sym_o_calendar_view_week" menu-image-type="icon">
     <parameter name="term"/>
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new schedule, or a copy: Mantle checks the HR editor, the employer, the zone and the calendar -->
+    <!-- hemp: mr-boss:outline/WorkingSchedules#etbuh -->
     <transition name="storeSchedule">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#Schedule" out-map="stored"
@@ -70,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-condition="!canEdit"
                         disable-message="Needs HR editing access, which an administrator can grant.">
                     <label type="p" text="A schedule is an employer's working week in a time zone. Add its working hours on the schedule, then assign it to employees from a date."/>
+                    <!-- hemp: mr-boss:outline/WorkingSchedules#etbuh -->
                     <form-single name="NewSchedule" transition="storeSchedule" map="newSchedule">
                         <field name="scheduleName"><default-field title="Name"><text-line size="40"/></default-field></field>
                         <field name="organizationPartyId">
@@ -118,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="ScheduleRows" condition="schedulesFound">
             <widgets>
+                <!-- hemp: mr-boss:outline/WorkingSchedules#etbuh -->
                 <form-single name="FindSchedules" transition="." map="findValues">
                     <field name="term"><default-field title="Name"><text-find size="20" hide-options="true"/></default-field></field>
                     <field name="organizationPartyId">
@@ -143,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="ScheduleListSection" condition="schedules.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/WorkingSchedules#etbuh -->
                                 <form-list name="ScheduleList" list="schedules" skip-form="true" paginate="true" select-columns="true">
                                     <field name="scheduleName">
                                         <default-field title="Schedule">
@@ -169,6 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="CopySchedule_${workingScheduleId}" button-text="Copy" icon="sym_o_content_copy" type="default"
                                                     width="560" title="Copy ${scheduleName}">
                                                 <label type="p" text="The copy is a new schedule of the same employer, with the working hours ${scheduleName} has on its start. Nobody who follows ${scheduleName} moves to it."/>
+                                                <!-- hemp: mr-boss:outline/WorkingSchedules#etbuh -->
                                                 <form-single name="CopySchedule" transition="storeSchedule"
                                                         map="{copyFromScheduleId:workingScheduleId, scheduleName:scheduleName + ' (copy)', timeZone:timeZone}">
                                                     <field name="copyFromScheduleId"><default-field><hidden/></default-field></field>

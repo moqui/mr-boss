@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="User starts the day with what waits for them"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Every app opens with a home for the role it serves, and beside each page is a panel with the day.
+        What the tasks, orders and cases themselves need is told in Mantle's stories.</description>
+    <activity id="a18ik" actors="framework:User">
+        <action>sees what the day holds and what waits for them</action>
+    </activity>
+    <activity id="aji6o" actors="framework:User">
+        <action>goes to what needs them first</action>
+    </activity>
+    <activity id="aqlva" actors="framework:User">
+        <condition>If they work for several organizations or teams</condition>
+        <action>chooses whose work they see</action>
+    </activity>
+    <break/>
+    <activity id="ai3fj" actors="framework:User">
+        <condition>If something new comes up</condition>
+        <action>records it, with the record it is about</action>
+    </activity>
+    <activity id="apen8" actors="framework:User">
+        <condition>If a message asks for something</condition>
+        <action>makes a task, an event, a request or another record of it, with the message on it</action>
+    </activity>
+    <activity id="ay6ip" actors="framework:User">
+        <action>asks an agent about their work, and decides what of its answer is kept or sent</action>
+    </activity>
+</process-story>

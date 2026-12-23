@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Acknowledgements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What suppliers said to the orders sent to them. The same can be done on the order's page.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Orders/Acknowledgements.xml"/>
+    <link type="code" file="template/PurchasingOrderRevisions.xml"/>
+    <section id="srmt5" title="Acknowledgements">
+        <element id="evg5m" kind="table" label="Acknowledgements">
+            <shows>orders without an answer, with another date than wanted, and overdue</shows>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5p66"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/PurchaseOrderRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/Acknowledgements.xml#AcknowledgementList"/>
+        </element>
+        <element id="e5fve" kind="form" label="Record acknowledgement">
+            <interaction>the supplier's number, whether it accepts, accepts with changes or rejects and why, a date
+                promised, and its paper</interaction>
+            <response>nothing of the order changes by it; another quantity or price is a change of the order</response>
+            <link type="designs" ref="story/SourceSupplies#agz3o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/Acknowledgements.xml#RecordAcknowledgementRow"/>
+        </element>
+        <element id="epy6f" kind="table" label="Promised dates">
+            <interaction>a date and quantity promised for one line</interaction>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#aldh6"/>
+            <link type="designs" ref="story/SourceSupplies#agz3o"/>
+        </element>
+        <element id="ed44p" kind="form" label="Send reminder">
+            <interaction>one order or several selected, with a message</interaction>
+            <response>each supplier is mailed, and the reminder is kept with the order</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5p66"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/Acknowledgements.xml#BulkRemind"/>
+        </element>
+    </section>
+</screen-outline>

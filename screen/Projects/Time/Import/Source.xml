@@ -16,12 +16,14 @@ along with this software (see the LICENSE.md file). If not, see
     (the user, or a person whose weeks the user approves). The template link gives the Time entries CSV's header line and a row.
     saveSource keeps it in the import's draft (ironstone.projects.TimeImportServices.save#ImportSource, which checks the file has a date and
     hours or start and end) and answers the importId the next steps carry. -->
+<!-- hemp: mr-boss:outline/TimeEntryImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Source" default-menu-index="1" server-static="qvt" menu-image="sym_o_dynamic_feed" menu-image-type="icon">
 
     <parameter name="importId"/>
     <parameter name="fresh"><description>Y: a new import, leaving the one in the URL</description></parameter>
 
+    <!-- hemp: mr-boss:outline/TimeEntryImport#efxsb -->
     <transition name="saveSource">
         <service-call name="ironstone.projects.TimeImportServices.save#ImportSource" in-map="{importId:importId, timeEntryFile:timeEntryFile, characterSet:characterSet,
                 partyId:partyId}" out-map="sourceOut"/>
@@ -30,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the Time entries CSV's columns, as a file to fill in -->
+    <!-- hemp: mr-boss:outline/TimeEntryImport#efxsb -->
     <transition name="template" read-only="true">
         <actions><script><![CDATA[
             const today = ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
@@ -60,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section name="CurrentFile" condition="hasFile"><widgets>
                 <label type="p" text="Now: ${draft.fileName} (${draft.rowCount} ${draft.rowCount == 1 ? 'row' : 'rows'}). Choose another file to replace it, or go on."/>
             </widgets></section>
+            <!-- hemp: mr-boss:outline/TimeEntryImport#efxsb -->
             <form-single name="TimeImportSource" transition="saveSource" map="source">
                 <field name="importId"><default-field><hidden/></default-field></field>
                 <field name="timeEntryFile"><default-field title="File"><file/></default-field></field>

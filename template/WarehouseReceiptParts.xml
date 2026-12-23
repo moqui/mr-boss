@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     - receiveAll: "Receive all as expected", confirmed (receive#ExpectedShipment);
     - sections NewReceiptForm, ReceiptLines, ReceiptRows and FinishReceipt; Shared/ShipmentDetail's Warehouse branch, which
       includes them, is template/WarehouseReceiptDetail.xml. -->
+<!-- hemp: mr-boss:outline/ShipmentRecord mr-boss:outline/WarehouseReceipts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="receiptChoices" read-only="true">

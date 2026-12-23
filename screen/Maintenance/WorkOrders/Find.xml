@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     naming each refused one; P8 (BulkWork): it assigns a team and technicians, or a planned window, to each of them on its own
     (act#MaintenanceWorkOrders assign and schedule over schedule#MaintenanceWorkOrder), the result counting the work orders done of
     those chosen and naming each refused one and each qualification warning. New work order for a planner or supervisor. No cost. -->
+<!-- hemp: mr-boss:outline/MaintenanceWork -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work orders" default-menu-index="1">
     <parameter name="savedFind"/>
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <!-- a card moved to another status column: the lifecycle action of that move, at the card's revision -->
+    <!-- hemp: mr-boss:outline/MaintenanceWork#ehyhe -->
     <transition name="moveCard">
         <actions>
             <script><![CDATA[
@@ -58,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the selected work orders (selectedIds) and the action, a result per work order -->
+    <!-- hemp: mr-boss:outline/MaintenanceWork#ejsdp mr-boss:outline/MaintenanceWork#ewsg9 -->
     <transition name="bulkAction">
         <actions>
             <set field="workEffortIds" from="Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(',').filter(Boolean)"/>
@@ -131,10 +134,12 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/MaintenanceWork#eocme -->
                 <form-list name="WorkOrderList" list="workOrderList" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true" views="list,board,calendar" show-csv-button="true">
                     <row-selection id-field="workEffortId" parameter="selectedIds" list-mode="true" condition="canPlan">
                         <action>
+                            <!-- hemp: mr-boss:outline/MaintenanceWork#ewsg9 -->
                             <form-single name="BulkApprove" transition="bulkAction">
                                 <field name="bulk" from="'approve'"><default-field><hidden/></default-field></field>
                                 <field name="submitButton">
@@ -147,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- P8 (BulkWork): the same team and technicians, or the same window, for each selected work order -->
                         <action>
                             <dialog button-text="Assign" button-icon="sym_o_person_add" title="Assign the selected work orders"/>
+                            <!-- hemp: mr-boss:outline/MaintenanceWork#ejsdp -->
                             <form-single name="BulkAssign" transition="bulkAction">
                                 <field name="bulk" from="'assign'"><default-field><hidden/></default-field></field>
                                 <field name="teamPartyId">
@@ -172,6 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </action>
                         <action>
                             <dialog button-text="Schedule" button-icon="sym_o_event" title="Schedule the selected work orders"/>
+                            <!-- hemp: mr-boss:outline/MaintenanceWork#ejsdp -->
                             <form-single name="BulkSchedule" transition="bulkAction">
                                 <field name="bulk" from="'schedule'"><default-field><hidden/></default-field></field>
                                 <field name="estimatedStartDate"><default-field title="Planned start"><date-time/></default-field></field>
@@ -185,6 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </action>
                         <action>
                             <dialog button-text="Cancel" button-icon="sym_o_cancel" title="Cancel the selected work orders"/>
+                            <!-- hemp: mr-boss:outline/MaintenanceWork#ewsg9 -->
                             <form-single name="BulkCancel" transition="bulkAction">
                                 <field name="bulk" from="'cancel'"><default-field><hidden/></default-field></field>
                                 <field name="cancelReasonEnumId">

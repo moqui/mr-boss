@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Lead rules" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Which answers and which event guests become leads. Those who also work in Sales see its leads and
+        accounts here.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Leads.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Leads/LeadRules.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Leads/LeadRuleDetail.xml"/>
+    <section id="s7jio" title="Lead rules">
+        <element id="ezyn8" kind="table" label="Rules">
+            <shows>each rule with its form or event, its sales team and how many leads came of it</shows>
+            <interaction>a new one for a form, or for those who registered for an event or came to it</interaction>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#alis1"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aqeak"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Leads/LeadRules.xml#LeadRuleList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Leads/LeadRules.xml#NewLeadRule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Leads/LeadRules.xml#NewEventLeadRule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Leads/LeadRules.xml#newLeadRule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Leads/LeadRules.xml#newEventLeadRule:any"/>
+        </element>
+        <element id="ezcqx" kind="form" label="Rule">
+            <interaction>for a form, which answer is the name, organization, email and phone, which answer it
+                depends on, and what the visitor reads about it</interaction>
+            <response>it holds for answers from now on; of an event only name and address are passed on. Another
+                sales team is chosen only by who manages the sales teams</response>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#alis1"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aqeak"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Leads/LeadRuleDetail.xml#LeadRule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Leads/LeadRuleDetail.xml#storeLeadRule:any"/>
+        </element>
+        <element id="eeq4v" kind="form" label="End">
+            <response>no more leads come of it; those made stay</response>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#alis1"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aqeak"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Leads/LeadRuleDetail.xml#EndLeadRule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Leads/LeadRuleDetail.xml#endLeadRule:any"/>
+        </element>
+        <element id="e1pte" kind="table" label="Handed to Sales">
+            <shows>each answer with whether it became a lead, joined an open one, or failed and why</shows>
+            <interaction>one that failed handed over again, with a reason</interaction>
+            <response>it never makes a second lead of the same answer</response>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#aog3m"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Leads/LeadRuleDetail.xml#CaptureList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Leads/LeadRuleDetail.xml#ReprocessCapture"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Leads/LeadRuleDetail.xml#processLeadCaptures:any"/>
+        </element>
+        <element id="eztye" kind="link" label="Leads, Accounts">
+            <link type="designs" ref="mr-mantle:story/WinCustomers#aen43"/>
+            <link type="target" ref="outline/Leads"/>
+        </element>
+    </section>
+</screen-outline>

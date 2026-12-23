@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Reports of all apps" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One place to find a report, whichever app it is in. Nothing here gives access: each report opens in
+        its app, with the rules of that app.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Reports.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/SavedReports.xml"/>
+    <section id="sm44f" title="Reports of all apps">
+        <element id="e3t9t" kind="table" label="Reports">
+            <shows>the reports the user may open, those pinned first, each with what it answers, what it is based on
+                and how it can be taken out</shows>
+            <interaction>found by app, purpose or text</interaction>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Reports.xml#ReportFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Reports.xml#ReportCatalog"/>
+        </element>
+        <element id="e5w0f" kind="form" label="Options">
+            <interaction>the organization and the fiscal period or dates the report is to open with</interaction>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Reports.xml#ReportContext"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Reports.xml#openReport:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Reports.xml#periodChoices:any"/>
+        </element>
+        <element id="exhpr" kind="button" label="Pin, Unpin">
+            <link type="designs" ref="story/BuildInsights#azuav"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Reports.xml#pin:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/SavedReports.xml#unpin:post"/>
+        </element>
+        <element id="eyae9" kind="table" label="Saved reports">
+            <shows>the dashboards, charts and searches the user or a group of theirs keeps, saved finds of any app,
+                and pinned reports</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="tools:story/AnalyseFigures#ad2cg"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/SavedReports.xml#SavedFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/SavedReports.xml#SavedReportList"/>
+        </element>
+        <element id="e0eid" kind="form" label="Save as">
+            <interaction>another name, private or for a group</interaction>
+            <response>for authors</response>
+            <link type="designs" ref="tools:story/AnalyseFigures#agiw5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/SavedReports.xml#SaveAs"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/SavedReports.xml#saveAs:post"/>
+        </element>
+    </section>
+</screen-outline>

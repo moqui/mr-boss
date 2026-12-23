@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Person in Projects" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A person as the projects see them: for themselves and for those who see a project they are
+        on.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources/PersonDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources/PersonDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources/PersonDetail/Allocations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources/PersonDetail/WorkItems.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources/PersonDetail/Time.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources/PersonDetail/Capacity.xml"/>
+    <section id="suntq" title="Person in Projects">
+        <element id="emfjx" kind="table" label="Overview">
+            <shows>how to reach them, their position and manager, working hours and skills</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/PersonDetail/Overview.xml#PersonSkills"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/PersonDetail/Overview.xml#PersonNextWeeks"/>
+        </element>
+        <element id="evpkl" kind="table" label="Capacity, Allocations">
+            <shows>twelve weeks with the hours available, allocated, assigned and recorded</shows>
+            <link type="designs" ref="story/FollowProjects#av9o1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/PersonDetail/Capacity.xml#PersonCapacity"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/PersonDetail/Allocations.xml#PersonAllocations"/>
+        </element>
+        <element id="eb4m0" kind="table" label="Work items, Time">
+            <shows>only work and time the user may see</shows>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="target" ref="outline/WorkItemRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/PersonDetail/WorkItems.xml#PersonWorkItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/PersonDetail/Time.xml#PersonTime"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/PersonDetail/Time.xml#PersonTimesheets"/>
+        </element>
+        <element id="egb4c" kind="link" label="Employee record">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/EmployeeRecord"/>
+        </element>
+    </section>
+</screen-outline>

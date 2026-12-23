@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     asks, finance releases); and LegacyMatches, Accounting's legacy match backfill (preview#LegacyMatches, then
     apply#LegacyMatches with a result per bill) for a match operator (INVOICE_MATCH, F26). A buyer cannot release a hold or
     match here; InvoiceMatch is the match operator's. -->
+<!-- hemp: mr-boss:outline/SupplierBills -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Match exceptions" default-menu-index="2">
     <parameter name="view"/>
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="afterInvoiceId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- ReevaluateMatch: the selected bills (selectedIds), a result per bill -->
+    <!-- hemp: mr-boss:outline/SupplierBills#etvuc -->
     <transition name="reevaluate">
         <actions>
             <service-call name="ironstone.purchasing.BillServices.reevaluate#Matches" out-map="evaluated"
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- RequestHoldRelease: the hold's bill is one the user may work with; Accounting's service checks the permission and
         the organization again -->
+    <!-- hemp: mr-boss:outline/SupplierBills#etvuc -->
     <transition name="requestRelease">
         <actions>
             <entity-find-one entity-name="mantle.account.invoice.InvoiceHold" value-field="hold" disable-authz="true"/>
@@ -66,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- LegacyMatches: link the bills of the preview from their evidence, each bill on its own -->
+    <!-- hemp: mr-boss:outline/SupplierBills#epvrf -->
     <transition name="linkLegacyBills">
         <actions>
             <!-- the bill dates (a date-period); a day that does not read refuses the backfill rather than widen it to every
@@ -164,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </widgets>
             </section-iterate>
         </container>
+        <!-- hemp: mr-boss:outline/SupplierBills#etvuc -->
         <form-single name="MatchFind" transition="." map="findValue">
             <field name="view">
                 <default-field>
@@ -203,11 +208,13 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierBills#etvuc -->
                         <form-list name="MatchExceptionBills" list="billRows" skip-form="true" paginate="true">
                             <row-selection id-field="invoiceId" parameter="selectedIds" list-mode="true" condition="can.match">
                                 <action>
                                     <dialog button-text="Evaluate again" button-icon="sym_o_refresh"
                                             title="Evaluate the selected bills against their sources"/>
+                                    <!-- hemp: mr-boss:outline/SupplierBills#etvuc -->
                                     <form-single name="ReevaluateMatch" transition="reevaluate">
                                         <field name="submitButton">
                                             <default-field title="Evaluate">
@@ -310,6 +317,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierBills#eq6x4 -->
                         <form-list name="MatchExceptionLines" list="lineRows" skip-form="true" paginate="true">
                             <field name="orderId">
                                 <default-field title="Order line">
@@ -381,6 +389,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 text="Link earlier bills to their orders and receipts from the billing links and receipts they already have. A line whose
                                     evidence points to more than one order line is named, not linked, and a quantity the
                                     evidence does not explain stays unmatched."/>
+                        <!-- hemp: mr-boss:outline/SupplierBills#epvrf -->
                         <form-single name="LegacyFind" transition=".">
                             <field name="view" from="currentView">
                                 <default-field>
@@ -441,6 +450,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <link url="." text="Next bills" link-type="anchor-button" icon="sym_o_arrow_forward"
                                             condition="legacy.lastInvoiceId" parameter-map="legacyNextParameters"/>
                                 </container>
+                                <!-- hemp: mr-boss:outline/SupplierBills#epvrf -->
                                 <form-list name="LegacyPreviewRows" list="legacyRows" skip-form="true" paginate="false">
                                     <field name="invoiceId">
                                         <default-field title="Bill">

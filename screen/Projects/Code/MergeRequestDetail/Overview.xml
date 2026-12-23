@@ -23,9 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
     impl-projects.md P10b) reads the description, the state, the work items shared with it and the merge's commit: no merge box,
     reviewers, Chatter, Link or Unlink. Services: ironstone.projects.CodeServices
     get#MergeRequestDetail, merge#MergeRequestBoss, set#MergeRequestReviewersBoss, link#MergeRequestItem, unlink#MergeRequestItem. -->
+<!-- hemp: mr-boss:outline/MergeRequestRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#el6fa -->
     <transition name="mergeMergeRequest">
         <actions>
             <service-call name="ironstone.projects.CodeServices.merge#MergeRequestBoss" out-map="mergeOut" in-map="{mergeRequestId:mergeRequestId, mergeMethodEnumId:mergeMethodEnumId,
@@ -35,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url=".."><parameter name="mergeRequestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
     <transition name="removeReviewer">
         <actions>
             <service-call name="ironstone.projects.CodeServices.set#MergeRequestReviewersBoss" out-map="reviewersOut" in-map="{mergeRequestId:mergeRequestId, removeUserId:removeUserId}"/>
@@ -43,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url=".."><parameter name="mergeRequestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
     <transition name="addReviewers">
         <actions>
             <service-call name="ironstone.projects.CodeServices.set#MergeRequestReviewersBoss" out-map="reviewersOut" in-map="{mergeRequestId:mergeRequestId, addUserIds:addUserIds}"/>
@@ -51,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url=".."><parameter name="mergeRequestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
     <transition name="linkItem">
         <actions>
             <service-call name="ironstone.projects.CodeServices.link#MergeRequestItem" out-map="linkOut" in-map="{mergeRequestId:mergeRequestId, workEffortId:workEffortId,
@@ -60,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="mergeRequestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
     <transition name="unlinkItem">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#MergeRequestItem" out-map="linkOut" in-map="{mergeRequestId:mergeRequestId, workEffortId:workEffortId}"/>
@@ -133,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="OpenMergeBox" condition="mr.isOpen &amp;&amp; !clientUser"><widgets>
                             <!-- checks -->
                             <label text="Checks" type="div" style="text-subtitle2"/>
+                            <!-- hemp: mr-boss:outline/MergeRequestRecord#el6fa -->
                             <form-list name="MergeChecks" list="checkList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="checkContext"><default-field>
                                     <label text="${checkContext}${required ? ' · ' + ec.l10n.localize('required') : ''}" type="div" style="text-mono"/>
@@ -158,6 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </widgets></section-iterate>
                             </widgets></section>
                             <section name="MergeForm" condition="detail.canMerge"><widgets>
+                                <!-- hemp: mr-boss:outline/MergeRequestRecord#el6fa -->
                                 <form-single name="MergeBox" transition="mergeMergeRequest" map="mergeValue">
                                     <field name="mergeRequestId"><default-field><hidden/></default-field></field>
                                     <field name="mergeMethodEnumId"><default-field title="Method">
@@ -178,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <box-toolbar>
                                     <container-dialog id="LinkItemDialog" button-text="Link" icon="sym_o_link" width="440" title="Link a work item to ${mr.numText}"
                                             condition="mr.isOpen &amp;&amp; !clientUser">
+                                        <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
                                         <form-single name="LinkMergeRequestItem" transition="linkItem">
                                             <field name="mergeRequestId"><default-field><hidden/></default-field></field>
                                             <field name="workEffortId"><default-field title="Work item key (IRON-12)"><text-line size="20"/></default-field></field>
@@ -187,6 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                 </box-toolbar>
                                 <box-body-nopad>
+                                    <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
                                     <form-list name="MergeRequestItems" list="itemList" skip-form="true" skip-header="true" paginate="false">
                                         <field name="workEffortId"><default-field>
                                             <link url="${url}" url-type="plain" text="${workEffortId}" link-type="anchor" style="text-mono"/>
@@ -208,6 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <box-toolbar>
                                     <container-dialog id="OverviewAddReviewersDialog" button-text="Add" icon="sym_o_person_add" width="480" title="Ask for a review of ${mr.numText}"
                                             condition="detail.canEdit &amp;&amp; reviewerOptions.length">
+                                        <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
                                         <form-single name="OverviewAddReviewers" transition="addReviewers">
                                             <field name="mergeRequestId"><default-field><hidden/></default-field></field>
                                             <field name="addUserIds"><default-field title="Reviewers">
@@ -217,6 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                 </box-toolbar>
                                 <box-body-nopad>
+                                    <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
                                     <form-list name="MergeRequestReviewers" list="reviewerList" skip-form="true" skip-header="true" paginate="false">
                                         <field name="name"><default-field>
                                             <render-mode><text type="qvt"><![CDATA[<span class="row inline no-wrap items-center"><m-avatar name="${WebUtilities.encodeHtml(name ?? '')}" user-id="${WebUtilities.encodeHtml(userId ?? '')}" size="24px" class="q-mr-xs"></m-avatar><span>${WebUtilities.encodeHtml(name ?? '')}</span></span>]]></text>

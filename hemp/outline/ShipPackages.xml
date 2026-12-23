@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Ship" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Labels for a packed shipment, and the moment it leaves. For people who may ship. Transfers and
+        returns to suppliers ship from their own pages.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Shipping/Ship.xml"/>
+    <link type="code" file="template/WarehouseShipParts.xml"/>
+    <section id="slbxm" title="Ship">
+        <element id="evzyx" kind="table" label="Packed shipments to ship">
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aquab"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#ShipmentsToShip"/>
+        </element>
+        <element id="evwyh" kind="form" label="Check address">
+            <shows>both addresses, and what the carrier's service says of the one it goes to</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#afp7k"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#ValidateAddress"/>
+        </element>
+        <element id="exwxl" kind="table" label="Rates">
+            <shows>carriers and methods with price and days, and who could not give a rate and why</shows>
+            <interaction>one of them chosen to buy the labels with</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#afp7k"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#RateOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#BuyRate"/>
+        </element>
+        <element id="eb0v0" kind="table" label="Labels">
+            <shows>the label and tracking number of each package, and what its last request came to</shows>
+            <response>if the carrier did not answer, it is asked about the label first, so that none is paid twice;
+                one package that fails holds up no other</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#afp7k"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#aq8y7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#RequestAllLabels"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#RequestReturnLabels"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#Labels"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#SendAgain"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#EarlierLabels"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#labelPdf:any"/>
+        </element>
+        <element id="ecx8z" kind="form" label="Refund">
+            <response>only before the shipment leaves; it then needs a new label or tracking number</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#afp7k"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#RefundLabel"/>
+        </element>
+        <element id="epv71" kind="form" label="Print labels, Reprint">
+            <response>they come out of the printer the facility has for labels; if printing fails, the labels stay
+                valid</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#afp7k"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#PrintAllLabels"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#ReprintLabel"/>
+        </element>
+        <element id="e3sy3" kind="form" label="Record tracking">
+            <interaction>for a carrier labels are not bought from here, its method, tracking number and
+                cost</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#afp7k"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#ManualCarrier"/>
+        </element>
+        <element id="e8tch" kind="form" label="Ship">
+            <shows>what still keeps it from leaving: no package, an empty one, one without label or tracking number
+                unless the customer collects it, an inspection not finished, and expired stock where the rules forbid
+                it</shows>
+            <response>the shipment has left, and the customer hears of it as the store has it set; from then on it
+                is only taken back with a reason</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aquab"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#ShipConfirm"/>
+        </element>
+    </section>
+</screen-outline>

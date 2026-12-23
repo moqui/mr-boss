@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Receivables and payables workbench" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Payments and credits of a customer or supplier beside its open invoices or bills, to be set against
+        each other in one go. Receivables and Payables have a page of their own for it, which work alike.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/ReceivablesWorkbench.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/SettlementReview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/PayablesWorkbench.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/SettlementReview.xml"/>
+    <link type="code" file="template/AccountingWorkbench.xml"/>
+    <link type="code" file="template/AccountingPayments.xml"/>
+    <link type="code" file="service/ironstone/accounting/Settlements.js"/>
+    <section id="sfqeo" title="Allocation">
+        <element id="eatxf" kind="table" label="Open items">
+            <shows>payments and credits with what is left of them, and invoices with what is unpaid</shows>
+            <interaction>the customer or supplier and the currency; then a payment or credit chosen</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#art4d"/>
+        </element>
+        <element id="e77mu" kind="table" label="Allocations">
+            <interaction>how much of the payment or credit goes to which invoice</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#art4d"/>
+        </element>
+        <element id="et5tl" kind="table" label="Adjustments">
+            <interaction>the discount the terms still give, or a write-off for what is missing on an invoice, with
+                the reason; more than the organization lets anyone write off, only by who may approve
+                invoices</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ayw7k"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#agc4f"/>
+        </element>
+    </section>
+    <section id="sc4oz" title="Review">
+        <element id="e7487" kind="table" label="Settlement review">
+            <shows>each invoice and payment with its balance before and after, and the entries that will be
+                posted</shows>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="story/KeepAccounts#apel9"/>
+        </element>
+        <element id="e6wmd" kind="button" label="Confirm">
+            <response>if something changed since the review, nothing is posted, and it is reviewed again</response>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#afnoq"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#art4d"/>
+            <link type="designs" ref="story/KeepAccounts#apel9"/>
+        </element>
+        <element id="e3oh5" kind="table" label="Results">
+            <shows>what was applied, the credit memos made and entries posted, and what is left</shows>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>
+        </element>
+    </section>
+</screen-outline>

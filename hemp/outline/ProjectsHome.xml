@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Projects: home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The first page of who works on projects, and the frame of the app. A customer who was let in sees
+        only the projects shared with them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Home.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects.xml"/>
+    <section id="sg2uj" title="Team and managers">
+        <element id="edznx" kind="label" label="My open items, Due this week, Overdue, Reviews waiting, Hours">
+            <shows>for managers also timesheets and allocations to decide, projects at risk and milestones; what is
+                not billed yet only for those who manage money</shows>
+            <response>each number opens its list</response>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+        </element>
+        <element id="egioe" kind="button" label="Stop, Start">
+            <shows>the timer that runs, with its task and for how long</shows>
+            <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="target" ref="outline/MyTime"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#startTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#stopTimer:any"/>
+        </element>
+        <element id="etqri" kind="table" label="My work items, Reviews waiting on me">
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
+            <link type="target" ref="outline/WorkItemRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#MyWorkItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ReviewsWaitingList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#workItemDetail:any"/>
+        </element>
+        <element id="e88jr" kind="table" label="Approvals">
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3"/>
+            <link type="target" ref="outline/Timesheets"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#HomeApprovals"/>
+        </element>
+        <element id="eeve7" kind="table" label="My projects">
+            <shows>each with its health and how far it is; hours of the last four weeks, unbilled work by client,
+                and what changed lately</shows>
+            <link type="designs" ref="story/FollowProjects#ayp8w"/>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="target" ref="outline/ProjectRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#MyProjects"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#HomeHoursByProject"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#HomeUnbilledByClient"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#RecentChanges"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#projectDetail:any"/>
+        </element>
+        <element id="e4mwk" kind="link" label="Get started with Projects">
+            <shows>for someone on no project yet: a project created, work items imported or a repository connected;
+                who may not create one asks a project manager</shows>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="target" ref="outline/NewProject"/>
+        </element>
+    </section>
+    <section id="szcfy" title="Customer">
+        <element id="eg6zj" kind="table" label="Waiting for your approval, Your projects, Your open requests">
+            <shows>what the customer is asked to approve, how each project stands, their requests and the last
+                answers to them</shows>
+            <link type="designs" ref="story/FollowProjects#aed3j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientApprovalList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientProjects"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientRequestList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientReplyList"/>
+        </element>
+        <element id="ehbiu" kind="table" label="Milestones, Invoices due">
+            <link type="designs" ref="story/FollowProjects#aed3j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientMilestoneList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ClientInvoiceList"/>
+        </element>
+    </section>
+</screen-outline>

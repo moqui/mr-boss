@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     rejectedOnly the rejected units only, for the supplier. Printed from ReceiptDetail as html-print
     (/apps/Warehouse/Receiving/ReceiptDocument?renderMode=html-print); printing posts nothing, and a print that fails leaves
     the receipt as it is. -->
+<!-- hemp: mr-boss:outline/WarehouseReceipts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Receipt document" default-menu-include="false">
     <parameter name="shipmentId" required="true"/>
@@ -44,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
                         'printed ' + receipt.printedText].filter(Boolean).join(' · ')}" type="p"/>
                 <label text="Nothing was rejected on this receipt." type="p"
                         condition="rejected &amp;&amp; !documentRows.length"/>
+                <!-- hemp: mr-boss:outline/WarehouseReceipts#eqmth -->
                 <form-list name="DocumentRows" list="documentRows" skip-form="true" paginate="false">
                     <field name="receivedText">
                         <default-field title="Received">

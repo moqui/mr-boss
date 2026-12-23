@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     in the user's facilities (minimum, maximum, reorder quantity and method) beside the stock on hand there, and its pick
     locations' levels (ironstone.warehouse.InventoryServices.get#ProductStock). The levels are edited on the Stock tab's
     Policy; planning suggestions come with the shared supply plan. -->
+<!-- hemp: mr-boss:outline/ProductUse -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Replenishment" default-menu-index="19">
     <condition>
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label
                         text="None of your facilities has levels for this product; they are set on the Stock tab."
                         type="p" style="q-pa-sm" condition="!levelRows.length"/>
+                <!-- hemp: mr-boss:outline/ProductUse#ef2hw -->
                 <form-list name="ReplenishmentLevels" list="levelRows" skip-form="true" paginate="false">
                     <field name="facilityName">
                         <default-field title="Facility">
@@ -94,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Pick locations"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProductUse#ef2hw -->
                         <form-list name="ReplenishmentLocations" list="pickLocationRows" skip-form="true" paginate="false">
                             <field name="facilityName">
                                 <default-field title="Facility">

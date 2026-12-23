@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Approvals in Marketing" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The notifications page of Commons, only with what waits in Marketing: campaigns, sends, automations
+        and pages. Only who may approve has it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Campaigns/Approvals.xml"/>
+    <section id="sj7qg" title="Approvals in Marketing">
+        <element id="epzmw" kind="table" label="Approvals waiting">
+            <shows>each request with the name of the record and the version that was asked for, never who is written
+                to</shows>
+            <response>a decision counts only for that version; a record that changed since has to be asked for
+                again</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="target" ref="outline/NotificationCenter"/>
+        </element>
+    </section>
+</screen-outline>

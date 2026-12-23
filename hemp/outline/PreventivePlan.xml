@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Preventive plan" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One plan: when it is due and why then, and what came of each due date.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/Schedule.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/DueHistory.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/GeneratedWork.xml"/>
+    <link type="code" file="template/MaintenancePlanParts.xml"/>
+    <section id="s12aa" title="Preventive plan">
+        <element id="eo5b7" kind="button" label="Activate, End plan">
+            <shows>what keeps a draft from being activated, such as a time zone that is missing or a procedure that
+                is not approved</shows>
+            <interaction>activated; or ended, with the reason</interaction>
+            <response>due dates count from the activation; after its end nothing more is due, and its history
+                stays</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ax5zg"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail.xml#EndPlan"/>
+        </element>
+        <element id="e233d" kind="table" label="Due">
+            <shows>when it is due next, and how that follows from the interval, the last time it was done, and the
+                weekend or holiday it falls on; or from the last reading, if that is not too old</shows>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ax5zg"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/Schedule.xml#DueExplanation"/>
+        </element>
+        <element id="efk73" kind="form" label="Terms">
+            <shows>what holds now, and whether it comes from this plan or from the model; and earlier terms</shows>
+            <interaction>other terms, for a plan in use from a day on and with the reason</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ax5zg"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/Schedule.xml#ScheduleTerms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/Schedule.xml#EditTerms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/Schedule.xml#TermHistoryList"/>
+            <field id="fob9y" label="Business days">
+                <link type="maps" artifact="field:mantle.work.maintenance.MaintenanceScheduleTerm.businessDaysOnly"/>
+            </field>
+            <field id="fte5d" label="Make work ahead">
+                <link type="maps" artifact="field:mantle.work.maintenance.MaintenanceScheduleTerm.leadDays"/>
+            </field>
+        </element>
+        <element id="esatl" kind="button" label="Generate work">
+            <shows>what would be made, or why nothing is</shows>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst"/>
+        </element>
+        <element id="ek23l" kind="form" label="Due dates missed">
+            <interaction>for a plan by the calendar: one work order for all of them, if there are two or more, or
+                the next one skipped, with the reason</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ateu1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/DueHistory.xml#DecideMissed"/>
+        </element>
+        <element id="eoagp" kind="table" label="Due history, Generated work">
+            <shows>each due date with its work order, whether it was done on time, and who decided what about it</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/MaintenanceOrder"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/DueHistory.xml#OccurrenceHistory"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/GeneratedWork.xml#GeneratedWorkList"/>
+        </element>
+        <element id="e1qyj" kind="form" label="Correct">
+            <interaction>work that was not really done taken off a due date, with the reason</interaction>
+            <response>the date is due again; the work order is kept, and no longer counts for the plan</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ateu1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Preventive/Plans/PlanDetail/DueHistory.xml#CorrectCompletion"/>
+        </element>
+        <element id="erpwb" kind="link" label="Add next due to calendar">
+            <response>only for a plan by the calendar</response>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+        </element>
+    </section>
+</screen-outline>

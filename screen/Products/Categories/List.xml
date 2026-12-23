@@ -12,12 +12,14 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CategoryList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Categories" default-menu-include="false">
     <parameter name="text"/>
     <parameter name="productCategoryTypeEnumId"/>
     <parameter name="ownerPartyId"/>
     <parameter name="asOfDate"/>
     <parameter name="parentOccurrenceId"/>
+    <!-- hemp: mr-boss:outline/CategoryList#e4tnb -->
     <transition name="children" read-only="true">
         <actions>
             <service-call name="ironstone.products.CategoryServices.find#Categories" in-map="context" out-map="found"/>
@@ -25,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CategoryList#e4tnb -->
     <transition name="ancestors" read-only="true">
         <actions>
             <service-call name="ironstone.products.CategoryServices.get#CategoryAncestors" in-map="context" out-map="found"/>
@@ -32,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CategoryList#e3ghk -->
     <transition name="move">
         <actions>
             <service-call name="mantle.product.CatalogRecordServices.move#CategoryParent" in-map="context" out-map="moved"/>
@@ -51,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <link url="../NewCategory" text="Create category" link-type="anchor-button" btn-type="primary" icon="sym_o_add" disable-condition="!access.capabilities.catalogEdit" disable-message="Needs catalog editing access, which an administrator can grant."/>
         <label text="${categoryCount} categories · ${categoryRows.length} placements" type="p"/>
         <label text="A category may appear under several parents. Move changes the selected dated edge; Add parent keeps the existing edges." type="p"/>
+        <!-- hemp: mr-boss:outline/CategoryList#e4tnb -->
         <form-list name="Categories" list="categoryRows" views="tree,list" skip-form="true" paginate="false" header-dialog="true" saved-finds="true" show-csv-button="true" show-xlsx-button="true">
             <view-tree parent-field="parentOccurrenceId" key-fields="occurrenceId,productCategoryId,originalParentProductCategoryId,productCategoryRollupId" child-count-field="childCount" children-transition="children" ancestor-transition="ancestors" transition="move" confirm-move="true" move-condition="canMoveCategories"/>
             <field name="occurrenceId">

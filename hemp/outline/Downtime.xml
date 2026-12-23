@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Downtime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>When and why work centers stood still.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkCenters/Downtime.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/ReportDowntime.xml"/>
+    <link type="code" file="template/ManufacturingDowntime.xml"/>
+    <section id="scgjb" title="Downtime">
+        <element id="esdz7" kind="table" label="Stops">
+            <shows>open ones and past ones with work center, machine, reason, duration and whether an approval is
+                missing</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ak9cv"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkCenters/Downtime.xml#DowntimeList"/>
+        </element>
+        <element id="ebwxx" kind="form" label="Report stop">
+            <interaction>work center, machine, reason, since when, and what happened</interaction>
+            <response>a fault of a machine also records that it cannot be used; for operators and supervisors</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ak9cv"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ReportDowntime.xml#reportStop:any"/>
+            <field id="fdlc0" label="Reason">
+                <link type="maps" artifact="field:mantle.work.production.ProductionDowntime.reasonCode"/>
+            </field>
+        </element>
+        <element id="ejt0e" kind="form" label="End stop">
+            <response>a stop longer than its reason allows then waits for an approval; the machine stays out of use
+                until that is ended too</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ak9cv"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkCenters/Downtime.xml#EndStop"/>
+        </element>
+        <element id="ex65k" kind="form" label="Approve stop">
+            <response>by a supervisor other than who reported it, unless the settings allow their own</response>
+            <link type="designs" ref="story/RunShopFloor#alft2"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkCenters/Downtime.xml#ApproveStop"/>
+        </element>
+        <element id="ekdto" kind="form" label="Save correction">
+            <interaction>other times, another reason or machine, and why</interaction>
+            <response>the stop as it was first reported is kept; for supervisors</response>
+            <link type="designs" ref="story/RunShopFloor#alft2"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkCenters/Downtime.xml#CorrectStop"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkCenters/Downtime.xml#StopHistoryList"/>
+        </element>
+        <element id="ed1wj" kind="form" label="Request maintenance">
+            <interaction>the problem and how urgent it is</interaction>
+            <response>it reaches those who plan maintenance, linked to the stop and the machine</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkCenters/Downtime.xml#StopMaintenance"/>
+        </element>
+    </section>
+</screen-outline>

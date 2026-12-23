@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     of the user's scope; its cost rate shows only to PAYROLL_VIEW holders for employees (Y2). The terminal twin is SkillsMatrixTui (the
     person and skill list, with the same evaluation and search). Every People user's through the root; the services decide who reads
     whom; denied to a self-service employee (BOSS_PPL_SKILLS). -->
+<!-- hemp: mr-boss:outline/SkillsMatrix -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Skills matrix" default-menu-index="1" menu-image="sym_o_grid_on" menu-image-type="icon"
         render-modes="vue,qvue,qvt,html,tui" server-static="vue,qvue">
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="term"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the matrix the component draws: the people of the user's scope by skill, a page at a time -->
+    <!-- hemp: mr-boss:outline/SkillsMatrix#em833 -->
     <transition name="matrix" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.humanres.DevelopmentServices.get#SkillsMatrix').requireNewTransaction(true)
@@ -53,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- EvaluateSkill: Mantle checks the evaluator (PEOPLE_DEVELOP_EDIT and the person in scope, or the person's manager), the level,
         the date and the revision -->
+    <!-- hemp: mr-boss:outline/SkillsMatrix#e5ubb -->
     <transition name="evaluateSkill">
         <actions><script><![CDATA[
             const value = (name) => { const found = ec.context.get(name); return found == null || found === '' ? null : String(found) }
@@ -66,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- FindAvailable: who has the skill and is free, among the people of the user's scope the filters keep -->
+    <!-- hemp: mr-boss:outline/SkillsMatrix#ef1im -->
     <transition name="findAvailable" method="get" read-only="true">
         <actions><script><![CDATA[
             const found = ec.service.sync().name('ironstone.people.ContextServices.find#AvailablePeople').requireNewTransaction(true)

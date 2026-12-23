@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     view: Open, Drafts, Responses due, Changed since sent, Closed, All; each with its response date, revision, items and its
     suppliers invited and answered), with saved finds; NewQuoteRequest (New RFQ: mantle.order.SourcingServices
     create#QuoteRequest, for a buyer; it opens the draft in QuoteRequestDetail to add its items and invite suppliers). -->
+<!-- hemp: mr-boss:outline/QuoteRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="RFQs" default-menu-index="1">
     <parameter name="view"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/QuoteRequests#eg1bq -->
     <transition name="createRfq">
         <actions>
             <service-call name="mantle.order.SourcingServices.create#QuoteRequest" out-map="created"
@@ -72,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row items-center q-gutter-xs">
                 <container-dialog id="NewQuoteRequestDialog" button-text="New RFQ" type="primary" icon="sym_o_add"
                         title="New request for quotation" width="720" condition="can.buy &amp;&amp; can.rfqCreate">
+                    <!-- hemp: mr-boss:outline/QuoteRequests#eg1bq -->
                     <form-single name="NewQuoteRequest" transition="createRfq" map="newRfq">
                         <field name="organizationPartyId">
                             <default-field title="Buying organization">
@@ -121,6 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/QuoteRequests#er5cz -->
                 <form-list name="QuoteRequestList" list="rfqRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true">
                     <field name="requestId">

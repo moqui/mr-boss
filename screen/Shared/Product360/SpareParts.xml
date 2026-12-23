@@ -16,8 +16,10 @@ along with this software (see the LICENSE.md file). If not, see
     an equipment model uses in its maintenance, ProductAssoc rows of type PatSparePart with their quantity and dates, which a
     planned part reuses (P9). Add spare part and End for a user with catalog edit (store#CatalogRow, which checks it again); read
     only for anyone else. Shown where the context's tabs include it (Maintenance's) for an equipment model. -->
+<!-- hemp: mr-boss:outline/ProductUse -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Spare parts" default-menu-index="14">
+    <!-- hemp: mr-boss:outline/ProductUse#egtpm -->
     <transition name="storeSparePart">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow"
@@ -30,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductUse#egtpm -->
     <transition name="endSparePart">
         <actions>
             <script>if (!productAssocId) throw new Error("RECORD_UNAVAILABLE: Select a spare part")</script>
@@ -53,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddSparePartDialog" button-text="Add spare part" title="Add a spare part" icon="sym_o_add"
                                 width="600" type="primary" condition="canEdit">
+                            <!-- hemp: mr-boss:outline/ProductUse#egtpm -->
                             <form-single name="AddSparePart" transition="storeSparePart" map="sparePartValues">
                                 <field name="productId"><default-field><hidden/></default-field></field>
                                 <field name="toProductId">
@@ -69,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProductUse#egtpm -->
                         <form-list name="SparePartRows" list="sparePartRows" skip-form="true" paginate="false">
                             <field name="toProductName"><default-field title="Part"><display/></default-field></field>
                             <field name="quantity" align="right"><default-field title="Quantity"><display/></default-field></field>

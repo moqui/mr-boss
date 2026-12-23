@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Lead sources" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Settings/LeadSources.xml"/>
+    <section id="sux9n" title="Lead sources">
+        <element id="eki7x" kind="table" label="Sources">
+            <shows>each source, whether the organization offers it, and which others do</shows>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#SourcesFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#Sources"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#NewSource"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#EditSource"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/LeadSources.xml#storeSource:any"/>
+        </element>
+        <element id="e9nni" kind="table" label="Tracked links">
+            <interaction>which source a lead has that came by a link with these marks</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#UtmSourceMap"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#NewMapping"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/LeadSources.xml#storeMapping:any"/>
+        </element>
+        <element id="eakmw" kind="table" label="Mail intake">
+            <interaction>an address for a team, and the source of what comes to it</interaction>
+            <response>mail to that address is a lead for the team</response>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#TeamIntakes"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#TeamIntake"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/LeadSources.xml#storeTeamIntake:any"/>
+        </element>
+    </section>
+</screen-outline>

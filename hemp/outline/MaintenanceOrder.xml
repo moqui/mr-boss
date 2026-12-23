@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Work order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The page of one work order and what is done with it as a whole, for those who may read all
+        maintenance work, and for the technician it is assigned to. Its tabs are in outlines of their own.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Instructions.xml"/>
+    <link type="code" file="template/MaintenanceWorkOrderParts.xml"/>
+    <section id="sgjiz" title="Work order">
+        <element id="ek18s" kind="button" label="Approve, Start, Resume">
+            <shows>the step that comes next, and in Lifecycle each step that is open now, or why it cannot be
+                taken</shows>
+            <response>planned work above the organization's limit is approved by a supervisor; work is started by
+                the technician it is assigned to, or by a supervisor. If the organization blocks work without the
+                certificate it needs, it does not start. Starting can take the equipment out of service. Work goes on
+                from where it was held: approved work only by a supervisor, work in progress by its technician or a
+                supervisor</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axfmd"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4cd"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#alzyt"/>
+        </element>
+        <element id="e0ut4" kind="button" label="Hold, Cancel">
+            <interaction>a reason</interaction>
+            <response>refused while someone's timer runs on it. Its technician, a planner or a supervisor holds work
+                in progress, and only a supervisor holds approved work. A planner or supervisor cancels what has not
+                begun, and only a supervisor what has; its time and files are kept</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#alzyt"/>
+            <field id="f6qsj" label="Why it is held">
+                <link type="maps" artifact="field:mantle.work.maintenance.MaintenanceWorkOrder.holdReasonEnumId"/>
+            </field>
+        </element>
+        <element id="ejykr" kind="form" label="Complete">
+            <shows>what still keeps it from being completed, such as a step that is required</shows>
+            <interaction>what came of the work, whether the equipment can be used, what had failed, and when it was
+                finished; work that is left over, named as a new work order; a meter's reading, if the work was planned
+                by one; and the service of a supplier accepted</interaction>
+            <response>by a technician assigned to it or a supervisor, once nobody's timer runs on it. Equipment that
+                was out of service stays so until it is put back into service. If the organization wants no second look,
+                the work is closed at once</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ayalo"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#aww92"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#aplr3"/>
+            <field id="f2g7c" label="Outcome">
+                <link type="maps" artifact="field:mantle.work.maintenance.MaintenanceWorkOrder.outcomeEnumId"/>
+            </field>
+            <field id="fr1rw" label="Equipment after the work">
+                <link type="maps" artifact="field:mantle.work.maintenance.MaintenanceWorkOrder.dispositionEnumId"/>
+            </field>
+        </element>
+        <element id="e6ise" kind="button" label="Close">
+            <response>only a supervisor closes work that was completed</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#av398"/>
+        </element>
+        <element id="eu605" kind="form" label="Add video call">
+            <interaction>whom to invite, when and for how long</interaction>
+            <response>the call is in the user's calendar, and the technicians of the work are invited too; someone
+                without an account gets the link by mail. For planners, supervisors and the assigned
+                technician</response>
+            <link type="designs" ref="story/DispatchMaintenance#acgxc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#VideoCallForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#addVideoCall:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#videoAttendees:any"/>
+        </element>
+        <element id="eqgcf" kind="link" label="Print work order, Add to calendar">
+            <shows>the work with its steps, what is to be recorded at each and room to sign, and a code that opens
+                the work order again; never a cost</shows>
+            <link type="designs" ref="story/DispatchMaintenance#adoeu"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Instructions.xml#InstructionSteps"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail.xml#calendarFile:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Order change" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A change to an order that was placed is proposed, decided and only then made, by the people each
+        step belongs to. Customer Service makes cancellations and substitutes; a new price, quantity, date or way of
+        delivery is for the owner of the order, in Sales.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderChangeDetail.xml"/>
+    <link type="code" file="template/SalesOrderChanges.xml"/>
+    <link type="code" file="template/CustomerServiceParts.xml"/>
+    <section id="sbudm" title="Proposal">
+        <element id="eqov8" kind="form" label="Change proposal">
+            <interaction>the kind of change, the line it is for, the new quantity, product, price, date or address,
+                how the customer agreed to it, and the reason</interaction>
+            <response>it waits for a decision. In Customer Service it can be corrected until it is made, and an
+                approval given before then no longer counts; in Sales it is withdrawn and proposed anew</response>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a476p"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#ageeo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeProposal"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeProposalEdit"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#saveChange:any"/>
+        </element>
+        <element id="ee2ns" kind="table" label="Impact, Effects">
+            <shows>each line before and after, with what of it is reserved, picked, packed, shipped and billed
+                already; the new total and what becomes of tax, freight and the customer's credit; and what would keep
+                the change from being made</shows>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeImpact"/>
+        </element>
+    </section>
+    <section id="sercd" title="Decision">
+        <element id="ecqie" kind="form" label="Decide">
+            <shows>earlier decisions, each for the revision of the proposal it was made for</shows>
+            <interaction>by someone else than who proposed it, unless the organization allows that: approved, or
+                refused with a reason; a price, quantity, date or delivery by who approves for Sales</interaction>
+            <response>an approval holds for some days, by the organization's rule; a refusal ends the
+                proposal</response>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeDecision"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeDecisions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#decideChange:any"/>
+        </element>
+        <element id="eqjy7" kind="button" label="Apply">
+            <interaction>by who may make order changes, while the approval holds</interaction>
+            <response>the order is checked once more as it is now; if something was picked, packed or shipped since,
+                the order stays as it was and the page says why</response>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ApplyChange"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#applyChange:any"/>
+        </element>
+        <element id="ewyy2" kind="form" label="Withdraw">
+            <interaction>by who proposed it or who may approve it, with a reason</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeWithdraw"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#withdrawChange:any"/>
+        </element>
+        <element id="ewxoa" kind="form" label="Send confirmation">
+            <shows>the change as it was made, as a document kept with the order</shows>
+            <interaction>who gets it, from which address, and a message</interaction>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#afvi5"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeConfirmation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#sendChangeConfirmation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#appliedFile:get"/>
+        </element>
+    </section>
+</screen-outline>

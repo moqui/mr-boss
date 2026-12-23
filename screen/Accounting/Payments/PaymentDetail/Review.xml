@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     facts, the changes and postings it plans, and Confirm, which confirms it through the Mantle service of its kind
     (confirm#PaymentReview). Once confirmed it shows the results: the posted transactions, issued files and a refund
     payment. A review that expired, was confirmed or is another user's is "not available". -->
+<!-- hemp: mr-boss:outline/PaymentReview -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Review"
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="paymentId"/>
     <parameter name="previewId"/>
     <parameter name="previewKind"/>
+    <!-- hemp: mr-boss:outline/PaymentReview#ejs3y -->
     <transition name="confirmReview">
         <actions>
             <service-call name="ironstone.accounting.PaymentScreenServices.confirm#PaymentReview" in-map="context"
@@ -96,6 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Confirm by ${review.expiresDateText}; the review expires then."
                                         type="p"
                                         style="text-caption m-muted"/>
+                                <!-- hemp: mr-boss:outline/PaymentReview#ejs3y -->
                                 <form-single name="ConfirmReview" transition="confirmReview" map="review.confirmParameters">
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                     <field name="paymentId"><default-field><hidden/></default-field></field>
@@ -124,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Changes"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PaymentReview#e7rzh -->
                                 <form-list name="ReviewEffects" list="review.effectRows" skip-form="true" paginate="false">
                                     <field name="label">
                                         <default-field title="Of">
@@ -159,6 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Refund amounts"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PaymentReview#e7rzh -->
                                 <form-list name="ReviewRefundAmounts" list="review.fundingRows" skip-form="true" paginate="false">
                                     <field name="label">
                                         <default-field title="Amount of">
@@ -194,6 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Supporting files"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PaymentReview#e7rzh -->
                                 <form-list name="ReviewFiles" list="review.evidenceRows" skip-form="true" paginate="false">
                                     <field name="fileName">
                                         <default-field title="File">
@@ -223,6 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Applications"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PaymentReview#e777h -->
                                 <form-list name="ReviewApplications"
                                         list="review.applicationEffects"
                                         skip-form="true"
@@ -278,6 +285,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Balances"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PaymentReview#e777h -->
                                 <form-list name="ReviewBalances" list="review.balanceRows" skip-form="true" paginate="false">
                                     <field name="sourceId">
                                         <conditional-field condition="recordPath" title="Document">
@@ -336,6 +344,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         parameter-map="{organizationPartyId:organizationPartyId, paymentId:paymentId}"/>
                             </box-toolbar>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PaymentReview#eky1f -->
                                 <form-list name="ReviewResultFacts"
                                         list="review.resultRows"
                                         skip-form="true"
@@ -362,6 +371,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-list>
                                 <section name="ResultPayments" condition="review.resultPaymentRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PaymentReview#eky1f -->
                                         <form-list name="ReviewResultPayments"
                                                 list="review.resultPaymentRows"
                                                 skip-form="true"
@@ -398,6 +408,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="ResultApplications" condition="review.applicationResultRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PaymentReview#eky1f -->
                                         <form-list name="ReviewResultApplications"
                                                 list="review.applicationResultRows"
                                                 skip-form="true"

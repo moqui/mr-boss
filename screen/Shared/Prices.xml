@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductPrices -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Prices" default-menu-index="1">
     <parameter name="appRoot"/>
     <parameter name="productId"/>
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
+    <!-- hemp: mr-boss:outline/ProductPrices#epi6m -->
     <transition name="store">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#ProductPrice" in-map="context" out-map="answer"/>
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductPrices#esfo4 -->
     <transition name="replace">
         <actions>
             <service-call name="ironstone.products.CatalogServices.replace#ProductPrice" in-map="context" out-map="answer"/>
@@ -52,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductPrices#esfo4 -->
     <transition name="expire">
         <actions>
             <service-call name="ironstone.products.CatalogServices.expire#ProductPrice" in-map="context" out-map="answer"/>
@@ -61,9 +65,11 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductPrices#emhl2 -->
     <transition name="history">
         <default-response url="${sharedLinks['Prices/PriceHistory']}"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductPrices#e5lku -->
     <transition name="bulk">
         <default-response url="${sharedLinks['Products/BulkPrice']}"/>
     </transition>
@@ -88,6 +94,7 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
         <container-box>
             <box-header title="Price scope"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/ProductPrices#efgn0 -->
                 <form-single name="PriceFind" transition=".">
                     <field name="productId">
                         <default-field title="Product">
@@ -156,6 +163,7 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
         <section name="NewSalesPriceAllowed">
             <widgets>
                 <container-dialog id="NewSalesPriceDialog" title="New sales price" button-text="New sales price" width="960" disable-condition="!(canPriceEdit)" disable-message="Needs price editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/ProductPrices#epi6m -->
                     <form-single name="NewSalesPrice" transition="store" map="newSales">
                         <field name="productId">
                             <default-field title="Product">
@@ -285,6 +293,7 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
         <section name="NewSupplierPriceAllowed">
             <widgets>
                 <container-dialog id="NewSupplierPriceDialog" title="New supplier price" button-text="New supplier price" width="960" disable-condition="!(canSupplierPriceEdit)" disable-message="Needs supplier price editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/ProductPrices#epi6m -->
                     <form-single name="NewSupplierPrice" transition="store" map="newSupplier">
                         <field name="productId">
                             <default-field title="Product">
@@ -441,10 +450,12 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
             <box-body>
                 <label type="p" style="text-caption m-muted" condition="productsLimited"
                         text="These are the first products' prices only; choose a product, organization or store to see the rest."/>
+                <!-- hemp: mr-boss:outline/ProductPrices#elyvf -->
                 <form-list name="Prices" list="priceRows" skip-form="true" paginate="true" saved-finds="true" header-dialog="false" show-csv-button="true" show-xlsx-button="true" select-columns="true">
                     <row-selection id-field="productPriceId" parameter="productPriceIds" list-mode="true" condition="(canPriceEdit || canSupplierPriceEdit) &amp;&amp; !!sharedLinks['Products/BulkPrice']">
                         <action>
                             <dialog button-text="Review bulk change" title="Review selected prices"/>
+                            <!-- hemp: mr-boss:outline/ProductPrices#e5lku -->
                             <form-single name="SelectedPriceChanges" transition="bulk">
                                 <field name="organizationPartyId">
                                     <default-field title="Organization">
@@ -574,6 +585,7 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
                             <!-- a purchase or customer agreement's price changes on its agreement, so it has no actions here (PRD-UI-038) -->
                             <label text="Changes on its agreement" type="span" style="m-muted" condition="onAgreement"/>
                             <container-dialog condition="canEdit" id="ChangePrice" button-text="Schedule" icon="sym_o_event_repeat" title="Schedule a successor price" width="720">
+                                <!-- hemp: mr-boss:outline/ProductPrices#esfo4 -->
                                 <form-single name="ChangePrice" transition="replace">
                                     <field name="productPriceId">
                                         <default-field>
@@ -613,6 +625,7 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
                                 </form-single>
                             </container-dialog>
                             <container-dialog id="CorrectPrice" condition="canEdit &amp;&amp; canCorrect" button-text="Correct" icon="sym_o_edit" title="Correct unreferenced price" width="720">
+                                <!-- hemp: mr-boss:outline/ProductPrices#emsg3 -->
                                 <form-single name="CorrectPrice" transition="store">
                                     <field name="productPriceId">
                                         <default-field>
@@ -663,6 +676,7 @@ newSupplier={productId:productId||null,customerPartyId:defaultOrganizationPartyI
                                 </form-single>
                             </container-dialog>
                             <container-dialog condition="canEdit" id="EndPrice" button-text="End" icon="sym_o_event_busy" title="End price interval" width="720">
+                                <!-- hemp: mr-boss:outline/ProductPrices#esfo4 -->
                                 <form-single name="EndPrice" transition="expire">
                                     <field name="productPriceId">
                                         <default-field>

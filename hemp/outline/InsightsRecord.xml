@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="A record behind a report" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What Insights shows of a record when a figure is followed back to it. It is only read there; every
+        change is made in the app the record belongs to.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InsightsRecord.xml"/>
+    <link type="code" file="template/InsightsRecord.xml"/>
+    <section id="sfab1" title="A record behind a report">
+        <element id="eqcle" kind="table" label="Record">
+            <shows>what the reports the user may read say of the record, by source; a source that could not be read
+                says so</shows>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+        </element>
+        <element id="eww43" kind="link" label="Work on it">
+            <shows>the screens of the record in the other apps of the user</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+        </element>
+        <element id="ejmab" kind="link" label="Back to the report">
+            <response>the report opens as it was left</response>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+        </element>
+    </section>
+</screen-outline>

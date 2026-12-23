@@ -28,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     kiosk, WebrootPublic.qvt.js), with no navigation, menu or account; it empties a half-typed code after a minute and reloads after
     half an hour idle, so a revoked device shows the server's refusal page. Every rule (who keeps the door, the place, the window, once
     per registration, the limit) is Mantle's (mantle.work.EventRegistrationServices, EventCheckIn.js). -->
+<!-- hemp: mr-boss:outline/EventCheckIn -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Check in" default-menu-include="false" standalone="true" history="false" density="handheld"
         screen-theme-type-enum-id="STT_INTERNAL_QUASAR">
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- RecordEntry: the scanned code (or, staff, a registration found by name, with a reason, or an override) checked in; the answer a
         message, the screen loaded again empty -->
+    <!-- hemp: mr-boss:outline/EventCheckIn#e4ttx mr-boss:outline/EventCheckIn#e81se -->
     <transition name="checkIn">
         <actions><script><![CDATA[
             const given = name => (typeof ec.context[name] === 'undefined' || ec.context[name] === '' ? null : ec.context[name])
@@ -222,6 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                         <!-- EntryLookup, EntryDecision and RecordEntry: the scan shows who it is and whether they may enter; Confirm checks
                             them in -->
+                        <!-- hemp: mr-boss:outline/EventCheckIn#e4ttx -->
                         <form-single name="EntryLookup" transition="checkIn" focus-field="entryCode">
                             <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
                             <field name="entryCode">
@@ -238,6 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                             check-in with a reason (an override for a held or pending place) -->
                         <section name="AttendeeLookup" condition="canStaff">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/EventCheckIn#e2avj -->
                                 <form-single name="FindAttendee" transition="." map="lookupValues">
                                     <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
                                     <field name="term"><default-field title="Find an attendee" tooltip="A name, an address or a registration"><text-find size="24" hide-options="true"/></default-field></field>
@@ -246,6 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="No attendee of this occurrence matches." type="p" style="m-muted" condition="term &amp;&amp; !candidates.length"/>
                                 <section name="CandidatesSection" condition="candidates.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/EventCheckIn#e2avj -->
                                         <form-list name="Candidates" list="candidates" skip-form="true" paginate="false">
                                             <field name="attendeeText"><default-field title="Attendee"><display/></default-field></field>
                                             <field name="ticketText"><default-field title="Ticket"><display/></default-field></field>
@@ -261,6 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                             title="Check in ${attendeeText}" width="420" condition="eligible || overridable">
                                                         <label text="${eligible ? 'Their place is confirmed; say why they come in without their entry code.' : decisionText + ': an override records the attendance and changes neither the place nor its payment.'}"
                                                                 type="p" style="m-muted"/>
+                                                        <!-- hemp: mr-boss:outline/EventCheckIn#e2avj -->
                                                         <form-single name="CheckInByName" transition="checkIn"
                                                                 map="{eventRegistrationOfferId:eventRegistrationOfferId, registrationId:registrationId, expectedRevision:expectedRevision, override:(eligible ? 'N' : 'Y'), operationKey:('name-' + registrationId + '-' + ec.l10n.format(ec.user.nowTimestamp, 'yyyyMMddHHmmss'))}">
                                                             <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>

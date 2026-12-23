@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     progress, exceptions and picklist; drop shipments show only under the type filter and are read only (Purchasing and
     Sales own them). NewOutgoing creates a shipment of an approved order part for the pick supervisor
     (mantle.shipment.WarehouseTaskServices.create#OutgoingShipment; a held order gets none). The board and calendar read. -->
+<!-- hemp: mr-boss:outline/OutgoingShipments -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Shipments" default-menu-index="1">
     <parameter name="facilityId"/>
@@ -47,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
                     disable-message="Needs shipping and picking access, which an administrator can grant." type="primary"
                     button-text="New shipment" icon="sym_o_add" title="New outgoing shipment" width="520">
                 <label type="p" style="text-caption" text="A shipment of an approved order part, from the part's facility."/>
+                <!-- hemp: mr-boss:outline/OutgoingShipments#eyiod -->
                 <form-single name="NewOutgoing" transition="createOutgoing"
                         map="{operationKey:outgoingKey, orderPartSeqId:'01'}">
                     <field name="operationKey">
@@ -77,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Outgoing shipments"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/OutgoingShipments#ebtk2 -->
                 <form-list name="ShipmentList" list="shipmentRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true">
                     <field name="text">

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     ambiguous or has no evidence; Link bills (apply#LegacyMatches) records each bill on its own and names a failure.
     Nothing is matched without evidence and no unexplained balance is matched. For AP and match operators
     (INVOICE_MATCH); MatchPolicies links here. -->
+<!-- hemp: mr-boss:outline/IncomingBills -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Legacy matches"
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="afterInvoiceId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/IncomingBills#et8gb -->
     <transition name="linkBills">
         <actions>
             <!-- the bill dates (a date-period); a day that does not read refuses the backfill rather than widen it to every
@@ -97,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                         text="Link earlier bills to their orders and receipts from the billing links and receipts they
                             already have. A line whose evidence points to more than one order line is named, not linked,
                             and a quantity the evidence does not explain stays unmatched."/>
+                <!-- hemp: mr-boss:outline/IncomingBills#e1yvd -->
                 <form-single name="LegacyFind" transition=".">
                     <field name="organizationPartyId" from="organizationPartyId">
                         <default-field>
@@ -167,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="afterInvoiceId"
                                     parameter-map="firstParameters"/>
                         </container>
+                        <!-- hemp: mr-boss:outline/IncomingBills#e1yvd -->
                         <form-list name="LegacyPreviewRows" list="previewRows" skip-form="true" paginate="false">
                             <field name="invoiceId">
                                 <default-field title="Bill">

@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/BillOfMaterials -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="BOM" default-menu-include="false">
     <parameter name="appRoot" />
     <parameter name="productId" />
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
         <service-call name="ironstone.products.MethodServices.get#MethodContext" in-map="context" out-map="context" />
     </always-actions>
+    <!-- hemp: mr-boss:outline/BillOfMaterials#edhmu -->
     <transition name="saveHeader">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#Bom" in-map="context" out-map="saved" />
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/BillOfMaterials#edhmu -->
     <transition name="importLegacy">
         <actions>
             <service-call name="ironstone.products.MethodServices.import#LegacyBom" in-map="context" out-map="saved" />
@@ -65,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/BillOfMaterials#e3ezj -->
     <transition name="release">
         <actions>
             <service-call name="ironstone.products.MethodServices.release#BomDraft" in-map="context" />
@@ -78,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/BillOfMaterials#e3ezj -->
     <transition name="validate">
         <actions>
             <service-call name="ironstone.products.MethodServices.validate#BomDraft" in-map="context" out-map="checked" />
@@ -93,6 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Manufacturing P2: a method engineer without release authority asks the approvers to release the draft; its checks
         run first, and a draft that fails them is answered with its findings -->
+    <!-- hemp: mr-boss:outline/BillOfMaterials#e3ezj -->
     <transition name="requestRelease">
         <actions>
             <service-call name="ironstone.products.MethodServices.request#BomRelease" in-map="context" out-map="requested" />
@@ -143,6 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <widgets>
                     <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
                         <container style="col-12 col-md">
+                            <!-- hemp: mr-boss:outline/BillOfMaterials#ewm3l -->
                             <form-single name="MethodSelection" transition=".">
                                 <field name="productId" from="productId || null">
                                     <default-field>
@@ -189,6 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <section name="ApprovePrimary" condition="!!productBomId &amp;&amp; methodAccess.approve">
                                         <widgets>
                                             <container-dialog id="BomReleaseDialog" button-text="Approve method" type="primary" icon="sym_o_verified" title="Approve method" width="720">
+                                                <!-- hemp: mr-boss:outline/BillOfMaterials#e3ezj -->
                                                 <form-single name="BomRelease" transition="release">
                                                     <field name="productId" from="productId || null">
                                                         <default-field>
@@ -233,6 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <widgets>
                                             <container-dialog id="BomRequestDialog" button-text="Request release" type="primary" icon="sym_o_send" title="Request release of this method" width="720">
                                                 <label text="The draft's checks run first. The method approvers are notified and release it on this method." type="p"/>
+                                                <!-- hemp: mr-boss:outline/BillOfMaterials#e3ezj -->
                                                 <form-single name="BomRequest" transition="requestRelease">
                                                     <field name="productId" from="productId || null">
                                                         <default-field>
@@ -271,6 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <section name="NewPrimary" condition="!productBomId &amp;&amp; methodAccess.edit">
                                         <widgets>
                                             <container-dialog id="NewBomDialog" button-text="New method" type="primary" icon="sym_o_add" title="New method" width="720">
+                                                <!-- hemp: mr-boss:outline/BillOfMaterials#edhmu -->
                                                 <form-single name="NewBom" transition="saveHeader" map="bomHeader">
                                                     <field name="productId" from="productId || null">
                                                         <default-field>
@@ -364,6 +374,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <section name="DraftActions" condition="!!productBomId &amp;&amp; methodAccess.edit">
                                             <widgets>
                                                 <container-dialog id="BomValidationDialog" button-text="Validate draft" icon="sym_o_rule" title="Validate method draft" width="560">
+                                                    <!-- hemp: mr-boss:outline/BillOfMaterials#e3ezj -->
                                                     <form-single name="BomValidation" transition="validate">
                                                         <field name="productId" from="productId || null">
                                                             <default-field>
@@ -398,6 +409,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     </form-single>
                                                 </container-dialog>
                                                 <container-dialog id="BomHeaderDialog" button-text="Edit method draft" icon="sym_o_edit" title="Method draft" width="720">
+                                                    <!-- hemp: mr-boss:outline/BillOfMaterials#edhmu -->
                                                     <form-single name="BomHeader" transition="saveHeader" map="bomHeader">
                                                         <field name="productId" from="productId || null">
                                                             <default-field>
@@ -490,6 +502,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <section name="ImportActions" condition="methodAccess.edit">
                                             <widgets>
                                                 <container-dialog id="ImportLegacyBomDialog" button-text="Import legacy components" icon="sym_o_upload" title="Import legacy components" width="720">
+                                                    <!-- hemp: mr-boss:outline/BillOfMaterials#edhmu -->
                                                     <form-single name="ImportLegacyBom" transition="importLegacy" map="bomHeader">
                                                         <field name="productId" from="productId || null">
                                                             <default-field>

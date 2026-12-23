@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Counts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Planning counts and following them. The area opens for those who count, who review counts and who
+        adjust stock. Counting changes no stock: only posting a reviewed count does.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Counts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Counts/Counts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/NewCount.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Counts/CountDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Counts/CountSheet.xml"/>
+    <link type="code" file="template/WarehouseCountParts.xml"/>
+    <section id="ssu1w" title="Counts">
+        <element id="e4dwq" kind="table" label="Due">
+            <shows>what the count schedule makes due, what someone asked to have counted, and what a picker found
+                short</shows>
+            <interaction>several marked and planned as counts</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/Counts.xml#DueList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/Counts.xml#CountDue"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Counts/Counts.xml#countDue:any"/>
+        </element>
+        <element id="e8onu" kind="table" label="Counts">
+            <shows>each with what it covers, how far it is, who counts and when it is due</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/Counts.xml#CountList"/>
+        </element>
+        <element id="eq4vp" kind="form" label="New count">
+            <interaction>the whole facility, or a location, product, category or class of products; who counts,
+                when, and whether the expected quantity is hidden from them</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+            <field id="f1v4o" label="Blind">
+                <link type="maps" artifact="field:mantle.facility.CountSchedule.isBlind"/>
+            </field>
+        </element>
+    </section>
+    <section id="su04u" title="Count">
+        <element id="e0um5" kind="button" label="Start count, Submit for review, Cancel count">
+            <response>the start fixes the lines and what the record says at that moment; a count is cancelled only
+                before anything of it is posted; for people who may count</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+        </element>
+        <element id="er1di" kind="form" label="Edit count">
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountDetail.xml#EditCount"/>
+        </element>
+        <element id="ejak1" kind="table" label="Lines">
+            <shows>what was counted and what is left; the expected quantity stays hidden from the counters of a
+                blind count, also afterwards</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountDetail.xml#CountProgress"/>
+        </element>
+        <element id="eufr7" kind="table" label="Posted adjustments">
+            <link type="designs" ref="mr-mantle:story/KeepStock#aj5i4"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountDetail.xml#PostedAdjustments"/>
+        </element>
+        <element id="emifr" kind="link" label="Print count sheet, Print variance sheet">
+            <shows>a sheet to write the counts on, without the expected quantities; or the differences and their
+                reasons</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountSheet.xml#BlindSheet"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountSheet.xml#VarianceSheet"/>
+        </element>
+    </section>
+</screen-outline>

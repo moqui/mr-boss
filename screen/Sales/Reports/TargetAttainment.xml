@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     each opening its forecast; orders and invoices with no representative apart. Only the deals, orders and invoices the reader sees
     are counted, and no template or recurring base; one currency at a time. A report reader's (SALES_REPORT_VIEW), as the Reports area
     is; Mantle checks again. Exports to CSV. -->
+<!-- hemp: mr-boss:outline/PipelineReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Target attainment" default-menu-index="3" menu-image="sym_o_flag" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -55,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Target attainment" type="h5"/>
         <label text="Each target against the one basis it is measured on: won deals, placed orders or finalized invoices, never added together."
                 type="p" style="text-caption m-muted"/>
+        <!-- hemp: mr-boss:outline/PipelineReports#eiaqj -->
         <form-single name="TargetOptions" transition="." map="optionValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -105,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="TargetResultsFound" condition="reportFound">
             <widgets>
                 <label text="${organizationName} · ${periodName} · ${currencyUomId}" type="h6"/>
+                <!-- hemp: mr-boss:outline/PipelineReports#eiaqj -->
                 <form-list name="TargetResults" list="resultList" skip-form="true" paginate="true" show-csv-button="true">
                     <field name="subjectName">
                         <conditional-field title="Target" condition="forecastPath">
@@ -130,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="With no representative"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PipelineReports#eiaqj -->
                                 <form-list name="UnassignedResults" list="unassignedList" skip-form="true" paginate="false">
                                     <field name="basisText"><default-field title="Measured on"><display/></default-field></field>
                                     <field name="amountText" align="right"><default-field title="Amount"><display/></default-field></field>

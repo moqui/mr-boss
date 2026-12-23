@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Financial statements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The statements of an organization at the end of a period, each with another period beside it if
+        wanted.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/BalanceSheet.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/IncomeStatement.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/CashFlow.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/RetainedEarnings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/FinancialRatios.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/AccountBalance.xml"/>
+    <link type="code" file="template/AccountingReports.xml"/>
+    <section id="s9fx4" title="Financial statements">
+        <element id="epqf1" kind="form" label="Run report">
+            <interaction>the organization, the period and the one to compare it with</interaction>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+        </element>
+        <element id="esmf2" kind="table" label="Balance sheet, Income statement, Cash flow, Retained earnings">
+            <shows>each line with its amount, the other period's and the change; an account leads to its entries</shows>
+            <link type="designs" ref="mr-mantle:story/ClosePeriod#ay1uv"/>
+            <link type="designs" ref="mr-mantle:story/ClosePeriod#aq64v"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="target" ref="outline/LedgerReports"/>
+        </element>
+        <element id="eq0dv" kind="table" label="Financial ratios">
+            <shows>each ratio with its formula and what went into it</shows>
+            <link type="designs" ref="mr-mantle:story/ClosePeriod#aq64v"/>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+        </element>
+        <element id="e10j5" kind="table" label="Account balances">
+            <shows>month by month what is owned, owed, earned and spent</shows>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="designs" ref="mr-mantle:story/ClosePeriod#aq64v"/>
+        </element>
+    </section>
+</screen-outline>

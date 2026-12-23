@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CatalogDocuments -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Document">
     <parameter name="appRoot"/>
     <always-actions>
@@ -20,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
+    <!-- hemp: mr-boss:outline/CatalogDocuments#emcvi -->
     <transition name="save">
         <actions>
             <script>if(!sharedMountContext.capabilities.catalogEdit)throw new Error('Catalog edit access is required')</script>
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/CatalogDocuments#etk1s -->
     <transition name="restore">
         <actions>
             <script>if(!sharedMountContext.capabilities.catalogEdit)throw new Error('Catalog edit access is required')</script>
@@ -54,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Big-Reviews1 (Easy-Wins A2-05): a product image's sized copies at the widths the editor picks (Mantle's
         create#ProductImageSizes checks the edit permission and the product's organization) -->
+    <!-- hemp: mr-boss:outline/CatalogDocuments#e5i39 -->
     <transition name="sizeImages">
         <actions>
             <service-call name="mantle.product.ContentServices.create#ProductImageSizes" out-map="sized"
@@ -72,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         draft#ProductCopy, which checks the edit permission, the product's organization and that a model is set up). Nothing is
         saved: the draft is kept for the next render alone (a session attribute, removed as it is read) and opens in Edit
         document, where the editor checks it and saves it as any edit. No transaction, as a model call is never in one. -->
+    <!-- hemp: mr-boss:outline/CatalogDocuments#esc42 -->
     <transition name="draftCopy" begin-transaction="false">
         <actions>
             <service-call name="mantle.product.ContentServices.draft#ProductCopy" out-map="drafted" in-map="{productContentId:productContentId}"/>
@@ -85,6 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/CatalogDocuments#emcvi -->
     <transition name="download" read-only="true" method="get">
         <actions><script><![CDATA[
             const result = ec.service.sync().name('mantle.product.ContentServices.get#CatalogContentResource')
@@ -95,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none" />
     </transition>
+    <!-- hemp: mr-boss:outline/CatalogDocuments#e1p4m -->
     <transition name="datasheet" read-only="true" method="get">
         <actions>
             <service-call name="mantle.product.ContentServices.get#ProductDatasheet" in-map="context" out-map="result" />
@@ -162,6 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EditDocumentDialog" button-text="Edit document" type="primary" icon="sym_o_edit" title="${ec.l10n.localize('Edit')} ${document.filename || 'document'}" width="960">
                                         <label text="The text below is a draft a model wrote from the product's record. Check every fact before you save it."
                                                 type="p" style="text-warning" condition="draftText"/>
+                                        <!-- hemp: mr-boss:outline/CatalogDocuments#emcvi -->
                                         <form-single name="ProductContentMetadata" transition="save" map="documentForm">
                                             <field name="recordKind">
                                                 <default-field>
@@ -302,6 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <widgets>
                                         <container-dialog id="SizeImagesDialog" button-text="Make sized images" icon="sym_o_photo_size_select_large" title="Make sized copies of this image" width="560">
                                             <label text="Each width given makes a copy of that size, its height kept in proportion. The shop shows the sizes made here and no other." type="p" style="m-muted"/>
+                                            <!-- hemp: mr-boss:outline/CatalogDocuments#e5i39 -->
                                             <form-single name="SizeImagesForm" transition="sizeImages">
                                                 <field name="recordKind"><default-field><hidden/></default-field></field>
                                                 <field name="contentId" from="document.contentId"><default-field><hidden/></default-field></field>
@@ -318,6 +327,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="RestoreVersion" condition="canEdit &amp;&amp; versionRows.length &gt; 1">
                                     <widgets>
                                         <container-dialog id="RestoreVersionDialog" button-text="Restore a version" icon="sym_o_history" title="Restore a retained version" width="560">
+                                            <!-- hemp: mr-boss:outline/CatalogDocuments#etk1s -->
                                             <form-single name="RestoreCatalogContent" transition="restore">
                                                 <field name="recordKind">
                                                     <default-field>
@@ -381,6 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Concurrent edit drafts"/>
                             <box-body-nopad>
                                 <label text="The current version was kept. Download a submitted draft and reconcile it against the current text." type="p" style="q-px-md q-pt-sm m-muted"/>
+                                <!-- hemp: mr-boss:outline/CatalogDocuments#emcvi -->
                                 <form-list name="ContentConflicts" list="conflictRows" skip-form="true" paginate="false">
                                     <field name="dateText">
                                         <default-field title="Submitted">
@@ -409,6 +420,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Retained versions"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/CatalogDocuments#etk1s -->
                         <form-list name="ContentVersions" list="versionRows" skip-form="true" paginate="false">
                             <field name="versionName">
                                 <default-field title="Version">
@@ -440,6 +452,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <column><field-ref name="dateText"/></column>
                             </columns>
                         </form-list>
+                        <!-- hemp: mr-boss:outline/CatalogDocuments#etk1s -->
                         <form-single name="CompareContentVersions" transition=".">
                             <field name="recordKind">
                                 <default-field>

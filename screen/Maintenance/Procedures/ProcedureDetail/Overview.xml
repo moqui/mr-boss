@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     description, organization, maintenance type, applicability, estimated hours, effective dates, approval and last change) with Edit
     for an author (store#WorkProcess: an approved procedure goes back to Draft), and the findings that block publication (a group
     with a response, a reading without its measurement or with a unit of another kind, a dependency in a loop), each naming its step. -->
+<!-- hemp: mr-boss:outline/ProcedureRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview" default-menu-index="1">
     <parameter name="workEffortId"/>
@@ -52,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 width="640" condition="procedureDetail.canEdit">
                             <label text="An approved procedure goes back to Draft when it is changed; work made earlier keeps its own."
                                     type="p" style="text-caption m-muted" condition="procedure.statusId == 'WeApproved'"/>
+                            <!-- hemp: mr-boss:outline/ProcedureRecord#etj8d -->
                             <form-single name="ProcessHeaderEdit" transition="storeProcedure" map="headerValues">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="workEffortName"><default-field title="Name"><text-line size="60"/></default-field></field>

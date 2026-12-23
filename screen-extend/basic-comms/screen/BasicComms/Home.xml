@@ -16,11 +16,13 @@ along with this software (see the LICENSE.md file). If not, see
     before the chat rooms; their lists come from IronStone's get#CommsHome, which its inbox-source provider answers. The mailboxes
     with unread are its home-source box (CommsHomeServices.get#HomeSource), which BasicComms Home shows. Needs reply is the framework's box, which shows IronStone's list (mail and
     internal messages) from the same answer. -->
+<!-- hemp: mr-boss:outline/CommsInBoss -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets-extend name="HomeRooms" where="before">
         <container-box><box-header title="Follow-ups due"/><box-toolbar>
             <link url="/qapps/Commons/Tasks" url-type="plain" link-type="anchor" text="Tasks"/>
         </box-toolbar><box-body-nopad>
+            <!-- hemp: mr-boss:outline/CommsInBoss#ektzt -->
             <form-list name="FollowUps" list="followUpList" skip-form="true" skip-header="true" paginate="false">
                 <field name="title"><default-field><link url="${link}" url-type="plain" text="${title}"/></default-field></field>
                 <field name="kindLabel"><default-field><display style="text-caption"/></default-field></field>
@@ -39,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box><box-header title="Upcoming meetings"/><box-toolbar>
             <link url="/qapps/Commons/Calendar" url-type="plain" link-type="anchor" text="Calendar"/>
         </box-toolbar><box-body-nopad>
+            <!-- hemp: mr-boss:outline/CommsInBoss#en1lo -->
             <form-list name="Meetings" list="meetingList" skip-form="true" skip-header="true" paginate="false">
                 <field name="title"><default-field><link url="${link}" url-type="plain" text="${title}"/></default-field></field>
                 <field name="whenText"><default-field><display style="${isNow ? 'text-caption text-positive text-weight-medium' : 'text-caption'}"/></default-field></field>

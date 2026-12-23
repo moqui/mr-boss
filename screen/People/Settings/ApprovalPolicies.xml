@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     with the reason) and End (a danger dialog naming the rule), and ResolvePreview (resolve#Approvers: who would decide an
     example request and why, never its requester; a step no one may decide waits). Mantle checks PEOPLE_CONFIGURE and the
     employer on every change. -->
+<!-- hemp: mr-boss:outline/PeopleSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Approval rules" default-menu-index="2">
     <parameter name="organizationPartyId"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new rule row, a row's dated change or its end: Mantle checks the administrator, the employer, the people named and the
         revision read -->
+    <!-- hemp: mr-boss:outline/PeopleSettings#e53o8 -->
     <transition name="storePolicy">
         <actions>
             <service-call name="mantle.humanres.PeopleApprovalServices.store#Policy"
@@ -110,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewRuleDialog" button-text="New rule" icon="sym_o_add" type="primary" width="720"
                                 title="New approval rule">
                             <label type="p" text="A step of a kind of request, for the whole employer, one department or one employee. Several steps are decided in order, each by a different person. The HR fallback decides any step no one else may."/>
+                            <!-- hemp: mr-boss:outline/PeopleSettings#e53o8 -->
                             <form-single name="NewRule" transition="storePolicy" map="newPolicy">
                                 <field name="organizationPartyId">
                                     <default-field title="Employer">
@@ -191,6 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </container>
 
+                <!-- hemp: mr-boss:outline/PeopleSettings#e53o8 -->
                 <form-single name="FindPolicies" transition="." map="findValues">
                     <field name="organizationPartyId">
                         <default-field title="Employer">
@@ -220,6 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="PoliciesSection" condition="policies.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PeopleSettings#e53o8 -->
                                 <form-list name="Policies" list="policies" skip-form="true">
                                     <field name="scopeText">
                                         <default-field title="Applies to"><display/></default-field>
@@ -241,6 +246,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="ChangeRule_${approvalPolicyId}" button-text="Change" icon="sym_o_edit" type="default"
                                                     width="640" title="Change the rule: ${scopeText}, ${stepText}" condition="canEdit">
                                                 <label type="p" text="A change takes effect from the date given; the rule before it ends then and stays on record with the reason."/>
+                                                <!-- hemp: mr-boss:outline/PeopleSettings#e53o8 -->
                                                 <form-single name="ChangeRule" transition="storePolicy"
                                                         map="{approvalPolicyId:approvalPolicyId, expectedRevision:revision, organizationPartyId:organizationPartyId,
                                                             approverRoleEnumId:approverRoleEnumId, approverPartyId:approverPartyId, alternatePartyId:alternatePartyId}">
@@ -282,6 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="EndRule_${approvalPolicyId}" button-text="End" icon="sym_o_event_busy" type="default"
                                                     width="520" title="End the rule: ${scopeText}, ${stepText}" condition="canEdit">
                                                 <label type="p" text="The rule ends on the date given and stays on record; requests waiting are routed again."/>
+                                                <!-- hemp: mr-boss:outline/PeopleSettings#e53o8 -->
                                                 <form-single name="EndRule" transition="storePolicy"
                                                         map="{approvalPolicyId:approvalPolicyId, expectedRevision:revision, organizationPartyId:organizationPartyId,
                                                             endRule:'Y'}">
@@ -318,6 +325,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Who would decide"/>
                     <box-body>
                         <label type="p" style="m-muted" text="Explain the route of an example request: who decides each step, and why."/>
+                        <!-- hemp: mr-boss:outline/PeopleSettings#eh2i1 -->
                         <form-single name="ResolvePreview" transition="." map="previewValues">
                             <field name="preview"><default-field><hidden/></default-field></field>
                             <field name="organizationPartyId">
@@ -376,6 +384,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="PreviewResult" condition="previewSteps.length">
                             <widgets>
                                 <label type="p" style="text-weight-medium" text="${previewBasis}"/>
+                                <!-- hemp: mr-boss:outline/PeopleSettings#eh2i1 -->
                                 <form-list name="PreviewSteps" list="previewSteps" skip-form="true" paginate="false">
                                     <field name="stepText"><default-field title="Step"><display/></default-field></field>
                                     <field name="explanation"><default-field title="Who decides, and why"><display/></default-field></field>

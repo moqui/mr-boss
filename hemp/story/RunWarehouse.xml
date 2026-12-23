@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Warehouse staff handle stock by scanning, and Warehouse Manager keeps the rules right"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is received, picked, packed, shipped and counted is told in Mantle's stories. This is how
+        people find their way with a scanner in hand, and how the rules behind the suggestions are
+        checked.</description>
+    <activity id="ahphk" actors="mr-mantle:Receiver mr-mantle:Stocker mr-mantle:Picker mr-mantle:Packer">
+        <condition>If they do not know what something is or where it belongs</condition>
+        <action>scan its code and learn what it is</action>
+    </activity>
+    <activity id="aj1uq" actors="mr-mantle:Receiver mr-mantle:Stocker mr-mantle:Picker mr-mantle:Packer">
+        <condition>When they know what they have in hand</condition>
+        <action>go straight on to moving, receiving, picking or packing it</action>
+    </activity>
+    <activity id="ahgq3" actors="mr-mantle:Stocker">
+        <condition>If counts were taken with another device</condition>
+        <action>brings them in from a file, and corrects the rows that could not be used</action>
+    </activity>
+    <break/>
+    <activity id="adovg" actors="mr-mantle:Stocker">
+        <condition>If the location suggested for stock is a surprise</condition>
+        <action>sees which locations were tried and why each was passed over</action>
+    </activity>
+    <activity id="aa2p4" actors="mr-mantle:WarehouseManager">
+        <condition>If stock was handled in another way than expected</condition>
+        <action>finds the rule that was in effect that day, and where it was set</action>
+    </activity>
+    <activity id="a7bm8" actors="mr-mantle:WarehouseManager">
+        <condition>Before people rely on a putaway rule, a carrier or a printer</condition>
+        <action>tries it out, and nothing is moved or sent</action>
+    </activity>
+    <activity id="age2f" actors="mr-mantle:WarehouseManager">
+        <condition>If stock was closed, held or set aside after orders reserved it</condition>
+        <action>finds the reservations that do not fit any more, and has them made again</action>
+    </activity>
+    <activity id="aj9by" actors="mr-mantle:WarehouseManager">
+        <condition>If a supplier works on the organization's components</condition>
+        <action>sees what lies at the supplier, and who holds it</action>
+    </activity>
+</process-story>

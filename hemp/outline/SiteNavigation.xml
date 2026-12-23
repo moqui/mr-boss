@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Navigation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The menus of a site and the addresses that lead elsewhere.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Website/Navigation.xml"/>
+    <section id="su0qu" title="Navigation">
+        <element id="e1bbz" kind="table" label="Menus">
+            <link type="designs" ref="mr-mantle:story/PublishSite#ahhvc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#NavigationSite"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#NewMenuForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#RenameMenuForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#createMenu:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#saveMenu:any"/>
+        </element>
+        <element id="e2zvs" kind="table" label="Items">
+            <shows>whether each can be shown, checked anew when the menu is published</shows>
+            <interaction>a category, a product, a page or an address, under each other up to three levels</interaction>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ahhvc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#MenuItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#AddItemForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#saveItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#removeItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#moveItem:any"/>
+        </element>
+        <element id="es4du" kind="form" label="Publish, Withdraw">
+            <interaction>now or from a date, with the reason</interaction>
+            <response>visitors see the earlier menu until then; only a publisher can</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#PublishMenuForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#PublishMenuItems"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#publishNavigation:any"/>
+        </element>
+        <element id="euhye" kind="table" label="Redirects">
+            <interaction>the old address, where it leads, whether for good or for a time, and until when</interaction>
+            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#Redirects"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#AddRedirectForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#saveRedirect:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#removeRedirect:any"/>
+        </element>
+    </section>
+</screen-outline>

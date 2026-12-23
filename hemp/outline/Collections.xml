@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Collections" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Customers whose invoices are overdue, the longest first.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/Collections.xml"/>
+    <link type="code" file="template/AccountingCollections.xml"/>
+    <link type="code" file="service/ironstone/accounting/Collections.js"/>
+    <section id="slgch" title="Collections">
+        <element id="eijsx" kind="table" label="Overdue customers">
+            <shows>how much is overdue and since when, disputes, the last contact, the next action with who does it,
+                and the promise</shows>
+            <interaction>found by customer, collector, how long overdue, dispute or promise</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ad1vf"/>
+            <link type="target" ref="outline/CustomerRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Collections.xml#CollectionWork"/>
+        </element>
+        <element id="eot6b" kind="form" label="Record contact">
+            <interaction>how the customer was reached and what came of it, an invoice they dispute, and the next
+                action</interaction>
+            <response>the next action is among the tasks of who is to do it</response>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aweso"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aykx8"/>
+            <link type="designs" ref="story/WorkOnRecord#a3kjj"/>
+        </element>
+        <element id="e5vgf" kind="form" label="Promise to pay">
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ak2qu"/>
+        </element>
+        <element id="egimt" kind="link" label="Reminder runs">
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
+            <link type="target" ref="outline/PaymentReminders"/>
+        </element>
+    </section>
+</screen-outline>

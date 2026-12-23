@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     over mantle.product.StorePromotionServices.get#PromotionUseSummary): per promotion, code and currency the orders, uses,
     discount, the net sales of those orders and the uses left of a total limit, each opening PromotionDetail; in total per
     currency (an order once). The export holds the same rows. -->
+<!-- hemp: mr-boss:outline/StoreReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Promotion use" default-menu-index="4">
     <parameter name="productStoreId"/>
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="currencyUomId"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <transition-include name="promotionOptions" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/StoreReports#evck0 -->
     <transition name="exportCsv" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.commerce.ReportingServices.get#PromotionUse" out-map="exported"
@@ -66,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="${sharedLinks['Reports']}" text="All reports" icon="arrow_back" link-type="anchor-button"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/StoreReports#eeb03 -->
         <form-single name="ReportScope" transition="." map="options">
             <field name="productStoreId">
                 <default-field title="Store">
@@ -115,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="By promotion and code"/>
                     <box-body-nopad>
                         <label text="No promotion was used in this period." type="p" style="q-pa-md m-muted" condition="!useRows.length"/>
+                        <!-- hemp: mr-boss:outline/StoreReports#eqo7a -->
                         <form-list name="PromotionUses" list="useRows" skip-form="true" paginate="false">
                             <field name="promotionName">
                                 <default-field title="Promotion">
@@ -140,6 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="In total"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StoreReports#eqo7a -->
                         <form-list name="PromotionTotals" list="useTotals" skip-form="true" paginate="false">
                             <field name="currencyUomId"><default-field title="Currency"><display/></default-field></field>
                             <field name="orderCount" align="right"><default-field title="Orders"><display/></default-field></field>

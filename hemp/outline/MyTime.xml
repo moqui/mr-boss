@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="My time" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One's own week, by task and day. People shows it too, for those who do not work on
+        projects.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/MyTime.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/MyTimeTui.xml"/>
+    <section id="s1shk" title="My time">
+        <element id="evpav" kind="table" label="Week">
+            <shows>hours by work item and day against the working hours, with days off and holidays</shows>
+            <interaction>hours typed into a day, or a whole entry with from, to, kind of work and comment; the rows
+                of last week taken over</interaction>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#week:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#saveCell:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#saveEntry:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#deleteEntry:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#rows:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#itemOptions:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiEntries"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiLog"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#logTime:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#deleteEntry:any"/>
+        </element>
+        <element id="ecgeb" kind="button" label="Start, Stop">
+            <response>only one timer runs at a time; another one stops when it starts</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#startTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#stopTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#updateTimer:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiStart"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#startTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#stopTimer:any"/>
+        </element>
+        <element id="ea67u" kind="button" label="Submit week">
+            <shows>the days that are below their hours, before it is sent</shows>
+            <response>not while a timer runs in it; a sent week cannot be changed until it is returned, unless the
+                organization leaves sent weeks open</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#ak7qy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#decide:any"/>
+        </element>
+        <element id="eqtk7" kind="form" label="Approve, Return, Reopen">
+            <shows>for an approver, the week of the person they chose</shows>
+            <response>never one's own week</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#avlzn"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#decide:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiReturn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiReopen"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#decide:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Requests" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What the user asked for, and what others ask of them. The request itself is the same record in
+        every app.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Requests.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Requests/List.xml"/>
+    <section id="st1am" title="Requests">
+        <element id="evlug" kind="link" label="All open, Raised by me, Assigned to me, Watching, Closed">
+            <shows>ready lists, each with its count</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+        </element>
+        <element id="e41hf" kind="form" label="New request">
+            <interaction>what is asked for, its type and urgency, the customer, and by when an answer is wanted; or
+                kept as a draft</interaction>
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Requests/List.xml#NewRequest"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Requests/List.xml#createRequest:any"/>
+        </element>
+        <element id="e1hag" kind="form" label="Find">
+            <interaction>by words, type, status, priority or when it was raised</interaction>
+            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Requests/List.xml#RequestFind"/>
+        </element>
+        <element id="eai2a" kind="table" label="Requests">
+            <shows>each request with its type, status, customer, and who it is assigned to</shows>
+            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="outline/RequestRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Requests/List.xml#Requests"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Requests/List.xml#requestDetail:any"/>
+        </element>
+    </section>
+</screen-outline>

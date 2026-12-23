@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Requests for quote" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The request opens on the page of any request, with the part of Sales described here. A repair the
+        customer pays for comes from customer service.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Quotes/QuoteRequests.xml"/>
+    <link type="code" file="template/SalesQuoteRequestDetail.xml"/>
+    <link type="code" file="template/SalesQuoteRequests.xml"/>
+    <section id="sh9zu" title="List">
+        <element id="ebsi4" kind="table" label="Requests">
+            <shows>those that wait, are quoted, overdue, declined, or for repairs; each with its customer, by when
+                an answer is wanted, how it came in, and how many quotes there are</shows>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="outline/RequestRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteRequests.xml#QuoteRequestList"/>
+        </element>
+        <element id="e91qk" kind="form" label="New request for quote">
+            <interaction>recorded for a customer who asked by phone or mail</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Quotes/QuoteRequests.xml#NewQuoteRequest"/>
+        </element>
+    </section>
+    <section id="smy93" title="The request">
+        <element id="ep3gt" kind="table" label="Lines">
+            <interaction>the product found for what the customer described, with its quantity and day</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
+        </element>
+        <element id="eyu0a" kind="form" label="Edit request, Assign">
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7"/>
+        </element>
+        <element id="ec8g7" kind="form" label="Create quote">
+            <interaction>the lines to quote, and how long it holds</interaction>
+            <response>a draft with each line at the price for this customer; the request stays open for other
+                quotes</response>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+            <link type="target" ref="outline/QuoteInSales"/>
+        </element>
+        <element id="eg956" kind="form" label="Decline">
+            <interaction>the reason, and a message to the one who asked if they are to be told</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
+        </element>
+    </section>
+</screen-outline>

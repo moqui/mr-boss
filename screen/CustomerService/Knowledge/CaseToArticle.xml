@@ -20,11 +20,13 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.request.KnowledgeServices.create#ArticleFromCase, which redacts again, writes a new unpublished page in the
     source's draft space, links it to the case (WikiPageRequest) and opens it in Knowledge, where Commons' review publishes
     it. For the knowledge author (BOSS_CS_CASE_TO_ARTICLE, SUPPORT_KNOWLEDGE_EDIT) on a case they see. -->
+<!-- hemp: mr-boss:outline/ArticleReview -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Article from a case" default-menu-index="3" default-menu-include="false">
     <parameter name="requestId" required="true"/>
     <parameter name="communicationEventIds"/>
     <!-- AnswerSelection: the step again with the answers chosen (a transition with actions, so the checks post their ids) -->
+    <!-- hemp: mr-boss:outline/ArticleReview#extbb -->
     <transition name="chooseAnswers">
         <actions>
             <set field="communicationEventIds" from="(Array.isArray(communicationEventIds) ? communicationEventIds
@@ -32,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."><parameter name="requestId"/><parameter name="communicationEventIds"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ArticleReview#e1l0o -->
     <transition name="createArticle">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -85,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label type="p" style="text-caption m-muted" condition="prepared.internalCount"
                                 text="${prepared.internalCount} internal note(s) or message(s) of the case are left out: they are never put in an article."/>
+                        <!-- hemp: mr-boss:outline/ArticleReview#extbb -->
                         <form-single name="AnswerSelection" transition="chooseAnswers" map="answerValues">
                             <field name="requestId"><default-field><hidden/></default-field></field>
                             <field name="communicationEventIds">
@@ -115,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 text="None of the organization's knowledge sources has a draft space: the service administrator sets one in Settings, Knowledge sources."/>
                         <label type="p" style="text-caption m-muted" condition="prepared.removedText"
                                 text="Taken out: ${prepared.removedText}."/>
+                        <!-- hemp: mr-boss:outline/ArticleReview#e1l0o -->
                         <form-single name="ArticleDraft" transition="createArticle" map="draftValues" focus-field="title">
                             <field name="requestId"><default-field><hidden/></default-field></field>
                             <field name="wikiSpaceId">

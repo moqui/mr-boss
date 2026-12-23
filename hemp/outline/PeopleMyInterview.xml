@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="My interview" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For someone who takes part in an interview and may have nothing else to do with recruiting. It
+        shows neither who else applied nor what the others think.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PeopleMyInterview.xml"/>
+    <section id="s8kon" title="My interview">
+        <element id="ewxw1" kind="table" label="The interview">
+            <shows>who applies for what, when and where, who else takes part, and the note for them</shows>
+            <interaction>Join the video call</interaction>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aa8nz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleMyInterview.xml#InterviewFacts"/>
+        </element>
+        <element id="e7ak3" kind="table" label="Shared with the panel">
+            <shows>only what the recruiter shared with those who take part</shows>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ahnbv"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleMyInterview.xml#SharedFiles"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleMyInterview.xml#sharedFile:any"/>
+        </element>
+        <element id="eqxq5" kind="form" label="Your scorecard">
+            <interaction>the questions answered, once</interaction>
+            <response>the answers can be read back; besides the employee only the recruiters read them</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aaahh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleMyInterview.xml#MyScorecard"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleMyInterview.xml#MyAnswers"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleMyInterview.xml#submitScorecard:any"/>
+        </element>
+    </section>
+</screen-outline>

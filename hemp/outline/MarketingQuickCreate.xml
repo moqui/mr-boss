@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Create in Marketing" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What Marketing adds to the + of every page, and to its own lists. Each form is only for who may
+        edit such a record.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/QuickCreate.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/QuickCreate/NewCampaign.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/QuickCreate/NewList.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/QuickCreate/NewSend.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/QuickCreate/NewEvent.xml"/>
+    <link type="code" file="template/MarketingParts.xml"/>
+    <link type="code" file="template/MarketingCampaigns.xml"/>
+    <link type="code" file="template/MarketingAudiences.xml"/>
+    <link type="code" file="template/MarketingSends.xml"/>
+    <link type="code" file="template/MarketingEvents.xml"/>
+    <section id="sqygf" title="Create in Marketing">
+        <element id="eg9eq" kind="form" label="New campaign">
+            <interaction>name, organization, dates, budget and who manages it</interaction>
+            <response>the campaign is planned; nothing starts before it is approved</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="target" ref="outline/CampaignRecord"/>
+        </element>
+        <element id="eflkk" kind="form" label="New list">
+            <interaction>what the list is for, and whether it is for mail or text messages</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az64u"/>
+            <link type="target" ref="outline/MailingListRecord"/>
+        </element>
+        <element id="efmo1" kind="form" label="New send">
+            <interaction>the campaign, the list it is for, a template and the sender; begun from a campaign, it
+                stays with that campaign</interaction>
+            <response>a draft; nobody gets anything yet</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="target" ref="outline/SendRecord"/>
+        </element>
+        <element id="ezbf3" kind="form" label="New event">
+            <interaction>name, time, place, and the campaign it belongs to</interaction>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a83pk"/>
+            <link type="target" ref="outline/EventRecord"/>
+        </element>
+    </section>
+</screen-outline>

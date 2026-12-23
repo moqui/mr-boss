@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Facility" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The page of a building, a warehouse, a room or a work center. Warehouse shows how goods are kept in
+        it, Maintenance the building and its rooms, Manufacturing the work center.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Children.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Files.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Conversation.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Schedules.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Certifications.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Equipment.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Rooms.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/WorkOrders.xml"/>
+    <link type="code" file="template/WarehouseFacilityParts.xml"/>
+    <link type="code" file="template/MaintenanceParts.xml"/>
+    <link type="code" file="template/MaintenanceSchedulingParts.xml"/>
+    <section id="s7j2c" title="Head">
+        <element id="euxsi" kind="label" label="Facility">
+            <shows>its name, type, owner and what it is part of, whether it is in use, its address, its contacts and
+                the equipment there</shows>
+            <interaction>shown on a map</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Overview.xml#FacilityFacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Overview.xml#FacilityContact"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Overview.xml#FacilityEquipment"/>
+        </element>
+        <element id="e8gy2" kind="form" label="Edit facility">
+            <interaction>name, opened and closed; in Maintenance also type, owner, time zone, how many people it
+                holds and whether it can be booked</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail.xml#EditFacility"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail.xml#updateFacility:any"/>
+        </element>
+        <element id="eaey5" kind="form" label="Move">
+            <shows>what the move changes; made only after that is confirmed</shows>
+            <interaction>in Maintenance, the facility it goes inside</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail.xml#MoveFacilityPreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail.xml#MoveFacilityRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail.xml#MoveFacility"/>
+        </element>
+    </section>
+    <section id="s2kyi" title="Inside">
+        <element id="e8qsw" kind="table" label="Facilities inside">
+            <interaction>one opened, or a new one recorded</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Children.xml#FacilityChildren"/>
+        </element>
+        <element id="eexb7" kind="table" label="Rooms inside, Its features">
+            <shows>in Maintenance, each room with how many it holds, whether it can be booked and what is in it</shows>
+            <interaction>a feature added from now, or ended</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Rooms.xml#FacilityRoomRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Rooms.xml#FacilityFeatureRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Rooms.xml#AddFeature"/>
+        </element>
+        <element id="ex1yr" kind="table" label="Equipment, Work orders">
+            <shows>in Maintenance, the equipment there with who is responsible for it, and the maintenance work open
+                for the building</shows>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm"/>
+            <link type="target" ref="outline/EquipmentRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Equipment.xml#FacilityEquipmentRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkOrders.xml#FacilityWorkOrders"/>
+        </element>
+        <element id="eagfa" kind="table" label="Certifications">
+            <shows>each certificate with its dates and the result of the audit, to read</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a16lr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Certifications.xml#FacilityCertificationRows"/>
+        </element>
+        <element id="eynq7" kind="table" label="Schedules">
+            <shows>what it is booked for in the days ahead, and when it cannot be used</shows>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Schedules.xml#FacilityBookings"/>
+        </element>
+        <element id="e1kp1" kind="table" label="Files, Conversation">
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Vault key" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The one key that opens every shared vault and what others send.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Settings/VaultKey.xml"/>
+    <section id="snxg9" title="Vault key">
+        <element id="e4feh" kind="button" label="Set up your vault key">
+            <interaction>a passphrase of their own, after a recent sign-in with a second factor</interaction>
+            <response>a recovery code is shown once, to be kept apart from the computer</response>
+            <link type="designs" ref="framework:story/Secrets#ar512"/>
+        </element>
+        <element id="ew4jx" kind="form" label="Change the passphrase, Use the recovery code, Make a new key">
+            <shows>that a new key is only for who lost both the passphrase and the recovery code</shows>
+            <response>after a new key, a shared vault stays closed until another member has compared the key and
+                gives access again</response>
+            <link type="designs" ref="framework:story/Secrets#ar512"/>
+        </element>
+        <element id="e4jwq" kind="label" label="Fingerprint, Keys you checked">
+            <shows>the words others compare before they let the user into a vault, and the keys of others the user
+                has compared</shows>
+            <link type="designs" ref="framework:story/Secrets#a6h9s"/>
+        </element>
+        <element id="ej58p" kind="table" label="Devices that remember your key">
+            <interaction>a device taken off</interaction>
+            <link type="designs" ref="framework:story/Secrets#ar512"/>
+            <link type="designs" ref="framework:story/SignIn#anb06"/>
+        </element>
+    </section>
+</screen-outline>

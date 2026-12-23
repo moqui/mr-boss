@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     CloseSolicitation (close#QuoteRequest): the quotes left, cancelled as Not awarded, the regret notice reviewed (its
     message and each recipient) and sent with a result per recipient, the uncovered demand left for the next run, the RFQ
     completed. -->
+<!-- hemp: mr-boss:outline/QuoteComparison -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Award" default-menu-include="false">
     <parameter name="requestId" required="true"/>
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="step"/>
     <parameter name="resultKey"/>
     <parameter name="closeKey"/>
+    <!-- hemp: mr-boss:outline/QuoteComparison#edvv7 -->
     <transition name="commitAward">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -59,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/QuoteComparison#edv0r -->
     <transition name="closeRfq">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -208,6 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <container-dialog id="AwardCommit" button-text="Place ${readyCount} ${readyCount == 1 ? 'quote' : 'quotes'}"
                                                 icon="sym_o_shopping_cart_checkout" type="primary" width="520"
                                                 title="Place the award of RFQ ${requestId}" condition="preview.canCommit &amp;&amp; rfq.canEdit">
+                                            <!-- hemp: mr-boss:outline/QuoteComparison#edvv7 -->
                                             <form-single name="AwardCommitForm" transition="commitAward" map="commitValue">
                                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                                 <field name="allocationsText"><default-field><hidden/></default-field></field>
@@ -226,6 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </box-toolbar>
                                     <box-body-nopad>
                                         <label type="p" style="m-muted q-pa-sm q-mb-none" text="${preview.approvalText}"/>
+                                        <!-- hemp: mr-boss:outline/QuoteComparison#eb6hs -->
                                         <form-list name="AwardGroups" list="preview.groupRows" skip-form="true" paginate="false">
                                             <field name="supplierName">
                                                 <default-field title="Supplier">
@@ -268,6 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Demand"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/QuoteComparison#eb6hs -->
                                         <form-list name="AwardDemandLines" list="preview.demandRows" skip-form="true" paginate="false">
                                             <field name="productText">
                                                 <default-field title="Item"><label text="${requestItemSeqId} · ${productText}" type="span"/></default-field>
@@ -317,6 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 condition="rfq.canEdit &amp;&amp; awardResult.resultStatus != 'PENDING_APPROVAL'"/>
                                     </box-toolbar>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/QuoteComparison#edvv7 -->
                                         <form-list name="AwardResults" list="awardResult.groupRows" skip-form="true" paginate="false">
                                             <field name="supplierName">
                                                 <default-field title="Supplier">
@@ -358,6 +365,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-body-nopad>
                                         <label type="p" style="m-muted q-pa-sm q-mb-none" text="${closeResult.closingRows.length} quotes cancelled
                                                 as not awarded. ${closeResult.warningText}"/>
+                                        <!-- hemp: mr-boss:outline/QuoteComparison#edv0r -->
                                         <form-list name="RegretResults" list="closeResult.recipientRows" skip-form="true" paginate="false">
                                             <field name="supplierName"><default-field title="Supplier"><display/></default-field></field>
                                             <field name="recipient"><default-field title="Recipient"><display/></default-field></field>
@@ -388,6 +396,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 : 'No quote is left to cancel.'} ${closePreview.awardedRows.length ? 'Awarded: '
                                                 + closePreview.awardedRows.map((row) =&gt; row.supplierName + ' on ' + row.orderId).join(', ') + '.' : ''}"/>
                                         <label type="p" style="text-warning" condition="closePreview.warningText" text="${closePreview.warningText}"/>
+                                        <!-- hemp: mr-boss:outline/QuoteComparison#edv0r -->
                                         <form-list name="RegretRecipients" list="closePreview.recipientRows" skip-form="true" paginate="false">
                                             <field name="supplierName"><default-field title="Supplier"><display/></default-field></field>
                                             <field name="recipient"><default-field title="Regret notice to"><display/></default-field></field>
@@ -403,6 +412,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <column><field-ref name="resultStatus"/></column>
                                             </columns>
                                         </form-list>
+                                        <!-- hemp: mr-boss:outline/QuoteComparison#edv0r -->
                                         <form-single name="CloseSolicitationForm" transition="closeRfq" map="closeValue">
                                             <field name="requestId"><default-field><hidden/></default-field></field>
                                             <field name="operationKey"><default-field><hidden/></default-field></field>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Return" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One address for a customer's return and for one to a supplier: each app shows its own view of it.
+        Purchasing's view has an outline of its own.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/ReturnDetail.xml"/>
+    <link type="code" file="template/WarehouseReturnDetail.xml"/>
+    <link type="code" file="template/CustomerServiceReturnDetail.xml"/>
+    <link type="code" file="template/AccountingRecords.xml"/>
+    <link type="code" file="template/CommerceReturnDetail.xml"/>
+    <section id="sctl1" title="Customer Service">
+        <element id="etlt7" kind="form" label="Authorize, Send RMA, Issue return label">
+            <interaction>by who may authorize returns: the return authorized, with a credit or replacement at once
+                where that is allowed; its paper sent, and a shipping label</interaction>
+            <response>the return shipment is made; nothing is credited yet, unless that was chosen</response>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#aq8y7"/>
+        </element>
+        <element id="erc77" kind="form" label="Request exception, Decide exception">
+            <shows>what was decided, by whom and why</shows>
+            <interaction>an exception asked for with a reason; approved or refused by a manager who neither asked
+                for it nor entered the return</interaction>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a5v7w"/>
+        </element>
+        <element id="eeoon" kind="table" label="Items, Shipment and label">
+            <shows>each line with its reason and what was authorized, received and settled</shows>
+            <interaction>a line received into quarantine, by who may receive stock</interaction>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#azpl2"/>
+        </element>
+        <element id="e3usp" kind="form" label="Cancel return">
+            <interaction>a reason, once it is authorized</interaction>
+            <response>only while nothing came and nothing was credited; its shipment is cancelled too</response>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0"/>
+        </element>
+        <element id="eisv3" kind="form" label="Settle, Close remainder">
+            <response>what was received is credited or replaced as the return says; what never came is closed with a
+                reason; a refund the payment processor has not answered waits, and one it declines is said; settling is
+                for who may give credits, closing the rest for who may authorize returns</response>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a3dzh"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a4z9w"/>
+        </element>
+    </section>
+    <section id="sop1g" title="Other apps">
+        <element id="euzyx" kind="table" label="In Warehouse">
+            <shows>what may still be returned, the lines and their shipments</shows>
+            <interaction>lines added, authorization asked for, or the shipment for it created</interaction>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#azpl2"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#aia9d"/>
+            <link type="target" ref="outline/WarehouseReturns"/>
+        </element>
+        <element id="eoyc3" kind="form" label="In Accounting">
+            <shows>the credits and refunds made for it</shows>
+            <interaction>settled for what was received; or, by who may give a credit without a receipt, credited
+                with a reason</interaction>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a3dzh"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a7w4x"/>
+        </element>
+        <element id="efl6v" kind="table" label="In Commerce">
+            <shows>the lines and where each stands, to read</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh"/>
+        </element>
+    </section>
+</screen-outline>

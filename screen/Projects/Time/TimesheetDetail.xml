@@ -22,11 +22,13 @@ along with this software (see the LICENSE.md file). If not, see
     where the policy needs one, time on no work item, a day off, a closed item, over 12 hours a day) and History (the status
     changes, by whom and when); Chatter, where a return's reason and the answers live, as the right column from 1440 px. Mounted
     under People too (People/Time/TimesheetDetail, impl-people P10): the links and Print follow the mount (appRoot). -->
+<!-- hemp: mr-boss:outline/Timesheets -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Timesheet" default-menu-include="false">
 
     <parameter name="timesheetId" required="true"/>
 
+    <!-- hemp: mr-boss:outline/Timesheets#epklg -->
     <transition name="decide">
         <actions>
             <service-call name="ironstone.projects.TimeServices.decide#Week" out-map="decideOut" in-map="{action:action, timesheetId:timesheetId, reason:(reason || null)}"/>
@@ -90,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="decide" link-type="hidden-form" btn-type="primary" text="Approve" icon="sym_o_task_alt" parameter-map="{timesheetId:timesheetId, action:'approve'}"
                                 condition="access.canApprove"/>
                         <container-dialog id="TimesheetReturnDialog" button-text="Return" icon="sym_o_undo" width="480" title="Return the week" condition="access.canReturn">
+                            <!-- hemp: mr-boss:outline/Timesheets#epklg -->
                             <form-single name="ReturnWeek" transition="decide" focus-field="reason">
                                 <field name="timesheetId"><default-field><hidden/></default-field></field>
                                 <field name="action" from="'return'"><default-field><hidden/></default-field></field>
@@ -98,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container-dialog>
                         <container-dialog id="TimesheetReopenDialog" button-text="Reopen" icon="sym_o_lock_open" width="480" title="Reopen the week" condition="access.canReopen">
+                            <!-- hemp: mr-boss:outline/Timesheets#epklg -->
                             <form-single name="ReopenWeek" transition="decide" focus-field="reason">
                                 <field name="timesheetId"><default-field><hidden/></default-field></field>
                                 <field name="action" from="'reopen'"><default-field><hidden/></default-field></field>
@@ -124,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="row q-col-gutter-sm">
                 <container style="${appRoot == 'People' ? 'col-12' : 'col-12 col-lg-8'}">
                     <container-box><box-header title="Entries by day · ${entryRowsCount}"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Timesheets#e310m -->
                         <form-list name="TimesheetEntries" list="entryRows" skip-form="true" paginate="false">
                             <field name="span"><default-field title="Day / time">
                                 <label text="${isDay ? dayText : fromText + ' – ' + thruText}" type="span" style="${isDay ? 'text-weight-medium' : 'text-no-wrap text-caption'}"/></default-field></field>
@@ -153,6 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-row>
                         <row-col md="6">
                             <container-box><box-header title="By project"/><box-body-nopad>
+                                <!-- hemp: mr-boss:outline/Timesheets#e310m -->
                                 <form-list name="TimesheetByProject" list="projectRows" skip-form="true" paginate="false">
                                     <field name="workEffortName"><default-field title="Work item">
                                         <label text="${workEffortId ? workEffortId + ' ' : ''}${workEffortName}" type="span"/>
@@ -165,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </row-col>
                         <row-col md="6">
                             <container-box><box-header title="Flags · ${flagRows.length}"/><box-body-nopad>
+                                <!-- hemp: mr-boss:outline/Timesheets#e310m -->
                                 <form-list name="TimesheetFlags" list="flagRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="text"><default-field>
                                         <render-mode><text type="qvt"><![CDATA[<q-icon name="${icon}" size="xs" class="q-mr-sm text-warning"></q-icon>]]></text><text type="tui" template="false">[]</text></render-mode>
@@ -174,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" text="Nothing to look at." style="m-muted q-pa-sm q-mb-none" condition="!flagRows.length"/>
                             </box-body-nopad></container-box>
                             <container-box><box-header title="History"/><box-body-nopad>
+                                <!-- hemp: mr-boss:outline/Timesheets#e310m -->
                                 <form-list name="TimesheetHistory" list="historyRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="change"><default-field><display/></default-field></field>
                                     <field name="byText"><default-field><display/></default-field></field>

@@ -19,9 +19,11 @@ along with this software (see the LICENSE.md file). If not, see
     when the server offers CardDAV). Everything goes through
     mantle.party.ContactBookServices, which checks the user's permission on each book: the owner manages a personal book, a
     share's permission a shared one. -->
+<!-- hemp: mr-boss:outline/ContactBooks -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Contact books" default-menu-index="4" menu-image="sym_o_contacts" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/ContactBooks#eac2p -->
     <transition name="createBook">
         <service-call name="mantle.party.ContactBookServices.create#ContactBook" in-map="{contactBookName:contactBookName, description:description,
                 visibilityEnumId:(visibilityEnumId == 'CbvShared' ? 'CbvShared' : 'CbvPersonal'), ownerPartyId:(visibilityEnumId == 'CbvShared' ? (ownerPartyId || null) : null),
@@ -29,11 +31,13 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><if condition="!ec.message.hasError()"><message type="success">Contact book ${contactBookName} created</message></if></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactBooks#etmpv -->
     <transition name="updateBook">
         <service-call name="mantle.party.ContactBookServices.update#ContactBook" in-map="{contactBookId:contactBookId, contactBookName:contactBookName,
                 description:(description || ''), color:(color || ''), isDefault:(isDefault == 'Y' ? 'Y' : null)}"/>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactBooks#etmpv -->
     <transition name="deleteBook">
         <service-call name="mantle.party.ContactBookServices.delete#ContactBook" in-map="{contactBookId:contactBookId}" out-map="deleteOut"/>
         <actions><if condition="!ec.message.hasError()">
@@ -41,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         </if></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactBooks#e6dw3 -->
     <transition name="shareBook">
         <actions><script><![CDATA[
             if (!shareUserId && !shareUserGroupId) { ec.message.addValidationError(null, 'shareUserId', null, ec.l10n.localize('Choose a user or a user group'), null); return }
@@ -50,18 +55,22 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactBooks#e6dw3 -->
     <transition name="unshareBook">
         <service-call name="mantle.party.ContactBookServices.unshare#ContactBook" in-map="{contactBookId:contactBookId, contactBookShareId:contactBookShareId}"/>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactBooks#e4u9l -->
     <transition name="createGroup">
         <service-call name="mantle.party.ContactBookServices.create#ContactBookGroup" in-map="{contactBookId:contactBookId, groupName:groupName}"/>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactBooks#e4u9l -->
     <transition name="updateGroup">
         <service-call name="mantle.party.ContactBookServices.update#ContactBookGroup" in-map="{contactBookGroupId:contactBookGroupId, groupName:groupName}"/>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactBooks#e4u9l -->
     <transition name="deleteGroup">
         <service-call name="mantle.party.ContactBookServices.delete#ContactBookGroup" in-map="{contactBookGroupId:contactBookGroupId}"/>
         <default-response url="."/>
@@ -118,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="Contact books" style="q-my-none"/>
             <container style="col"/>
             <container-dialog id="NewBookDialog" button-text="New book" icon="add" width="520" title="New contact book">
+                <!-- hemp: mr-boss:outline/ContactBooks#eac2p -->
                 <form-single name="NewBook" transition="createBook" focus-field="contactBookName">
                     <field name="contactBookName"><default-field title="Name"><text-line size="30"/></default-field></field>
                     <field name="visibilityEnumId"><default-field title="Kind"><radio no-current-selected-key="CbvPersonal">
@@ -133,6 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- Books: the user's books with their kind, size and sharing -->
         <container-box><box-header title="Books"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/ContactBooks#etmpv -->
             <form-list name="Books" list="bookList" skip-form="true" paginate="false">
                 <field name="contactBookName"><default-field title="Name">
                     <link url="//Commons/Contacts" link-type="anchor" text="${contactBookName}" parameter-map="{find:'Y', scope:contactBookId}"/></default-field></field>
@@ -157,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="col-12 col-md-6"><container-box><box-header title="${book.contactBookName}"/>
                     <box-toolbar>
                         <container-dialog id="EditBookDialog" button-text="" icon="sym_o_edit" width="520" title="${ec.l10n.localize('Edit')} ${book.contactBookName}" tooltip="Edit" condition="book.canManage">
+                            <!-- hemp: mr-boss:outline/ContactBooks#etmpv -->
                             <form-single name="EditBook" transition="updateBook" map="book">
                                 <field name="contactBookId"><default-field><hidden/></default-field></field>
                                 <field name="contactBookName"><default-field title="Name"><text-line size="30"/></default-field></field>
@@ -169,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="ShareBookDialog" button-text="" icon="sym_o_share" width="560" title="Share ${book.contactBookName}" tooltip="Share"
                                 condition="book.canManage &amp;&amp; book.isShared">
+                            <!-- hemp: mr-boss:outline/ContactBooks#e6dw3 -->
                             <form-single name="ShareBook" transition="shareBook">
                                 <field name="contactBookId" from="book.contactBookId"><default-field><hidden/></default-field></field>
                                 <field name="shareUserId"><default-field title="User">
@@ -193,6 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                         <section name="BookShares" condition="book.shareList.length"><widgets>
                             <label type="div" text="Shared with" style="text-subtitle2 q-mb-xs"/>
+                            <!-- hemp: mr-boss:outline/ContactBooks#e6dw3 -->
                             <form-list name="BookShareList" list="book.shareList" skip-form="true" paginate="false" skip-header="true">
                                 <field name="who"><default-field title="Who"><display/></default-field></field>
                                 <field name="permissionText"><default-field title="May"><display style="text-caption"/></default-field></field>
@@ -206,6 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- Groups: editable rows -->
                         <label type="div" text="Groups" style="text-subtitle2 q-mt-sm q-mb-xs"/>
                         <section name="GroupRows" condition="book.canEdit"><widgets>
+                            <!-- hemp: mr-boss:outline/ContactBooks#e4u9l -->
                             <form-list name="Groups" list="book.groupRows" transition="updateGroup" paginate="false" skip-header="true">
                                 <field name="contactBookGroupId"><default-field><hidden/></default-field></field>
                                 <field name="groupName"><default-field title="Group"><text-line size="20"/></default-field></field>
@@ -216,6 +231,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             confirmation="Delete the group ${groupName}? Its contacts stay in the book." parameter-map="{contactBookGroupId:contactBookGroupId}"/>
                                 </default-field></field>
                             </form-list>
+                            <!-- hemp: mr-boss:outline/ContactBooks#e4u9l -->
                             <form-single name="NewGroup" transition="createGroup">
                                 <field name="contactBookId" from="book.contactBookId"><default-field><hidden/></default-field></field>
                                 <field name="groupName"><default-field title="New group"><text-line size="20"/></default-field></field>
@@ -234,6 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="CardDavInfo" condition="syncAddresses.addressBooksUrl"><widgets>
             <container-box><box-header title="Phones and desktop apps (CardDAV)"/><box-body-nopad>
                 <label type="p" text="A phone or a contacts app logged in with your username ${syncAddresses.username} and an app password (Settings, Sync) finds these books from ${syncAddresses.davUrl}. A contact made or changed on the device is a personal contact of yours; a shared book is read there and changed here." style="m-muted q-pa-sm q-mb-none"/>
+                <!-- hemp: mr-boss:outline/ContactBooks#elcug -->
                 <form-list name="CardDavBooks" list="davBookRows" skip-form="true" paginate="false">
                     <field name="contactBookName"><default-field title="Book"><display/></default-field></field>
                     <field name="davAddress"><default-field title="CardDAV address"><display/></default-field></field>

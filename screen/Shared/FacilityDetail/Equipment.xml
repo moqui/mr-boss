@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- FacilityDetail's Equipment tab, Maintenance's (design-maintenance §6, crosscut §3.10; impl-maintenance P2): the equipment at
     the facility and the facilities inside it, as Mantle's scoped find gives it, each with its site, custodian, state and supplier
     warranty and opening EquipmentDetail under Maintenance. -->
+<!-- hemp: mr-boss:outline/FacilityRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Equipment"
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <section name="FacilityEquipmentTab" condition="recordFound">
             <widgets>
+                <!-- hemp: mr-boss:outline/FacilityRecord#ex1yr -->
                 <form-list name="FacilityEquipmentRows" list="equipmentList" skip-form="true" paginate="false">
                     <field name="assetName">
                         <default-field title="Equipment">

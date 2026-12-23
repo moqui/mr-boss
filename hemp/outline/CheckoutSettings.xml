@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Checkout settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How customers of a store order, get and pay for things. A store manager changes it, from a date and
+        mostly with a reason.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml"/>
+    <section id="s1l6q" title="Order">
+        <element id="e8wlv" kind="table" label="Readiness for purchase">
+            <shows>what still keeps customers from buying</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#au89t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#CheckoutStore"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#CheckoutReadiness"/>
+        </element>
+        <element id="ekt1e" kind="form" label="Checkout policy">
+            <interaction>with an account or as a guest, to which countries, how much is told about stock, whether
+                terms are accepted and a phone number is asked for, and which queue gets questions</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#ab03o"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#CheckoutPolicyForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#CheckoutPolicyView"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#savePolicy:any"/>
+        </element>
+    </section>
+    <section id="s63bh" title="Deliver">
+        <element id="e7ee0" kind="table" label="Ship options, Shipping gateways">
+            <interaction>the carriers and methods offered with what is added to their price, and the gateway for
+                each carrier, of those approved for it</interaction>
+            <response>a store without a gateway delivers nothing, which is right only for digital products</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#a1rzq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#ShipOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#AddShipOptionForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#ShippingGateways"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#AddShipGatewayForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveShipOption:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveShipGateway:any"/>
+        </element>
+        <element id="e369s" kind="table" label="Local rates">
+            <interaction>what delivery to a zone costs, by weight or value</interaction>
+            <response>without any rate, delivery is free; with some, an address that none fits gets no
+                delivery</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#a1rzq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#LocalRates"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#AddRateForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveRate:any"/>
+        </element>
+        <element id="efd1u" kind="form" label="Simulator">
+            <shows>what each option would cost and by which rate</shows>
+            <interaction>a country, a value and a weight</interaction>
+            <link type="designs" ref="story/TendStores#agagw"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#RateSimulator"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#SimulatedQuotes"/>
+        </element>
+    </section>
+    <section id="syazi" title="Pay">
+        <element id="eglew" kind="table" label="Payment gateways">
+            <interaction>for each way to pay one of the gateways the organization has turned on</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#allgj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#PaymentGateways"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#AddPaymentGatewayForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#savePayment:any"/>
+        </element>
+        <element id="e7ojq" kind="form" label="Tax">
+            <shows>the tax of a sale tried</shows>
+            <interaction>the gateway that works out the tax, whether prices are shown with it, and from where goods
+                ship</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#allgj"/>
+            <link type="designs" ref="story/TendStores#agagw"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#StoreTaxView"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#StoreTaxForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#TaxPreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#TaxPreviewRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveTax:any"/>
+        </element>
+    </section>
+    <section id="s0r3b" title="Afterwards">
+        <element id="eadn0" kind="form" label="Cart recovery">
+            <interaction>whether customers are reminded of their carts, after how long, how often at most and until
+                when, and whether an automation of Marketing does it</interaction>
+            <response>until it is turned on, nobody is</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#a0qt1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#RecoveryPolicyView"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#RecoveryPolicyForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveRecovery:any"/>
+        </element>
+        <element id="e2o7t" kind="table" label="Subscription offers">
+            <interaction>a product that gives paid access, its price and terms, whether it renews by itself, and
+                after how many days a failed charge is tried again</interaction>
+            <response>a change is a new offer, and who has subscribed keeps the terms they agreed to; to renew by
+                itself it needs a gateway that can charge a kept card</response>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#ab1t1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#RecurringPolicyView"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#Offers"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#NewOfferForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveOffer:any"/>
+        </element>
+    </section>
+</screen-outline>

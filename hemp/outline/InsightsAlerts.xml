@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Business alerts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A message when a figure crosses a limit, such as invoices that are overdue or a certificate that is
+        about to run out. Everyone finds here what they were told; authors and those who distribute reports set
+        alerts.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Alerts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Alerts/Rules.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Alerts/AlertDetail.xml"/>
+    <link type="code" file="template/InsightsAlertEmail.xml"/>
+    <section id="so1j6" title="Business alerts">
+        <element id="e7bbi" kind="table" label="Mine, Received">
+            <link type="designs" ref="tools:story/WatchAlerts#aaqjo"/>
+            <link type="designs" ref="tools:story/WatchAlerts#anabl"/>
+            <link type="designs" ref="tools:story/WatchAlerts#a5rqt"/>
+            <link type="target" ref="tools:outline/AlertRules"/>
+        </element>
+        <element id="ermo3" kind="table" label="Templates">
+            <shows>the alerts that come with the suite</shows>
+            <response>a copy is the user's own, and does nothing until it is activated</response>
+            <link type="designs" ref="tools:story/WatchAlerts#a5bad"/>
+            <link type="target" ref="tools:outline/AlertRules"/>
+        </element>
+        <element id="eut44" kind="form" label="Reading and condition">
+            <interaction>opened from a chart, its limit and how often it is looked at; tested, then
+                activated</interaction>
+            <link type="designs" ref="tools:story/WatchAlerts#aafza"/>
+            <link type="designs" ref="tools:story/WatchAlerts#aw45v"/>
+            <link type="designs" ref="tools:story/WatchAlerts#aw1f1"/>
+            <link type="target" ref="tools:outline/AlertRules"/>
+        </element>
+        <element id="emkd3" kind="form" label="Audience">
+            <response>only readers of Insights who may read the same as the owner, no more than the organization
+                allows. To name others than oneself needs the right to distribute. This is looked at when the alert is
+                activated and before each message, and whoever does not read the same is not told</response>
+            <link type="designs" ref="tools:story/WatchAlerts#aekgb"/>
+            <link type="target" ref="tools:outline/AlertRules"/>
+        </element>
+        <element id="ew09t" kind="link" label="Data readiness">
+            <shows>how fresh and complete the data is that the alert looks at</shows>
+            <link type="designs" ref="story/BuildInsights#amxmd"/>
+            <link type="target" ref="outline/InsightsSettings"/>
+        </element>
+    </section>
+</screen-outline>

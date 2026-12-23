@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     - ReviewFacts, ReviewLedgerPreview, ReviewPostingResults and ReviewOutputResults: the parts the review screens share
       (PaymentDetail/Review, Payments/TransferReview, Receivables/SettlementReview), over the screen's review: its
       factRows, ledgerPreviewRows, postingResultRows and outputResultRows. -->
+<!-- hemp: mr-boss:outline/AccountingHome mr-boss:outline/BetweenOrganizations mr-boss:outline/PaymentRecord mr-boss:outline/PaymentReview mr-boss:outline/Payments mr-boss:outline/SettlementWorkbench -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="savePaymentDraft">

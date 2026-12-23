@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     available. impl-marketing P15: a registration with a review (Marketing's) shows its state at the text version, Request review for an
     author and Review (approve or refuse) for an approver, through the services the registration names; publishing does not wait for
     it. -->
+<!-- hemp: mr-boss:outline/SitePageRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Page" default-menu-include="false">
     <parameter name="sitePageId" required="true"/>
@@ -47,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="pages"><default-response url="../Pages"/></transition>
     <!-- impl-marketing P15 (its §4 Nov 14): a registration's optional review (Marketing's landing pages): asked at the text version read,
         decided by an approver; the registration names the services, which check the permission, the organization and the version -->
+    <!-- hemp: mr-boss:outline/SitePageRecord#erjny -->
     <transition name="requestPageReview">
         <actions>
             <if condition="pagesContext.review">
@@ -59,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SitePageRecord#erjny -->
     <transition name="decidePageReview">
         <actions>
             <if condition="pagesContext.review">
@@ -133,6 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="RequestReviewDialog" button-text="Request review" icon="sym_o_rate_review" width="520"
                                 title="Request a review of ${sitePage.title}" condition="pageReview &amp;&amp; reviewCan.canRequest">
                             <label type="p" style="text-caption m-muted" text="An approver of the organization is notified and may approve version ${pageReview.versionShort}. Publishing stays yours: it does not wait for the review."/>
+                            <!-- hemp: mr-boss:outline/SitePageRecord#erjny -->
                             <form-single name="RequestReview" transition="requestPageReview">
                                 <field name="targetRevision" from="pageReview.revision"><default-field><hidden/></default-field></field>
                                 <field name="reason"><default-field title="Note for the reviewer"><text-area rows="2" cols="50"/></default-field></field>
@@ -141,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="DecideReviewDialog" button-text="Review" icon="sym_o_approval" width="520"
                                 title="Review ${sitePage.title}, version ${pageReview.versionShort}" condition="pageReview &amp;&amp; reviewCan.canDecide">
+                            <!-- hemp: mr-boss:outline/SitePageRecord#erjny -->
                             <form-single name="DecideReview" transition="decidePageReview">
                                 <field name="targetRevision" from="pageReview.revision"><default-field><hidden/></default-field></field>
                                 <field name="decision">

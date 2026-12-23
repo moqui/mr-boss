@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     open through the form request with parentWorkEffortId), with CSV, XLSX and html-print at that depth (a level column and an indented item in those). Hours
     only: no money is shown. Over mantle.work.ProjectReportServices.get#ProgressBreakdown (the project must be one the user sees;
     Restricted items the user may not see are left out). -->
+<!-- hemp: mr-boss:outline/ProjectReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Progress" default-menu-index="5" menu-image="sym_o_pending_actions" menu-image-type="icon">
 
@@ -111,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="${titleText}" style="q-my-none col"/>
             <link url="." text="Print" icon="sym_o_print" target-window="_blank" link-type="anchor-button" condition="projectFound" parameter-map="printParameters"/>
         </container>
+        <!-- hemp: mr-boss:outline/ProjectReports#eyuhi -->
         <form-single name="ProgressParams" transition=".">
             <field name="rootWorkEffortId"><default-field title="Project">
                 <drop-down allow-empty="true"><list-options list="projectOptions" key="${value}" text="${label}"/></drop-down></default-field></field>
@@ -139,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <section name="ProgressMilestones" condition="milestoneRowsCount"><widgets>
                 <container-box><box-header title="By milestone"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/ProjectReports#eyuhi -->
                     <form-list name="MilestoneStats" list="milestoneRows" skip-form="true" paginate="false" show-csv-button="true" show-xlsx-button="true">
                         <field name="startText"><default-field title="Start"><display/></default-field></field>
                         <field name="workEffortName"><default-field title="Milestone"><display style="${isTotal ? 'text-weight-bold' : ''}"/></default-field></field>
@@ -171,6 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
 
             <container-box><box-header title="Breakdown"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/ProjectReports#eyuhi -->
                 <form-list name="TopLevelStats" list="progressRows" skip-form="true" paginate="false" show-csv-button="true" show-xlsx-button="true">
                     <field name="level" align="right" hide="!flatMode"><default-field title="Level"><display/></default-field></field>
                     <field name="priority" align="right"><default-field title="Priority"><display/></default-field></field>

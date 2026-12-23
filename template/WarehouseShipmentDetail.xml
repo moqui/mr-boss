@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     shipping comes with P13. Un-ship and Un-deliver (Big-Reviews1 E:C1-6) take a shipped shipment back to packed or a delivered
     one back to shipped, with a reason, for a holder of SHIPMENT_UNSHIP (the Warehouse administrator; shown disabled to
     others); its dialog says what stays as it was. -->
+<!-- hemp: mr-boss:outline/ShipmentRecord mr-boss:outline/OutgoingShipments -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

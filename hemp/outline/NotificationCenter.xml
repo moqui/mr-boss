@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Notifications" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The panel's second tab and the full list are the same inbox. Apps show it again for their own
+        approvals only, as Sales does for its quotes.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Notifications.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Panel/Notifications.xml"/>
+    <section id="sknmq" title="Inbox">
+        <element id="eqp3z" kind="link" label="Notifications, Updates">
+            <shows>what a person wrote, assigned or asked, apart from what records and jobs report by themselves,
+                each with how many are unread</shows>
+            <interaction>narrowed to one reason or one app</interaction>
+            <link type="designs" ref="framework:story/Notify#aoepi"/>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+        </element>
+        <element id="ezvhe" kind="form" label="Find">
+            <interaction>by reason, app, read or unread, when it came, and text</interaction>
+            <link type="designs" ref="framework:story/Notify#aoepi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#NotificationFind"/>
+        </element>
+    </section>
+    <section id="seovn" title="Approvals waiting">
+        <element id="emkq9" kind="table" label="Approve, Approve selected">
+            <shows>what is to be decided, in a few words, who asked and since when</shows>
+            <interaction>the record opened first, or the approval given in the list, for one or for
+                several</interaction>
+            <response>each one is decided on its own, by the rules of its record</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="framework:story/Notify#a3t7f"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#ApprovalList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#ApproveSelectedForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#approve:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#approveSelected:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Notifications.xml#ApprovalTuiList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#approve:any"/>
+        </element>
+        <element id="efvv0" kind="form" label="Refuse">
+            <interaction>the reason, where one is needed</interaction>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="framework:story/Notify#a3t7f"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#RefuseForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#refuse:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Notifications.xml#RefuseForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Notifications.xml#RefuseRowForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#refuse:any"/>
+        </element>
+    </section>
+    <section id="s8hw9" title="Read">
+        <element id="eefp7" kind="table" label="Notifications">
+            <shows>each notification with its reason, app and sender, and when it came</shows>
+            <response>opening one marks it as read and opens what it is about</response>
+            <link type="designs" ref="framework:story/Notify#aoepi"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#ab7o1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#NotificationList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#openRead:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#openNotification:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Notifications.xml#NotificationTuiList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#openNotification:any"/>
+        </element>
+        <element id="egidx" kind="button" label="Mark read, Mark all read">
+            <link type="designs" ref="framework:story/Notify#aoepi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Notifications.xml#MarkSelectedReadForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#markRead:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Notifications.xml#markAllRead:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#markRead:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#markAllRead:any"/>
+        </element>
+        <element id="e9076" kind="button" label="Snooze">
+            <interaction>for a reminder, in the panel: 10 minutes, an hour or tomorrow</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Notifications.xml#snooze:any"/>
+        </element>
+        <element id="eahs5" kind="link" label="Notification settings">
+            <link type="designs" ref="framework:story/Notify#a92f3"/>
+            <link type="target" ref="outline/NotificationSettings"/>
+        </element>
+    </section>
+</screen-outline>

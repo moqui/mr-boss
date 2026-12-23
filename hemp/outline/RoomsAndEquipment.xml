@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Rooms and equipment" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What can be booked, over a day or a week. Which rooms and equipment there are is recorded in
+        Maintenance.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Calendar/Schedules.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Calendar/SchedulesTui.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml"/>
+    <section id="so0ah" title="Rooms and equipment">
+        <element id="eqp1x" kind="table" label="Rooms and equipment">
+            <shows>a row for each room and piece of equipment, with when it is booked, waits for approval or is out
+                of service; of an event the user may not see only that it is taken</shows>
+            <interaction>narrowed by name, kind and number of seats</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#resources:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#bookings:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/SchedulesTui.xml#SchedulesTuiResources"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/SchedulesTui.xml#SchedulesTuiBookings"/>
+        </element>
+        <element id="ehsb9" kind="form" label="Book">
+            <interaction>a time drawn in a row, what it is for, and a note to the one who approves</interaction>
+            <response>it is booked at once, or the approver is asked</response>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#bookSlot:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#ResourceBook"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#book:any"/>
+        </element>
+        <element id="ex4hl" kind="form" label="Room or equipment">
+            <shows>where it is, how many it holds, and how it may be booked</shows>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#ResourceFacts"/>
+        </element>
+        <element id="emdju" kind="table" label="My bookings">
+            <interaction>a booking opened or cancelled</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
+            <link type="target" ref="outline/EventRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#MyBookings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules/ResourceDetail.xml#cancelBooking:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/Schedules.xml#cancelBooking:any"/>
+        </element>
+    </section>
+</screen-outline>

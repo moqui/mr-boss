@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Import work items" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Work items from Jira, Redmine, GitHub or a spreadsheet, for project managers.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/Import.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/Import/Source.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/Import/Mapping.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/Import/Options.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/Import/Preview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/ImportProgress.xml"/>
+    <section id="siqb9" title="Import work items">
+        <element id="exgdi" kind="form" label="Source">
+            <interaction>the file, where it comes from and into which project</interaction>
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Source.xml#ImportSource"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Source.xml#saveSource:any"/>
+        </element>
+        <element id="ej7fh" kind="form" label="Mapping">
+            <interaction>a column for each field, and what the file's own kinds, states and priorities stand
+                for</interaction>
+            <link type="designs" ref="story/BringInRecords#agyn9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Mapping.xml#ImportMapping"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Mapping.xml#saveMapping:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Mapping.xml#autoMap:any"/>
+        </element>
+        <element id="ehlfk" kind="form" label="Options">
+            <interaction>whether missing milestones, releases, sprints and labels are made, and whether items
+                imported before are left or updated</interaction>
+            <link type="designs" ref="story/BringInRecords#agyn9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Options.xml#ImportOptions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Options.xml#saveOptions:any"/>
+        </element>
+        <element id="evsv8" kind="table" label="Preview">
+            <shows>the first fifty rows as they will be made, with what is wrong; people who are not found leave an
+                item unassigned</shows>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="story/BringInRecords#a0m0h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Preview.xml#ImportPreviewRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Preview.xml#ImportPreviewConfirm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Preview.xml#confirmPreview:any"/>
+        </element>
+        <element id="eirq9" kind="table" label="Result">
+            <response>each row is recorded on its own, also when the page is left; the rows that failed can be taken
+                out with the reason</response>
+            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="designs" ref="story/BringInRecords#awzi6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#ImportRun"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#ImportCounts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#ImportFailures"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#ImportWarnings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#runImport:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Import/Result.xml#failuresCsv:any"/>
+        </element>
+    </section>
+</screen-outline>

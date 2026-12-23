@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Tasks" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Every task that concerns the user, whichever app or project it comes from.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Tasks.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Tasks/List.xml"/>
+    <section id="s2q27" title="Find">
+        <element id="eax73" kind="link" label="All open, Today, Next 7 days, Overdue, Assigned to me, Created by me, Watching, Done">
+            <shows>ready lists, each with its count</shows>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+        </element>
+        <element id="enexy" kind="form" label="Find">
+            <interaction>by words, status, purpose, due date, project or the record it is linked to</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#TaskFind"/>
+        </element>
+    </section>
+    <section id="stwst" title="Work">
+        <element id="ez6kh" kind="form" label="Add a task">
+            <interaction>a name and a due date in one line</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#NewTask"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#quickAdd:any"/>
+        </element>
+        <element id="ekjrw" kind="table" label="Tasks">
+            <shows>each task with its record, status, due date, priority, project and who has it</shows>
+            <interaction>ticked as done, a value changed in its row, or put on today</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
+            <link type="target" ref="outline/WorkItemRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#Tasks"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#taskDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#toggleDone:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#updateTaskField:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#addToToday:any"/>
+        </element>
+        <element id="elzf7" kind="table" label="Board, Calendar">
+            <shows>the same tasks by status, or on the day they are due</shows>
+            <interaction>a task dragged to another status or day</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#moveTaskStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#moveTaskDue:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#calendarAdd:any"/>
+        </element>
+        <element id="ebehh" kind="form" label="Complete, Reassign, Set due, Set priority, Move">
+            <interaction>several tasks chosen, and what is to change</interaction>
+            <response>each task is changed on its own, and those the user may not change are told</response>
+            <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#BulkComplete"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#BulkReassign"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#BulkSetDue"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#BulkSetPriority"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Tasks/List.xml#BulkMoveToProject"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Tasks/List.xml#bulkAction:any"/>
+        </element>
+    </section>
+</screen-outline>

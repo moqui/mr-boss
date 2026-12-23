@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- FacilityDetail's Certifications tab, Maintenance's (design-maintenance §6, crosscut §3.10; impl-maintenance P2): the
     facility's certifications (FacilityCertification) with their dates, registration and audit score, read only; their writer,
     update#FacilityCertification under an owner guard, is left to the phase that needs it. -->
+<!-- hemp: mr-boss:outline/FacilityRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Certifications"
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <section name="FacilityCertifications" condition="recordFound">
             <widgets>
+                <!-- hemp: mr-boss:outline/FacilityRecord#eagfa -->
                 <form-list name="FacilityCertificationRows" list="certificationList" skip-form="true" paginate="false">
                     <field name="certificationText"><default-field title="Certification"><display/></default-field></field>
                     <field name="certRegistrationId"><default-field title="Registration"><display/></default-field></field>

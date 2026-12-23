@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Sprint" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One sprint while it runs, and what became of it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/SprintReport.xml"/>
+    <section id="s3yis" title="Sprint">
+        <element id="edngr" kind="label" label="Committed, Completed, Remaining, Days left">
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+        </element>
+        <element id="egc2d" kind="table" label="Items">
+            <interaction>a card dragged to its next state</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
+            <link type="designs" ref="story/FollowProjects#ah06k"/>
+            <link type="target" ref="outline/WorkItemRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#SprintItems"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#moveCard:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#workItemDetail:any"/>
+        </element>
+        <element id="eskpb" kind="table" label="Burndown, Scope changes">
+            <shows>what is left day by day against an even pace, and what was added or taken out since the start, by
+                whom</shows>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#BurndownDays"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#ScopeChanges"/>
+        </element>
+        <element id="ehg6m" kind="form" label="Start sprint, Complete sprint, Edit">
+            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#StartSprint"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#CompleteSprint"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#SprintForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#startSprint:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#completeSprint:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/SprintDetail.xml#saveSprint:any"/>
+        </element>
+        <element id="embd3" kind="link" label="Print">
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+        </element>
+    </section>
+</screen-outline>

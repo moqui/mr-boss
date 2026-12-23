@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Production Worker and Production Manager keep the shop floor moving"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is made, from what and at what cost is told in Mantle's stories. This is the work at a
+        station: what can start now, what keeps it from starting and what is recorded meanwhile.</description>
+    <activity id="ay65j" actors="mr-mantle:ProductionWorker mr-mantle:ProductionManager">
+        <action>see which operations run, which are ready and which wait, and for what</action>
+    </activity>
+    <activity id="asboj" actors="mr-mantle:ProductionWorker mr-mantle:ProductionManager">
+        <condition>If a screen hangs on the floor</condition>
+        <action>read there how all operations stand</action>
+    </activity>
+    <activity id="azku2" actors="mr-mantle:ProductionWorker">
+        <condition>When a work order arrives at the station</condition>
+        <action>scans its code to open the operation</action>
+    </activity>
+    <activity id="a8wu5" actors="mr-mantle:ProductionWorker">
+        <condition>Before starting</condition>
+        <action>checks what still keeps the operation from starting</action>
+    </activity>
+    <activity id="a70ui" actors="mr-mantle:ProductionWorker">
+        <condition>If the operation has instructions</condition>
+        <action>confirms each step as read, and records the evidence it asks for</action>
+    </activity>
+    <activity id="adzdc" actors="mr-mantle:ProductionManager">
+        <condition>If a worker lacks a skill or has not read the instructions, and the work cannot wait</condition>
+        <action>allows the start with a reason</action>
+    </activity>
+    <break/>
+    <activity id="anwsf" actors="mr-mantle:ProductionWorker">
+        <action>records how long the machine ran, apart from their own time</action>
+    </activity>
+    <activity id="a4ii1" actors="mr-mantle:ProductionWorker">
+        <condition>If the work is interrupted</condition>
+        <action>pauses the operation with a reason</action>
+    </activity>
+    <activity id="alft2" actors="mr-mantle:ProductionManager">
+        <condition>If a stop took longer than its reason allows</condition>
+        <action>approves it, or has it corrected</action>
+    </activity>
+</process-story>

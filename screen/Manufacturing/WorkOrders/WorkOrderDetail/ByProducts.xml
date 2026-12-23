@@ -20,9 +20,11 @@ along with this software (see the LICENSE.md file). If not, see
     by-product is received at its share of that estimate under Accounting's costing policy (impl-manufacturing P15), and the
     actual allocation, each output line's share of the run's cost at the cost close, follows once it is posted
     (mantle.ledger.ProductionCostServices.get#CostClose; amounts with financial read only). -->
+<!-- hemp: mr-boss:outline/WorkOrderByProducts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="By-products" default-menu-index="7">
     <parameter name="workEffortId"/>
+    <!-- hemp: mr-boss:outline/WorkOrderByProducts#eqhul -->
     <transition name="storeOutput">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
@@ -77,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-center q-gutter-x-xs q-mb-md">
                     <container-dialog id="AddByProductDialog" condition="can.storeOutput" button-text="Add by-product" type="primary"
                             icon="sym_o_add" width="560" title="Add a by-product to the draft work order ${workEffortId}">
+                        <!-- hemp: mr-boss:outline/WorkOrderByProducts#eqhul -->
                         <form-single name="AddByProduct" transition="storeOutput" map="outputForm">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -108,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="!byproductRows.length"/>
                         <section name="ByProductRowsReadOnly" condition="byproductRows.length &amp;&amp; !can.storeOutput">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/WorkOrderByProducts#ensd2 -->
                                 <form-list name="ByProductList" list="byproductRows" skip-form="true" paginate="false">
                                     <field name="productName"><default-field title="Product"><display text="${productName} · ${roleText}"/></default-field></field>
                                     <field name="target" align="right"><default-field title="Planned"><display/></default-field></field>
@@ -123,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="ByProductRowsEdit" condition="byproductRows.length &amp;&amp; can.storeOutput">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/WorkOrderByProducts#eqhul -->
                                 <form-list name="ByProducts" list="byproductRows" transition="storeOutput">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -151,6 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <widgets>
                                         <label text="${allocation.method}: the frozen estimate of ${allocation.totalCost} ${allocation.currencyUomId || ''} shared across the outputs. Accounting's cost close makes the actual allocation."
                                                 type="p" style="text-caption"/>
+                                        <!-- hemp: mr-boss:outline/WorkOrderByProducts#e7q34 -->
                                         <form-list name="AllocationEstimate" list="allocationRows" skip-form="true" paginate="false">
                                             <field name="productName"><default-field title="Product"><display text="${productName} · ${roleText}"/></default-field></field>
                                             <field name="quantity" align="right"><default-field title="Quantity"><display/></default-field></field>
@@ -170,6 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <label text="Each output's share of the work order's cost, posted by Accounting's cost close on ${costClose.closedDateText || ''}."
                                         type="p" style="text-caption q-pa-md"/>
+                                <!-- hemp: mr-boss:outline/WorkOrderByProducts#e7q34 -->
                                 <form-list name="ActualAllocations" list="actualRows" skip-form="true" paginate="false">
                                     <field name="productName">
                                         <default-field title="Output">

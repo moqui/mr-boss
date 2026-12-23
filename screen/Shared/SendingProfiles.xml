@@ -22,11 +22,13 @@ along with this software (see the LICENSE.md file). If not, see
     domains and credentials. P22: a text message profile is bound to one of the organization's messaging numbers (a number of the
     organization's contact information that System, Voice, Numbers gives a messaging bridge), with its purpose, throttle, quiet hours
     and the cost of a segment for the estimate before approval; ready only with the number's bridge. -->
+<!-- hemp: mr-boss:outline/SendingProfiles -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Sending profiles" default-menu-index="5">
     <parameter name="sendingProfileId"/>
     <parameter name="organizationPartyId"/>
     <parameter name="pageIndex"/>
+    <!-- hemp: mr-boss:outline/SendingProfiles#exdil -->
     <transition name="storeProfile">
         <actions>
             <service-call name="mantle.party.MessageServices.store#SendingProfile" out-map="stored"
@@ -41,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- P22: a text message profile -->
+    <!-- hemp: mr-boss:outline/SendingProfiles#ega58 -->
     <transition name="storeSmsProfile">
         <actions>
             <service-call name="mantle.party.MessageServices.store#SendingProfile" out-map="stored"
@@ -54,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="." parameter-map="{sendingProfileId:(stored?.sendingProfileId || sendingProfileId)}"/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SendingProfiles#ern68 -->
     <transition name="checkProfile">
         <actions>
             <service-call name="mantle.party.MessageServices.check#SendingProfile" in-map="{sendingProfileId:sendingProfileId, refresh:true}"/>
@@ -114,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SendingProfiles#ehsib -->
                         <form-list name="Profiles" list="profileList" skip-form="true" paginate="true">
                             <field name="profileName">
                                 <default-field title="Profile">
@@ -147,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="${chosen?.ready ? 'Ready: mail may go out from this profile.' : 'Not ready: nothing goes out from this profile until each blocked check is fixed.'}"
                                 type="p" style="q-pa-sm ${chosen?.ready ? 'text-positive' : 'text-negative'}"/>
+                        <!-- hemp: mr-boss:outline/SendingProfiles#ern68 -->
                         <form-list name="SenderReadiness" list="checkList" skip-form="true" paginate="false">
                             <field name="title"><default-field title="Check"><display/></default-field></field>
                             <field name="state">
@@ -172,6 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box condition="found.canCreate &amp;&amp; !isSms">
                     <box-header title="${profile ? 'Profile ' + profile.profileName : 'New profile'}"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/SendingProfiles#exdil -->
                         <form-single name="SendingProfile" transition="storeProfile" map="profileValues">
                             <field name="sendingProfileId"><default-field><hidden/></default-field></field>
                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -236,6 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="p" style="m-muted" condition="!numberOptions.length &amp;&amp; !isSms"/>
                         <section name="SmsSendingProfileSection" condition="numberOptions.length || isSms">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/SendingProfiles#ega58 -->
                                 <form-single name="SmsSendingProfile" transition="storeSmsProfile" map="smsValues">
                                     <field name="sendingProfileId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>

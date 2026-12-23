@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     invoice date, issued or written-off invoices, not cash collected; get#SalesTopProduct and get#InvoicesByCustomerClass for the same organization and currency), each answering a holder of
     SALES_REPORT_VIEW for the organizations of their sales scope with costs withheld without PRODUCT_COST_VIEW. Its drop-downs are Sales'
     choices (the organization, its stores, accounts and products); the basis of each figure is named beside it. -->
+<!-- hemp: mr-boss:outline/SalesReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Sales summary" default-menu-index="1" menu-image="sym_o_list_alt" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -232,6 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <container-dialog id="SummaryOptionsDialog" button-text="Summary Options">
+            <!-- hemp: mr-boss:outline/SalesReports#eyrma -->
             <form-single name="SummaryOptions">
                 <field name="interval"><default-field><drop-down><option key="d" text="Day"/><option key="w" text="Week"/><option key="M" text="Month"/>
                     <option key="q" text="Quarter"/><option key="y" text="Year"/></drop-down></default-field></field>
@@ -292,6 +294,7 @@ along with this software (see the LICENSE.md file). If not, see
         <render-mode><text type="html,vuet,qvt" location="component://mr-boss/screen/Sales/Reports/SalesSummaryCharts.fancy"/><text type="tui" template="false"><![CDATA[{"t": "text", "id": "SalesSummaryCharts", "text": "The charts show in the browser."}]]></text></render-mode>
 
         <container-box><box-header title="Top Products Ordered (${{d:'Day', w:'Week', M:'Month', q:'Quarter', y:'Year'}[interval||'w']} from ${ec.l10n.format(topProductStart, 'dd MMM yyyy')} to ${ec.l10n.format((topProductEnd ? topProductEnd - 1 : null), 'dd MMM yyyy')})"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/SalesReports#empz6 -->
             <form-list name="TopProductList" list="topProductList" skip-form="true">
                 <field name="productId"><default-field title="Product">
                     <display-entity entity-name="mantle.product.Product" text="ProductNameTemplate"/></default-field></field>
@@ -317,6 +320,7 @@ along with this software (see the LICENSE.md file). If not, see
         </box-body-nopad></container-box>
 
         <container-box><box-header title="Sales Orders by Placed Date"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/SalesReports#e0plz -->
             <form-list name="SalesOrderSummaryList" list="salesOrderSummaryList" skip-form="true">
                 <row-actions><set field="rowStyle" from="/^[A-Za-z]/.test(dateKey || '') ? 'text-strong' : ''"/></row-actions>
                 <field name="dateKey"><default-field title="Period" container-style="${rowStyle}">
@@ -362,6 +366,7 @@ along with this software (see the LICENSE.md file). If not, see
         </box-body-nopad></container-box>
 
         <container-box><box-header title="Invoices by Customer Classification (${{d:'Day', w:'Week', M:'Month', q:'Quarter', y:'Year'}[interval||'w']} from ${ec.l10n.format(topCustomerClassStart, 'dd MMM yyyy')} to ${ec.l10n.format((topCustomerClassEnd ? topCustomerClassEnd - 1 : null), 'dd MMM yyyy')})"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/SalesReports#empz6 -->
             <form-list name="TopCustomerClassList" list="topCustomerClassList" skip-form="true">
                 <row-actions><set field="rowStyle" from="customerClassId ? '' : 'text-strong'"/></row-actions>
                 <field name="classDescription"><default-field title="Classification"><display/></default-field></field>
@@ -405,6 +410,7 @@ along with this software (see the LICENSE.md file). If not, see
         </box-body-nopad></container-box>
 
         <container-box><box-header title="Sales Invoices by Invoice Date"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/SalesReports#e0plz -->
             <form-list name="SalesInvoiceSummaryList" list="salesInvoiceSummaryList" skip-form="true">
                 <row-actions><set field="rowStyle" from="/^[A-Za-z]/.test(dateKey || '') ? 'text-strong' : ''"/></row-actions>
                 <field name="dateKey"><default-field title="Period" container-style="${rowStyle}">

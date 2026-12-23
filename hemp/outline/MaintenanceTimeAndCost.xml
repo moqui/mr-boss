@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Time and costs of a work order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Who worked on it for how long, and what it cost. The rate of a person's pay is never
+        told.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Time.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Costs.xml"/>
+    <link type="code" file="template/MaintenanceWorkOrderParts.xml"/>
+    <section id="s7k7n" title="Time">
+        <element id="eff5e" kind="button" label="Start timer, Stop timer">
+            <response>only for the technicians assigned to it, while the work is in progress</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4cd"/>
+        </element>
+        <element id="efldd" kind="form" label="Record time">
+            <shows>the user's own entries; those of everyone for who may read all maintenance work</shows>
+            <interaction>when they started and ended, or the hours, and what was done</interaction>
+            <response>only for the technicians assigned to it, while the work is in progress: hours are recorded
+                before it is completed</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Time.xml#RecordTimeForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Time.xml#TimeEntryRows"/>
+        </element>
+    </section>
+    <section id="spqd7" title="Costs">
+        <element id="e1cz9" kind="table" label="Cost by currency">
+            <shows>parts, labor and outside service, each currency by itself; hours not approved or without a rate
+                are told apart; and the project it is charged to</shows>
+            <response>only for those who may read maintenance costs</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#a8xsa"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Costs.xml#CostTotals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Costs.xml#CostProjects"/>
+        </element>
+        <element id="e7bfg" kind="label" label="Estimate">
+            <shows>what the planned parts and hours would cost now, or why that cannot be said; it is compared with
+                the organization's limit for approval</shows>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axfmd"/>
+        </element>
+        <element id="exfor" kind="table" label="Sources">
+            <shows>each part, time entry, bill and acceptance once, with whether it is posted</shows>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#a8xsa"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Costs.xml#CostSources"/>
+        </element>
+    </section>
+</screen-outline>

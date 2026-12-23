@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Enter counts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Recording what is really there, at the desk or line by line on a handheld. For people who may
+        count.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml"/>
+    <link type="code" file="template/WarehouseCountParts.xml"/>
+    <section id="sfeqi" title="Enter counts">
+        <element id="ergkb" kind="table" label="Choose a count">
+            <shows>the counts in progress, with how far each is</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#OpenCounts"/>
+        </element>
+        <element id="erlg2" kind="form" label="Save counts">
+            <interaction>a quantity for each line, or why it was skipped; zero is a count, empty is none</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#CountEntryList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#CountLineFind"/>
+            <field id="fgmb5" label="Counted">
+                <link type="maps" artifact="field:mantle.product.asset.PhysicalInventoryCount.quantityOnHand"/>
+            </field>
+        </element>
+        <element id="esqte" kind="form" label="Found stock">
+            <interaction>stock that is there and on no line</interaction>
+            <response>a reviewer decides on it before it is added to stock</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#FoundStock"/>
+        </element>
+        <element id="eknl0" kind="form" label="Import counts">
+            <interaction>a file or pasted rows; only checked first, if wanted</interaction>
+            <response>each row is saved by itself; the result of each can be taken out as a file</response>
+            <link type="designs" ref="story/RunWarehouse#ahgq3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#ImportCounts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#ImportCountsResult"/>
+        </element>
+        <element id="ecujb" kind="form" label="Scan, Save and next">
+            <interaction>on a handheld, a location or product scanned, its quantity given, then the next
+                line</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#HandheldScan"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#HandheldCountForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Counts/CountEntry.xml#selectScan:any"/>
+        </element>
+        <element id="e6d8k" kind="button" label="Submit for review">
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+        </element>
+    </section>
+</screen-outline>

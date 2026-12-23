@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     AccessServices.check#Record, then calls the Mantle service, which checks its permission and the organization again. A
     key-field change counts the agreement's revision and, on an active agreement, waits for its approval before the next
     release. -->
+<!-- hemp: mr-boss:outline/PurchasingAgreement -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Agreement" default-menu-include="false">
     <parameter name="agreementId" required="true"/>
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="printAsOf"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <transition-include name="releaseAgreement" location="component://mr-boss/template/PurchasingAgreementRelease.xml"/>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
     <transition name="updateAgreement">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
     <transition name="storeItem">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -61,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
     <transition name="endItem">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -72,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
     <transition name="storeTerm">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -86,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
     <transition name="endTerm">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -97,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
     <transition name="storeSigner">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -108,6 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#el9fu -->
     <transition name="submitAgreement">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -119,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#el9fu -->
     <transition name="decideAgreement">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -132,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#exygb -->
     <transition name="changeStatus">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -142,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="agreementId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#edkj0 -->
     <transition name="newFromTemplate">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -157,12 +168,14 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the print as of a time: a link form back to the agreement with the time, whose page then offers the PDF -->
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#exygb -->
     <transition name="asOf">
         <default-response url=".">
             <parameter name="agreementId"/>
             <parameter name="printAsOf"/>
         </default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#exygb -->
     <transition name="printAgreement" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -196,6 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
     <transition name="uploadFile">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -279,6 +293,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     confirmation="Send agreement ${agreementId} revision ${agr.agreementRevision} for approval?"/>
                             <container-dialog id="AgreementApprove" button-text="Approve" icon="sym_o_approval" type="primary"
                                     width="520" title="Approve agreement ${agreementId}" condition="primaryAction == 'approve'">
+                                <!-- hemp: mr-boss:outline/PurchasingAgreement#el9fu -->
                                 <form-single name="ApproveAgreement" transition="decideAgreement" map="decisionValue">
                                     <field name="agreementId"><default-field><hidden/></default-field></field>
                                     <field name="agreementRevision"><default-field><hidden/></default-field></field>
@@ -297,6 +312,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     || act.cancel || act.fromTemplate">
                                 <container-dialog id="AgreementEdit" button-text="Edit agreement" icon="sym_o_edit" width="720"
                                         title="Edit agreement ${agreementId}" condition="act.edit">
+                                    <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
                                     <form-single name="EditAgreement" transition="updateAgreement" map="headerValue">
                                         <field name="agreementId"><default-field><hidden/></default-field></field>
                                         <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
@@ -339,6 +355,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="AgreementPrintAsOf" button-text="Print as of" icon="sym_o_history"
                                         width="440" title="Print agreement ${agreementId} as of" condition="act.print">
+                                    <!-- hemp: mr-boss:outline/PurchasingAgreement#exygb -->
                                     <form-single name="AgreementAsOf" transition="asOf">
                                         <field name="agreementId" from="agreementId"><default-field><hidden/></default-field></field>
                                         <field name="printAsOf"><default-field title="Date and time"><date-time/></default-field></field>
@@ -347,6 +364,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="AgreementRefuse" button-text="Refuse" icon="sym_o_block" width="520"
                                         title="Refuse agreement ${agreementId}" condition="act.approve">
+                                    <!-- hemp: mr-boss:outline/PurchasingAgreement#el9fu -->
                                     <form-single name="RefuseAgreement" transition="decideAgreement" map="decisionValue">
                                         <field name="agreementId"><default-field><hidden/></default-field></field>
                                         <field name="agreementRevision"><default-field><hidden/></default-field></field>
@@ -358,6 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="AgreementFromTemplate" button-text="New agreement from this template"
                                         icon="sym_o_content_copy" width="560" title="New agreement from template ${agreementId}"
                                         condition="act.fromTemplate">
+                                    <!-- hemp: mr-boss:outline/PurchasingAgreement#edkj0 -->
                                     <form-single name="AgreementFromTemplate" transition="newFromTemplate">
                                         <field name="agreementId" from="agreementId"><default-field><hidden/></default-field></field>
                                         <field name="otherPartyId">
@@ -378,6 +397,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         confirmation="Close agreement ${agreementId}? It takes no more releases; its orders stay."/>
                                 <container-dialog id="AgreementCancel" button-text="Cancel agreement" icon="sym_o_cancel"
                                         width="520" title="Cancel agreement ${agreementId}" condition="act.cancel">
+                                    <!-- hemp: mr-boss:outline/PurchasingAgreement#exygb -->
                                     <form-single name="CancelAgreement" transition="changeStatus">
                                         <field name="agreementId" from="agreementId"><default-field><hidden/></default-field></field>
                                         <field name="statusId" from="'AgmStCancelled'"><default-field><hidden/></default-field></field>
@@ -423,6 +443,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AgreementAddItem" button-text="Add item" icon="sym_o_add" width="720"
                                 title="Add an item to agreement ${agreementId}" condition="act.edit">
+                            <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
                             <form-single name="AddAgreementItem" transition="storeItem" map="itemValue">
                                 <field name="agreementId"><default-field><hidden/></default-field></field>
                                 <field name="productId">
@@ -456,6 +477,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
                         <form-list name="AgreementItems" list="detail.itemRows" skip-form="true" paginate="false">
                             <field name="productText">
                                 <default-field title="Item">
@@ -525,6 +547,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AgreementAddTerm" button-text="Add term" icon="sym_o_add" width="640"
                                 title="Add a term to agreement ${agreementId}" condition="act.edit">
+                            <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
                             <form-single name="AddAgreementTerm" transition="storeTerm" map="termValue">
                                 <field name="agreementId"><default-field><hidden/></default-field></field>
                                 <field name="termTypeEnumId">
@@ -566,6 +589,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
                         <form-list name="AgreementTerms" list="detail.termRows" skip-form="true" paginate="false">
                             <field name="typeText"><default-field title="Term"><display/></default-field></field>
                             <field name="itemText"><default-field title="Applies to"><display/></default-field></field>
@@ -595,6 +619,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Releases · ${detail.releaseRows.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PurchasingAgreement#ensx1 -->
                                 <form-list name="AgreementReleaseList" list="detail.releaseRows" skip-form="true" paginate="false">
                                     <field name="orderId">
                                         <default-field title="Order">
@@ -631,12 +656,14 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <label type="p" style="q-pa-sm q-mb-none" condition="approval?.currentStepText &amp;&amp; agr.pending"
                                         text="Waiting for ${approval.currentStepText}${approval.refusalText ? ' · ' + approval.refusalText : ''}"/>
+                                <!-- hemp: mr-boss:outline/PurchasingAgreement#el9fu -->
                                 <form-list name="AgreementApprovalSteps" list="approval?.stepRows || []" skip-form="true" paginate="false">
                                     <field name="stepText"><default-field title="Step"><display/></default-field></field>
                                     <field name="approverText"><default-field title="Approver"><display/></default-field></field>
                                     <field name="state"><default-field title="State"><display/></default-field></field>
                                     <field name="approvedByText"><default-field title="Approved by"><display/></default-field></field>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/PurchasingAgreement#el9fu -->
                                 <form-list name="AgreementDecisions" list="detail.decisionRows" skip-form="true" paginate="false">
                                     <field name="revisionText"><default-field title="Revision"><display/></default-field></field>
                                     <field name="decisionText"><default-field title="Decision"><display/></default-field></field>
@@ -658,6 +685,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AgreementAddSigner" button-text="Add signer" icon="sym_o_draw" width="520"
                                 title="Add a signer to agreement ${agreementId}" condition="act.edit">
+                            <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
                             <form-single name="AddAgreementSigner" transition="storeSigner">
                                 <field name="agreementId" from="agreementId"><default-field><hidden/></default-field></field>
                                 <field name="partyId">
@@ -673,6 +701,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
                         <form-list name="AgreementParties" list="detail.partyRows" skip-form="true" paginate="false">
                             <field name="partyName"><default-field title="Party"><display/></default-field></field>
                             <field name="roleText"><default-field title="Role"><display/></default-field></field>
@@ -694,6 +723,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AgreementUpload" button-text="Add file" icon="sym_o_upload_file" width="520"
                                 title="Add a file to agreement ${agreementId}" condition="act.upload">
+                            <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
                             <form-single name="AgreementUploadFile" transition="uploadFile">
                                 <field name="agreementId" from="agreementId"><default-field><hidden/></default-field></field>
                                 <field name="contentFile"><default-field title="File"><file/></default-field></field>
@@ -712,6 +742,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
                         <form-list name="AgreementFiles" list="detail.contentRows" skip-form="true" paginate="false">
                             <field name="description">
                                 <default-field title="File">
@@ -734,6 +765,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="History"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PurchasingAgreement#exygb -->
                         <form-list name="AgreementHistory" list="detail.historyRows" skip-form="true" paginate="false">
                             <field name="changedDateText"><default-field title="When"><display/></default-field></field>
                             <field name="whatText"><default-field title="Changed"><display/></default-field></field>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Invoices in Projects" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Invoices to customers, bills of contractors and expenses of the projects. For those who manage
+        money; a customer sees those that were sent to them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Billing/Invoices.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Billing/InvoicePrint.xml"/>
+    <section id="sabl5" title="Invoices in Projects">
+        <element id="efuyv" kind="table" label="Invoices">
+            <shows>drafts, approved but not sent, sent, overdue and paid, each with what is still open</shows>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8"/>
+            <link type="target" ref="outline/InvoiceRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Invoices.xml#ProjectInvoiceList"/>
+        </element>
+        <element id="e5s6g" kind="label" label="Printed invoice">
+            <shows>the invoice as it goes to the customer, with the hours behind each line if the project shows
+                them</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
+        </element>
+    </section>
+</screen-outline>

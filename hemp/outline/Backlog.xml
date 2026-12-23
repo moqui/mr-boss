@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Backlog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Work not planned yet, in the order it should be done, beside the sprints. A project that does not
+        plan in sprints has only the first.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/Backlog.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml"/>
+    <section id="si21e" title="Backlog">
+        <element id="eb3hh" kind="table" label="Backlog">
+            <shows>each item with its size and who does it, and the total</shows>
+            <interaction>an item moved up or down, added at the top, or dragged into a sprint, one or several at
+                once</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#backlog:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#rank:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#quickAdd:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#BacklogTuiItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#BacklogTuiMove"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#move:any"/>
+        </element>
+        <element id="e7skt" kind="table" label="Sprints">
+            <shows>how much is planned against that</shows>
+            <interaction>a sprint with its goal, days and how much fits in it</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7"/>
+            <link type="target" ref="outline/SprintRecord"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#saveSprint:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#sprintSummary:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#BacklogTuiSprintItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#BacklogTuiNewSprint"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#saveSprint:any"/>
+        </element>
+        <element id="ei25z" kind="form" label="Start sprint, Complete sprint">
+            <response>only one sprint runs at a time, unless the project allows several; what is not done goes to
+                the next sprint, a new one or back</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ayju7"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#startSprint:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#completeSprint:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#BacklogTuiStart"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#BacklogTuiComplete"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#startSprint:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#completeSprint:any"/>
+        </element>
+        <element id="ewuf5" kind="button" label="Plan in sprints">
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Backlog.xml#turnOnSprints:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#BacklogTuiTurnOnForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/BacklogTui.xml#turnOnSprints:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     (CreditHoldRelease, to the organization's credit managers); later phases add theirs here.
     Opening a row opens its bill, run, budget exception or order, where the decision is made (approve#Payable, with an
     override reason for a Stop; release#InvoiceHold; release#CreditHold), which marks the notification read. -->
+<!-- hemp: mr-boss:outline/AccountingHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Approvals"

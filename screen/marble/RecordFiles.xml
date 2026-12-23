@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     (data/BossSetupData17MarbleRecordPanels.xml) names this screen and nothing BOSS's own app roots mount: under them Shared/RecordFiles.xml
     keeps its roots' grants and filters. Every transition is the shared screen's, each finding the record under the user's filters
     first. It is served only to a user whose own grants open Commons; Marble's record screens offer it in the browser only. -->
+<!-- hemp: mr-boss:outline/RecordParts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Files" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
     <parameter name="recordEntity"/>

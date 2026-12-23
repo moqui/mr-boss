@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Leave requests" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Asking for days off, deciding on them, and who is away.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/LeaveRequests.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/TeamCalendar.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/TeamCalendarTui.xml"/>
+    <section id="snjgf" title="Ask">
+        <element id="eepl2" kind="form" label="Request leave">
+            <shows>before it is sent, the days it takes, the balance now and after, who decides, and what makes it
+                impossible</shows>
+            <interaction>kind of leave, first and last day, or half a day, and then the reason</interaction>
+            <response>human resources can ask for an employee</response>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#abdqu"/>
+            <link type="designs" ref="story/HelpYourself#a9w8t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#RequestTerms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#PreviewDays"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#PreviewApprovers"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#PreviewProblems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#PreviewWarnings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#RequestLeave"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeaveRequests.xml#requestLeave:any"/>
+        </element>
+        <element id="edg99" kind="table" label="Leave requests">
+            <shows>one's own, those to decide, and for managers and human resources those of their people; never a
+                reason</shows>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#abdqu"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#FindRequests"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequests.xml#RequestList"/>
+        </element>
+    </section>
+    <section id="sgel3" title="A request">
+        <element id="er9gc" kind="table" label="Request and balance">
+            <shows>what it takes from the balance day by day, for whom it waits, and the decision with its
+                reason</shows>
+            <response>only the person, those who decide and human resources read why they ask</response>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#a09go"/>
+            <link type="designs" ref="story/HelpYourself#avohd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#BalanceStatement"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#RequestDays"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#BlockedDays"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#RequestReason"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#ApprovalSteps"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#ApprovalDecisions"/>
+        </element>
+        <element id="ey151" kind="form" label="Approve, Refuse">
+            <response>the manager decides unless a rule says otherwise, never their own; days and balance are
+                checked once more. On blocked days leave is refused, except where the block lets an approver make an
+                exception</response>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#a75xa"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#ApproveLeave"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#RefuseLeave"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#decide:any"/>
+        </element>
+        <element id="e4vly" kind="form" label="Withdraw, Ask to cancel, Cancel leave">
+            <response>approved leave is given back once the approver agrees; human resources cancel it at once, with
+                the reason</response>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#aoqfv"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#aty0i"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#WithdrawLeave"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#AskCancelLeave"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#CancelLeave"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeaveRequestDetail.xml#decide:any"/>
+        </element>
+    </section>
+    <section id="swane" title="Who is away">
+        <element id="e7d3b" kind="table" label="Team calendar">
+            <shows>who is out and who is on shift, among colleagues, reports or the employees of the employer; never
+                the kind of leave</shows>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#aguw6"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov"/>
+            <link type="target" ref="outline/CalendarView"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/TeamCalendar.xml#calendarSetup:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/TeamCalendar.xml#calendarEvents:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/TeamCalendar.xml#eventSummary:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/TeamCalendarTui.xml#TeamAgenda"/>
+        </element>
+    </section>
+</screen-outline>

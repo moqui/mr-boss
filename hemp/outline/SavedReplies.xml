@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Saved replies" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Texts that answer what is asked often. They are the same as the text blocks of mail in
+        Comms.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml"/>
+    <section id="sqoa3" title="Saved replies">
+        <element id="exehp" kind="table" label="Replies you may use">
+            <shows>the user's own and those of their team or of everyone, with the word that calls each up while
+                writing</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aco16"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#FindReplies"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#ReplyList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#NewReplyForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#findReplies:any"/>
+        </element>
+        <element id="e89ks" kind="form" label="Reply">
+            <interaction>title, language, subject and text, with places for the customer's name or the case's
+                number; and with whom it is shared</interaction>
+            <response>anyone who works on cases can write replies, and only the owner of one changes it; a service
+                manager shares theirs with a team or with everyone, and who leads a team with that team</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aco16"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#ReplyEditForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#saveReply:any"/>
+        </element>
+        <element id="e8eb3" kind="table" label="Case actions, in order">
+            <interaction>what the reply also does to a case: a status, a tag, a priority, someone to take it, or an
+                internal note</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aco16"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#ReplyActions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#AddActionForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#saveAction:any"/>
+        </element>
+        <element id="e9k9c" kind="form" label="Preview on a case">
+            <link type="designs" ref="mr-mantle:story/SetUpService#aco16"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#ReplyPreviewForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/SavedReplies.xml#previewReply:any"/>
+        </element>
+    </section>
+</screen-outline>

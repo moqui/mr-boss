@@ -16,12 +16,14 @@ along with this software (see the LICENSE.md file). If not, see
     reservation order, automatic timing and require-inventory flag, the same ProductStore fields Commerce uses, changed
     through the field-scoped mantle.facility.WarehousePolicyServices.update#StoreReservation by a manager of the store's
     organization; the effective reservation policy for the store's orders, with each value's source. -->
+<!-- hemp: mr-boss:outline/ReservationPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Store settings" default-menu-index="2">
     <parameter name="productStoreId"/>
     <transition-include name="choices" location="component://mr-boss/template/WarehouseParts.xml"/>
     <transition-include name="policyChoices" location="component://mr-boss/template/WarehousePolicyParts.xml"/>
+    <!-- hemp: mr-boss:outline/ReservationPolicies#e2iou -->
     <transition name="storeStoreReservation">
         <actions>
             <if condition="inventoryFacilityId">
@@ -53,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Store reservation settings"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/ReservationPolicies#eriy8 -->
                 <form-single name="ChooseStore" transition="." map="{productStoreId:productStoreId}">
                     <field name="productStoreId">
                         <default-field title="Store">
@@ -85,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Change the reservation settings of ${policy.store.storeName}"
                                 disable-condition="!policy.canManage"
                                 disable-message="Needs warehouse settings access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/ReservationPolicies#e2iou -->
                             <form-single name="StoreReservation" transition="storeStoreReservation" map="policy.store">
                                 <field name="productStoreId">
                                     <default-field>

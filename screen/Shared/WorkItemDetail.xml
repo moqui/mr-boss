@@ -79,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     An item the user may not see is "not available" (IronStone R5, R28; in Projects the project's visibility, impl-projects.md
     F1). The keys of design §1.4 (a, s, t, b, m) wait for a screen-level key binding of the framework. -->
+<!-- hemp: mr-boss:outline/WorkItemRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work item" default-menu-include="false">
 
@@ -98,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== changes, each showing the item again on its tab ========== -->
     <!-- People (impl-people P16 review): the exit interview a checklist step links, recorded on its task -->
     <transition-include name="submitExitInterview" location="component://mr-boss/template/PeopleWorkItem.xml"/>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#ewexs -->
     <transition name="changeStatus">
         <actions>
             <service-call name="ironstone.commons.TaskServices.set#TaskStatus" out-map="statusOut" in-map="{workEffortId:workEffortId, toStatusId:toStatusId,
@@ -107,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
     <transition name="updateTask">
         <parameter name="expectedRevision" required="true"/>
         <actions>
@@ -117,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
     <transition name="setDue">
         <actions>
             <service-call name="ironstone.commons.TaskServices.update#TaskField" out-map="dueOut" in-map="{workEffortId:workEffortId, field:'due', value:(dueDate || ''),
@@ -126,6 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
     <transition name="reassign">
         <actions>
             <service-call name="ironstone.commons.TaskServices.reassign#Task" out-map="reassignOut" in-map="{workEffortId:workEffortId, assignToPartyId:assignToPartyId,
@@ -135,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
     <transition name="addToToday">
         <actions>
             <service-call name="ironstone.commons.TaskServices.add#TaskToToday" out-map="todayOut" in-map="{workEffortId:workEffortId, app:(appRoot == 'Projects' ? 'projects' : 'commons')}"/>
@@ -143,6 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
     <transition name="cloneTask">
         <actions>
             <service-call name="ironstone.commons.TaskServices.clone#Task" out-map="cloneOut" in-map="{workEffortId:workEffortId, app:(appRoot == 'Projects' ? 'projects' : 'commons')}"/>
@@ -152,6 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
     <transition name="convertToRequest">
         <actions>
             <service-call name="ironstone.commons.TaskServices.convert#TaskToRequest" out-map="convertOut" in-map="{workEffortId:workEffortId, app:(appRoot == 'Projects' ? 'projects' : 'commons')}"/>
@@ -162,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
     <transition name="deleteTask">
         <actions>
             <service-call name="ironstone.commons.TaskServices.delete#OwnTask" out-map="deleteOut" in-map="{workEffortId:workEffortId, app:(appRoot == 'Projects' ? 'projects' : 'commons')}"/>
@@ -172,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- sub-tasks (Commons): subTaskId is the sub-task, workEffortId stays the task shown -->
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
     <transition name="addSubTask">
         <actions>
             <service-call name="ironstone.commons.TaskServices.add#SubTask" out-map="subOut" in-map="{workEffortId:workEffortId, workEffortName:(workEffortName || ''),
@@ -181,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab" value="subtasks"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
     <transition name="toggleSubTask">
         <actions>
             <service-call name="ironstone.commons.TaskServices.toggle#TaskDone" out-map="doneOut" in-map="{workEffortId:subTaskId, app:(appRoot == 'Projects' ? 'projects' : 'commons')}"/>
@@ -190,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- time -->
+    <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
     <transition name="clockIn">
         <actions>
             <service-call name="ironstone.commons.TaskServices.clockIn#Task" out-map="timeOut" in-map="{workEffortId:workEffortId, comments:comments, app:(appRoot == 'Projects' ? 'projects' : 'commons')}"/>
@@ -198,6 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab" value="time"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
     <transition name="clockOut">
         <actions>
             <service-call name="ironstone.commons.TaskServices.clockOut#Task" out-map="timeOut" in-map="{workEffortId:workEffortId, app:(appRoot == 'Projects' ? 'projects' : 'commons')}"/>
@@ -207,6 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the header's timer, back on the same tab -->
+    <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
     <transition name="startTimer">
         <actions>
             <service-call name="ironstone.commons.TaskServices.clockIn#Task" out-map="timeOut" in-map="{workEffortId:workEffortId, app:(appRoot == 'Projects' ? 'projects' : 'commons')}"/>
@@ -215,6 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
     <transition name="stopTimer">
         <actions>
             <service-call name="ironstone.commons.TaskServices.clockOut#Task" out-map="timeOut" in-map="{workEffortId:workEffortId, app:(appRoot == 'Projects' ? 'projects' : 'commons')}"/>
@@ -223,6 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
     <transition name="addTime">
         <actions>
             <service-call name="ironstone.commons.TaskServices.add#TimeOnTask" out-map="timeOut" in-map="{workEffortId:workEffortId, hours:hours,
@@ -232,6 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab" value="time"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
     <transition name="deleteTime">
         <actions>
             <service-call name="ironstone.commons.TaskServices.delete#MyTimeEntry" out-map="timeOut" in-map="{workEffortId:workEffortId, timeEntryId:timeEntryId,
@@ -252,6 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Projects: the fields, labels, repeat, links, sub-items ========== -->
     <!-- the Edit dialog: each field that changed, through update#WorkItemField; the first refused stops it -->
+    <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
     <transition name="saveWorkItem">
         <actions><script><![CDATA[
             const detail = ec.service.sync().name('ironstone.projects.WorkItemServices.get#WorkItemDetail').parameters({workEffortId: workEffortId}).call() || {}
@@ -292,6 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
     <transition name="assignToMe">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.update#WorkItemField" out-map="fieldOut"
@@ -301,6 +320,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
     <transition name="addLabel">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.update#WorkItemField" out-map="fieldOut" in-map="{workEffortId:workEffortId, field:'label', value:labelId}"/>
@@ -309,6 +329,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
     <transition name="removeLabel">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.update#WorkItemField" out-map="fieldOut" in-map="{workEffortId:workEffortId, field:'unlabel', value:labelId}"/>
@@ -317,6 +338,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#echrq -->
     <transition name="setRepeat">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.set#WorkItemRecurrence" out-map="repeatOut" in-map="{workEffortId:workEffortId, frequency:(frequency || null),
@@ -327,6 +349,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
     <transition name="watch">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.follow#Record" out-map="followOut" in-map="{recordEntityName:'mantle.work.effort.WorkEffort', recordId:workEffortId}"/>
@@ -335,6 +358,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
     <transition name="unwatch">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.unfollow#Record" out-map="followOut" in-map="{recordEntityName:'mantle.work.effort.WorkEffort', recordId:workEffortId}"/>
@@ -343,6 +367,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
     <transition name="moveToProject">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.bulk#WorkItems" out-map="moveOut" in-map="{action:'moveToProject', workEffortIds:[workEffortId], value:rootWorkEffortId}"/>
@@ -356,6 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#e4fvz -->
     <transition name="addLink">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.add#WorkItemLink" out-map="linkOut" in-map="{workEffortId:workEffortId, kind:kind,
@@ -365,6 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab" value="links"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#e4fvz -->
     <transition name="removeLink">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.remove#WorkItemLink" out-map="linkOut" in-map="{workEffortId:workEffortId, fromWorkEffortId:fromWorkEffortId,
@@ -374,6 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab" value="links"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
     <transition name="addSubItem">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.quickAdd#WorkItem" out-map="addOut" in-map="{parentWorkEffortId:(underId || workEffortId),
@@ -386,6 +414,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the sub-item tree (view-tree): a level of the subtree, as JSON, and a move within it, which posts the row (subItemId),
         its new parent (empty: the item shown) and its new previous sibling -->
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
     <transition name="subItemLevel" read-only="true">
         <actions><script><![CDATA[
             const level = ec.service.sync().name('mantle.work.ProjectServices.get#WorkItemTree').parameters({parentWorkEffortId: parentWorkEffortId || workEffortId}).call() || {}
@@ -396,6 +425,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
     <transition name="moveSubItem" method="post">
         <parameter name="workEffortId"/>
         <actions><script><![CDATA[
@@ -408,6 +438,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the Development tab: a branch for the item, and a branch's or a commit's link taken off -->
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#e9f3t -->
     <transition name="createBranch">
         <actions>
             <service-call name="ironstone.projects.CodeServices.create#WorkItemBranch" out-map="branchOut" in-map="{workEffortId:workEffortId, repositoryId:(repositoryId || null),
@@ -417,6 +448,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab" value="development"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#e9f3t -->
     <transition name="unlinkBranch">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#RefWorkEffort" out-map="unlinkOut" in-map="{repositoryId:repositoryId, refName:refName, workEffortId:workEffortId}"/>
@@ -425,6 +457,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="tab" value="development"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#ej5j8 -->
     <transition name="unlinkCommit">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#CommitItem" out-map="unlinkOut" in-map="{repositoryId:repositoryId, commitId:commitId, workEffortId:workEffortId}"/>
@@ -852,6 +885,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="CommonsActions" condition="!projects"><widgets>
                             <container-dialog id="TaskReassignDialog" button-text="Reassign" icon="sym_o_person_add" width="480" title="Assign ${task.workEffortName} to"
                                     condition="canUpdate">
+                                <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
                                 <form-single name="TaskReassign" transition="reassign">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="taskListFind"><default-field><hidden/></default-field></field>
@@ -862,6 +896,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </container-dialog>
                             <container-dialog id="TaskDueDialog" button-text="Set due" icon="sym_o_event" width="400" title="Due date" condition="canUpdate">
+                                <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
                                 <form-single name="TaskSetDue" transition="setDue">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="taskListFind"><default-field><hidden/></default-field></field>
@@ -893,6 +928,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="assignToMe" link-type="hidden-form" text="Assign to me" icon="sym_o_person_raised_hand" condition="canUpdate"
                                     parameter-map="{workEffortId:workEffortId, tab:tab}"/>
                             <container-dialog id="WorkItemEditDialog" button-text="Edit" icon="sym_o_edit" width="720" title="${ec.l10n.localize('Edit')} ${workEffortId}" condition="canUpdate">
+                                <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
                                 <form-single name="WorkItemEdit" transition="saveWorkItem" map="fields" focus-field="workEffortName">
                                     <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="tab" from="tab"><default-field><hidden/></default-field></field>
@@ -964,6 +1000,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <button-menu text="More" icon="more_horiz" style="q-ml-xs" condition="!clientView">
                                     <container-dialog id="WorkItemRepeatDialog" button-text="${recurrence ? 'Repeat rule' : 'Repeat'}" icon="sym_o_repeat" width="560"
                                             title="Repeat ${workEffortId}" condition="canUpdate">
+                                        <!-- hemp: mr-boss:outline/WorkItemRecord#echrq -->
                                         <form-single name="WorkItemRepeat" transition="setRepeat">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="tab"><default-field><hidden/></default-field></field>
@@ -992,6 +1029,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <link url="unwatch" link-type="hidden-form-link" text="Unwatch" icon="sym_o_visibility_off" condition="isFollower" parameter-map="{workEffortId:workEffortId}"/>
                                     <container-dialog id="WorkItemMoveDialog" button-text="Move to project" icon="sym_o_drive_file_move" width="480"
                                             title="Move ${workEffortId} and its sub-items to" condition="canUpdate">
+                                        <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
                                         <form-single name="WorkItemMove" transition="moveToProject">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="rootWorkEffortId"><default-field title="Project">
@@ -1019,6 +1057,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body></container-box>
                 <section name="PeekSubItems" condition="subItemList.length"><widgets>
                     <container-box><box-header title="Sub-items · ${rollupInfo.doneCount}/${rollupInfo.itemCount} done"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
                         <form-list name="PeekSubItemList" list="subItemList" skip-form="true" paginate="false">
                             <field name="workEffortId"><default-field title="Key"><link url="${url}" url-type="plain" text="${workEffortId}" link-type="anchor"/></default-field></field>
                             <field name="workEffortName"><default-field title="Title"><display/></default-field></field>
@@ -1072,6 +1111,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box><box-header title="Details"/>
                                     <box-toolbar>
                                         <container-dialog id="TaskEditDialog" button-text="Edit" icon="sym_o_edit" width="600" title="${ec.l10n.localize('Edit')} ${task.workEffortName}" condition="canUpdate">
+                                            <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
                                             <form-single name="TaskEdit" transition="updateTask" map="task" focus-field="workEffortName">
                                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -1102,6 +1142,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-body>
                                         <label text="${task.description}" type="p" style="text-body2" condition="task.description"/>
                                         <label text="No description" type="p" style="m-muted" condition="!task.description"/>
+                                        <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
                                         <form-single name="TaskFacts" map="task">
                                             <field name="statusLabel"><default-field title="Status"><display/></default-field></field>
                                             <field name="purposeLabel"><default-field title="Purpose"><display/></default-field></field>
@@ -1130,6 +1171,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </fail-widgets></section>
                                 </box-body></container-box>
                                 <container-box><box-header title="People"/><box-body-nopad>
+                                    <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
                                     <form-list name="TaskPeople" list="partyList" skip-form="true" skip-header="true" paginate="false">
                                         <field name="name"><default-field><label text="${name}${isMe ? ' (' + ec.l10n.localize('you') + ')' : ''}" type="span"
                                                 style="${declined ? 'm-muted' : ''}"/></default-field></field>
@@ -1150,6 +1192,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label text="No description" type="p" style="m-muted q-mb-none" condition="!fields.description"/>
                                 </box-body></container-box>
                                 <container-box><box-header title="Details"/><box-body-nopad>
+                                    <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
                                     <form-list name="WorkItemDetails" list="detailsList" skip-form="true" skip-header="true" paginate="false">
                                         <field name="label"><default-field><label text="${label}" type="span" style="m-muted"/></default-field></field>
                                         <field name="value"><default-field><display/></default-field></field>
@@ -1183,6 +1226,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-toolbar>
                                         <container-dialog id="WorkItemLabelDialog" button-text="Add label" icon="sym_o_label" width="420" title="Add a label to ${workEffortId}"
                                                 condition="canUpdate &amp;&amp; labelOptions.length">
+                                            <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
                                             <form-single name="WorkItemAddLabel" transition="addLabel">
                                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                                 <field name="tab"><default-field><hidden/></default-field></field>
@@ -1205,6 +1249,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-box>
                                 <section name="WorkItemRequests" condition="requestList.length"><widgets>
                                     <container-box><box-header title="Requests"/><box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
                                         <form-list name="WorkItemRequestList" list="requestList" skip-form="true" skip-header="true" paginate="false">
                                             <field name="requestName"><default-field><link url="${url}" url-type="plain" text="${requestId} ${requestName}" link-type="anchor"/></default-field></field>
                                             <field name="statusText" align="right"><default-field><label text="${statusText}" type="span" style="text-caption m-muted"/></default-field></field>
@@ -1220,6 +1265,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </fail-widgets></section>
                                 </box-body></container-box>
                                 <container-box><box-header title="People"/><box-body-nopad>
+                                    <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
                                     <form-list name="WorkItemPeople" list="partyList" skip-form="true" skip-header="true" paginate="false">
                                         <field name="name"><default-field><label text="${name}${isMe ? ' (' + ec.l10n.localize('you') + ')' : ''}" type="span"
                                                 style="${declined ? 'm-muted' : ''}"/></default-field></field>
@@ -1243,6 +1289,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Sub-tasks"/><box-body-nopad>
                     <section name="AddSubTask" condition="canUpdate"><widgets>
                         <container style="q-px-sm q-pt-sm">
+                            <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
                             <form-single name="NewSubTask" transition="addSubTask" focus-field="workEffortName">
                                 <field name="workEffortId" from="parentTaskId"><default-field><hidden/></default-field></field>
                                 <field name="workEffortName" from="''"><default-field title="Add a sub-task"><text-line size="36"/></default-field></field>
@@ -1252,6 +1299,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container>
                     </widgets></section>
+                    <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
                     <form-list name="SubTasks" list="subTaskList" skip-form="true" paginate="false">
                         <field name="done"><conditional-field condition="canUpdate &amp;&amp; isDone" title="">
                             <link url="toggleSubTask" link-type="hidden-form-link" icon="sym_o_check_circle" text="" tooltip="Done: open it again" style="m-btn-flat text-positive"
@@ -1280,6 +1328,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                     <section name="AddSubItem" condition="canUpdate"><widgets>
                         <container style="q-px-sm q-pt-sm">
+                            <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
                             <form-single name="NewSubItem" transition="addSubItem" focus-field="workEffortName">
                                 <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="workEffortName" from="''"><default-field title="Add a sub-item"><text-line size="36"/></default-field></field>
@@ -1299,6 +1348,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container>
                     </widgets></section>
+                    <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
                     <form-list name="SubItems" list="subItemList" skip-form="true" paginate="false" views="tree,list">
                         <view-tree parent-field="parentWorkEffortId" children-transition="subItemLevel" child-count-field="childCount" key-fields="subItemId"
                                 rollup-fields="totalEstimatedText,totalRemainingText,totalActualText,doneOfTotal" transition="moveSubItem"/>
@@ -1342,6 +1392,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="WorkItemLinkDialog" button-text="Add link" icon="sym_o_add_link" width="520" title="Link ${workEffortId} to another work item"
                                 condition="canUpdate">
+                            <!-- hemp: mr-boss:outline/WorkItemBreakdown#e4fvz -->
                             <form-single name="WorkItemAddLink" transition="addLink">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="kind" from="'relatesTo'"><default-field title="This item">
@@ -1358,6 +1409,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkItemBreakdown#e4fvz -->
                         <form-list name="WorkItemLinks" list="relationList" skip-form="true" paginate="false">
                             <field name="kindText"><default-field title="Link"><display/></default-field></field>
                             <field name="otherId"><conditional-field condition="otherUrl" title="Item">
@@ -1390,6 +1442,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-toolbar>
                             <container-dialog id="WorkItemBranchDialog" button-text="Create branch" icon="sym_o_call_split" width="560" title="A branch for ${workEffortId}"
                                     condition="development.canCreateBranch">
+                                <!-- hemp: mr-boss:outline/WorkItemBreakdown#e9f3t -->
                                 <form-single name="WorkItemCreateBranch" transition="createBranch" focus-field="branchName">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="repositoryId" from="devRepositoryId"><default-field title="Repository">
@@ -1403,6 +1456,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                         </box-toolbar>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/WorkItemBreakdown#e9f3t -->
                             <form-list name="WorkItemBranches" list="devBranchList" skip-form="true" paginate="false">
                                 <field name="name"><default-field title="Branch">
                                     <link url="../../Code/RepositoryDetail/Files" text="${name}" link-type="anchor" style="text-mono ${exists ? '' : 'm-muted'}"
@@ -1436,6 +1490,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-box>
 
                     <container-box><box-header title="Merge requests"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkItemBreakdown#ej5j8 -->
                         <form-list name="WorkItemMergeRequests" list="devMergeRequestList" skip-form="true" paginate="false">
                             <field name="numText"><default-field title="Merge request">
                                 <link url="${url}" url-type="plain" text="${numText} ${title}" link-type="anchor"/>
@@ -1458,6 +1513,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body-nopad></container-box>
 
                     <container-box><box-header title="Commits"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkItemBreakdown#ej5j8 -->
                         <form-list name="WorkItemCommits" list="devCommitList" skip-form="true" paginate="false">
                             <field name="summary"><default-field title="Commit">
                                 <link url="../../Code/CommitDetail" text="${summary}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}"/>
@@ -1481,6 +1537,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                     <section name="ItemTags" condition="development.tagList.length"><widgets>
                         <container-box><box-header title="Tags"/><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/WorkItemBreakdown#ej5j8 -->
                             <form-list name="WorkItemTags" list="devTagList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="name"><default-field><label text="${name}" type="span" style="text-mono"/>
                                     <label text="${repositoryId}" type="div" style="text-caption m-muted"/></default-field></field>
@@ -1506,6 +1563,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link url="clockIn" link-type="hidden-form" text="${projects ? 'Start timer' : 'Clock in'}" icon="sym_o_timer" parameter-map="{workEffortId:workEffortId}"/>
                             </fail-widgets></section>
                             <container-dialog id="TaskAddTimeDialog" button-text="Add time" icon="sym_o_more_time" width="480" title="Add time on ${task.workEffortName}">
+                                <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
                                 <form-single name="TaskAddTime" transition="addTime" focus-field="hours">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="taskListFind"><default-field><hidden/></default-field></field>
@@ -1531,6 +1589,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="span" text=" since ${otherOpenTimeEntry.sinceText}" style="m-muted"/>
                             </container>
                         </widgets></section>
+                        <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
                         <form-list name="TaskTime" list="timeEntryList" skip-form="true" paginate="false">
                             <field name="dateText"><default-field title="Day"><display/></default-field></field>
                             <field name="span"><default-field title="From – thru"><label text="${fromText} – ${thruText}" type="span" style="text-no-wrap"/></default-field></field>
@@ -1554,6 +1613,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-toolbar><link url="${itemTime.listUrl}" url-type="plain" link-type="anchor" text="In Time entries" icon="sym_o_list_alt"/></box-toolbar>
                         <box-body-nopad>
                             <label type="p" text="${itemTime.peopleText}" style="text-caption m-muted q-px-sm q-pt-sm q-mb-none" condition="itemTime.peopleText"/>
+                            <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
                             <form-list name="ItemTime" list="itemTimeRows" skip-form="true" paginate="false">
                                 <field name="dateText"><default-field title="Day"><display style="text-no-wrap"/></default-field></field>
                                 <field name="personName"><default-field title="Person"><display/></default-field></field>

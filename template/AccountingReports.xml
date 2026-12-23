@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
       AccountBalance, which set statement), over ironstone.accounting.ReportServices.get#Statement: options of the
       organization, fiscal period and comparison period, and the rows, each account opening the general ledger with the
       report's organization, period and currency. -->
+<!-- hemp: mr-boss:outline/FinancialStatements -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

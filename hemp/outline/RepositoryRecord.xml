@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Repository" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is in a repository and how it came there.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/RepositoryDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/RepositoryDetail/Files.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/RepositoryDetail/Commits.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/RepositoryDetail/Activity.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/CommitDetail.xml"/>
+    <section id="sw74w" title="Repository">
+        <element id="eica8" kind="table" label="Files">
+            <shows>folders and files of a branch or tag, a file with its last change, its text shown or to be
+                downloaded</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Files.xml#RefPicker"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Files.xml#TreeList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Files.xml#raw:any"/>
+        </element>
+        <element id="etz8l" kind="table" label="Commits">
+            <shows>each with its author, the work items it names and its checks</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Commits.xml#CommitsRefPicker"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Commits.xml#CommitList"/>
+        </element>
+        <element id="e02da" kind="table" label="Commit">
+            <shows>what it changed in each file, and the result of its checks</shows>
+            <interaction>linked to a work item, if its message did not name one</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/CommitDetail.xml#CommitFiles"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/CommitDetail.xml#CommitWorkItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/CommitDetail.xml#LinkItem"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/CommitDetail.xml#CommitStatuses"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/CommitDetail.xml#linkItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/CommitDetail.xml#unlinkItem:any"/>
+        </element>
+        <element id="em803" kind="table" label="Branches">
+            <interaction>a branch created, compared, or deleted by the project's leads; never the main one</interaction>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#BranchList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#NewBranch"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#createBranch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#deleteBranch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#compare:any"/>
+        </element>
+        <element id="eze6j" kind="table" label="Tags">
+            <shows>each tag with the release or milestone it belongs to</shows>
+            <response>a tag named like a release belongs to it by itself</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#TagList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#NewTag"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#LinkTag"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#createTag:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#deleteTag:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#linkTag:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#unlinkTag:any"/>
+        </element>
+        <element id="e2up8" kind="table" label="Activity">
+            <shows>who pushed what and when, and whether the rules that follow a push worked</shows>
+            <interaction>rules that failed run again, by its maintainers</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Activity.xml#PushLog"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Activity.xml#runAgain:any"/>
+        </element>
+    </section>
+</screen-outline>

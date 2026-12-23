@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     place (mantle.other.BudgetServices.store#BudgetItemsSubPeriods) and an approver approves it (change#BudgetState); an
     approved budget changes only by a revision with its reason (revise#Budget), which keeps the old numbers readable.
     A budget the user may not see is "not available". -->
+<!-- hemp: mr-boss:outline/BudgetRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Budget"
         default-menu-include="false"
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="revisionSeqId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- a draft's amounts change in place; an approved budget's by a revision with its reason -->
+    <!-- hemp: mr-boss:outline/BudgetRecord#e7kbx -->
     <transition name="saveAccount">
         <actions>
             <service-call name="ironstone.accounting.BudgetServices.get#BudgetDetail"
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BudgetRecord#evy58 -->
     <transition name="approveBudget">
         <actions>
             <service-call name="mantle.other.BudgetServices.change#BudgetState"
@@ -63,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BudgetRecord#es5nx -->
     <transition name="changeState">
         <actions>
             <if condition="!['close', 'cancel'].includes(action)">
@@ -75,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BudgetRecord#e6np7 -->
     <transition name="storeParty">
         <actions>
             <service-call name="mantle.other.BudgetServices.store#BudgetParty"
@@ -86,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a revision's stored PDF, after the budget is read for the user -->
+    <!-- hemp: mr-boss:outline/BudgetRecord#e6np7 -->
     <transition name="budgetPdf" read-only="true">
         <actions>
             <service-call name="ironstone.accounting.BudgetServices.get#BudgetDetail"
@@ -183,6 +189,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="The amount is spread over the periods; change them on the account's row."
                                         type="p"
                                         condition="budget.canEdit"/>
+                                <!-- hemp: mr-boss:outline/BudgetRecord#e7kbx -->
                                 <form-single name="AddAccountForm" transition="saveAccount" map="newAccount">
                                     <field name="organizationPartyId">
                                         <default-field>
@@ -251,6 +258,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         width="560"
                                         icon="sym_o_person_add"
                                         condition="budget.canEditParties">
+                                    <!-- hemp: mr-boss:outline/BudgetRecord#e6np7 -->
                                     <form-single name="AddPartyForm" transition="storeParty" map="budgetParameters">
                                         <field name="organizationPartyId">
                                             <default-field>
@@ -297,6 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         width="560"
                                         icon="sym_o_lock"
                                         condition="budget.canClose">
+                                    <!-- hemp: mr-boss:outline/BudgetRecord#es5nx -->
                                     <form-single name="CloseBudgetForm" transition="changeState" map="budgetParameters">
                                         <field name="organizationPartyId">
                                             <default-field>
@@ -334,6 +343,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         width="560"
                                         icon="sym_o_cancel"
                                         condition="budget.canCancel">
+                                    <!-- hemp: mr-boss:outline/BudgetRecord#es5nx -->
                                     <form-single name="CancelBudgetForm" transition="changeState" map="budgetParameters">
                                         <field name="organizationPartyId">
                                             <default-field>
@@ -396,6 +406,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Amounts"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/BudgetRecord#e7kbx -->
                         <form-list name="BudgetAccounts" list="accountRows" skip-form="true" paginate="false">
                             <field name="accountText">
                                 <default-field title="Account">
@@ -420,6 +431,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             title="${budget.canRevise ? 'Revise' : 'Change'} ${accountText}"
                                             width="760"
                                             condition="canChangeAmounts">
+                                        <!-- hemp: mr-boss:outline/BudgetRecord#e7kbx -->
                                         <form-single name="AccountAmounts" transition="saveAccount">
                                             <field name="itemLastUpdatedStamp"><default-field><hidden/></default-field></field>
                                             <field name="organizationPartyId" from="organizationPartyId">
@@ -619,6 +631,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Revisions"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/BudgetRecord#e6np7 -->
                                 <form-list name="BudgetRevisions" list="revisionRows" skip-form="true" paginate="false">
                                     <field name="revisionText">
                                         <default-field title="Revision">
@@ -676,6 +689,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Parties"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/BudgetRecord#e6np7 -->
                                 <form-list name="BudgetParties" list="partyRows" skip-form="true" paginate="false">
                                     <field name="partyName">
                                         <default-field title="Party">
@@ -719,6 +733,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Commitments"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/BudgetRecord#ezuxm -->
                                 <form-list name="BudgetCommitments" list="commitmentRows" skip-form="true" paginate="false">
                                     <field name="sourceText">
                                         <default-field title="Source">

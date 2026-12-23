@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Forecast" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What someone says they will win, beside what the deals add up to.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Pipeline/Forecast.xml"/>
+    <section id="sgc5m" title="Forecast">
+        <element id="e2x6s" kind="form" label="Forecast">
+            <interaction>whose forecast, for which period and currency, and as of which day</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a2li2"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ac6cz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#ForecastFind"/>
+        </element>
+        <element id="ee604" kind="form" label="Submit forecast">
+            <interaction>the amount expected, the best case, and why it changed: one's own, or of a team one
+                leads</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a2li2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#SubmitForecast"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#storeForecast:any"/>
+        </element>
+        <element id="ecmol" kind="table" label="Measures">
+            <shows>the target, the open deals by their probability, the forecast and what was won, each with what it
+                is made of</shows>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ac6cz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#ForecastMetrics"/>
+        </element>
+        <element id="evynn" kind="table" label="Deals behind the pipeline">
+            <shows>each deal, whether it counts, and with how much</shows>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ac6cz"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="target" ref="outline/OpportunityRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#ForecastDeals"/>
+        </element>
+        <element id="eia4u" kind="table" label="Forecasts below this one">
+            <shows>the forecasts of the teams and people under this one; they are not added to it</shows>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a2li2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#ForecastChildren"/>
+        </element>
+        <element id="edr9p" kind="table" label="Allocation by product or category">
+            <response>what is allocated cannot be more than the forecast</response>
+            <link type="designs" ref="story/FollowDeals#avk8n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#ForecastDetail"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#AddForecastDetail"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#RemoveForecastDetail"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#storeForecastDetail:any"/>
+        </element>
+    </section>
+</screen-outline>

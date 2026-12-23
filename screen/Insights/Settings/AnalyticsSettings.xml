@@ -21,11 +21,13 @@ along with this software (see the LICENSE.md file). If not, see
     SourceOwners (each registered source's domain owner, class, state and steward, with its Data readiness link). An empty
     choice stays empty. A cap above Admin's ceiling is refused with the reason; the ceiling itself is Admin's instance
     setting. -->
+<!-- hemp: mr-boss:outline/InsightsSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="1">
 
     <parameter name="organizationPartyId"/>
 
+    <!-- hemp: mr-boss:outline/InsightsSettings#eszqw -->
     <transition name="storeSettings" method="post">
         <actions>
             <service-call name="ironstone.insights.ContextServices.store#Settings" out-map="stored"
@@ -66,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                 condition="insights.capabilities.view &amp;&amp; !found"/>
 
         <section name="OrganizationChoice" condition="scopeOptions.length &gt; 1"><widgets>
+            <!-- hemp: mr-boss:outline/InsightsSettings#e2y7j -->
             <form-single name="SettingsOrganization" transition="." map="findValues">
                 <field name="organizationPartyId"><default-field title="Organization">
                     <drop-down allow-empty="true"><list-options list="scopeOptions" key="${value}" text="${label}"/></drop-down>
@@ -83,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-body>
                     <label type="p" style="m-muted" text="What ${found.organizationName} starts from. Each person's own choices on Home, Business flows and Management digest come first, and a default is shown only to someone who may read it."/>
                     <label type="p" style="m-muted" condition="!found.canEdit" text="You may read these settings. Changing them needs the Insights administrator."/>
+                    <!-- hemp: mr-boss:outline/InsightsSettings#eszqw -->
                     <form-single name="AnalyticsDefaults" transition="storeSettings" map="formValues">
                         <field name="settingsOrganizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -124,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Scope and delivery"/>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/InsightsSettings#e2y7j -->
                     <form-list name="ScopeAndDelivery" list="controlRows" skip-form="true" paginate="false">
                         <field name="control"><default-field title="Control"><display/></default-field></field>
                         <field name="value"><default-field title="In effect"><display/></default-field></field>
@@ -144,6 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Source owners"/>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/InsightsSettings#eoqzf -->
                     <form-list name="SourceOwners" list="sourceRows" skip-form="true" paginate="false">
                         <field name="source"><default-field title="Source">
                             <link url="${readinessUrl}" url-type="plain" text="${source}" link-type="anchor"/>

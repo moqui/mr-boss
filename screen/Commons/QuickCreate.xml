@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     which the shell adds) as a chip, "remove" loading the form again without it, and "More options" to the full screen.
     Each form's transition creates the record through ironstone.commons.QuickCreateServices and answers JSON messages, so the shell's
     dialog closes (an m-form in it that answers without errors hides it) and the page under it stays. -->
+<!-- hemp: mr-boss:outline/QuickCreate -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quick create" default-menu-include="false" server-static="qvt">
 
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="openAfter"><description>Y: a new contact opens in Contacts after it is made</description></parameter>
 
     <!-- each kind's create: the service in the script, so its errors are answered too (a 500 the form shows) -->
+    <!-- hemp: mr-boss:outline/QuickCreate#esh2v -->
     <transition name="createTask">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Task').parameters({workEffortName: workEffortName,
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/QuickCreate#em87t -->
     <transition name="createActivity">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Activity').parameters({activityType: activityType,
@@ -53,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/QuickCreate#ewgsc -->
     <transition name="createEvent">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Event').parameters({workEffortName: workEffortName,
@@ -63,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/QuickCreate#e5lb9 -->
     <transition name="createNote">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Note').parameters({title: title || null, noteText: noteText,
@@ -72,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/QuickCreate#edvk7 -->
     <transition name="createContact">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Contact').parameters({partyTypeEnumId: partyTypeEnumId || null,
@@ -84,6 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/QuickCreate#eu5ix -->
     <transition name="createRequest">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Request').parameters({requestName: requestName,
@@ -198,6 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- task -->
         <section name="TaskKind" condition="kind == 'task'"><widgets>
+            <!-- hemp: mr-boss:outline/QuickCreate#esh2v -->
             <form-single name="QuickTask" transition="createTask" focus-field="workEffortName">
                 <field name="recordEntity"><default-field><hidden/></default-field></field>
                 <field name="recordId"><default-field><hidden/></default-field></field>
@@ -224,6 +232,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- activity: a call, email, to-do or meeting on the record -->
         <section name="ActivityKind" condition="kind == 'activity'"><widgets>
             <section name="ActivityOnRecord" condition="hasRecord"><widgets>
+                <!-- hemp: mr-boss:outline/QuickCreate#em87t -->
                 <form-single name="QuickActivity" transition="createActivity" focus-field="workEffortName">
                     <field name="recordEntity"><default-field><hidden/></default-field></field>
                     <field name="recordId"><default-field><hidden/></default-field></field>
@@ -251,6 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- event -->
         <section name="EventKind" condition="kind == 'event'"><widgets>
+            <!-- hemp: mr-boss:outline/QuickCreate#ewgsc -->
             <form-single name="QuickEvent" transition="createEvent" focus-field="workEffortName">
                 <field name="recordEntity"><default-field><hidden/></default-field></field>
                 <field name="recordId"><default-field><hidden/></default-field></field>
@@ -277,6 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- note: on the record's Chatter, or in the user's notes -->
         <section name="NoteKind" condition="kind == 'note'"><widgets>
             <label type="p" text="${hasRecord ? 'A note on ' + recordLabel + ', with its other notes and messages.' : 'Saved in your notes, which only you see.'}" style="m-muted"/>
+            <!-- hemp: mr-boss:outline/QuickCreate#e5lb9 -->
             <form-single name="QuickNote" transition="createNote" focus-field="noteText">
                 <field name="recordEntity"><default-field><hidden/></default-field></field>
                 <field name="recordId"><default-field><hidden/></default-field></field>
@@ -295,6 +306,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- contact: personal by default, or in the directory -->
         <section name="ContactKind" condition="kind == 'contact'"><widgets>
+            <!-- hemp: mr-boss:outline/QuickCreate#edvk7 -->
             <form-single name="QuickContact" transition="createContact" focus-field="contactName">
                 <field name="openAfter"><default-field><hidden/></default-field></field>
                 <field name="partyTypeEnumId"><default-field title="Type"><radio no-current-selected-key="PtyPerson">
@@ -321,6 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- request -->
         <section name="RequestKind" condition="kind == 'request'"><widgets>
+            <!-- hemp: mr-boss:outline/QuickCreate#eu5ix -->
             <form-single name="QuickRequest" transition="createRequest" focus-field="requestName">
                 <field name="recordEntity"><default-field><hidden/></default-field></field>
                 <field name="recordId"><default-field><hidden/></default-field></field>

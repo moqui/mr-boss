@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Positions" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A position is a seat with an employer, in one of its departments. It is vacant until someone is
+        hired into it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/Positions.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/PositionDetail.xml"/>
+    <section id="svqs1" title="Positions">
+        <element id="e9wek" kind="table" label="Positions">
+            <shows>each with job class, department, pay grade, state and who holds it, as of a day; a list or a
+                board by state</shows>
+            <interaction>narrowed to vacant ones, a department or a job class</interaction>
+            <response>a manager sees the positions of the departments they lead</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Positions.xml#FindPositions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Positions.xml#PositionList"/>
+        </element>
+        <element id="e0up5" kind="form" label="New position">
+            <interaction>employer, department, job class, pay grade, hours a week and the first day</interaction>
+            <response>human resources plan it; nobody can be recruited for it before it is approved</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Positions.xml#NewPosition"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/Positions.xml#storePosition:any"/>
+        </element>
+    </section>
+    <section id="sw363" title="A position">
+        <element id="e6kqb" kind="form" label="Terms, Edit">
+            <response>another department, job class or grade is kept in its history with the reason</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#PositionTerms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#EditPosition"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#storePosition:any"/>
+        </element>
+        <element id="elves" kind="form" label="Request activation">
+            <interaction>from which day, and why it is needed</interaction>
+            <response>a change of its terms before the decision means asking again</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ayzry"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#RequestActivation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#requestApproval:any"/>
+        </element>
+        <element id="eznj2" kind="form" label="Approve, Refuse">
+            <shows>who asked and why, who decides each step, and what was decided</shows>
+            <response>the head of the department decides, unless the employer's rules say otherwise, and never who
+                asked; a refused position stays planned</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#amo2e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#ApproveActivation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#RefuseActivation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#ApprovalFacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#ApprovalSteps"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#ApprovalDecisions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#decideApproval:any"/>
+        </element>
+        <element id="eioyt" kind="table" label="Holders">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="target" ref="outline/EmployeeRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#Holders"/>
+        </element>
+        <element id="ez34l" kind="form" label="End position">
+            <response>not before the last day of who holds it</response>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#EndPosition"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#endPosition:any"/>
+        </element>
+    </section>
+</screen-outline>

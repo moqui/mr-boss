@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Maintenance Home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The start of a day in maintenance. Who may read only the work assigned to them sees nothing of the
+        work of others.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Home.xml"/>
+    <section id="sxk5m" title="Maintenance Home">
+        <element id="exuht" kind="form" label="Organization, Facility">
+            <interaction>one of the user's organizations, and a facility of it</interaction>
+            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Home.xml#HomeFilters"/>
+        </element>
+        <element id="e1px5" kind="table" label="Counters">
+            <shows>open, unassigned, urgent and overdue work orders, preventive maintenance that is overdue, meters
+                whose reading is too old to tell, and equipment and rooms out of service</shows>
+            <interaction>a count opens its list</interaction>
+            <response>what is not set up yet, or is not the user's to read, is called not configured, and is never a
+                zero</response>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Home.xml#CounterRows"/>
+        </element>
+        <element id="exsr8" kind="table" label="My work">
+            <shows>the open work orders assigned to the user, with what they are for and when they are due</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="outline/MaintenanceOrder"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Home.xml#MyWork"/>
+        </element>
+        <element id="exrgg" kind="table" label="Team work">
+            <shows>for each team how much is open, going on, not scheduled, blocked and overdue; only for those who
+                may read all maintenance work</shows>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/DispatchMaintenance#ap1qc"/>
+            <link type="target" ref="outline/MaintenanceWork"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Home.xml#TeamWork"/>
+        </element>
+        <element id="e7qg4" kind="button" label="New work order">
+            <response>for planners and supervisors</response>
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="target" ref="outline/NewMaintenanceWork"/>
+        </element>
+    </section>
+</screen-outline>

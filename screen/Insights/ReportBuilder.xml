@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/InsightsDatasets -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Report builder" default-menu-index="5" menu-image="sym_o_edit" menu-image-type="icon">
     <!-- Explore (P2) for every Insights user; Datasets and the hidden DatasetView (P3) for authors and stewards, the hidden

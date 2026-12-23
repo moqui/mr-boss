@@ -18,11 +18,14 @@ along with this software (see the LICENSE.md file). If not, see
     default branch; its branch rules still apply), and New branch for those who may push. A client contact (impl-projects.md P10b)
     reads the list only: no Compare or New merge request (Compare is refused it). Services: ironstone.projects.CodeServices
     get#RepositoryBranches; org.moqui.git.GitServices create#GitRef, delete#GitRef. -->
+<!-- hemp: mr-boss:outline/RepositoryRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Branches" default-menu-index="3" menu-image="sym_o_call_split" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/RepositoryRecord#em803 -->
     <transition name="compare"><default-response url="../../Compare"/></transition>
     <transition name="commitDetail"><default-response url="../../CommitDetail"/></transition>
+    <!-- hemp: mr-boss:outline/RepositoryRecord#em803 -->
     <transition name="createBranch">
         <actions>
             <service-call name="org.moqui.git.GitServices.create#GitRef" out-map="refOut" in-map="{repositoryId:repositoryId, refName:refName, refType:'branch',
@@ -32,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositoryRecord#em803 -->
     <transition name="deleteBranch">
         <actions>
             <service-call name="org.moqui.git.GitServices.delete#GitRef" in-map="{repositoryId:repositoryId, refName:refName, refType:'branch'}"/>
@@ -62,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="col"/>
                 <container-dialog id="NewBranchDialog" button-text="New branch" icon="sym_o_add" width="480" title="A new branch of ${repositoryId}"
                         condition="canCreate &amp;&amp; !isArchived">
+                    <!-- hemp: mr-boss:outline/RepositoryRecord#em803 -->
                     <form-single name="NewBranch" transition="createBranch" focus-field="refName">
                         <field name="repositoryId"><default-field><hidden/></default-field></field>
                         <field name="refName"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -71,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
             <container-box><box-body-nopad>
+                <!-- hemp: mr-boss:outline/RepositoryRecord#em803 -->
                 <form-list name="BranchList" list="branchList" skip-form="true" paginate="false">
                     <field name="name"><default-field title="Branch">
                         <link url="../Files" text="${name}" link-type="anchor" parameter-map="{repositoryId:repositoryId, ref:name}" style="text-mono text-weight-medium"/>

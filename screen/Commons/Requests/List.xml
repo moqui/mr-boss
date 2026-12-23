@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     when it was last updated. New request is a dialog (NewRequestContainer, as quick create's request kind, which links to it
     for more options): submitted, or kept as a draft; the new request opens. Queues, SLAs and categories are Customer
     Service's. -->
+<!-- hemp: mr-boss:outline/OwnRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Requests" default-menu-include="false">
 
@@ -35,7 +36,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="requestDate_from"/>
     <parameter name="requestDate_thru"/>
 
+    <!-- hemp: mr-boss:outline/OwnRequests#eai2a -->
     <transition name="requestDetail"><default-response url="../RequestDetail"/></transition>
+    <!-- hemp: mr-boss:outline/OwnRequests#e41hf -->
     <transition name="createRequest">
         <actions>
             <service-call name="ironstone.commons.RequestServices.raise#Request" out-map="raiseOut" in-map="{requestName:(requestName || ''),
@@ -115,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label text="Requests" type="h5" style="q-my-none q-mr-sm"/>
             <container style="col"/>
             <container-dialog id="NewRequestContainer" button-text="New request" icon="sym_o_support" width="640" title="New request">
+                <!-- hemp: mr-boss:outline/OwnRequests#e41hf -->
                 <form-single name="NewRequest" transition="createRequest" focus-field="requestName">
                     <field name="requestName"><default-field title="Request"><text-line size="40"/></default-field></field>
                     <field name="requestTypeEnumId"><default-field title="Type">
@@ -153,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- the find: open beside the lists from 600 px; on a phone a "Find" line that opens it (style-guide §3.2 Phone) -->
         <render-mode><text type="qvt"><![CDATA[<q-expansion-item dense switch-toggle-side icon="sym_o_search" label="${WebUtilities.encodeHtml(ec.l10n.localize('Find'))}" header-class="lt-sm" :default-opened="${filtered ? 'true' : '$q.screen.gt.xs'}" class="q-mb-xs m-list-find">]]></text><text type="tui" template="false">[]</text></render-mode>
+        <!-- hemp: mr-boss:outline/OwnRequests#e1hag -->
         <form-single name="RequestFind" transition=".">
             <field name="list"><default-field><hidden/></default-field></field>
             <field name="text"><default-field title="Search"><text-line size="16"/></default-field></field>
@@ -179,6 +184,7 @@ along with this software (see the LICENSE.md file). If not, see
         <render-mode><text type="qvt"><![CDATA[</q-expansion-item>]]></text><text type="tui" template="false">[]</text></render-mode>
 
         <container-box><box-header title="${listLabel} · ${requestRowsCount}"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/OwnRequests#eai2a -->
             <form-list name="Requests" list="requestRows" skip-form="true" paginate="true" show-page-size="false">
                 <field name="requestId"><header-field title="Id" show-order-by="true"/><default-field>
                     <link url="requestDetail" text="${requestId}" parameter-map="{requestId:requestId}"/></default-field></field>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Subscriptions" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What customers pay for by the period. Commerce shows the contracts of its stores, Sales also those
+        that came from an order.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Subscriptions.xml"/>
+    <link type="code" file="template/SalesRecurrence.xml"/>
+    <section id="som9f" title="Subscriptions">
+        <element id="e0zb1" kind="table" label="Subscriptions">
+            <shows>each contract with its customer, product and store, until when it is paid, the next charge, and
+                how the last renewal went</shows>
+            <interaction>in Commerce, found by store, customer, product, state or when it renews</interaction>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Subscriptions.xml#SubscriptionFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Subscriptions.xml#SubscriptionList"/>
+        </element>
+        <element id="egdaf" kind="table" label="Subscriptions">
+            <shows>in Sales, each with its period, renewal, billing and access, and the order and agreement behind
+                it</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Subscriptions.xml#SalesSubscriptionList"/>
+        </element>
+        <element id="e5kfj" kind="form" label="Follow up">
+            <interaction>what to do before it renews, and by when</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Subscriptions.xml#SalesFollowUpForm"/>
+        </element>
+    </section>
+</screen-outline>

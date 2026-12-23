@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Employees" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The directory of the employers the user reads, or of a manager's own reports. It holds how to reach
+        people at work, never private addresses, numbers of documents or pay.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/EmployeeImport.xml"/>
+    <section id="soy93" title="Employees">
+        <element id="eq6dp" kind="form" label="Find">
+            <interaction>by name, employer, manager and as of a day; human resources also find employments that
+                ended</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/List.xml#FindEmployees"/>
+        </element>
+        <element id="ebq6c" kind="table" label="Employees">
+            <shows>one line for each employment, with title, department, manager, place, work email and phone</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="target" ref="outline/EmployeeRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/List.xml#EmployeeList"/>
+        </element>
+        <element id="e3wd0" kind="link" label="Hire employee">
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="target" ref="outline/HireEmployee"/>
+        </element>
+        <element id="enbu5" kind="link" label="Employee import">
+            <response>for human resources who may import; each row is checked and recorded as a hire is. A first
+                salary in the file is recorded without an approval if who imports also does payroll, and left out
+                otherwise</response>
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
+            <link type="target" ref="outline/ImportData"/>
+        </element>
+    </section>
+</screen-outline>

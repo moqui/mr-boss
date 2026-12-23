@@ -17,11 +17,13 @@ along with this software (see the LICENSE.md file). If not, see
     worker pay for a person, a work type or everyone, mantle.humanres.RateServices.create#RateAmount scoped to the project; End), and
     for those who manage money the order line it fulfils (impl-projects.md P8b: a line of a sales order to the project's client,
     ironstone.projects.BillingServices.search#OrderLines and link#OrderLine; milestones take their shares of it later, on MilestoneDetail). -->
+<!-- hemp: mr-boss:outline/NewProject -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Money" default-menu-index="4" menu-image="sym_o_account_balance_wallet" menu-image-type="icon">
 
     <parameter name="workEffortId"/>
 
+    <!-- hemp: mr-boss:outline/NewProject#epusu -->
     <transition name="saveMoney">
         <actions>
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
@@ -33,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/NewProject#epusu -->
     <transition name="addRate">
         <actions>
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
@@ -44,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/NewProject#epusu -->
     <transition name="endRate">
         <actions>
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
@@ -54,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/NewProject#epusu -->
     <transition name="linkOrderLine">
         <actions>
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
@@ -115,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-row>
                 <row-col md="6">
                     <container-box><box-header title="How it is paid for"/><box-body>
+                        <!-- hemp: mr-boss:outline/NewProject#epusu -->
                         <form-single name="ProjectMoneyStep" transition="saveMoney" map="moneyValue">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="billingBasis"><default-field title="Billing basis">
@@ -129,6 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="NewProjectOrderLine" button-text="Link an order line" icon="sym_o_add_link" width="560" title="An order line this project fulfils"
                                         condition="hasClient">
+                                    <!-- hemp: mr-boss:outline/NewProject#epusu -->
                                     <form-single name="NewProjectLinkOrderLine" transition="linkOrderLine">
                                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                                         <field name="orderLine"><default-field title="Order line (the client's sales orders)">
@@ -138,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/NewProject#epusu -->
                                 <form-list name="NewProjectOrderLines" list="orderLineRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="text"><default-field><display/></default-field></field>
                                     <field name="totalText" align="right"><default-field><display/></default-field></field>
@@ -156,6 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- a rate is money: Mantle's create#RateAmount refuses one who does not manage it (check#Money) -->
                             <container-dialog id="NewProjectAddRate" button-text="Add rate" icon="sym_o_payments" width="520" title="A rate on this project"
                                     condition="managesMoney">
+                                <!-- hemp: mr-boss:outline/NewProject#epusu -->
                                 <form-single name="AddRate" transition="addRate">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="ratePurposeEnumId" from="'RaprClient'"><default-field title="For">
@@ -172,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                         </box-toolbar>
                         <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/NewProject#epusu -->
                         <form-list name="ProjectRates" list="rateList" skip-form="true" paginate="false">
                             <field name="purposeText"><default-field title="For"><display/></default-field></field>
                             <field name="appliesText"><default-field title="Applies to"><display/></default-field></field>

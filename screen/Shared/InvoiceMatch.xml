@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     (ironstone.purchasing.AccessServices.check#Record), its purchase orders from Purchasing's choices (billChoices) and its
     order links to Purchasing's OrderDetail; anyone else in Purchasing gets the match as not available. A buyer asks for a
     hold's release on the bill (InvoiceDetail, MatchExceptions); the hold is finance's. -->
+<!-- hemp: mr-boss:outline/BillMatch -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Match"
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- Purchasing (impl-purchasing P6): the bill's purchase orders from Purchasing's choices -->
     <transition-include name="billChoices" location="component://mr-boss/template/PurchasingInvoiceDetail.xml"/>
+    <!-- hemp: mr-boss:outline/BillMatch#ecarq -->
     <transition name="applyMatch">
         <actions>
             <!-- Purchasing: the bill is one of the user's buying organizations (impl-purchasing P6) -->
@@ -64,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BillMatch#eawlj -->
     <transition name="unapplyMatch">
         <actions>
             <if condition="appRoot == 'Purchasing'">
@@ -169,6 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <section name="MatchFindSection" condition="!currentMatch">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/BillMatch#ecarq -->
                         <form-single name="MatchScope" transition=".">
                             <field name="invoiceId" from="invoiceId">
                                 <default-field title="">
@@ -219,6 +223,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Bill lines"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/BillMatch#eg8n5 -->
                                 <form-list name="MatchBillLines" list="lineRows" skip-form="true" paginate="false">
                                     <field name="invoiceItemSeqId">
                                         <default-field title="Line">
@@ -265,6 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="${currentMatch ? 'Matched sources' : 'Order and receipt sources'}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/BillMatch#ecarq -->
                                 <form-list name="MatchSources" list="sourceRows" transition="applyMatch" multi="true"
                                         paginate="false">
                                     <hidden-parameters parameter-map="{invoiceId:invoiceId,
@@ -360,6 +366,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box type="warning">
                             <box-header title="Exceptions"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/BillMatch#ewi93 -->
                                 <form-list name="MatchExceptionList" list="exceptionRows" skip-form="true" paginate="false">
                                     <field name="exceptionName">
                                         <default-field title="Exception">

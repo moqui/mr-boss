@@ -18,12 +18,14 @@ along with this software (see the LICENSE.md file). If not, see
     or of a release of the store's) and ImportTheme (a package's files, a .tar.gz, as a draft: never validated or published
     here; a Liquid package is refused as an unsupported engine). Each row opens ThemeDetail. Through
     mantle.public.ThemeServices (find#Themes, create#ThemeDraft, import#Theme), which check the permission and the store. -->
+<!-- hemp: mr-boss:outline/WebsiteThemes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Themes" default-menu-index="3">
     <parameter name="productStoreId"/>
     <parameter name="term"/>
     <parameter name="state"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/WebsiteThemes#emy63 -->
     <transition name="createTheme">
         <actions>
             <service-call name="mantle.public.ThemeServices.create#ThemeDraft" out-map="created"
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../ThemeDetail"><parameter name="themeId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WebsiteThemes#emy63 -->
     <transition name="importTheme">
         <actions>
             <script><![CDATA[
@@ -82,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="ImportTheme" button-text="Import theme" icon="sym_o_upload" width="600" title="Import a theme package"
                         condition="can.themeEdit">
                     <label type="p" style="text-caption" text="A .tar.gz of a js-fancy theme: theme.json, layouts, templates, sections, snippets, settings, locales and assets. It becomes a draft; nothing is published. Liquid themes and scripts are refused."/>
+                    <!-- hemp: mr-boss:outline/WebsiteThemes#emy63 -->
                     <form-single name="ImportThemeForm" transition="importTheme" map="newValues">
                         <field name="productStoreId">
                             <default-field title="Store">
@@ -98,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
                 <container-dialog id="NewTheme" button-text="New theme" icon="sym_o_add" type="primary" width="600" title="New theme"
                         condition="can.themeEdit">
+                    <!-- hemp: mr-boss:outline/WebsiteThemes#emy63 -->
                     <form-single name="NewThemeForm" transition="createTheme" map="newValues">
                         <field name="productStoreId">
                             <default-field title="Store">
@@ -145,6 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/WebsiteThemes#ekdgi -->
         <form-single name="ThemeFind" transition="." map="findValues">
             <field name="productStoreId">
                 <default-field title="Store">
@@ -177,6 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WebsiteThemes#ekdgi -->
                         <form-list name="ThemeList" list="themes" skip-form="true" paginate="false">
                             <field name="name">
                                 <default-field title="Theme">

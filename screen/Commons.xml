@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- IronStone Commons, the shared things people work on: root of the app (design-drawers-commons.md §2.1). Authorized
     for BOSS_USERS (every internal user, not ALL_USERS) and ADMIN by BOSS_COMMONS in data/BossSetupData01GroupsAndLaunchers.xml. -->
+<!-- hemp: mr-boss:outline/CommonsHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Commons" menu-image="sym_o_hub" menu-image-type="icon">
 

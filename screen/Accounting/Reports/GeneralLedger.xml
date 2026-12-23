@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- General ledger (design-accounting §13): the posted lines of each account by currency with a running balance, and with
     comparison dates the same for the comparison period. An account or entry opens its detail with the report's options,
     and comes back to the report. -->
+<!-- hemp: mr-boss:outline/LedgerReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="General ledger"
         default-menu-index="3"
@@ -100,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="Results" condition="organizationPartyId">
             <widgets>
                 <label text="No posted entries match these options." type="p" condition="!reportRows.length"/>
+                <!-- hemp: mr-boss:outline/LedgerReports#e2met -->
                 <form-list name="ReportRows"
                         list="reportRows"
                         skip-form="true"
@@ -178,6 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <widgets>
                         <label text="Comparison period ${comparisonPeriodText}" type="h6"/>
                         <label text="No posted entries in the comparison period." type="p" condition="!comparisonRows.length"/>
+                        <!-- hemp: mr-boss:outline/LedgerReports#e2met -->
                         <form-list name="ComparisonRows"
                                 list="comparisonRows"
                                 extends="ReportRows"

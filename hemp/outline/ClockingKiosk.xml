@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Clocking in and out" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>On an employee's own device, or at a shared one by the door that shows nothing but this.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/ClockingKiosk.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/Clock.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/BadgePrint.xml"/>
+    <section id="s53oc" title="Clocking in and out">
+        <element id="e56q7" kind="table" label="Clock in">
+            <shows>the way from the + of every page to the user's own clock, if clocking is on for their
+                employment</shows>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
+            <link type="target" ref="outline/PeopleSelfService"/>
+        </element>
+        <element id="e7zok" kind="form" label="Badge, PIN">
+            <interaction>the badge scanned or its number typed, the person's own PIN, and in or out</interaction>
+            <response>it works only on a device the administrator registered for clocking; after wrong PINs the
+                badge is locked for a while, and after many in a day until human resources give a new PIN or
+                badge</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ClockingKiosk.xml#IdentifyAndClock"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ClockingKiosk.xml#punch:any"/>
+        </element>
+        <element id="ec7md" kind="label" label="Clocking badge">
+            <shows>the badge with a barcode and its number, once</shows>
+            <response>only who issued it can print it, within fifteen minutes; a lost badge is replaced by another
+                one</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#abqux"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/BadgePrint.xml#print:post"/>
+        </element>
+    </section>
+</screen-outline>

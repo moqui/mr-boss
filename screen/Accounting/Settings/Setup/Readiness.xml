@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     to accounts not in the chart, the WIP and transfer accounts, the exchange rates of open documents in other currencies,
     sales tax,
     bank accounts, the paused past due email job, the balanced opening balances and the open items' tie-out. -->
+<!-- hemp: mr-boss:outline/AccountingSetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Readiness"
         default-menu-index="4"
@@ -48,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-header title="Readiness"/>
             <box-body-nopad>
                 <label text="${summaryText}" type="p" style="q-pa-md text-weight-medium"/>
+                <!-- hemp: mr-boss:outline/AccountingSetup#ep9jh -->
                 <form-list name="SetupReadiness" list="readinessRows" skip-form="true" paginate="false">
                     <field name="label">
                         <default-field title="Check">

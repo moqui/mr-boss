@@ -12,7 +12,9 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductFacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Variants &amp; features" default-menu-index="2">
+    <!-- hemp: mr-boss:outline/ProductFacts#e0tm1 -->
     <transition name="newFeature">
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#Feature" in-map="{createOnly:true,productId:productId,productFeatureId:newProductFeatureId,description:newFeatureDescription,productFeatureTypeEnumId:productFeatureTypeEnumId,ownerPartyId:ownerPartyId,applTypeEnumId:newApplTypeEnumId}"/>
@@ -22,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductFacts#e0tm1 -->
     <transition name="storeRow">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'feature'})"/>
@@ -31,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductFacts#e0tm1 -->
     <transition name="updateApplication">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{operation:'update',kind:'feature'})"/>
@@ -53,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="CreateFeature" condition="canEdit">
                             <widgets>
                                 <container-dialog id="CreateAndApplyFeature" button-text="Create and apply feature" title="New feature for this product" width="640">
+                                    <!-- hemp: mr-boss:outline/ProductFacts#e0tm1 -->
                                     <form-single name="NewFeature" transition="newFeature">
                                         <field name="productId">
                                             <default-field>
@@ -104,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Variants"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/ProductFacts#eao6g -->
                                 <form-list name="Variants" list="detail.variantRows" skip-form="true" paginate="false">
                                     <field name="productId">
                                         <header-field title="Product"/>
@@ -120,6 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-list>
                             </box-body>
                         </container-box>
+                        <!-- hemp: mr-boss:outline/ProductFacts#e0tm1 -->
                         <form-list name="FeaturesRows" list="detail.featureRows" skip-form="true" paginate="false">
                             <field name="productFeatureId">
                                 <header-field title="Feature"/>
@@ -160,6 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditFeatures" button-text="Edit" icon="sym_o_edit" title="Edit feature application" width="640">
+                                        <!-- hemp: mr-boss:outline/ProductFacts#e0tm1 -->
                                         <form-single name="EditFeatures" transition="updateApplication">
                                             <field name="productId">
                                                 <default-field>
@@ -217,6 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="FeaturesEditor" condition="canEdit">
                             <widgets>
                                 <container-dialog id="AddFeatures" button-text="Apply feature" icon="sym_o_add" title="Apply a feature" width="640">
+                                    <!-- hemp: mr-boss:outline/ProductFacts#e0tm1 -->
                                     <form-single name="AddFeatures" transition="storeRow">
                                         <field name="productId">
                                             <default-field>

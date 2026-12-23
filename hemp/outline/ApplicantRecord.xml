@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Applicant" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One application. A recruiter sees all of it; who takes part in an interview sees the name, the
+        opening, the files shared with them and their own scorecard.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/InterviewsCalendar.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/InterviewsCalendarTui.xml"/>
+    <section id="sqmaq" title="Application">
+        <element id="et6vi" kind="form" label="Application, Edit">
+            <link type="designs" ref="mr-mantle:story/HirePeople#ahnbv"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#Facts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#EditApplication"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#storeApplication:any"/>
+        </element>
+        <element id="e6z1j" kind="form" label="Move to stage">
+            <interaction>the next stage, or refused or withdrawn with the reason</interaction>
+            <response>the reason is kept; the applicant hears of it only if the recruiter writes to them</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ahnbv"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aqtpr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#MoveStage"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#moveStage:any"/>
+        </element>
+        <element id="e5x32" kind="form" label="Files, Shared with the panel">
+            <interaction>the files that those who take part in an interview may read</interaction>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ahnbv"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#SharePanelFiles"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#PanelFiles"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#sharePanelFiles:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#applicationFile:any"/>
+        </element>
+    </section>
+    <section id="svels" title="Interviews">
+        <element id="eaf0v" kind="form" label="Schedule interview">
+            <interaction>when and how long, with whom, a room, another place or a video call, the scorecard, and
+                whether the applicant is invited too</interaction>
+            <response>it is in the calendars of those who take part and the room is booked; if the room is not free,
+                the interview is not made</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aa8nz"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#ScheduleInterview"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#scheduleInterview:any"/>
+        </element>
+        <element id="es6yv" kind="table" label="Interviews">
+            <shows>each with who takes part and how many scorecards are in; and an invitation that did not go
+                out</shows>
+            <interaction>another time or place, called off with the reason, or the invitation sent again</interaction>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aa8nz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#Interviews"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#ChangeInterview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#CancelInterview"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#changeInterview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#cancelInterview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#sendInterviewInvitations:any"/>
+        </element>
+        <element id="etqxs" kind="form" label="Scorecard">
+            <interaction>the questions answered, once</interaction>
+            <response>only the recruiters read it besides who wrote it</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aaahh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#ScorecardList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#submitScorecard:any"/>
+        </element>
+        <element id="ei7ww" kind="table" label="Interviews calendar">
+            <shows>the interviews the user takes part in, and for recruiters all of their employers, to read; in a
+                terminal those of two weeks</shows>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aa8nz"/>
+            <link type="target" ref="outline/CalendarView"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/InterviewsCalendar.xml#calendarSetup:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/InterviewsCalendar.xml#calendarEvents:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/InterviewsCalendar.xml#eventSummary:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/InterviewsCalendarTui.xml#InterviewAgenda"/>
+        </element>
+    </section>
+    <section id="srwu1" title="Offer">
+        <element id="eb3p6" kind="form" label="Create offer">
+            <interaction>the position, first day and until when the offer holds</interaction>
+            <response>one open offer at a time; a draft is made, and the application moves to Offer</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm"/>
+            <link type="target" ref="outline/JobOffer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#CreateOffer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#Offers"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/ApplicantDetail.xml#createOffer:any"/>
+        </element>
+    </section>
+</screen-outline>

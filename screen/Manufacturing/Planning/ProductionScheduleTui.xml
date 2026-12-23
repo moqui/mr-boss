@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     commands: Move (a form with the operation, the work center, the start and the end) previews the move, whose box then
     applies it, asks a supervisor for an override or unschedules the operation (template/ManufacturingSchedule.xml); Show
     conflicts lists every conflict; a supervisor decides the override requests. Read-only users have the table only. -->
+<!-- hemp: mr-boss:outline/ProductionSchedule -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Production schedule" default-menu-include="false">
 
@@ -90,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row q-gutter-sm">
                     <container-dialog id="ScheduleTuiMoveDialog" button-text="Move" icon="sym_o_move_down" width="640" title="Move operation"
                             condition="canSchedule &amp;&amp; operationOptions.length">
+                        <!-- hemp: mr-boss:outline/ProductionSchedule#e8aor -->
                         <form-single name="ScheduleTuiMove" transition="previewMove" map="moveDefaults">
                             <field name="moveOperationId">
                                 <default-field title="Operation">
@@ -112,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                     <container-dialog id="ScheduleTuiDecideDialog" button-text="Decide override" icon="sym_o_approval" width="600"
                             title="Decide an override request" condition="decidable.length">
+                        <!-- hemp: mr-boss:outline/ProductionSchedule#etw95 -->
                         <form-single name="ScheduleTuiDecide" transition="decideOverride" map="decideDefaults">
                             <field name="scheduleChangeId">
                                 <default-field title="Request">
@@ -138,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Override requests"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ProductionSchedule#etw95 -->
                                 <form-list name="ScheduleTuiRequestList" list="requestRows" skip-form="true" paginate="false">
                                     <field name="operationName"><default-field title="Operation"><display/></default-field></field>
                                     <field name="toFacilityName"><default-field title="To"><display/></default-field></field>
@@ -156,6 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Conflicts"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ProductionSchedule#e46iu -->
                                 <form-list name="ScheduleTuiConflictList" list="conflictRows" skip-form="true" paginate="false">
                                     <field name="operationName"><default-field title="Operation"><display/></default-field></field>
                                     <field name="centerName"><default-field title="Work center"><display/></default-field></field>
@@ -170,6 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Work centers"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProductionSchedule#e46iu -->
                         <form-list name="ScheduleTuiLanes" list="laneRows" skip-form="true" paginate="false">
                             <field name="facilityName"><default-field title="Work center"><display/></default-field></field>
                             <field name="slotsText"><default-field title="Slots"><display/></default-field></field>
@@ -181,6 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Operations by work center"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProductionSchedule#e46iu -->
                         <form-list name="ScheduleTuiRows" list="scheduleRows" skip-form="true" paginate="false">
                             <field name="centerName"><default-field title="Work center"><display/></default-field></field>
                             <field name="operationName">

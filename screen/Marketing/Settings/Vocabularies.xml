@@ -16,11 +16,13 @@ along with this software (see the LICENSE.md file). If not, see
     dated and ended, never deleted: list types and tracking code types (their enumerations) and the UTM sources, media and content
     codes with their labels, which Sales' UtmSourceMap maps to a lead source. The Marketing administrator's (MARKETING_CONFIGURE;
     mantle.marketing.CampaignServices.store#Vocabulary and find#Vocabulary). -->
+<!-- hemp: mr-boss:outline/MarketingVocabularies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Vocabularies" default-menu-index="4">
     <parameter name="organizationPartyId"/>
     <parameter name="includeEnded"/>
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
+    <!-- hemp: mr-boss:outline/MarketingVocabularies#e9vuy -->
     <transition name="storeVocabulary">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.store#Vocabulary"
@@ -48,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto">
                 <container-dialog id="AddValueDialog" button-text="Offer a value" icon="sym_o_add" type="primary" title="Offer a value"
                         width="560" condition="found">
+                    <!-- hemp: mr-boss:outline/MarketingVocabularies#e9vuy -->
                     <form-single name="AddValue" transition="storeVocabulary" map="newValues">
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="vocabularyKindEnumId">
@@ -81,6 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/MarketingVocabularies#e9gi5 -->
         <form-single name="VocabularyScope" transition="." map="{organizationPartyId:organizationPartyId, includeEnded:includeEnded}">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -99,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                 condition="found &amp;&amp; !vocabularyList.length"/>
         <section name="VocabularySection" condition="vocabularyList.length">
             <widgets>
+                <!-- hemp: mr-boss:outline/MarketingVocabularies#e9gi5 -->
                 <form-list name="Vocabulary" list="vocabularyList" skip-form="true" paginate="false">
                     <field name="kindText"><default-field title="Kind"><display/></default-field></field>
                     <field name="value"><default-field title="Value"><display/></default-field></field>
@@ -109,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field title="">
                             <container-dialog id="EndValue_${marketingVocabularyId}" button-text="End" icon="sym_o_block" title="End ${label}"
                                     width="440" condition="current">
+                                <!-- hemp: mr-boss:outline/MarketingVocabularies#ekqcj -->
                                 <form-single name="EndValue" transition="storeVocabulary"
                                         map="{organizationPartyId:organizationPartyId, marketingVocabularyId:marketingVocabularyId}">
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>

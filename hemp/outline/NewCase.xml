@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="New case" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A case recorded for a customer who called, wrote or is on the spot.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases/NewCase.xml"/>
+    <section id="stz9o" title="New case">
+        <element id="enu4g" kind="form" label="Customer and type">
+            <interaction>the customer by name, number, email or phone; the kind of case and what it is
+                about</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ail00"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#CaseIdentity"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#identify:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#customerSearch:any"/>
+        </element>
+        <element id="e1i05" kind="table" label="Is this one of them?">
+            <shows>the open cases the customer has already</shows>
+            <interaction>one of them opened, or the new one described below</interaction>
+            <link type="designs" ref="story/AnswerCustomers#amckn"/>
+            <link type="target" ref="outline/CaseRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#DuplicateCases"/>
+        </element>
+        <element id="e28n4" kind="table" label="Articles that may answer it">
+            <shows>articles that match the subject, those in the customer's language first; drafts and internal ones
+                say so</shows>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+            <link type="target" ref="outline/KnowledgePages"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#SuggestedArticles"/>
+        </element>
+        <element id="e9gw8" kind="form" label="The case">
+            <interaction>subject, description, queue, priority, how the customer got in touch, who takes it, and
+                what the template of the queue or kind asks for</interaction>
+            <response>the case opens; if nobody was named, the rules of its queue may give it to someone; else it
+                waits until someone takes it</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ail00"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a4net"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#SubmitCase"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/NewCase.xml#createCase:any"/>
+        </element>
+        <element id="ebvu5" kind="link" label="New claim">
+            <response>a case of a product that failed opens as a warranty claim, with its serial number, sale and
+                fault</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="target" ref="outline/WarrantyClaim"/>
+        </element>
+    </section>
+</screen-outline>

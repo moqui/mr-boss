@@ -16,11 +16,13 @@ along with this software (see the LICENSE.md file). If not, see
     contacts (only you see them, into one of your books) or directory contacts (contact admins; into a shared book, or none),
     the target book, groups to add to every contact (existing ones and new names), the file's own groups, and what to do with
     a row that matches an existing contact (skip, update, or create anyway). saveOptions keeps them in the import's draft. -->
+<!-- hemp: mr-boss:outline/ContactImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Options" default-menu-index="3" server-static="qvt" menu-image="sym_o_tune" menu-image-type="icon">
 
     <parameter name="importId"/>
 
+    <!-- hemp: mr-boss:outline/ContactImport#eutxd -->
     <transition name="saveOptions">
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
@@ -70,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
         <section name="OptionsForm" condition="hasDraft"><widgets>
             <container-box><box-header title="Where and how"/><box-body>
+                <!-- hemp: mr-boss:outline/ContactImport#eutxd -->
                 <form-single name="ImportOptions" transition="saveOptions" map="options">
                     <field name="importId"><default-field><hidden/></default-field></field>
                     <field name="asPersonal"><conditional-field condition="isContactAdmin" title="Import as">

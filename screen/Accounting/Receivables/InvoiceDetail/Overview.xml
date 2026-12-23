@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- InvoiceDetail's Overview tab: the invoice's facts and the emails that sent it. It reads the invoice when the client
     loads the tab alone. -->
+<!-- hemp: mr-boss:outline/CustomerInvoice -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview"
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Overview"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/CustomerInvoice#e0mzs -->
                         <form-single name="FinanceInvoiceOverview" transition="." map="receivable">
                             <field name="fromName">
                                 <default-field title="From">
@@ -83,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Delivery outcomes"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/CustomerInvoice#ebwr0 -->
                                 <form-list name="InvoiceDeliveries"
                                         list="receivable.deliveryRecipients"
                                         skip-form="true"

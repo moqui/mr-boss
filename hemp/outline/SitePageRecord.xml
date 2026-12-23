@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Page of a site" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail/PageContent.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail/PageText.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail/PageRoute.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail/PagePublication.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PageDetail/PageHistory.xml"/>
+    <section id="sus0i" title="Page of a site">
+        <element id="e8m3d" kind="form" label="Content, Text">
+            <interaction>written as it will look, or as plain text</interaction>
+            <response>saving makes a version and changes nothing on the site</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageContent.xml#savePage:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageText.xml#PageTextForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageText.xml#saveText:any"/>
+        </element>
+        <element id="e66d8" kind="form" label="Route and SEO">
+            <interaction>title and address, and what search engines and shared links show</interaction>
+            <response>on a published page the change shows at once</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageRoute.xml#PageRouteForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageRoute.xml#saveRoute:any"/>
+        </element>
+        <element id="erjny" kind="form" label="Request review, Review">
+            <interaction>for a landing page: asked for this version, and approved or refused with a reason</interaction>
+            <response>publishing does not wait for it</response>
+            <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail.xml#RequestReview"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail.xml#requestPageReview:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail.xml#DecideReview"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail.xml#decidePageReview:any"/>
+        </element>
+        <element id="efery" kind="form" label="Publish">
+            <interaction>the version, now or from a day on, and until when</interaction>
+            <response>at its time the site shows it; one that waits can be cancelled</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PagePublication.xml#PublishPageForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PagePublication.xml#publishPage:any"/>
+        </element>
+        <element id="e0kkf" kind="form" label="Withdraw">
+            <shows>the menus that lead to the page</shows>
+            <response>the site no longer shows it</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PagePublication.xml#WithdrawPageForm"/>
+        </element>
+        <element id="ex0xj" kind="table" label="Versions, Publication activity">
+            <shows>each version, and what was published or withdrawn when, by whom and why</shows>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aez94"/>
+            <link type="designs" ref="framework:story/FilesAndPages#acv9h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageHistory.xml#PageVersions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageHistory.xml#PageActivity"/>
+        </element>
+    </section>
+</screen-outline>

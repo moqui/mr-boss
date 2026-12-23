@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Source requests" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>From approved requests to draft orders, for buyers.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml"/>
+    <link type="code" file="template/PurchasingSourcingRfq.xml"/>
+    <section id="sztxx" title="Source requests">
+        <element id="e9kwc" kind="table" label="Request lines">
+            <shows>each line with what is left to order, its supplier, and whether it is ready or why not</shows>
+            <interaction>a supplier chosen, or for a customer's order one that ships to the customer</interaction>
+            <link type="designs" ref="story/SourceSupplies#aw7z4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#SourceDemand"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#ChooseSourceSupplier"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#DropShipSource"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#chooseSupplier:any"/>
+        </element>
+        <element id="ef6ln" kind="table" label="Supplier groups">
+            <shows>the order each supplier would get, with lines, quantity and amount; afterwards the order made, or
+                why it was not</shows>
+            <link type="designs" ref="story/SourceSupplies#as52w"/>
+            <link type="designs" ref="story/SourceSupplies#aosgz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#SourceGroups"/>
+        </element>
+        <element id="e2fc8" kind="button" label="Create purchase orders">
+            <response>a draft for each supplier, each on its own; the same button tries only the failed ones again,
+                and nothing is ordered twice</response>
+            <link type="designs" ref="story/SourceSupplies#as52w"/>
+            <link type="designs" ref="story/SourceSupplies#aosgz"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#convertSourcing:any"/>
+        </element>
+        <element id="e5tac" kind="form" label="Request quotes">
+            <interaction>a name and a date to answer by</interaction>
+            <response>a draft with an item for what is left of each line</response>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#amz1r"/>
+            <link type="target" ref="outline/QuoteRequests"/>
+        </element>
+    </section>
+</screen-outline>

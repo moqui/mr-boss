@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Dealings with a supplier" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The tabs of a supplier's page that list what is going on with it; each line opens its record in the
+        same app.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/PurchasingQuotes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/PurchasingAgreements.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/PurchasingReceipts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/PurchasingReturns.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/Bills.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/Receiving.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/SubcontractOrders.xml"/>
+    <section id="s9arg" title="Dealings with a supplier">
+        <element id="emfm9" kind="table" label="Quotes">
+            <shows>the requests for quotes it is invited to, and the quotes it gave</shows>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#amz1r"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#aipta"/>
+            <link type="target" ref="outline/SupplierQuote"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingQuotes.xml#SupplierRfqRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingQuotes.xml#SupplierQuoteRows"/>
+        </element>
+        <element id="e629h" kind="table" label="Agreements">
+            <shows>each agreement with its dates, its limit, and what is ordered of it already</shows>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#ash3f"/>
+            <link type="target" ref="outline/PurchasingAgreement"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingAgreements.xml#SupplierAgreementRows"/>
+        </element>
+        <element id="enny5" kind="table" label="Receipts &amp; quality">
+            <shows>each order line with what is expected, received, accepted, rejected and held, and the
+                inspections</shows>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#aldh6"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924"/>
+            <link type="target" ref="outline/PurchaseReceipts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingReceipts.xml#SupplierPurchaseReceipts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingReceipts.xml#SupplierPurchaseInspections"/>
+        </element>
+        <element id="e1qwr" kind="table" label="Returns">
+            <shows>each return with what was sent and how it was credited or replaced</shows>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
+            <link type="target" ref="outline/SupplierReturn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingReturns.xml#SupplierReturnRows"/>
+        </element>
+        <element id="elol8" kind="table" label="Bills">
+            <shows>what is open, held and unpaid, and each bill with what holds it</shows>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="designs" ref="story/SourceSupplies#a8hyq"/>
+            <link type="target" ref="outline/InvoiceRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Bills.xml#SupplierBillRows"/>
+        </element>
+        <element id="e0ue0" kind="table" label="Receiving">
+            <shows>in Warehouse, its open orders, what came, what was rejected and why, without prices</shows>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#am55b"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Receiving.xml#SupplierOrders"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Receiving.xml#SupplierReceipts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Receiving.xml#SupplierRejections"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Receiving.xml#SupplierReturns"/>
+        </element>
+        <element id="e3b7j" kind="table" label="Subcontract orders">
+            <shows>in Manufacturing, the operations it does for the organization, with their orders</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/SubcontractOrders.xml#SupplierSubcontracts"/>
+        </element>
+    </section>
+</screen-outline>

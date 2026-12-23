@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     case received at a time with a priority is due, on the calendar's working hours less holidays, with a pause. The
     calendars, agreements and bands come from ironstone.customerservice.ConfigurationServices.get#ServiceLevelSettings;
     working hours are kept on AgentTeams and in Commons. An open case keeps the row it began with. -->
+<!-- hemp: mr-boss:outline/ServiceLevels -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Service levels" default-menu-index="7">
     <parameter name="organizationPartyId"/>
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/ServiceLevels#exb05 -->
     <transition name="savePolicy">
         <actions>
             <!-- the targets of the four priority bands, from the form's fields (business minutes) -->
@@ -50,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ServiceLevels#er2ac -->
     <transition name="endPolicy">
         <actions>
             <service-call name="mantle.request.SlaServices.save#Policy"
@@ -59,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ServiceLevels#e76tk -->
     <transition name="simulate">
         <default-response url=".">
             <parameter name="organizationPartyId"/><parameter name="simulatePolicyId"/><parameter name="receivedDate"/>
@@ -118,6 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto">
                         <container-dialog id="NewPolicy" button-text="New policy" icon="sym_o_add" type="primary" width="900"
                                 title="New service level policy" condition="can.policyEdit">
+                            <!-- hemp: mr-boss:outline/ServiceLevels#exb05 -->
                             <form-single name="NewPolicyForm" transition="savePolicy" map="newValues">
                                 <field name="serviceLevelPolicyId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -234,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <status-chip text="${policy.state}" color="${policy.stateColor}"/>
                                 <container-dialog id="ChangePolicy_${policy.serviceLevelPolicyId}" button-text="${policy.state == 'Draft' ? 'Edit draft' : 'Change from a date'}"
                                         icon="sym_o_edit" width="900" title="${policy.policyName}" condition="can.policyEdit">
+                                    <!-- hemp: mr-boss:outline/ServiceLevels#exb05 -->
                                     <form-single name="ChangePolicyForm" transition="savePolicy" extends="NewPolicyForm" map="policy.values"/>
                                 </container-dialog>
                                 <link url="endPolicy" text="End" icon="sym_o_event_busy" link-type="hidden-form-link" btn-type="danger"
@@ -242,6 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         confirmation="End the policy ${policy.policyName} now? Open cases keep their clocks."/>
                             </box-toolbar>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/ServiceLevels#er2ac -->
                                 <form-single name="PolicyFacts" map="policy">
                                     <field name="conditionText"><default-field title="Applies to"><display/></default-field></field>
                                     <field name="calendarText"><default-field title="Calendar"><display/></default-field></field>
@@ -249,6 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="holdText"><default-field title="Pauses"><display/></default-field></field>
                                     <field name="reopenText"><default-field title="A reopen"><display/></default-field></field>
                                 </form-single>
+                                <!-- hemp: mr-boss:outline/ServiceLevels#er2ac -->
                                 <form-list name="PolicyTargets" list="policy.targets" skip-form="true" paginate="false">
                                     <field name="bandText"><default-field title="Priority"><display/></default-field></field>
                                     <field name="firstResponseText"><default-field title="First response"><display/></default-field></field>
@@ -273,6 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="When would a case be due?"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/ServiceLevels#e76tk -->
                                 <form-single name="SlaSimulation" transition="simulate" map="simValues">
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                     <field name="simulatePolicyId">
@@ -312,6 +321,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label text="${sim.policyName}, ${sim.bandText}: received ${sim.receivedText}, on ${sim.calendarText} (${sim.hoursText})"
                                                 type="p" style="text-body2"/>
                                         <label text="${sim.explanation}" type="p" style="text-warning" condition="sim.explanation"/>
+                                        <!-- hemp: mr-boss:outline/ServiceLevels#e76tk -->
                                         <form-list name="SimulatedClocks" list="sim.clocks" skip-form="true" paginate="false">
                                             <field name="label"><default-field title="Clock"><display/></default-field></field>
                                             <field name="targetText"><default-field title="Target"><display/></default-field></field>
@@ -323,6 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <column><field-ref name="dueText"/><field-ref name="warningText"/></column>
                                             </columns>
                                         </form-list>
+                                        <!-- hemp: mr-boss:outline/ServiceLevels#e76tk -->
                                         <form-list name="SimulatedHolidays" list="sim.holidays" skip-form="true" paginate="false">
                                             <field name="name"><default-field title="Holiday"><display/></default-field></field>
                                             <field name="fromText"><default-field title="From"><display/></default-field></field>

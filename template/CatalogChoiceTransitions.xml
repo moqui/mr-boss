@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- The server-search options of the catalog drop-downs: the Products screens include this transition (transition-include)
     and name the choice, the search term and the selected value. search#CatalogChoices applies the catalog owner scope. -->
+<!-- hemp: mr-boss:outline/ProductRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="choices" read-only="true">
         <actions>

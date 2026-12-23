@@ -18,8 +18,10 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.work.CalendarServices.store#CalendarHolidays, which an editor of the calendar, a holder of WORKING_HOURS_EDIT, or for
     a work center's calendar a resource administrator (METHOD_RESOURCES, BOSS_MANUFACTURING_RESOURCE_ADMIN) may use; a post that leaves holidayCategoryId out keeps it, an empty one clears it. A calendar that names none stops on the
     organization's holidays only. -->
+<!-- hemp: mr-boss:outline/ProductionSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work calendars" default-menu-index="3">
+    <!-- hemp: mr-boss:outline/ProductionSettings#ei4uh -->
     <transition name="storeHolidays">
         <actions>
             <service-call name="mantle.work.CalendarServices.store#CalendarHolidays"
@@ -41,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <label type="p" style="q-px-sm q-pt-sm text-caption m-muted q-mb-none"
                         text="A work center's production clock stops on its organization's holidays, and on those of the People holiday calendar its calendar follows."/>
+                <!-- hemp: mr-boss:outline/ProductionSettings#ei4uh -->
                 <form-list name="WorkCalendars" list="calendarList" skip-form="true" paginate="false">
                     <field name="calendarName"><default-field title="Calendar"><display/></default-field></field>
                     <field name="hoursText"><default-field title="Working hours"><display/></default-field></field>
@@ -51,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="Holidays_${calendarId}" button-text="Holidays" icon="sym_o_event_busy" width="480"
                                     title="Holidays of ${calendarName}" disable-condition="!canChange"
                                     disable-message="Needs edit on this calendar, working hours administration, or resource administration of its work centers.">
+                                <!-- hemp: mr-boss:outline/ProductionSettings#ei4uh -->
                                 <form-single name="HolidaysForm" transition="storeHolidays"
                                         map="{calendarId:calendarId, calendarName:calendarName, holidayCategoryId:holidayCategoryId}">
                                     <field name="calendarId"><default-field><hidden/></default-field></field>

@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     them cases, the most open cases, a substitute, the calendar of their hours), effective-dated beside the membership, over
     ironstone.customerservice.AssignmentServices.get#TeamParticipation and kept through save#ServiceTeamMember (participation),
     which also keeps the team's user group (its saved replies' audience) in step with its members. -->
+<!-- hemp: mr-boss:outline/ServiceQueues -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Agent teams" default-menu-index="3">
     <parameter name="organizationPartyId"/>
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ServiceQueues#eripc -->
     <transition name="saveTeam">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceTeam"
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ServiceQueues#examg -->
     <transition name="saveHours">
         <actions>
             <!-- the time fields' HH:mm (Mantle's store#WorkingHours reads H:mm or HH:mm), seconds dropped if a client sends them -->
@@ -63,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Big-Reviews1 3.8: the holidays alone, so the hours stay as they are (around the clock when there are none); a post
         that leaves holidayCategoryId out keeps it, an empty one clears it -->
+    <!-- hemp: mr-boss:outline/ServiceQueues#examg -->
     <transition name="saveHolidays">
         <actions>
             <service-call name="mantle.work.CalendarServices.store#CalendarHolidays"
@@ -82,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ServiceQueues#ejvru -->
     <transition name="saveParticipation">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceTeamMember"
@@ -93,6 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ServiceQueues#eripc -->
     <transition name="saveMember">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceTeamMember"
@@ -132,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto">
                         <container-dialog id="NewTeam" button-text="New team" icon="sym_o_group_add" type="primary" width="480"
                                 title="New service team" condition="can.policyEdit">
+                            <!-- hemp: mr-boss:outline/ServiceQueues#eripc -->
                             <form-single name="NewTeamForm" transition="saveTeam" map="{organizationPartyId:cfgOrganizationPartyId}">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="teamName"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -158,6 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="TeamHours_${team.teamPartyId}" button-text="Working hours" icon="sym_o_schedule"
                                         width="560" title="Working hours of ${team.teamName}" condition="team.canChange">
+                                    <!-- hemp: mr-boss:outline/ServiceQueues#examg -->
                                     <form-single name="TeamHoursForm" transition="saveHours"
                                             map="Object.assign({organizationPartyId:cfgOrganizationPartyId}, team.hoursValues)">
                                         <field name="teamPartyId"><default-field><hidden/></default-field></field>
@@ -190,6 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="TeamHolidays_${team.teamPartyId}" button-text="Holidays" icon="sym_o_event_busy"
                                         width="480" title="Holidays of ${team.teamName}" condition="team.canChange">
+                                    <!-- hemp: mr-boss:outline/ServiceQueues#examg -->
                                     <form-single name="TeamHolidaysForm" transition="saveHolidays"
                                             map="{teamPartyId:team.teamPartyId, organizationPartyId:cfgOrganizationPartyId,
                                                 holidayCategoryId:team.hoursValues.holidayCategoryId}">
@@ -205,6 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="AddMember_${team.teamPartyId}" button-text="Add member" icon="sym_o_person_add"
                                         width="480" title="Add a member to ${team.teamName}" condition="team.canChange">
+                                    <!-- hemp: mr-boss:outline/ServiceQueues#eripc -->
                                     <form-single name="AddMemberForm" transition="saveMember"
                                             map="{teamPartyId:team.teamPartyId, roleTypeId:'Agent', organizationPartyId:cfgOrganizationPartyId}">
                                         <field name="teamPartyId"><default-field><hidden/></default-field></field>
@@ -225,6 +235,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </box-toolbar>
                             <box-body-nopad>
                                 <label type="p" style="q-px-sm q-pt-sm text-caption m-muted q-mb-none" text="Working hours: ${team.hoursText}"/>
+                                <!-- hemp: mr-boss:outline/ServiceQueues#eripc -->
                                 <form-list name="TeamMembers" list="team.members" skip-form="true" paginate="false">
                                     <field name="name"><default-field title="Member"><display/></default-field></field>
                                     <field name="roleText"><default-field title="Role"><display/></default-field></field>
@@ -236,6 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <!-- P5: TeamParticipation -->
                                             <container-dialog id="Participation_${teamPartyId}_${partyId}" button-text="Participation" icon="sym_o_tune"
                                                     width="560" title="How ${name} takes cases" condition="canChange">
+                                                <!-- hemp: mr-boss:outline/ServiceQueues#ejvru -->
                                                 <form-single name="ParticipationForm" transition="saveParticipation"
                                                         map="{teamPartyId:teamPartyId, partyId:partyId, partyName:name, organizationPartyId:organizationPartyId,
                                                             assignmentEligible:(assignmentEligible || 'Y'), maxActiveCases:(maxActiveCases || ''),

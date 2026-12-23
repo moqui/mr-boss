@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Case types, statuses and tags" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/CaseTypes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml"/>
+    <section id="s6214" title="Case types, statuses and tags">
+        <element id="egl5x" kind="table" label="Case types">
+            <interaction>which kinds of request are cases, what customers call them, and the queue and priority each
+                starts with</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#ad0ca"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#ar82d"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTypes.xml#ServiceTypes"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTypes.xml#EditTypeForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTypes.xml#saveType:any"/>
+        </element>
+        <element id="eyctc" kind="table" label="Statuses">
+            <shows>the word for each status that colleagues see, and the one customers see</shows>
+            <response>organizations with the same workflow share it</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#arj4y"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#CaseStatusMap"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#EditMappingForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#saveMapping:any"/>
+        </element>
+        <element id="ehn85" kind="table" label="Moves">
+            <interaction>from which status to which a case may go, and whether that needs a resolution, a reason or
+                a manager</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#arj4y"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#CaseTransitionPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#NewMoveForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#saveMove:any"/>
+        </element>
+        <element id="ebipn" kind="table" label="Case tags">
+            <interaction>one added, renamed, retired or brought back</interaction>
+            <response>a retired tag is not offered any more, and cases that have it keep it</response>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#CaseTagList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#AddTagForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#RenameTagForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#saveTag:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#retireTag:any"/>
+        </element>
+    </section>
+</screen-outline>

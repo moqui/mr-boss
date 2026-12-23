@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     calendar from the estimated start to the due date. The Selection releases, holds or cancels the selected runs after a
     confirmation (batch#ProductionAction), naming each run that is blocked or failed. New work order opens NewWorkOrder for a
     planner. -->
+<!-- hemp: mr-boss:outline/WorkOrderList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work orders" default-menu-include="false">
     <parameter name="text"/>
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <!-- a card moved to another status column: the run's transition to it, at the card's revision (a second drop of the same
         move answers the first) -->
+    <!-- hemp: mr-boss:outline/WorkOrderList#evgdf -->
     <transition name="moveCard">
         <actions>
             <script><![CDATA[
@@ -59,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the selected runs (selectedIds) and the action, a result per run -->
+    <!-- hemp: mr-boss:outline/WorkOrderList#egqjp -->
     <transition name="bulkAction">
         <actions>
             <set field="workEffortIds" from="Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(',').filter(Boolean)"/>
@@ -128,10 +131,12 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/WorkOrderList#eojlb -->
                 <form-list name="WorkOrderList" list="orderRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true" views="list,board,calendar" show-csv-button="true">
                     <row-selection id-field="workEffortId" parameter="selectedIds" list-mode="true" condition="canPlan || canSupervise">
                         <action>
+                            <!-- hemp: mr-boss:outline/WorkOrderList#egqjp -->
                             <form-single name="BulkRelease" transition="bulkAction">
                                 <field name="bulk" from="'release'"><default-field><hidden/></default-field></field>
                                 <field name="bulkKey" from="bulkKey"><default-field><hidden/></default-field></field>
@@ -144,6 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </action>
                         <action>
                             <dialog button-text="Hold" button-icon="sym_o_pause_circle" title="Hold the selected work orders"/>
+                            <!-- hemp: mr-boss:outline/WorkOrderList#egqjp -->
                             <form-single name="BulkHold" transition="bulkAction">
                                 <field name="bulk" from="'hold'"><default-field><hidden/></default-field></field>
                                 <field name="bulkKey" from="bulkKey"><default-field><hidden/></default-field></field>
@@ -165,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </action>
                         <action>
                             <dialog button-text="Cancel" button-icon="sym_o_cancel" title="Cancel the selected work orders"/>
+                            <!-- hemp: mr-boss:outline/WorkOrderList#egqjp -->
                             <form-single name="BulkCancel" transition="bulkAction">
                                 <field name="bulk" from="'cancel'"><default-field><hidden/></default-field></field>
                                 <field name="bulkKey" from="bulkKey"><default-field><hidden/></default-field></field>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Connections of the suite" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Payment providers, carriers, tax services, other systems and printers. For those who manage
+        connections; an app chooses among them and never sees their secrets.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Integrations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Integrations/Connections.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Integrations/ConnectionDetail.xml"/>
+    <section id="slstl" title="Connections of the suite">
+        <element id="eiqh6" kind="table" label="Connections">
+            <shows>each with its kind and state, and for a payment provider the organizations that may use it</shows>
+            <link type="designs" ref="tools:story/ConnectSystems#ac2ac"/>
+            <link type="target" ref="tools:outline/Connections"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Integrations/Connections.xml#ConnectionFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Integrations/Connections.xml#ConnectionList"/>
+        </element>
+        <element id="euap1" kind="form" label="Configuration, Test, Enable">
+            <link type="designs" ref="tools:story/ConnectSystems#ac2ac"/>
+            <link type="designs" ref="tools:story/ConnectSystems#a0c8g"/>
+            <link type="target" ref="tools:outline/Connections"/>
+        </element>
+        <element id="eaqzu" kind="form" label="Permit an organization">
+            <interaction>an organization the user administers, from when and until when; or its use ended</interaction>
+            <response>only then Accounting and the online stores can choose the connection. When it ends, payments
+                that were begun are completed through it, and no new ones are taken</response>
+            <link type="designs" ref="story/AdministerSuite#adze4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Integrations/ConnectionDetail.xml#PermitOrganization"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Integrations/ConnectionDetail.xml#OrganizationAvailability"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Integrations/ConnectionDetail.xml#storeAvailability:any"/>
+        </element>
+    </section>
+</screen-outline>

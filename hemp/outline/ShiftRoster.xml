@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Shift roster" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Who works when, by person and day, for one, two or four weeks. A manager plans their reports, human
+        resources anyone of their employers.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/ShiftRoster.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/ShiftRosterTui.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/ShiftRosterPrint.xml"/>
+    <link type="code" file="template/PeopleRoster.xml"/>
+    <section id="sg5a3" title="Shift roster">
+        <element id="ewn99" kind="table" label="Shift roster">
+            <shows>each person's shifts with approved leave and holidays; a draft is marked as one</shows>
+            <interaction>a shift dragged to another time or day</interaction>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRoster.xml#schedule:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRoster.xml#moveShift:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiShifts"/>
+        </element>
+        <element id="ejkvo" kind="form" label="Shift">
+            <shows>what is against it before it is saved: approved leave or another shift at the time; leave only
+                asked for and holidays are a warning</shows>
+            <interaction>the person, begin, end, break and work location</interaction>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiShift"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiFindings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiSave"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#previewShift:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#saveShift:any"/>
+        </element>
+        <element id="ee7s1" kind="form" label="Remove shift">
+            <response>the person is told if the shift was published</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiRemove"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#removeShift:any"/>
+        </element>
+        <element id="ee5bu" kind="button" label="Publish">
+            <response>drafts are checked again; each person is told once of all their shifts, and a shift that
+                cannot be published is named</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRoster.xml#publishShifts:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiPublishForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#publishShifts:any"/>
+        </element>
+        <element id="e762w" kind="link" label="Print">
+            <shows>a table for each week with the hours of each person</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+        </element>
+    </section>
+</screen-outline>

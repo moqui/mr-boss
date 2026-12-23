@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Units and packs" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Units are the same for all organizations, so only an administrator changes them. A pack is a
+        product of its own that contains a quantity of another one.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Units.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Packaging.xml"/>
+    <section id="snah2" title="Units and conversions">
+        <element id="euzbw" kind="table" label="Units">
+            <shows>units by name and type</shows>
+            <interaction>an administrator records or changes one, with the reason</interaction>
+            <link type="designs" ref="story/KeepCatalog#al4o2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#UnitFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#Units"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#UnitMetadata"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Units.xml#storeUnit:any"/>
+        </element>
+        <element id="e0kn2" kind="table" label="Dated conversions">
+            <interaction>a factor that counts from a date</interaction>
+            <response>the earlier factor stays with its dates</response>
+            <link type="designs" ref="story/KeepCatalog#al4o2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#ConversionFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#Conversions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#UnitConversion"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#EndUnitConversion"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Units.xml#storeConversion:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Units.xml#endConversion:any"/>
+        </element>
+        <element id="e44r4" kind="form" label="Preview conversion">
+            <interaction>an amount converted as of a day, without keeping anything</interaction>
+            <link type="designs" ref="story/KeepCatalog#al4o2"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#acdum"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#UnitConversionPreview"/>
+        </element>
+    </section>
+    <section id="sxoyo" title="Product packaging">
+        <element id="emaes" kind="table" label="Product packaging">
+            <shows>each pack with the product and the quantity in it, and what is wrong with it</shows>
+            <interaction>a pack recorded from a date, with its own barcode if it has one</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#acdum"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Packaging.xml#PackagingFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Packaging.xml#Packaging"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Packaging.xml#PackagingFindings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Packaging.xml#ProductPackaging"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Packaging.xml#storePack:any"/>
+        </element>
+        <element id="exy6h" kind="form" label="Resolve a scan">
+            <shows>the product and the quantity it stands for, or all it could stand for</shows>
+            <interaction>a code scanned or typed</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a2tty"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#acdum"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Packaging.xml#PackagingScan"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Packaging.xml#ScanCandidates"/>
+        </element>
+    </section>
+</screen-outline>

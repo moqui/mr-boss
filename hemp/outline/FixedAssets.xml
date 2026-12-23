@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Fixed assets" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What the organization owns and uses for years, with its value on the books. Accounting's page of
+        the stock's value is here with it, as both are about what is owned.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/FixedAssets.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/FixedAssets/FixedAssets.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/FixedAssets/AssetClasses.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Inventory.xml"/>
+    <section id="s2sfo" title="Fixed assets">
+        <element id="erxno" kind="table" label="Fixed assets">
+            <shows>class, cost, depreciation so far, what is left, where it is, and whether it is on the books
+                yet</shows>
+            <interaction>found by class, type, method, location, the day it was acquired, or whether it is still in
+                use</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/EquipmentBook"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/FixedAssets.xml#Assets"/>
+        </element>
+        <element id="eokot" kind="table" label="Asset classes">
+            <interaction>a class with its useful life, what is left at the end, the methods for the books and for
+                tax, and its accounts; a new version from a day on, or its end</interaction>
+            <response>assets on the books already keep what they started with</response>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#aamgk"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/AssetClasses.xml#FindClasses"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/AssetClasses.xml#Classes"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/AssetClasses.xml#AssetClass"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/AssetClasses.xml#ClassVersion"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/AssetClasses.xml#EndClass"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/FixedAssets/AssetClasses.xml#storeClass:any"/>
+        </element>
+        <element id="euzu7" kind="link" label="Run depreciation">
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#aq10d"/>
+            <link type="target" ref="outline/PeriodRuns"/>
+        </element>
+        <element id="ersj3" kind="link" label="Valuation">
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8"/>
+            <link type="target" ref="outline/StockValue"/>
+        </element>
+        <element id="etn6v" kind="link" label="Production cost close">
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a8jtq"/>
+            <link type="target" ref="outline/ProductionCostClose"/>
+        </element>
+    </section>
+</screen-outline>

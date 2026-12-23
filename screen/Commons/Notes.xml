@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     file; the note open is in the URL (wikiPageId, as QuickCreate's note kind links to it). Every read and change goes through
     the JSON transitions below, services of service/ironstone/commons/KnowledgeServices.xml that check the wiki's access rule: the
     notes space is its owner's (restrictView and restrictUpdate), so another user's note is "not found". -->
+<!-- hemp: mr-boss:outline/Notes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Notes" default-menu-index="8" render-modes="vue,qvue,tui" server-static="vue,qvue" menu-image="sym_o_sticky_note_2" menu-image-type="icon">
 
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== Reads ========== -->
 
     <!-- the list: pinned first, then by when changed; text and tag narrow it -->
+    <!-- hemp: mr-boss:outline/Notes#ejnn2 -->
     <transition name="notes" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#NotesList').parameters({text: text || null, tag: tag || null}).call()
@@ -55,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the spaces a note may move to (the user may add pages there) -->
+    <!-- hemp: mr-boss:outline/Notes#ec6p8 -->
     <transition name="moveTargets" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#KnowledgeSetup').call()
@@ -69,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Notes#ewqd3 -->
     <transition name="history" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#History').parameter('wikiPageId', wikiPageId || '').call()
@@ -76,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Notes#ewqd3 -->
     <transition name="diff" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#VersionDiff').parameters({wikiPageId: wikiPageId || '',
@@ -94,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Writes ========== -->
 
+    <!-- hemp: mr-boss:outline/Notes#ed2sr -->
     <transition name="createNote">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.create#Note').parameters({title: title || null, pageText: pageText || null}).call()
@@ -102,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a save of the editor: on idle (no note) or a named version (versionNote) -->
+    <!-- hemp: mr-boss:outline/Notes#ed2sr -->
     <transition name="saveNote">
         <actions><script><![CDATA[
             const page = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId || '', need: 'update'}).call()
@@ -115,6 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Notes#ejnn2 -->
     <transition name="setTags">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.set#PageTags').parameters({wikiPageId: wikiPageId || '', tags: tags || ''}).call()
@@ -122,6 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Notes#ejnn2 -->
     <transition name="setPinned">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.set#PagePinned').parameters({wikiPageId: wikiPageId || '',
@@ -130,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Notes#ed2sr -->
     <transition name="deleteNote">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.KnowledgeServices.delete#Page').parameter('wikiPageId', wikiPageId || '').call()
@@ -138,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- Move to a space: the note becomes a page there, with its history (replayed into a git space) -->
+    <!-- hemp: mr-boss:outline/Notes#ec6p8 -->
     <transition name="moveNote">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.move#Page').parameters({wikiPageId: wikiPageId || '',
@@ -149,6 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Notes#ewqd3 -->
     <transition name="restoreVersion">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.restore#Version').parameters({wikiPageId: wikiPageId || '',
@@ -158,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Notes#ew8vu -->
     <transition name="linkRecord">
         <actions><script><![CDATA[
             // the drop-down's value is entity|id
@@ -171,6 +184,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Notes#ew8vu -->
     <transition name="unlinkRecord">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.KnowledgeServices.unlink#PageRecord').parameters({wikiPageId: wikiPageId || '',

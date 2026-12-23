@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     section-included by the Purchasing branch (template/PurchasingOrderDetail.xml): the purchase request lines the order's
     lines were sourced from (ironstone.purchasing.RequestServices.get#OrderSources), each opening its request, with the
     requirement it covers. Shown only when the order has sources; P12 adds an award. No transition of its own. -->
+<!-- hemp: mr-boss:outline/PurchaseOrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

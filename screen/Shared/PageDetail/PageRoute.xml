@@ -18,8 +18,10 @@ along with this software (see the LICENSE.md file). If not, see
     shape and a page changed since it was read are refused). A published or scheduled page's values are a publication
     (F78): editable with COMMERCE_PUBLISH too, saved against the page's publication revision, live at once on a published
     page with the site's generation advanced; the key fields are in the audit log (History). Others see the values. -->
+<!-- hemp: mr-boss:outline/SitePageRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Route and SEO" default-menu-index="2">
+    <!-- hemp: mr-boss:outline/SitePageRecord#e66d8 -->
     <transition name="saveRoute">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#SitePage"
@@ -48,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="canEdit &amp;&amp; sitePage.state == 'published'"/>
                 <label text="The page is published or scheduled: changing these values needs the publish permission." type="p"
                         style="text-caption" condition="pageIsLive &amp;&amp; pagesCan.themeEdit &amp;&amp; !pagesCan.publish"/>
+                <!-- hemp: mr-boss:outline/SitePageRecord#e66d8 -->
                 <form-single name="PageRouteForm" transition="saveRoute" map="routeValues">
                     <field name="sitePageId"><default-field><hidden/></default-field></field>
                     <field name="expectedLastUpdatedStamp"><default-field><hidden/></default-field></field>

@@ -18,16 +18,19 @@ along with this software (see the LICENSE.md file). If not, see
     handoffs (handed off, failed, waiting). New lead rule (a content author's) picks a lead form without one and opens LeadRuleDetail;
     each row opens its rule. P18: New lead rule also routes an event's registrations or attendances (an offer of one occurrence and its
     trigger), whose leads take the attendee's own name and address. Marketing's own context (`marketing`): the Leads area's `sharedLinks` are Sales'. -->
+<!-- hemp: mr-boss:outline/LeadRules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Lead rules" default-menu-index="3">
     <parameter name="organizationPartyId"/>
     <parameter name="includeEnded"/>
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <!-- New lead rule: the chosen lead form's rule opened (a link: LeadRuleDetail with the publication) -->
+    <!-- hemp: mr-boss:outline/LeadRules#ezyn8 -->
     <transition name="newLeadRule">
         <default-response url="../LeadRuleDetail"><parameter name="publicationId"/></default-response>
     </transition>
     <!-- P18: an event offer's rule opened (LeadRuleDetail with the offer and its trigger) -->
+    <!-- hemp: mr-boss:outline/LeadRules#ezyn8 -->
     <transition name="newEventLeadRule">
         <default-response url="../LeadRuleDetail"><parameter name="eventRegistrationOfferId"/><parameter name="triggerEnumId"/></default-response>
     </transition>
@@ -67,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="!publicationOptions.length"/>
                             <section name="NewLeadRuleSection" condition="publicationOptions.length">
                                 <widgets>
+                                    <!-- hemp: mr-boss:outline/LeadRules#ezyn8 -->
                                     <form-single name="NewLeadRule" transition="newLeadRule">
                                         <field name="publicationId">
                                             <default-field title="Lead form">
@@ -82,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="Or route an event's attendees" type="p" style="text-weight-medium q-mt-md" condition="offerOptions.length"/>
                             <section name="NewEventLeadRuleSection" condition="offerOptions.length">
                                 <widgets>
+                                    <!-- hemp: mr-boss:outline/LeadRules#ezyn8 -->
                                     <form-single name="NewEventLeadRule" transition="newEventLeadRule">
                                         <field name="eventRegistrationOfferId">
                                             <default-field title="Event">
@@ -106,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/LeadRules#ezyn8 -->
                         <form-list name="LeadRuleList" list="ruleList" skip-form="true" paginate="false" header-dialog="true">
                             <field name="leadRuleId"><default-field><hidden/></default-field></field>
                             <field name="organizationPartyId">

@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Stock transactions (design-accounting §13 StockTransactions): an organization's receipts, issues and count variances
     of a fiscal period, each with its facility, product, source, quantity, cost, value and posting, and the totals of each
     kind. mantle.product.InventoryReportServices.run#StockTransactions checks the organization and the period. -->
+<!-- hemp: mr-boss:outline/OpenItemReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Stock transactions"
         default-menu-index="16"
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Stock transactions" type="h5"/>
+        <!-- hemp: mr-boss:outline/OpenItemReports#eymgd -->
         <form-single name="StockTransactionsOptions" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -126,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Choose an organization and a fiscal period, and run the report." type="p" condition="totalRows == null"/>
         <section name="StockResults" condition="totalRows != null">
             <widgets>
+                <!-- hemp: mr-boss:outline/OpenItemReports#eymgd -->
                 <form-list name="StockTotals" list="totalRows" skip-form="true" paginate="false">
                     <field name="kindText">
                         <default-field title="Movements">
@@ -169,6 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
+                <!-- hemp: mr-boss:outline/OpenItemReports#eymgd -->
                 <form-list name="StockMovements"
                         list="movementRows"
                         skip-form="true"

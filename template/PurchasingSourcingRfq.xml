@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     check of each request with the buy capability, and opens it in QuoteRequestDetail to invite suppliers and send it; the
     section PurchasingSourcingRfqRoute (one section-include) offers it on the lines shown. Nothing is sourced until an award
     places a quote. -->
+<!-- hemp: mr-boss:outline/SourceRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="requestQuotes">

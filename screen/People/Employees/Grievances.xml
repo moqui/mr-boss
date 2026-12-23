@@ -19,10 +19,12 @@ along with this software (see the LICENSE.md file). If not, see
     files are attached on the case after filing. Nobody else reads a case: not the employee's manager, not HR, not the
     administrator. The whole screen is opted out of AI (PE-21): an assistant reads and fills nothing here. Every People user's
     and a self-service employee's (its own grant, BOSS_PPL_CASES_SELF). -->
+<!-- hemp: mr-boss:outline/ConfidentialCases -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Grievances" default-menu-index="4" menu-image="sym_o_shield_person" menu-image-type="icon" ai-opt-out="true">
     <parameter name="show"/>
     <parameter name="pageIndex"/>
+    <!-- hemp: mr-boss:outline/ConfidentialCases#ex8o1 -->
     <transition name="fileCase">
         <actions>
             <service-call name="mantle.request.RequestServices.create#PeopleCase" out-map="filed"
@@ -65,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="Raise a confidential concern" condition="canFile">
                     <label type="p" style="text-caption m-muted"
                             text="It goes to your employer's case handlers alone. Attach documents on the case once it is filed."/>
+                    <!-- hemp: mr-boss:outline/ConfidentialCases#ex8o1 -->
                     <form-single name="SubmitCase" transition="fileCase" map="fileValues">
                         <field name="operationKey"><default-field><hidden/></default-field></field>
                         <field name="partyRelationshipId">
@@ -92,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
 
+        <!-- hemp: mr-boss:outline/ConfidentialCases#edyrx -->
         <form-single name="FindCases" transition="." map="findValues">
             <field name="show">
                 <default-field title="Show">
@@ -110,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="CaseListSection" condition="cases.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ConfidentialCases#edyrx -->
                         <form-list name="CaseList" list="cases" skip-form="true" paginate="true">
                             <field name="referenceText">
                                 <default-field title="Case">

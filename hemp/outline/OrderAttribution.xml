@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Attribution" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>To which campaign each order is credited. An order counts once, for one campaign or for
+        none.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Reports/Attribution.xml"/>
+    <section id="snbs4" title="Attribution">
+        <element id="emy85" kind="form" label="Options">
+            <interaction>organization, when the orders were placed, and a campaign</interaction>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/Attribution.xml#ReportOptions"/>
+        </element>
+        <element id="e1lj6" kind="table" label="By campaign">
+            <shows>leads, orders, their value, what was invoiced and what was returned, for each campaign and for
+                the orders of none</shows>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="target" ref="outline/CampaignRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/Attribution.xml#AttributionSummary"/>
+        </element>
+        <element id="exf8y" kind="table" label="Orders">
+            <shows>each order with its campaign and what that rests on; orders the user may not see in Sales or
+                Commerce are counted and not listed</shows>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/Attribution.xml#OutcomeRows"/>
+        </element>
+        <element id="es6xa" kind="form" label="Correct">
+            <interaction>the right campaign, or none, and the reason</interaction>
+            <response>only by the administrator of Marketing; the earlier decision stays on record</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#ax6i8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/Attribution.xml#CorrectAttributionForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Reports/Attribution.xml#correctAttribution:any"/>
+        </element>
+    </section>
+</screen-outline>

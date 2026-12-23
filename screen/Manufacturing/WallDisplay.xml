@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     and not the Manufacturing root (BOSS_MFG_WALL_DISPLAY, data/BossSetupData04WarehouseAndManufacturing.xml); the root's
     always-actions leave the app's context out for this screen, whose one read is Mantle's get#ShopFloorQueue, which checks
     PRODUCTION_VIEW (the display group's) and the user's organizations and plant itself. A Manufacturing user opens it too. -->
+<!-- hemp: mr-boss:outline/ShopFloorStation -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Wall display" default-menu-include="false" history="false">
 
@@ -70,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="${loadError}" type="p" style="text-negative" condition="loadError"/>
         <label text="${truncatedText}" type="p" style="text-caption m-muted" condition="truncatedText"/>
         <section name="Floor" condition="!loadError"><widgets>
+            <!-- hemp: mr-boss:outline/ShopFloorStation#e2zve -->
             <form-list name="FloorOperations" list="floorRows" skip-form="true" paginate="false">
                 <field name="stateText"><default-field title="State"><display/></default-field></field>
                 <field name="workCenterName"><default-field title="Work center"><display/></default-field></field>

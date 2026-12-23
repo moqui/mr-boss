@@ -16,9 +16,11 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.product.StoreAdminServices.store#StoreParty: a person who works for the store's organization, from a date; End).
     A current row limits that person to their stores and grants no permission (impl-commerce §4). Customers' party rows are
     never listed or written here. -->
+<!-- hemp: mr-boss:outline/StoreParts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Staff" default-menu-index="4">
     <transition-include name="storeOptions" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/StoreParts#e0e91 -->
     <transition name="saveStaff">
         <actions>
             <if condition="end == 'Y' &amp;&amp; !productStorePartyId"><return error="true" message="Select the assignment to end"/></if>
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-toolbar>
                     <container-dialog id="AddStoreStaff" button-text="Add staff member" icon="sym_o_person_add" width="560"
                             title="Add a staff member" condition="canEdit">
+                        <!-- hemp: mr-boss:outline/StoreParts#e0e91 -->
                         <form-single name="AddStoreStaffForm" transition="saveStaff">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="partyId">
@@ -63,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/StoreParts#e0e91 -->
                     <form-list name="StoreStaff" list="staff" skip-form="true" paginate="false">
                         <field name="partyName"><default-field title="Person"><display/></default-field></field>
                         <field name="roleText"><default-field title="Role"><display/></default-field></field>

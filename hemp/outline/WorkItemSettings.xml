@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Work item settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The kinds, steps and labels of work items, and the templates new projects start from. For project
+        managers.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Workflows.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Labels.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Templates.xml"/>
+    <section id="s0miw" title="Work item settings">
+        <element id="ey4kt" kind="table" label="Work item types">
+            <interaction>which are offered and in which order, and kinds of the organization's own</interaction>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#TypeList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#NewType"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#TypeIcon"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#changeType:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#createType:any"/>
+        </element>
+        <element id="en068" kind="table" label="Workflows">
+            <shows>how many projects use each flow</shows>
+            <interaction>from which state an item may go to which, and the name and color of each state</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#FlowList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#FlowMatrix"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#AddMove"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#StatusList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#EditStatus"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Workflows.xml#storeTransition:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Workflows.xml#updateStatus:any"/>
+        </element>
+        <element id="efb5v" kind="table" label="Labels">
+            <interaction>a label created, renamed, deleted or merged into another</interaction>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Labels.xml#LabelList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Labels.xml#NewLabel"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Labels.xml#EditLabel"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Labels.xml#MergeLabels"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Labels.xml#changeLabel:any"/>
+        </element>
+        <element id="eb12l" kind="table" label="Project templates">
+            <shows>each with its work items, members and how many projects were made from it</shows>
+            <interaction>a blank one, or a copy of a project</interaction>
+            <link type="designs" ref="story/FollowProjects#a23ou"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Templates.xml#TemplateList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Templates.xml#NewTemplate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Templates.xml#createTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Templates.xml#projectDetail:any"/>
+        </element>
+    </section>
+</screen-outline>

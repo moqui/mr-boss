@@ -2,6 +2,7 @@
 // as of a revision with its revisions, parties and commitments, the control policy rows, the exceptions and the
 // commitments. Mantle's BudgetServices own the writes and the amounts as of a revision; these check the Accounting read
 // and shape rows for the screens.
+// hemp: mr-boss:outline/BudgetRecord
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const policy = lib.policy
 const {find, one} = policy

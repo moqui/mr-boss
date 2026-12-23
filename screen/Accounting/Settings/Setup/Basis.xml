@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     up from, its base currency, fiscal year start and costing basis, the opening day and the migration clearing account.
     The wizard's Next saves it (mantle.ledger.SetupServices.store#SetupRun), which sets up the organization from the
     template the first time and makes the fiscal periods of the opening day. -->
+<!-- hemp: mr-boss:outline/AccountingSetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Basis"
         default-menu-index="1"
@@ -23,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         server-static="qvt">
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/AccountingSetup#ew9rq -->
     <transition name="saveBasis">
         <actions>
             <service-call name="mantle.ledger.SetupServices.store#SetupRun"
@@ -79,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 year is refused once entries are posted."
                                 type="p"
                                 style="m-muted"/>
+                        <!-- hemp: mr-boss:outline/AccountingSetup#ew9rq -->
                         <form-single name="SetupBasis" transition="saveBasis" map="basisValues">
                             <field name="organizationPartyId">
                                 <default-field>

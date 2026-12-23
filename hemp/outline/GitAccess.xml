@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Git access" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What someone needs to work with a repository from their own computer.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/GitAccess.xml"/>
+    <section id="s59no" title="Git access">
+        <element id="eulh4" kind="table" label="SSH keys">
+            <response>only for those an administrator allows it to; the others use HTTPS</response>
+            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#SshKeys"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#AddSshKey"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#addSshKey:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#deleteSshKey:any"/>
+        </element>
+        <element id="eqxvf" kind="table" label="Access tokens">
+            <interaction>what it is for and how long it is valid</interaction>
+            <response>it is shown once, and is good for git only</response>
+            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#AccessTokens"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#NewAccessToken"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#createAccessToken:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#revokeAccessToken:any"/>
+        </element>
+        <element id="e2i3j" kind="label" label="How to clone">
+            <shows>the addresses, and the mail address by which commits are recognized as the user's</shows>
+            <link type="designs" ref="framework:story/GitHosting#al5wk"/>
+        </element>
+    </section>
+</screen-outline>

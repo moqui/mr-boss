@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Accounting settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How the books of an organization are kept. A change that would touch what is posted already is
+        refused.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/DocumentSettings.xml"/>
+    <section id="s2dno" title="Accounting settings">
+        <element id="ekf1l" kind="table" label="Overview">
+            <shows>what is still missing, each with the page where it is put right</shows>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie"/>
+            <link type="target" ref="outline/AccountingSetup"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Settings.xml#Readiness"/>
+        </element>
+        <element id="exhd2" kind="form" label="Accounting preferences">
+            <interaction>base currency, start of the fiscal year, usual terms, who works out tax and takes payments,
+                and how much a clerk may write off</interaction>
+            <response>base currency, start of the year and costing are fixed once something is posted; whether
+                someone may approve what they made themselves is switched on only by who was given that right</response>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#a4r9w"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#Preferences"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#save:any"/>
+            <field id="f7b81" label="Self approval">
+                <description>whether someone may approve what they made themselves</description>
+                <link type="maps" artifact="field:mantle.ledger.config.PartyAcctgPreference.allowAccountingSelfApproval"/>
+            </field>
+        </element>
+        <element id="ev48f" kind="form" label="Copy from another organization">
+            <shows>what the organization has already and keeps</shows>
+            <response>only what is missing is copied</response>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#ar7p7"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#ClonePreferences"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#CloneConflicts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#ApplyClone"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#clone:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/AccountingPreferences.xml#applyClone:any"/>
+        </element>
+        <element id="ezj4t" kind="form" label="Document settings">
+            <shows>an example of an invoice</shows>
+            <interaction>how invoices and orders are numbered, the layout, the language and the footer of
+                documents</interaction>
+            <response>numbers given already stay as they are</response>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/DocumentSettings.xml#DocumentDefaults"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/DocumentSettings.xml#save:any"/>
+        </element>
+    </section>
+</screen-outline>

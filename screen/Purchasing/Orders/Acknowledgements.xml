@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     each with its revision, supplier, when it went out, the response, the requested and promised dates and the last
     reminder; RecordAcknowledgement per row (mantle.order.OrderServices.record#Acknowledgement, entered on the supplier's
     behalf); and SendReminder on the selected rows (send#PurchaseReminder, a result per order and recipient), for a buyer. -->
+<!-- hemp: mr-boss:outline/Acknowledgements -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Acknowledgements" default-menu-index="2">
     <parameter name="view"/>
@@ -71,12 +72,14 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/Acknowledgements#evg5m -->
                 <form-list name="AcknowledgementList" list="ackRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true">
                     <row-selection id-field="orderId" parameter="selectedIds" list-mode="true" condition="can.buy">
                         <action>
                             <dialog button-text="Send reminder" button-icon="sym_o_notifications"
                                     title="Remind the suppliers of the selected purchase orders"/>
+                            <!-- hemp: mr-boss:outline/Acknowledgements#ed44p -->
                             <form-single name="BulkRemind" transition="sendReminders">
                                 <field name="note">
                                     <default-field title="Message"><text-area rows="2"/></default-field>
@@ -139,6 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="RecordAcknowledgement_${orderId}" button-text="Record" icon="sym_o_mark_email_read"
                                     width="560" title="Record ${supplierName}'s acknowledgement of ${orderId} revision ${orderRevision}"
                                     condition="can.buy">
+                                <!-- hemp: mr-boss:outline/Acknowledgements#e5fve -->
                                 <form-single name="RecordAcknowledgementRow" transition="recordAcknowledgement">
                                     <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
                                     <field name="orderRevision" from="String(orderRevision)"><default-field><hidden/></default-field></field>

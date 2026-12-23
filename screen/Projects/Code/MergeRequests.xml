@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     repository's access in repoAccess, so the repository is fixed there and its column and find field are left out. Without git
     hosting in the build it says so. A client contact (clientUser; impl-projects.md P10b) sees the merge requests of the
     repositories its projects share, without reviewers, comments or New merge request. -->
+<!-- hemp: mr-boss:outline/MergeRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Merge requests" default-menu-index="2" menu-image="sym_o_merge" menu-image-type="icon">
 
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="targetRef"/>
     <parameter name="pageIndex"/>
 
+    <!-- hemp: mr-boss:outline/MergeRequests#e8xt3 -->
     <transition name="mergeRequestDetail"><default-response url="//Projects/Code/MergeRequestDetail"/></transition>
     <transition name="compare"><default-response url="//Projects/Code/Compare"/></transition>
     <transition name="repositoryDetail"><default-response url="//Projects/Code/RepositoryDetail"/></transition>
@@ -98,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
                             condition="codeHosting &amp;&amp; repositoryOptions.length"
                             disable-condition="!canOpen"
                             disable-message="Needs repository write access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/MergeRequests#ed1mb -->
                         <form-single name="NewMergeRequestPick" transition="compare">
                             <field name="repositoryId"><default-field title="Repository">
                                 <drop-down><list-options list="repositoryOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -129,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
 
             <container-box><box-header title="${listLabel} · ${mergeRequestRowsCount}"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/MergeRequests#e8xt3 -->
                 <form-list name="MergeRequestList" list="mergeRequestRows" skip-form="true" paginate="true" show-page-size="false" header-dialog="true" saved-finds="true">
                     <field name="list"><header-field><hidden/></header-field></field>
                     <field name="text"><header-field title="Text in the title"><text-line size="20"/></header-field></field>

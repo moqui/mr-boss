@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     user's facilities with how many assets each holds (ironstone.warehouse.InventoryServices.find#Containers), and
     NewContainer, an empty container at a facility and location of theirs for a user with move (create#Container). Its
     contents are attached and moved by the guarded container tasks. -->
+<!-- hemp: mr-boss:outline/Containers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Containers" default-menu-index="4">
     <parameter name="facilityId"/>
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/WarehouseParts.xml"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
+    <!-- hemp: mr-boss:outline/Containers#ej3aq -->
     <transition name="createContainer">
         <actions>
             <service-call name="ironstone.warehouse.InventoryServices.create#Container"
@@ -51,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-dialog id="NewContainerDialog" disable-condition="!warehouse.capabilities.move"
                     disable-message="Needs inventory moves access, which an administrator can grant." type="primary"
                     button-text="New container" icon="sym_o_add" title="New container" width="640">
+                <!-- hemp: mr-boss:outline/Containers#ej3aq -->
                 <form-single name="NewContainer" transition="createContainer" map="{newFacilityId:newFacilityId}">
                     <field name="newFacilityId">
                         <default-field title="Facility">
@@ -117,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                             renderMode:'html-print'}"/>
             </box-toolbar>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/Containers#es29z -->
                 <form-list name="ContainerList" list="containerList" skip-form="true" paginate="true" header-dialog="true"
                         show-csv-button="true">
                     <field name="text">

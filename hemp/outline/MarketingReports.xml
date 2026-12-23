@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Marketing reports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Each report says what its figures rest on. Only for who may read the reports; amounts in different
+        currencies are never added, and no person is named.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Reports.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Reports/Catalog.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Reports/CampaignPerformance.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Reports/DeliveryAnalysis.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Reports/AudienceGrowth.xml"/>
+    <section id="szs9k" title="Marketing reports">
+        <element id="e7622" kind="table" label="All reports">
+            <shows>each report with what it shows and how it can be narrowed; below them the charts of the last 90
+                days the user may read</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/Catalog.xml#MarketingReportCatalog"/>
+        </element>
+        <element id="eaqj3" kind="form" label="Options">
+            <interaction>organization, time, and a campaign, a send or a list</interaction>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/CampaignPerformance.xml#ReportOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/DeliveryAnalysis.xml#ReportOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/AudienceGrowth.xml#ReportOptions"/>
+        </element>
+        <element id="ef7w5" kind="table" label="Campaign performance">
+            <shows>for each campaign budget and cost, messages sent, people reached, visits, leads, registrations,
+                orders and what was invoiced, with the campaigns under it if asked; what came back for the cost only
+                where both are in one currency</shows>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="target" ref="outline/CampaignRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/CampaignPerformance.xml#Performance"/>
+        </element>
+        <element id="ey5dq" kind="table" label="Delivery analysis">
+            <shows>for each send how many were accepted, delivered, failed or are uncertain; opens and clicks only
+                of those who allow them to be counted</shows>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="target" ref="outline/SendRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/DeliveryAnalysis.xml#DeliveryMeasures"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/DeliveryAnalysis.xml#EngagementMeasures"/>
+        </element>
+        <element id="em4ol" kind="table" label="Experiment variants">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#apcpk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/DeliveryAnalysis.xml#VariantMeasures"/>
+        </element>
+        <element id="e1cga" kind="table" label="Audience growth">
+            <shows>how many each list had at the beginning and has at the end, who came, who left and why; how many
+                people the lists reach together</shows>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/AudienceGrowth.xml#AudienceChanges"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/AudienceGrowth.xml#OptOutReasons"/>
+        </element>
+        <element id="e7gsz" kind="link" label="CSV, Print">
+            <shows>the same rows as a file, or on paper</shows>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+        </element>
+    </section>
+</screen-outline>

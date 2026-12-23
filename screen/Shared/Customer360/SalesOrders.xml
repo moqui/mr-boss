@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     the organizations of the user's sales scope, newest first (get#CustomerSales, Customer360's always-actions; no quote template
     or recurring base), for a holder of SALES_TEAM_VIEW alone (P11 did not widen it: a representative's assigned and team orders are
     Sales' Orders list); read only, the order's number shown without a link. -->
+<!-- hemp: mr-boss:outline/CustomerSelling -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Orders" default-menu-index="3">
     <parameter name="customerPartyId"/>
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <section name="SalesOrdersTab" condition="customerFound &amp;&amp; customerDetail.ordersRead">
             <widgets>
+                <!-- hemp: mr-boss:outline/CustomerSelling#elxjn -->
                 <form-list name="SalesAccountOrders" list="orderRows" skip-form="true" paginate="false">
                     <field name="orderId">
                         <default-field title="Order">

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Business flows" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How work passes through the organization, step by step, from the first contact to the money. A map
+        explains and links; nothing is done on it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Flows.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Flows/FlowMap.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Flows/FlowMaps.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Flows/ProcessStory.xml"/>
+    <section id="s7wi4" title="Business flows">
+        <element id="ea5pq" kind="label" label="Flow map">
+            <shows>a lane for each team with its steps in order, what each leads to, and how much waits there; also
+                as a list, and on paper</shows>
+            <interaction>another map, organization, or without the counts</interaction>
+            <response>a count or link the user may not read is left out</response>
+            <link type="designs" ref="story/BuildInsights#a46l7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMap.xml#MapContext"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMap.xml#StepList"/>
+        </element>
+        <element id="euxty" kind="label" label="Step">
+            <shows>what happens in it, what its list and its count mean, the measure and the report that belong to
+                it</shows>
+            <interaction>on to the list where the work waits</interaction>
+            <link type="designs" ref="story/BuildInsights#a46l7"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+        </element>
+        <element id="ed78z" kind="link" label="Read procedure">
+            <response>only for who may read the page in Knowledge; the way back to the step stays</response>
+            <link type="designs" ref="story/BuildInsights#a46l7"/>
+            <link type="target" ref="outline/KnowledgePages"/>
+        </element>
+        <element id="e95k7" kind="table" label="Flow maps">
+            <shows>those that come with the suite, for customers, suppliers and work inside, and those of the user's
+                organizations</shows>
+            <link type="designs" ref="story/BuildInsights#a46l7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#MapFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#MapList"/>
+        </element>
+        <element id="e7778" kind="button" label="Open by default">
+            <link type="designs" ref="story/BuildInsights#aa8qo"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMap.xml#setDefault:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#setDefault:post"/>
+        </element>
+        <element id="emez2" kind="form" label="Copy for an organization">
+            <interaction>a name, the organization, and a group to share it with; an own map removed again</interaction>
+            <response>for those who may edit flow maps; the copy does not follow later changes of its source, but
+                says when there are some</response>
+            <link type="designs" ref="story/BuildInsights#ay7jo"/>
+            <link type="target" ref="outline/FlowMapEditor"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMap.xml#CopyMapForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#CopyMapForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMap.xml#copyMap:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#copyMap:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Flows/FlowMaps.xml#deleteMap:post"/>
+        </element>
+    </section>
+</screen-outline>

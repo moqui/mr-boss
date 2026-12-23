@@ -23,11 +23,13 @@ along with this software (see the LICENSE.md file). If not, see
     with the reason and a pay date, opened in PayRunDetail; the original stays). With legacyKey, a legacy pay record as it was
     recorded, never recalculated. The slip's files (its content host, payroll's alone). Amounts are opted out of AI. Nothing here makes
     an invoice or a payment. -->
+<!-- hemp: mr-boss:outline/PayslipRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Payslip" default-menu-include="false">
     <parameter name="payslipId"/>
     <parameter name="legacyKey"/>
     <!-- StatementOutput: a final slip issued once (Mantle refuses a preview) -->
+    <!-- hemp: mr-boss:outline/PayslipRecord#ezzcn -->
     <transition name="issuePayslip">
         <actions>
             <service-call name="mantle.humanres.PayrollResultServices.issue#Payslip" out-map="issued" in-map="{payslipId:payslipId}"/>
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payslipId"/></error-response>
     </transition>
     <!-- the stored statement, as it was issued (Mantle admits a payroll reader of the employer) -->
+    <!-- hemp: mr-boss:outline/PayslipRecord#ezzcn -->
     <transition name="statementFile" read-only="true">
         <actions>
             <service-call name="mantle.humanres.PayrollResultServices.get#Payslip" out-map="slipFound" in-map="{payslipId:payslipId}"/>
@@ -52,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payslipId"/></error-response>
     </transition>
     <!-- CorrectPay: a correction run of its own, opened in PayRunDetail to calculate and ask for approval -->
+    <!-- hemp: mr-boss:outline/PayslipRecord#ezf75 -->
     <transition name="createCorrection">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.create#Correction" out-map="corrected"
@@ -136,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="IssueDialog" button-text="Issue statement" icon="sym_o_send" type="primary" width="520"
                                     title="Issue this payslip" condition="canIssue">
                                 <label type="p" text="The statement is rendered once now, as ${slip.personName} reads it, and kept: it is never rendered again. ${slip.personName} is told it is available, with no amount in the notice."/>
+                                <!-- hemp: mr-boss:outline/PayslipRecord#ezzcn -->
                                 <form-single name="IssuePayslip" transition="issuePayslip" map="{payslipId:slip.payslipId}">
                                     <field name="payslipId"><default-field><hidden/></default-field></field>
                                     <field name="submitButton"><default-field title="Issue statement"><submit confirmation="Issue the payslip of ${slip.personName}?"/></default-field></field>
@@ -146,6 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="CorrectDialog" button-text="Correct pay" icon="sym_o_edit_note" width="560"
                                     title="Correct this pay" condition="canCorrect" type="${canIssue ? 'default' : 'primary'}">
                                 <label type="p" text="A correction is a pay run of its own: it recalculates ${slip.personName}'s pay for the period as the sources and rules are now and pays the change on a new slip linked to this one, which stays as it is. Nothing is paid or posted until a payroll approver approves it."/>
+                                <!-- hemp: mr-boss:outline/PayslipRecord#ezf75 -->
                                 <form-single name="CorrectPay" transition="createCorrection" map="correctValues">
                                     <field name="payslipId"><default-field><hidden/></default-field></field>
                                     <field name="reason">
@@ -176,6 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="SlipLinesSection" condition="itemRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayslipRecord#eezr4 -->
                                         <form-list name="SlipLines" list="itemRows" skip-form="true" paginate="false">
                                             <field name="groupText"><default-field title="Group"><display/></default-field></field>
                                             <field name="itemName">
@@ -214,6 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" style="q-px-md q-pt-sm text-caption" text="${yearToDate.basisText}. Gross ${yearToDate.grossText}, net ${yearToDate.netText}."/>
                                 <section name="YearToDateLinesSection" condition="ytdRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayslipRecord#e98p6 -->
                                         <form-list name="YearToDateLines" list="ytdRows" skip-form="true" paginate="false">
                                             <field name="itemName"><default-field title="Line"><display/></default-field></field>
                                             <field name="kindText"><default-field title="Kind"><display/></default-field></field>
@@ -236,6 +244,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Original and corrections"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PayslipRecord#ezf75 -->
                                 <form-list name="ChainList" list="chainRows" skip-form="true" paginate="false">
                                     <field name="payslipId">
                                         <conditional-field condition="current" title="Payslip"><display text="${payslipId} (this one)"/></conditional-field>
@@ -262,6 +271,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Inputs paid"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PayslipRecord#eezr4 -->
                                 <form-list name="InputList" list="inputRows" skip-form="true" paginate="false">
                                     <field name="inputDateText"><default-field title="Day"><display/></default-field></field>
                                     <field name="typeText"><default-field title="Input"><display/></default-field></field>
@@ -288,6 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="Overpaid ${slipRecovery?.amountText}: ${slipRecovery?.routeText}. Recovered ${slipRecovery?.recoveredText}, ${slipRecovery?.remainingText} left."/>
                                 <section name="SlipObligationsSection" condition="slipObligationRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayslipRecord#eezr4 -->
                                         <form-list name="SlipObligations" list="slipObligationRows" skip-form="true" paginate="false">
                                             <field name="kindText"><default-field title="Obligation"><display/></default-field></field>
                                             <field name="invoiceId">

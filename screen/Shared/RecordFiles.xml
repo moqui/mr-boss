@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     folder in the records drive through FileServices: each file's preview (preview, thumb: FileServices.get#Preview after the
     record's check of the path), its versions (download, restore, a new version), the folder's
     other files, files added from Files (the picker of template/FilePickerTransitions.xml) and Open in Files. -->
+<!-- hemp: mr-boss:outline/RecordParts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Files" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
 
@@ -57,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- add files (contentFile, one or several), with a type and a description -->
+    <!-- hemp: mr-boss:outline/RecordParts#ew29g -->
     <transition name="upload">
         <actions><script><![CDATA[
             // a client contact adds files to a request it sees (ironstone.client.ClientServices, impl-projects.md P10b); nothing else
@@ -73,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/RecordParts#ew29g -->
     <transition name="remove">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.remove#RecordFile').parameters({recordEntityName: recordEntity,
@@ -82,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- ========== the record's folder in the records drive (M8) ========== -->
+    <!-- hemp: mr-boss:outline/RecordParts#e8del -->
     <transition name="versions" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFileVersions').parameters({recordEntityName: recordEntity || '',
@@ -103,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Big-Reviews1 6.4 (Joins A2-01): what a preview of a file of the record's folder shows (get#RecordFilePreview): its kind,
         a PDF's page count, a spreadsheet's first rows, a text's first characters, and whether thumb has a picture of it -->
+    <!-- hemp: mr-boss:outline/RecordParts#ew29g -->
     <transition name="preview" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFilePreview').parameters({recordEntityName: recordEntity || '',
@@ -123,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- Big-Reviews1 6.4 (Joins A2-06): all the record's files the user may read, as one zip (get#RecordFilesZip) -->
+    <!-- hemp: mr-boss:outline/RecordParts#ew29g -->
     <transition name="downloadZip" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFilesZip').parameters({recordEntityName: recordEntity || '',
@@ -132,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/RecordParts#e8del -->
     <transition name="uploadVersion">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.upload#RecordFileVersion').parameters({recordEntityName: recordEntity,
@@ -140,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/RecordParts#e8del -->
     <transition name="restoreVersion">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.restore#RecordFileVersion').parameters({recordEntityName: recordEntity,
@@ -149,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- files picked in Files, copied to the record -->
+    <!-- hemp: mr-boss:outline/RecordParts#ew29g -->
     <transition name="addFromFiles">
         <actions><script><![CDATA[
             let items = []
@@ -167,6 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="pickerSearch" location="component://mr-boss/template/FilePickerTransitions.xml"/>
 
     <!-- a file, inline for an image or a PDF when asked, else as a download -->
+    <!-- hemp: mr-boss:outline/RecordParts#ew29g -->
     <transition name="download" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFile').parameters({recordEntityName: recordEntity || '',

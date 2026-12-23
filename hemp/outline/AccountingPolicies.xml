@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Collection, match and costing policies" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Rules that clerks and the nightly work keep to.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml"/>
+    <section id="s914r" title="Collection, match and costing policies">
+        <element id="etobj" kind="table" label="Reminder levels">
+            <interaction>from how many days overdue, after how many days again, which mail, and whether disputed
+                invoices are left out</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#a22rl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#DunningLevels"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#NewDunningLevelForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#storeLevel:any"/>
+        </element>
+        <element id="eal0i" kind="form" label="Default credit policy">
+            <interaction>for customers without a limit of their own: how much, how late, and whether an order beyond
+                it is held or only warned about</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ait01"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#CreditDefaults"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#storeDefaults:any"/>
+        </element>
+        <element id="e9yev" kind="table" label="Match policies">
+            <interaction>for the organization, a category or a product: whether products must be received first, how
+                far quantity and price may differ, and what is done with a bill beyond that</interaction>
+            <response>a line that was matched before keeps the rule it had</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa9g8"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#MatchPolicyRules"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#MatchPolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#savePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#endPolicy:any"/>
+        </element>
+        <element id="egecn" kind="form" label="Costing policies">
+            <interaction>how overhead is charged to production, how its cost is divided over joint products, and
+                where scrap goes</interaction>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a8f5g"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#CostingPolicyRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#CostingPolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#savePolicy:any"/>
+        </element>
+        <element id="ely4e" kind="table" label="Labor costing rates">
+            <interaction>what an hour of a position and a kind of work costs, from when</interaction>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a8f5g"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#LaborCostingRateRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#NewLaborRate"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#ChangeLaborRate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#saveCostingRate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#endCostingRate:any"/>
+        </element>
+    </section>
+</screen-outline>

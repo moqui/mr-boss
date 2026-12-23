@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/UnitsAndPacks -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Units and conversions" default-menu-include="false">
     <parameter name="appRoot"/>
     <always-actions>
@@ -21,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
+    <!-- hemp: mr-boss:outline/UnitsAndPacks#euzbw -->
     <transition name="storeUnit">
         <actions>
             <service-call name="org.moqui.ui.UnitServices.store#Unit" in-map="context" out-map="result" />
@@ -34,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/UnitsAndPacks#e0kn2 -->
     <transition name="storeConversion">
         <actions>
             <service-call name="org.moqui.ui.UnitServices.store#UnitConversion" in-map="context" out-map="result" />
@@ -47,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/UnitsAndPacks#e0kn2 -->
     <transition name="endConversion">
         <actions>
             <service-call name="org.moqui.ui.UnitServices.end#UnitConversion" in-map="context" />
@@ -61,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Units and conversions" type="h5" />
         <label text="Global changes require a system administrator. Currency units and exchange rates are maintained in Accounting." type="p" />
         <label text="${toolMessage}" type="p" condition="!!toolMessage" />
+        <!-- hemp: mr-boss:outline/UnitsAndPacks#euzbw -->
         <form-single name="UnitFind" transition=".">
             <field name="text">
                 <default-field title="Unit ID or name">
@@ -81,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
         </form-single>
         <container style="scroll full-width">
+            <!-- hemp: mr-boss:outline/UnitsAndPacks#euzbw -->
             <form-list name="Units" list="unitRows" skip-form="true" paginate="false" show-csv-button="true">
                 <field name="uomId">
                     <default-field title="Unit">
@@ -122,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="Unit metadata" type="h6" />
                 <link text="New unit" url="." parameter-map="{selectedUomId:''}" />
+                <!-- hemp: mr-boss:outline/UnitsAndPacks#euzbw -->
                 <form-single name="UnitMetadata" transition="storeUnit" map="unitForm">
                     <field name="expectedRevision">
                         <default-field>
@@ -169,6 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
         <label text="Dated conversions" type="h6" />
+        <!-- hemp: mr-boss:outline/UnitsAndPacks#e0kn2 -->
         <form-single name="ConversionFind" transition=".">
             <field name="uomId">
                 <default-field title="From unit">
@@ -196,6 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
         </form-single>
         <container style="scroll full-width">
+            <!-- hemp: mr-boss:outline/UnitsAndPacks#e0kn2 -->
             <form-list name="Conversions" list="conversionRows" skip-form="true" paginate="false" show-csv-button="true">
                 <field name="uomId">
                     <default-field title="From unit">
@@ -243,6 +252,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="New conversion or dated successor" type="h6" />
                 <label text="A successor retains the old factor and starts the new row from its effective date. Factors support at most 15 significant digits." type="p" />
                 <link text="New conversion" url="." parameter-map="{selectedConversionId:''}" />
+                <!-- hemp: mr-boss:outline/UnitsAndPacks#e0kn2 -->
                 <form-single name="UnitConversion" transition="storeConversion" map="conversionForm">
                     <field name="uomConversionId">
                         <default-field>
@@ -303,6 +313,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="EndConversion" condition="canManageUnits &amp;&amp; !!conversionForm.uomConversionId">
             <widgets>
+                <!-- hemp: mr-boss:outline/UnitsAndPacks#e0kn2 -->
                 <form-single name="EndUnitConversion" transition="endConversion" map="conversionForm">
                     <field name="uomConversionId">
                         <default-field>
@@ -333,6 +344,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
         <label text="Preview conversion" type="h6" />
+        <!-- hemp: mr-boss:outline/UnitsAndPacks#e44r4 -->
         <form-single name="UnitConversionPreview" transition=".">
             <field name="previewUomId">
                 <default-field title="From unit">

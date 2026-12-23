@@ -16,9 +16,11 @@ along with this software (see the LICENSE.md file). If not, see
     organization, the supplier and a reference (mantle.order.PurchaseServices.create#PurchaseOrder, PURCHASE_ORDER_EDIT); it
     opens the draft in OrderDetail to add its lines. For buyers (BOSS_PUR_NEW_ORDER), so quick create offers it to them
     only; it is at the root, out of the menu, since the buying lists' grant on Orders reaches every screen under it. -->
+<!-- hemp: mr-boss:outline/PurchaseOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="New purchase order" default-menu-include="false" server-static="qvt">
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PurchaseOrders#e280c -->
     <transition name="createOrder">
         <actions>
             <service-call name="mantle.order.PurchaseServices.create#PurchaseOrder" out-map="created"
@@ -38,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="New purchase order" type="h5"/>
         <label text="A draft for the supplier; add its lines on the order, then place it." type="p"
                 style="text-caption m-muted"/>
+        <!-- hemp: mr-boss:outline/PurchaseOrders#e280c -->
         <form-single name="QuickPurchaseOrder" transition="createOrder" map="draftValue">
             <field name="organizationPartyId">
                 <default-field title="Buying organization">

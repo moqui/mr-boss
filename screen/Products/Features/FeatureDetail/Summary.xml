@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/Features -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Summary" default-menu-index="1">
     <widgets>
         <section name="Available" condition="recordFound">
@@ -20,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Feature"/>
                     <box-body>
                         <!-- one layout for every user: an editor edits the fields a reader sees as text (style-guide §3.3) -->
+                        <!-- hemp: mr-boss:outline/Features#ev9uz -->
                         <form-single name="Feature" transition="../save" map="master">
                             <field name="productFeatureId">
                                 <default-field>

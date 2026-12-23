@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Out of service" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>When equipment and rooms could not be used, whether production stopped for it, maintenance found it
+        or work took them out. All apps record the same outage.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Equipment/Downtime.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Downtime.xml"/>
+    <link type="code" file="template/MaintenanceDowntimeParts.xml"/>
+    <section id="s5n0k" title="Out of service">
+        <element id="el026" kind="table" label="Downtime">
+            <shows>each outage with since when, for how long and why, the stop of production or the work orders it
+                belongs to, and the bookings it falls on; on a work order only its own</shows>
+            <interaction>narrowed by equipment, facility, reason, source and whether it still lasts</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/Downtime.xml#DowntimeFind"/>
+        </element>
+        <element id="eel76" kind="form" label="Record outage">
+            <interaction>the equipment or room, since when, why, and what it means</interaction>
+            <response>what is out of service already gets no second outage: the one that is open is taken. Bookings
+                are kept for their owners to settle. For supervisors, those who look after equipment, and a technician
+                on work assigned to them</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+            <field id="f9dqu" label="Reason">
+                <link type="maps" artifact="field:mantle.work.effort.ResourceUnavailability.unavailabilityReasonEnumId"/>
+            </field>
+        </element>
+        <element id="ehtsv" kind="form" label="Restore">
+            <shows>the work orders on it that are still open</shows>
+            <interaction>when it is back, whether it can be used without limits, what shows that it is ready, and
+                why it is restored while work is open</interaction>
+            <response>this alone puts it back into service, completing the work does not; only for a supervisor or
+                those who look after equipment</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+        </element>
+        <element id="e613d" kind="form" label="Correct">
+            <interaction>other times or another reason, and why</interaction>
+            <response>what was recorded first is kept; for the same people</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/Downtime.xml#OutageHistoryList"/>
+        </element>
+    </section>
+</screen-outline>

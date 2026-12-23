@@ -21,12 +21,14 @@ along with this software (see the LICENSE.md file). If not, see
     (refused while live subscriptions use it, naming the count); only resources whose handlers their component installed.
     Products shows the rows read only. A site's or Forum category's resource is bound by the site operator in PASS
     SiteDetail's subscription binding, never here. -->
+<!-- hemp: mr-boss:outline/ProductUse -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Paid access" default-menu-index="21">
     <condition>
         <!-- Product360 admits it in Commerce, and elsewhere for a digital product only (the one kind Shop sells as paid access) -->
         <expression>Array.isArray(product360Tabs) &amp;&amp; product360Tabs.includes('PaidAccess')</expression>
     </condition>
+    <!-- hemp: mr-boss:outline/ProductUse#e71ft -->
     <transition name="savePaidAccess">
         <actions>
             <script>if (appRoot !== 'Commerce') throw new Error(ec.l10n.localize('Paid access changes require the Commerce context'))</script>
@@ -74,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-toolbar>
                 <container-dialog id="AddPaidAccess" button-text="Add access" icon="sym_o_add" width="640" title="Grant paid access with ${paid?.productName}"
                         condition="paidEdit">
+                    <!-- hemp: mr-boss:outline/ProductUse#e71ft -->
                     <form-single name="AddPaidAccessForm" transition="savePaidAccess" map="{productId:productId, availableTime:1, availableTimeUomId:'TF_mon'}">
                         <field name="productId"><default-field><hidden/></default-field></field>
                         <field name="subscriptionResourceId">
@@ -108,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </box-toolbar>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/ProductUse#e71ft -->
                 <form-list name="PaidAccess" list="paidTerms" skip-form="true" paginate="false">
                     <field name="resourceText"><default-field title="Resource"><display/></default-field></field>
                     <field name="availableText"><default-field title="Access time"><display/></default-field></field>
@@ -175,6 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Who holds access from this product · ${usage?.subscriptionsCount || 0}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProductUse#eyymv -->
                         <form-list name="ResourceUse" list="usageRows" skip-form="true" paginate="false">
                             <field name="customerName">
                                 <default-field title="Subscriber">

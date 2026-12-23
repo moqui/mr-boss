@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     interest's account, a review shows what Mantle's preview#BankLinePayment would record at the line's own amount and
     day, and Record calls record#BankLinePayment, which checks bank reconciliation in the line's organization (and payment
     edit for a receipt) itself, posts the payment and reconciles the line with it. -->
+<!-- hemp: mr-boss:outline/OpenBankLines -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Open lines"
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="reviewGlAccountId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/OpenBankLines#ep0ik -->
     <transition name="applyRules">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.apply#Rules" out-map="applied"
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OpenBankLines#e9iff -->
     <transition name="reviewLinePayment">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.preview#BankLinePayment"
@@ -59,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                 reviewFitId:fitId, reviewKind:kind, reviewPartyId:partyId || null, reviewGlAccountId:glAccountId || null}"/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OpenBankLines#e9iff -->
     <transition name="recordLinePayment">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.record#BankLinePayment" out-map="recorded"
@@ -162,6 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Open lines"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/OpenBankLines#etn69 -->
                         <form-list name="OpenLines" list="lineRows" skip-form="true" paginate="true" header-dialog="true">
                             <field name="organizationPartyId">
                                 <header-field>
@@ -236,6 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label text="A bank fee is money out; interest and a receipt are money in. The amount and day are the line's."
                                                 type="p"
                                                 style="m-muted"/>
+                                        <!-- hemp: mr-boss:outline/OpenBankLines#e9iff -->
                                         <form-single name="LinePayment" transition="reviewLinePayment">
                                             <field name="organizationPartyId">
                                                 <default-field>

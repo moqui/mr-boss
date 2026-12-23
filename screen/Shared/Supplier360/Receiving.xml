@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     organizations with what is outstanding and late, the supplier's receipts at their facilities with what was accepted and
     rejected, the rejections with their reasons (the quality evidence), and the organizations' returns to it; no price.
     Read by Supplier360's always-actions (ironstone.warehouse.ReceiptServices.get#SupplierReceiving). -->
+<!-- hemp: mr-boss:outline/SupplierDealings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Receiving" default-menu-index="4">
     <condition>
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Open orders"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierDealings#e0ue0 -->
                 <form-list name="SupplierOrders" list="orderRows" skip-form="true" paginate="false">
                     <field name="orderId">
                         <default-field title="Order">
@@ -74,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Receipts"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierDealings#e0ue0 -->
                 <form-list name="SupplierReceipts" list="receiptRows" skip-form="true" paginate="false">
                     <field name="shipmentId">
                         <default-field title="Receipt">
@@ -119,6 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Rejections"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierDealings#e0ue0 -->
                 <form-list name="SupplierRejections" list="rejectionRows" skip-form="true" paginate="false">
                     <field name="receivedText">
                         <default-field title="Received">
@@ -157,6 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Returns"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierDealings#e0ue0 -->
                 <form-list name="SupplierReturns" list="returnRows" skip-form="true" paginate="false">
                     <field name="returnId">
                         <default-field title="Return">

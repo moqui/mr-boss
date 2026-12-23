@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Themes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How the stores look. A designer works on a draft; only a publisher puts it live. What was published
+        once is kept as it was.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Website.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Website/Themes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml"/>
+    <section id="smfof" title="Themes">
+        <element id="ekdgi" kind="table" label="Themes">
+            <shows>each theme with its store, the sites it is live on, its latest release, and whether its draft is
+                ready to publish</shows>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
+            <link type="target" ref="outline/ThemeEditor"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Themes.xml#ThemeFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Themes.xml#ThemeList"/>
+        </element>
+        <element id="emy63" kind="form" label="New theme, Import a theme package">
+            <interaction>begun from a starter or from a release of the same store, or a package brought in</interaction>
+            <response>it is a draft; a package with scripts is refused</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Themes.xml#NewThemeForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Themes.xml#ImportThemeForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Themes.xml#createTheme:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Themes.xml#importTheme:any"/>
+        </element>
+        <element id="ebkgc" kind="link" label="Pages">
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="target" ref="outline/SitePages"/>
+        </element>
+    </section>
+    <section id="stws6" title="Theme">
+        <element id="e0b6i" kind="form" label="Theme">
+            <shows>where it is live, and which products and pages have a template of their own</shows>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#ThemeIdentity"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#Bindings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#TemplateBindings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#saveIdentity:any"/>
+        </element>
+        <element id="emueo" kind="table" label="Validate">
+            <shows>what is wrong in the draft, with file and line</shows>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#Diagnostics"/>
+        </element>
+        <element id="ettpi" kind="form" label="Publish">
+            <shows>the site it goes to and what that site shows now</shows>
+            <response>the draft becomes a release and is live at once; only one that was validated and not changed
+                since can be. It publishes no product and no page</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#PublishThemeForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#publishTheme:any"/>
+        </element>
+        <element id="ecowy" kind="table" label="Releases">
+            <shows>each release with who published it, when, and where it is live</shows>
+            <interaction>an earlier one put live again, or taken out as a package</interaction>
+            <response>products and pages that were withdrawn since stay withdrawn</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aez94"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#Releases"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#Activations"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#restoreRelease:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#exportRelease:any"/>
+        </element>
+    </section>
+</screen-outline>

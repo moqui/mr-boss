@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Bank accounts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The organization's bank and cash accounts, with what the bank reported. Account numbers are shown
+        by their last digits only.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Banking.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Banking/BankAccounts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml"/>
+    <link type="code" file="service/ironstone/accounting/Banking.js"/>
+    <section id="smo71" title="Accounts">
+        <element id="egzzt" kind="table" label="Bank accounts">
+            <shows>the balance of each and from when it is, how many lines are open, and a statement in progress</shows>
+            <link type="designs" ref="mr-mantle:story/ManageCash#adv17"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#augba"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccounts.xml#BankAccounts"/>
+        </element>
+        <element id="ecxtu" kind="form" label="Add bank account">
+            <interaction>name, bank, kind, numbers, currency and its account in the ledger</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#ag7ng"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccounts.xml#AddBankAccount"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccounts.xml#createBankAccount:any"/>
+        </element>
+    </section>
+    <section id="shcsk" title="Account">
+        <element id="exqcn" kind="table" label="Bank lines">
+            <shows>each line with what it was matched with and the statement it is on</shows>
+            <interaction>a line matched with a payment, a deposit or a ledger entry, left out with a reason, or
+                opened again</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageCash#apv80"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#an6l0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#BankLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#ReconcileLine"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#ExcludeLine"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#reconcileLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#excludeLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#unreconcileLine:any"/>
+        </element>
+        <element id="ehngs" kind="form" label="Add bank line, Match automatically">
+            <interaction>a line written by hand, or all open lines matched as far as there is no doubt</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#apv80"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#AddBankLine"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#addLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#matchLines:any"/>
+        </element>
+        <element id="e97k2" kind="form" label="Deposit slip">
+            <shows>earlier deposits with their total and the bank line each came in with</shows>
+            <interaction>the receipts, the day and the reference</interaction>
+            <response>the one line the bank reports for it settles all of its receipts</response>
+            <link type="designs" ref="mr-mantle:story/ManageCash#acgna"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#DepositSlip"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#Deposits"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#createDeposit:any"/>
+        </element>
+        <element id="eiqo7" kind="table" label="Payment files">
+            <shows>each file of transfers or checks with its totals and how far it is</shows>
+            <interaction>only for who may approve payment runs: a file of the checks to expect made; a file
+                downloaded, sent to the bank, or cancelled before that</interaction>
+            <link type="designs" ref="mr-mantle:story/PayBills#a9fqb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#BankFileList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#makePositivePayFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#downloadBankFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#sendBankFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#cancelBankFile:any"/>
+        </element>
+        <element id="e6yen" kind="link" label="Import statement">
+            <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm"/>
+            <link type="target" ref="outline/StatementImport"/>
+        </element>
+    </section>
+</screen-outline>

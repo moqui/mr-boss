@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Customer Service settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Set for each organization, by the administrator of customer service. Service managers read the
+        settings and look after the teams they lead. A change counts from a date, and what was there before stays in the
+        history.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/SettingsHome.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml"/>
+    <section id="sjb0q" title="Settings">
+        <element id="emisx" kind="table" label="Work routing">
+            <shows>each area with what is set up and what is missing</shows>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SettingsHome.xml#SettingLinks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/SettingsHome.xml#SettingsOrganization"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/SettingsHome.xml#chooseOrganization:any"/>
+        </element>
+    </section>
+    <section id="s0mwe" title="Service defaults">
+        <element id="evtm7" kind="form" label="Service defaults">
+            <interaction>the queue and workflow a case starts with, what a message from someone unknown makes, how
+                long a case can be reopened, after how many days it closes, whether a resolution is needed, and whether
+                customers cancel an order that was not shipped at once</interaction>
+            <response>until this is set, no request of the organization is a case</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#ad0ca"/>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#ServicePolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#saveDefaults:any"/>
+        </element>
+        <element id="eq9kn" kind="form" label="Feedback delivery, Stop asking">
+            <interaction>the form, for which queues and kinds of case, how long after the solution, how often to
+                remind, and from which score down who follows up by when</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a3l1p"/>
+            <link type="target" ref="outline/SurveyForms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#FeedbackDeliveryPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#EndFeedbackPolicyForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#FeedbackPolicyRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#saveFeedbackPolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#endFeedbackPolicy:any"/>
+        </element>
+        <element id="edi6n" kind="form" label="Support app">
+            <shows>the addresses at which customers find the organization's support pages</shows>
+            <interaction>which queues and kinds of case they are offered there, and from which spaces they get
+                help</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#ar82d"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#SupportMount"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceDefaults.xml#saveSupportMount:any"/>
+        </element>
+    </section>
+</screen-outline>

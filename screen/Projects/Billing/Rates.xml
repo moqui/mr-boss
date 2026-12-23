@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     third chip, Labor costing, lists the labor costing rates (RaprCost) read only, which finance administration sets in
     Accounting's Costing policies. Worker pay rates are opted out of AI (the user's call of Nov 12, 2026, PE-21): their column
     (payAmountText), the edit's amount and Which rate's worker rate show an agent's render its placeholder. -->
+<!-- hemp: mr-boss:outline/HourRates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Rates" default-menu-index="3" menu-image="sym_o_percent" menu-image-type="icon">
 
@@ -41,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="whichWorkTypeEnumId"/>
     <parameter name="whichDate"/>
 
+    <!-- hemp: mr-boss:outline/HourRates#ectgi mr-boss:outline/HourRates#esn3h -->
     <transition name="saveRate">
         <actions>
             <service-call name="ironstone.projects.BillingServices.store#Rate" out-map="saveOut" in-map="{rateAmountId:(rateAmountId || null), lastUpdatedStamp:(lastUpdatedStamp || null), ratePurposeEnumId:(ratePurposeEnumId || null),
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="purpose"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/HourRates#ectgi -->
     <transition name="endRate">
         <actions>
             <service-call name="ironstone.projects.BillingServices.end#Rate" out-map="endOut" in-map="{rateAmountId:rateAmountId}"/>
@@ -60,12 +63,14 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="purpose"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/HourRates#eynpb -->
     <transition name="whichRate">
         <default-response url=".">
             <parameter name="purpose"/><parameter name="whichPartyId"/><parameter name="whichWorkEffortId"/><parameter name="whichWorkTypeEnumId"/><parameter name="whichDate"/>
         </default-response>
     </transition>
     <!-- the people to choose: under People, the employees the user reads (People's choices); else those who keep time or have a user -->
+    <!-- hemp: mr-boss:outline/HourRates#esn3h -->
     <transition name="people" read-only="true">
         <actions>
             <if condition="appRoot == 'People'">
@@ -163,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="col"/>
                 <container-dialog id="WhichRateDialog" button-text="Which rate" icon="sym_o_help" width="560" title="Which rate applies"
                         condition="rateAccess.client">
+                    <!-- hemp: mr-boss:outline/HourRates#eynpb -->
                     <form-single name="WhichRate" transition="whichRate" map="whichValue">
                         <field name="purpose"><default-field><hidden/></default-field></field>
                         <field name="whichPartyId"><default-field title="Person">
@@ -175,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-single>
                 </container-dialog>
                 <container-dialog id="NewRateDialog" button-text="New rate" icon="sym_o_add" width="600" title="New rate" disable-condition="!canAddRate" disable-message="Needs billing rate editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/HourRates#esn3h -->
                     <form-single name="NewRate" transition="saveRate" map="newRateValue">
                         <field name="ratePurposeEnumId"><conditional-field condition="!rateAccess.client"><hidden/></conditional-field>
                             <default-field title="For"><radio>
@@ -252,6 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box><box-header title="${purposeLabel} · ${rateRowsCount}${ratesCapped ? '+' : ''}"/><box-body-nopad>
                 <label text="Showing the first ${rateLimit} rates; narrow the find to see the rest." type="p" style="text-warning q-pa-sm q-mb-none"
                         condition="ratesCapped"/>
+                <!-- hemp: mr-boss:outline/HourRates#ectgi -->
                 <form-list name="RateList" list="rateRows" skip-form="true" paginate="false" header-dialog="true" select-columns="true" show-csv-button="true">
                     <!-- the find (the list's dialog) -->
                     <field name="purpose"><header-field><hidden/></header-field></field>
@@ -285,6 +293,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="actions" align="right"><default-field title="">
                         <container style="row items-center justify-end no-wrap q-gutter-xs">
                             <container-dialog id="EditRateDialog" button-text="" icon="sym_o_edit" width="480" title="Edit the rate" condition="canChange">
+                                <!-- hemp: mr-boss:outline/HourRates#ectgi -->
                                 <form-single name="EditRate" transition="saveRate">
                                     <field name="rateAmountId"><default-field><hidden/></default-field></field>
                                     <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>

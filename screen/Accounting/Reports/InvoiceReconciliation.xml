@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     or payables, the aging's open total against the ledger balance, and each document, payment or transaction whose
     amounts disagree, linked to its record. mantle.ledger.LedgerReportServices.run#InvoiceReconciliation checks the
     organization and the period. -->
+<!-- hemp: mr-boss:outline/OpenItemReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Invoice reconciliation"
         default-menu-index="13"
@@ -52,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Invoice reconciliation" type="h5"/>
+        <!-- hemp: mr-boss:outline/OpenItemReports#e92tt -->
         <form-single name="ReconciliationOptions" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -122,6 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Nothing disagrees in this period."
                         type="p"
                         condition="!reportRows.length &amp;&amp; report.complete"/>
+                <!-- hemp: mr-boss:outline/OpenItemReports#e92tt -->
                 <form-list name="ReconciliationRows"
                         list="reportRows"
                         skip-form="true"

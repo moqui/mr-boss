@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     itself when the client loads it alone (ironstone.accounting.PayableScreenServices.get#SupplierContext). Products'
     Shared/Supplier360 keeps the buying context (impl-accounting F135). A supplier the user may not see is "not
     available". -->
+<!-- hemp: mr-boss:outline/SupplierMoney -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Supplier"

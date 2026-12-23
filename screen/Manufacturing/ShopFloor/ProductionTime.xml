@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     policy, F33), which are Projects' mantle.work.TimesheetServices submit#, approve# and reopen#Timesheet. An approval writes
     the labor cost events and a reopen their reversal under the plant's production policy (laborCostSync). The user's timer
     stops here too. Each action checks the work order through ironstone.manufacturing.AccessServices.check#Record first. -->
+<!-- hemp: mr-boss:outline/ProductionTime -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Production time" default-menu-include="false">
     <parameter name="workEffortId" required="true"/>
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
                 ignore-error="true" in-map="{appRoot:appRoot, recordType:'run', recordId:workEffortId || '_NA_'}"/>
         <set field="recordFound" from="!!runCheck?.recordId"/>
     </always-actions>
+    <!-- hemp: mr-boss:outline/ProductionTime#ef6ui -->
     <transition name="stopTimer">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -38,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductionTime#e08c7 -->
     <transition name="submitWeek">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -48,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductionTime#e08c7 -->
     <transition name="approveWeek">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -58,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductionTime#e08c7 -->
     <transition name="reopenWeek">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -108,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-12 col-md-auto q-gutter-x-sm">
                         <section name="StopMyTimer" condition="timer">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ProductionTime#ef6ui -->
                                 <form-single name="StopTimerForm" transition="stopTimer" map="stopValues">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="timeEntryId"><default-field><hidden/></default-field></field>
@@ -125,6 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No time is recorded on this work order yet." type="p" style="m-muted q-pa-sm"
                                 condition="!weekRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionTime#e08c7 -->
                         <form-list name="WeekList" list="weekRows" skip-form="true" paginate="false">
                             <field name="personName"><default-field title="Person"><display/></default-field></field>
                             <field name="weekText"><default-field title="Week"><display/></default-field></field>
@@ -137,6 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="SubmitWeek_${timesheetId}" condition="canSubmit" type="default"
                                             button-text="Submit" icon="sym_o_send" title="Submit the week ${weekText}" width="480">
+                                        <!-- hemp: mr-boss:outline/ProductionTime#e08c7 -->
                                         <form-single name="SubmitWeekForm" transition="submitWeek">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="timesheetId"><default-field><hidden/></default-field></field>
@@ -147,6 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             button-text="Approve" icon="sym_o_check" title="Approve the week of ${personName}" width="480">
                                         <label text="Approving the week records the labor cost of its production time." type="p"
                                                 style="text-caption"/>
+                                        <!-- hemp: mr-boss:outline/ProductionTime#e08c7 -->
                                         <form-single name="ApproveWeekForm" transition="approveWeek">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="timesheetId"><default-field><hidden/></default-field></field>
@@ -158,6 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             button-text="Reopen" icon="sym_o_undo" title="Reopen the week of ${personName}" width="480">
                                         <label text="Reopening the week reverses the labor cost recorded at its approval." type="p"
                                                 style="text-caption"/>
+                                        <!-- hemp: mr-boss:outline/ProductionTime#e08c7 -->
                                         <form-single name="ReopenWeekForm" transition="reopenWeek">
                                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                                             <field name="timesheetId"><default-field><hidden/></default-field></field>
@@ -178,6 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Time entries"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProductionTime#e4wxm -->
                         <form-list name="TimeList" list="timeRows" skip-form="true" paginate="false">
                             <field name="personName"><default-field title="Person"><display/></default-field></field>
                             <field name="operationName"><default-field title="Operation"><display/></default-field></field>

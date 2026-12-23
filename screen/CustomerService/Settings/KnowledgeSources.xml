@@ -19,12 +19,14 @@ along with this software (see the LICENSE.md file). If not, see
     draft space for articles from cases; Add source, Edit (a new row from now, the old one ended) and End through
     mantle.request.KnowledgeServices.save#ServiceKnowledgeSource (SUPPORT_POLICY_EDIT). Wiki spaces only: a source never
     widens who may read a page; publishing and the pages themselves are Commons Knowledge's. -->
+<!-- hemp: mr-boss:outline/KnowledgeSources -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Knowledge sources" default-menu-index="7">
     <parameter name="organizationPartyId"/>
     <transition name="chooseOrganization">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgeSources#emxw2 -->
     <transition name="saveSource">
         <actions>
             <service-call name="mantle.request.KnowledgeServices.save#ServiceKnowledgeSource"
@@ -38,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgeSources#e2dj5 -->
     <transition name="endSource">
         <actions>
             <service-call name="mantle.request.KnowledgeServices.save#ServiceKnowledgeSource"
@@ -74,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto">
                         <container-dialog id="AddSource" button-text="Add source" icon="sym_o_add" type="primary" width="640"
                                 title="Add a knowledge source" condition="can.policyEdit">
+                            <!-- hemp: mr-boss:outline/KnowledgeSources#emxw2 -->
                             <form-single name="AddSourceForm" transition="saveSource" map="newSource">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="wikiSpaceId">
@@ -153,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/KnowledgeSources#e2dj5 -->
                         <form-list name="ServiceKnowledgeSources" list="sources" skip-form="true" paginate="false">
                             <field name="spaceName">
                                 <default-field title="Space">
@@ -175,6 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EditSource_${serviceKnowledgeSourceId}" button-text="Edit" icon="sym_o_edit" width="640"
                                             title="Edit the source ${spaceName}" condition="can.policyEdit">
+                                        <!-- hemp: mr-boss:outline/KnowledgeSources#emxw2 -->
                                         <form-single name="EditSourceForm" transition="saveSource" extends="AddSourceForm"
                                                 map="{serviceKnowledgeSourceId:serviceKnowledgeSourceId, organizationPartyId:orgId}">
                                             <field name="serviceKnowledgeSourceId"><default-field><hidden/></default-field></field>
@@ -193,6 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <container-dialog id="EndSource_${serviceKnowledgeSourceId}" button-text="End" icon="sym_o_block" width="480"
                                             title="End the source ${spaceName}" condition="can.policyEdit &amp;&amp; !draft">
+                                        <!-- hemp: mr-boss:outline/KnowledgeSources#e2dj5 -->
                                         <form-single name="EndSourceForm" transition="endSource">
                                             <field name="serviceKnowledgeSourceId"><default-field><hidden/></default-field></field>
                                             <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>

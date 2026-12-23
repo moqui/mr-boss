@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     (recount#Count); PostCount, the approved lines posted at an effective date with confirmation and the page's operation
     key, each stock bucket on its own and a failed one named (post#Count). The valuation basis (unit cost and value) shows
     with financial read only, as Mantle gives it. -->
+<!-- hemp: mr-boss:outline/CountReview -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Review" default-menu-include="false">
     <parameter name="physicalInventoryId" required="true"/>
@@ -68,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_fact_check" title="Review count ${physicalInventoryId}" width="560">
                                 <label text="Each counted line is compared with its snapshot and the stock movements since.
                                         Lines not counted are skipped as not counted." type="p"/>
+                                <!-- hemp: mr-boss:outline/CountReview#elvnl -->
                                 <form-single name="ReviewCount" transition="reviewCount"
                                         map="{physicalInventoryId:physicalInventoryId}">
                                     <field name="physicalInventoryId">
@@ -95,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Post count ${physicalInventoryId}" width="560">
                                 <label text="${approvedCount} approved lines post, each stock change once; lines not counted or
                                         with stock moved change nothing." type="p"/>
+                                <!-- hemp: mr-boss:outline/CountReview#e9qia -->
                                 <form-single name="PostCount" transition="postCount"
                                         map="{physicalInventoryId:physicalInventoryId, operationKey:postOperationKey,
                                             reviewVersion:count.reviewVersion}">
@@ -138,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="Review the count to see its variances." type="p" style="q-pa-sm"
                                 condition="!count.reviewedDateText &amp;&amp; inReview"/>
+                        <!-- hemp: mr-boss:outline/CountReview#e95t5 -->
                         <form-list name="VarianceReview" list="lines" skip-form="true" show-csv-button="true">
                             <field name="locationSeqId">
                                 <default-field title="Location">
@@ -208,6 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label text="${resultText}" type="p"/>
                                         <label text="Movements since the snapshot: ${movementText}" type="p"
                                                 condition="movementText"/>
+                                        <!-- hemp: mr-boss:outline/CountReview#enaax -->
                                         <form-single name="ResolveConflict" transition="resolveConflict"
                                                 map="{physicalInventoryId:physicalInventoryId,
                                                     physicalInventoryCountId:physicalInventoryCountId, resolution:'recount'}">

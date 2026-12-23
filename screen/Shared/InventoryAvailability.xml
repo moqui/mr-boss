@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductStock -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Stock" default-menu-include="false">
     <parameter name="appRoot"/>
     
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <widgets>
         <label text="Stock · ${product.productName}" type="h5"/>
+        <!-- hemp: mr-boss:outline/ProductStock#else7 -->
         <form-single name="InventoryScope" transition=".">
             <field name="productId">
                 <default-field title="">

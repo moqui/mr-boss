@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Split work order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Dividing what is left of an order: into a second one now, or into a later one. For
+        planners.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml"/>
+    <section id="s73s3" title="Split work order">
+        <element id="e9u1w" kind="form" label="Allocate what is left">
+            <interaction>split or backorder, the quantity, the due day and the place</interaction>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#Allocation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#toStep:any"/>
+        </element>
+        <element id="ejkc0" kind="table" label="What moves">
+            <shows>for each line, operation and customer order what goes over and what stays</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#SplitLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#SplitOperations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#SplitDemand"/>
+        </element>
+        <element id="ea14c" kind="form" label="Confirm split, Confirm backorder">
+            <response>what was received, issued and worked stays with the first order; with a backorder it can be
+                completed at once, which only a supervisor may do</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#adu0s"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#ConfirmSplit"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#confirmSplit:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Settings of a project" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What one project does differently from the others of the organization. Only who manages it changes
+        them, and only while it is open.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml"/>
+    <section id="spiom" title="Settings of a project">
+        <element id="eowko" kind="form" label="General">
+            <interaction>name, client, days, program, and whether everyone in the organization sees it or its
+                members only</interaction>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectGeneral"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveGeneral:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#clientSearch:any"/>
+        </element>
+        <element id="eovph" kind="form" label="Modules, Work items">
+            <interaction>the kinds of work item and their steps, estimates in hours or points, whether several
+                sprints run at once, and whether new items are shared with the customer</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectModules"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectWorkItemSettings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveValues:any"/>
+        </element>
+        <element id="ecwx9" kind="form" label="Intake">
+            <interaction>a mail address and a public form through which requests reach the project, and who sorts
+                them</interaction>
+            <response>a new link to the form ends the old one</response>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="target" ref="outline/RequestForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectIntake"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveIntake:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#changeForm:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#triageSearch:any"/>
+        </element>
+        <element id="ekjl3" kind="form" label="Code">
+            <interaction>how branches are named after a work item, and whether a merge request moves it on</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectCodeSettings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveValues:any"/>
+        </element>
+        <element id="eilrs" kind="form" label="Client access">
+            <interaction>whether the customer's people, once they have an account, see the project, and whether they
+                can read its repositories</interaction>
+            <link type="designs" ref="story/FollowProjects#a4qsd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ClientAccess"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveValues:any"/>
+        </element>
+        <element id="en2gw" kind="button" label="This project is a template">
+            <link type="designs" ref="story/FollowProjects#a23ou"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#setTemplate:any"/>
+        </element>
+        <element id="eoh5l" kind="button" label="Close, Complete, Cancel the project, Delete">
+            <response>only a project with no work item, time, invoice or commit can be deleted</response>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#setStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#deleteProject:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -20,8 +20,10 @@ along with this software (see the LICENSE.md file). If not, see
     process (a scrap cost event, no stock movement), an output asset of an open work order scrapped back to it, a process loss
     or rework; and the supervisor's decision on a loss waiting for approval (approve#ProductionException). Free stock outside a
     work order is scrapped in Warehouse's Adjustments. -->
+<!-- hemp: mr-boss:outline/ProductionLosses -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Scrap and loss" default-menu-index="3">
+    <!-- hemp: mr-boss:outline/ProductionLosses#eegko -->
     <transition name="recordLoss">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductionLosses#es5g2 -->
     <transition name="decide">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -89,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                         icon="sym_o_delete_sweep" width="640" title="Record a production loss">
                     <label text="An issued component scrapped in work in process writes a scrap cost event and moves no stock; an output asset of an open work order is issued back to it. Free stock is scrapped in Warehouse's Adjustments."
                             type="p" style="text-caption"/>
+                    <!-- hemp: mr-boss:outline/ProductionLosses#eegko -->
                     <form-single name="RecordLoss" transition="recordLoss" map="lossForm">
                         <field name="operationKey"><default-field><hidden/></default-field></field>
                         <field name="workEffortId"><default-field title="Work order" required="true"><text-line size="12"/></default-field></field>
@@ -124,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Waiting for your approval"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProductionLosses#es5g2 -->
                         <form-list name="LossDecisions" list="pendingRows" transition="decide">
                             <field name="operationKey"><default-field><hidden/></default-field></field>
                             <field name="productionLossId"><default-field><hidden/></default-field></field>
@@ -146,6 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <label text="${filtered ? 'No loss matches these filters.' : 'No production loss is recorded.'}" type="p" style="q-pa-md"
                         condition="!lossRows.length"/>
+                <!-- hemp: mr-boss:outline/ProductionLosses#eeiw2 -->
                 <form-list name="Losses" list="lossRows" skip-form="true" paginate="true" header-dialog="true" saved-finds="true"
                         show-csv-button="true">
                     <field name="workEffortId">

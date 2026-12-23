@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Leave policies and balances" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How much leave people get, earn and have left. Human resources keep it; managers see the balances
+        of their reports.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/LeavePolicies.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/LeaveAllocations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/LeaveBalances.xml"/>
+    <section id="sprqo" title="Policies">
+        <element id="equ8s" kind="table" label="Leave policies">
+            <interaction>a policy for one kind of leave: in days or hours, paid or not, and how often it is
+                earned</interaction>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#am980"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicies.xml#FindPolicies"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicies.xml#PolicyList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicies.xml#NewPolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeavePolicies.xml#storePolicy:any"/>
+        </element>
+        <element id="eskzx" kind="form" label="Policy terms, Accrual and carry-over">
+            <interaction>what is earned in a period, by how long someone is employed, the most they can hold and
+                what goes over into the next year</interaction>
+            <response>a change holds from its day and never alters what was given before</response>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#am980"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#Terms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#EditTerms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#ClosePolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#Rules"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#AddRule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#ChangeRule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#EndRule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#storePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#storeRule:any"/>
+        </element>
+        <element id="et6xo" kind="form" label="Assign, Assignments">
+            <interaction>one employee, a department or everyone of the employer, from which day and with what
+                balance to begin</interaction>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#am980"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#AssignPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#Assignments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#EndAssignment"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#assignPolicy:any"/>
+        </element>
+        <element id="ekh1k" kind="form" label="Blocked days">
+            <interaction>days on which nobody takes leave, or on which everyone does, and whether an approver may
+                make an exception</interaction>
+            <response>leave approved before is not cancelled</response>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#atxax"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#Blocks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#AddBlock"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#CancelBlock"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#storeBlock:any"/>
+        </element>
+    </section>
+    <section id="s2ki6" title="Balances">
+        <element id="eqair" kind="form" label="Allocations">
+            <shows>for each person the balance now, or why they are left out, before anything is given</shows>
+            <interaction>an amount for a period, or a correction with its reason, for one person, a department or
+                everyone</interaction>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#acu12"/>
+            <link type="designs" ref="story/HelpYourself#ani52"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveAllocations.xml#ChoosePolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveAllocations.xml#AllocationPreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveAllocations.xml#PreviewRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveAllocations.xml#ConfirmAllocation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeaveAllocations.xml#allocate:any"/>
+        </element>
+        <element id="ems0l" kind="button" label="Run accrual">
+            <response>what was earned by today is added; what was added before is not added twice; this happens each
+                day by itself too</response>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#am980"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#RunAccrual"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/LeavePolicyDetail.xml#runAccrual:any"/>
+        </element>
+        <element id="eps2a" kind="table" label="Leave balances, Movements">
+            <shows>what each person was given, earned, took and lost, what is asked for, and what they can still
+                take; and each entry behind it</shows>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#a09go"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveBalances.xml#FindBalances"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveBalances.xml#BalanceList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveBalances.xml#Movements"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/LeaveBalances.xml#Historical"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Purchasing: settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The buying policy of an organization. A change counts from a date, and an order keeps the policy it
+        was checked by.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml"/>
+    <section id="sv7lq" title="Purchasing: settings">
+        <element id="e8vjo" kind="table" label="Settings">
+            <shows>each area with what it sets and what is in effect</shows>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#SettingsLinks"/>
+        </element>
+        <element id="e4k2p" kind="form" label="Buying defaults">
+            <shows>each value in effect and where it comes from</shows>
+            <interaction>the currency, price list, facility, buyer and terms a new order starts with</interaction>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#PolicyScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#BuyingDefaults"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#DefaultsTrace"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#storePolicy:any"/>
+        </element>
+        <element id="e9w5c" kind="form" label="Purchase controls">
+            <interaction>how many days suppliers have to answer, when they are reminded, whether new suppliers need
+                an approval and what happens with an order to one that has none, whether every order needs an approval,
+                and whether buyers may approve their own</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a0q0m"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#PurchaseControls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#ControlsTrace"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#PolicyHistory"/>
+        </element>
+        <element id="eewum" kind="table" label="Policies of other areas">
+            <shows>settings of stock and accounting that purchasing depends on, to read, with who keeps them</shows>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/PurchasePolicy.xml#PolicyDependencies"/>
+        </element>
+        <element id="e9q9p" kind="table" label="Request purposes, Supplier categories">
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#ahih2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#RequestPurposes"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#NewPurpose"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#EditPurpose"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#SupplierClassifications"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#NewCategory"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#EditCategory"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#storePurpose:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/SettingsHome.xml#storeCategory:any"/>
+        </element>
+    </section>
+</screen-outline>

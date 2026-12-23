@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     waits for, a step added under the work order or a group, or a step not yet started removed (the user's call of Nov 12, P7
     review), previewed with the acceptances it invalidates, then confirmed with a reason). Print checklist: the completed
     checklist and exception record (stored when the work is closed). The work order's Complete waits for the required steps. -->
+<!-- hemp: mr-boss:outline/MaintenanceChecklist -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Procedure" default-menu-index="20">
     <parameter name="workEffortId"/>
@@ -122,6 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         width="640" condition="execution.canAmend">
                                     <label text="A change to an open checklist is previewed first: a completed step whose requirement changes is reopened, a group a step is added to reopens, and only a step not yet started is removed."
                                             type="p" style="text-caption m-muted"/>
+                                    <!-- hemp: mr-boss:outline/MaintenanceChecklist#eawwn -->
                                     <form-single name="AmendExecutionForm" transition="previewAmendment" map="amendDefaults">
                                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                                         <field name="amendAction">
@@ -193,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <section-iterate name="AmendFindings" list="amendPreview.findingList" entry="finding">
                                                     <widgets><label text="${finding.message}" type="div" style="text-warning"/></widgets>
                                                 </section-iterate>
+                                                <!-- hemp: mr-boss:outline/MaintenanceChecklist#eawwn -->
                                                 <form-single name="AmendConfirmForm" transition="amendExecution" map="amendValues">
                                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                                     <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -296,6 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Checks"/>
                             <box-body>
                                 <label text="No check is recorded yet." type="p" style="m-muted" condition="!checkList.length"/>
+                                <!-- hemp: mr-boss:outline/MaintenanceChecklist#esvi0 -->
                                 <form-list name="CheckRows" list="checkList" skip-form="true" paginate="false">
                                     <field name="stepName"><default-field title="Step"><display/></default-field></field>
                                     <field name="outcomeText"><default-field title="Outcome"><display text="${outcomeText}${valueText ? ' ' + valueText : ''}"/></default-field></field>

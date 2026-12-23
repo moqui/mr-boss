@@ -2,6 +2,7 @@
 // authorization, what was received, accepted and rejected, what was settled and how, and what may be settled now, as
 // Mantle's preview#ReturnSettlement answers it. Mantle's services own every read of eligibility and every settlement and
 // their authorization; this adds the screen's names, links and states.
+// hemp: mr-boss:outline/AccountingRecords
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
 // a return's status in Customer Service's words (mr-mantle StatusLabels.js return)

@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     be settled; request#Advance); an approver of the step waiting approves or refuses it in its row (AdvanceDecision, decide#Advance),
     the person or who asked withdraws it. Approval to advance is not payment: it makes a bill to the employee that finance approves
     for payment and a payment run pays, and finance applies it to a claim in Accounting's Expense posting. Every People user's and a self-service employee's (BOSS_PPL_EXPENSES); Mantle checks every read and decision. -->
+<!-- hemp: mr-boss:outline/ExpenseClaims -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Advances" default-menu-index="2" menu-image="sym_o_payments" menu-image-type="icon">
     <parameter name="show"/>
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="request"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
+    <!-- hemp: mr-boss:outline/ExpenseClaims#eyh96 -->
     <transition name="requestAdvance">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.request#Advance" out-map="asked"
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="show" value="mine"/></default-response>
         <error-response url="."><parameter name="request" value="Y"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ExpenseClaims#equal -->
     <transition name="decide">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.decide#Advance" out-map="decided"
@@ -103,6 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Request an advance"/>
                     <box-toolbar><link url="." text="Close" icon="sym_o_close" link-type="anchor"/></box-toolbar>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ExpenseClaims#eyh96 -->
                         <form-single name="RequestAdvance" transition="requestAdvance" map="requestValues">
                             <field name="raOrganizationPartyId" hide="!hrEditor">
                                 <default-field title="Employer" tooltip="HR: the employer of the employee you ask for">
@@ -160,6 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
 
+        <!-- hemp: mr-boss:outline/ExpenseClaims#eyh96 -->
         <form-single name="FindAdvances" transition="." map="findValues">
             <field name="show">
                 <default-field title="Show">
@@ -196,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="AdvanceListSection" condition="advances.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ExpenseClaims#eyh96 -->
                         <form-list name="AdvanceList" list="advances" skip-form="true" paginate="true">
                             <field name="employeeAdvanceId">
                                 <default-field title="Advance"><display text="${employeeAdvanceId}${purpose ? ' · ' + purpose : ''}"/></default-field>

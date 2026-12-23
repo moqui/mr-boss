@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     OrderChangeDetail under Sales. No copy of a proposal into a Sales table (design §6). New change chooses an order of the scope and
     opens OrderChangeDetail's proposal form. For the change operator, the sales approver and the manager (BOSS_SAL_CHANGES; Sales.js
     areas.changes). -->
+<!-- hemp: mr-boss:outline/SalesOrderChanges -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Changes" default-menu-index="2" default-menu-include="sales?.capabilities?.changes">
     <parameter name="orderId"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <!-- NewChange: the chosen order's proposal form on OrderChangeDetail (a transition with an action, so the form posts) -->
+    <!-- hemp: mr-boss:outline/SalesOrderChanges#eygdo -->
     <transition name="newChange">
         <actions>
             <service-call name="ironstone.sales.ContextServices.check#Record" in-map="{appRoot:appRoot, recordType:'order', recordId:orderId}"/>
@@ -61,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row q-gutter-sm">
                 <container-dialog id="NewOrderChangeDialog" button-text="New change" title="Propose a change to an order" icon="sym_o_add"
                         width="560" type="primary" condition="can.orderChange || can.orderEdit">
+                    <!-- hemp: mr-boss:outline/SalesOrderChanges#eygdo -->
                     <form-single name="NewChange" transition="newChange" map="newChangeValue">
                         <field name="orderId">
                             <default-field title="Order" tooltip="A placed, approved or held order of your organization">
@@ -84,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </widgets>
             </section-iterate>
         </container>
+        <!-- hemp: mr-boss:outline/SalesOrderChanges#eju7d -->
         <form-list name="ChangeList" list="changeList" skip-form="true" paginate="true" header-dialog="true">
             <field name="requestId">
                 <default-field title="Change">

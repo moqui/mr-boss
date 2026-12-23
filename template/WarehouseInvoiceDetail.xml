@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     Shared/InvoiceDetail when appRoot is Warehouse: receipt and billing evidence, read and print only. The read is
     ironstone.warehouse.ShippingServices.get#InvoiceEvidence (an invoice linked to a shipment of the user's facilities); the
     totals, payments and line amounts are in the answer only with financial read. -->
+<!-- hemp: mr-boss:outline/InvoiceRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

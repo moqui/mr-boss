@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Asset pools" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Stock set aside for certain customers or stores. Everyone in Warehouse can read the pools; the
+        warehouse manager changes them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/AssetPools.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml"/>
+    <section id="s8tmu" title="Asset pools">
+        <element id="ekctk" kind="table" label="Asset pools">
+            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml#PoolList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml#FindPools"/>
+        </element>
+        <element id="en7m8" kind="form" label="New pool, Edit pool">
+            <interaction>its organization, which stays, its number and its name</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml#NewPoolForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#EditPoolForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml#createPool:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#savePool:any"/>
+        </element>
+        <element id="e8k2r" kind="table" label="Parties that may consume this stock">
+            <interaction>a party added from a day, or ended</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#PoolPartys"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#AddPartyForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#storePoolParty:any"/>
+        </element>
+        <element id="e7fd9" kind="table" label="Stores that may consume this stock">
+            <link type="designs" ref="mr-mantle:story/KeepStock#ac36e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#PoolStores"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#AddStoreForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#storePoolStore:any"/>
+        </element>
+        <element id="ey50p" kind="table" label="Open reservations on this stock">
+            <shows>the orders that hold stock of the pool, and how many of them may not any more</shows>
+            <response>ending a party or a store moves none of them</response>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/RunWarehouse#age2f"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#PoolReservations"/>
+        </element>
+    </section>
+</screen-outline>

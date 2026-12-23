@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     SUPPORT_POLICY_EDIT); AssignmentPreview over preview#Assignment, the same evaluator as assign#Case: which rule a case with
     these facts meets and which agent it would go to now, each agent with why they are or are not eligible. The service
     manager reads and previews; the administrator saves. -->
+<!-- hemp: mr-boss:outline/AssignmentRules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Assignment rules" default-menu-index="8">
     <parameter name="organizationPartyId"/>
@@ -44,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/AssignmentRules#enxuk -->
     <transition name="saveRule">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#AssignmentRule" out-map="saved"
@@ -58,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="assignmentRuleId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/AssignmentRules#esktl -->
     <transition name="endRule">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#AssignmentRule"
@@ -68,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a condition row added, changed or removed (a published rule's change starts its new row: the response opens it) -->
+    <!-- hemp: mr-boss:outline/AssignmentRules#ex6s5 -->
     <transition name="saveCondition">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#AssignmentRule" out-map="saved"
@@ -80,6 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="assignmentRuleId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/AssignmentRules#ekgu0 -->
     <transition name="preview">
         <default-response url=".">
             <parameter name="organizationPartyId"/><parameter name="assignmentRuleId"/><parameter name="previewCategoryId"/>
@@ -128,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto">
                         <container-dialog id="NewRule" button-text="New rule" icon="sym_o_add" type="primary" width="720"
                                 title="New assignment rule" condition="can.policyEdit &amp;&amp; queueOptions.length">
+                            <!-- hemp: mr-boss:outline/AssignmentRules#esktl -->
                             <form-single name="NewRuleForm" transition="saveRule" map="newValues">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="ruleName"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -190,6 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Rules by queue"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/AssignmentRules#esktl -->
                         <form-list name="AssignmentRuleList" list="rules" skip-form="true" paginate="false">
                             <field name="ruleName">
                                 <default-field title="Rule">
@@ -234,6 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         confirmation="End the rule ${rule.ruleName}? Its queue's cases go to its other rules or stay unassigned."/>
                             </box-toolbar>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/AssignmentRules#enxuk -->
                                 <form-single name="RuleEditForm" transition="saveRule" map="ruleValues">
                                     <field name="assignmentRuleId"><default-field><hidden/></default-field></field>
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -301,6 +309,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="AddCondition" button-text="Add condition" icon="sym_o_add" width="560"
                                         title="Add a condition to ${rule.ruleName}" condition="can.policyEdit">
+                                    <!-- hemp: mr-boss:outline/AssignmentRules#ex6s5 -->
                                     <form-single name="AddConditionForm" transition="saveCondition"
                                             map="{assignmentRuleId:rule.assignmentRuleId, organizationPartyId:cfgOrganizationPartyId,
                                                 conditionAction:'add', draft:(rule.draft ? 'Y' : 'N'), fieldEnumId:'AcfType'}">
@@ -339,6 +348,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <!-- a non-multi editable list: each row is its own form, its operator and value options depending on
                                     its field (F71) -->
+                                <!-- hemp: mr-boss:outline/AssignmentRules#ex6s5 -->
                                 <form-list name="ConditionList" list="rule.conditions" transition="saveCondition" paginate="false">
                                     <field name="assignmentRuleId"><default-field><hidden/></default-field></field>
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -397,6 +407,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Preview: who would a case go to now?"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/AssignmentRules#ekgu0 -->
                         <form-single name="AssignmentPreview" transition="preview" map="previewValues">
                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                             <field name="assignmentRuleId"><default-field><hidden/></default-field></field>
@@ -452,6 +463,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <label text="${pv.outcomeText}${pv.assigneeName ? ': ' + pv.assigneeName : ''}" type="h6"/>
                                 <label text="${pv.reason}" type="p" style="text-caption m-muted"/>
+                                <!-- hemp: mr-boss:outline/AssignmentRules#ekgu0 -->
                                 <form-list name="PreviewRules" list="pv.rules" skip-form="true" paginate="false">
                                     <field name="ruleName"><default-field title="Rule"><display/></default-field></field>
                                     <field name="matches">
@@ -464,6 +476,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <column><field-ref name="matches"/></column>
                                     </columns>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/AssignmentRules#ekgu0 -->
                                 <form-list name="PreviewAgents" list="pv.candidates" skip-form="true" paginate="false">
                                     <field name="name"><default-field title="Agent"><display/></default-field></field>
                                     <field name="openCaseCount" align="right"><default-field title="Open cases"><display/></default-field></field>

@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
       names (issue#SupplierReturnStock) and ships (ship#SupplierReturn); both with packages and tracking, the slip to
       print, files and conversation, and the credit status read only.
     Transitions and the inspection list are template/WarehouseReturnParts.xml's. -->
+<!-- hemp: mr-boss:outline/ReturnRecord mr-boss:outline/ShipmentRecord mr-boss:outline/WarehouseReturns -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

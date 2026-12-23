@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     - logCaseCall: a call on a case (mantle.request.SupportCaseServices.log#CaseCall) after the case's check (caseEdit);
     - LogCallForm: its form (the case chosen, or the one given as logRequestId), its drop-downs through CaseDetail's
       caseChoices transition (template/CustomerServiceCaseDetail.xml), which a screen showing it includes. -->
+<!-- hemp: mr-boss:outline/CaseRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="logCaseCall">

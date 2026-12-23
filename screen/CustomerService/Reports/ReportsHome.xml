@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     get#ReportCatalogue, the entries it registers for Insights' catalog): each with what it shows, the filters it takes and
     whether it exports, opening the report; CSAT results for service management only (F186), and Case analytics opened from
     a case. Nothing is run or exported from here. -->
+<!-- hemp: mr-boss:outline/ServiceReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Reports" default-menu-index="1">
     <actions>
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Each report reads your organizations and the queues of the teams you report on, as of the time it is run; its export holds the same rows."
                 type="p" style="m-muted"/>
         <label text="No reports are available to you." type="p" condition="!reportRows.length"/>
+        <!-- hemp: mr-boss:outline/ServiceReports#e84e0 -->
         <form-list name="ReportCatalogue" list="reportRows" skip-form="true" paginate="false">
             <field name="title">
                 <default-field title="Report">

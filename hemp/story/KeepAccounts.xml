@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Accountant and clerks work in the books of several organizations, safely"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is billed, paid and posted is told in Mantle's stories. This is the care that goes with it,
+        because a posted entry is never taken back, only reversed.</description>
+    <activity id="aqu5z" actors="mr-mantle:Accountant mr-mantle:ReceivablesClerk mr-mantle:PayablesClerk mr-mantle:Cashier">
+        <condition>If they keep the books of several organizations</condition>
+        <action>choose the one they work for now</action>
+    </activity>
+    <activity id="adljm" actors="mr-mantle:Accountant mr-mantle:ReceivablesClerk mr-mantle:PayablesClerk mr-mantle:Cashier">
+        <condition>Before something is posted, applied or paid</condition>
+        <action>review what it changes, and what it posts to which account</action>
+    </activity>
+    <activity id="apel9" actors="mr-mantle:Accountant mr-mantle:ReceivablesClerk mr-mantle:PayablesClerk mr-mantle:Cashier">
+        <condition>If something changed since they reviewed it</condition>
+        <action>review it once more before it is done</action>
+    </activity>
+    <activity id="akgod" actors="mr-mantle:Accountant mr-mantle:ReceivablesClerk mr-mantle:PayablesClerk">
+        <condition>If many entries or invoices need the same</condition>
+        <action>have it done for all at once, and see what became of each</action>
+    </activity>
+    <break/>
+    <activity id="aplbo" actors="mr-mantle:ReceivablesClerk mr-mantle:PayablesClerk mr-mantle:Cashier">
+        <condition>If it is not certain that a payment or a reminder went out</condition>
+        <action>find out before anything is sent again</action>
+    </activity>
+    <activity id="a9q8q" actors="mr-mantle:PayablesClerk">
+        <condition>If earlier bills were never compared with their orders and receipts</condition>
+        <action>links them as far as there is evidence for it</action>
+    </activity>
+</process-story>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Channel sessions" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Calls, chats and mail with customers in one list. They are held in Comms; here they are found by
+        customer and case.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases/ChannelSessions.xml"/>
+    <section id="swup6" title="Channel sessions">
+        <element id="e1vq0" kind="table" label="Sessions">
+            <shows>each with who it was with, how long it took, who may see it and its case</shows>
+            <interaction>a customer, a channel, a colleague, a time, or only those that are on no case</interaction>
+            <response>a recording can be played only by its owner</response>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/ChannelSessions.xml#SessionFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/ChannelSessions.xml#SessionList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/ChannelSessions.xml#findSessions:any"/>
+        </element>
+        <element id="er97a" kind="form" label="Log a call">
+            <link type="designs" ref="story/AnswerCustomers#amuas"/>
+            <link type="target" ref="outline/CaseRecord"/>
+        </element>
+    </section>
+</screen-outline>

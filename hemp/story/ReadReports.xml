@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Manager and Executive read how the organization is doing"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Each app has the reports of its own work, and Insights brings together those of all. What is
+        counted, and from when, is told with each report.</description>
+    <activity id="a1vin" actors="mr-mantle:Manager mr-mantle:Executive">
+        <action>see the figures of a subject for the time they ask about</action>
+    </activity>
+    <activity id="a31a4" actors="mr-mantle:Manager mr-mantle:Executive">
+        <action>narrow them to the part they answer for</action>
+    </activity>
+    <activity id="aglrm" actors="mr-mantle:Manager mr-mantle:Executive">
+        <action>compare them with an earlier time or with what was planned</action>
+    </activity>
+    <activity id="ad8er" actors="mr-mantle:Manager mr-mantle:Executive">
+        <condition>If a figure stands out</condition>
+        <action>follow it back to the records behind it</action>
+    </activity>
+    <break/>
+    <activity id="al13a" actors="mr-mantle:Manager mr-mantle:Executive">
+        <condition>If the figures are needed elsewhere</condition>
+        <action>take them out as a file</action>
+    </activity>
+    <activity id="amjf0" actors="mr-mantle:Manager mr-mantle:Executive">
+        <condition>If they want the same report again and again</condition>
+        <action>have it sent to them and to others at set times</action>
+    </activity>
+</process-story>

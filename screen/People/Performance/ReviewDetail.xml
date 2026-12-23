@@ -27,11 +27,13 @@ along with this software (see the LICENSE.md file). If not, see
     agreed in it (Goals) and its files (the review's content host: the reviewer's, development's and, once released, the person's).
     Every text of the assessments, the notes and the acknowledgment is opted out of AI (ai-opt-out, PE-21). Every People user's and a
     self-service employee's by the area's grant. -->
+<!-- hemp: mr-boss:outline/ReviewRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Review" default-menu-include="false">
     <parameter name="performanceReviewId" required="true"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the user's own self or reviewer's assessment: the form's answers are the request's values, checked again in Mantle -->
+    <!-- hemp: mr-boss:outline/ReviewRecord#eyw3q -->
     <transition name="assess">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#Assessment"
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="performanceReviewId"/></error-response>
     </transition>
     <!-- the user's own feedback, asked of them by the reviewer -->
+    <!-- hemp: mr-boss:outline/ReviewRecord#easbs -->
     <transition name="giveFeedback">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.submit#Feedback"
@@ -54,6 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="performanceReviewId"/></error-response>
     </transition>
     <!-- a change of the review's state: Mantle checks who may, the state and the revision -->
+    <!-- hemp: mr-boss:outline/ReviewRecord#e1vhy mr-boss:outline/ReviewRecord#easbs
+         mr-boss:outline/ReviewRecord#emzow mr-boss:outline/ReviewRecord#ez7hb -->
     <transition name="changeState">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.change#ReviewState" out-map="changed"
@@ -70,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="performanceReviewId"/></error-response>
     </transition>
     <!-- the reviewer's private note: added, changed or removed by its author alone -->
+    <!-- hemp: mr-boss:outline/ReviewRecord#egfod -->
     <transition name="storeNote">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#ReviewNote"
@@ -81,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="performanceReviewId"/></error-response>
     </transition>
     <!-- the stored PDF of the released review, as released (get#ReviewRelease checks the reader) -->
+    <!-- hemp: mr-boss:outline/ReviewRecord#e1vhy -->
     <transition name="releasePdf" read-only="true">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.get#ReviewRelease" out-map="release"
@@ -158,6 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="AcknowledgeDialog" button-text="Acknowledge" icon="sym_o_task_alt" type="primary" width="560"
                                     title="Acknowledge your review" condition="primary == 'acknowledge'">
                                 <label type="p" text="Acknowledging says you have read the review; a comment is kept with it, and your reviewer and development read it."/>
+                                <!-- hemp: mr-boss:outline/ReviewRecord#ez7hb -->
                                 <form-single name="Acknowledge" transition="changeState" map="revisionMap">
                                     <field name="performanceReviewId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -169,6 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="ApproveDialog" button-text="Approve" icon="sym_o_check" type="primary" width="480"
                                     title="Approve the review of ${review.personName}" condition="primary == 'approve'">
                                 <label type="p" text="Approving finalizes the review; the reviewer then releases it to the person."/>
+                                <!-- hemp: mr-boss:outline/ReviewRecord#e1vhy -->
                                 <form-single name="ApproveReview" transition="changeState"
                                         map="{performanceReviewId:performanceReviewId, approvalId:approval?.approvalId, recordRevision:approval?.recordRevision}">
                                     <field name="performanceReviewId"><default-field><hidden/></default-field></field>
@@ -192,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="AskFeedbackDialog" button-text="Ask for feedback" icon="sym_o_forum" width="560"
                                         title="Ask a colleague for feedback on ${review.personName}" condition="found.canRequestFeedback">
                                     <label type="p" text="The colleague answers once; you, development and an approver read it${review.feedbackReleased ? ', and the person once the review is released, with who gave it' : ''}. Feedback is never anonymous."/>
+                                    <!-- hemp: mr-boss:outline/ReviewRecord#easbs -->
                                     <form-single name="AskFeedback" transition="changeState" map="revisionMap">
                                         <field name="performanceReviewId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -210,6 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="ReturnSelfDialog" button-text="Return self assessment" icon="sym_o_undo" width="520"
                                         title="Return ${review.personName}'s self assessment" condition="found.canReturnSelf">
+                                    <!-- hemp: mr-boss:outline/ReviewRecord#emzow -->
                                     <form-single name="ReturnSelf" transition="changeState"
                                             map="{performanceReviewId:performanceReviewId, expectedRevision:review.revision, performanceReviewStepId:selfStep?.performanceReviewStepId}">
                                         <field name="performanceReviewId"><default-field><hidden/></default-field></field>
@@ -222,6 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="ReturnManagerDialog" button-text="Return reviewer's assessment" icon="sym_o_undo" width="520"
                                         title="Return the reviewer's assessment of ${review.personName}" condition="found.canReturnManager">
+                                    <!-- hemp: mr-boss:outline/ReviewRecord#emzow -->
                                     <form-single name="ReturnManager" transition="changeState"
                                             map="{performanceReviewId:performanceReviewId, expectedRevision:review.revision, performanceReviewStepId:managerStep?.performanceReviewStepId}">
                                         <field name="performanceReviewId"><default-field><hidden/></default-field></field>
@@ -235,6 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" width="480"
                                         title="Refuse the review of ${review.personName}" condition="found.canDecide">
                                     <label type="p" text="Refusing returns the reviewer's assessment to them, with your reason."/>
+                                    <!-- hemp: mr-boss:outline/ReviewRecord#e1vhy -->
                                     <form-single name="RefuseReview" transition="changeState"
                                             map="{performanceReviewId:performanceReviewId, approvalId:approval?.approvalId, recordRevision:approval?.recordRevision}">
                                         <field name="performanceReviewId"><default-field><hidden/></default-field></field>
@@ -248,6 +261,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="ReassignDialog" button-text="Change reviewer" icon="sym_o_swap_horiz" width="560"
                                         title="Change the reviewer of ${review.personName}" condition="found.canReassign">
                                     <label type="p" text="The new reviewer takes the assessment if it still waits; the earlier reviewer's notes and the feedback they asked for stay theirs."/>
+                                    <!-- hemp: mr-boss:outline/ReviewRecord#emzow -->
                                     <form-single name="Reassign" transition="changeState" map="revisionMap">
                                         <field name="performanceReviewId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -267,6 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="ExcludeDialog" button-text="Exclude" icon="sym_o_block" width="520"
                                         title="Exclude the review of ${review.personName}" condition="found.canExclude">
                                     <label type="p" text="The review leaves the cycle unfinished; its waiting steps are cancelled."/>
+                                    <!-- hemp: mr-boss:outline/ReviewRecord#emzow -->
                                     <form-single name="Exclude" transition="changeState" map="revisionMap">
                                         <field name="performanceReviewId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -290,6 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" text="${approval.statusText}${approval.waitingText ? ': ' + approval.waitingText : ''}"/>
                                 <section name="ApprovalDecisionsSection" condition="approval.decisions?.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/ReviewRecord#e1vhy -->
                                         <form-list name="ApprovalDecisions" list="approval.decisions" skip-form="true" paginate="false">
                                             <field name="decidedByName"><default-field title="By"><display/></default-field></field>
                                             <field name="decisionText"><default-field title="Decision"><display/></default-field></field>
@@ -317,6 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="${ownKind == 'RskSelf' ? 'Your reviewer reads it; you submit it once.' : ownKind == 'RskManager' ? review.personName + ' reads it once the review is released; you submit it once.' : 'The reviewer who asked reads it; you submit it once.'}"/>
                                 <section name="OwnAssessmentSection" condition="found.canAssess">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/ReviewRecord#eyw3q -->
                                         <form-single name="OwnAssessment" transition="assess" dynamic="true"
                                                 extends="${ownFormName}" map="{performanceReviewId:performanceReviewId, performanceReviewStepId:found.ownStepId}">
                                             <field name="performanceReviewId"><default-field><hidden/></default-field></field>
@@ -338,6 +355,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="OwnFeedbackSection" condition="found.canGiveFeedback">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/ReviewRecord#easbs -->
                                         <form-single name="OwnFeedback" transition="giveFeedback" dynamic="true"
                                                 extends="${ownFormName}" map="{performanceReviewId:performanceReviewId, performanceReviewStepId:found.ownStepId}">
                                             <field name="performanceReviewId"><default-field><hidden/></default-field></field>
@@ -363,6 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Steps"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ReviewRecord#eyw3q -->
                                 <form-list name="StepList" list="stepRows" skip-form="true" paginate="false">
                                     <field name="kindText"><default-field title="Step"><display/></default-field></field>
                                     <field name="assigneeName"><default-field title="By"><display/></default-field></field>
@@ -382,6 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="Withdraw_${performanceReviewStepId}" button-text="Withdraw" icon="sym_o_undo" width="480"
                                                     title="Withdraw the feedback asked of ${assigneeName}"
                                                     condition="stepKindEnumId == 'RskFeedback' &amp;&amp; statusId == 'RssWaiting' &amp;&amp; (found.isReviewer || found.isDevelop) &amp;&amp; !isOwn">
+                                                <!-- hemp: mr-boss:outline/ReviewRecord#easbs -->
                                                 <form-single name="WithdrawFeedback" transition="changeState"
                                                         map="{performanceReviewId:performanceReviewId, performanceReviewStepId:performanceReviewStepId}">
                                                     <field name="performanceReviewId"><default-field><hidden/></default-field></field>
@@ -411,6 +431,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="AddNoteDialog" button-text="Add note" icon="sym_o_note_add" width="560" title="Add a private note"
                                         condition="found.canNote">
+                                    <!-- hemp: mr-boss:outline/ReviewRecord#egfod -->
                                     <form-single name="AddNote" transition="storeNote" map="{performanceReviewId:performanceReviewId}">
                                         <field name="performanceReviewId"><default-field><hidden/></default-field></field>
                                         <field name="noteText" ai-opt-out="true"><default-field title="Note"><text-area rows="4"/></default-field></field>
@@ -423,6 +444,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="Only you read these notes: not the person, a later reviewer, development or HR. They are never in the released review, an export or the notes of the record."/>
                                 <section name="NoteListSection" condition="noteRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/ReviewRecord#egfod -->
                                         <form-list name="NoteList" list="noteRows" skip-form="true" paginate="false">
                                             <field name="noteDateText"><default-field title="When"><display/></default-field></field>
                                             <field name="noteText" ai-opt-out="true"><default-field title="Note"><display/></default-field></field>

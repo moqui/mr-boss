@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     inspection rule and putaway), for a subcontract dispatch Custody at supplier (the production work, the service order
     item, the custodian, the direct moves) with Returned components and the output receipt (P16), files and conversation.
     Its transitions are template/WarehouseTransferParts.xml's. No cost is shown. -->
+<!-- hemp: mr-boss:outline/ShipmentRecord mr-boss:outline/StockTransfers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

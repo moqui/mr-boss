@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Self-service" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>An employee's own page, in People and in Commons. It takes nobody's name: whoever opens it sees
+        their own records only.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PeopleSelfService.xml"/>
+    <link type="code" file="template/PeopleClock.xml"/>
+    <link type="code" file="template/PeopleEmergencyContacts.xml"/>
+    <section id="sitge" title="Now">
+        <element id="etypb" kind="table" label="Clock">
+            <shows>if the employee clocks in and out, whether they are in, since when, and today's time</shows>
+            <interaction>Clock in or Clock out</interaction>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
+        </element>
+        <element id="e2nn0" kind="table" label="My People tasks, My interviews">
+            <shows>what waits for the employee: steps of a checklist, and interviews with whether they gave their
+                opinion</shows>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a2eso"/>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aa8nz"/>
+            <link type="target" ref="outline/PeopleMyInterview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyTasks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyInterviews"/>
+        </element>
+        <element id="e9btu" kind="link" label="My time, Request leave, My expenses, My training">
+            <shows>how many weeks still have to be sent; the ways to the employee's own time, leave, attendance,
+                expenses, advances, qualifications, training, reviews and goals, and to raise a concern</shows>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#ak7qy"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#abdqu"/>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#anobj"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr"/>
+        </element>
+    </section>
+    <section id="s0pdh" title="Mine">
+        <element id="e2w4c" kind="table" label="My requests">
+            <shows>what the employee asked for, for whom it waits, and why something was refused</shows>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#ab7o1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyRequests"/>
+        </element>
+        <element id="e3e7z" kind="table" label="My leave balances, My leave requests, My shifts">
+            <shows>how much leave is left of each kind, the requests made, and the shifts of the next two weeks</shows>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#a09go"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyLeaveBalances"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyLeaveRequests"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyShifts"/>
+        </element>
+        <element id="erbrw" kind="table" label="My employment, My letters, My payslips">
+            <shows>the employment with its manager, and the letters and pay slips that were issued</shows>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a31yr"/>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/PeopleMyPayslip"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyEmployments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyLetters"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyPayslips"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleSelfService.xml#myLetter:any"/>
+        </element>
+        <element id="elsen" kind="form" label="My clocking badge">
+            <interaction>a PIN of their own set or changed, with the old one</interaction>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#SetMyPin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleSelfService.xml#MyBadges"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleSelfService.xml#setMyPin:any"/>
+        </element>
+        <element id="eakeu" kind="form" label="Emergency contacts">
+            <link type="designs" ref="mr-mantle:story/EmployPeople#ac2dg"/>
+            <link type="target" ref="outline/EmployeeRecord"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Team planner and allocations" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Who works on what for how many hours, week by week.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources/Allocations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources/Allocations/EditAllocation.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Resources/Allocations/Staff.xml"/>
+    <section id="s9wjy" title="Team planner and allocations">
+        <element id="edyio" kind="table" label="Team planner">
+            <shows>by person or by project, each week's hours available, allocated, asked for and taken by assigned
+                work, with leave and holidays; a week with too much stands out</shows>
+            <link type="designs" ref="story/FollowProjects#av9o1"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#plan:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#TeamPlannerTuiPeople"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#TeamPlannerTuiPlaceholders"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#TeamPlannerTuiAllocations"/>
+        </element>
+        <element id="ecege" kind="form" label="New allocation, Edit">
+            <interaction>a person or only a role or skill, days, and hours a week or a share of their time; dragged
+                in the planner</interaction>
+            <response>asked for by who manages the project; changed by them while it waits, later by who approves
+                allocations</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#saveAllocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#moveAllocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#people:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#TeamPlannerTuiMove"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#moveAllocation:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations/EditAllocation.xml#AllocationForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations/EditAllocation.xml#saveAllocation:any"/>
+        </element>
+        <element id="ed0lb" kind="table" label="Allocations">
+            <shows>those asked for, not filled yet, and one's own</shows>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations.xml#AllocationList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations.xml#BulkApprove"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations.xml#BulkReject"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations.xml#bulkAction:any"/>
+        </element>
+        <element id="ewdd2" kind="form" label="Approve, Reject, Cancel allocation">
+            <response>by an approver other than who asked, unless a rule of the organization allows it; who is
+                approved joins the project, and both hear of it</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#decideAllocation:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#TeamPlannerTuiDecide"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlannerTui.xml#decideAllocation:any"/>
+        </element>
+        <element id="e1a2f" kind="table" label="Staff">
+            <shows>who could fill the role: first those free in every week, then by skill and role, and whether
+                their certificates are valid</shows>
+            <link type="designs" ref="story/HelpYourself#aicf8"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Resources/Allocations/Staff.xml#StaffCandidates"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/Allocations/Staff.xml#staff:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Resources/TeamPlanner.xml#candidates:get"/>
+        </element>
+    </section>
+</screen-outline>

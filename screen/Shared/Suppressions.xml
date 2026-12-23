@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     audience editor for an organization of their scope) and who ends a block (MESSAGE_SUPPRESSION_REVIEW alone, with new evidence).
     The mounting root adds nothing: no organization or capability is taken from its context. A new subscription never ends a block;
     the row and its source stay. -->
+<!-- hemp: mr-boss:outline/Suppressions -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Suppressions" default-menu-index="4">
     <parameter name="text"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="state"/>
     <parameter name="pageIndex"/>
+    <!-- hemp: mr-boss:outline/Suppressions#ep80b mr-boss:outline/Suppressions#ewbm8 -->
     <transition name="storeSuppression">
         <actions>
             <service-call name="mantle.party.MessageServices.store#Suppression" out-map="stored"
@@ -65,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 disable-message="Needs suppression editing access, which an administrator can grant.">
                             <label text="Nothing is sent to the address while the suppression lasts, whatever list it is on; only a suppression reviewer ends it."
                                     type="p" style="m-muted"/>
+                            <!-- hemp: mr-boss:outline/Suppressions#ewbm8 -->
                             <form-single name="AddSuppression" transition="storeSuppression" map="addValues">
                                 <field name="destination"><default-field title="Email address"><text-line size="40"/></default-field></field>
                                 <field name="organizationPartyId">
@@ -90,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Suppressions#e2qii -->
                         <form-list name="SuppressionList" list="suppressionList" skip-form="true" paginate="true" header-dialog="true">
                             <field name="text"><header-field title="Address"><text-line size="20"/></header-field></field>
                             <field name="reasonEnumId">
@@ -127,6 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EndSuppression_${suppressionId}" button-text="End" icon="sym_o_check_circle"
                                             title="End the suppression of ${destinationText}" width="560" condition="canEnd">
+                                        <!-- hemp: mr-boss:outline/Suppressions#ep80b -->
                                         <form-single name="EndSuppression" transition="storeSuppression" map="{suppressionId:suppressionId, action:'end'}">
                                             <field name="suppressionId"><default-field><hidden/></default-field></field>
                                             <field name="action"><default-field><hidden/></default-field></field>

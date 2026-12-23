@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Message into work" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>On every message, call and voicemail, what BOSS can make of it. Which of these are offered depends
+        on the apps the user has.</description>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Chat.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/MessageDetail.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Calls/Voicemail.xml"/>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Calls/Call.xml"/>
+    <section id="sn096" title="Message into work">
+        <element id="ep6bs" kind="button" label="Create a task, Create a request, Create an event">
+            <interaction>chosen on a chat message</interaction>
+            <response>the record is made with the words of the message, and the message is filed on it</response>
+            <link type="designs" ref="story/StartTheDay#apen8"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
+        </element>
+        <element id="eicbo" kind="button" label="Create a case">
+            <interaction>chosen on a chat message, a mail or a voicemail</interaction>
+            <response>a case is opened, for the customer the address or number belongs to</response>
+            <link type="designs" ref="story/StartTheDay#apen8"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ail00"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/MessageDetail.xml#createCase:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Calls/Voicemail.xml#createCase:any"/>
+        </element>
+        <element id="exj1t" kind="button" label="Report a problem">
+            <link type="designs" ref="story/StartTheDay#apen8"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk"/>
+            <link type="target" ref="outline/ReportProblem"/>
+        </element>
+        <element id="ecz57" kind="button" label="Create lead, Create RFQ">
+            <interaction>chosen on a chat message or a mail; a lead also on a voicemail</interaction>
+            <response>Sales has a lead, or a request for a quote, from the one who wrote or called</response>
+            <link type="designs" ref="story/StartTheDay#apen8"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#aen43"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Calls/Voicemail.xml#createLead:any"/>
+        </element>
+        <element id="e975c" kind="button" label="Log call on opportunity">
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>
+            <link type="target" ref="outline/LogCall"/>
+        </element>
+        <element id="e4e23" kind="button" label="Add to my claim">
+            <response>the message with its picture is a line of the user's own expense claim</response>
+            <link type="designs" ref="story/StartTheDay#apen8"/>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#anobj"/>
+        </element>
+        <element id="ebllb" kind="button" label="Create application">
+            <response>the application of the one who wrote is recorded for a job</response>
+            <link type="designs" ref="story/StartTheDay#apen8"/>
+        </element>
+    </section>
+</screen-outline>

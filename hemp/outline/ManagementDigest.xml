@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Management digest" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A summary for management from several dashboards, with a few words of comment. Authors and those
+        who distribute reports put one together; every reader reads those shared with them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/ManagementDigest.xml"/>
+    <link type="code" file="template/InsightsDeliveryTransitions.xml"/>
+    <section id="s63dy" title="Management digest">
+        <element id="e1ctj" kind="label" label="Digest">
+            <shows>the figures of each dashboard as the user reads them now, and the comment; how many parts they
+                may not read, but not which</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+        </element>
+        <element id="e6d11" kind="form" label="New digest, Edit">
+            <interaction>one to six dashboards in their order, the time they cover, a comment, and a group to share
+                it with</interaction>
+            <response>only its owner changes it</response>
+            <link type="designs" ref="story/BuildInsights#a7jvb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/ManagementDigest.xml#DigestComposition"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/ManagementDigest.xml#EditDigestForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/ManagementDigest.xml#storeDigest:post"/>
+        </element>
+        <element id="eo8cd" kind="button" label="Show on Home, Remove from Home">
+            <link type="designs" ref="story/BuildInsights#aa8qo"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/ManagementDigest.xml#showOnHome:post"/>
+        </element>
+        <element id="eyw1a" kind="link" label="Download as PDF">
+            <shows>the digest as it would be sent</shows>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+        </element>
+        <element id="ef4ge" kind="link" label="Schedule">
+            <link type="designs" ref="story/ReadReports#amjf0"/>
+            <link type="target" ref="outline/InsightsSchedules"/>
+        </element>
+        <element id="evd97" kind="table" label="Digests">
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/ManagementDigest.xml#DigestList"/>
+        </element>
+    </section>
+</screen-outline>

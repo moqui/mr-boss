@@ -1,6 +1,7 @@
 // The Accounting reports (design-accounting §13): the Reports catalog the user may run, and the statements' print and
 // export shape. Mantle's report services check the organization and its periods and compute every figure; this turns
 // their class trees and maps into the one list of rows a statement screen shows, prints and exports.
+// hemp: mr-boss:outline/AccountingReports
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const policy = lib.policy
 const ledger = name => "mantle.ledger.LedgerReportServices." + name

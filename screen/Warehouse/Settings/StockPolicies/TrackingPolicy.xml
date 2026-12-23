@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     serial requirements, patterns, shelf life, near-expiry warnings and the expiry gate's flag (off unless set), each
     with its source. A narrower scope cannot lift an inherited expiry block. A manager changes them by a dated row
     (mantle.facility.WarehousePolicyServices.store#TrackingPolicy); product exceptions are on their own tab. -->
+<!-- hemp: mr-boss:outline/StockPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Tracking" default-menu-index="2">
@@ -39,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="TrackingPolicyDialog" button-text="Change tracking" type="primary"
                                 title="Change the tracking defaults at ${policy.scopeText}" disable-condition="!policy.canManage"
                                 disable-message="Needs warehouse settings access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/StockPolicies#e0wt6 -->
                             <form-single name="TrackingPolicy" transition="storeTrackingPolicy" map="policy.trackingSettings">
                                 <field name="organizationPartyId">
                                     <default-field>

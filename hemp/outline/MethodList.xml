@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="BOMs and routings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The lists of all manufacturing methods, and how new ones are begun. Writing them is for those who
+        may edit methods; each stays a draft until it is released.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/BillsOfMaterials.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Routings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Routings/Find.xml"/>
+    <section id="su8kn" title="BOMs">
+        <element id="ehprz" kind="table" label="BOMs">
+            <shows>each with its product, routing, last release and whether a change waits</shows>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
+            <link type="target" ref="outline/BillOfMaterials"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#BomList"/>
+        </element>
+        <element id="e1inb" kind="form" label="New BOM, Clone">
+            <interaction>a product, a code for the method and the quantity it makes; or a method there is, for the
+                same or another product</interaction>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#NewBom"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#CloneBom"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#createBom:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#cloneBom:any"/>
+        </element>
+        <element id="e69yl" kind="form" label="Import legacy components">
+            <interaction>a product whose components were recorded in the older form</interaction>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#ImportLegacy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#importLegacy:any"/>
+        </element>
+        <element id="e6g9g" kind="form" label="Import from CSV">
+            <interaction>a file or pasted rows, first as a preview</interaction>
+            <response>each method comes in whole or not at all, and one with a wrong row is named</response>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#ImportCsv"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#importCsv:any"/>
+        </element>
+    </section>
+    <section id="supt3" title="Routings">
+        <element id="e2f6j" kind="table" label="Routings">
+            <shows>each with its number of operations, last release and whether a change waits</shows>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
+            <link type="target" ref="outline/Routing"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/Find.xml#RoutingList"/>
+        </element>
+        <element id="ewx0v" kind="form" label="New routing">
+            <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/Find.xml#NewRouting"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/Find.xml#createRouting:any"/>
+        </element>
+        <element id="e5eu6" kind="form" label="Import from CSV">
+            <response>each routing comes in whole or not at all, as draft operations</response>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/Find.xml#ImportRoutingCsv"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/Find.xml#importCsv:any"/>
+        </element>
+    </section>
+</screen-outline>

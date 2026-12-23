@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="My payslip" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One pay slip of the employee's own, after it was issued.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PeopleMyPayslip.xml"/>
+    <section id="shsst" title="My payslip">
+        <element id="ei33z" kind="table" label="Your pay">
+            <shows>each line of the pay with how it was worked out, and the hours, leave and expenses it was paid
+                from</shows>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleMyPayslip.xml#MySlipLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleMyPayslip.xml#MyInputList"/>
+        </element>
+        <element id="ezu3l" kind="table" label="Year to date">
+            <link type="designs" ref="mr-mantle:story/PayEmployees#adfn7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleMyPayslip.xml#MyYearToDateLines"/>
+        </element>
+        <element id="ezkik" kind="table" label="Original and corrections">
+            <shows>the slip and its corrections, with what changed and what they come to together</shows>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#arhc8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PeopleMyPayslip.xml#MyChainList"/>
+        </element>
+        <element id="e4hsg" kind="button" label="Download statement">
+            <response>the statement as it was issued</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PeopleMyPayslip.xml#myStatement:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -31,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
       (db-form-include-drafts), in qvt and tui.
     Every save checks the purpose's permission in Mantle (SUPPORT_POLICY_EDIT for case feedback, PEOPLE_CONFIGURE for People's
     purposes); its dialogs show only to a user who may save. -->
+<!-- hemp: mr-boss:outline/SurveyForms -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Survey form" default-menu-include="false">
     <parameter name="formId"/>
@@ -59,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="previewForm">
         <default-response url="."><parameter name="formId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/SurveyForms#edlvy -->
     <transition name="publishForm">
         <actions>
             <service-call name="${survey.services.publish}" out-map="published"
@@ -68,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="formId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SurveyForms#edlvy -->
     <transition name="renameForm">
         <actions>
             <service-call name="${survey.services.rename}"
@@ -77,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="formId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SurveyForms#e0aq3 -->
     <transition name="saveField">
         <actions>
             <service-call name="${survey.services.saveField}" out-map="savedField"
@@ -88,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="formId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SurveyForms#e0aq3 -->
     <transition name="endPart">
         <actions>
             <service-call name="${survey.services.endPart}"
@@ -98,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="formId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SurveyForms#ezuci -->
     <transition name="saveCondition">
         <actions>
             <service-call name="${survey.services.saveCondition}"
@@ -180,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="m-record-actions">
                         <container-dialog id="PublishFeedbackForm" button-text="Publish" icon="sym_o_publish" type="primary" width="520"
                                 title="Publish ${form.description}" condition="can.policyEdit &amp;&amp; form.hasDrafts">
+                            <!-- hemp: mr-boss:outline/SurveyForms#edlvy -->
                             <form-single name="PublishFeedbackFormForm" transition="publishForm" map="{formId:formId}">
                                 <field name="formId"><default-field><hidden/></default-field></field>
                                 <field name="fromDate">
@@ -194,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <button-menu text="More" icon="more_horiz">
                             <container-dialog id="RenameFeedbackForm" button-text="Rename" icon="sym_o_edit" width="520"
                                     title="Rename ${form.description}" condition="can.policyEdit">
+                                <!-- hemp: mr-boss:outline/SurveyForms#edlvy -->
                                 <form-single name="RenameFeedbackFormForm" transition="renameForm"
                                         map="{formId:formId, description:form.description, comments:form.comments}">
                                     <field name="formId"><default-field><hidden/></default-field></field>
@@ -213,6 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box type="warning">
                             <box-header title="To fix before publishing"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SurveyForms#edlvy -->
                                 <form-list name="Problems" list="formProblems" skip-form="true" paginate="false" skip-header="true">
                                     <field name="message"><default-field title="Problem"><display/></default-field></field>
                                     <columns type="mobile"><column><field-ref name="message"/></column></columns>
@@ -227,6 +236,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddQuestion" button-text="Add question" icon="sym_o_add" width="640" title="Add a question"
                                 condition="can.policyEdit">
+                            <!-- hemp: mr-boss:outline/SurveyForms#e0aq3 -->
                             <form-single name="AddQuestionForm" transition="saveField" map="newField">
                                 <field name="formId"><default-field><hidden/></default-field></field>
                                 <field name="fieldName"><default-field><hidden/></default-field></field>
@@ -262,6 +272,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SurveyForms#e0aq3 -->
                         <form-list name="FormFields" list="formFields" skip-form="true" paginate="false">
                             <field name="title">
                                 <default-field title="Question">
@@ -275,6 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EditQuestion_${fieldName}" button-text="Edit" icon="sym_o_edit" width="640"
                                             title="Edit the question ${title}" condition="can.policyEdit">
+                                        <!-- hemp: mr-boss:outline/SurveyForms#e0aq3 -->
                                         <form-single name="EditQuestionForm" transition="saveField" extends="AddQuestionForm"
                                                 map="{formId:formId, fieldName:fieldName, title:title, tooltip:tooltip, fieldTypeEnumId:fieldTypeEnumId,
                                                     isRequired:isRequired, layoutSequenceNum:layoutSequenceNum, optionText:optionText}">
@@ -290,6 +302,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <container-dialog id="EndQuestion_${fieldName}" button-text="End" icon="sym_o_block" width="480"
                                             title="End the question ${title}" condition="can.policyEdit">
+                                        <!-- hemp: mr-boss:outline/SurveyForms#e0aq3 -->
                                         <form-single name="EndQuestionForm" transition="endPart" map="{formId:formId, part:'field', fieldName:fieldName}">
                                             <field name="formId"><default-field><hidden/></default-field></field>
                                             <field name="part"><default-field><hidden/></default-field></field>
@@ -319,6 +332,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="${rating || scores ? 'Options and scores' : 'Options'}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SurveyForms#epeuc -->
                         <form-list name="FieldOptions" list="optionRows" skip-form="true" paginate="false">
                             <field name="fieldTitle"><default-field title="Question"><display/></default-field></field>
                             <field name="keyValue"><default-field title="Value"><display/></default-field></field>
@@ -345,6 +359,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Rules"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SurveyForms#ezuci -->
                         <form-list name="FormRules" list="ruleRows" transition="saveCondition" paginate="false">
                             <field name="formId"><default-field><hidden/></default-field></field>
                             <field name="dependencySeqId"><default-field><hidden/></default-field></field>
@@ -407,6 +422,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="${words.previewTitle}"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/SurveyForms#e2305 -->
                                 <form-single name="FeedbackFormPreview" transition="previewForm" dynamic="true" db-form-include-drafts="editing"
                                         extends="${previewFormId ? 'DbForm#' + previewFormId : 'FeedbackFormPreviewNone'}" map="{}"/>
                                 <label type="p" style="text-caption m-muted" text="${words.previewCaption}"/>
@@ -418,6 +434,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Who may change and read it"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SurveyForms#euw4n -->
                                 <form-list name="FormAccess" list="accessRows" skip-form="true" paginate="false">
                                     <field name="who"><default-field title="Who"><display/></default-field></field>
                                     <field name="what"><default-field title="May"><display/></default-field></field>

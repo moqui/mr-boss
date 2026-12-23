@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Fiscal periods (design-accounting §12 Periods): the organization's years, quarters and months, open or closed, and
     the generation of the periods of a year from the organization's fiscal-year start (impl-accounting F13). A period opens
     PeriodCloseDetail, its checklist, close and reopen. -->
+<!-- hemp: mr-boss:outline/FiscalPeriods -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Fiscal periods"
         default-menu-index="1"
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/FiscalPeriods#efcsg -->
     <transition name="generate">
         <actions>
             <service-call name="mantle.ledger.AccountServices.ensure#Periods"
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="Generate fiscal periods"
                         disable-condition="!accounting.capabilities.glPost"
                         disable-message="Needs general ledger posting access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/FiscalPeriods#efcsg -->
                     <form-single name="GeneratePeriods" transition="generate">
                         <field name="organizationPartyId" from="organizationPartyId">
                             <default-field title="Organization">
@@ -80,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
         <section-include name="FindRecords" location="component://mr-boss/template/AccountingParts.xml"/>
+        <!-- hemp: mr-boss:outline/FiscalPeriods#efcsg -->
         <form-list name="Records"
                 list="records"
                 skip-form="true"

@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     negative limit), with the count and total; Allocate (the one primary, allocate#Leave) posts it once under the preview's
     operation key, each employee in their own transaction, the refusals named. A balance is never overwritten: a correction is a
     reasoned adjustment. HR's (BOSS_PPL_LEAVE), under Time rather than Settings, as Holidays. -->
+<!-- hemp: mr-boss:outline/LeaveRules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Allocations" default-menu-index="11" menu-image="sym_o_playlist_add" menu-image-type="icon">
     <parameter name="leavePolicyId"/>
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="preview"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the previewed grant or adjustment posted once under its operation key; each refusal named -->
+    <!-- hemp: mr-boss:outline/LeaveRules#eqair -->
     <transition name="allocate">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.allocate#Leave" out-map="allocated"
@@ -98,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
                         style="text-caption m-muted q-mb-none"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/LeaveRules#eqair -->
         <form-single name="ChoosePolicy" transition="." map="{leavePolicyId:leavePolicyId}">
             <field name="leavePolicyId">
                 <default-field title="Policy">
@@ -123,6 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label type="p" style="text-caption m-muted" text="${policy.organizationName} · ${policy.leaveTypeText} · ${policy.unitText} · ${policy.accrualText}"/>
                         <link url="${sharedLinks['Time/LeavePolicyDetail']}" text="Open the policy" link-type="anchor" parameter-map="{leavePolicyId:policy.leavePolicyId}"/>
+                        <!-- hemp: mr-boss:outline/LeaveRules#eqair -->
                         <form-single name="AllocationPreview" transition="." map="termValues">
                             <field name="leavePolicyId"><default-field><hidden/></default-field></field>
                             <field name="preview"><default-field><hidden/></default-field></field>
@@ -173,6 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="ConfirmAllocationDialog" button-text="Allocate" icon="sym_o_playlist_add_check" type="primary"
                                         width="520" title="Allocate ${policy.policyName}" condition="previewed.readyCount">
                                     <label type="p" text="${confirmText} The refused employees are left out and named again."/>
+                                    <!-- hemp: mr-boss:outline/LeaveRules#eqair -->
                                     <form-single name="ConfirmAllocation" transition="allocate" map="confirmValues">
                                         <field name="leavePolicyId"><default-field><hidden/></default-field></field>
                                         <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
@@ -191,6 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="PreviewRowsSection" condition="previewRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/LeaveRules#eqair -->
                                         <form-list name="PreviewRows" list="previewRows" skip-form="true" paginate="false">
                                             <field name="personName"><default-field title="Employee"><display/></default-field></field>
                                             <field name="priorBalance" align="right"><default-field title="Balance now"><display format="#,##0.##"/></default-field></field>

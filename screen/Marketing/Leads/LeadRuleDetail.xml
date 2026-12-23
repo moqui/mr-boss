@@ -23,12 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
     triggerEnumId, registered or attended) takes the team and source alone: the attendee's own name and address go to Sales, no
     answer. Marketing's own context (`marketing`): the Leads area's
     `sharedLinks` are Sales'. -->
+<!-- hemp: mr-boss:outline/LeadRules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Lead rule" default-menu-include="false">
     <parameter name="leadRuleId"/>
     <parameter name="publicationId"/>
     <parameter name="eventRegistrationOfferId"/>
     <parameter name="triggerEnumId"/>
+    <!-- hemp: mr-boss:outline/LeadRules#ezcqx -->
     <transition name="storeLeadRule">
         <actions>
             <service-call name="mantle.marketing.MarketingFormServices.store#LeadRule" out-map="stored"
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="leadRuleId"/><parameter name="publicationId"/><parameter name="eventRegistrationOfferId"/>
             <parameter name="triggerEnumId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/LeadRules#eeq4v -->
     <transition name="endLeadRule">
         <actions>
             <service-call name="mantle.marketing.MarketingFormServices.store#LeadRule"
@@ -56,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="leadRuleId"/></error-response>
     </transition>
     <!-- ReprocessCapture: the chosen failed handoffs tried again, each on its own -->
+    <!-- hemp: mr-boss:outline/LeadRules#e1pte -->
     <transition name="processLeadCaptures">
         <actions>
             <set field="captureIds" from="selectedKeys == null ? [] : typeof selectedKeys == 'string' ? selectedKeys.split(',') : Array.from(selectedKeys)"/>
@@ -141,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="More" icon="more_horiz" condition="canEdit &amp;&amp; rule">
                                 <container-dialog id="EndLeadRuleDialog" button-text="End" icon="sym_o_block" title="End lead rule ${rule?.leadRuleId}" width="480">
                                     <label text="Later answers of the lead form are not handed to Sales; the handoffs made stay." type="p" style="m-muted"/>
+                                    <!-- hemp: mr-boss:outline/LeadRules#eeq4v -->
                                     <form-single name="EndLeadRule" transition="endLeadRule" map="ruleValues">
                                         <field name="leadRuleId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -165,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="p" style="m-muted" condition="!rule &amp;&amp; offer"/>
                                 <section name="LeadRuleSection" condition="canEdit">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/LeadRules#ezcqx -->
                                         <form-single name="LeadRule" transition="storeLeadRule" map="ruleValues">
                                             <field name="leadRuleId"><default-field><hidden/></default-field></field>
                                             <field name="publicationId"><default-field><hidden/></default-field></field>
@@ -292,10 +298,12 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No answer has been handed off yet." type="p" style="m-muted" condition="!captureList.length"/>
                         <section name="CaptureListSection" condition="captureList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/LeadRules#e1pte -->
                                 <form-list name="CaptureList" list="captureList" skip-form="true" paginate="false">
                                     <row-selection id-field="leadCaptureId" parameter="selectedKeys" list-mode="true" condition="canEdit &amp;&amp; retryCount">
                                         <action>
                                             <dialog button-text="Try again" button-icon="sym_o_replay" title="Try the chosen handoffs again"/>
+                                            <!-- hemp: mr-boss:outline/LeadRules#e1pte -->
                                             <form-single name="ReprocessCapture" transition="processLeadCaptures">
                                                 <field name="reason"><default-field title="Why now" required="true"><text-line size="50"/></default-field></field>
                                                 <field name="submitButton">

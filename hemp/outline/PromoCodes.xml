@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Promotion codes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The codes customers use to get a promotion.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PromoCodes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PromoCodeDetail.xml"/>
+    <section id="shx0k" title="Promotion codes">
+        <element id="eeqxb" kind="table" label="Promotion codes">
+            <shows>each code with its promotion, dates, limits, uses and state</shows>
+            <interaction>one code made, given or drawn</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodes.xml#CodeFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodes.xml#CodeList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodes.xml#NewCodeForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodes.xml#createCode:any"/>
+        </element>
+        <element id="e5uz3" kind="form" label="Generate codes">
+            <shows>how many would be made and which are there already; then they are made, and one that could not be
+                is named</shows>
+            <interaction>how many, how they begin, at random or numbered, with dates and limits</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodes.xml#GenerateCodesForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodes.xml#GenerateCodesConfirm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodes.xml#previewCodes:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodes.xml#generateCodes:any"/>
+        </element>
+        <element id="ecrq8" kind="form" label="Code">
+            <interaction>dates and limits changed with a reason; Expire the code</interaction>
+            <response>a code is never deleted, so that it stays known what it was used for</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodeDetail.xml#CodeForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#saveCode:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#expireCode:any"/>
+        </element>
+        <element id="e68v3" kind="table" label="Customers">
+            <interaction>the customers named who alone may use it</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodeDetail.xml#AddCodePartyForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodeDetail.xml#CodeParties"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#addParty:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromoCodeDetail.xml#removeParty:any"/>
+        </element>
+        <element id="e4fbo" kind="table" label="Usage">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromoCodeDetail.xml#CodeUses"/>
+        </element>
+    </section>
+</screen-outline>

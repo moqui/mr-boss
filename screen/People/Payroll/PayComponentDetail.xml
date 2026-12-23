@@ -28,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     PakPayrollConfig (Mantle's publish#Component), which takes effect when approved: the Approval box shows the request (who asked, why,
     who decides it and the decisions), and its approver (a payroll approver who did not draft it, decide#Publication) approves or
     refuses it here or from the notice. A changed draft supersedes the request. -->
+<!-- hemp: mr-boss:outline/PayRules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pay component" default-menu-include="false">
     <parameter name="payrollComponentId"/>
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="sampleValues"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the component's name, description or end -->
+    <!-- hemp: mr-boss:outline/PayRules#epm3r -->
     <transition name="storeComponent">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#Component"
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollComponentId"/></error-response>
     </transition>
     <!-- the draft term's calculation (created when there is none): Mantle checks the formula, currency, rounding and accounts -->
+    <!-- hemp: mr-boss:outline/PayRules#epm3r -->
     <transition name="storeTerm">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#Component" out-map="stored"
@@ -66,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollComponentId"/></error-response>
     </transition>
     <!-- an example of the draft added, changed or removed -->
+    <!-- hemp: mr-boss:outline/PayRules#e9bes -->
     <transition name="storeExample">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#ComponentExample"
@@ -79,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollComponentId"/><parameter name="payrollComponentTermId"/></error-response>
     </transition>
     <!-- the draft published from a date with a reason: Mantle reruns the examples and checks dependencies and the mapping -->
+    <!-- hemp: mr-boss:outline/PayRules#ev5z3 -->
     <transition name="publishComponent">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.publish#Component"
@@ -90,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollComponentId"/><parameter name="payrollComponentTermId"/></error-response>
     </transition>
     <!-- the request to publish decided by its approver: approve, or refuse with a reason; the last approval publishes -->
+    <!-- hemp: mr-boss:outline/PayRules#ev5z3 -->
     <transition name="decidePublication">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.decide#Publication"
@@ -220,6 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="PublishDialog" button-text="Publish" icon="sym_o_publish" type="primary" width="560"
                                     title="Publish the draft of ${component.componentCode}" condition="canEdit &amp;&amp; isDraft &amp;&amp; !waiting">
                                 <label type="p" text="${allPassed ? 'Every example gives its amount.' : 'Not every example gives its amount yet: publishing is refused until they do.'} Publishing asks for approval: a payroll approver who did not draft it decides. Once approved, the term applies from the date given and the term in effect then ends on it; a change to the draft meanwhile asks again."/>
+                                <!-- hemp: mr-boss:outline/PayRules#ev5z3 -->
                                 <form-single name="PublishComponent" transition="publishComponent" map="publishValues">
                                     <field name="payrollComponentId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -237,6 +244,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="ApproveDialog" button-text="Approve" icon="sym_o_check" type="primary" width="480"
                                     title="Approve publishing ${component.componentCode}" condition="canDecide">
                                 <label type="p" text="${approval.justification ? 'Asked by ' + approval.requestedByName + ': ' + approval.justification + '. ' : ''}Approving publishes it from its date, checked again."/>
+                                <!-- hemp: mr-boss:outline/PayRules#ev5z3 -->
                                 <form-single name="ApprovePublication" transition="decidePublication"
                                         map="{payrollComponentId:component.payrollComponentId, approvalId:approval?.approvalId}">
                                     <field name="payrollComponentId"><default-field><hidden/></default-field></field>
@@ -247,6 +255,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" width="480"
                                     title="Refuse publishing ${component.componentCode}" condition="canDecide">
+                                <!-- hemp: mr-boss:outline/PayRules#ev5z3 -->
                                 <form-single name="RefusePublication" transition="decidePublication"
                                         map="{payrollComponentId:component.payrollComponentId, approvalId:approval?.approvalId}">
                                     <field name="payrollComponentId"><default-field><hidden/></default-field></field>
@@ -260,6 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="StartDraftDialog" button-text="Start a draft" icon="sym_o_edit_note" width="520"
                                         title="Start a draft of ${component.componentCode}" condition="!hasDraft &amp;&amp; openTerm">
                                     <label type="p" text="A copy of the term shown, from the date given, to change and publish. The published term stays as it is until then."/>
+                                    <!-- hemp: mr-boss:outline/PayRules#epm3r -->
                                     <form-single name="StartDraft" transition="storeTerm" map="termValues">
                                         <field name="payrollComponentId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -282,6 +292,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="EditComponentDialog" button-text="Edit name" icon="sym_o_edit" width="560"
                                         title="Edit ${component.componentCode}">
+                                    <!-- hemp: mr-boss:outline/PayRules#epm3r -->
                                     <form-single name="EditComponent" transition="storeComponent" map="editValues">
                                         <field name="payrollComponentId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -293,6 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EndComponentDialog" button-text="End component" icon="sym_o_block" width="520"
                                         title="End ${component.componentCode}">
                                     <label type="p" text="An ended component is kept with its terms and offered for no new structure. A structure still using it is ended there first."/>
+                                    <!-- hemp: mr-boss:outline/PayRules#epm3r -->
                                     <form-single name="EndComponent" transition="storeComponent"
                                             map="{payrollComponentId:component.payrollComponentId, expectedRevision:component.revision, end:'true'}">
                                         <field name="payrollComponentId"><default-field><hidden/></default-field></field>
@@ -319,6 +331,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" text="${approvalText}"/>
                                 <section name="ApprovalStepsSection" condition="approval.waiting">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayRules#ev5z3 -->
                                         <form-list name="ApprovalSteps" list="approval.steps" skip-form="true" paginate="false">
                                             <field name="stepText"><default-field title="Step"><display/></default-field></field>
                                             <field name="explanation"><default-field title="Who decides"><display/></default-field></field>
@@ -332,6 +345,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="ApprovalDecisionsSection" condition="approval.decisions?.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayRules#ev5z3 -->
                                         <form-list name="ApprovalDecisions" list="approval.decisions" skip-form="true" paginate="false">
                                             <field name="decidedByName"><default-field title="By"><display/></default-field></field>
                                             <field name="decisionText"><default-field title="Decision"><display/></default-field></field>
@@ -356,6 +370,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="EditTermDialog" button-text="${isDraft ? 'Edit calculation' : 'Set calculation'}" icon="sym_o_function"
                                 width="860" title="Calculation of ${component.componentCode}" condition="canEdit &amp;&amp; (isDraft || !openTerm)">
                             <label type="p" style="text-caption" text="A formula uses numbers, its declared inputs and the codes of other components of the employer; + - * / and parentheses; the comparisons &lt; &lt;= &gt; &gt;= == != with and, or and not; and the functions if(condition, then, else), min, max, abs, round(x, places), floor(x, places) and ceil(x, places). Nothing else is accepted, and nothing is assumed: an input without a value is an error, never a default."/>
+                            <!-- hemp: mr-boss:outline/PayRules#epm3r -->
                             <form-single name="EditTerm" transition="storeTerm" map="termValues">
                                 <field name="payrollComponentId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -467,6 +482,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="TermFactsSection" condition="termRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayRules#epm3r -->
                                 <form-list name="TermFacts" list="termRows" skip-form="true" paginate="false">
                                     <field name="term"><default-field title="Term"><display/></default-field></field>
                                     <field name="value"><default-field title="Value"><display/></default-field></field>
@@ -491,6 +507,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="AddExampleDialog" button-text="Add example" icon="sym_o_add" width="640"
                                         title="Add an example of ${component.componentCode}" condition="canEdit &amp;&amp; isDraft">
                                     <label type="p" text="Give every name the formula reads a value, and the amount it should give. Publishing needs each example to give its amount."/>
+                                    <!-- hemp: mr-boss:outline/PayRules#e9bes -->
                                     <form-single name="AddExample" transition="storeExample" map="exampleValues">
                                         <field name="payrollComponentId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -509,6 +526,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" style="q-pa-sm text-caption m-muted" text="${preview?.totalsText || ''}"/>
                                 <section name="ExamplesSection2" condition="exampleRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayRules#e9bes -->
                                         <form-list name="Examples" list="exampleRows" skip-form="true" paginate="false">
                                             <field name="exampleName"><default-field title="Example"><display/></default-field></field>
                                             <field name="inputValuesText"><default-field title="Values"><display/></default-field></field>
@@ -524,6 +542,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <default-field title="">
                                                     <container-dialog id="EditExample_${payrollComponentExampleId}" button-text="Edit" icon="sym_o_edit" width="640"
                                                             title="Edit ${exampleName}">
+                                                        <!-- hemp: mr-boss:outline/PayRules#e9bes -->
                                                         <form-single name="EditExample" transition="storeExample"
                                                                 map="{payrollComponentId:component.payrollComponentId, expectedRevision:component.revision,
                                                                     payrollComponentTermId:openTerm.payrollComponentTermId, payrollComponentExampleId:payrollComponentExampleId,
@@ -540,6 +559,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     </container-dialog>
                                                     <container-dialog id="RemoveExample_${payrollComponentExampleId}" button-text="Remove" icon="sym_o_delete"
                                                             width="480" title="Remove ${exampleName}">
+                                                        <!-- hemp: mr-boss:outline/PayRules#e9bes -->
                                                         <form-single name="RemoveExample" transition="storeExample"
                                                                 map="{payrollComponentId:component.payrollComponentId, expectedRevision:component.revision,
                                                                     payrollComponentTermId:openTerm.payrollComponentTermId, payrollComponentExampleId:payrollComponentExampleId, remove:'true'}">
@@ -570,6 +590,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Try values"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PayRules#e9bes -->
                                 <form-single name="TryValues" transition="." map="{payrollComponentId:component.payrollComponentId,
                                         payrollComponentTermId:openTerm.payrollComponentTermId, sampleValues:sampleValues}">
                                     <field name="payrollComponentId"><default-field><hidden/></default-field></field>
@@ -593,6 +614,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="AllTermsSection" condition="terms.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayRules#epm3r -->
                                 <form-list name="AllTerms" list="terms" skip-form="true" paginate="false">
                                     <field name="fromDateText">
                                         <default-field title="From">

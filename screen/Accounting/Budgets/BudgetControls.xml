@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     a Stop refused, and spending an overrider let through with the reason) and the commitments. A finance administrator
     starts a policy, a new version of one (which ends the one it replaces) or its end, through
     mantle.other.BudgetServices.store#Policy. An override is given on the source document with a reason, never here. -->
+<!-- hemp: mr-boss:outline/BudgetControls -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Controls"
         default-menu-index="2"
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/BudgetControls#es8s7 -->
     <transition name="storePolicy">
         <actions>
             <service-call name="mantle.other.BudgetServices.store#Policy" in-map="context"/>
@@ -65,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label text="Spending that would pass the threshold of its budget is ignored, warned or stopped. A policy
                             for an account wins over one for a budget, which wins over the organization's."
                             type="p"/>
+                    <!-- hemp: mr-boss:outline/BudgetControls#es8s7 -->
                     <form-single name="BudgetPolicy" transition="storePolicy" map="newPolicy">
                         <field name="organizationPartyId">
                             <default-field>
@@ -172,6 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
                         parameter-map="{organizationPartyId:organizationPartyId, state:(state == 'all' ? '' : 'all')}"/>
             </box-toolbar>
             <box-body>
+                <!-- hemp: mr-boss:outline/BudgetControls#es8s7 -->
                 <form-list name="Policies" list="policyRows" skip-form="true" paginate="false">
                     <field name="budgetText">
                         <default-field title="Budget">
@@ -221,6 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_edit"
                                     title="A new version of the policy for ${accountText}, ${stageText}"
                                     condition="canChange">
+                                <!-- hemp: mr-boss:outline/BudgetControls#es8s7 -->
                                 <form-single name="PolicyVersion" transition="storePolicy">
                                     <field name="organizationPartyId" from="organizationPartyId">
                                         <default-field>
@@ -271,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_event_busy"
                                     title="End the policy for ${accountText}, ${stageText}"
                                     condition="canChange">
+                                <!-- hemp: mr-boss:outline/BudgetControls#es8s7 -->
                                 <form-single name="EndPolicy" transition="storePolicy">
                                     <field name="organizationPartyId" from="organizationPartyId">
                                         <default-field>
@@ -328,6 +334,7 @@ along with this software (see the LICENSE.md file). If not, see
                         spending on its document, with a reason."
                         type="p"
                         style="m-muted"/>
+                <!-- hemp: mr-boss:outline/BudgetControls#en0xr -->
                 <form-list name="Exceptions" list="exceptionRows" skip-form="true" paginate="false">
                     <field name="sourceText">
                         <default-field title="Source">
@@ -397,6 +404,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Commitments"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/BudgetControls#enpxn -->
                 <form-single name="FindCommitments" transition="." map="context">
                     <field name="organizationPartyId">
                         <default-field>
@@ -438,6 +446,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field-row>
                     </field-layout>
                 </form-single>
+                <!-- hemp: mr-boss:outline/BudgetControls#enpxn -->
                 <form-list name="CommitmentList" list="records" skip-form="true" paginate="true" select-columns="true">
                     <field name="sourceText">
                         <default-field title="Source">

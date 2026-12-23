@@ -25,10 +25,12 @@ along with this software (see the LICENSE.md file). If not, see
     The secret goes back to the server only in sendLink's body. A delivery has no such action until the warehouse trips
     (WH-TRIP) give it a driver and status. The tui text says to share from the app or a browser: the terminal has no
     position to send. -->
+<!-- hemp: mr-boss:outline/CustomerRepair -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Share my location" default-menu-include="false" render-modes="qvue,tui" server-static="qvue">
     <parameter name="workEffortId" required="true"/>
     <!-- what the page shows (the qvue has no server context); Mantle decides again when the technician shares -->
+    <!-- hemp: mr-boss:outline/CustomerRepair#eongc -->
     <transition name="info" read-only="true">
         <actions><script><![CDATA[
             const check = ec.service.sync().name('ironstone.maintenance.AccessServices.check#Record')
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CustomerRepair#eongc -->
     <transition name="share" method="post">
         <actions><script><![CDATA[
             let answer = {applied: false}
@@ -68,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the link mailed to the customer, after the technician's confirmation (the app's started, or the press in a browser) -->
+    <!-- hemp: mr-boss:outline/CustomerRepair#eongc -->
     <transition name="sendLink" method="post">
         <actions><script><![CDATA[
             let answer = {applied: false}
@@ -84,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CustomerRepair#eaxsd -->
     <transition name="stop" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('org.moqui.maps.LocationServices.stop#Share').requireNewTransaction(true)

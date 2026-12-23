@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Customer360's Finance details tab: the customer's bank accounts, identifications and tax registrations
     (template/AccountingFinanceDetails.xml, shared with Supplier360). It reads the customer when the client loads the tab
     alone. -->
+<!-- hemp: mr-boss:outline/CustomerMoney -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Finance details"

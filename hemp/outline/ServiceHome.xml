@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Customer Service home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What a person sees of cases is limited to the queues of their teams and the cases given to them,
+        and of customers to those their organizations serve. The panels depend on what the person does.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Home.xml"/>
+    <section id="st98p" title="Customer Service home">
+        <element id="entbj" kind="link" label="Service health">
+            <shows>over the last 30 days: open, overdue and unassigned cases, how many were answered and settled in
+                time, how long that took, and how satisfied customers were; each beside the 30 days before, and the
+                user's own beside their team's</shows>
+            <response>what is not measured yet says so, and is never a zero</response>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Home.xml#ServiceMetricsSplit"/>
+        </element>
+        <element id="e05u3" kind="table" label="My cases">
+            <shows>the open cases given to the user, with their priority and when they are due</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="target" ref="outline/CaseRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Home.xml#MyCaseList"/>
+        </element>
+        <element id="ezxei" kind="table" label="Team queues">
+            <shows>for each queue of the user's teams how many cases are open, how many nobody has, and how many are
+                late</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r"/>
+            <link type="target" ref="outline/CaseList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Home.xml#TeamQueueList"/>
+        </element>
+        <element id="eon52" kind="table" label="Returns awaiting approval">
+            <shows>to who authorizes returns: those that wait, until when an authorization would hold, and what in
+                them is an exception</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0"/>
+            <link type="target" ref="outline/ServiceReturn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Home.xml#AwaitingReturnList"/>
+        </element>
+        <element id="ey0qr" kind="table" label="Approvals waiting">
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="target" ref="outline/ServiceApprovals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Home.xml#ApprovalsWaitingList"/>
+        </element>
+        <element id="eo1pq" kind="button" label="New case, Request return">
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="target" ref="outline/NewCase"/>
+        </element>
+    </section>
+</screen-outline>

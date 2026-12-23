@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     public binding, read only, with where its body is written: the post's BlogPostDetail, the page's PageDetail, Knowledge) and
     Distribution (the sends drafted from it or prepared with it, the version each read). Every change is
     mantle.marketing.MarketingContentServices'; linking and planning publish nothing. -->
+<!-- hemp: mr-boss:outline/CampaignContent -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Content" default-menu-include="false">
     <parameter name="campaignContentId" required="true"/>
@@ -100,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Campaign use"/>
                 <box-body>
+                    <!-- hemp: mr-boss:outline/CampaignContent#ezvg1 -->
                     <form-single name="ContentLink" transition="storeContent" map="linkValues">
                         <field name="campaignContentId"><default-field><hidden/></default-field></field>
                         <field name="action"><default-field><hidden/></default-field></field>
@@ -144,6 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label text="No send carries it yet." type="p" style="m-muted" condition="!distribution.length"/>
                     <section name="DistributionSection" condition="distribution.length">
                         <widgets>
+                            <!-- hemp: mr-boss:outline/CampaignContent#eu4c2 -->
                             <form-list name="Distribution" list="distribution" skip-form="true" paginate="false">
                                 <field name="sendName">
                                     <conditional-field title="Send" condition="sendPath">

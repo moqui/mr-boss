@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Campaign" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The plan of a campaign and the decision on it. Its money and what it is made of are told in Work of
+        a campaign.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Campaigns/CampaignPlan.xml"/>
+    <link type="code" file="template/MarketingCampaigns.xml"/>
+    <section id="sv9k8" title="Head">
+        <element id="eaf51" kind="form" label="Request approval">
+            <interaction>a note for who decides</interaction>
+            <response>the campaign needs its dates, the currency of its budget and, unless the organization decided
+                otherwise, a manager first; then those who may approve are told</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a06nd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#RequestApproval"/>
+        </element>
+        <element id="etefd" kind="form" label="Decide">
+            <interaction>approved, or refused with a reason</interaction>
+            <response>by someone who may approve for the organization and who neither wrote the plan nor asked; in
+                an organization set up as a one-person team the author may, and that is on record</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#DecideApproval"/>
+        </element>
+        <element id="ejg8k" kind="form" label="Start">
+            <response>only a campaign approved as it stands now can start; each of its messages still needs an
+                approval of its own</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aq2bc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#StartCampaign"/>
+        </element>
+        <element id="en7in" kind="form" label="Complete, Cancel">
+            <interaction>for a cancellation, the reason</interaction>
+            <response>what was sent and who registered stays. What has not gone out yet does not go out any more:
+                messages that were released, and automations for everybody in them. A running campaign is completed,
+                once no campaign under it is open; any open one can be cancelled</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a0tht"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CompleteCampaign"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CancelCampaign"/>
+        </element>
+        <element id="edc9c" kind="form" label="Duplicate">
+            <response>a new plan with the same budget, managers and links; approvals, costs and files are not taken
+                along</response>
+            <link type="designs" ref="story/PlanMarketing#am0qr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#DuplicateCampaign"/>
+        </element>
+    </section>
+    <section id="s1f20" title="Plan">
+        <element id="eg2uj" kind="form" label="Edit, Child campaigns">
+            <interaction>name, purpose, dates and the campaign it is part of</interaction>
+            <response>other dates or another campaign above it end the approval, and while the campaign runs they
+                cannot be changed</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a06nd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#EditCampaign"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#ChildCampaigns"/>
+        </element>
+        <element id="e9hvs" kind="table" label="People">
+            <interaction>managers and others who work on it, added or ended; the organization it is for</interaction>
+            <response>another manager or organization ends the approval, and neither is changed while the campaign
+                runs. The organization is changed only before there are costs or links, and the last manager cannot be
+                ended if the organization wants one</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignParties"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#AddParty"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#EndParty"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#ChangeOrganization"/>
+        </element>
+        <element id="e4r33" kind="table" label="Decisions">
+            <shows>for each version who asked, who decided, when and why</shows>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#ab7o1"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#as90a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#Decisions"/>
+        </element>
+        <element id="ef0b2" kind="link" label="Print the plan">
+            <shows>people, budget and costs, links and decisions on one page, as of a day</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignPlan.xml#PlanParties"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignPlan.xml#PlanCosts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignPlan.xml#PlanLinks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignPlan.xml#PlanDecisions"/>
+        </element>
+    </section>
+</screen-outline>

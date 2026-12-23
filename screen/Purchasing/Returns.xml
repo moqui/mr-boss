@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     groups (BOSS_PUR_LISTS): SupplierReturns (the default: ReturnFind, SupplierReturnList with its views and NewSupplierReturn
     from a purchase order's eligible receipts), Accounting's shared ReturnDetail in the Purchasing context (crosscut §3.18;
     hidden from the menu) and ReturnAuthorization, the supplier return authorization to print (hidden). -->
+<!-- hemp: mr-boss:outline/SupplierReturn -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Supplier returns" default-menu-index="10" menu-image="sym_o_replay" menu-image-type="icon">
     <subscreens default-item="SupplierReturns" always-use-full-path="true">

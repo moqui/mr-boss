@@ -17,8 +17,10 @@ along with this software (see the LICENSE.md file). If not, see
     purchase orders through, a SystemMessageRemote, or email when none (mantle.order.DropShipServices.get#DropShipSetup). A
     purchase administrator (PURCHASE_POLICY_EDIT) adds one or changes its name and remote through store#DropShipFacility,
     after the supplier's check#Record. -->
+<!-- hemp: mr-boss:outline/SupplierRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Drop-ship" default-menu-index="12">
+    <!-- hemp: mr-boss:outline/SupplierRecord#e34i4 -->
     <transition name="storeDropShipFacility">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-toolbar>
                 <container-dialog id="NewDropShipFacility" button-text="Add drop-ship facility" icon="sym_o_add" width="520"
                         title="Add a drop-ship facility of ${supplier?.supplierName || vendorPartyId}" condition="canEditDropShip">
+                    <!-- hemp: mr-boss:outline/SupplierRecord#e34i4 -->
                     <form-single name="NewDropShipFacilityForm" transition="storeDropShipFacility" map="newDropShip">
                         <field name="vendorPartyId"><default-field><hidden/></default-field></field>
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -66,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </box-toolbar>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierRecord#e34i4 -->
                 <form-list name="DropShipFacilityList" list="dropShipFacilities" skip-form="true" paginate="false">
                     <field name="facilityName">
                         <default-field title="Facility">
@@ -78,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field title="">
                             <container-dialog id="EditDropShip_${facilityId}" button-text="Change" icon="sym_o_edit" width="520"
                                     title="Change drop-ship facility ${facilityName}" condition="canEditDropShip">
+                                <!-- hemp: mr-boss:outline/SupplierRecord#e34i4 -->
                                 <form-single name="EditDropShipFacilityForm" transition="storeDropShipFacility">
                                     <field name="vendorPartyId" from="vendorPartyId"><default-field><hidden/></default-field></field>
                                     <field name="organizationPartyId" from="organizationPartyId"><default-field><hidden/></default-field></field>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Supplier scorecards" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How suppliers did over a period, with the receipts and answers behind each figure.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml"/>
+    <section id="ssag7" title="Scorecards">
+        <element id="edv05" kind="table" label="Supplier scorecards">
+            <shows>each supplier with its score and how it is made up: on time, quality, price and answers to
+                requests; too few receipts give no score</shows>
+            <interaction>all suppliers or one evaluated for a period</interaction>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#ScorecardFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#ScorecardList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#EvaluateSuppliers"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#evaluateSuppliers:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/Scorecards.xml#exportCsv:get"/>
+        </element>
+        <element id="e4ck4" kind="table" label="Measures, Evidence">
+            <shows>each measure with its value and weight, every receipt that counted or was left out and why, and
+                earlier evaluations</shows>
+            <interaction>evaluated again after records were put right</interaction>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#ScoreMeasures"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#EvidenceFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#ScoreEvidence"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#ScorecardHistory"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#recalculate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#exportCsv:get"/>
+        </element>
+        <element id="ey9xx" kind="table" label="Risks">
+            <interaction>how serious a risk is, what kind it is, what speaks for it and what is done about it; or a
+                risk ended</interaction>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#awffo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#SupplierRisk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#SupplierRisks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#EndRisk"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Performance/ScorecardDetail.xml#storeRisk:any"/>
+        </element>
+    </section>
+    <section id="svv63" title="How they are scored">
+        <element id="ev4jg" kind="form" label="Evaluation basis, Measures">
+            <interaction>how many days count, how many receipts are needed, which date a delivery is measured by,
+                and the weight and the target of each measure</interaction>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924"/>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#PolicyScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScorePolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScorePolicyHistory"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScoreCriteria"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScoreCriterion"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#storePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#storeCriterion:any"/>
+        </element>
+        <element id="e9b3z" kind="table" label="Response rules">
+            <interaction>below which score or from which risk on, new requests and orders get a warning, need a
+                review or are blocked</interaction>
+            <response>until a rule is made, a bad score has no effect</response>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScoreActions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#ScoreAction"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#EndScoreAction"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ScorecardPolicies.xml#storeAction:any"/>
+        </element>
+    </section>
+</screen-outline>

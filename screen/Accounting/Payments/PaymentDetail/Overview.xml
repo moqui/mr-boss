@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- PaymentDetail's Overview tab: the payment's facts, the two payments of an internal transfer and its fee payment, its
     methods (masked) and the records it came from. It reads the payment when the client loads the tab alone. -->
+<!-- hemp: mr-boss:outline/PaymentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview"
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Internal transfer of ${financePayment.transferAmountText}"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PaymentRecord#exsf6 -->
                                 <form-list name="PaymentTransferLegs"
                                         list="financePayment.transferLegRows"
                                         skip-form="true"
@@ -99,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 link-type="anchor"
                                 condition="financePayment.originalParameters"
                                 parameter-map="financePayment.originalParameters"/>
+                        <!-- hemp: mr-boss:outline/PaymentRecord#exsf6 -->
                         <form-single name="PaymentSummary" map="financePayment">
                             <field name="partyName">
                                 <default-field title="Counterparty">
@@ -192,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Payment methods"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PaymentRecord#exsf6 -->
                                 <form-list name="PaymentMethods"
                                         list="financePayment.maskedMethodRows"
                                         skip-form="true"
@@ -230,6 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Sources"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/PaymentRecord#exsf6 -->
                                 <form-list name="PaymentSources"
                                         list="financePayment.sourceRows"
                                         skip-form="true"

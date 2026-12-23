@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     bookings already made that the rules in force no longer allow, kept for review: preview#ResourceBookingPolicy); its availability
     for two weeks (get#ResourceAvailability) and the history of its policies. Read by a policy or resource reader of its
     organization and by its approvers; Mantle checks every action again. -->
+<!-- hemp: mr-boss:outline/BookableResources -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Booking policy" default-menu-include="false">
     <parameter name="assetId"/>
@@ -92,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="m-muted" condition="!policy"/>
                         <label text="In force since ${policy?.fromText}, set by ${policy?.createdByName}${policy?.changeReason ? ': ' + policy.changeReason : ''}"
                                 type="p" style="text-caption m-muted" condition="policy"/>
+                        <!-- hemp: mr-boss:outline/BookableResources#ezy0i -->
                         <form-single name="BookingPolicy" transition="storePolicy" map="policyValues">
                             <field name="assetId"><default-field><hidden/></default-field></field>
                             <field name="facilityId"><default-field><hidden/></default-field></field>
@@ -146,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddApproverDialog" condition="policyRead.canEdit" button-text="Add approver" icon="sym_o_person_add"
                                 title="Add an approver of ${policyRead.resourceName}" width="520" type="primary">
+                            <!-- hemp: mr-boss:outline/BookableResources#ex68s -->
                             <form-single name="AddApprover" transition="storeApprover" map="approverValues">
                                 <field name="assetId"><default-field><hidden/></default-field></field>
                                 <field name="facilityId"><default-field><hidden/></default-field></field>
@@ -166,6 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="m-muted" condition="!approverList.length"/>
                     </box-body>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/BookableResources#ex68s -->
                         <form-list name="BookingApprovers" list="approverList" skip-form="true" paginate="false">
                             <field name="partyName"><default-field title="Approver"><display/></default-field></field>
                             <field name="fromText"><default-field title="From"><display/></default-field></field>
@@ -175,6 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EndApprover_${facilityPartyId || assetPartyAssignmentId}" condition="policyRead.canEdit" button-text="End"
                                             icon="sym_o_person_remove" title="End ${partyName} as an approver" width="520">
                                         <label text="Requests waiting for approval need another approver, or the reason they are left." type="p" style="text-caption"/>
+                                        <!-- hemp: mr-boss:outline/BookableResources#ex68s -->
                                         <form-single name="EndApprover" transition="storeApprover"
                                                 map="{assetId:assetId, facilityId:(assetId ? null : facilityId), approverPartyId:partyId,
                                                     facilityPartyId:facilityPartyId, assetPartyAssignmentId:assetPartyAssignmentId, end:'Y'}">
@@ -204,6 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Bookings its rules no longer allow"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/BookableResources#eahem -->
                         <form-list name="PolicyImpact" list="impactList" skip-form="true" paginate="false">
                             <field name="label"><default-field title="Booking"><display/></default-field></field>
                             <field name="fromText"><default-field title="From"><display/></default-field></field>
@@ -220,6 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Policy history"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/BookableResources#ezy0i -->
                         <form-list name="PolicyHistory" list="historyList" skip-form="true" paginate="false">
                             <field name="fromText"><default-field title="From"><display/></default-field></field>
                             <field name="thruText"><default-field title="Until"><display/></default-field></field>

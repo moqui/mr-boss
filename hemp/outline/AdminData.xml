@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Data of the suite" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Imports and exports of all apps, for those who run them. A role here is not enough: each import and
+        export also asks for the rights of its own app. Backups are for those who look after them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Data.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Data/Imports.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Data/ImportDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Data/Backups.xml"/>
+    <section id="sl9h6" title="Data of the suite">
+        <element id="efqf6" kind="table" label="Imports">
+            <shows>the runs of all apps, with their organization and how many rows failed</shows>
+            <link type="designs" ref="tools:story/MoveData#a5tsi"/>
+            <link type="designs" ref="story/BringInRecords#awzi6"/>
+            <link type="target" ref="tools:outline/DataTransfer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Data/Imports.xml#ImportFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Data/Imports.xml#ImportList"/>
+        </element>
+        <element id="ehbq2" kind="link" label="Import">
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="target" ref="outline/ImportData"/>
+        </element>
+        <element id="e6p6i" kind="link" label="Retry failed rows">
+            <link type="designs" ref="tools:story/MoveData#a324e"/>
+            <link type="designs" ref="story/BringInRecords#a0m0h"/>
+            <link type="target" ref="tools:outline/DataTransfer"/>
+        </element>
+        <element id="euvz6" kind="link" label="Exports, Export data">
+            <link type="designs" ref="tools:story/MoveData#aeyib"/>
+            <link type="designs" ref="tools:story/MoveData#ahfsq"/>
+            <link type="target" ref="tools:outline/DataTransfer"/>
+        </element>
+        <element id="euje7" kind="link" label="Backups">
+            <response>for who looks after backups and the administrator of Admin, not for who runs imports. A backup
+                can be made now, but neither restored nor taken away here</response>
+            <link type="designs" ref="tools:story/MoveData#anm18"/>
+            <link type="designs" ref="tools:story/MoveData#a5g1m"/>
+            <link type="target" ref="tools:outline/DataTransfer"/>
+        </element>
+    </section>
+</screen-outline>

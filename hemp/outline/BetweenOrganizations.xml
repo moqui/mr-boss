@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Between organizations" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What the organizations of a group owe each other, and how it is settled in the books of
+        both.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/OrganizationBalances.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml"/>
+    <link type="code" file="template/AccountingPayments.xml"/>
+    <section id="s75yb" title="Between organizations">
+        <element id="e8abw" kind="table" label="Between organizations">
+            <shows>for each other organization what is due from it and to it, and the net</shows>
+            <interaction>an organization, a day and a currency</interaction>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#amhj1"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#a6jbl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/OrganizationBalances.xml#OrganizationBalanceOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/OrganizationBalances.xml#OrganizationBalanceRows"/>
+        </element>
+        <element id="es2yh" kind="form" label="Settle between organizations">
+            <interaction>from which account of the one to which of the other, all or a part of the net, the day and
+                a reason; only by who may pay in both</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageCash#a6jbl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#SettleOrganizations"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#previewSettlement:any"/>
+        </element>
+        <element id="egqfn" kind="table" label="Review">
+            <response>it is posted in both books, and only if both say the same about what is due</response>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="mr-mantle:story/ManageCash#a6jbl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#ConfirmSettlement"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#confirmSettlement:any"/>
+        </element>
+        <element id="e7d0a" kind="table" label="Earlier settlements">
+            <interaction>one reversed as of a day, with a reason, unless a bank line was matched with it</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#ao5oe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#SettlementRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/OrganizationSettlement.xml#reverseSettlement:any"/>
+        </element>
+    </section>
+</screen-outline>

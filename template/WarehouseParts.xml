@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     - choices: the server-search drop-downs (ironstone.warehouse.AccessServices.get#Choices);
     - selectFacility: the selected facility, a user preference that never widens the scope, with the FacilityPicker
       section (warehouse is the root's get#SharedContext answer). -->
+<!-- hemp: mr-boss:outline/HandheldHome mr-boss:outline/WarehouseHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="choices" read-only="true">

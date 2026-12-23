@@ -1,3 +1,4 @@
+<#-- hemp: mr-boss:outline/SuiteAppList -->
 <#-- The IronStone suite on the App List in the terminal UI: a JSON array of nodes, each group a heading and its apps as links. -->
 <#assign named = suite.groups.flatMap(function (group) { return group.names })>
 <#assign more = suite.items.filter(function (item) { return !named.includes(item.name) })>

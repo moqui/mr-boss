@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Insights Home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Where management starts. Insights is for those who were made its readers; every figure in it is
+        counted from what the user may read, for the organizations they belong to.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Home.xml"/>
+    <section id="syqwd" title="Insights Home">
+        <element id="eanlk" kind="form" label="Organization, Period">
+            <interaction>one of the user's organizations, and a time</interaction>
+            <response>all figures on the page follow; amounts in different currencies are never added up</response>
+            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Home.xml#HomeContext"/>
+        </element>
+        <element id="eqq16" kind="label" label="Figures">
+            <shows>up to six charts of the dashboard the user chose, or of the organization's, or of the one that
+                comes with the suite</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/BuildInsights#aa8qo"/>
+            <link type="target" ref="outline/InsightsDashboards"/>
+        </element>
+        <element id="eefup" kind="form" label="Arrange">
+            <interaction>the organization Home opens with, the dashboard, and up to six of its charts</interaction>
+            <response>it changes only what the user sees here, not what anyone may read</response>
+            <link type="designs" ref="story/BuildInsights#aa8qo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Home.xml#ArrangeHomeForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Home.xml#storeLayout:post"/>
+        </element>
+        <element id="ex5bz" kind="table" label="Work waiting">
+            <shows>for each app the user has, how much waits in its lists; the counts are not added up, since the
+                same work can be in two lists</shows>
+            <interaction>a count opens the list it was made from</interaction>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+        </element>
+        <element id="ecb73" kind="label" label="Management digest">
+            <shows>the digest the user chose for Home, as they read it now</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="target" ref="outline/ManagementDigest"/>
+        </element>
+        <element id="e69as" kind="table" label="Favorites and recent, Pinned reports">
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/BuildInsights#azuav"/>
+            <link type="target" ref="outline/InsightsReports"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Home.xml#FavoritesAndRecents"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Home.xml#PinnedReports"/>
+        </element>
+    </section>
+</screen-outline>

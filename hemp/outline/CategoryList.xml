@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Categories" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The tree of categories.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Categories.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Categories/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Categories/NewCategory.xml"/>
+    <section id="smqbd" title="Categories">
+        <element id="e4tnb" kind="table" label="Categories">
+            <shows>the categories under one another as of a day, with how many products each branch has; a category
+                stands under every parent it has</shows>
+            <interaction>found by name, type or owner</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
+            <link type="target" ref="outline/CategoryRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Categories/List.xml#Categories"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/List.xml#children:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/List.xml#ancestors:any"/>
+        </element>
+        <element id="e3ghk" kind="button" label="Move">
+            <interaction>in the tree, a category moved to another parent</interaction>
+            <response>only that one place changes</response>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/List.xml#move:any"/>
+        </element>
+        <element id="eief8" kind="form" label="Create category">
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Categories/NewCategory.xml#NewCategory"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/NewCategory.xml#create:any"/>
+        </element>
+    </section>
+</screen-outline>

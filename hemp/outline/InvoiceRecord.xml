@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Invoice in other apps" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>An invoice or bill as the apps beside Accounting show it. Projects works on the invoices of its
+        projects there; the others read what concerns them. Accounting has a page of its own for it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InvoiceDetail.xml"/>
+    <link type="code" file="template/WarehouseInvoiceDetail.xml"/>
+    <link type="code" file="template/PurchasingInvoiceDetail.xml"/>
+    <link type="code" file="template/CustomerServiceInvoiceDetail.xml"/>
+    <link type="code" file="template/PeopleInvoiceDetail.xml"/>
+    <link type="code" file="template/SalesHandoffs.xml"/>
+    <link type="code" file="template/InsightsRecord.xml"/>
+    <section id="sxdsh" title="Head">
+        <element id="ebtzv" kind="label" label="Invoice">
+            <shows>from whom and to whom, its dates, terms, status, total and what is unpaid; amounts only for who
+                may read them</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
+            <link type="target" ref="outline/CustomerInvoice"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceDetails"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceProjects"/>
+        </element>
+        <element id="exuks" kind="table" label="Lines">
+            <shows>its lines and what each of them bills: the shipment, the order line and receipt, the expense or
+                the pay; and the payments applied to it</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoicePayments"/>
+        </element>
+    </section>
+    <section id="sw1p6" title="Projects">
+        <element id="e2bk6" kind="button" label="Approve, Send">
+            <interaction>by who manages the money of the project: a draft approved, which finalizes it, then sent
+                with the addresses and a message</interaction>
+            <response>the client gets it as a document with the detail of the time; its project's client can also
+                read it there; where finance must approve invoices, that comes first, in Accounting</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#abci4"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#aoxog"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#SendInvoice"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#changeStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#sendInvoice:any"/>
+        </element>
+        <element id="e0w9b" kind="form" label="Edit, Remove, Resume changes, Cancel the invoice">
+            <interaction>dates, terms and texts of a draft changed, or a line taken out</interaction>
+            <response>the time or milestone of a line that is taken out can be billed again, and so can those of an
+                invoice that is cancelled. An approved invoice is opened again or cancelled only while nothing of it is
+                posted or paid; after that a credit corrects it</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ao3y7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#EditInvoiceHeader"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#updateHeader:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceDetail.xml#removeLine:any"/>
+        </element>
+        <element id="ed5lo" kind="table" label="Milestones, Time">
+            <shows>the milestones and each hour that was billed, by whom and for which work item; the client sees
+                the hours if the project shares them, but neither names nor rates</shows>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceMilestoneLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceTime"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceDetail.xml#InvoiceClientTime"/>
+        </element>
+    </section>
+    <section id="suq3w" title="Other apps">
+        <element id="er5vw" kind="form" label="Send a copy">
+            <interaction>in Customer Service and Sales, by who may send invoices: the addresses and a
+                message</interaction>
+            <response>the customer gets it again, with a link to pay it if the organization has a site for
+                that</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
+        </element>
+        <element id="evyvp" kind="form" label="Ask to release">
+            <shows>in Purchasing, why a bill is on hold and what does not agree with its order and receipts</shows>
+            <interaction>what was resolved is written, and the release asked for; Match, for who may match
+                bills</interaction>
+            <response>those who can release it hear of it</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#a34n9"/>
+            <link type="designs" ref="story/SourceSupplies#a8hyq"/>
+            <link type="target" ref="outline/BillMatch"/>
+        </element>
+    </section>
+</screen-outline>

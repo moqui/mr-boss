@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.work.ProductionServices.create#ProductionOrder, PRODUCTION_PLAN) opens the draft in WorkOrderDetail, and its
     operation key, made at the first step, answers a second submit with the same draft. A shortage allows the draft; its
     release is gated. For planners (BOSS_MFG_NEW_WORK_ORDER). -->
+<!-- hemp: mr-boss:outline/NewWorkOrder -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="New work order" default-menu-include="false" server-static="qvt">
     <parameter name="step"/>
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="methodDate"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <!-- Next and Back: the step's values go back to this page in its parameters -->
+    <!-- hemp: mr-boss:outline/NewWorkOrder#ey3jp -->
     <transition name="toStep">
         <actions>
             <set field="step" from="nextStep || 'identity'"/>
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/NewWorkOrder#e5f2f -->
     <transition name="createDraft">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -183,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="What to make, where and for what demand"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/NewWorkOrder#ey3jp -->
                                 <form-single name="Identity" transition="toStep" map="carried">
                                     <field name="nextStep" from="'method'"><default-field><hidden/></default-field></field>
                                     <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -254,6 +258,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="The method of ${product?.productName || productId}"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/NewWorkOrder#e7opp -->
                                 <form-single name="Method" transition="toStep" map="Object.assign({}, carried, {productBomId:chosenBomId})">
                                     <field name="nextStep" from="'review'"><default-field><hidden/></default-field></field>
                                     <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -325,6 +330,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section-iterate>
                             </box-body>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/NewWorkOrder#enimt -->
                                 <form-list name="Requirements" list="requirementRows" skip-form="true" paginate="false">
                                     <field name="productName"><default-field title="Component"><display/></default-field></field>
                                     <field name="quantity" align="right">

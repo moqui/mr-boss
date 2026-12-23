@@ -21,11 +21,13 @@ along with this software (see the LICENSE.md file). If not, see
     drive's WebDAV folder and SFTP path (org.moqui.resource.DavServices.get#SyncAddresses with the drive) and, for a
     version-controlled drive, its git clone addresses (GitServices.get#GitCloneUrls), which every member may clone and editors
     push to, by the drive's own permissions. -->
+<!-- hemp: mr-boss:outline/Drives -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Drive" default-menu-include="false">
 
     <parameter name="driveId" required="true"/>
 
+    <!-- hemp: mr-boss:outline/Drives#eakut -->
     <transition name="updateDrive">
         <service-call name="org.moqui.resource.FileServices.update#Drive" in-map="{driveId:driveId, driveName:driveName, description:(description || ''),
                 quotaBytes:(quotaMb &amp;&amp; Number(quotaMb) &gt; 0 ? Math.round(Number(quotaMb) * 1048576) : null), clearQuota:!(quotaMb &amp;&amp; Number(quotaMb) &gt; 0),
@@ -33,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><if condition="!ec.message.hasError()"><message type="success">Saved</message></if></actions>
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Drives#ekvcx -->
     <transition name="addMember">
         <actions><script><![CDATA[
             const value = String(memberValue || '')
@@ -45,11 +48,13 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Drives#ekvcx -->
     <transition name="removeMember">
         <service-call name="org.moqui.resource.FileServices.remove#DriveMember" in-map="{driveId:driveId, driveMemberId:driveMemberId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Member removed</message></if></actions>
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Drives#e5ih6 -->
     <transition name="archiveDrive">
         <service-call name="org.moqui.resource.FileServices.archive#Drive" in-map="{driveId:driveId, archived:(archived != 'false')}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">${archived != 'false' ? 'Drive archived: it is read only' : 'Drive back in use'}</message></if></actions>
@@ -58,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a folder drive as a zip download, named by the drive (the export is under a name of its own in runtime://tmp/drive-export,
         which clean#DriveTempFiles removes after a day). It writes that copy, so it is a POST, never a GET a link or another site
         could start (Big-Reviews1 A2-4) -->
+    <!-- hemp: mr-boss:outline/Drives#e5ih6 -->
     <transition name="exportZip">
         <actions><script><![CDATA[
             // only those the Export and archive section is shown to: the drive's managers, not of a personal or records drive. The
@@ -77,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a version-controlled drive: where the bare repository is -->
+    <!-- hemp: mr-boss:outline/Drives#e5ih6 -->
     <transition name="exportGit">
         <actions><script><![CDATA[
             // only those the Export and archive section is shown to: the drive's managers, not of a personal or records drive. The
@@ -92,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response url="." parameter-map="{driveId:driveId}"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Drives#e4cyl -->
     <transition name="fetchMirror">
         <actions><script><![CDATA[
             if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) { ec.message.addError(ec.l10n.localize('Only an administrator fetches a mirror')); return }
@@ -170,6 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
             <row-col md="6">
                 <container-box><box-header title="Settings"/><box-body>
                     <section name="EditDrive" condition="canManage &amp;&amp; !isPersonal"><widgets>
+                        <!-- hemp: mr-boss:outline/Drives#eakut -->
                         <form-single name="DriveSettingsForm" transition="updateDrive" map="drive">
                             <field name="driveId"><default-field><hidden/></default-field></field>
                             <field name="driveName"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -184,6 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets><fail-widgets>
                         <label type="p" text="${drive.description || ''}" condition="drive.description"/>
                     </fail-widgets></section>
+                    <!-- hemp: mr-boss:outline/Drives#eakut -->
                     <form-list name="DriveFacts" list="facts" skip-form="true" skip-header="true" paginate="false">
                         <field name="label"><default-field title=""><display style="text-caption m-muted"/></default-field></field>
                         <field name="value"><default-field title=""><display/></default-field></field>
@@ -194,6 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="Members" condition="!isPersonal &amp;&amp; drive.driveKindEnumId != 'RdkRecords'"><widgets>
                     <container-box><box-header title="Members"/><box-toolbar>
                         <container-dialog id="AddMemberDialog" button-text="Add" icon="sym_o_person_add" width="520" title="Add a member" condition="canManage">
+                            <!-- hemp: mr-boss:outline/Drives#ekvcx -->
                             <form-single name="AddMember" transition="addMember">
                                 <field name="driveId"><default-field><hidden/></default-field></field>
                                 <field name="memberValue"><default-field title="Person or group">
@@ -205,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container-dialog>
                     </box-toolbar><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Drives#ekvcx -->
                         <form-list name="MemberList" list="memberList" skip-form="true" paginate="false">
                             <field name="name"><default-field title="Member"><display/></default-field></field>
                             <field name="permissionLabel"><default-field title="May"><display/></default-field></field>
@@ -231,6 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="DriveDevices" condition="deviceRows.length"><widgets>
                     <container-box><box-header title="On your devices"/><box-body-nopad>
                         <label type="p" text="Log in with your username ${syncAddresses.username} and an app password (Settings, Sync); git over HTTPS takes an app password too." style="m-muted q-pa-sm q-mb-none"/>
+                        <!-- hemp: mr-boss:outline/Drives#epaf9 -->
                         <form-list name="DriveDeviceAddresses" list="deviceRows" skip-form="true" paginate="false">
                             <field name="what"><default-field title=""><display/></default-field></field>
                             <field name="address"><default-field title="Address"><display style="text-weight-medium"/></default-field></field>

@@ -18,10 +18,12 @@ along with this software (see the LICENSE.md file). If not, see
     permission the user holds in its organization, which revoke#AccessCapability already lets them end. Both lists and the
     revoke are mantle.party.ExternalAccessServices' (find#AccessCapabilities with no record, revoke#AccessCapability), which ask
     that permission themselves; a link the user may not end is not listed, and no token is shown. -->
+<!-- hemp: mr-boss:outline/OutsideLinks -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Outside links" default-menu-index="8" menu-image="sym_o_link" menu-image-type="icon">
     <parameter name="view"/>
 
+    <!-- hemp: mr-boss:outline/OutsideLinks#ekyfo -->
     <transition name="revokeLink">
         <service-call name="mantle.party.ExternalAccessServices.revoke#AccessCapability" in-map="{capabilityId:capabilityId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Link ended: whoever holds it can no longer open the record</message></if></actions>
@@ -76,6 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link url="." text="All links I may end" link-type="anchor-button" parameter-map="{view:'all'}" condition="!showAll"/>
         </container>
         <container-box><box-header title="${showAll ? 'All links in effect' : 'Links you made'} · ${linkRows.length}"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/OutsideLinks#ekyfo -->
             <form-list name="OutsideLinks" list="linkRows" skip-form="true" paginate="false">
                 <field name="recordText">
                     <conditional-field condition="recordUrl" title="Record">

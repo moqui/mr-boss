@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     equipment's name, id, serial and organization and a QR or Data Matrix of its EquipmentDetail link (ec.resource.barcodeSvg), at
     the size chosen; Print opens the html-print of the same labels. Equipment outside the user's maintenance scope is left out and
     counted. A scan of a tag opens EquipmentDetail for a reader (Find's tag field). -->
+<!-- hemp: mr-boss:outline/EquipmentRegister -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Asset tags" default-menu-index="2">
     <parameter name="assetIds"/>
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="labelSize"/>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <!-- another piece of equipment added to the labels -->
+    <!-- hemp: mr-boss:outline/EquipmentRegister#ewiw8 -->
     <transition name="addTag">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -85,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         parameter-map="printParameters" condition="tagRows.length"/>
                             </container>
                         </container>
+                        <!-- hemp: mr-boss:outline/EquipmentRegister#ewiw8 -->
                         <form-single name="TagOptionsForm" transition="." map="optionValues">
                             <field name="assetIds">
                                 <default-field>
@@ -120,6 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field-row>
                             </field-layout>
                         </form-single>
+                        <!-- hemp: mr-boss:outline/EquipmentRegister#ewiw8 -->
                         <form-single name="AddTag" transition="addTag" map="optionValues">
                             <field name="assetIds">
                                 <default-field>

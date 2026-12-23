@@ -33,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     checks) and Mantle's ORG_CONSTITUTION_EDIT in that organization (its services'); the instance's, ADMIN_SETTINGS_MANAGE and the
     sealed ADMIN_CONSTITUTION_GLOBAL. The trusted reference origins stay System › Constitution's (Origins), linked for ADMIN. The
     shared parts of System › Constitution (tools template/ConstitutionParts.xml) are used for the instance scope's source. -->
+<!-- hemp: mr-boss:outline/AdminConstitution -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Constitution" menu-image="sym_o_gavel" menu-image-type="icon">
     <parameter name="scope"/>
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="ruleId"/>
 
     <!-- one change of the document in the chosen scope, saved whole with the hash the editor read (expectedHash) -->
+    <!-- hemp: mr-boss:outline/AdminConstitution#e23ue -->
     <transition name="applyEdit">
         <actions>
             <set field="global" from="scope == 'global'"/>
@@ -77,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- an own copy of the document the scope uses now: the instance's of the shipped one, an organization's of the instance's -->
+    <!-- hemp: mr-boss:outline/AdminConstitution#e4jqk -->
     <transition name="customize">
         <actions>
             <if condition="scope == 'global'"><then>
@@ -97,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="scope"/><parameter name="locale"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/AdminConstitution#e4jqk -->
     <transition name="reset">
         <actions>
             <if condition="scope == 'global'"><then>
@@ -260,6 +264,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p" style="text-caption m-muted q-mb-none"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/AdminConstitution#ep6g9 -->
         <form-single name="ConstitutionScope" transition="." map="scopeValues">
             <field name="scope"><default-field title="Scope">
                 <drop-down allow-empty="false"><list-options list="scopeOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -288,6 +293,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="${isGlobal ? 'Customize the instance Constitution' : 'Give ' + (scopeRow?.name || scope) + ' its own Constitution'}"
                                 condition="canEdit &amp;&amp; !customized">
                             <label type="p" text="${isGlobal ? 'This instance gets its own copy of the shipped Constitution. Organizations with their own document keep it.' : 'The organization gets its own copy of the instance Constitution, which then no longer follows instance changes. Agent runs of its members use it from their next run.'}"/>
+                            <!-- hemp: mr-boss:outline/AdminConstitution#e4jqk -->
                             <form-single name="CustomizeForm" transition="customize" map="{scope:scope, locale:locale, expectedHash:expectedHash}">
                                 <field name="scope"><default-field><hidden/></default-field></field>
                                 <field name="locale"><default-field><hidden/></default-field></field>
@@ -297,6 +303,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ResetDialog" button-text="Reset" icon="sym_o_restart_alt" type="danger" width="560"
                                 title="${isGlobal ? 'Use the shipped Constitution' : 'Use the instance Constitution'}" condition="canEdit &amp;&amp; customized">
                             <label type="p" text="${isGlobal ? 'The instance Constitution is removed and the shipped one applies to agent runs that start from now on. Trusted reference origins stay as they are.' : (scopeRow?.name || scope) + ' loses its own Constitution and uses the instance Constitution again, from the next agent run of each member.'}"/>
+                            <!-- hemp: mr-boss:outline/AdminConstitution#e4jqk -->
                             <form-single name="ResetForm" transition="reset" map="{scope:scope, locale:locale, expectedHash:expectedHash}">
                                 <field name="scope"><default-field><hidden/></default-field></field>
                                 <field name="locale"><default-field><hidden/></default-field></field>
@@ -334,6 +341,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box id="ConstitutionDocumentBox"><box-header title="Document in ${locale}"/><box-body>
                             <label text="Editing ${locale}${isDefaultLocale ? ', the default language: its text is required' : ': an empty field uses the default language'}. ${isGlobal ? '' : (customized ? '' : 'The first change saves an own copy for the organization. ')}A change applies to agent runs that start after it."
                                     type="p"/>
+                            <!-- hemp: mr-boss:outline/AdminConstitution#e23ue -->
                             <form-single name="ConstitutionEdit" transition="applyEdit" map="documentValues">
                                 <field name="operation"><default-field><hidden default-value="setDocumentText"/></default-field></field>
                                 <field name="scope"><default-field><hidden/></default-field></field>
@@ -352,6 +360,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box id="ConstitutionRuleBox"><box-header title="Rules"/><box-toolbar>
                             <container-dialog id="AddRuleDialog" button-text="Add rule" icon="sym_o_add" width="800" title="Add a rule">
                                 <label text="The new rule gets the next unused id. Write it in the default language; translate it afterwards." type="p"/>
+                                <!-- hemp: mr-boss:outline/AdminConstitution#e23ue -->
                                 <form-single name="AddRuleForm" transition="applyEdit" map="{scope:scope, locale:cons.defaultLocale, expectedHash:expectedHash}">
                                     <field name="operation"><default-field><hidden default-value="addRule"/></default-field></field>
                                     <field name="scope"><default-field><hidden/></default-field></field>
@@ -364,6 +373,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </container-dialog>
                         </box-toolbar><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/AdminConstitution#e23ue -->
                             <form-list name="ConstitutionRules" list="ruleRows" skip-form="true">
                                 <field name="ruleId"><default-field title="Rule"><display/></default-field></field>
                                 <field name="titleShown"><default-field title="Title"><display/></default-field></field>
@@ -375,6 +385,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <link url="." text="${referenceCount} references, ${noteCount} notes" link-type="anchor" parameter-map="{scope:scope, locale:locale, ruleId:ruleId}"/></default-field></field>
                                 <field name="actions" align="right"><default-field title="">
                                     <container-dialog id="EditRuleDialog" button-text="Edit" icon="sym_o_edit" width="800" title="Rule ${ruleId} in ${locale}">
+                                        <!-- hemp: mr-boss:outline/AdminConstitution#e23ue -->
                                         <form-single name="EditRuleForm" transition="applyEdit">
                                             <field name="operation"><default-field><hidden default-value="setRuleText"/></default-field></field>
                                             <field name="ruleId"><default-field><hidden/></default-field></field>
@@ -390,6 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="RuleOptionsDialog_${ruleId}" button-text="Group and level" icon="sym_o_tune" width="600"
                                             title="Group and level of ${ruleId}">
                                         <label text="These are the same in every language. A rule with no level holds." type="p"/>
+                                        <!-- hemp: mr-boss:outline/AdminConstitution#e23ue -->
                                         <form-single name="RuleOptionsForm" transition="applyEdit">
                                             <field name="operation"><default-field><hidden default-value="setRuleOptions"/></default-field></field>
                                             <field name="ruleId"><default-field><hidden/></default-field></field>
@@ -422,6 +434,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box id="ConstitutionGroupBox"><box-header title="Groups"/><box-toolbar>
                             <container-dialog id="AddGroupDialog" button-text="Add group" icon="sym_o_add" width="600" title="Add a group">
                                 <label text="The new group gets the next unused id. Its title is in the default language; translate it afterwards. Put rules in it with their Group and level." type="p"/>
+                                <!-- hemp: mr-boss:outline/AdminConstitution#e9vvq -->
                                 <form-single name="AddGroupForm" transition="applyEdit" map="{scope:scope, locale:cons.defaultLocale, expectedHash:expectedHash}">
                                     <field name="operation"><default-field><hidden default-value="addGroup"/></default-field></field>
                                     <field name="scope"><default-field><hidden/></default-field></field>
@@ -435,12 +448,14 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="A group's heading is shown above the first of its rules wherever the rule before it is in another group, so headings follow the order of the rules; moving a group changes only this list." type="p" style="text-grey-8"/>
                             <section name="NoGroupsSection" condition="!groupRows.length"><widgets>
                                 <label text="This Constitution has no groups: its rules are read as one list." type="p"/></widgets></section>
+                            <!-- hemp: mr-boss:outline/AdminConstitution#e9vvq -->
                             <form-list name="ConstitutionGroups" list="groupRows" skip-form="true" paginate="false">
                                 <field name="groupId"><default-field title="Group"><display/></default-field></field>
                                 <field name="titleShown"><default-field title="Title"><display/></default-field></field>
                                 <field name="ruleCount"><default-field title="Rules"><display/></default-field></field>
                                 <field name="actions" align="right"><default-field title="">
                                     <container-dialog id="EditGroupDialog_${groupId}" button-text="Edit" icon="sym_o_edit" width="600" title="Group ${groupId} in ${locale}">
+                                        <!-- hemp: mr-boss:outline/AdminConstitution#e9vvq -->
                                         <form-single name="EditGroupForm" transition="applyEdit">
                                             <field name="operation"><default-field><hidden default-value="setGroupTitle"/></default-field></field>
                                             <field name="groupId"><default-field><hidden/></default-field></field>
@@ -468,6 +483,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-box id="ConstitutionReferenceBox"><box-header title="References of ${ruleId}: ${selectedRuleTitle}"/><box-toolbar>
                                 <container-dialog id="AddReferenceDialog" button-text="Add reference" icon="sym_o_add" width="700" title="Add a reference to ${ruleId}">
                                     <label text="A reference URL is https:// on a trusted origin or a path on this server starting with /. Its title is in the default language." type="p"/>
+                                    <!-- hemp: mr-boss:outline/AdminConstitution#e9vvq -->
                                     <form-single name="AddReferenceForm" transition="applyEdit" map="{scope:scope, ruleId:ruleId, locale:cons.defaultLocale, expectedHash:expectedHash}">
                                         <field name="operation"><default-field><hidden default-value="addReference"/></default-field></field>
                                         <field name="ruleId"><default-field><hidden/></default-field></field>
@@ -480,6 +496,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </container-dialog>
                             </box-toolbar><box-body-nopad>
+                                <!-- hemp: mr-boss:outline/AdminConstitution#e9vvq -->
                                 <form-list name="ConstitutionReferences" list="referenceRows" skip-form="true">
                                     <field name="referenceId"><default-field title="Reference"><display/></default-field></field>
                                     <field name="titleShown"><default-field title="Title"><display/></default-field></field>
@@ -487,6 +504,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="trusted"><default-field title="Origin"><display/></default-field></field>
                                     <field name="actions" align="right"><default-field title="">
                                         <container-dialog id="EditReferenceDialog" button-text="Edit" icon="sym_o_edit" width="700" title="Reference ${referenceId} in ${locale}">
+                                            <!-- hemp: mr-boss:outline/AdminConstitution#e9vvq -->
                                             <form-single name="EditReferenceForm" transition="applyEdit">
                                                 <field name="operation"><default-field><hidden default-value="setReference"/></default-field></field>
                                                 <field name="referenceId"><default-field><hidden/></default-field></field>
@@ -514,6 +532,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-box id="ConstitutionApplicationBox"><box-header title="Application notes of ${ruleId}: ${selectedRuleTitle}"/><box-toolbar>
                                 <container-dialog id="AddApplicationDialog" button-text="Add note" icon="sym_o_add" width="700" title="Add an application note to ${ruleId}">
                                     <label text="An agent whose Constitution domains include this domain reads the note under the rule: how the rule applies in that kind of work. A note interprets the rule and never relaxes it. Its text is in the default language." type="p"/>
+                                    <!-- hemp: mr-boss:outline/AdminConstitution#e9vvq -->
                                     <form-single name="AddApplicationForm" transition="applyEdit" map="{scope:scope, ruleId:ruleId, locale:cons.defaultLocale, expectedHash:expectedHash}">
                                         <field name="operation"><default-field><hidden default-value="setApplication"/></default-field></field>
                                         <field name="ruleId"><default-field><hidden/></default-field></field>
@@ -529,12 +548,14 @@ along with this software (see the LICENSE.md file). If not, see
                             </box-toolbar><box-body>
                                 <section name="NoApplicationSection" condition="!applicationRows.length"><widgets>
                                     <label text="This rule has no application notes; every agent reads it as it is." type="p"/></widgets></section>
+                                <!-- hemp: mr-boss:outline/AdminConstitution#e9vvq -->
                                 <form-list name="ConstitutionApplications" list="applicationRows" skip-form="true" paginate="false">
                                     <field name="domain"><default-field title="Domain"><display/></default-field></field>
                                     <field name="textShown"><default-field title="Note"><display/></default-field></field>
                                     <field name="fallback"><default-field title="${locale}" tooltip="Falls back: the note has no text in this language yet"><display/></default-field></field>
                                     <field name="actions" align="right"><default-field title="">
                                         <container-dialog id="EditApplicationDialog_${domain}" button-text="Edit" icon="sym_o_edit" width="700" title="The ${domain} note of ${ruleId} in ${locale}">
+                                            <!-- hemp: mr-boss:outline/AdminConstitution#e9vvq -->
                                             <form-single name="EditApplicationForm" transition="applyEdit">
                                                 <field name="operation"><default-field><hidden default-value="setApplication"/></default-field></field>
                                                 <field name="domain"><default-field><hidden/></default-field></field>
@@ -559,6 +580,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box id="ConstitutionLanguageBox"><box-header title="Languages"/><box-body>
                             <label text="The default language (${cons.defaultLocale}) has every text; another language may leave texts out, which then fall back. To translate, choose the language above and edit."
                                     type="p"/>
+                            <!-- hemp: mr-boss:outline/AdminConstitution#ezzx1 -->
                             <form-single name="DefaultLocaleForm" transition="applyEdit" map="{scope:scope, expectedHash:expectedHash, locale:cons.defaultLocale}">
                                 <field name="operation"><default-field><hidden default-value="setDefaultLocale"/></default-field></field>
                                 <field name="scope"><default-field><hidden/></default-field></field>
@@ -568,6 +590,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="submitButton"><default-field title="Set default"><submit confirmation="Make this the default language? Every text must already have it."/></default-field></field>
                                 <field-layout><field-row-big><field-ref name="locale"/><field-ref name="submitButton"/></field-row-big></field-layout>
                             </form-single>
+                            <!-- hemp: mr-boss:outline/AdminConstitution#ezzx1 -->
                             <form-list name="ConstitutionLocales" list="otherLocales" skip-form="true">
                                 <field name="code"><default-field title="Language"><display/></default-field></field>
                                 <field name="actions" align="right"><default-field title="">
@@ -585,6 +608,7 @@ along with this software (see the LICENSE.md file). If not, see
                             type="p"/>
                     <section name="FallbackSection" condition="fallbackList.length"><widgets>
                         <label text="These texts have no ${preview?.locale ?? locale} translation and come from another language:" type="p" style="text-warning"/>
+                        <!-- hemp: mr-boss:outline/AdminConstitution#eb71i -->
                         <form-list name="ConstitutionFallbacks" list="fallbackList" skip-form="true">
                             <field name="path"><default-field title="Field"><display/></default-field></field>
                             <field name="locale"><default-field title="From"><display/></default-field></field>

@@ -22,12 +22,15 @@ along with this software (see the LICENSE.md file). If not, see
     each), Scope changes (items added or taken out after the start, when and by whom); Chatter, the retrospective, as the right
     column from 1440 px. Services: ironstone.projects.PlanningServices get#SprintDetail, save#, start#, complete#Sprint;
     ironstone.projects.WorkItemServices.move#WorkItemCard. A sprint of a project the user does not see is "not available". -->
+<!-- hemp: mr-boss:outline/SprintRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Sprint" default-menu-include="false">
 
     <parameter name="workEffortId" required="true"/>
 
+    <!-- hemp: mr-boss:outline/SprintRecord#egc2d -->
     <transition name="workItemDetail"><default-response url="../WorkItemDetail"/></transition>
+    <!-- hemp: mr-boss:outline/SprintRecord#ehg6m -->
     <transition name="saveSprint">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#Sprint" out-map="saveOut" in-map="{workEffortId:workEffortId, workEffortName:workEffortName,
@@ -37,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SprintRecord#ehg6m -->
     <transition name="startSprint">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.start#Sprint" out-map="startOut" in-map="{workEffortId:workEffortId, description:description,
@@ -46,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SprintRecord#ehg6m -->
     <transition name="completeSprint">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.complete#Sprint" out-map="completeOut" in-map="{workEffortId:workEffortId, carryTo:carryTo,
@@ -56,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the board: a card moved to another status column, along the item's flow -->
+    <!-- hemp: mr-boss:outline/SprintRecord#egc2d -->
     <transition name="moveCard">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.move#WorkItemCard').parameters({workEffortId: ec.web.parameters.workEffortId || '',
@@ -146,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-12 col-md-auto row items-center q-gutter-y-xs m-record-actions">
                         <container-dialog id="SprintStartDialog" button-text="Start sprint" icon="sym_o_play_arrow" width="520" title="Start ${sprint.workEffortName}"
                                 condition="canPlan &amp;&amp; isPlanned" type="primary">
+                            <!-- hemp: mr-boss:outline/SprintRecord#ehg6m -->
                             <form-single name="StartSprint" transition="startSprint">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="startDay" from="sprint.startDay"><default-field title="Start"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
@@ -160,6 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="SprintCompleteDialog" button-text="Complete sprint" icon="sym_o_task_alt" width="520" title="Complete ${sprint.workEffortName}"
                                 condition="canPlan &amp;&amp; isActive" type="primary">
                             <label type="p" text="${completeNote}"/>
+                            <!-- hemp: mr-boss:outline/SprintRecord#ehg6m -->
                             <form-single name="CompleteSprint" transition="completeSprint">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="carryTo" from="carryDefault"><conditional-field condition="sprint.openCount" title="The items not done go to">
@@ -171,6 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container-dialog>
                         <container-dialog id="SprintEditDialog" button-text="Edit" icon="sym_o_edit" width="520" title="${ec.l10n.localize('Edit')} ${sprint.workEffortName}" condition="canPlan">
+                            <!-- hemp: mr-boss:outline/SprintRecord#ehg6m -->
                             <form-single name="SprintForm" transition="saveSprint" focus-field="workEffortName">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="workEffortName" from="sprint.workEffortName"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -201,6 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Burndown"/>
                         <box-toolbar><label text="${scopeText}" type="span" style="text-caption m-muted" condition="scopeText"/>
                             <container-dialog id="SprintBurndownTable" button-text="Table" icon="sym_o_table" width="560" title="Burndown of ${sprint.workEffortName}" condition="hasChart">
+                                <!-- hemp: mr-boss:outline/SprintRecord#eskpb -->
                                 <form-list name="BurndownDays" list="dayRows" skip-form="true" paginate="false">
                                     <field name="dayLabel"><default-field title="Day"><display/></default-field></field>
                                     <field name="remainingText" align="right"><default-field title="Remaining (${sprint.unitLabel})"><display/></default-field></field>
@@ -227,6 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body></container-box>
 
                     <container-box><box-header title="Items · ${sprint.itemCount}"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SprintRecord#egc2d -->
                         <form-list name="SprintItems" list="itemRows" skip-form="true" paginate="false" views="list,board" select-columns="true">
                             <field name="workEffortId"><default-field title="Key">
                                 <link url="workItemDetail" text="${workEffortId}" parameter-map="{workEffortId:workEffortId}" link-type="anchor" style="text-mono text-no-wrap"/></default-field></field>
@@ -262,6 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body-nopad></container-box>
 
                     <container-box><box-header title="Scope changes"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SprintRecord#eskpb -->
                         <form-list name="ScopeChanges" list="scopeRows" skip-form="true" paginate="false">
                             <field name="workEffortId"><default-field title="Item">
                                 <link url="workItemDetail" text="${workEffortId} ${workEffortName}" parameter-map="{workEffortId:workEffortId}" link-type="anchor"/></default-field></field>

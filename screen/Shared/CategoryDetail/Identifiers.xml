@@ -12,8 +12,10 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CategoryRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Identifiers" default-menu-index="5">
     <parameter name="suggestedSlug"/>
+    <!-- hemp: mr-boss:outline/CategoryRecord#ennat -->
     <transition name="storeIdentifiersRows">
         <actions>
             <service-call name="ironstone.products.CategoryServices.store#CategoryRow" in-map="Object.assign({},context,{rowKind:'identifier'})"/>
@@ -21,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CategoryRecord#ennat -->
     <transition name="previewSlug" read-only="true">
         <actions>
             <service-call name="ironstone.products.CategoryServices.preview#CategorySlug" in-map="context" out-map="slug"/>
@@ -41,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="GenerateSlug" condition="canEdit">
                             <widgets>
                                 <container-dialog id="GenerateCategoryIdentifier" button-text="Suggest URL slug" title="Preview category slug" width="640">
+                                    <!-- hemp: mr-boss:outline/CategoryRecord#ennat -->
                                     <form-single name="GenerateCategoryIdentifier" transition="previewSlug">
                                         <field name="productCategoryId">
                                             <default-field>
@@ -62,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Suggested slug: ${suggestedSlug}" type="p" condition="suggestedSlug"/>
                             </widgets>
                         </section>
+                        <!-- hemp: mr-boss:outline/CategoryRecord#ennat -->
                         <form-list name="IdentifiersRowsList" list="detail.identifiers" skip-form="true" paginate="false">
                             <field name="identTypeEnumId">
                                 <header-field title="Type"/>
@@ -90,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditIdentifiersRows" button-text="Edit" icon="sym_o_edit" title="Edit category identifier" width="640">
+                                        <!-- hemp: mr-boss:outline/CategoryRecord#ennat -->
                                         <form-single name="EditIdentifiersRows" transition="storeIdentifiersRows">
                                             <field name="productCategoryId">
                                                 <default-field title="Category">
@@ -144,6 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="IdentifiersRowsEditor" condition="canEdit">
                             <widgets>
                                 <container-dialog id="AddIdentifiersRows" button-text="Add identifier" icon="sym_o_add" title="Add a category identifier" width="640">
+                                    <!-- hemp: mr-boss:outline/CategoryRecord#ennat -->
                                     <form-single name="AddIdentifiersRows" transition="storeIdentifiersRows">
                                         <field name="productCategoryId">
                                             <default-field title="Category">

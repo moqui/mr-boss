@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Survey responses" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What was answered, for one form at a time. Customer Service looks at one version of its form at a
+        time, so that answers to different questions are never counted together.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/SurveyResponses.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/SurveyResponseDetail.xml"/>
+    <section id="s5x8y" title="Survey responses">
+        <element id="evyne" kind="table" label="Counts, Choices, Scores">
+            <shows>how many were asked and answered, the average, and how often each answer was given</shows>
+            <interaction>a form and version chosen, and a queue, team, customer or score</interaction>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#auifr"/>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponses.xml#ResponseFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponses.xml#ResponseCounts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponses.xml#ResponseChoices"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponses.xml#CsatFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponses.xml#CsatStats"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponses.xml#CsatDistribution"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyResponses.xml#findResponses:any"/>
+        </element>
+        <element id="eckhk" kind="table" label="Responses">
+            <shows>each answer with who gave it, as far as that may be known, and for a case what was said and
+                whether someone follows it up</shows>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#auifr"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponses.xml#PublicationResponseList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponses.xml#CsatResponseList"/>
+        </element>
+        <element id="e3dgg" kind="table" label="Answers">
+            <shows>the questions as they were when it was answered; what was answered is never changed; what a
+                customer wrote only for who manages service, and for who follows it up if the customer agreed</shows>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#auifr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponseDetail.xml#ResponseAnswers"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponseDetail.xml#ResponseDetails"/>
+        </element>
+        <element id="ebfss" kind="form" label="Follow up">
+            <interaction>for a customer who was not satisfied: who looks into it, until when, what is done and how
+                far it is</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#al093"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponseDetail.xml#FeedbackFollowUpForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyResponseDetail.xml#recordFollowUp:any"/>
+        </element>
+    </section>
+</screen-outline>

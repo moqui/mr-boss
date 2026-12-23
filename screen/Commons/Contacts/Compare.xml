@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     into a directory party). From Duplicates it opens in a dialog with Not a duplicate as well (returnTo=duplicates); from the
     contact record and the Contacts bulk action it is a page. Both contacts are found under the user's filters; a pair the
     user may not change both of shows without Merge. -->
+<!-- hemp: mr-boss:outline/ContactDuplicates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Compare" default-menu-include="false">
 
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="otherPartyId" required="true"/>
     <parameter name="returnTo"/>
 
+    <!-- hemp: mr-boss:outline/ContactDuplicates#e1p5c -->
     <transition name="mergeContacts">
         <actions><script><![CDATA[
             // the side chosen for each field that differs: take the other one's value where it is not the kept one's side
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../List"><parameter name="partyId" from="mergedPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactDuplicates#e6q8i -->
     <transition name="notDuplicate">
         <actions>
             <service-call name="ironstone.commons.ContactServices.mark#NotDuplicate" in-map="{partyId:partyId, otherPartyId:otherPartyId}"/>
@@ -108,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
 
             <container-box><box-header title="Side by side"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/ContactDuplicates#ewq4j -->
                 <form-list name="CompareRows" list="compareRows" skip-form="true" paginate="false">
                     <field name="label"><default-field title="Field"><display style="${rowStyle}"/></default-field></field>
                     <field name="left"><default-field title="${left.name}"><display/></default-field></field>
@@ -121,6 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section name="MergeAllowed" condition="canMerge"><widgets>
                 <container-box><box-header title="Merge"/><box-body>
                     <label type="p" text="The contact kept gets the other one's email addresses, phone numbers, addresses, books, groups, relationships, tasks, requests and messages; the other one is disabled. For the fields both have, choose the value to keep." style="m-muted"/>
+                    <!-- hemp: mr-boss:outline/ContactDuplicates#e1p5c -->
                     <form-single name="MergeForm" transition="mergeContacts">
                         <field name="partyId"><default-field><hidden/></default-field></field>
                         <field name="otherPartyId"><default-field><hidden/></default-field></field>

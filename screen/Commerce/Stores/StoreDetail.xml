@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     ironstone.commerce.ContextServices.check#Record (another organization's, an unassigned one for a store-limited staff
     member, and a forged id are not available alike), then read and saved through mantle.product.StoreAdminServices, which
     checks the permission and the store's organization again. A reader sees the same tabs without their actions. -->
+<!-- hemp: mr-boss:outline/StoreRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Store" default-menu-include="false">
     <parameter name="productStoreId" required="true"/>
@@ -41,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="stores"><default-response url="../Stores"/></transition>
     <!-- P15: the store's readiness and configuration summary (design §13), as CSV and as a page to print, credentials redacted
         (mantle.product.StoreAdminServices.get#StoreSummary, which reads through the store services' own checks) -->
+    <!-- hemp: mr-boss:outline/StoreRecord#eijrn -->
     <transition name="exportSummary" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.commerce.ContextServices.check#Record" in-map="{appRoot:appRoot, recordType:'store', recordId:productStoreId}"/>
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/StoreRecord#eijrn -->
     <transition name="printSummary" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.commerce.ContextServices.check#Record" in-map="{appRoot:appRoot, recordType:'store', recordId:productStoreId}"/>
@@ -57,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/StoreRecord#etprn -->
     <transition name="cloneStore">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.clone#Store" out-map="cloned"
@@ -143,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Clone ${store.storeName}" condition="canClone">
                                 <label type="p" style="text-caption m-muted"
                                         text="The clone starts unpublished, with no site, customers, promotions, gateways or credentials."/>
+                                <!-- hemp: mr-boss:outline/StoreRecord#etprn -->
                                 <form-list name="CloneSections" list="cloneSections" skip-form="true" paginate="false">
                                     <field name="label"><default-field title="Section"><display/></default-field></field>
                                     <field name="copied"><default-field title="Copied"><display/></default-field></field>
@@ -155,6 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-list>
                                 <section name="CloneReferences" condition="cloneReferences.length"><widgets>
                                     <label type="p" style="q-mt-md q-mb-xs text-weight-medium" text="It carries these, which you approve"/>
+                                    <!-- hemp: mr-boss:outline/StoreRecord#etprn -->
                                     <form-list name="CloneReferenceList" list="cloneReferences" skip-form="true" paginate="false">
                                         <field name="kind"><default-field title="Kind"><display/></default-field></field>
                                         <field name="name"><default-field title="Name"><display/></default-field></field>
@@ -164,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </columns>
                                     </form-list>
                                 </widgets></section>
+                                <!-- hemp: mr-boss:outline/StoreRecord#etprn -->
                                 <form-single name="CloneStoreForm" transition="cloneStore" map="cloneValues">
                                     <field name="productStoreId"><default-field><hidden/></default-field></field>
                                     <field name="expectedLastUpdatedStamp"><default-field><hidden/></default-field></field>

@@ -21,9 +21,11 @@ along with this software (see the LICENSE.md file). If not, see
     confirmation email). A project's own intake (its address, form link, triage assignee) is in its Settings. Services:
     ironstone.projects.ProjectRequestServices get#IntakeSettingsInfo, store#IntakeTypes, store#RequestCategory, save#IntakeAddress,
     store#PublicForm. -->
+<!-- hemp: mr-boss:outline/ProjectsSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Intake" default-menu-index="8" menu-image="sym_o_inbox" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
     <transition name="saveTypes">
         <service-call name="ironstone.projects.ProjectRequestServices.store#IntakeTypes" out-map="saveOut" in-map="{offered:(offered ?? []), triaged:(triaged ?? []),
                 defaultType:(defaultType || null), triagePartyId:(triagePartyId || null)}"/>
@@ -31,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
     <transition name="saveCategory">
         <service-call name="ironstone.projects.ProjectRequestServices.store#RequestCategory" out-map="saveOut" in-map="{requestCategoryId:(requestCategoryId || null),
                 description:description, parentCategoryId:(parentCategoryId || null), responsiblePartyId:(responsiblePartyId || null)}"/>
@@ -38,12 +41,14 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
     <transition name="deleteCategory">
         <service-call name="ironstone.projects.ProjectRequestServices.store#RequestCategory" out-map="saveOut" in-map="{requestCategoryId:requestCategoryId, remove:true}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
     <transition name="saveAddress">
         <service-call name="ironstone.projects.ProjectRequestServices.save#IntakeAddress" out-map="saveOut" in-map="{workEffortId:(addressProjectId || ''),
                 emailAccountId:(emailAccountId || null), plusTag:(plusTag || null), makes:(makes || 'requests')}"/>
@@ -51,12 +56,14 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
     <transition name="removeAddress">
         <service-call name="ironstone.projects.ProjectRequestServices.save#IntakeAddress" out-map="saveOut" in-map="{workEffortId:addressProjectId, emailAccountId:null}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
     <transition name="saveForm">
         <service-call name="ironstone.projects.ProjectRequestServices.store#PublicForm" out-map="saveOut" in-map="{captcha:(captcha || 'N'), files:(files || 'N'),
                 maxFiles:maxFiles, maxMb:maxMb, confirm:(confirm || 'N')}"/>
@@ -102,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-row>
             <row-col md="6">
                 <container-box><box-header title="Request types"/><box-body>
+                    <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
                     <form-single name="IntakeTypes" transition="saveTypes" map="typesValue">
                         <field name="offered"><default-field title="Offered on new requests and the public form">
                             <check><list-options list="typeList" key="${enumId}" text="${label}"/></check></default-field></field>
@@ -116,6 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-single>
                 </box-body></container-box>
                 <container-box><box-header title="Public form"/><box-body>
+                    <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
                     <form-single name="PublicForm" transition="saveForm" map="formValue">
                         <field name="files"><default-field title=" "><check><option key="Y" text="Requesters may add files"/></check></default-field></field>
                         <field name="maxFiles"><default-field title="Files at most"><text-line size="4" input-type="number"/></default-field></field>
@@ -137,6 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Email intake"/><box-body-nopad>
                     <container style="q-pa-sm">
                         <container-dialog id="AddIntakeAddress" button-text="Add an address" icon="sym_o_add" width="560" title="Mail that makes a project's requests">
+                            <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
                             <form-single name="IntakeAddress" transition="saveAddress">
                                 <field name="addressProjectId"><default-field title="Project">
                                     <drop-down><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -149,6 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container-dialog>
                     </container>
+                    <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
                     <form-list name="IntakeAddresses" list="addressList" skip-form="true" paginate="false">
                         <field name="projectName"><default-field title="Project">
                             <link url="../../Projects/ProjectDetail/Requests" text="${projectName}" parameter-map="{workEffortId:workEffortId}" link-type="anchor"/>
@@ -169,6 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body-nopad></container-box>
                 <container-box><box-header title="Request categories"/><box-body-nopad>
                     <container style="q-px-sm q-pt-sm">
+                        <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
                         <form-single name="NewCategory" transition="saveCategory">
                             <field name="description"><default-field title="New category"><text-line size="24"/></default-field></field>
                             <field name="parentCategoryId"><default-field title="Under">
@@ -177,6 +189,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-layout><field-row-big><field-ref name="description"/><field-ref name="parentCategoryId"/><field-ref name="addButton"/></field-row-big></field-layout>
                         </form-single>
                     </container>
+                    <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
                     <form-list name="RequestCategories" list="categoryList" transition="saveCategory" paginate="false">
                         <field name="requestCategoryId"><default-field><hidden/></default-field></field>
                         <field name="description"><default-field title="Category"><text-line size="20"/></default-field></field>

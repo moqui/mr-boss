@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Warehouse reports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What came, went and is there. Quantities are complete for everyone in Warehouse; values are only
+        for those who may read financial figures.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Reports.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Reports/ReportIndex.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Reports/OperationsHistory.xml"/>
+    <link type="code" file="template/WarehouseReportParts.xml"/>
+    <section id="so6g1" title="Warehouse reports">
+        <element id="ep1au" kind="table" label="Reports">
+            <shows>each report with what it is for and which dates it goes by</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Reports/ReportIndex.xml#ReportIndex"/>
+        </element>
+        <element id="eq2z8" kind="form" label="Show history">
+            <interaction>receipts, shipments, returns or transfers of a time, by facility, party, product and
+                carrier; by the day it happened or the day it was expected</interaction>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Reports/OperationsHistory.xml#HistoryFind"/>
+        </element>
+        <element id="ez689" kind="table" label="Totals">
+            <shows>what was expected, accepted, rejected, picked, shipped and delivered, apart for each unit</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Reports/OperationsHistory.xml#HistoryTotals"/>
+        </element>
+        <element id="erw1v" kind="table" label="Documents">
+            <shows>each document and product with the expected and the actual day and how many days lie between</shows>
+            <interaction>on to the document, the product or its movements; taken out as a file</interaction>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Reports/OperationsHistory.xml#HistoryReport"/>
+        </element>
+        <element id="e23gz" kind="link" label="Stock at date">
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="target" ref="outline/StockAtDate"/>
+        </element>
+        <element id="e060o" kind="link" label="Inventory valuation">
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc"/>
+            <link type="target" ref="outline/StockValue"/>
+        </element>
+        <element id="e24ct" kind="link" label="Count variance">
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="target" ref="outline/CountReview"/>
+        </element>
+    </section>
+</screen-outline>

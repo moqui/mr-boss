@@ -19,24 +19,29 @@ along with this software (see the LICENSE.md file). If not, see
     own (org.moqui.impl.UserServices create#UserSshKey, delete#UserSshKey, create#UserAccessToken, revoke#UserAccessToken, which
     act on ec.user). Commons Settings, Account links here for a user who has Projects. The keys and tokens need no git hosting;
     the clone addresses do. -->
+<!-- hemp: mr-boss:outline/GitAccess -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Git access" default-menu-index="3" menu-image="sym_o_key" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/GitAccess#eqxvf -->
     <transition name="createAccessToken">
         <service-call name="org.moqui.impl.UserServices.create#UserAccessToken" out-map="tokenOut" in-map="{description:description, expireDays:expireDays}"/>
         <actions><script>ec.web.sessionAttributes.newAccessToken = tokenOut.accessToken ?? ''</script></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/GitAccess#eqxvf -->
     <transition name="revokeAccessToken">
         <service-call name="org.moqui.impl.UserServices.revoke#UserAccessToken" in-map="{loginKey:loginKey}"/>
         <actions><message type="success">Access token revoked</message></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/GitAccess#eulh4 -->
     <transition name="addSshKey">
         <service-call name="org.moqui.impl.UserServices.create#UserSshKey" in-map="{publicKey:publicKey, description:description}"/>
         <actions><message type="success">SSH key added</message></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/GitAccess#eulh4 -->
     <transition name="deleteSshKey">
         <service-call name="org.moqui.impl.UserServices.delete#UserSshKey" in-map="{sshKeyId:sshKeyId}"/>
         <actions><message type="success">SSH key removed</message></actions>
@@ -68,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="SSH keys"/>
                     <box-toolbar>
                         <container-dialog id="AddSshKeyDialog" button-text="Add SSH key" icon="sym_o_add" width="640" title="Add an SSH key">
+                            <!-- hemp: mr-boss:outline/GitAccess#eulh4 -->
                             <form-single name="AddSshKey" transition="addSshKey" focus-field="publicKey">
                                 <field name="publicKey"><default-field title="Public key (the line of ~/.ssh/id_ed25519.pub)"><text-area rows="4" cols="70"/></default-field></field>
                                 <field name="description"><default-field title="Description (this laptop)"><text-line size="40"/></default-field></field>
@@ -81,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" text="You may not use git over SSH yet: ask an administrator for SSH access. Git over HTTPS with an access token works now." style="text-warning q-mb-none"/>
                             </container>
                         </widgets></section>
+                        <!-- hemp: mr-boss:outline/GitAccess#eulh4 -->
                         <form-list name="SshKeys" list="sshKeyList" skip-form="true" paginate="false">
                             <field name="description"><default-field title="Key">
                                 <label text="${description || 'SSH key'}" type="div"/>
@@ -99,6 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Access tokens"/>
                     <box-toolbar>
                         <container-dialog id="NewAccessTokenDialog" button-text="New access token" icon="sym_o_key" width="480" title="A new access token">
+                            <!-- hemp: mr-boss:outline/GitAccess#eqxvf -->
                             <form-single name="NewAccessToken" transition="createAccessToken" focus-field="description">
                                 <field name="description"><default-field title="For (git on my laptop, CI)"><text-line size="40"/></default-field></field>
                                 <field name="expireDays" from="90"><default-field title="Expires in days"><text-line size="6" input-type="number"/></default-field></field>
@@ -113,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="NewTokenKept" ai-opt-out="true"><widgets><label text="${newAccessToken}" type="div" style="text-mono"/></widgets></section>
                             </box-body></container-box>
                         </widgets></section>
+                        <!-- hemp: mr-boss:outline/GitAccess#eqxvf -->
                         <form-list name="AccessTokens" list="tokenList" skip-form="true" paginate="false">
                             <field name="description"><default-field title="For"><display/></default-field></field>
                             <field name="createdText"><default-field title="Made"><display/></default-field></field>

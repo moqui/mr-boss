@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     Delete, and the week's Submit, Approve, Return and Reopen (decide#Week, which checks who may). Each change answers My time again
     on the same week. The grid's typing in cells, Add row and Copy last week's rows stay the browser's: Log time covers them; a work
     item opens WorkItemDetail. -->
+<!-- hemp: mr-boss:outline/MyTime -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="My time" default-menu-include="false">
 
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/MyTime#evpav -->
     <transition name="logTime">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.save#TimeEntry').parameters({partyId: partyId || null, workEffortId: entryItemId || null,
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../MyTime"><parameter name="partyId"/><parameter name="weekDate"/></default-response>
         <error-response url="../MyTime"><parameter name="partyId"/><parameter name="weekDate"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/MyTime#evpav -->
     <transition name="deleteEntry">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.delete#WeekEntry').parameters({timeEntryId: timeEntryId || ''}).call() || {}
@@ -57,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../MyTime"><parameter name="partyId"/><parameter name="weekDate"/></default-response>
         <error-response url="../MyTime"><parameter name="partyId"/><parameter name="weekDate"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/MyTime#ecgeb -->
     <transition name="startTimer">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.start#Timer').parameters({workEffortId: timerItemId || '', comments: comments || null}).call() || {}
@@ -65,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../MyTime"><parameter name="weekDate"/></default-response>
         <error-response url="../MyTime"><parameter name="weekDate"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/MyTime#ecgeb -->
     <transition name="stopTimer">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.work.TimesheetServices.stop#Timer').parameters({timeEntryId: timeEntryId || null}).call() || {}
@@ -74,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="../MyTime"><parameter name="weekDate"/></error-response>
     </transition>
     <!-- submit, approve, return (a reason), reopen -->
+    <!-- hemp: mr-boss:outline/MyTime#ea67u mr-boss:outline/MyTime#eqtk7 -->
     <transition name="decide">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.decide#Week').parameters({action: action || '', timesheetId: timesheetId || null,
@@ -148,6 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </widgets><fail-widgets>
                     <container-dialog id="MyTimeTuiStartDialog" button-text="Start timer" icon="sym_o_play_circle" width="560" title="Start the timer">
+                        <!-- hemp: mr-boss:outline/MyTime#ecgeb -->
                         <form-single name="MyTimeTuiStart" transition="startTimer" map="timerValue">
                             <field name="weekDate"><default-field><hidden/></default-field></field>
                             <field name="timerItemId"><default-field title="Work item">
@@ -162,6 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- the week's changes -->
             <container style="row q-gutter-sm">
                 <container-dialog id="MyTimeTuiLogDialog" button-text="Log time" icon="sym_o_more_time" width="600" title="Log time" condition="canEdit">
+                    <!-- hemp: mr-boss:outline/MyTime#evpav -->
                     <form-single name="MyTimeTuiLog" transition="logTime" map="logValue">
                         <field name="partyId"><default-field><hidden/></default-field></field>
                         <field name="weekDate"><default-field><hidden/></default-field></field>
@@ -185,6 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="decide" link-type="hidden-form-link" text="Approve" icon="sym_o_task_alt" condition="canApprove"
                         parameter-map="{action:'approve', partyId:decideValue.partyId, weekDate:decideValue.weekDate, timesheetId:decideValue.timesheetId}"/>
                 <container-dialog id="MyTimeTuiReturnDialog" button-text="Return" icon="sym_o_undo" width="520" title="Return the week" condition="canReturn">
+                    <!-- hemp: mr-boss:outline/MyTime#eqtk7 -->
                     <form-single name="MyTimeTuiReturn" transition="decide" map="decideValue">
                         <field name="action" from="'return'"><default-field><hidden/></default-field></field>
                         <field name="partyId"><default-field><hidden/></default-field></field>
@@ -195,6 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-single>
                 </container-dialog>
                 <container-dialog id="MyTimeTuiReopenDialog" button-text="Reopen" icon="sym_o_lock_open" width="520" title="Reopen the week" condition="canReopen">
+                    <!-- hemp: mr-boss:outline/MyTime#eqtk7 -->
                     <form-single name="MyTimeTuiReopen" transition="decide" map="decideValue">
                         <field name="action" from="'reopen'"><default-field><hidden/></default-field></field>
                         <field name="partyId"><default-field><hidden/></default-field></field>
@@ -207,6 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <section-iterate name="MyTimeTuiDay" list="dayList" entry="day"><widgets>
                 <container-box><box-header title="${day.title}"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/MyTime#evpav -->
                     <form-list name="MyTimeTuiEntries" list="day.entries" skip-form="true" paginate="false">
                         <field name="span"><default-field title="From – to"><display/></default-field></field>
                         <field name="workEffortId"><default-field title="Work item">

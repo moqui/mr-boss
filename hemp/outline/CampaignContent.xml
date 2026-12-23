@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Content of campaigns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Pages, posts and files a campaign uses. They stay where they are written; to link one publishes
+        nothing.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Content.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Content/Content.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Content/ContentDetail.xml"/>
+    <link type="code" file="template/MarketingContent.xml"/>
+    <section id="sqyb5" title="Content of campaigns">
+        <element id="epima" kind="table" label="Content">
+            <shows>each piece with its campaign, kind, state and when it is published</shows>
+            <link type="designs" ref="story/PlanMarketing#awofb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/Content.xml#ContentFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/Content.xml#CampaignContent"/>
+        </element>
+        <element id="ezvg1" kind="form" label="Link content">
+            <interaction>a page, post or file linked to a campaign, or the link ended</interaction>
+            <link type="designs" ref="story/PlanMarketing#awofb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/ContentDetail.xml#ContentLink"/>
+        </element>
+        <element id="eu4c2" kind="form" label="Create draft send">
+            <interaction>a newsletter of the published posts of a category, or a message that leads to the
+                page</interaction>
+            <response>a draft, for who may edit content and write messages; a newsletter takes the posts that are
+                out when it is prepared</response>
+            <link type="designs" ref="story/PlanMarketing#aim3r"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="target" ref="outline/SendRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/ContentDetail.xml#Distribution"/>
+        </element>
+        <element id="elb5l" kind="link" label="Landing pages">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="target" ref="outline/SitePages"/>
+        </element>
+        <element id="e7ojb" kind="link" label="Blog posts">
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="target" ref="outline/BlogPosts"/>
+        </element>
+        <element id="e780e" kind="link" label="Tracking links">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr"/>
+            <link type="target" ref="outline/TrackingLinks"/>
+        </element>
+    </section>
+</screen-outline>

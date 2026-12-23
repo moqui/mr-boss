@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/PriceLists -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Price list" default-menu-index="1">
     <parameter name="appRoot"/>
     <parameter name="priceListId"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
+    <!-- hemp: mr-boss:outline/PriceLists#evsjj -->
     <transition name="store">
         <actions>
             <service-call name="mantle.product.PriceServices.store#ProductPriceList" in-map="context" out-map="saved"/>
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PriceLists#emi6w -->
     <transition name="rule">
         <actions>
             <service-call name="mantle.product.PriceServices.store#ProductPriceRule" in-map="context"/>
@@ -45,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PriceLists#e2b1v -->
     <transition name="publish">
         <actions>
             <service-call name="mantle.product.PriceServices.publish#ProductPriceList" in-map="context"/>
@@ -54,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PriceLists#evsjj -->
     <transition name="retire">
         <actions>
             <service-call name="mantle.product.PriceServices.retire#ProductPriceList" in-map="context"/>
@@ -63,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PriceLists#es06l -->
     <transition name="effectiveOutput" read-only="true" method="get">
         <actions>
             <service-call name="mantle.product.PriceServices.get#EffectivePriceList" in-map="context" out-map="effectiveOutput"/>
@@ -118,6 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="List policy"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/PriceLists#edskl -->
                         <form-single name="PriceList" transition="." map="priceList">
                             <field name="priceListId">
                                 <default-field title="List ID">
@@ -239,6 +246,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body>
                 <section name="EffectiveRuleFind" condition="sri.getRenderMode() !== 'html-print'">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/PriceLists#emi6w -->
                         <form-single name="PriceRulesFind" transition=".">
                             <field name="priceListId">
                                 <default-field>
@@ -268,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <section name="PolicyRulesView" condition="!['csv','xlsx'].includes(sri.getRenderMode())">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/PriceLists#emi6w -->
                         <form-list name="PriceRules" list="priceRuleRows" skip-form="true" paginate="false">
                             <field name="sequenceNum">
                                 <default-field title="Sequence">
@@ -342,6 +351,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="priceList.canEdit &amp;&amp; sri.getRenderMode() !== 'html-print'" id="RuleSuccessor" title="Change rule ${sequenceNum}: ${selectorText}" button-text="Edit" icon="sym_o_edit" width="960">
+                                        <!-- hemp: mr-boss:outline/PriceLists#emi6w -->
                                         <form-single name="ChangePriceRule" transition="rule">
                                             <field name="priceListId">
                                                 <default-field>
@@ -502,6 +512,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="ListEditAllowed" condition="priceList.canEdit &amp;&amp; sri.getRenderMode() !== 'html-print'">
             <widgets>
                 <container-dialog id="DatedListSuccessor" title="Create dated list successor" button-text="Create dated list successor" width="960">
+                    <!-- hemp: mr-boss:outline/PriceLists#evsjj -->
                     <form-single name="DatedPriceList" transition="store" map="header">
                         <field name="priceListId">
                             <default-field>
@@ -621,6 +632,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-single>
                 </container-dialog>
                 <container-dialog id="NewPriceRuleDialog" title="New rule" button-text="New rule" width="960">
+                    <!-- hemp: mr-boss:outline/PriceLists#emi6w -->
                     <form-single name="NewPriceRule" transition="rule" map="defaultRule">
                         <field name="priceListId">
                             <default-field>
@@ -771,6 +783,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Publish reviewed scope"/>
                     <box-body>
                         <label text="Review the organization, counterparties, dates and rule table above. Publishing applies this policy to matching future price lookups; recorded order lines retain their sources." type="p"/>
+                        <!-- hemp: mr-boss:outline/PriceLists#e2b1v -->
                         <form-single name="PublishPriceList" transition="publish">
                             <field name="priceListId">
                                 <default-field>
@@ -796,6 +809,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body>
                 </container-box>
                 <container-dialog id="EndPriceList" title="End ${priceList.listName}" button-text="End price list" icon="sym_o_event_busy" width="600">
+                    <!-- hemp: mr-boss:outline/PriceLists#evsjj -->
                     <form-single name="EndPriceListForm" transition="retire">
                         <field name="priceListId">
                             <default-field>
@@ -835,6 +849,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Resolved product prices"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/PriceLists#es06l -->
                         <form-single name="EffectivePriceScope" transition=".">
                             <field name="priceListId">
                                 <default-field>
@@ -878,6 +893,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link text="Print resolved prices" url="effectiveOutput" target-window="_blank" parameter-map="printParameters"/>
                                 <link text="Download resolved prices PDF" url="effectiveOutput" target-window="_blank"
                                         parameter-map="Object.assign({outputFormat: 'pdf'}, printParameters)"/>
+                                <!-- hemp: mr-boss:outline/PriceLists#es06l -->
                                 <form-list name="EffectivePrices" list="effectivePriceRows" skip-form="true" paginate="false" show-csv-button="true" show-xlsx-button="true">
                                     <field name="productId">
                                         <default-field title="Product">

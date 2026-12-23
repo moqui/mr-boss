@@ -16,11 +16,13 @@ along with this software (see the LICENSE.md file). If not, see
     facility packs with (ironstone.warehouse.PackingServices.get#FacilityBoxTypes). A facility that names box types packs only
     those; one that names none packs any type in use. The facility administrator adds and removes them through
     mantle.shipment.PackagingServices.store#FacilityBoxType; the types themselves are kept on Locations' Box types. -->
+<!-- hemp: mr-boss:outline/FacilitySetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Box types"
         default-menu-index="5">
     <parameter name="facilityId"/>
+    <!-- hemp: mr-boss:outline/FacilitySetup#e4amy -->
     <transition name="storeFacilityBoxType">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -58,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddFacilityBoxTypeDialog" button-text="Add box type" icon="sym_o_add"
                                 title="Add a box type this facility packs with" width="520"
                                 condition="canEdit &amp;&amp; addOptions.length">
+                            <!-- hemp: mr-boss:outline/FacilitySetup#e4amy -->
                             <form-single name="AddFacilityBoxType" transition="storeFacilityBoxType"
                                     map="{facilityId:facilityId}">
                                 <field name="facilityId">
@@ -85,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label type="p" style="q-pa-md m-muted" condition="!facilityBoxRows.length"
                                 text="This facility names no box types, so its packers choose from every box type in use."/>
+                        <!-- hemp: mr-boss:outline/FacilitySetup#e4amy -->
                         <form-list name="FacilityBoxTypeList" list="facilityBoxRows" skip-form="true" paginate="false">
                             <field name="description">
                                 <default-field title="Box type">
@@ -106,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <ignored/>
                                 </conditional-field>
                                 <default-field title="">
+                                    <!-- hemp: mr-boss:outline/FacilitySetup#e4amy -->
                                     <form-single name="RemoveFacilityBoxType" transition="storeFacilityBoxType"
                                             map="{facilityId:facilityId, shipmentBoxTypeId:shipmentBoxTypeId, remove:'Y'}">
                                         <field name="facilityId">

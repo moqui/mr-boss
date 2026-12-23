@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- InvoiceDetail's Budget details tab: the budget commitments of the invoice (a bill's actual against its budget, and the
     purchase order commitment it converted), from get#InvoiceFinanceDetail. It reads the invoice when the client loads the
     tab alone. -->
+<!-- hemp: mr-boss:outline/InvoiceParts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Budget details"
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Budget details"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/InvoiceParts#e7rkh -->
                         <form-list name="FinanceInvoiceBudgets" list="receivable.budgets" skip-form="true" paginate="false">
                             <field name="budgetText">
                                 <header-field title="Budget"/>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Recurring orders" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Agreements/RecurringOrders.xml"/>
+    <link type="code" file="template/SalesRecurrence.xml"/>
+    <section id="sxhny" title="Recurring orders">
+        <element id="exh5f" kind="table" label="Recurring orders">
+            <shows>each with its customer, schedule, next and last order, amount, and whether it is paused or the
+                last order could not be made</shows>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#ay6b9"/>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#ady4t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Agreements/RecurringOrders.xml#RecurrenceList"/>
+        </element>
+        <element id="e9zn1" kind="form" label="New recurring order">
+            <interaction>an approved order to repeat, how often, from when until when, and whether each is billed as
+                soon as it is approved</interaction>
+            <response>at each time a copy of the order is placed, by the same rules as any other; if an agreement it
+                rests on has ended, none is made and the list says why. The order it came from stays as it is</response>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#aqhwf"/>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#ay6b9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Agreements/RecurringOrders.xml#NewRecurrenceForm"/>
+        </element>
+        <element id="eukb7" kind="form" label="Edit, Pause, Resume">
+            <interaction>another schedule, or a pause, with the reason</interaction>
+            <response>orders that fall into a pause are not made up for</response>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#ady4t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Agreements/RecurringOrders.xml#RecurrenceSettingsForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Agreements/RecurringOrders.xml#RecurrencePauseForm"/>
+        </element>
+        <element id="edch4" kind="button" label="Make the due order now">
+            <response>the order that could not be made is made now</response>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#ady4t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Agreements/RecurringOrders.xml#RecurrenceRetryForm"/>
+        </element>
+        <element id="ezyx9" kind="form" label="End">
+            <interaction>the last day, and the reason</interaction>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#agm5g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Agreements/RecurringOrders.xml#RecurrenceEndForm"/>
+        </element>
+    </section>
+</screen-outline>

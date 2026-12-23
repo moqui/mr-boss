@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     Nothing is deleted. CanonicalEditors links the owners' editors of what Maintenance does not keep: meters on the equipment
     model (Products), asset classes (Accounting), units (Products) and status flows (Tools). The Maintenance administrator's
     (MAINTENANCE_SETTINGS_EDIT, which Mantle checks on every change). -->
+<!-- hemp: mr-boss:outline/MaintenanceTeams -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Lookups" default-menu-index="5"
         default-menu-include="ec.user.hasPermission('MAINTENANCE_SETTINGS_EDIT')">
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <!-- a new value, a value's name, code or order, its end, or a failure mode's applicability: Mantle checks the administrator,
         the family and the revision -->
+    <!-- hemp: mr-boss:outline/MaintenanceTeams#em4mv -->
     <transition name="storeLookup">
         <actions>
             <service-call name="mantle.work.MaintenanceSettingsServices.store#MaintenanceLookup"
@@ -90,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto">
                         <container-dialog id="AddValueDialog" button-text="Add value" icon="sym_o_add" type="primary" width="560"
                                 title="Add a value to ${family.title || ''}" condition="lookupFound &amp;&amp; !familyFixed">
+                            <!-- hemp: mr-boss:outline/MaintenanceTeams#em4mv -->
                             <form-single name="AddValue" transition="storeLookup" map="newValue">
                                 <field name="enumTypeId"><default-field><hidden/></default-field></field>
                                 <field name="description"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -101,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </container>
 
+                <!-- hemp: mr-boss:outline/MaintenanceTeams#em4mv -->
                 <form-single name="FindLookups" transition="." map="findValues">
                     <field name="enumTypeId">
                         <default-field title="Lookup">
@@ -120,6 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="LookupValuesSection" condition="values.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/MaintenanceTeams#em4mv -->
                                 <form-list name="LookupValues" list="values" skip-form="true" paginate="false">
                                     <field name="description"><default-field title="Name"><display/></default-field></field>
                                     <field name="enumCode"><default-field title="Code"><display/></default-field></field>
@@ -135,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="EditValue_${enumId}" button-text="Edit" icon="sym_o_edit" type="default" width="560"
                                                     title="Edit ${description}" condition="canEdit">
+                                                <!-- hemp: mr-boss:outline/MaintenanceTeams#em4mv -->
                                                 <form-single name="EditValue" transition="storeLookup"
                                                         map="{enumTypeId:enumTypeId, enumId:enumId, expectedRevision:revision, description:description,
                                                             enumCode:enumCode, sequenceNum:sequenceNum}">
@@ -150,6 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="AppliesTo_${enumId}" button-text="Applies to" icon="sym_o_filter_alt" type="default" width="620"
                                                     title="Where ${description} applies" condition="canEdit &amp;&amp; hasApplicability">
                                                 <label type="p" text="Applies to: ${appliesText}. With no class or model it applies to all equipment."/>
+                                                <!-- hemp: mr-boss:outline/MaintenanceTeams#eq5ps -->
                                                 <form-single name="AddApplicability" transition="storeLookup" map="{enumTypeId:enumTypeId, enumId:enumId}">
                                                     <field name="enumTypeId"><default-field><hidden/></default-field></field>
                                                     <field name="enumId"><default-field><hidden/></default-field></field>
@@ -180,6 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="EndValue_${enumId}" button-text="End" icon="sym_o_event_busy" type="default" width="520"
                                                     title="End ${description}" condition="canEnd">
                                                 <label type="p" text="${description} stays on the records that hold it (${useCount}) and is offered for no new choice."/>
+                                                <!-- hemp: mr-boss:outline/MaintenanceTeams#emw5z -->
                                                 <form-single name="EndValue" transition="storeLookup"
                                                         map="{enumTypeId:enumTypeId, enumId:enumId, expectedRevision:revision, endValue:'Y'}">
                                                     <field name="enumTypeId"><default-field><hidden/></default-field></field>
@@ -216,6 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Kept by their owners"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MaintenanceTeams#e2bdr -->
                         <form-list name="CanonicalEditorRows" list="canonicalEditors" skip-form="true" paginate="false">
                             <field name="name">
                                 <default-field title="What">

@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     asset, a quantity and the pick face). Every move is the move guard, move#Stock (STOCK_MOVE): a reservation moves with
     its stock, the location must be open, held stock stays held. Reads are
     ironstone.warehouse.PickingServices.get#PickFaceNeeds. -->
+<!-- hemp: mr-boss:outline/PickFaceMoves -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pick-face moves" default-menu-index="4">
     <parameter name="facilityId"/>
@@ -48,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <label type="p" style="text-negative q-pa-sm" text="${faceError}" condition="faceError"/>
                 <!-- one row per bulk source: its share of the face's suggestion, within that asset's stock -->
+                <!-- hemp: mr-boss:outline/PickFaceMoves#eg1a0 -->
                 <form-list name="BelowMinimum" list="sourceRows" skip-form="true" paginate="false">
                     <field name="productName">
                         <default-field title="Product">
@@ -111,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Reserved outside pick locations · ${needRows.length}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PickFaceMoves#e025a -->
                         <form-list name="PickFaceNeeds" list="needRows" skip-form="true" paginate="false">
                             <field name="orderId">
                                 <default-field title="Order">
@@ -166,6 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Quick move to a pick face"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/PickFaceMoves#ezm0h -->
                         <form-single name="QuickPickMove" transition="pickFaceMove"
                                 map="{facilityId:moveFacilityId, operationKey:moveKey}">
                             <field name="facilityId">

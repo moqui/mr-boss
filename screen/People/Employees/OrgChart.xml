@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     person's manager from a date (ChangeManager, change#Manager, which refuses self and cyclic reporting, a manager the employer
     does not employ and a stale line); a reader sees the same chart with no action. A tree row fetched as its parent opens shows
     its text; its own reports and actions are on the level opened by its link. A graphic chart is later (design §4). -->
+<!-- hemp: mr-boss:outline/OrganizationUnits -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Org chart" default-menu-index="3" menu-image="sym_o_lan" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a level of the tree: the reports of a node (organizationPartyId/partyId) on the date -->
+    <!-- hemp: mr-boss:outline/OrganizationUnits#ektay -->
     <transition name="reportChildren" read-only="true">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.get#ReportingTree" out-map="children"
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a dated reporting change: Mantle checks the editor, the scope, the employments, cycles and the line read -->
+    <!-- hemp: mr-boss:outline/OrganizationUnits#ewufu -->
     <transition name="changeManager">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.change#Manager"
@@ -94,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="Chart" condition="can.staff">
             <widgets>
+                <!-- hemp: mr-boss:outline/OrganizationUnits#ektay -->
                 <form-single name="FindChart" transition="." map="findValues">
                     <field name="organizationPartyId">
                         <default-field title="Employer">
@@ -131,6 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="p" style="text-caption m-muted" condition="!managerPartyId &amp;&amp; !term"/>
                         <container-box>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OrganizationUnits#ektay -->
                                 <form-list name="ReportingTree" list="nodes" views="tree,list" skip-form="true" paginate="true">
                                     <view-tree parent-field="parentNodeId" key-fields="nodeId" child-count-field="reportCount"
                                             children-transition="reportChildren"/>
@@ -169,6 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     icon="sym_o_swap_horiz" type="default" width="560" title="Change ${personName}'s manager at ${organizationName}"
                                                     condition="canEdit">
                                                 <label type="p" text="The line to ${managerName || 'no manager'} ends on the date given and the new one starts then; the line before is kept. Leave the manager empty to end the line."/>
+                                                <!-- hemp: mr-boss:outline/OrganizationUnits#ewufu -->
                                                 <form-single name="ChangeManager" transition="changeManager"
                                                         map="{partyId:partyId, lineOrganizationPartyId:organizationPartyId, newManagerPartyId:managerPartyId,
                                                             expectedRevision:lineRevision}">

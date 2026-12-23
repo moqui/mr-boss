@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     in its own always-actions, a user whose own grants do not open Commons: Marble's root grant would otherwise open them to a
     user given Marble alone. A BOSS user in a Marble area group opens them by data/BossSetupData17MarbleRecordPanels.xml,
     Marble's Full group through its root. -->
+<!-- hemp: mr-boss:outline/RecordParts -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <subscreens>
         <subscreens-item name="Chatter" location="component://mr-boss/screen/marble/Chatter.xml" menu-include="false"/>

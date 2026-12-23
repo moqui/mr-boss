@@ -20,11 +20,13 @@ along with this software (see the LICENSE.md file). If not, see
     with parent and sequence fields, Move up and Move down, and the store's category roles (StoreRoots) and category members
     (CategoryProducts), and is the browser's form view as well. Every Commerce user reads; the merchandiser
     (COMMERCE_MERCHANDISE) moves. -->
+<!-- hemp: mr-boss:outline/StoreCategories -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Store categories" default-menu-index="2" render-modes="vue,qvue,tui" server-static="vue,qvue">
     <parameter name="productStoreId"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- the tree view's requests answer JSON; a refusal goes back in the answer's errors for the view to show -->
+    <!-- hemp: mr-boss:outline/StoreCategories#exus4 -->
     <transition name="tree" method="get" read-only="true">
         <actions>
             <set field="productStoreId" from="productStoreId || commerce.storeOptions?.[0]?.value || null"/>
@@ -50,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/StoreCategories#emdme -->
     <transition name="move" method="post">
         <actions>
             <script><![CDATA[

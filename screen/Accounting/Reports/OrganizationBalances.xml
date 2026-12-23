@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Between organizations: what the organization and each other internal organization owe one another through a day, by
     currency (mantle.ledger.LedgerReportServices.run#OrganizationBalances). A row opens its settlement
     (Payments/OrganizationSettlement) for a user who may pay in both. -->
+<!-- hemp: mr-boss:outline/BetweenOrganizations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Between organizations"
         default-menu-index="12"
@@ -56,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <section-include name="ReportHeader" location="component://mr-boss/template/AccountingReportParts.xml"/>
+        <!-- hemp: mr-boss:outline/BetweenOrganizations#e8abw -->
         <form-single name="OrganizationBalanceOptions" transition="." map="reportOptions">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -103,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="OrganizationBalanceResults" condition="report">
             <widgets>
                 <label text="Nothing is due between this organization and another." type="p" condition="!balanceRows.length"/>
+                <!-- hemp: mr-boss:outline/BetweenOrganizations#e8abw -->
                 <form-list name="OrganizationBalanceRows"
                         list="balanceRows"
                         skip-form="true"

@@ -21,12 +21,14 @@ along with this software (see the LICENSE.md file). If not, see
     timer running elsewhere switched only after the operator confirms. My work limits the board to the user's assignments. The
     terminal twin is Station.tui.json: the same board, its cards opening OperationExecution, where every action of the card is a
     form. -->
+<!-- hemp: mr-boss:outline/ShopFloorStation -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Station" default-menu-index="1" render-modes="vue,qvue,qvt,html,tui" server-static="vue,qvue">
     <parameter name="facilityId"/>
     <parameter name="mine"/>
 
     <!-- the board: its groups and cards, the user's timer, the plants and capabilities -->
+    <!-- hemp: mr-boss:outline/ShopFloorStation#eif08 -->
     <transition name="queueRows" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.manufacturing.ShopFloorServices.get#Station').requireNewTransaction(true)
@@ -38,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a scanned or typed code: the operations it names -->
+    <!-- hemp: mr-boss:outline/ShopFloorStation#eiyhq -->
     <transition name="scanOperation" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.manufacturing.ShopFloorServices.resolve#OperationScan').requireNewTransaction(true)
@@ -49,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- Start: the operation with the person timer; a timer elsewhere answers TIMER_SWITCH_REQUIRED until confirmSwitch -->
+    <!-- hemp: mr-boss:outline/ShopFloorStation#ez1qn -->
     <transition name="startOperation">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.manufacturing.AccessServices.check#Record').requireNewTransaction(true).parameters({appRoot: 'Manufacturing',

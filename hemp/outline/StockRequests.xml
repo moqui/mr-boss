@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Stock requests" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Someone needs something from stock. Everyone in Warehouse may ask; another right is needed to
+        approve, and another to give out the stock.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Transfers/StockRequests.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Transfers/NewStockRequest.xml"/>
+    <link type="code" file="template/WarehouseTransferParts.xml"/>
+    <link type="code" file="template/WarehouseRequestDetail.xml"/>
+    <section id="sqz23" title="Stock requests">
+        <element id="eqll2" kind="table" label="Stock requests">
+            <shows>who asked, for which facility, how many items, how far it is and when it is needed</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#awnlg"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#amtpf"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/StockRequests.xml#StockRequestList"/>
+        </element>
+        <element id="e2gfs" kind="form" label="New stock request">
+            <interaction>what is needed, how much, where and by when</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#awnlg"/>
+        </element>
+        <element id="effpb" kind="link" label="Request">
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="outline/RequestRecord"/>
+        </element>
+        <element id="eno4m" kind="table" label="Items and progress">
+            <shows>for each product what was asked for, approved, allocated, sent and received</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#awnlg"/>
+        </element>
+        <element id="eb816" kind="button" label="Submit, Complete, Cancel">
+            <response>completed when everything has arrived; cancelled only before it is approved</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#awnlg"/>
+        </element>
+        <element id="exbxj" kind="form" label="Approve">
+            <response>each item may then be allocated; no stock moves yet; for stock planners only; a planner may
+                approve their own</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#am5fr"/>
+        </element>
+        <element id="ekbh1" kind="form" label="Allocate">
+            <interaction>from another facility, or from another location of this one</interaction>
+            <response>a transfer is made, or the stock is moved at once; never more than was approved; for people
+                who may move stock</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#amtpf"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ahti5"/>
+            <field id="ftvjm" label="Quantity">
+                <link type="maps" artifact="field:mantle.request.InventoryRequestAllocation.quantity"/>
+            </field>
+        </element>
+    </section>
+</screen-outline>

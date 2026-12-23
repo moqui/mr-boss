@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     qualification's content host (PartyQualification, PE-01), the person's and HR's alone, shown below the list. The number is opted
     out of AI wherever it shows (ai-opt-out, PE-21). Every People user's and a self-service employee's (the area's own grant,
     BOSS_PPL_DEVELOPMENT). -->
+<!-- hemp: mr-boss:outline/SkillsMatrix -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Qualifications" default-menu-index="2" menu-image="sym_o_workspace_premium" menu-image-type="icon">
     <parameter name="show"/>
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="partyQualificationId"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- submitted, or changed and submitted again: Mantle checks who may, the type, the expiry and the revision read -->
+    <!-- hemp: mr-boss:outline/SkillsMatrix#e0b2w mr-boss:outline/SkillsMatrix#em29y -->
     <transition name="storeQualification">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.store#Qualification" out-map="stored"
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- verified, rejected or revoked by a verifier who is not the person, at the revision read -->
+    <!-- hemp: mr-boss:outline/SkillsMatrix#e8tme -->
     <transition name="verifyQualification">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.verify#Qualification" out-map="decided"
@@ -111,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-message="Needs qualification editing access, which an administrator can grant.">
                     <label type="p" style="text-caption m-muted"
                             text="It waits for verification by HR or a development administrator. Attach the certificate or document after saving, under Files."/>
+                    <!-- hemp: mr-boss:outline/SkillsMatrix#e0b2w -->
                     <form-single name="AddQualification" transition="storeQualification">
                         <field name="partyId">
                             <conditional-field condition="editor" title="Person" tooltip="Empty: yourself">
@@ -149,6 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
 
+        <!-- hemp: mr-boss:outline/SkillsMatrix#e0b2w -->
         <form-single name="FindQualifications" transition="." map="findValues">
             <field name="show" hide="!readsOthers">
                 <default-field title="Show">
@@ -192,6 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="QualificationListSection" condition="qualifications.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/SkillsMatrix#e0b2w -->
                         <form-list name="QualificationList" list="qualifications" skip-form="true" paginate="true">
                             <field name="personName">
                                 <conditional-field condition="employee360Url" title="Person">
@@ -222,6 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             parameter-map="{partyQualificationId:partyQualificationId, decision:'verify', expectedRevision:revision}"/>
                                     <container-dialog id="Reject_${partyQualificationId}" button-text="Reject" icon="sym_o_block" type="default" width="520"
                                             title="Reject ${personName}'s ${typeText.toLowerCase()}" condition="canVerify &amp;&amp; verificationStatusId == 'QlVerPending'">
+                                        <!-- hemp: mr-boss:outline/SkillsMatrix#e8tme -->
                                         <form-single name="RejectQualification" transition="verifyQualification"
                                                 map="{partyQualificationId:partyQualificationId, decision:'reject', expectedRevision:revision}">
                                             <field name="partyQualificationId"><default-field><hidden/></default-field></field>
@@ -234,6 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="Revoke_${partyQualificationId}" button-text="Revoke" icon="sym_o_cancel" type="default" width="520"
                                             title="Revoke ${personName}'s ${typeText.toLowerCase()}" condition="canVerify &amp;&amp; verificationStatusId == 'QlVerVerified'">
                                         <label type="p" text="A revoked qualification meets no requirement; the record and its files are kept."/>
+                                        <!-- hemp: mr-boss:outline/SkillsMatrix#e8tme -->
                                         <form-single name="RevokeQualification" transition="verifyQualification"
                                                 map="{partyQualificationId:partyQualificationId, decision:'revoke', expectedRevision:revision}">
                                             <field name="partyQualificationId"><default-field><hidden/></default-field></field>
@@ -247,6 +255,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <container-dialog id="Change_${partyQualificationId}" button-text="Change" icon="sym_o_edit" type="default" width="720"
                                             title="Change ${typeText.toLowerCase()}" condition="canChange">
+                                        <!-- hemp: mr-boss:outline/SkillsMatrix#e0b2w -->
                                         <form-single name="ChangeQualification" transition="storeQualification"
                                                 map="{partyQualificationId:partyQualificationId, expectedRevision:revision, qualificationTypeEnumId:qualificationTypeEnumId,
                                                     title:title, issuerName:issuerName, referenceNumber:referenceNumber, fromDate:fromDateText, thruDate:thruDateText,
@@ -268,6 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="Renew_${partyQualificationId}" button-text="Renew" icon="sym_o_autorenew" type="default" width="720"
                                             title="Renew ${typeText.toLowerCase()}" condition="canReadFiles &amp;&amp; verificationStatusId == 'QlVerVerified' &amp;&amp; partyId == people?.partyId">
                                         <label type="p" text="The renewal is a new qualification that waits for verification; this one and its files are kept."/>
+                                        <!-- hemp: mr-boss:outline/SkillsMatrix#em29y -->
                                         <form-single name="RenewQualification" transition="storeQualification"
                                                 map="{renewsQualificationId:partyQualificationId, qualificationTypeEnumId:qualificationTypeEnumId, title:title,
                                                     issuerName:issuerName}">

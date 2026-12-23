@@ -6,6 +6,7 @@
 //   _thru;
 // - else the default, 30d at defaultOffset (-1: the last 30 days, -3: 90), through the As of day.
 // A value that does not read is named in range.invalid, which the screen reports after its find (FindDates.reportInvalid).
+// hemp: mr-boss:outline/ServiceReports
 const findDates = ec.resource.script("component://mr-boss/template/FindDates.js")
 const suffixes = ["_period", "_poffset", "_pdate", "_from", "_thru"]
 const text = name => {

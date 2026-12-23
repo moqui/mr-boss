@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Timeline and project calendar" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Work along the days: items, milestones and releases, or whole projects.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/Timeline.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/CalendarTui.xml"/>
+    <section id="sb26y" title="Timeline and project calendar">
+        <element id="e25ey" kind="table" label="Timeline">
+            <shows>a bar from begin to due day with its progress, sprints and holidays behind it, and arrows for
+                what waits for what</shows>
+            <interaction>a bar dragged or made longer</interaction>
+            <response>with Auto-schedule on, items that wait for it move with it by working days</response>
+            <link type="designs" ref="story/FollowProjects#ah06k"/>
+            <link type="designs" ref="story/FollowProjects#adot4"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#timeline:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#moveItem:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiPlanItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiMove"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#moveItem:any"/>
+        </element>
+        <element id="el2nz" kind="form" label="Dependency">
+            <interaction>an item that starts after another is done, and how many working days later</interaction>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#saveDependency:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#removeDependency:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiDependency"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiRemove"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#saveDependency:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#removeDependency:any"/>
+        </element>
+        <element id="e7v1q" kind="table" label="Calendar">
+            <shows>the meetings of the project with its milestones, releases, sprints and due days</shows>
+            <link type="designs" ref="story/FollowProjects#ah06k"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
+            <link type="target" ref="outline/CalendarView"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#calendarSetup:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#calendarEvents:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#eventSummary:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#createEvent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#moveEvent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#cancelEvent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#respond:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/CalendarTui.xml#ProjectAgenda"/>
+        </element>
+    </section>
+</screen-outline>

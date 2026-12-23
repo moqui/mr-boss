@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Reviews and goals" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The review of one person for a period: what they say of themselves, what their reviewer writes and
+        what colleagues add. Besides those who have a part in it, only those who look after reviews can open
+        it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Performance.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Performance/Reviews.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Performance/ReviewDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Performance/ReviewRelease.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Performance/Goals.xml"/>
+    <section id="sxj5o" title="Reviews">
+        <element id="eftqu" kind="table" label="Reviews">
+            <shows>what waits for the user, their own reviews, those they write and, for who looks after reviews,
+                all others of the employer</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Reviews.xml#FindReviews"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Reviews.xml#ReviewList"/>
+        </element>
+    </section>
+    <section id="syolk" title="A review">
+        <element id="eyw3q" kind="form" label="Your self assessment, Your assessment">
+            <interaction>a draft saved, then handed in once with an overall rating</interaction>
+            <response>the reviewer reads the self assessment; the employee reads the review only when it is
+                released</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#aqotv"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#OwnAssessment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#StepList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#assess:any"/>
+        </element>
+        <element id="easbs" kind="form" label="Ask for feedback">
+            <interaction>a colleague and a day, if the kind of review allows it</interaction>
+            <response>the colleague answers once; the employee reads it later only if the kind of review says so,
+                and then with who wrote it</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#az8l5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#AskFeedback"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#OwnFeedback"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#WithdrawFeedback"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#giveFeedback:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:any"/>
+        </element>
+        <element id="egfod" kind="table" label="Your private notes">
+            <response>only their author ever reads them</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a9r9j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#NoteList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#AddNote"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#storeNote:any"/>
+        </element>
+        <element id="e1vhy" kind="button" label="Finalize, Release">
+            <response>where the kind of review asks for it, someone other than the reviewer approves it first;
+                released, it is kept as it is and the employee can read it</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#akj6l"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#ApproveReview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#RefuseReview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#ApprovalDecisions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#releasePdf:any"/>
+        </element>
+        <element id="ez7hb" kind="form" label="Acknowledge">
+            <interaction>a comment of the employee, kept with it</interaction>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#aotj7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#Acknowledge"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:any"/>
+        </element>
+        <element id="emzow" kind="form" label="Return, Change the reviewer, Exclude">
+            <response>a reviewer can return the self assessment; the rest is for who looks after reviews</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#axbv2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#ReturnSelf"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#ReturnManager"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#Reassign"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/ReviewDetail.xml#Exclude"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/ReviewDetail.xml#changeState:any"/>
+        </element>
+    </section>
+    <section id="sh3a0" title="Goals">
+        <element id="ecvkv" kind="table" label="Goals">
+            <interaction>a goal with how it is measured, its target and day; progress noted, or closed with its
+                outcome</interaction>
+            <response>the employee, their manager or who looks after reviews can do it</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#ag62y"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#FindGoals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#GoalList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#AddGoal"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#ChangeGoal"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#GoalProgress"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#CloseGoal"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Performance/Goals.xml#CancelGoal"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Performance/Goals.xml#storeGoal:any"/>
+        </element>
+    </section>
+</screen-outline>
