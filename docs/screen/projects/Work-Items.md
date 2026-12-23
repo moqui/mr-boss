@@ -27,8 +27,8 @@ items to In Review when opened and to Complete when merged, and a commit with a 
 An item is not completed while a sub-item is open or an item it is blocked by is, and not cancelled while a sub-item is
 open: the message names them, and only counts those you may not see. This holds wherever the status is changed. A bulk
 change takes the selected sub-items and blockers first, so a parent and its sub-items can be completed together.
-Completing an item completes its duplicates with the same resolution; one that may not be completed, that repeats, or
-that you may not change stays open, and the message says which and why. A client contact, or someone in a public issue
+Completing an item completes its duplicates right after it, with the same resolution; one that may not be completed, that
+repeats, or that you may not change stays open, and the message names it as a duplicate and says why. A client contact, or someone in a public issue
 tracker, is told only that other work is still open.
 
 Settings › Workflows (managers) shows each flow with the projects using it, its moves (**Add or rename a move**,
