@@ -38,7 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eh4xn" kind="form" label="Close period">
             <interaction>a reason; only when no check is left</interaction>
-            <response>the checks run once more; then nothing more is posted into the period</response>
+            <response>the checks run once more; then nothing more is posted into the period; the close runs on when the
+                page is left, and who closed is told how it ended</response>
             <link type="designs" ref="mr-mantle:story/ClosePeriod#ak9zw"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#ClosePeriod"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#closePeriod:any"/>

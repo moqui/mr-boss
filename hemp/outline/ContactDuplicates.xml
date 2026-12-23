@@ -20,7 +20,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s0nqt" title="Duplicate contacts">
         <element id="eywkn" kind="button" label="Run the scan">
             <response>the directory is searched for contacts with the same email, phone, name, address or
-                number</response>
+                number, one scan at a time; it runs on when the page is left, and who started it is told when it is
+                done</response>
             <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Duplicates.xml#runScan:any"/>
         </element>

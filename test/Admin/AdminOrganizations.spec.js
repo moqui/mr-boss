@@ -43,7 +43,8 @@ feature(
                         address1: "1 Office Way",
                         city: "Provo",
                         postalCode: "84601",
-                        countryGeoId: "USA"
+                        countryGeoId: "USA",
+                        accessCode: "OFFICE-7"
                     }).contactMechId
             )
             try {
@@ -68,6 +69,8 @@ feature(
             output.includes("Contacts") && output.includes("Edit contacts")
             // View map of the primary address (design-crosscut §3.32)
             output.includes("1 Office Way") && output.includes("View map")
+            // a door code is on file, never which
+            output.includes("(one is on file)") && output.includes("Remove the door or gate code") && !output.includes("OFFICE-7")
             // members are counted, not named, for a user who is not an identity operator
             output.includes("current member(s)") && !output.includes("Add member")
             output.includes("Default Invoice Product Store ID") && output.includes("Where it is used")

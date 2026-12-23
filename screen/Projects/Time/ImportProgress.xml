@@ -15,10 +15,19 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- How far a time import that runs as a job is (Import/Result): Commons' contact import progress component
     (screen/Commons/Contacts/ImportProgress.qvue) on the topic its query names (timeImportProgress, which
     mantle.work.TimeServices.import#TimeEntryCsv sends the user who runs the import, every 25 rows and at the end), loaded by the
-    Result step in a dynamic-container while the draft is running. -->
+    Result step in a dynamic-container while the draft is running. It asks state too, which reads the user's own draft. -->
 <!-- hemp: mr-boss:outline/TimeEntryImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Import progress" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
+    <!-- hemp: mr-boss:outline/TimeEntryImport -->
+    <transition name="state" method="get" read-only="true">
+        <parameter name="importId"/>
+        <actions>
+            <service-call name="ironstone.projects.TimeImportServices.get#ImportDraft" in-map="{importId:importId}" out-map="found"/>
+            <script>ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/commons/Progress.js').ofImport(found?.draft))</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
     <widgets>
         <render-mode><text type="qvue" location="component://mr-boss/screen/Commons/Contacts/ImportProgress.qvue" template="false"/><text type="tui" location="component://mr-boss/screen/Commons/Contacts/ImportProgress.tui.json" template="false"/></render-mode>
     </widgets>
