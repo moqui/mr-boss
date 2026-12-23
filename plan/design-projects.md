@@ -1099,7 +1099,8 @@ other work is open. The `WorkItemClosing` rule on WorkEffort refuses it whatever
 which the page, the board, bulk edit, agents, commits and calendars call, asks first (`WorkClosing.js`); import and bulk
 edit take an item's sub-items and blockers before it. Completing an item completes its open duplicates with its
 resolution, once it is committed (`complete#Duplicates`), each in a transaction of its own by `set#TaskStatus`, so their
-own rules run and a refused one stops neither the item nor the others. One that has open work of its own, that repeats
+own rules run and a refused one stops neither the item nor the others. Bulk edit and import complete the duplicates of
+their items at the end (`WorkClosing.js` `together`), so one that is itself among the items is completed as chosen. One that has open work of its own, that repeats
 (completing it would make the next one) or that the user may not change stays open, and the message names it as a
 duplicate and says why, to staff who may open it. A completion with no user (a commit read by a job) completes the
 duplicates of the item's own project. Tasks and project items only: production, shipments, warehouse work, managed
@@ -1108,10 +1109,11 @@ maintenance and People's checklists have status services of their own.
 **Notices of changes.** A save of an item someone else made tells the item's followers whose follow has changes on, its
 assignees and its reporter, on the topic `WorkItemChanged`: one notice a save, after it is committed, with the changes
 that reader may see, and one for a whole bulk change, import, or sprint or release completed (`WorkNotices.js`
-`together`), with the number of items and the first five. A user's own follow decides for them, so an assignee who
-follows the item with changes off is not told. One the save assigns is told by `WorkItemAssigned` alone, and a user who
-may not open the item is told nothing. The duplicates completed with an item have a notice of their own. A new item, and
-logged time, tell no one. A change with no user (a mirror's commit) is told with no author. Who may open the item is
+`together`), with the number of items and the first five. A link made or ended between two items is one notice to one who
+is on both. A user's own follow decides for them, so an assignee who follows the item with changes off is not told. One
+the save assigns is told by `WorkItemAssigned` alone, and a user who may not open the item is told nothing. The
+duplicates completed with an item have a notice of their own; those completed with the items of a bulk change or an
+import are in its one notice. A new item, and logged time, tell no one. A change with no user (a mirror's commit) is told with no author. Who may open the item is
 asked under the screens that open work items and, for the staff on the item, those the change was made in.
 
 **Private notes.** A note of an item may be private: `RECORD_NOTE_PRIVATE_VIEW` reads them, `RECORD_NOTE_PRIVATE_ADD`

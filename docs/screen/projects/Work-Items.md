@@ -90,7 +90,8 @@ description line by line. A linked item, a parent or a project that you may not 
 sees only the status changes.
 
 Those who follow the item, its assignees and its reporter are told of a save made by someone else, in one notice that
-lists its changes. A bulk change or an import gives one notice for all its items, with their number and the first five.
+lists its changes. A bulk change or an import gives one notice for all its items and the duplicates it completes with
+them, with their number and the first five. A link between two items you are on gives one notice too.
 **Follow** in the conversation chooses what you hear of (messages, notes, activities, changes); turning **changes** off
 there stops these notices for an item you are assigned to or reported too. The topic **Work Item Changed** in
 **Notification settings** says how they reach you.

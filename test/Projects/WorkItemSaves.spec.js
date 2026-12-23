@@ -1,17 +1,13 @@
 // Projects' work items as saved whole and by sprint (service/ironstone/projects/WorkItemServices.xml update#WorkItem;
 // design-projects.md §5): the Edit form's save with its time and note, its conflicts and what the history and the notices show
-// of it, a save that hands the item on, private notes, and the sprints of the list. Authorization stays on.
+// of it, a save that hands the item on, private notes, the sprints of the list, and the one notice of a change of several items.
+// Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItemSaves
-const {render, post, sys, as, one, all, current, rows, idsOf, keep} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const {render, post, sys, as, asNobody, one, all, current, rows, idsOf, keep} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const made = {}
 // a new item of IRON for Bob that no user made: what a user made just now, and their next change, are one save of theirs
-function itemOfNobody(workEffortName, more) {
-    ec.user.logoutLocal()
-    try {
-        return sys(() => call("mantle.work.TaskServices.create#Task", { rootWorkEffortId: "IRON", workEffortName, ownerPartyId: "EX_JOHN_DOE",
-            assignToPartyId: "ORG_ZIZI_BD", ...more })).workEffortId
-    } finally { login("john.doe") }
-}
+const itemOfNobody = (workEffortName, more) => asNobody(() => call("mantle.work.TaskServices.create#Task", { rootWorkEffortId: "IRON", workEffortName,
+    ownerPartyId: "EX_JOHN_DOE", assignToPartyId: "ORG_ZIZI_BD", ...more })).workEffortId
 
 spec({
     setupSpec() {
@@ -254,5 +250,24 @@ feature("work items put into a release together, and the unfinished ones taken o
         added.doneCount == 2
         moved.movedCount == 2
         notices == [items, items]
+    },
+})
+
+feature("a bulk completion of items that duplicate each other completes the duplicate no one chose too, and tells who is on them once", {
+    when() {
+        const twins = ["one", "two", "three"].map((name) => itemOfNobody("BOSS_TEST Twin " + name, { statusFlowId: "Default" }))
+        asNobody(() => [[0, 1], [1, 0], [2, 0]].forEach(([from, to]) => call("create#mantle.work.effort.WorkEffortAssoc", { workEffortId: twins[from],
+            toWorkEffortId: twins[to], workEffortAssocTypeEnumId: "WeatDuplicates" })))
+        const completed = post("WorkItems/List/bulkAction", { bulk: "status", selectedIds: twins.slice(0, 2).join(), value: "WeComplete", keep: keep() })
+        assert(ec.factory.waitWorkerPoolEmpty(50), "The notices were not sent")
+        const notices = all("moqui.security.user.NotificationMessageByUser", { topic: "WorkItemChanged", userId: "ORG_ZIZI_BD" }).map((row) => JSON.parse(row.messageJson))
+            .filter((row) => row.authorName === "John Doe" && JSON.stringify(row).includes("BOSS_TEST Twin")).map((row) => row.itemCount)
+        return { completed, notices, statuses: twins.map((id) => one("mantle.work.effort.WorkEffort", { workEffortId: id }).statusId) }
+    },
+    allowMessageErrors: true,
+    then({ completed, notices, statuses }) {
+        completed.errors == ""
+        statuses == ["WeComplete", "WeComplete", "WeComplete"]
+        notices == [3]
     },
 })

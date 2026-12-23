@@ -1,6 +1,7 @@
-// What the specs of Projects' work items share: the screens rendered and posted to as the app does, reads and set-up with
-// authorization off, and the values they look for in a rendered item. The specs run as john.doe on the Projects demo
-// (data/demo/30Projects.xml), change only the items they make and move back what they move, so the demo stays for the others.
+// What the specs of Projects' work items share, and those of Commons' tasks in part: the screens rendered and posted to as the
+// app does, reads and set-up with authorization off, and the values they look for in a rendered item. The specs run as john.doe
+// on the Projects demo (data/demo/30Projects.xml), change only the items they make and move back what they move, so the demo
+// stays for the others.
 const webroot = "component://webroot/screen/webroot.xml"
 const projectsRoot = "component://mr-boss/screen/Projects.xml"
 
@@ -17,10 +18,11 @@ function render(path, parameters) {
     }
 }
 const detail = parameters => render("apps/Projects/WorkItems/WorkItemDetail", parameters)
-function post(path, parameters, method) {
+// posts to a screen under an app's root, as postTo(root)(path, parameters, method)
+const postTo = root => (path, parameters, method) => {
     const str = ec.screen
         .makeTest()
-        .rootScreen(projectsRoot)
+        .rootScreen(root)
         .render(path, parameters || {}, method || "post")
     const output = String(str.output || "")
     let json = null
@@ -32,6 +34,7 @@ function post(path, parameters, method) {
     ec.message.clearErrors()
     return {status: str.status, errors: str.errorMessages.join(" | "), json: json || {}, output}
 }
+const post = postTo(projectsRoot)
 function sys(run) {
     const wasDisabled = ec.artifactExecution.disableAuthz()
     try {
@@ -44,6 +47,15 @@ function as(username, run) {
     login(username)
     try {
         return run()
+    } finally {
+        login("john.doe")
+    }
+}
+// with authorization off and no user, whose changes are no part of a user's save just after them
+function asNobody(run) {
+    ec.user.logoutLocal()
+    try {
+        return sys(run)
     } finally {
         login("john.doe")
     }
@@ -76,4 +88,4 @@ const stagesOf = output =>
         )
     )
 
-;({projectsRoot, render, detail, post, sys, as, one, all, current, rows, idsOf, keep, dayOf, stagesOf})
+;({projectsRoot, render, detail, post, postTo, sys, as, asNobody, one, all, current, rows, idsOf, keep, dayOf, stagesOf})
