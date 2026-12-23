@@ -166,9 +166,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/RecordParts#emhp2 -->
     <transition name="react">
         <actions><script><![CDATA[
-            ec.service.sync().name('ironstone.shared.ChatterServices.react#Entry').parameters({recordEntityName: recordEntity, recordId: recordId,
+            const out = ec.service.sync().name('ironstone.shared.ChatterServices.react#Entry').parameters({recordEntityName: recordEntity, recordId: recordId,
                 communicationEventId: communicationEventId, reactionKey: reactionKey, on: String(on) !== 'false'}).call()
-            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {reacted: true})
+            ec.web.sendJsonResponse(ec.message.hasError() ? {} : {reactions: out.reactions})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>

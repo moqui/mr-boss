@@ -12,7 +12,8 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Chatter (design-drawers-commons.md §15), the component Chatter.xml serves in the qvue render mode. The record and the
-    host's hints (defaultTab: message, log or activity; hide: a comma list of message, log, activity) come from the chatter
+    host's hints (defaultTab: message, log or activity; hide: a comma list of message, log and activity, and of followers and files
+    for a page that shows those of its record itself) come from the chatter
     element through inject: ['mRecordPanel']; the data and every action go through the transitions of Chatter.xml under the
     current app root (<app>/Chatter/<transition>), which find the record under the user's filters first (IronStone R5): for a
     record the user may not see the panel shows nothing and says so once in the console.
@@ -132,12 +133,12 @@ along with this software (see the LICENSE.md file). If not, see
 
             <!-- followers (not for a client contact: it follows nothing here, impl-projects.md P10b) -->
             <div v-if="!forClient" class="row items-center no-wrap q-mb-sm">
-                <q-icon name="sym_o_group" size="xs" class="m-muted q-mr-xs"></q-icon>
-                <div class="row no-wrap q-gutter-x-xs">
+                <q-icon v-if="!hidden.includes('followers')" name="sym_o_group" size="xs" class="m-muted q-mr-xs"></q-icon>
+                <div v-if="!hidden.includes('followers')" class="row no-wrap q-gutter-x-xs">
                     <m-avatar v-for="follower in followers.slice(0, 5)" :key="follower.userId" :name="follower.name" :image="faceUrl(follower.partyId, follower.hasImage)"
                             size="22px" tooltip></m-avatar>
                 </div>
-                <span class="text-caption m-muted q-ml-xs ellipsis">{{followerText}}</span>
+                <span v-if="!hidden.includes('followers')" class="text-caption m-muted q-ml-xs ellipsis">{{followerText}}</span>
                 <q-space></q-space>
                 <q-btn flat dense no-caps size="sm" color="primary" :icon="isFollowing ? 'sym_o_notifications_off' : 'sym_o_notifications'"
                         :label="isFollowing ? t('Unfollow') : t('Follow')" :loading="busy.follow" @click="toggleFollow"></q-btn>
@@ -233,7 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <!-- attachments strip -->
             <!-- a client contact: a request's files only, added on its Files tab (impl-projects.md P10b) -->
-            <div v-if="record.hasContent && !(forClient && record.entity !== 'mantle.request.Request')" class="row items-center q-gutter-xs q-mb-sm">
+            <div v-if="record.hasContent && !hidden.includes('files') && !(forClient && record.entity !== 'mantle.request.Request')" class="row items-center q-gutter-xs q-mb-sm">
                 <q-icon name="sym_o_attach_file" size="xs" class="m-muted"></q-icon>
                 <span class="text-caption m-muted">{{t('Files')}} {{fileCount}}</span>
                 <q-chip v-for="file in files" :key="file.contentKey" dense clickable :icon="file.icon" class="m-chatter-file" @click="openFile(file)">
@@ -247,7 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <!-- filters and search -->
             <div class="row items-center q-gutter-xs q-mb-xs">
-                <q-chip v-for="item in filters" :key="item.value" dense clickable :outline="filter !== item.value"
+                <q-chip v-for="item in filters" :key="item.value" dense clickable :outline="filter !== item.value" :aria-pressed="filter === item.value"
                         :color="filter === item.value ? 'primary' : undefined" :text-color="filter === item.value ? 'white' : undefined"
                         @click="setFilter(item.value)">{{item.label}}</q-chip>
             </div>
@@ -354,11 +355,11 @@ along with this software (see the LICENSE.md file). If not, see
                                 <span class="ellipsis" style="max-width:180px">{{item.name}}</span></q-chip>
                         </div>
                         <!-- the reactions to a note: anyone's but its author's -->
-                        <div v-if="entry.reactions.length || entry.canReact" class="row items-center q-gutter-xs q-mt-xs">
+                        <div v-if="entry.reactions.length || entry.canReact" class="row items-center q-gutter-xs q-mt-xs m-chatter-reactions">
                             <q-chip v-for="item in entry.reactions" :key="item.key" dense :clickable="entry.canReact" :outline="!item.isMine" :icon="reactionOf(item.key).icon"
                                     :color="item.isMine ? 'primary' : undefined" :text-color="item.isMine ? 'white' : undefined" :aria-pressed="entry.canReact ? item.isMine : undefined"
-                                    :aria-label="reactionOf(item.key).label + ' ' + item.count" @click="entry.canReact && react(entry, item.key, !item.isMine)">{{item.count}}<q-tooltip>{{reactionOf(item.key).label}}: {{item.names}}</q-tooltip></q-chip>
-                            <q-btn v-if="entry.canReact" flat round dense size="sm" icon="sym_o_add_reaction" class="m-muted" :aria-label="t('React')"><q-tooltip>{{t('React')}}</q-tooltip>
+                                    :aria-label="reactionOf(item.key).label + ' ' + item.count" @click="entry.canReact && react(entry, item.key, !item.isMine, $event)">{{item.count}}<q-tooltip>{{reactionOf(item.key).label}}: {{item.names}}</q-tooltip></q-chip>
+                            <q-btn v-if="entry.canReact" flat round dense size="sm" icon="sym_o_add_reaction" class="m-muted m-chatter-react" :aria-label="t('React')"><q-tooltip>{{t('React')}}</q-tooltip>
                                 <q-menu auto-close><div class="row no-wrap q-pa-xs">
                                     <q-btn v-for="item in reactionList" :key="item.key" flat round dense :icon="item.icon" :aria-label="item.label"
                                             @click="react(entry, item.key, true)"><q-tooltip>{{item.label}}</q-tooltip></q-btn>
@@ -668,13 +669,13 @@ module.exports = {
             else moqui.notifyMessages([{ type: 'info', message: url.href }]);
         },
         reactionOf(key) { return this.reactionList.find((item) => item.key === key) || { icon: 'sym_o_thumb_up', label: key }; },
-        // the note's reactions again after it, as the timeline has them
-        react(entry, reactionKey, on) {
-            this.post('react', { communicationEventId: entry.communicationEventId, reactionKey, on }).then(() =>
-                moqui.request(this.url('timeline'), { params: this.params({ entry: entry.communicationEventId, pageSize: 1 }) })).then((result) => {
-                const json = result.json || {};
-                const now = (json.entryList || []).find((item) => item.key === json.entryKey);
-                if (now) entry.reactions = now.reactions;
+        // the answer has the note's reactions now; when the one clicked is gone, the focus goes to React beside it
+        react(entry, reactionKey, on, event) {
+            const row = event ? event.currentTarget.closest('.m-chatter-reactions') : null;
+            this.post('react', { communicationEventId: entry.communicationEventId, reactionKey, on }).then((json) => {
+                if (!json.reactions) return;
+                entry.reactions = json.reactions;
+                if (row && !json.reactions.some((item) => item.key === reactionKey)) this.$nextTick(() => row.querySelector('.m-chatter-react').focus());
             }, () => {});
         },
         setFilter(value) {
@@ -843,10 +844,16 @@ module.exports = {
             if (detail.recordEntity !== this.recordEntity || String(detail.recordId) !== String(this.recordId)) return;
             this.reloadData();
             if (this.filter === 'all' || this.filter === 'files') this.loadTimeline(false);
+        },
+        // a field of this work item was saved in its place on the page: the timeline has it now
+        onFieldSaved(event) {
+            const { parameters } = event.detail || {};
+            if (parameters && !parameters.itemId && String(parameters.workEffortId) === String(this.recordId)) this.loadTimeline(false);
         }
     },
     mounted() {
         document.addEventListener('m-record-files-changed', this.onFilesChanged);
+        document.addEventListener('m-editable-saved', this.onFieldSaved);
         if (window.ResizeObserver) {
             this.resizeObserver = new ResizeObserver(() => { this.panelWidth = this.$el ? this.$el.clientWidth : 0; });
             this.resizeObserver.observe(this.$el);
@@ -856,6 +863,7 @@ module.exports = {
     },
     beforeUnmount() {
         document.removeEventListener('m-record-files-changed', this.onFilesChanged);
+        document.removeEventListener('m-editable-saved', this.onFieldSaved);
         if (this.resizeObserver) this.resizeObserver.disconnect();
     }
 };
