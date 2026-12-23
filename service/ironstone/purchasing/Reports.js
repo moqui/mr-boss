@@ -602,10 +602,12 @@ function spend(p, only = null) {
         const lineOf = Object.fromEntries(
             receivedLines.lines.map(line => [line.item.orderId + ":" + line.item.orderItemSeqId, line])
         )
+        const lineUnits = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js")
         for (const receipt of receipts.slice(0, readCap)) {
             const line = lineOf[receipt.orderId + ":" + receipt.orderItemSeqId]
             if (!line) continue
-            const quantity = dec(receipt.quantityAccepted).add(dec(receipt.quantityRejected))
+            // a receipt is in stock units, the price for one of the line's
+            const quantity = lineUnits.of(line.item).line(dec(receipt.quantityAccepted).add(dec(receipt.quantityRejected)))
             add(
                 keyOf(line.part.vendorPartyId, line.item.productId, receipt.receivedDate),
                 line.part.currencyUomId,

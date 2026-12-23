@@ -104,7 +104,7 @@ feature(
                     cancelQuantity: 1
                 })
             )
-            return {
+            const shown = {
                 fixture,
                 before,
                 buyerSpend: spend(users.buyer),
@@ -112,8 +112,24 @@ feature(
                 buyerTracker: tracker(users.buyer),
                 matchTracker: tracker(users.buyMatch)
             }
+            // the same line bought by the box of four: the eight pieces received are two boxes
+            system(() => {
+                const productId = prefix + "_PIECE",
+                    quantityUomId = prefix + "_BX4"
+                invoke("create#mantle.product.Product", {productId, productTypeEnumId: "PtAsset", amountUomId: "OTH_ea"})
+                invoke("create#moqui.basic.Uom", {uomId: quantityUomId, abbreviation: "bx4", uomTypeEnumId: "UT_OTHER_MEASURE"})
+                invoke("create#moqui.basic.UomConversion", {uomId: quantityUomId, toUomId: "OTH_ea", conversionFactor: 4})
+                invoke("update#mantle.order.OrderItem", {
+                    orderId: fixture.orderId,
+                    orderItemSeqId: fixture.orderItemSeqId,
+                    productId,
+                    quantityUomId
+                })
+            })
+            return Object.assign(shown, {boxSpend: spend(users.buyer)})
         },
-        then({fixture, before, buyerSpend, readerSpend, buyerTracker, matchTracker}) {
+        then({fixture, before, buyerSpend, readerSpend, boxSpend, buyerTracker, matchTracker}) {
+            toDecimal(buyerSpend.spendRows[0].received).subtract(boxSpend.spendRows[0].received).toNumber() == 54
             buyerSpend.spendRows.length == 1
             toDecimal(before.spendRows[0].committed).subtract(buyerSpend.spendRows[0].committed).compare(9) == 0
             buyerSpend.spendRows[0].committed != null
