@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/EmployeeRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#TeamRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#RemindMissing"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/MyTeam.xml#remindMissing:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/MyTeam.xml#remindMissing:post"/>
         </element>
         <element id="epah2" kind="table" label="Who is out">
             <shows>approved leave of the next two weeks, without its kind or reason</shows>

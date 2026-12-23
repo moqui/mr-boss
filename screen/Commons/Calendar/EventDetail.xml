@@ -37,11 +37,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="instanceStart"/>
     <parameter name="tab"/>
 
-    <transition name="calendar"><default-response url=".."/></transition>
+    <transition name="calendar" method="get"><default-response url=".."/></transition>
 
     <!-- ========== changes, each showing the event again on its tab ========== -->
     <!-- hemp: mr-boss:outline/EventRecord#ef4de -->
-    <transition name="saveOverview">
+    <transition name="saveOverview" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.save#EventOverview" out-map="saveOut" in-map="{workEffortId:workEffortId, instanceStart:instanceStart,
                     scope:scope, workEffortName:workEffortName, allDay:allDay, startDate:startDate, startTime:startTime, endDate:endDate, endTime:endTime,
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#ef4de -->
-    <transition name="saveRecurrence">
+    <transition name="saveRecurrence" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.save#Recurrence" out-map="recurOut" in-map="{workEffortId:workEffortId, freq:freq, interval:interval,
                     byDay:byDay, monthlyBy:monthlyBy, ends:ends, untilDate:untilDate, count:count}"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#ecqr3 -->
-    <transition name="respond">
+    <transition name="respond" method="post">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.respond#Invitation" out-map="answerOut" in-map="{workEffortId:workEffortId, response:response, message:message}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answerOut.resultMessage, 'success')
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#eyj5r -->
-    <transition name="sendInvitations">
+    <transition name="sendInvitations" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.send#Invitations" out-map="sendOut" in-map="{workEffortId:workEffortId, resendAll:resendAll, note:note}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(sendOut.message, sendOut.skippedList?.length ? 'warning' : 'success')</script></if>
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#enf4x -->
-    <transition name="addAttendees">
+    <transition name="addAttendees" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.add#Attendees" out-map="addOut" in-map="{workEffortId:workEffortId, partyIds:partyIds, emails:emails,
                     optional:optional, sendNow:sendNow}"/>
@@ -100,7 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#enf4x -->
-    <transition name="removeAttendee">
+    <transition name="removeAttendee" method="post">
         <actions>
             <!-- the organizer stays; a removed attendee who had the invitation is told (mantle.work.EventServices.remove#EventAttendee) -->
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'edit'}"/>
@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#enf4x -->
-    <transition name="setOptional">
+    <transition name="setOptional" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.set#AttendeeOptional" out-map="optOut" in-map="{workEffortId:workEffortId, partyId:partyId, optional:optional}"/>
         </actions>
@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#ee3ap -->
-    <transition name="addReminder">
+    <transition name="addReminder" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.store#MyReminders" out-map="remOut" in-map="{workEffortId:workEffortId, offsetMinutes:offsetMinutes, methodEnumId:methodEnumId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(remOut.message, 'success')</script></if>
@@ -131,7 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#ee3ap -->
-    <transition name="removeReminder">
+    <transition name="removeReminder" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.store#MyReminders" out-map="remOut" in-map="{workEffortId:workEffortId, removeSeqId:reminderSeqId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(remOut.message, 'success')</script></if>
@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#ethpu -->
-    <transition name="bookResource">
+    <transition name="bookResource" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.book#EventResource" out-map="bookOut" in-map="{workEffortId:workEffortId, facilityId:facilityId, assetId:assetId,
                     comments:comments}"/>
@@ -150,7 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#ethpu -->
-    <transition name="cancelBooking">
+    <transition name="cancelBooking" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.cancel#EventResource" out-map="cancelOut" in-map="{workEffortId:workEffortId, facilityId:facilityId, assetId:assetId, workEffortAssetAssignId:workEffortAssetAssignId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(cancelOut.message, 'success')</script></if>
@@ -159,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#e5v7t -->
-    <transition name="duplicateEvent">
+    <transition name="duplicateEvent" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.duplicate#Event" out-map="dupOut" in-map="{workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(dupOut.message, 'success')</script></if>
@@ -169,7 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#eec0w -->
-    <transition name="cancelEvent">
+    <transition name="cancelEvent" method="post">
         <actions>
             <!-- one instance of a repeating event is left out of its series (an EXDATE), this and following end the series before it -->
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'edit'}"/>
@@ -183,7 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#eec0w -->
-    <transition name="restoreEvent">
+    <transition name="restoreEvent" method="post">
         <actions>
             <!-- what cancelEvent cancelled comes back: an instance's EXDATE is taken off its series, a cancelled event or series restored -->
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'edit'}"/>
@@ -198,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- LinkedRecords: put the event on a record the user may see, or take it off one -->
     <!-- hemp: mr-boss:outline/EventRecord#e2bsz -->
-    <transition name="linkRecord">
+    <transition name="linkRecord" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.link#EventRecord" out-map="linkOut" in-map="{workEffortId:workEffortId, record:record,
                     recordEntityName:recordEntityName, recordId:recordId}"/>
@@ -208,7 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EventRecord#e2bsz -->
-    <transition name="unlinkRecord">
+    <transition name="unlinkRecord" method="post">
         <actions>
             <service-call name="ironstone.commons.EventServices.unlink#EventRecord" out-map="unlinkOut" in-map="{workEffortId:workEffortId,
                     recordEntityName:recordEntityName, recordId:recordId}"/>
@@ -218,7 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the records the event may go on: an id (lookup#ById) or the search index, each one the user may see -->
-    <transition name="searchRecords" read-only="true">
+    <transition name="searchRecords" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.comms.InboxServices.search#LinkRecords" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(Array.from(found.optionList || []).map((option) =&gt; ({value: option.value, label: option.label})))</script>
@@ -227,7 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the event as an .ics download -->
     <!-- hemp: mr-boss:outline/EventRecord#e5v7t -->
-    <transition name="exportIcs" read-only="true">
+    <transition name="exportIcs" method="post" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.EventServices.export#EventFile').parameters({workEffortId: workEffortId}).call()
             if (!ec.message.hasError() && out?.location) ec.web.sendResourceResponse(out.location, false)
@@ -236,7 +236,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the people of the attendees drop-down -->
-    <transition name="searchPeople" read-only="true">
+    <transition name="searchPeople" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.search#Attendees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>

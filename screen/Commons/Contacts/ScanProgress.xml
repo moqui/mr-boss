@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- That the duplicate scan runs in the background: the contact import's progress component (ImportProgress.qvue) on the topic its
+    query names (DuplicateScan, which ironstone.commons.ContactServices.scan#Duplicates sends the user who started it, once, when it has
+    ended), loaded by Duplicates in a dynamic-container while a scan runs. It asks state too, whether a scan still runs, since the
+    message may be sent before the page listens; only the message and the notification say that a scan failed. -->
+<!-- hemp: mr-boss:outline/ContactDuplicates -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Scan progress" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
+    <!-- hemp: mr-boss:outline/ContactDuplicates -->
+    <transition name="state" method="get" read-only="true">
+        <parameter name="importId"/>
+        <actions>
+            <service-call name="ironstone.commons.ContactServices.get#DuplicateScan" out-map="scan"/>
+            <script>ec.web.sendJsonResponse({finished: !scan?.running})</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
+    <widgets>
+        <render-mode><text type="qvue" location="component://mr-boss/screen/Commons/Contacts/ImportProgress.qvue" template="false"/><text type="tui" location="component://mr-boss/screen/Commons/Contacts/ScanProgress.tui.json" template="false"/></render-mode>
+    </widgets>
+</screen>

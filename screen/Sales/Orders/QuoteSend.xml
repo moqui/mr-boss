@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Send quote" default-menu-include="false">
     <parameter name="orderId" required="true"/>
     <!-- hemp: mr-boss:outline/QuoteInSales#esafc -->
-    <transition name="sendQuote">
+    <transition name="sendQuote" method="post">
         <actions>
             <set field="recipientList" from="Array.isArray(recipientPartyIds) ? recipientPartyIds : String(recipientPartyIds || '').split(',').filter(Boolean)"/>
             <service-call name="mantle.order.SalesQuoteIssueServices.send#Quote" out-map="sent"

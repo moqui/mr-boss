@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Overview" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/MergeRequestRecord#el6fa -->
-    <transition name="mergeMergeRequest">
+    <transition name="mergeMergeRequest" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.merge#MergeRequestBoss" out-map="mergeOut" in-map="{mergeRequestId:mergeRequestId, mergeMethodEnumId:mergeMethodEnumId,
                     commitMessage:commitMessage, deleteSourceBranch:(deleteSourceBranch || 'N')}"/>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
-    <transition name="removeReviewer">
+    <transition name="removeReviewer" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.set#MergeRequestReviewersBoss" out-map="reviewersOut" in-map="{mergeRequestId:mergeRequestId, removeUserId:removeUserId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(reviewersOut.message, 'success')</script></if>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
-    <transition name="addReviewers">
+    <transition name="addReviewers" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.set#MergeRequestReviewersBoss" out-map="reviewersOut" in-map="{mergeRequestId:mergeRequestId, addUserIds:addUserIds}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(reviewersOut.message, 'success')</script></if>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
-    <transition name="linkItem">
+    <transition name="linkItem" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.link#MergeRequestItem" out-map="linkOut" in-map="{mergeRequestId:mergeRequestId, workEffortId:workEffortId,
                     completeOnMerge:(completeOnMerge || 'N')}"/>
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#eo800 -->
-    <transition name="unlinkItem">
+    <transition name="unlinkItem" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#MergeRequestItem" out-map="linkOut" in-map="{mergeRequestId:mergeRequestId, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>

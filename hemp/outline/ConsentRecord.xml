@@ -28,14 +28,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#ConsentFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#Consents"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#exportCsv:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#exportCsv:post"/>
         </element>
         <element id="ec5o4" kind="form" label="Record consent">
             <interaction>given or withdrawn, for which purpose, since when, and what shows it: the form with its
                 words, the mail or call, or the file it came from</interaction>
             <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#RecordConsentForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#recordConsent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#recordConsent:post"/>
             <field id="fi183" label="Evidence">
                 <link type="maps" artifact="field:mantle.party.PartyConsent.evidenceText"/>
             </field>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>several contacts taken off a list, with where they asked for it</interaction>
             <link type="designs" ref="mr-mantle:story/KeepLists#aa5v1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Consent/List.xml#BulkUnsubscribe"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#unsubscribeParties:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Consent/List.xml#unsubscribeParties:post"/>
         </element>
     </section>
     <section id="s4e62" title="One contact">

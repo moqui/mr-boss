@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#atzls"/>
             <link type="target" ref="tools:outline/SystemHome"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Operations/Health.xml#ReadinessFind"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Operations/Health.xml#requestRefresh:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Operations/Health.xml#requestRefresh:post"/>
         </element>
         <element id="e639w" kind="button" label="Run extended checks">
             <shows>the checks that take longer</shows>

@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
                 terms</interaction>
             <link type="designs" ref="mr-mantle:story/BillCustomers#ay2ue"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#NewScheduleForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#storeSchedule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#storeSchedule:post"/>
         </element>
         <element id="e0fw2" kind="table" label="Invoice schedules">
             <shows>the next day of each, the invoice made last, and why one could not be made</shows>
@@ -31,8 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/BillCustomers#ay2ue"/>
             <link type="designs" ref="mr-mantle:story/BusinessByTheClock#a528r"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#InvoiceSchedules"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#generateInvoice:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#storeSchedule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#generateInvoice:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#storeSchedule:post"/>
         </element>
         <element id="ekvwk" kind="table" label="Next draft">
             <shows>the lines, the day and the party of the next draft, or the invoice if it was made already</shows>

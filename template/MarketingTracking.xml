@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/TrackingLinks -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="storeTrackingLink">
+    <transition name="storeTrackingLink" method="post">
         <actions>
             <service-call name="mantle.marketing.TrackingServices.store#TrackingLink" out-map="stored"
                     in-map="{trackingCodeId:(trackingCodeId || null), expectedRevision:(expectedRevision || null),
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="qrCode" read-only="true">
+    <transition name="qrCode" method="get" read-only="true">
         <parameter name="trackingCodeId"/>
         <actions>
             <service-call name="mantle.marketing.TrackingServices.get#TrackingLink" out-map="found" transaction="force-new" ignore-error="true"

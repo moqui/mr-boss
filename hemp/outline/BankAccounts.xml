@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>name, bank, kind, numbers, currency and its account in the ledger</interaction>
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#ag7ng"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccounts.xml#AddBankAccount"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccounts.xml#createBankAccount:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccounts.xml#createBankAccount:post"/>
         </element>
     </section>
     <section id="shcsk" title="Account">
@@ -44,17 +44,17 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#BankLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#ReconcileLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#ExcludeLine"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#reconcileLine:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#excludeLine:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#unreconcileLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#reconcileLine:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#excludeLine:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#unreconcileLine:post"/>
         </element>
         <element id="ehngs" kind="form" label="Add bank line, Match automatically">
             <interaction>a line written by hand, or all open lines matched as far as there is no doubt</interaction>
             <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm"/>
             <link type="designs" ref="mr-mantle:story/ManageCash#apv80"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#AddBankLine"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#addLine:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#matchLines:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#addLine:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#matchLines:post"/>
         </element>
         <element id="e97k2" kind="form" label="Deposit slip">
             <shows>earlier deposits with their total and the bank line each came in with</shows>
@@ -63,18 +63,20 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageCash#acgna"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#DepositSlip"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#Deposits"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#createDeposit:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#createDeposit:post"/>
         </element>
         <element id="eiqo7" kind="table" label="Payment files">
             <shows>each file of transfers or checks with its totals and how far it is</shows>
             <interaction>only for who may approve payment runs: a file of the checks to expect made; a file
                 downloaded, sent to the bank, or cancelled before that</interaction>
+            <response>a file that pays payroll is listed without its totals, and downloaded and sent by who reads
+                payroll</response>
             <link type="designs" ref="mr-mantle:story/PayBills#a9fqb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#BankFileList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#makePositivePayFile:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#downloadBankFile:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#sendBankFile:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#cancelBankFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#makePositivePayFile:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#downloadBankFile:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#sendBankFile:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/BankAccountDetail.xml#cancelBankFile:post"/>
         </element>
         <element id="e6yen" kind="link" label="Import statement">
             <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm"/>

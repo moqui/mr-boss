@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="wikiPageId"/>
 
     <!-- the project mode's Set up documentation, in the database (the Docs tab's setupProjectDocs) -->
-    <transition name="setupProjectDocs">
+    <transition name="setupProjectDocs" method="post">
         <actions><script><![CDATA[
             const projectId = ec.context.get('projectTabId')
             if (!projectId) ec.message.addError(ec.l10n.localize('Project not available'))

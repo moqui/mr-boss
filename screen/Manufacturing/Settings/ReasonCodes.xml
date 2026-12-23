@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="includeInactive"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <!-- hemp: mr-boss:outline/ProductionSettings#emj7t -->
-    <transition name="storeReason">
+    <transition name="storeReason" method="post">
         <actions>
             <service-call name="mantle.work.ProductionServices.store#ProductionReasons" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId || null, changeReason:changeReason,
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductionSettings#emj7t -->
-    <transition name="setReasonActive">
+    <transition name="setReasonActive" method="post">
         <actions>
             <service-call name="mantle.work.ProductionServices.store#ProductionReasons" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId || null, changeReason:changeReason,

@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Labels" default-menu-index="3" menu-image="sym_o_label" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/WorkItemSettings#efb5v -->
-    <transition name="changeLabel">
+    <transition name="changeLabel" method="post">
         <service-call name="ironstone.projects.ProjectServices.change#Label" in-map="{action:action, workEffortCategoryId:workEffortCategoryId, description:description,
                 colorName:colorName, fromCategoryId:fromCategoryId, intoCategoryId:intoCategoryId}" out-map="labelOut"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(labelOut.message, 'success')</script></if></actions>

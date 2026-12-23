@@ -44,8 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
                 amount; a slip of a preview is never issued</response>
             <link type="designs" ref="mr-mantle:story/PayEmployees#aqqpr"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#IssuePayslip"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#issuePayslip:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#statementFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#issuePayslip:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#statementFile:get"/>
         </element>
         <element id="ezf75" kind="form" label="Correct">
             <shows>the slip and its corrections, and what they come to together</shows>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PayEmployees#arhc8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#CorrectPay"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#ChainList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#createCorrection:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayslipDetail.xml#createCorrection:post"/>
         </element>
         <element id="ed6z9" kind="link" label="Files">
             <shows>for payroll, never shown to the employee</shows>

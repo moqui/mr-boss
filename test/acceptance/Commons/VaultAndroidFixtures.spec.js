@@ -5,7 +5,7 @@
 // the walk makes the vault key, the shared-key vault and its item itself, in the app. Not demo data: no production load
 // reaches it. The server half of the walk: moqui test ... mr-boss --acceptance --spec VaultAndroidFixtures --serve ...
 const USERNAME = "vault.droid"
-const PASSWORD = "VaultDroid1!!"
+const PASSWORD = "Juniper-quartz-47!"
 const CODES = ["70320001", "70320002", "70320003", "70320004", "70320005", "70320006", "70320007", "70320008"]
 
 const one = (entity, fields) => ec.entity.find(entity).condition(fields).one()

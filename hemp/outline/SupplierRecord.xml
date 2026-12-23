@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#SupplierProfile"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#ProfileFacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#ProfileHistory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/Buying.xml#storeProfile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/Buying.xml#storeProfile:post"/>
         </element>
         <element id="e6un9" kind="form" label="Buyer, Category">
             <interaction>the person who buys from it from a date, and the kind of supplier it is</interaction>
@@ -69,8 +69,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#SupplierBuyer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#BuyerHistory"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#SupplierCategory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/Buying.xml#storeBuyer:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/Buying.xml#storeCategory:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/Buying.xml#storeBuyer:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/Buying.xml#storeCategory:post"/>
         </element>
         <element id="e34i4" kind="table" label="Drop-ship facilities">
             <interaction>by who sets the purchasing rules: a place the supplier ships to customers from, and how
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#DropShipFacilityList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#NewDropShipFacilityForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#EditDropShipFacilityForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#storeDropShipFacility:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#storeDropShipFacility:post"/>
         </element>
         <element id="ep22q" kind="table" label="Payment details">
             <shows>for who may read finance, its accounts with only their last digits, and its tax numbers</shows>

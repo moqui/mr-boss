@@ -366,10 +366,10 @@ feature("with several organizations a Projects manager who is not ADMIN changes 
             call("create#mantle.party.PartyRelationship", { relationshipTypeEnumId: "PrtEmployee", fromPartyId: partyId, fromRoleTypeId: "Employee",
                 toPartyId: "ORG_ZIZI_SERVICES", toRoleTypeId: "OrgEmployer", fromDate: new Date(0) })
             const userId = call("mantle.party.PartyServices.create#PartyUserAccount", { partyId, emailAddress: "code.manager@example.com", username: "code.manager",
-                newPassword: "moqui1!!", newPasswordVerify: "moqui1!!" }).userId
+                newPassword: "Lantern-quartz-41!", newPasswordVerify: "Lantern-quartz-41!" }).userId
             for (const userGroupId of ["BOSS_USERS", "BOSS_PROJECT_MANAGER"]) call("create#moqui.security.UserGroupMember", { userGroupId, userId, fromDate: new Date(0) })
         })
-        login("code.manager", "moqui1!!")
+        login("code.manager", "Lantern-quartz-41!")
         try {
             const settings = sys(() => call("ironstone.projects.CodeServices.get#CodeSettings", {}))
             const revoke = post("Settings/Code/setSsh", { userGroupId: "BOSS_PROJECT_TEAM", grant: "N" })
@@ -499,12 +499,12 @@ feature("a mirror is made and fetched by a holder of GIT_REPOSITORY_ADMIN, not b
                 call("create#mantle.party.PartyRelationship", { relationshipTypeEnumId: "PrtEmployee", fromPartyId: partyId, fromRoleTypeId: "Employee",
                     toPartyId: "ORG_ZIZI_SERVICES", toRoleTypeId: "OrgEmployer", fromDate: new Date(0) })
                 const userId = call("mantle.party.PartyServices.create#PartyUserAccount", { partyId, emailAddress: `${username}@example.com`, username,
-                    newPassword: "moqui1!!", newPasswordVerify: "moqui1!!" }).userId
+                    newPassword: "Lantern-quartz-41!", newPasswordVerify: "Lantern-quartz-41!" }).userId
                 for (const userGroupId of groups) call("create#moqui.security.UserGroupMember", { userGroupId, userId, fromDate: new Date(0) })
             }
         })
         const asUser = (username) => {
-            login(username, "moqui1!!")
+            login(username, "Lantern-quartz-41!")
             try {
                 let mirror = ""
                 try { sys(() => call("ironstone.projects.CodeServices.create#Mirror", { repositoryId: "bt mirror", remoteUrl: "https://git.example.com/x.git" })) }

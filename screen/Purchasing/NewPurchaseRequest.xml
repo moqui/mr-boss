@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="New purchase request" default-menu-include="false" server-static="qvt">
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- hemp: mr-boss:outline/PurchaseRequests#ee3zz -->
-    <transition name="createRequest">
+    <transition name="createRequest" method="post">
         <actions>
             <service-call name="mantle.request.RequestServices.create#PurchaseRequest" out-map="created"
                     in-map="{organizationPartyId:organizationPartyId, requestName:requestName, facilityId:(facilityId || null),

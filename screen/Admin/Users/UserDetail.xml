@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="previewEffectiveDate"/>
     <parameter name="previewReason"/>
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected}"/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffAccount#ev96n -->
-    <transition name="storeAccount">
+    <transition name="storeAccount" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#Account" out-map="stored"
                     in-map="{userId:userId, expectedRevision:expectedRevision, emailAddress:emailAddress, username:username,
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffAccount#ep4pl -->
-    <transition name="addRelationship">
+    <transition name="addRelationship" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationMembership" out-map="stored"
                     in-map="{partyId:partyId, organizationPartyId:organizationPartyId, relationshipTypeEnumId:relationshipTypeEnumId,
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffAccount#ep4pl -->
-    <transition name="endRelationship">
+    <transition name="endRelationship" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationMembership" out-map="stored"
                     in-map="{partyRelationshipId:partyRelationshipId, expectedRevision:expectedRevision, thruDate:(thruDate || null),
@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffAccount#e318s -->
-    <transition name="addMembership">
+    <transition name="addMembership" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'member', recordId:userId, capability:'accessManage'}"/>
@@ -108,7 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffAccount#e318s -->
-    <transition name="endMembership">
+    <transition name="endMembership" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'member', recordId:userId, capability:'accessManage'}"/>
@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
-    <transition name="resetAuthentication">
+    <transition name="resetAuthentication" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.reset#Authentication" out-map="reset"
                     in-map="{userId:userId, resetKind:resetKind, factorId:(factorId || null), reason:(reason || null)}"/>
@@ -138,7 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- one credential, or all access (credentialKind empty): account-wide, so the Admin check names the shared identity first -->
     <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
-    <transition name="revokeAccess">
+    <transition name="revokeAccess" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'user', recordId:userId, capability:'identityManage', accountWide:true}"/>
@@ -164,7 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- one public file link the account made, or all of them (shareId empty with allLinks) -->
     <!-- hemp: mr-boss:outline/StaffAccount#efk7p -->
-    <transition name="endFileLinks">
+    <transition name="endFileLinks" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'user', recordId:userId, capability:'identityManage', accountWide:true}"/>
@@ -180,7 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffAccount#ekls2 -->
-    <transition name="revokeSession">
+    <transition name="revokeSession" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'user', recordId:userId, capability:'identityManage', accountWide:true}"/>
@@ -197,7 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a lifecycle operation as reviewed (P6): Mantle's start#Lifecycle with the participants' steps, at the account's revision -->
     <!-- hemp: mr-boss:outline/StaffAccount#ebd41 -->
-    <transition name="startLifecycle">
+    <transition name="startLifecycle" method="post">
         <actions>
             <set field="started" from="ec.resource.script('component://mr-boss/service/ironstone/admin/Lifecycle.js').startOperation({userId:userId,
                     kind:kind, organizationPartyId:organizationPartyId, effectiveDate:effectiveDate, reason:reason,
@@ -216,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
         of ADMIN_LOGIN_AS and an identity in scope; never as a member of a privileged group the user is not in, nor as a holder of a
         sealed permission the user lacks -->
     <!-- hemp: mr-boss:outline/StaffAccount#erpbg -->
-    <transition name="loginAs">
+    <transition name="loginAs" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record" out-map="record"
                     in-map="{appRoot:appRoot, recordType:'user', recordId:userId, capability:'identityManage', loginAs:true}"/>

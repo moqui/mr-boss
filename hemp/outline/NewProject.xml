@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/FollowProjects#a23ou"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Start.xml#ProjectStart"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Start.xml#ProjectStartDone"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Start.xml#createProject:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Start.xml#createProject:post"/>
         </element>
         <element id="ezbfq" kind="form" label="Team">
             <interaction>people with their role, and for how many hours a week</interaction>
@@ -42,15 +42,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Team.xml#AddMember"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Team.xml#NewProjectMembers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Team.xml#NewProjectAllocations"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Team.xml#addMember:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Team.xml#endMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Team.xml#addMember:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Team.xml#endMember:post"/>
         </element>
         <element id="ekeus" kind="form" label="Modules">
             <interaction>which parts of Projects it uses, estimates in hours or points, the steps of its work, a
                 repository and where its documentation is kept</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Modules.xml#ProjectModulesStep"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Modules.xml#saveModules:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Modules.xml#saveModules:post"/>
         </element>
         <element id="epusu" kind="form" label="Money">
             <interaction>how it is billed, the budget in hours and money, the sales order it fulfills and rates of
@@ -62,16 +62,16 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#NewProjectOrderLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#AddRate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#ProjectRates"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#saveMoney:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#addRate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#endRate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#linkOrderLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#saveMoney:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#addRate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#endRate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Money.xml#linkOrderLine:post"/>
         </element>
         <element id="e7dcp" kind="table" label="Review">
             <shows>everything chosen, each with the way back to change it</shows>
             <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/NewProject/Review.xml#ProjectReview"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Review.xml#finish:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/NewProject/Review.xml#finish:post"/>
         </element>
     </section>
 </screen-outline>

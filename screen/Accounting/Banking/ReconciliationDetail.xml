@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
-    <transition name="clearLines">
+    <transition name="clearLines" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.store#Reconciliation"
                     in-map="{bankReconciliationId:bankReconciliationId, clearFitIdList:clearFitIdList}"/>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
-    <transition name="unclearLine">
+    <transition name="unclearLine" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.store#Reconciliation"
                     in-map="{bankReconciliationId:bankReconciliationId, unclearFitIdList:[fitId]}"/>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
-    <transition name="matchLine">
+    <transition name="matchLine" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.reconcile#BankLine"
                     in-map="{paymentMethodId:paymentMethodId, fitId:fitId, candidate:candidate}"/>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
-    <transition name="excludeLine">
+    <transition name="excludeLine" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess"
                     in-map="{paymentMethodId:paymentMethodId, need:'reconcile'}"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankReconciliation#eou2c -->
-    <transition name="storeStatement">
+    <transition name="storeStatement" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.store#Reconciliation"
                     in-map="{bankReconciliationId:bankReconciliationId, lastUpdatedStamp:lastUpdatedStamp,
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankReconciliation#emkqu -->
-    <transition name="finishStatement">
+    <transition name="finishStatement" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.finish#Reconciliation"
                     in-map="{bankReconciliationId:bankReconciliationId}"/>

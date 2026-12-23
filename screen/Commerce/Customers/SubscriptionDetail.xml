@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Subscription" default-menu-include="false">
     <parameter name="contractId" required="true"/>
     <!-- hemp: mr-boss:outline/StoreSubscription#eipv9 -->
-    <transition name="cancelRenewal">
+    <transition name="cancelRenewal" method="post">
         <actions>
             <service-call name="mantle.product.ShopSubscriptionServices.cancel#RecurringContract"
                     in-map="{contractId:contractId, expectedRevision:expectedRevision, reason:(reason || null)}"/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StoreSubscription#ea5dt -->
-    <transition name="retryRenewal">
+    <transition name="retryRenewal" method="post">
         <actions>
             <service-call name="mantle.product.ShopSubscriptionServices.retry#Renewal" out-map="retried"
                     in-map="{contractId:contractId, occurrenceId:(occurrenceId || null), operationKey:(operationKey || null), reason:(reason || null)}"/>

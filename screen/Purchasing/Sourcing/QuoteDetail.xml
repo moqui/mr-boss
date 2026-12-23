@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="orderId" required="true"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- hemp: mr-boss:outline/SupplierQuote#eltsu -->
-    <transition name="storeQuote">
+    <transition name="storeQuote" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'quote', recordId:orderId, capability:'buy'}"/>
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierQuote#e41d0 -->
-    <transition name="storeQuoteItem">
+    <transition name="storeQuoteItem" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'quote', recordId:orderId, capability:'buy'}"/>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierQuote#et3j7 -->
-    <transition name="publishPrice">
+    <transition name="publishPrice" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'quote', recordId:orderId, capability:'supplierPriceEdit'}"/>
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierQuote#e41d0 -->
-    <transition name="storeFreight">
+    <transition name="storeFreight" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'quote', recordId:orderId, capability:'buy'}"/>

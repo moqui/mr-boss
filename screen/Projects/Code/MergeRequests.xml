@@ -38,9 +38,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
 
     <!-- hemp: mr-boss:outline/MergeRequests#e8xt3 -->
-    <transition name="mergeRequestDetail"><default-response url="//Projects/Code/MergeRequestDetail"/></transition>
-    <transition name="compare"><default-response url="//Projects/Code/Compare"/></transition>
-    <transition name="repositoryDetail"><default-response url="//Projects/Code/RepositoryDetail"/></transition>
+    <transition name="mergeRequestDetail" method="get"><default-response url="//Projects/Code/MergeRequestDetail"/></transition>
+    <transition name="compare" method="get"><default-response url="//Projects/Code/Compare"/></transition>
+    <transition name="repositoryDetail" method="get"><default-response url="//Projects/Code/RepositoryDetail"/></transition>
 
     <actions>
         <script><![CDATA[

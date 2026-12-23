@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- CaseIdentity: the screen again with the customer, organization and type chosen (a link form) -->
     <!-- hemp: mr-boss:outline/NewCase#enu4g -->
-    <transition name="identify">
+    <transition name="identify" method="get">
         <default-response url=".">
             <parameter name="organizationPartyId"/>
             <parameter name="customerPartyId"/>
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
     </transition>
     <!-- hemp: mr-boss:outline/NewCase#e9gw8 -->
-    <transition name="createCase">
+    <transition name="createCase" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'customer', recordId:customerPartyId, capability:'caseEdit'}"/>

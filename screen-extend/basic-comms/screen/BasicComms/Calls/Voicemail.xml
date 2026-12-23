@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/MessageToWork -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- hemp: mr-boss:outline/MessageToWork#eicbo -->
-    <transition name="createCase">
+    <transition name="createCase" method="post">
         <actions><script><![CDATA[
             const made = ec.service.sync().name('ironstone.customerservice.ChannelServices.create#CaseFromMessage').parameters({appRoot: 'CustomerService',
                 kind: 'voicemail', voicemailId: voicemailId || ''}).call() || {}
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         caller's number as submitted; ironstone.sales.ContextServices.create#LeadFromMessage), refused for a user without Sales; and
         Log call on opportunity (Sales' LogCall dialog mounted here, for a Sales user: BOSS_SAL_LOG_CALL) -->
     <!-- hemp: mr-boss:outline/MessageToWork#ecz57 -->
-    <transition name="createLead">
+    <transition name="createLead" method="post">
         <actions><script><![CDATA[
             const made = ec.service.sync().name('ironstone.sales.ContextServices.create#LeadFromMessage').parameters({voicemailId: voicemailId || ''}).call() || {}
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {recordEntityName: made.recordEntityName, recordId: made.recordId, url: made.url,

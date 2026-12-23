@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a new grade, or a grade's new band: Mantle checks the payroll editor, the band's order, currency and frequency and the
         revision read -->
     <!-- hemp: mr-boss:outline/JobClassRecord#e90xi -->
-    <transition name="storePayGrade">
+    <transition name="storePayGrade" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#PayGrade" out-map="stored"
                     in-map="{payGradeId:(payGradeId || null), expectedRevision:(expectedRevision || null), gradeName:(gradeName || null),

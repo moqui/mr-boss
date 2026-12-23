@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the password is shown once</response>
             <link type="designs" ref="framework:story/SignIn#a3ehx"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Sync.xml#NewAppPassword"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Sync.xml#createAppPassword:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Sync.xml#createAppPassword:post"/>
         </element>
         <element id="ete2v" kind="table" label="Devices">
             <shows>each device with when it last came for something</shows>
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/SignIn#a3ehx"/>
             <link type="designs" ref="framework:story/SignIn#anb06"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Sync.xml#Devices"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Sync.xml#revokeAppPassword:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Sync.xml#revokeAppPassword:post"/>
         </element>
         <element id="efmzb" kind="table" label="Addresses, What syncs">
             <link type="designs" ref="framework:story/FilesAndPages#avosv"/>

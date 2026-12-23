@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/InspectionRecord mr-boss:outline/InspectionTemplates mr-boss:outline/WarehouseInspections -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="inspectionChoices" read-only="true">
+    <transition name="inspectionChoices" method="get" read-only="true">
         <actions>
             <if condition="appRoot == 'Manufacturing'">
                 <then>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="assignInspection">
+    <transition name="assignInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
             <if condition="appRoot == 'Manufacturing'">
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="moveInspection">
+    <transition name="moveInspection" method="post">
         <actions>
             <if condition="groupField != 'inspectorPartyId' &amp;&amp; groupField">
                 <set field="moveRefused" value="A card moves between inspectors: the status changes only by submitting,
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="reassignInspections">
+    <transition name="reassignInspections" method="post">
         <actions>
             <iterate list="Array.from(qualityInspectionIdList || []).map(String)" entry="rowInspectionId">
                 <service-call name="ironstone.warehouse.AccessServices.check#Record" out-map="checked"
@@ -120,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="saveReading">
+    <transition name="saveReading" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
             <if condition="appRoot == 'Manufacturing'">
@@ -148,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="submitInspection">
+    <transition name="submitInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
             <if condition="appRoot == 'Manufacturing'">
@@ -175,7 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="verifyInspection">
+    <transition name="verifyInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
             <if condition="appRoot == 'Manufacturing'">
@@ -197,7 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="disposeInspection">
+    <transition name="disposeInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
             <if condition="appRoot == 'Manufacturing'">
@@ -229,7 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a disposed inspection's still-held stock inspected again (a new inspection of the same receipt and asset) -->
-    <transition name="reinspectInspection">
+    <transition name="reinspectInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
             <if condition="appRoot == 'Manufacturing'">
@@ -258,7 +258,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="cancelInspection">
+    <transition name="cancelInspection" method="post">
         <actions>
             <!-- Manufacturing's production inspections (impl-manufacturing P8), else Warehouse's -->
             <if condition="appRoot == 'Manufacturing'">
@@ -278,7 +278,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="storeTemplate">
+    <transition name="storeTemplate" method="post">
         <actions>
             <set field="itemChange" from="characteristicName || inspectionTemplateItemId ? [{inspectionTemplateItemId:
                     inspectionTemplateItemId || null, characteristicName:characteristicName || null,

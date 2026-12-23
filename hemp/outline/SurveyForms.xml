@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyForms.xml#FeedbackForms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyForms.xml#NewFeedbackFormForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyForms.xml#SurveyFormsOrganization"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyForms.xml#createForm:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyForms.xml#createForm:post"/>
         </element>
     </section>
     <section id="s95fy" title="Form">
@@ -44,8 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#EditQuestionForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#EndQuestionForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#FormFields"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#saveField:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#endPart:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#saveField:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#endPart:post"/>
         </element>
         <element id="epeuc" kind="table" label="Options and scores">
             <shows>what can be chosen for a question, and what each counts</shows>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a question shown or required by the answer to another</interaction>
             <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#FormRules"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#saveCondition:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#saveCondition:post"/>
         </element>
         <element id="e2305" kind="form" label="Preview">
             <shows>the form as those who answer see it, drafts included</shows>
@@ -71,8 +71,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#PublishFeedbackFormForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#RenameFeedbackFormForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#Problems"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#publishForm:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#renameForm:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#publishForm:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#renameForm:post"/>
         </element>
         <element id="euw4n" kind="table" label="Who may change and read it">
             <link type="designs" ref="story/SetUpApp#a6uwj"/>

@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Code" default-menu-index="8" menu-image="sym_o_code" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/Repositories#evh5s -->
-    <transition name="createRepository">
+    <transition name="createRepository" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.create#Repository" out-map="createOut" in-map="{workEffortId:workEffortId, repositoryId:repositoryId,
                     description:description, repositoryKind:repositoryKind, contentRepository:(contentRepository || 'N'), importUrl:importUrl}"/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Repositories#e5ggd -->
-    <transition name="linkRepository">
+    <transition name="linkRepository" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.link#Repository" out-map="linkOut" in-map="{repositoryId:repositoryId, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Repositories#e5ggd -->
-    <transition name="unlinkRepository">
+    <transition name="unlinkRepository" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#Repository" out-map="linkOut" in-map="{workEffortGitRepositoryId:workEffortGitRepositoryId, repositoryId:repositoryId, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Repositories#e4duo -->
-    <transition name="unlinkTag">
+    <transition name="unlinkTag" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#RefWorkEffort" out-map="linkOut" in-map="{workEffortGitRefId:workEffortGitRefId, repositoryId:repositoryId, refName:refName, workEffortId:tagWorkEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>

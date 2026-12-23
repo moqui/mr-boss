@@ -93,6 +93,11 @@ function addressOf(contactMechId) {
         validateMessage: mech?.validateMessage || null
     }
 }
+// Where the shipment goes, with the door or gate code of the place for whoever delivers it: no other read answers it.
+function destinationOf(contactMechId) {
+    const address = addressOf(contactMechId)
+    return address && Object.assign(address, {accessCode: one("mantle.party.contact.PostalAddress", {contactMechId}).accessCode || null})
+}
 const originPostalOf = (segment, facilityId) =>
     segment?.originPostalContactMechId ||
     call("mantle.facility.ContactServices.get#FacilityDefaultShipOrigin", {facilityId}).postalContactMechId ||
@@ -257,7 +262,7 @@ function shipContext(p) {
               }
             : null,
         origin: addressOf(originPostalOf(segment, sh.facility.facilityId)),
-        destination: addressOf(segment?.destPostalContactMechId),
+        destination: destinationOf(segment?.destPostalContactMechId),
         gateway: gateway
             ? {
                   shippingGatewayConfigId: gateway.shippingGatewayConfigId,
@@ -443,7 +448,6 @@ function tracking(p) {
 }
 
 // ===== Carriers =====
-const mask = value => (blank(value) ? "" : String(value).length <= 4 ? "••••" : "••••" + String(value).slice(-4))
 function carrierSetup(p) {
     const userScope = warehouse.required(warehouse.scope())
     const methods = Array.from(find(METHOD).orderBy("carrierPartyId,sequenceNum").list())
@@ -509,7 +513,7 @@ function carrierSetup(p) {
             .map(
                 item =>
                     carrierName(names, item.carrierPartyId) +
-                    (item.gatewayAccountId ? " (account " + mask(item.gatewayAccountId) + ")" : "")
+                    (item.gatewayAccountId ? " (account " + lib.masked(item.gatewayAccountId) + ")" : "")
             )
             .join(", "),
         // credentials are never shown: each option says only that it is set, with its last characters masked
@@ -530,7 +534,7 @@ function carrierSetup(p) {
             item.shippingGatewayConfigId,
         carrierPartyId: item.carrierPartyId,
         carrierName: carrierName(names, item.carrierPartyId),
-        accountText: mask(item.gatewayAccountId)
+        accountText: lib.masked(item.gatewayAccountId)
     }))
     // CarrierTest's shipments: the packed ones of the user's facilities
     const testShipments = shipmentsToShip(userScope, {facilityId: p.facilityId || null}).shipmentRows

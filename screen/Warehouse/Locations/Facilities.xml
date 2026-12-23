@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="createFacility" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <!-- a level of the tree: the children of a facility, in the user's scope -->
     <!-- hemp: mr-boss:outline/WarehouseFacilities#eaalk -->
-    <transition name="facilityChildren" read-only="true">
+    <transition name="facilityChildren" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.FacilityServices.get#Facilities"
                     in-map="{parentFacilityId:parentFacilityId, pageSize:100}"

@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         server-static="qvt">
     <parameter name="organizationPartyId"/>
     <!-- hemp: mr-boss:outline/AccountingSetup#eq8op -->
-    <transition name="activate">
+    <transition name="activate" method="post">
         <actions>
             <service-call name="mantle.ledger.SetupServices.activate#Accounting"
                     in-map="{organizationPartyId:organizationPartyId, runVersion:runVersion, operationKey:operationKey}"

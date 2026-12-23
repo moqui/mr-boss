@@ -32,10 +32,10 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
 
     <!-- hemp: mr-boss:outline/Timesheets#eacpm -->
-    <transition name="timesheetDetail"><default-response url="../TimesheetDetail"/></transition>
+    <transition name="timesheetDetail" method="get"><default-response url="../TimesheetDetail"/></transition>
     <!-- the bulk decisions: selectedIds (a comma list of timesheets, or P:partyId of a missing week), the action and a reason -->
     <!-- hemp: mr-boss:outline/Timesheets#eacpm mr-boss:outline/Timesheets#ek06q -->
-    <transition name="bulkAction">
+    <transition name="bulkAction" method="post">
         <actions>
             <service-call name="ironstone.projects.TimeServices.bulk#Timesheets" out-map="bulkOut" in-map="{action:bulk, selectedIds:(selectedIds || ''), reason:(reason || null),
                     weekDate:(weekDate || null)}"/>

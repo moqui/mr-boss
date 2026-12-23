@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the address, the reason and what shows it</interaction>
             <link type="designs" ref="mr-mantle:story/KeepLists#axjbu"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Suppressions.xml#AddSuppression"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Suppressions.xml#storeSuppression:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Suppressions.xml#storeSuppression:post"/>
         </element>
         <element id="ep80b" kind="form" label="End">
             <interaction>only by who reviews them, with new evidence</interaction>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/KeepLists#axjbu"/>
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Suppressions.xml#EndSuppression"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Suppressions.xml#storeSuppression:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Suppressions.xml#storeSuppression:post"/>
         </element>
     </section>
 </screen-outline>

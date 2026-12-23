@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Asset" default-menu-include="false">
     <parameter name="assetId" required="true"/>
     <!-- hemp: mr-boss:outline/AssetRecord#efwp2 -->
-    <transition name="storeMetadata">
+    <transition name="storeMetadata" method="post">
         <actions>
             <service-call name="ironstone.warehouse.InventoryServices.store#AssetMetadata"
                     in-map="{assetId:assetId, assetName:assetName, comments:comments,

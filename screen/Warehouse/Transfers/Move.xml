@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <!-- a scanned asset, location, container or product chooses the stock to move -->
     <!-- hemp: mr-boss:outline/MoveStock#erk4n -->
-    <transition name="selectScan">
+    <transition name="selectScan" method="post">
         <actions>
             <set field="scanType" from="scanCode_type || ''"/>
             <set field="assetId" from="scanType == 'asset' ? scanCode : null"/>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MoveStock#e0o1a -->
-    <transition name="moveStock">
+    <transition name="moveStock" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'asset', recordId:assetId, capability:'move'}"/>

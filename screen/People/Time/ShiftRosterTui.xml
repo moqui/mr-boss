@@ -34,13 +34,13 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- Shift: the preview is this screen's (the box below), so the transition only carries the form's values back -->
     <!-- hemp: mr-boss:outline/ShiftRoster#ejkvo -->
-    <transition name="previewShift">
+    <transition name="previewShift" method="post">
         <actions><script>ec.message.clearErrors()</script></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ShiftRoster#ejkvo -->
-    <transition name="saveShift">
+    <transition name="saveShift" method="post">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#Shift" out-map="saved"
                     in-map="{action:'apply', shiftAssignmentId:(shiftAssignmentId || null), partyRelationshipId:(shiftPartyRelationshipId || null),
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ShiftRoster#ee7s1 -->
-    <transition name="removeShift">
+    <transition name="removeShift" method="post">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#Shift"
                     in-map="{action:'remove', shiftAssignmentId:(removeShiftId || null), reason:(removeReason || null)}"/>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ShiftRoster#ee5bu -->
-    <transition name="publishShifts">
+    <transition name="publishShifts" method="post">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.publish#Shifts" out-map="published"
                     in-map="{fromDay:(fromDay || null), days:(Number(days) || 7), organizationPartyId:(organizationPartyId || null)}"/>

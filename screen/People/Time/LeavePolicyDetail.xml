@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the policy's terms, or its close: Mantle checks the HR editor, the revision read and what was posted -->
     <!-- hemp: mr-boss:outline/LeaveRules#eskzx -->
-    <transition name="storePolicy">
+    <transition name="storePolicy" method="post">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.store#Policy"
                     in-map="{leavePolicyId:leavePolicyId, expectedRevision:(expectedRevision || null), policyName:(policyName ?? null),
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an accrual step added, changed or ended from a date -->
     <!-- hemp: mr-boss:outline/LeaveRules#eskzx -->
-    <transition name="storeRule">
+    <transition name="storeRule" method="post">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.store#AccrualRule"
                     in-map="{leavePolicyId:leavePolicyId, expectedRevision:(expectedRevision || null), leaveAccrualRuleId:(leaveAccrualRuleId || null),
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- employees put under the policy from a date (one, a department's or the employer's), or one assignment ended -->
     <!-- hemp: mr-boss:outline/LeaveRules#et6xo -->
-    <transition name="assignPolicy">
+    <transition name="assignPolicy" method="post">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.assign#Policy" out-map="assigned"
                     in-map="{leavePolicyId:leavePolicyId, partyRelationshipId:(partyRelationshipId || null), departmentPartyId:(departmentPartyId || null),
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- blocked or mandatory days added, or cancelled -->
     <!-- hemp: mr-boss:outline/LeaveRules#ekh1k -->
-    <transition name="storeBlock">
+    <transition name="storeBlock" method="post">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.store#BlockedInterval"
                     in-map="{leavePolicyId:leavePolicyId, leaveBlockedIntervalId:(leaveBlockedIntervalId || null), expectedRevision:(expectedRevision || null),
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the accrual due by now, posted once -->
     <!-- hemp: mr-boss:outline/LeaveRules#ems0l -->
-    <transition name="runAccrual">
+    <transition name="runAccrual" method="post">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.run#Accrual" out-map="accrued" in-map="{leavePolicyId:leavePolicyId}"/>
             <script><![CDATA[

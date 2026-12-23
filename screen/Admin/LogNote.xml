@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="entityName"/>
     <parameter name="recordId"/>
     <!-- hemp: mr-boss:outline/AdminAnswers#eb0cv -->
-    <transition name="logNote">
+    <transition name="logNote" method="post">
         <actions>
             <set field="recordType" from="entityName == 'moqui.security.UserAccount' ? 'user' : entityName == 'moqui.security.UserGroup' ? 'group' : null"/>
             <if condition="!recordType"><return error="true" message="Open a user or a group to log a note on it"/></if>

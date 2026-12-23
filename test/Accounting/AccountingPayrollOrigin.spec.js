@@ -218,6 +218,11 @@ feature(
             // the general ledger: none of its lines, one masked "Payroll" line of an account, and the same totals
             !finance.ledger.some(row => transactionIds.includes(row.acctgTransId))
             finance.ledger.some(row => row.payrollMasked && row.description == "Payroll" && !row.acctgTransId)
+            // before the account's other lines in its currency, whose balances run on to the same end
+            const sameAccount = row => other => other.glAccountId == row.glAccountId && other.amountUomId == row.amountUomId
+            finance.ledger.filter(row => row.payrollMasked).every(row => finance.ledger.find(sameAccount(row)) == row)
+            const ending = (rows, row) => rows.filter(sameAccount(row)).at(-1).ending.toString()
+            finance.ledger.every(row => ending(finance.ledger, row) == ending(holder.ledger, row))
             const sum = (rows, field) => rows.reduce((total, row) => total.add(row[field] ?? 0), toDecimal(0)).toString()
             sum(finance.ledger, "debits") == sum(holder.ledger, "debits")
             sum(finance.ledger, "credits") == sum(holder.ledger, "credits")

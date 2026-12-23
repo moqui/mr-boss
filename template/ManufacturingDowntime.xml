@@ -32,14 +32,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/EquipmentRecord mr-boss:outline/Downtime -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="downtimeChoices" read-only="true">
+    <transition name="downtimeChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.get#Choices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="reportStop">
+    <transition name="reportStop" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workCenter', recordId:facilityId || '_NA_'}"/>
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="closeStop">
+    <transition name="closeStop" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'downtime', recordId:productionDowntimeId || '_NA_'}"/>
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="correctStop">
+    <transition name="correctStop" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'downtime', recordId:productionDowntimeId || '_NA_',
@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="approveStop">
+    <transition name="approveStop" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'downtime', recordId:productionDowntimeId || '_NA_',
@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="requestMaintenance">
+    <transition name="requestMaintenance" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:productionDowntimeId ? 'downtime' : 'asset',

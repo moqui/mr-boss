@@ -31,8 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
             <link type="target" ref="outline/MyTime"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#startTimer:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#stopTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#startTimer:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#stopTimer:post"/>
         </element>
         <element id="etqri" kind="table" label="My work items, Reviews waiting on me">
             <link type="designs" ref="story/StartTheDay#aji6o"/>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#MyWorkItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#ReviewsWaitingList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#workItemDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#workItemDetail:get"/>
         </element>
         <element id="e88jr" kind="table" label="Approvals">
             <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#HomeHoursByProject"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#HomeUnbilledByClient"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Home.xml#RecentChanges"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#projectDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Home.xml#projectDetail:get"/>
         </element>
         <element id="e4mwk" kind="link" label="Get started with Projects">
             <shows>for someone on no project yet: a project created, work items imported or a repository connected;

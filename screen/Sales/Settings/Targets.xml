@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <!-- hemp: mr-boss:outline/SalesTeamsAndTargets#em4c8 -->
-    <transition name="storeTarget">
+    <transition name="storeTarget" method="post">
         <actions>
             <service-call name="mantle.sales.ForecastServices.store#Target"
                     in-map="{salesForecastId:(salesForecastId || null), organizationPartyId:(organizationPartyId || null),
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="organizationPartyId"/><parameter name="timePeriodId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/SalesTeamsAndTargets#epe7b -->
-    <transition name="ensurePeriods">
+    <transition name="ensurePeriods" method="post">
         <actions>
             <service-call name="mantle.sales.ForecastServices.ensure#SalesPeriods" out-map="ensured"
                     in-map="{organizationPartyId:(organizationPartyId || null), year:(year || null)}"/>

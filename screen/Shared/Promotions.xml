@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <!-- the mounting app's drop-downs (its stores and customers: Commerce's, or Marketing's within Commerce's store scope) -->
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <script>ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/shared/PromotionApps.js').choices(appRoot,
                     {choice: choice, term: term, selected: selected}))</script>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition-include name="promotionOptions" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- hemp: mr-boss:outline/Promotions#eaivm -->
-    <transition name="createPromotion">
+    <transition name="createPromotion" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#Promotion" out-map="saved"
                     in-map="{productStoreId:newProductStoreId, serviceRegisterId:newServiceRegisterId, itemDescription:itemDescription,

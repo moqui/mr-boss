@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#a4r9w"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/Periods.xml#Records"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/Periods.xml#GeneratePeriods"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/Periods.xml#generate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/Periods.xml#generate:post"/>
         </element>
         <element id="ey315" kind="table" label="Checklist">
             <shows>each check that keeps the period from closing, with the records it found; each leads to where it
@@ -38,10 +38,11 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eh4xn" kind="form" label="Close period">
             <interaction>a reason; only when no check is left</interaction>
-            <response>the checks run once more; then nothing more is posted into the period</response>
+            <response>the checks run once more; then nothing more is posted into the period; the close runs on when the
+                page is left, and who closed is told how it ended</response>
             <link type="designs" ref="mr-mantle:story/ClosePeriod#ak9zw"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#ClosePeriod"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#closePeriod:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#closePeriod:post"/>
         </element>
         <element id="eafqq" kind="form" label="Close year">
             <response>the open months and quarters are closed in turn, each with its own checks, then the year with
@@ -49,14 +50,14 @@ along with this software (see the LICENSE.md file). If not, see
                 closed</response>
             <link type="designs" ref="mr-mantle:story/ClosePeriod#aauvx"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#CloseYear"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#closeYear:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#closeYear:post"/>
         </element>
         <element id="evssl" kind="form" label="Reopen period">
             <interaction>the reason, by who may reopen periods</interaction>
             <response>only while the period after it and its year are open</response>
             <link type="designs" ref="mr-mantle:story/ClosePeriod#aons8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#ReopenPeriod"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#reopenPeriod:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodCloseDetail.xml#reopenPeriod:post"/>
         </element>
         <element id="eyu9q" kind="table" label="Close history">
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
@@ -70,14 +71,14 @@ along with this software (see the LICENSE.md file). If not, see
                 and why</interaction>
             <link type="designs" ref="mr-mantle:story/ClosePeriod#agwx2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml#PostingLock"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml#lock:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml#lock:post"/>
         </element>
         <element id="ej3h9" kind="table" label="Posting locks">
             <response>a hard lock is never moved back or softened, and has no exceptions</response>
             <link type="designs" ref="mr-mantle:story/ClosePeriod#agwx2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml#Records"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml#EditLock"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml#lock:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml#lock:post"/>
         </element>
         <element id="expv1" kind="form" label="Grant exception">
             <shows>who may still post before a soft lock, and until when</shows>
@@ -86,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ClosePeriod#agwx2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml#LockException"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml#LockExceptions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml#exception:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodLocks.xml#exception:post"/>
         </element>
     </section>
 </screen-outline>

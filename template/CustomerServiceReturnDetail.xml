@@ -32,14 +32,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ReturnRecord mr-boss:outline/ServiceReturn -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="csReturnChoices" read-only="true">
+    <transition name="csReturnChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.get#Choices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="csAuthorizeReturn">
+    <transition name="csAuthorizeReturn" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId, capability:'returnAuthorize'}"/>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="returnId"/></default-response>
         <error-response url="."><parameter name="returnId"/></error-response>
     </transition>
-    <transition name="csRequestException">
+    <transition name="csRequestException" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId}"/>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="returnId"/></default-response>
         <error-response url="."><parameter name="returnId"/></error-response>
     </transition>
-    <transition name="csDecideException">
+    <transition name="csDecideException" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId, capability:'returnExceptionApprove'}"/>
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="returnId"/></default-response>
         <error-response url="."><parameter name="returnId"/></error-response>
     </transition>
-    <transition name="csSaveReturnLine">
+    <transition name="csSaveReturnLine" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId}"/>
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="returnId"/></default-response>
         <error-response url="."><parameter name="returnId"/></error-response>
     </transition>
-    <transition name="csAssignReturn">
+    <transition name="csAssignReturn" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId}"/>
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="returnId"/></default-response>
         <error-response url="."><parameter name="returnId"/></error-response>
     </transition>
-    <transition name="csIssueLabel">
+    <transition name="csIssueLabel" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId, capability:'returnAuthorize'}"/>
@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="returnId"/></default-response>
         <error-response url="."><parameter name="returnId"/></error-response>
     </transition>
-    <transition name="csCloseRemainder">
+    <transition name="csCloseRemainder" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId, capability:'returnAuthorize'}"/>
@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="returnId"/></default-response>
         <error-response url="."><parameter name="returnId"/></error-response>
     </transition>
-    <transition name="csCancelReturn">
+    <transition name="csCancelReturn" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId}"/>
@@ -137,7 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="returnId"/></error-response>
     </transition>
     <!-- W: a box of the return received through Warehouse's task (quarantine and an inspection per accepted receipt) -->
-    <transition name="csReceiveReturn">
+    <transition name="csReceiveReturn" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId, capability:'receive'}"/>
@@ -152,7 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="returnId"/></error-response>
     </transition>
     <!-- F: Accounting's settlement of what was received, as previewed -->
-    <transition name="csSettleReturn">
+    <transition name="csSettleReturn" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId, capability:'invoiceCredit'}"/>
@@ -165,7 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="returnId"/></default-response>
         <error-response url="."><parameter name="returnId"/></error-response>
     </transition>
-    <transition name="csSendRma">
+    <transition name="csSendRma" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'return', recordId:returnId}"/>

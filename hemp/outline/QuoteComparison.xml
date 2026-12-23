@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the currency, the day of the exchange rates and the quantity to compare for</interaction>
             <link type="designs" ref="mr-mantle:story/QualifySuppliers#a1bhx"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#CompareBasis"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#basis:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#basis:get"/>
         </element>
         <element id="erf1w" kind="table" label="Demand, Offers">
             <shows>for each item the offers in one unit and currency, with freight, delivery, how punctual the
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#SelectOffer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#AwardDemand"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#AwardAllocations"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#addAllocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#addAllocation:post"/>
         </element>
     </section>
     <section id="svglk" title="Award">
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SourceSupplies#aosgz"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#AwardCommitForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#AwardResults"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#commitAward:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#commitAward:post"/>
         </element>
         <element id="edv0r" kind="form" label="Close RFQ">
             <interaction>whether the other suppliers are told, and in what words</interaction>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#CloseSolicitationForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#RegretRecipients"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#RegretResults"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#closeRfq:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#closeRfq:post"/>
         </element>
     </section>
 </screen-outline>

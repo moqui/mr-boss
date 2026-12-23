@@ -37,8 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PostToLedger#a79sy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalBatches.xml#NewBatch"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalBatches.xml#Records"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalBatches.xml#saveBatch:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalBatches.xml#reviewBatch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalBatches.xml#saveBatch:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalBatches.xml#reviewBatch:post"/>
         </element>
         <element id="e595e" kind="table" label="Review selected, Review">
             <shows>for each draft whether it can be posted, or what is wrong with it</shows>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/KeepAccounts#akgod"/>
             <link type="designs" ref="mr-mantle:story/PostToLedger#a79sy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntries.xml#ReviewSelection"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntries.xml#reviewSelection:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntries.xml#reviewSelection:post"/>
         </element>
         <element id="e9a06" kind="button" label="Post ready">
             <interaction>a reason</interaction>

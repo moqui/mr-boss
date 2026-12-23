@@ -851,8 +851,8 @@ retrofit covers:
 - CSV and print exports.
 
 Without the grant a payroll line shows as one masked "Payroll" amount where a total must reconcile,
-and is absent from lists. The services behind those screens apply the same check, so a direct call
-gets no more than the screen shows. People payroll finalize stays off until AC-23 is built and its
+before an account's other lines where balances run, and is absent from lists. The services behind
+those screens apply the same check, so a direct call gets no more than the screen shows. People payroll finalize stays off until AC-23 is built and its
 acceptance passes ([People §8.3](design-people.md#83-accounting-and-confidentiality)). People's plan
 builds AC-23 (impl-people P27), as an owner contract, and external payroll processing, whose results
 create the same payroll invoices, is gated on it as finalize is (Nov 11, 2026).

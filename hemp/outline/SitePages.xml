@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a page nobody outside sees yet</response>
             <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Pages.xml#NewPageForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Pages.xml#createPage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Pages.xml#createPage:post"/>
         </element>
     </section>
 </screen-outline>

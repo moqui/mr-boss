@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- the saved replies the user may use on the case -->
-    <transition name="caseReplyChoices" read-only="true">
+    <transition name="caseReplyChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.customerservice.ReplyServices.find#SavedReplies" out-map="found"
                     in-map="{appRoot:appRoot, text:(term || null), organizationPartyId:(organizationPartyId || null), forCase:true}"/>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the reply chosen, or the agent's change of its text, previewed again (a link form: the tab with its values) -->
-    <transition name="previewCaseReply">
+    <transition name="previewCaseReply" method="get">
         <default-response url=".">
             <parameter name="requestId"/>
             <parameter name="tab" value="reply"/>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="replySubject"/>
         </default-response>
     </transition>
-    <transition name="applyCaseReply">
+    <transition name="applyCaseReply" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>

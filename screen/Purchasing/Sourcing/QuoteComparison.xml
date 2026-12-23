@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- CompareBasis: the page again on the basis chosen -->
     <!-- hemp: mr-boss:outline/QuoteComparison#eoxim -->
-    <transition name="basis">
+    <transition name="basis" method="get">
         <default-response url=".">
             <parameter name="requestId"/>
             <parameter name="requestItemSeqId"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- SelectOffer: the chosen line's allocations (the rows posted) in place of its earlier ones, the others kept -->
     <!-- hemp: mr-boss:outline/QuoteComparison#e5jnq -->
-    <transition name="addAllocation">
+    <transition name="addAllocation" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'rfq', recordId:requestId, capability:'buy'}"/>

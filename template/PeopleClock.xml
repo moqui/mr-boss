@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/PeopleSelfService -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="clock">
+    <transition name="clock" method="post">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.record#Punch" out-map="punched"
                     in-map="{partyRelationshipId:(partyRelationshipId || null), directionEnumId:(directionEnumId || null),

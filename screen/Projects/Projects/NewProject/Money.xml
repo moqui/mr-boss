@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId"/>
 
     <!-- hemp: mr-boss:outline/NewProject#epusu -->
-    <transition name="saveMoney">
+    <transition name="saveMoney" method="post">
         <actions>
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
             <if condition="startedProject"><return error="true" message="PROJECT_NOT_PLANNING: ${startedProject.workEffortName || workEffortId} is ${startedProject.statusText}; the new-project steps are for a project in planning, change it from its page"/></if>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/NewProject#epusu -->
-    <transition name="addRate">
+    <transition name="addRate" method="post">
         <actions>
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
             <if condition="startedProject"><return error="true" message="PROJECT_NOT_PLANNING: ${startedProject.workEffortName || workEffortId} is ${startedProject.statusText}; the new-project steps are for a project in planning, change it from its page"/></if>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/NewProject#epusu -->
-    <transition name="endRate">
+    <transition name="endRate" method="post">
         <actions>
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
             <if condition="startedProject"><return error="true" message="PROJECT_NOT_PLANNING: ${startedProject.workEffortName || workEffortId} is ${startedProject.statusText}; the new-project steps are for a project in planning, change it from its page"/></if>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/NewProject#epusu -->
-    <transition name="linkOrderLine">
+    <transition name="linkOrderLine" method="post">
         <actions>
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
             <if condition="startedProject"><return error="true" message="PROJECT_NOT_PLANNING: ${startedProject.workEffortName || workEffortId} is ${startedProject.statusText}; the new-project steps are for a project in planning, change it from its page"/></if>
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="orderLineSearch" read-only="true">
+    <transition name="orderLineSearch" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.BillingServices.search#OrderLines').parameters({workEffortId: workEffortId || '', term: term || ''}).call() || {}
             ec.message.clearErrors()
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <transition name="peopleSearch" read-only="true">
+    <transition name="peopleSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>

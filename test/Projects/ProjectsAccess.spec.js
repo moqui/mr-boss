@@ -386,10 +386,10 @@ feature("the client's own project: its lists, timeline and services hold its pro
             return {
                 projects: render("Projects/List", { list: "all" }), workItems: render("WorkItems/List", { list: "all" }), requests: render("Requests/List", { list: "all" }),
                 timeline: hit("Projects/WorkItems/Timeline/timeline", { rootWorkEffortId: "ACME" }),
-                json: [hit("Projects/WorkItems/List/fieldValue", { workEffortId: "ACME-1", field: "due" }),
+                json: [hit("Projects/WorkItems/List/fieldValue", { workEffortId: "ACME-1", field: "due" }, "post"),
                     hit("Projects/WorkItems/List/workItemAncestors", { ids: "ACME-2,ACME-3" }),
                     hit("Projects/WorkItems/WorkItemDetail/subItemLevel", { workEffortId: "ACME-1" }),
-                    hit("Projects/Projects/Roadmap/fieldValue", { planWorkEffortId: "ACME-MS-1", field: "due" }),
+                    hit("Projects/Projects/Roadmap/fieldValue", { planWorkEffortId: "ACME-MS-1", field: "due" }, "post"),
                     hit("Projects/Chatter/recordCard", { recordEntity: "mantle.work.effort.WorkEffort", recordId: "ACME-1" }),
                     hit("Projects/Projects/List", { list: "all", renderMode: "json" })].map((found) => found.output).join("\n"),
                 records: { acme: seen("mantle.work.effort.WorkEffort", "ACME"), acme1: seen("mantle.work.effort.WorkEffort", "ACME-1"),

@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- ShipmentAddress: the address checked by the shipment's gateway -->
-    <transition name="validateAddress">
+    <transition name="validateAddress" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'ship'}"/>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Un-ship (Big-Reviews1 E:C1-6): a shipped shipment back to packed, a delivered one back to shipped, with the reason,
         through mantle.shipment.WarehouseTaskServices.unship#Shipment, which checks SHIPMENT_UNSHIP and the shipment's facility
         in the user's organizations itself; the invoice, the carrier's label and the email sent stay as they were -->
-    <transition name="unshipShipment">
+    <transition name="unshipShipment" method="post">
         <actions>
             <script>if (appRoot !== 'Warehouse') throw new Error('Un-ship requires the Warehouse context')</script>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Labels: buy the packages' labels (or one's, or the return labels) through the gateway -->
-    <transition name="requestLabels">
+    <transition name="requestLabels" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'ship'}"/>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Labels: refund (void) the labels; the shipment stays as it is -->
-    <transition name="refundLabels">
+    <transition name="refundLabels" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'ship'}"/>
@@ -100,7 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- ManualCarrier: the tracking code and cost of a method with no gateway -->
-    <transition name="recordManualTracking">
+    <transition name="recordManualTracking" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'ship'}"/>
@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- ShipConfirm: dispatch after the final checks -->
-    <transition name="shipShipment">
+    <transition name="shipShipment" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'ship'}"/>
@@ -134,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Labels: print the labels on the facility's package label printer; a failure leaves everything posted -->
-    <transition name="printLabels">
+    <transition name="printLabels" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record" out-map="checked"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'ship'}"/>
@@ -152,7 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Labels: the same document again -->
-    <transition name="reprintLabel">
+    <transition name="reprintLabel" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record" out-map="checked"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'ship'}"/>
@@ -167,7 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- PackageTracking: refresh the chosen shipments' tracking, each named -->
-    <transition name="trackPackages">
+    <transition name="trackPackages" method="post">
         <actions>
             <set field="refreshIds" from="[...new Set([].concat(shipmentId || []).concat(selectedShipmentIds || []))]"/>
             <iterate list="refreshIds" entry="refreshId">
@@ -185,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- RecordDelivery: a package delivered, with who received it or the evidence -->
-    <transition name="recordDelivery">
+    <transition name="recordDelivery" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'ship'}"/>
@@ -200,7 +200,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- FacilityDetail's Printers tab: a binding stored or ended -->
-    <transition name="storeFacilityPrinter">
+    <transition name="storeFacilityPrinter" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'facilityEdit'}"/>
@@ -214,7 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- PrinterTest: a marked sample page to the purpose's printer -->
-    <transition name="testPrinter">
+    <transition name="testPrinter" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId}"/>

@@ -33,18 +33,18 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <!-- a promotion's products under the mounting app (Commerce's catalog choices, Marketing's of its organizations) -->
-    <transition name="catalogChoices" read-only="true">
+    <transition name="catalogChoices" method="get" read-only="true">
         <actions>
             <script>ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/shared/PromotionApps.js').products(appRoot,
                     {term: term, selected: selected}))</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="promotions"><default-response url="${sharedLinks['Promotions/Promotions']}"/></transition>
+    <transition name="promotions" method="get"><default-response url="${sharedLinks['Promotions/Promotions']}"/></transition>
     <!-- impl-marketing P19 (design-marketing §7): the campaign links of an app whose registration links its campaigns (Marketing's): the
         open campaigns of the promotion's store organization, a link and its end through the campaign service, which asks the campaign's
         edit and Commerce's promotion permission and store scope again -->
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <script>ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/shared/PromotionApps.js').choices(appRoot,
                     {choice: choice, term: term, selected: selected, productStoreId: productStoreId}))</script>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Promotions#e4y0g -->
-    <transition name="linkCampaign">
+    <transition name="linkCampaign" method="post">
         <actions>
             <if condition="!sharedMountContext.campaignLinks"><return error="true" message="Campaign links are not available here"/></if>
             <service-call name="mantle.marketing.CampaignServices.store#CampaignAssociation"
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Promotions#e4y0g -->
-    <transition name="endCampaignLink">
+    <transition name="endCampaignLink" method="post">
         <actions>
             <if condition="!sharedMountContext.campaignLinks"><return error="true" message="Campaign links are not available here"/></if>
             <service-call name="mantle.marketing.CampaignServices.store#CampaignAssociation"
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Promotions#e1f2i -->
-    <transition name="savePromotion">
+    <transition name="savePromotion" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#Promotion"
                     in-map="{storePromotionId:storePromotionId, itemDescription:itemDescription, fromDate:(fromDate || null),
@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Promotions#eypwp -->
-    <transition name="saveParameter">
+    <transition name="saveParameter" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#PromotionParameters" out-map="parametersOut"
                     in-map="{storePromotionId:storePromotionId, parameters:{[parameterName]: (parameterValue ?? '')}}"/>
@@ -104,7 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Promotions#eypwp -->
-    <transition name="addProducts">
+    <transition name="addProducts" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#PromotionProducts"
                     in-map="{storePromotionId:storePromotionId, productId:productId, excludeProduct:(excludeProduct == 'Y' ? 'Y' : 'N')}"/>
@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Promotions#eypwp -->
-    <transition name="removeProduct">
+    <transition name="removeProduct" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#PromotionProducts"
                     in-map="{storePromotionId:storePromotionId, productId:productId, remove:true}"/>

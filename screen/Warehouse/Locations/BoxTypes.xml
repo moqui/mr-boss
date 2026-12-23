@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Box types" default-menu-index="4">
     <parameter name="showRetired"/>
     <!-- hemp: mr-boss:outline/PackingAndCarriers#e7dv0 -->
-    <transition name="storeBoxType">
+    <transition name="storeBoxType" method="post">
         <actions>
             <!-- box types are the facility and Warehouse administrators' (Mantle checks FACILITY_EDIT and BOX_TYPE_SHARED again) -->
             <if condition="!warehouse.capabilities.facilityEdit">
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PackingAndCarriers#enlqr -->
-    <transition name="storeCarrierCode">
+    <transition name="storeCarrierCode" method="post">
         <actions>
             <!-- box types are the facility and Warehouse administrators' (Mantle checks FACILITY_EDIT and BOX_TYPE_SHARED again) -->
             <if condition="!warehouse.capabilities.facilityEdit">

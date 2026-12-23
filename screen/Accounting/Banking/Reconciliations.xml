@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/BankReconciliation#ey896 -->
-    <transition name="createReconciliation">
+    <transition name="createReconciliation" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.create#Reconciliation" out-map="created"
                     in-map="{paymentMethodId:paymentMethodId, statementReference:statementReference,

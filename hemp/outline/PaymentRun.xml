@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>approved bills that are due are in the run</response>
             <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRuns.xml#NewRunForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRuns.xml#createRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRuns.xml#createRun:post"/>
         </element>
         <element id="e6sws" kind="table" label="Bills in the run, Left out">
             <shows>each bill with the account it is paid to, what is due, the discount and until when, and what is
@@ -43,8 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#RunBills"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#RunLeaveOutForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#RunExcludedBills"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#storeItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#selectBills:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#storeItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#selectBills:post"/>
         </element>
     </section>
     <section id="sokub" title="Payment">
@@ -55,8 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
                 supplier in it, ends the approval, and the page says why</response>
             <link type="designs" ref="mr-mantle:story/PayBills#an70q"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#requestApproval:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#approveRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#requestApproval:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#approveRun:post"/>
         </element>
         <element id="egz1f" kind="button" label="Execute run, Resume execution">
             <interaction>an approved run, by who may make payments, until its day of payment</interaction>
@@ -65,25 +65,25 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PayBills#am20v"/>
             <link type="designs" ref="story/KeepAccounts#aplbo"/>
             <link type="designs" ref="story/KeepAccounts#akgod"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#executeRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#executeRun:post"/>
         </element>
         <element id="e590p" kind="button" label="Download bank file">
             <link type="designs" ref="mr-mantle:story/PayBills#a9fqb"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#downloadFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#downloadFile:post"/>
         </element>
         <element id="epdk7" kind="form" label="Import bank returns">
             <interaction>the bank's file of returned transfers</interaction>
             <response>the bills of a returned payment are open again, with the bank's reason</response>
             <link type="designs" ref="mr-mantle:story/PayBills#azvg1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#RunBankReturnForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#importReturn:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#importReturn:post"/>
         </element>
         <element id="ezitd" kind="form" label="Cancel run">
             <interaction>a reason</interaction>
             <response>only a run that was not executed</response>
             <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#RunCancelForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#cancelRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/PaymentRunDetail.xml#cancelRun:post"/>
         </element>
     </section>
 </screen-outline>

@@ -35,9 +35,9 @@ along with this software (see the LICENSE.md file). If not, see
             <response>by who looks after training, or the manager; a level one gives oneself never counts as an
                 evaluation</response>
             <link type="designs" ref="mr-mantle:story/DevelopPeople#aozo9"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/SkillsMatrix.xml#evaluateSkill:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/SkillsMatrix.xml#evaluateSkill:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/SkillsMatrixTui.xml#SkillsTuiEvaluate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/SkillsMatrixTui.xml#evaluateSkill:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/SkillsMatrixTui.xml#evaluateSkill:post"/>
         </element>
         <element id="ef1im" kind="form" label="Find available">
             <shows>who has the skill and is free, and the projects they are on</shows>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#QualificationList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#AddQualification"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#ChangeQualification"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Qualifications.xml#storeQualification:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Qualifications.xml#storeQualification:post"/>
         </element>
         <element id="e8tme" kind="button" label="Verify, Reject, Revoke">
             <response>human resources check it, or who looks after training if it is no identity document or work
@@ -66,12 +66,12 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/DevelopPeople#ahiv9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#RejectQualification"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#RevokeQualification"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Qualifications.xml#verifyQualification:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Qualifications.xml#verifyQualification:post"/>
         </element>
         <element id="em29y" kind="form" label="Renew">
             <link type="designs" ref="mr-mantle:story/DevelopPeople#axvn9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#RenewQualification"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Qualifications.xml#storeQualification:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Qualifications.xml#storeQualification:post"/>
         </element>
         <element id="e43ej" kind="link" label="Files">
             <shows>for the person and human resources only</shows>

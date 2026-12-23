@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- a draft's amounts change in place; an approved budget's by a revision with its reason -->
     <!-- hemp: mr-boss:outline/BudgetRecord#e7kbx -->
-    <transition name="saveAccount">
+    <transition name="saveAccount" method="post">
         <actions>
             <service-call name="ironstone.accounting.BudgetServices.get#BudgetDetail"
                     in-map="{organizationPartyId:organizationPartyId, budgetId:budgetId}" out-map="detail"/>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BudgetRecord#evy58 -->
-    <transition name="approveBudget">
+    <transition name="approveBudget" method="post">
         <actions>
             <service-call name="mantle.other.BudgetServices.change#BudgetState"
                     in-map="{budgetId:budgetId, action:'approve', changeReason:changeReason}" out-map="approved"/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BudgetRecord#es5nx -->
-    <transition name="changeState">
+    <transition name="changeState" method="post">
         <actions>
             <if condition="!['close', 'cancel'].includes(action)">
                 <return error="true" message="Choose close or cancel"/></if>
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BudgetRecord#e6np7 -->
-    <transition name="storeParty">
+    <transition name="storeParty" method="post">
         <actions>
             <service-call name="mantle.other.BudgetServices.store#BudgetParty"
                     in-map="{budgetId:budgetId, partyId:partyId, roleTypeId:roleTypeId, remove:remove == 'true'}"/>
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a revision's stored PDF, after the budget is read for the user -->
     <!-- hemp: mr-boss:outline/BudgetRecord#e6np7 -->
-    <transition name="budgetPdf" read-only="true">
+    <transition name="budgetPdf" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.accounting.BudgetServices.get#BudgetDetail"
                     in-map="{organizationPartyId:organizationPartyId, budgetId:budgetId}" out-map="detail"/>

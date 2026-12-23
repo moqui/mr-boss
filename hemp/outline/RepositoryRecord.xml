@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Files.xml#RefPicker"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Files.xml#TreeList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Files.xml#raw:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Files.xml#raw:get"/>
         </element>
         <element id="etz8l" kind="table" label="Commits">
             <shows>each with its author, the work items it names and its checks</shows>
@@ -47,17 +47,17 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/CommitDetail.xml#CommitWorkItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/CommitDetail.xml#LinkItem"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/CommitDetail.xml#CommitStatuses"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/CommitDetail.xml#linkItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/CommitDetail.xml#unlinkItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/CommitDetail.xml#linkItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/CommitDetail.xml#unlinkItem:post"/>
         </element>
         <element id="em803" kind="table" label="Branches">
             <interaction>a branch created, compared, or deleted by the project's leads; never the main one</interaction>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#BranchList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#NewBranch"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#createBranch:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#deleteBranch:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#compare:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#createBranch:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#deleteBranch:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Branches.xml#compare:get"/>
         </element>
         <element id="eze6j" kind="table" label="Tags">
             <shows>each tag with the release or milestone it belongs to</shows>
@@ -66,10 +66,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#TagList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#NewTag"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#LinkTag"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#createTag:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#deleteTag:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#linkTag:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#unlinkTag:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#createTag:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#deleteTag:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#linkTag:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Tags.xml#unlinkTag:post"/>
         </element>
         <element id="e2up8" kind="table" label="Activity">
             <shows>who pushed what and when, and whether the rules that follow a push worked</shows>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
             <link type="designs" ref="framework:story/GitHosting#al5wk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Activity.xml#PushLog"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Activity.xml#runAgain:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Activity.xml#runAgain:post"/>
         </element>
     </section>
 </screen-outline>
