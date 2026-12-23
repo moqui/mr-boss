@@ -60,6 +60,17 @@ function asNobody(run) {
         login("john.doe")
     }
 }
+// a new item of IRON for Bob that no user made
+const itemOfNobody = (workEffortName, more) =>
+    asNobody(() =>
+        call("mantle.work.TaskServices.create#Task", {
+            rootWorkEffortId: "IRON",
+            workEffortName,
+            ownerPartyId: "EX_JOHN_DOE",
+            assignToPartyId: "ORG_ZIZI_BD",
+            ...more
+        })
+    ).workEffortId
 const find = (entityName, fields) => ec.entity.find(entityName).condition(fields)
 const one = (entityName, fields) => sys(() => find(entityName, fields).one())
 const all = (entityName, fields) => sys(() => Array.from(find(entityName, fields).list()))
@@ -88,4 +99,22 @@ const stagesOf = output =>
         )
     )
 
-;({projectsRoot, render, detail, post, postTo, sys, as, asNobody, one, all, current, rows, idsOf, keep, dayOf, stagesOf})
+;({
+    projectsRoot,
+    render,
+    detail,
+    post,
+    postTo,
+    sys,
+    as,
+    asNobody,
+    one,
+    all,
+    current,
+    rows,
+    idsOf,
+    keep,
+    dayOf,
+    stagesOf,
+    itemOfNobody
+})
