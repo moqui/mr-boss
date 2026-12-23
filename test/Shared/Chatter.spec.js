@@ -532,6 +532,28 @@ feature("the record card of the demo request, from lookup#ById and its Commons s
     },
 })
 
+feature("an order's card and search result have its total for a reader of the books, and not for a colleague with no permission on order amounts", {
+    when() {
+        const order = { recordEntity: "mantle.order.OrderHeader", recordId: "BOSS_DEMO_ACME_SO" }
+        // what Commons Search shows of the order's result (Search.xml)
+        const found = { entityType: "MantleOrder", id: "BOSS_DEMO_ACME_SO", key: { orderId: "BOSS_DEMO_ACME_SO" },
+            attributes: { status: "Approved", grandTotal: 24000, currencyUomId: "USD" } }
+        const result = () => ec.resource.script("component://mr-boss/service/ironstone/shared/OrderAmounts.js").resultAttributes(found)
+        return { reader: call_("recordCard", order), readerResult: result(),
+            ...as("joe.developer", () => ({ colleague: call_("recordCard", order), colleagueResult: result() })) }
+    },
+    then({ reader, colleague, readerResult, colleagueResult }) {
+        readerResult.grandTotal == 24000 && readerResult.currencyUomId == "USD"
+        colleagueResult.status == "Approved" && colleagueResult.grandTotal == null && colleagueResult.currencyUomId == null
+        reader.status == 200
+        reader.json.fields.some((field) => field.label === "Total" && field.value.includes("24,000.00"))
+        colleague.status == 200
+        colleague.json.title == reader.json.title
+        colleague.json.status.label == reader.json.status.label
+        !colleague.json.fields.some((field) => field.label === "Total")
+    },
+})
+
 feature("Unlink takes a message off the request; the message stays", {
     when() {
         const logged = post("logNote", { body: "<p>A note to take off again.</p>" })
