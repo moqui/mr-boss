@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="p" text="This server was built without git hosting, so its code cannot be shown here" style="m-muted q-mb-none" condition="!development.hosting"/>
                 <label type="p" text="Nothing of its code is in a repository you see" style="m-muted q-mb-none" condition="development.hosting &amp;&amp; isEmpty"/>
                 <section-iterate name="WorkItemBranches" list="branches" entry="branch"><widgets>
-                    <container style="q-mb-sm">
+                    <container style="q-mb-sm m-wrap-anywhere">
                         <container style="row items-center m-row-gap">
                             <link url="//Projects/Code/RepositoryDetail/Files" text="${branch.name}" link-type="anchor" icon="sym_o_call_split" style="text-mono"
                                     parameter-map="{repositoryId:branch.repositoryId, ref:branch.name}" condition="branch.exists"/>
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </widgets></section-iterate>
                 <section-iterate name="WorkItemMergeRequests" list="mergeRequests" entry="mergeRequest"><widgets>
-                    <container style="q-mb-sm">
+                    <container style="q-mb-sm m-wrap-anywhere">
                         <container style="row items-center m-row-gap">
                             <link url="${mergeRequest.url}" url-type="plain" text="${mergeRequest.numText} ${mergeRequest.title}" icon="sym_o_merge" link-type="anchor"/>
                             <status-chip text="${mergeRequest.statusLabel}" color="${mergeRequest.statusColor}"/>
