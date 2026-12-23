@@ -145,7 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     WebUtilities.encodeHtml(position.stateText)}</q-chip>${position.vacancy ? ' <q-chip dense square class="q-ma-none m-tonal text-' +
                                     (vacancyColors[position.vacancy] || 'grey-8') + '">' + WebUtilities.encodeHtml(position.vacancyText) + '</q-chip>' : ''}]]></text>
                                 <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: [position.stateText, position.vacancyText].filter(Boolean).join(" · ")})}]]></text>
-                                <text type="html">${[position.stateText, position.vacancyText].filter(Boolean).join(' · ')}</text>
+                                <text type="html">${WebUtilities.encodeHtml([position.stateText, position.vacancyText].filter(Boolean).join(' · '))}</text>
                             </render-mode>
                         </container>
                     </container>

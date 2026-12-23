@@ -287,7 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     WebUtilities.encodeHtml('Held: ' + holdText) + '</q-chip>' : ''}]]></text>
                                 <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: matchText + (held ? ' · Held: '
                                     + holdText : '')})}]]></text>
-                                <text type="html">${matchText}${held ? ' · Held: ' + holdText : ''}</text>
+                                <text type="html">${WebUtilities.encodeHtml(matchText)}${WebUtilities.encodeHtml(held ? ' · Held: ' + holdText : '')}</text>
                             </render-mode>
                         </default-field>
                     </field>

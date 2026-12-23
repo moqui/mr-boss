@@ -1,5 +1,5 @@
 // OWASP ASVS 5.0.0, BOSS's in-process proofs (docs/ASVS-Matrix.md, V1 and V5): rules of the Mantle services BOSS's screens
-// call that a client cannot see, run here on the server. The black-box proofs are in test/proofs.
+// call, and of the screens' source, that a client cannot see, run here on the server. The black-box proofs are in test/proofs.
 // Run: ./moq test mr-boss --spec InProcessProofs
 const lib = ec.resource.script("component://mr-boss/test/Commerce/CommerceSpecLib.js")
 const { ids, users, asUser, system, refusal } = lib
@@ -135,5 +135,169 @@ feature("v5.0.0-5.2.3: a theme package expands within its byte and file bounds",
         // the package that grows past 8 MB is a few kilobytes
         bytes.tooBig < 100000
         after.themes == before.themes
+    },
+})
+
+// An inline <text> of a screen or a screen template is written into the page as it is, so each value in it is encoded where
+// it is put: with WebUtilities.encodeHtml (or encodeHtmlJsSafe) in text and attributes, encodeURIComponent in a link. The
+// widgets and the macros encode by themselves. This reads every html, html-print, qvt and vuet text of mr-boss for an
+// expression that does neither and is not one of: a name that says it is markup a script built (…Html, …Svg, printBody, the
+// kiosk's and the door's page parts), a color, an icon, a class, a number, a translation, or a choice of fixed words.
+// The control: the reader finds the expression in a text written without the encoding, and takes the same one with it.
+// Does not prove: that a …Html value's own script encodes what it puts in (Commons HomeHtml and the like have their tests),
+// nor the .fancy templates and .qvue islands.
+const TEXTS = /<text(?=\s)[^>]*\btype="([^"]*)"[^>]*>([^]*?)<\/text>/g
+const ENCODED = /encodeHtml|encodeURIComponent|cleanHtml|JSON\.stringify/
+const LITERALS = String.raw`(?:'[^'<]*'|\d+)`
+const SAFE = [
+    /^[\w.]*(?:Html|Svg|\.svg|printBody|diff\.html|safeBody|labelsJson|seriesJson|donutLabels)(?: \|\| '')?$/,
+    /^html\(.*\)$/,
+    /^(?:kiosk|door)(?:Lang|Title|Head|Island|Scripts)$/,
+    // a color, an icon, a class, a number; a map's color of a status id
+    /^[\w.]*(?:[cC]olor|[cC]olorName|[iI]con|Class|Attr|\.length|Px|Percent|Done|Open|Items|Count|Value|Hours|fromDate|Counts|Colors)$/,
+    /^\w+Colors\[[\w.]+\] \|\| '[\w-]+'$/,
+    /^ec\.l10n\.localize\((?:'[^']*'|printLinkText)\)$/,
+    /\/ 100$/,
+    new RegExp(`^[^?]+\\? ${LITERALS} : ${LITERALS}$`),
+]
+// Markup of fixed words and numbers written in the expression itself, as read: the file and how the expression starts.
+const READ = [
+    "BillDetail.xml: holds.openHoldCount ? '<q-chip",
+    "InvoiceMatch.xml: holds ? '<q-chip",
+    "PurchasingInvoiceDetail.xml: pb.held ? '<q-chip",
+    "Notifications.xml: notificationsUnread ? '<q-badge",
+    "Notifications.xml: updatesUnread ? '<q-badge",
+    "MergeRequests.xml: commentCount ? '<span",
+    "List.xml: subProjectCount && !subProjectsOn ? ",
+    "Overview.xml: timeBudget.hasBudget ? '<div",
+    "Training.xml: isTrainer ? '<q-chip",
+]
+// The expressions of a text, each ${...} to its own closing brace.
+const expressionsOf = (text) => {
+    const found = []
+    for (let from = text.indexOf("${"); from >= 0; from = text.indexOf("${", from)) {
+        let at = from + 2, depth = 1, quote = null
+        for (; at < text.length && depth; at++) {
+            const c = text[at]
+            if (quote) { if (c == "\\") at++; else if (c == quote) quote = null }
+            else if (c == "'" || c == '"' || c == "`") quote = c
+            else if (c == "{") depth++
+            else if (c == "}") depth--
+        }
+        found.push(text.slice(from + 2, at - 1).trim().replace(/\s+/g, " "))
+        from = at
+    }
+    return found
+}
+const plainValues = (xml) => Array.from(xml.matchAll(TEXTS))
+    .filter(([, types]) => types.split(",").some((type) => ["html", "html-print", "qvt", "vuet"].includes(type)) && !types.includes("csv"))
+    .flatMap(([, , body]) => expressionsOf(body))
+    .filter((expression) => !ENCODED.test(expression) && !SAFE.some((safe) => safe.test(expression)))
+// Every screen and screen template of mr-boss, as (file name, text).
+const eachScreen = (work) => {
+    const read = (directory) => {
+        for (const child of directory.getDirectoryEntries()) {
+            if (child.isDirectory()) read(child)
+            else if (child.getFileName().endsWith(".xml")) work(child.getFileName(), child.getText())
+        }
+    }
+    for (const root of ["screen", "template"]) read(ec.resource.getLocationReference(`component://mr-boss/${root}`))
+}
+feature("v5.0.0-1.2.1: a value in a screen's inline HTML is encoded where it is put", {
+    when() {
+        const found = []
+        let texts = 0
+        eachScreen((name, xml) => {
+            if (!xml.includes("<text")) return
+            texts++
+            for (const expression of plainValues(xml)) {
+                const line = `${name}: ${expression}`
+                if (!READ.some((start) => line.startsWith(start))) found.push(line)
+            }
+        })
+        // after a field's own <text-line>, which is no inline text
+        const text = (value) => `<text-line size="30"/><render-mode><text type="html"><![CDATA[<p title="\${kind ? 'a' : 'b'}">\${${value}}</p>]]></text></render-mode>`
+        return { found, texts, plain: plainValues(text("record.name")), encoded: plainValues(text("WebUtilities.encodeHtml(record.name)")) }
+    },
+    then({ found, texts, plain, encoded }) {
+        found.join("\n") == ""
+        texts > 100
+        // the control
+        plain.length == 1 && plain[0] == "record.name"
+        encoded.length == 0
+    },
+})
+
+// A link a screen writes by itself (a widget's parameters are encoded by the framework): the value of each query parameter
+// goes in through encodeURIComponent, so a record's id or a search's words cannot add a parameter or end the attribute.
+// The control: the reader finds a value put in as it is, in both ways a link is written.
+// Does not prove: a link's scheme (the framework's row), nor the notification topics' link templates in data/, whose ids
+// the server makes.
+const RAW_LINK = [/[?&]\w+=\$\{(?!\s*(?:encodeURIComponent|WebUtilities\.|colorName))[^}]*/g, /[?&]\w+=' ?\+\s*(?!encodeURIComponent|query\(|version|key\b|kind\b|storeQuery|entry\.bucket|ec\.web\.getResourceDistinctValue)[^\s]+/g]
+const rawLinks = (xml) => RAW_LINK.flatMap((raw) => Array.from(xml.matchAll(raw)).map(([link]) => link))
+feature("v5.0.0-1.2.2: a value in a link a screen writes is URL encoded", {
+    when() {
+        const found = []
+        let links = 0
+        eachScreen((name, xml) => {
+            links += (xml.match(/[?&]\w+=(?:\$\{\s*|' ?\+\s*)encodeURIComponent/g) || []).length
+            for (const link of rawLinks(xml)) found.push(`${name}: ${link}`)
+        })
+        return {
+            found, links,
+            plain: rawLinks('<a href="Detail?partyId=\${partyId}">').concat(rawLinks("path + '?partyId=' + partyId")),
+            encoded: rawLinks('<a href="Detail?partyId=\${encodeURIComponent(partyId)}">').concat(rawLinks("path + '?partyId=' + encodeURIComponent(partyId)")),
+        }
+    },
+    then({ found, links, plain, encoded }) {
+        found.join("\n") == ""
+        links > 20
+        // the control
+        plain.length == 2
+        encoded.length == 0
+    },
+})
+
+// The same for the addresses BOSS's services build and answer, which a screen binds to a link: a value goes in through
+// encodeURIComponent, by itself or in a const of the file made with it. FIXED names what is not a stored value: one of a
+// few words, or a number.
+// The control: the reader finds a value put in as it is, also on the next line.
+// Does not prove: an address put together from parts whose "?name=" is in another string or helper.
+const BUILT = /[?&]\w+=(?:["'`]\s*\+\s*|\$\{\s*)(?![\s]|encodeURIComponent)([\w.?]+|\()[^\n]*/g
+const FIXED = [/^kind$/, /^entry\.eventSeq$/, /^\($/]
+const rawBuilt = (text) => {
+    const made = Array.from(text.matchAll(/const (\w+) = [^\n]*encodeURIComponent/g)).map(([, name]) => name)
+    return Array.from(text.matchAll(BUILT))
+        .filter(([, value]) => !made.includes(value) && !FIXED.some((fixed) => fixed.test(value)))
+        .map(([link]) => link)
+}
+feature("v5.0.0-1.2.2: a value in an address a service builds is URL encoded", {
+    when() {
+        const found = []
+        let files = 0
+        const read = (directory) => {
+            for (const child of directory.getDirectoryEntries()) {
+                const name = child.getFileName()
+                if (child.isDirectory()) read(child)
+                // CodeDemoServices holds a demo repository's sample source
+                else if (/\.(?:js|xml)$/.test(name) && name !== "CodeDemoServices.xml") {
+                    files++
+                    for (const link of rawBuilt(child.getText())) found.push(`${name}: ${link}`)
+                }
+            }
+        }
+        read(ec.resource.getLocationReference("component://mr-boss/service/ironstone"))
+        return {
+            found, files,
+            plain: ['url: "/qapps/A?partyId=" + row.partyId,', 'url = "/qapps/A?partyId=" +\n    row.partyId', "`/qapps/A?partyId=\${row.partyId}`"].map(rawBuilt),
+            encoded: rawBuilt('const q = encodeURIComponent(id)\n"/qapps/A?partyId=" + q + "&b=" +\n encodeURIComponent(row.b)'),
+        }
+    },
+    then({ found, files, plain, encoded }) {
+        found.join("\n") == ""
+        files > 100
+        // the control
+        plain.every((links) => links.length == 1)
+        encoded.length == 0
     },
 })

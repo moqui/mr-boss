@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="SignedIn" condition="summary.accountMode === 'signedIn'"><widgets>
                     <container-box><box-body>
                         <label text="You are signed in as ${summary.signedInName}, with the invited address. Accepting adds ${summary.organizationName} and the access above to this account." type="p"/>
-                        <render-mode><text type="qvt"><![CDATA[<m-form name="AcceptExisting" id="AcceptExisting" action="${basePath}/acceptExisting" v-slot:default="formProps" :fields-initial="{}"><div class="q-ma-sm"><q-btn dense unelevated no-caps type="submit" color="primary" label="Accept invitation"></q-btn></div></m-form>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <render-mode><text type="qvt"><![CDATA[<m-form name="AcceptExisting" id="AcceptExisting" action="${WebUtilities.encodeHtml(basePath)}/acceptExisting" v-slot:default="formProps" :fields-initial="{}"><div class="q-ma-sm"><q-btn dense unelevated no-caps type="submit" color="primary" label="Accept invitation"></q-btn></div></m-form>]]></text><text type="tui" template="false">[]</text></render-mode>
                     </box-body></container-box>
                 </widgets></section>
                 <section name="WrongAccount" condition="summary.accountMode === 'wrongAccount'"><widgets>
@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="Create" condition="summary.accountMode === 'create'"><widgets>
                     <container-box><box-header title="Create your account"/><box-body>
                         <label text="Your account's address is ${summary.emailAddress}; it cannot be changed here." type="p"/>
-                        <render-mode><text type="qvt"><![CDATA[<m-form name="CreateAccount" id="CreateAccount" action="${basePath}/createAccount" focus-field="username" v-slot:default="formProps" :fields-initial="{username:'', userFullName:'', newPassword:'', newPasswordVerify:''}">
+                        <render-mode><text type="qvt"><![CDATA[<m-form name="CreateAccount" id="CreateAccount" action="${WebUtilities.encodeHtml(basePath)}/createAccount" focus-field="username" v-slot:default="formProps" :fields-initial="{username:'', userFullName:'', newPassword:'', newPasswordVerify:''}">
 <div class="q-ma-sm"><m-text-line id="CreateAccount_username" type="text" name="username" label="Username" size="30" autocomplete="username" v-model="formProps.fields.username" :fields="formProps.fields"></m-text-line></div>
 <div class="q-ma-sm"><m-text-line id="CreateAccount_userFullName" type="text" name="userFullName" label="Display name" size="40" v-model="formProps.fields.userFullName" :fields="formProps.fields"></m-text-line></div>
 <div class="q-ma-sm"><m-text-line id="CreateAccount_newPassword" type="password" name="newPassword" label="Password" size="30" autocomplete="new-password" v-model="formProps.fields.newPassword"></m-text-line></div>
@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Account: ${summary.factor?.qrLabel}" type="p"/>
                         <label text="Key: ${summary.factor?.qrSecret}" type="p" style="text-mono"/>
                     </widgets></section>
-                    <render-mode><text type="qvt"><![CDATA[<m-form name="ConfirmFactor" id="ConfirmFactor" action="${basePath}/confirmFactor" focus-field="code" v-slot:default="formProps" :fields-initial="{code:''}">
+                    <render-mode><text type="qvt"><![CDATA[<m-form name="ConfirmFactor" id="ConfirmFactor" action="${WebUtilities.encodeHtml(basePath)}/confirmFactor" focus-field="code" v-slot:default="formProps" :fields-initial="{code:''}">
 <div class="q-ma-sm"><m-text-line id="ConfirmFactor_code" type="text" name="code" label="Code from the app" size="10" autocomplete="one-time-code" v-model="formProps.fields.code" :fields="formProps.fields"></m-text-line></div>
 <div class="q-ma-sm"><q-btn dense unelevated no-caps type="submit" color="primary" label="Confirm"></q-btn></div></m-form>]]></text><text type="tui" template="false">[]</text></render-mode>
                 </box-body></container-box>

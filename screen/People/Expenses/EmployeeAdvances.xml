@@ -218,7 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${stageColors[stage] || 'grey-8'}">${
                                     WebUtilities.encodeHtml(stageText)}</q-chip>]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: stageText + (toDecide ? " · to decide" : "")})}]]></text>
-                                        <text type="html">${stageText}${toDecide ? ' · to decide' : ''}</text>
+                                        <text type="html">${WebUtilities.encodeHtml(stageText)}${toDecide ? ' · to decide' : ''}</text>
                                     </render-mode>
                                 </default-field>
                             </field>

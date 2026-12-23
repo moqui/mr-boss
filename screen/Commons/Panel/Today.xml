@@ -197,7 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section>
                     <section-iterate name="TodayItems" list="group.items" entry="item"><widgets>
                         <render-mode><text type="qvt"><![CDATA[<q-item class="q-px-sm m-today-item">
-                            <q-item-section avatar style="min-width: 28px;"><q-icon name="${item.icon}" color="${item.overdue ? 'warning' : 'primary'}" size="xs"></q-icon><q-tooltip>${item.kindLabel}</q-tooltip></q-item-section>
+                            <q-item-section avatar style="min-width: 28px;"><q-icon name="${item.icon}" color="${item.overdue ? 'warning' : 'primary'}" size="xs"></q-icon><q-tooltip>${WebUtilities.encodeHtml(item.kindLabel)}</q-tooltip></q-item-section>
                             <q-item-section><q-item-label lines="2">]]></text><text type="tui" template="false"><![CDATA[[]]]></text></render-mode>
                         <section name="ItemTitleLink" condition="item.url"><widgets>
                             <render-mode><text type="qvt"><![CDATA[<m-link href="${item.urlAttr}">]]></text><text type="tui" template="false">[]</text></render-mode>

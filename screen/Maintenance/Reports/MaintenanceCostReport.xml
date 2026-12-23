@@ -43,12 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.MaintenanceReportServices.get#MaintenanceCosts" out-map="exported" in-map="serviceOptions"/>
             <script><![CDATA[
-                const cell = (value) => {
-                    let text = value == null ? '' : String(value)
-                    // a spreadsheet does not take a text cell for a formula (a plain number, a return's negative amount, stays a number)
-                    if (!/^-?\d+(\.\d+)?$/.test(text) && /^[=+\-@\t\r]/.test(text)) text = "'" + text
-                    return '"' + text.replace(/"/g, '""') + '"'
-                }
+                const cell = ec.resource.script('component://mr-mantle/service/mantle/product/CatalogCsv.js').quote
                 const line = (cells) => cells.map(cell).join(',')
                 const costs = exported.costs
                 const lines = [line([ec.l10n.localize('Maintenance costs'), costs.asOfText]),

@@ -523,8 +523,8 @@ function inspectionDetail(p) {
     }
     const mantleCan = found.capabilities || {}
     const links = {}
-    if (inspection.shipmentId) links.shipment = "/qapps/Purchasing/Receiving/ShipmentDetail?shipmentId=" + inspection.shipmentId
-    if (inspection.orderId) links.order = "/qapps/Purchasing/Orders/OrderDetail?orderId=" + inspection.orderId
+    if (inspection.shipmentId) links.shipment = "/qapps/Purchasing/Receiving/ShipmentDetail?shipmentId=" + encodeURIComponent(inspection.shipmentId)
+    if (inspection.orderId) links.order = "/qapps/Purchasing/Orders/OrderDetail?orderId=" + encodeURIComponent(inspection.orderId)
     return Object.assign({}, found, {
         recordFound: true,
         inspection,

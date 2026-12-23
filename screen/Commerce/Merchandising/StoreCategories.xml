@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <render-mode>
             <text type="qvue" location="component://mr-boss/screen/Commerce/Merchandising/StoreCategories.qvue" template="false"/>
             <text type="tui"><![CDATA[${JSON.stringify([{t:'dynamicContainer',id:'StoreCategoriesTui',url:sri.buildUrl('../StoreCategoriesTui').addParameters({productStoreId:productStoreId||null}).getUrlWithParams()}])}]]></text>
-            <text type="html,qvt"><![CDATA[<p><a href="StoreCategoriesTui?productStoreId=${productStoreId||''}">Open the store's categories as forms</a></p>]]></text>
+            <text type="html,qvt"><![CDATA[<p><a href="StoreCategoriesTui?productStoreId=${encodeURIComponent(productStoreId||'')}">Open the store's categories as forms</a></p>]]></text>
         </render-mode>
     </widgets>
 </screen>

@@ -415,7 +415,7 @@ function inspectionDetail(p) {
         inspection: Object.assign({}, found.inspection, {statusColor: "primary"}),
         links: {
             returnUrl: urlOf(inspectionRow.returnId),
-            order: inspectionRow.orderId ? "/qapps/CustomerService/Orders/OrderDetail?orderId=" + inspectionRow.orderId : null
+            order: inspectionRow.orderId ? "/qapps/CustomerService/Orders/OrderDetail?orderId=" + encodeURIComponent(inspectionRow.orderId) : null
         },
         actions: {
             canSaveReadings: warehouseActs && !!can.inspect && !!mantleCan.canSaveReadings,

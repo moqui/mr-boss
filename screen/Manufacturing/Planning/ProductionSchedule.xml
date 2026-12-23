@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                 text: row.operationName + ' ' + t('to') + ' ' + row.toFacilityName + ' ' + row.toStartText + ' – ' + row.toEndText + ' · ' + row.statusText
                     + ' · ' + t('asked by') + ' ' + row.requestedByName + (row.reason ? ': ' + row.reason : '')}))
             const snapshotUrl = web + '/Planning/ScheduleSnapshot?renderMode=html-print&lastStandalone=true&plantId=' + encodeURIComponent(plant || '')
-                + '&fromDay=' + encodeURIComponent(fromDay || '') + '&days=' + span
+                + '&fromDay=' + encodeURIComponent(fromDay || '') + '&days=' + encodeURIComponent(span)
             const resource = {title: t('Production schedule'), laneTitle: t('Work center'), laneLabel: t('Work center'),
                 emptyText: t('No work center at this plant. A resource administrator adds one in Work centers.'),
                 notAvailableText: t('The plant is not one of yours.'), truncatedText: t('The first 300 operations are drawn; choose fewer days to see the others.'),

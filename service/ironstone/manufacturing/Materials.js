@@ -135,7 +135,7 @@ function home(p) {
     for (const row of due)
         rows.set(row.workEffortId, {
             title: row.workEffortId + " · " + (row.workEffortName || ""),
-            url: base + (shortByRun.has(row.workEffortId) ? "/Components" : "") + "?workEffortId=" + row.workEffortId,
+            url: base + (shortByRun.has(row.workEffortId) ? "/Components" : "") + "?workEffortId=" + encodeURIComponent(row.workEffortId),
             productName: row.productName || "",
             dueText: row.dueText || "",
             sortKey: lib.ms(row.estimatedCompletionDate) ?? Infinity,
@@ -147,7 +147,7 @@ function home(p) {
         if (!rows.has(row.workEffortId))
             rows.set(row.workEffortId, {
                 title: row.workEffortId + " · " + (row.workEffortName || ""),
-                url: base + "/Components?workEffortId=" + row.workEffortId,
+                url: base + "/Components?workEffortId=" + encodeURIComponent(row.workEffortId),
                 productName: "",
                 dueText: row.dueText || "",
                 sortKey: lib.ms(row.estimatedCompletionDate) ?? Infinity,

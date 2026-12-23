@@ -192,7 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section-iterate name="SetupItems" list="setupItems" entry="entry"><widgets>
                         <render-mode><text type="qvt"><![CDATA[<q-item><q-item-section avatar><q-icon name="${entry.icon}" color="info"></q-icon></q-item-section><q-item-section><q-item-label>]]></text><text type="tui" template="false">[]</text></render-mode>
                         <section name="SetupLink" condition="entry.url"><widgets>
-                            <render-mode><text type="qvt"><![CDATA[<m-link href="${entry.url}">]]></text><text type="tui" template="false">[]</text></render-mode>
+                            <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(entry.url)}">]]></text><text type="tui" template="false">[]</text></render-mode>
                             <label type="span" text="${entry.label}" style="text-weight-medium"/>
                             <render-mode><text type="qvt"><![CDATA[</m-link>]]></text><text type="tui" template="false">[]</text></render-mode>
                         </widgets><fail-widgets>

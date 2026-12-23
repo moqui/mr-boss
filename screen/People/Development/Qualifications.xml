@@ -217,7 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     WebUtilities.encodeHtml(verificationText)}</q-chip>${validity ? '<q-chip dense square class="q-ma-none q-ml-xs m-tonal text-' +
                                     (validityColors[validity] || 'grey-8') + '">' + WebUtilities.encodeHtml(validityText) + '</q-chip>' : ''}]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: verificationText + (validity ? " · " + validityText : "")})}]]></text>
-                                        <text type="html">${verificationText}${validity ? ' · ' + validityText : ''}</text>
+                                        <text type="html">${WebUtilities.encodeHtml(verificationText)}${WebUtilities.encodeHtml(validity ? ' · ' + validityText : '')}</text>
                                     </render-mode>
                                 </default-field>
                             </field>
