@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
         list _NA_ when empty, and _NA_ when it was not set: a filter then matches nothing). A view without an alias a filter needs
         finds nothing (allowMissingAlias N). The services that read with authorization disabled apply the same rules themselves
         (get#VisibleProjectInfo, get#RecordLinkInfo, get#ClientRecordVisibility). -->
-    <moqui.security.EntityFilterSet entityFilterSetId="BOSS_PROJECT_CLIENT" description="Projects Client Filters" allowMissingAlias="N">
+    <moqui.security.EntityFilterSet entityFilterSetId="BOSS_PROJECT_CLIENT" organizationScope="Other" description="Projects Client Filters" allowMissingAlias="N">
         <!-- a client project, a work item of one shared with the client (All users or General), a milestone or release of one -->
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WE" entityName="mantle.work.effort.WorkEffort"
                 filterMap="({_join: 'or', _list: [{workEffortId: ec.user.context.clientProjectIds || ['_NA_']},
