@@ -887,7 +887,8 @@ along with this software (see the LICENSE.md file). If not, see
             (the organization structure). Those are the relationships that make a person an organization's staff and say which
             organizations are one's (get#PartyInternalOrgIds, Mantle's identity scope and reach), so Commons neither makes, changes
             nor ends one; Admin does, through mantle.party.IdentityServices.store#OrganizationMembership and
-            store#OrganizationParent (People the units). The one list of these types.</description>
+            store#OrganizationParent (People the units). The rule is Mantle's (mantle/party/Relationships.js staff), which
+            Marble's relationship screens follow too.</description>
         <in-parameters>
             <parameter name="relationshipTypeEnumId" required="true"/>
             <parameter name="fromPartyId"/>
@@ -895,23 +896,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="isStaff" type="Boolean"/></out-parameters>
         <actions><script><![CDATA[
-            isStaff = false
-            if (!['PrtAgent', 'PrtEmployee', 'PrtMember', 'PrtRepresentative', 'PrtOrgRollup'].includes(relationshipTypeEnumId)) return
-            const internal = (id) => !!id && ec.entity.find('mantle.party.PartyRole').condition({partyId: id, roleTypeId: 'OrgInternal'}).disableAuthz().count() > 0
-            // the party, or up its current PrtOrgRollup parents (child to parent), at most ten levels
-            const underInternal = (id) => {
-                let at = id
-                for (let depth = 0; at && depth < 10; depth++) {
-                    if (internal(at)) return true
-                    const parent = Array.from(ec.entity.find('mantle.party.PartyRelationship').condition('fromPartyId', at)
-                            .condition('relationshipTypeEnumId', 'PrtOrgRollup').conditionDate('fromDate', 'thruDate', null)
-                            .selectField('toPartyId').disableAuthz().list())[0]?.toPartyId
-                    if (!parent || parent === at) return false
-                    at = parent
-                }
-                return false
-            }
-            isStaff = underInternal(toPartyId) || underInternal(fromPartyId)
+            isStaff = ec.resource.script('component://mr-mantle/service/mantle/party/Relationships.js').staff(relationshipTypeEnumId, fromPartyId, toPartyId)
         ]]></script></actions>
     </service>
 
