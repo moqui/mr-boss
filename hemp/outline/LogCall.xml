@@ -24,8 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the call is recorded on the deal as an activity that is done</response>
             <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/LogCall.xml#LogCall"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/LogCall.xml#logCall:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/LogCall.xml#deals:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/LogCall.xml#logCall:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/LogCall.xml#deals:get"/>
         </element>
     </section>
 </screen-outline>

@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#NewPipeline"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#EditPipeline"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#EndPipeline"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/Stages.xml#storePipeline:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/Stages.xml#storePipeline:post"/>
         </element>
         <element id="e2k93" kind="table" label="Stages">
             <shows>each stage with its usual probability and how many deals are open in it</shows>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#PipelineStages"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#NewStage"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#EditStage"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/Stages.xml#storeStage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/Stages.xml#storeStage:post"/>
         </element>
         <element id="erpjm" kind="form" label="Retire stage">
             <interaction>the stage its open deals move to</interaction>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml#LossReasons"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml#NewReason"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml#EditReason"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml#storeReason:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml#storeReason:post"/>
         </element>
     </section>
 </screen-outline>
