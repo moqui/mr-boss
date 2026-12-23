@@ -660,27 +660,37 @@ operations are `ADMIN`'s.
 
 **Work efforts by kind.** `mantle/work/WorkAccess.js` has one rule for each kind of work effort a person's call changes, and
 the services for tasks take only tasks (`requireTask`). The services for any kind (`update#`, `delete#WorkEffort`,
-`add#WorkEffortProduct`, `set#TaskDates`, `update#Milestone`) ask `requireChange` of the stored row: a project's managers for
-the project, its team for its milestones, releases, components, sprints and events, a production run's organization and
-facility for the run, and for an event of no project its organizer, an editor of its calendar or an administrator of Projects;
-a kind with services of its own (leave, working hours, goals) is refused. A work effort keeps its kind, and goes only into a
-project or under a parent the user may change too. A file is added by one who sees the work effort (`requireContent`; a
-request's by one who sees the request) and changed by one who may change its files (`requireContentChange`), and stays on its
-record. The plan items of a project (`create#Milestone`, `create#Release`, `create#Component`) are its team's, and
-`update#Project` its managers'. A repository is linked to a project (`add#ProjectRepository`) by one who manages the project
-and may change the repository's settings (its delete right) or holds `GIT_REPOSITORY_ADMIN`, since the project's roles give
-rights in it; it is made for the project and unlinked by one who manages the project. The record's Chatter changes a meeting for
-its owner and assignees after its own check (`change#Activity`). Marble's Project area answers any work effort that is neither
-a project the user sees nor part of one as not available.
+`add#WorkEffortProduct`, `set#TaskDates`, `update#Milestone`) ask `requireChange` of the stored row: a project's managers
+for the project, its team for its milestones, releases, components, sprints and events, a production run's organization and
+facility for the run, and for an event of no project its organizer, an editor of its calendar or an administrator of
+Projects; a kind with services of its own (leave, working hours, goals, a routing) is refused. An event's attendees are
+changed by these and by those already on it. A work effort keeps its kind, a production run stays one and nothing else
+becomes one, and it goes only into a project or under a parent the user may change too; a task (`update#Task`,
+`requireTaskUpdate`) also under its new parent's root, and into a project the user sees. A task's milestone is one of its
+own project (`set#TaskMilestone`). Commits, branches, merge request items and records are linked to a work effort, and taken
+off, by one who may change it (`requireWork`; a project by `get#ProjectAccess` update), Marble's wiki page links included,
+whose page the user also sees. A file is added by one who sees the work effort (`requireContent`; a request's by one who
+sees the request) and changed by one who may change its files (`requireContentChange`), and stays on its record. The plan
+items of a project (`create#Milestone`, `create#Release`, `create#Component`) are its team's, and `update#Project` its
+managers'. A repository is linked to a project (`add#ProjectRepository`) by one who manages the project and may change the
+repository's settings (its delete right) or holds `GIT_REPOSITORY_ADMIN`, since the project's roles give rights in it; it is
+made for the project and unlinked by one who manages the project. The record's Chatter changes a meeting for its owner and
+assignees after its own check (`change#Activity`), but not one an application keeps, which is changed there. Marble's My
+Account changes an event by the same rule as the others, so not for an attendee. Marble's Project area answers any work
+effort that is neither a project the user sees nor part of one as not available.
 
 **Making a project, its people and their weeks.** `create#Project` asks a person's call (`requireProjectCreate`) for
 `PROJECT_MANAGE` or an administrator of Projects, an owner and a vendor that are not another internal organization, a parent
 the user may change, and no other kind than a project. A party put on a project (`create#Project`, `add#` and
-`replace#WorkEffortParty`; `requireParty`) is one the user reaches (`PartyReach.js`) who works for no internal organization or
-for one of the group the user works for (`mantle/work/ProjectPeople.js`). Under the timesheet policy of the projects' managers,
-the default, a manager approves, reads and edits the whole week only of a person who works for the project's organization, for
-one the manager works for, or for none (a contractor); for another organization's person on the project they have the project's
-own entries (`check#TimeEntryPerson`, `find#TimeEntries`), and that person's week is approved by their own organization.
+`replace#WorkEffortParty`; `requireParty`) is one the user reaches (`PartyReach.js`) who works for no internal organization
+or for one of the group the user works for (`mantle/work/ProjectPeople.js`). The same is asked where a service puts the
+party on the project itself, of one not on it yet (`requireProjectParty`): the client, vendor and managers `update#Project`
+is given, and the person of an allocation (`create#`, `staff#Allocation`). An event is made (`create#Event`,
+`requireEventCreate`) for the user, for one of their organizations or for none, in a project or under a parent they may
+change; a production run by the rules of runs. Under the timesheet policy of the projects' managers, the default, a manager
+approves, reads and edits the whole week only of a person who works for the project's organization, for one the manager
+works for, or for none (a contractor); for another organization's person on the project they have the project's own entries
+(`check#TimeEntryPerson`, `find#TimeEntries`), and that person's week is approved by their own organization.
 
 **New parties and user accounts.** `PartyServices.create#Person`, `create#Organization`, `create#PersonCustomer` and
 `create#PersonEmployee` ask a person's call (`mantle/party/PartyNotes.js requireNewParty`): a role other than Customer,
@@ -739,7 +749,7 @@ the records drive too.
 - `AssetServices.receive#Asset` (`product/StockScope.js` `requirePersonReceive`): `STOCK_RECEIVE`; the facility, asset, container and work effort in the user's organizations and no other internal organization as owner (`RECORD_UNAVAILABLE`); a cost given by hand only with financial read (`COST_NOT_PERMITTED`); stock of a shipment, an order or a return through its own receipt (`RECEIPT_PATH`), but for a system administrator.
 - `AssetServices.update#AssetAcquireCost`, `update#ProductAcquireCost` and `update#PhysicalInventoryDate` post an asset's history again, so they ask `ACCOUNTING_POSTED_EDIT` themselves (`StockScope.js` `requirePersonCorrection`, `requirePersonCountDate`), since `requirePostedEdit` passes what a Mantle service calls. A product's cost changes only on the assets the user's organizations own (and unowned ones in their facilities), a new owner is one of those organizations (`OWNER_UNAVAILABLE`), and a count is one of theirs; a count that changed no stock takes a new date with `STOCK_COUNT`. Find Asset's Bulk Cost Update and the date of a count that changed stock show only to a holder.
 - `AssetServices.update#AssetAndReceipt` (Shipment Detail's Update and Receive of a received item; `StockScope.js` `personReceiptChange`): `STOCK_RECEIVE`, the asset's owner and facility in the user's organizations and the asset's own receipt. The owner, facility, status and expiry are changed on the asset, not here (`CHANGE_PATH`); incoming stock given its received date becomes available. Once the asset is posted, a changed cost, received date or accepted quantity needs `ACCOUNTING_POSTED_EDIT`, and so does the cost of any received stock.
-- `WorkEffortServices.clone#WorkEffort`, `ProjectServices.clone#Project` and `create#ProjectTemplate` (`work/WorkAccess.js` `requireBase`) copy only what the user sees (`RECORD_UNAVAILABLE`): a project by `get#ProjectAccess`, a template offered to the user's organizations, a task by `get#TaskAccess`, an event by `check#EventAccess`, a production run of the user's organizations. A copy leaves out the notes and the restricted items the user may not see. Marble's run pages open production runs of the user's organizations only (`template/work/RunScope.js`).
+- `WorkEffortServices.clone#WorkEffort`, `ProjectServices.clone#Project` and `create#ProjectTemplate` (`work/WorkAccess.js` `requireBase`) copy only what the user sees (`RECORD_UNAVAILABLE`): a project by `get#ProjectAccess`, a template offered to the user's organizations, a task by `get#TaskAccess`, an event by `check#EventAccess`, a production run of the user's organizations. The copy is one the user may make (`requireCopy`): of the kind of its base, and with the owner, organization, project and parent it will have (those given, else the base's) by the rules of a new project, task, event or run; a task or an event is also copied beside its base by one who may change the base. A copy leaves out the notes and the restricted items the user may not see, and on a project the parties the user may not put on it (`copiedParties`). Marble's run pages open production runs of the user's organizations only (`template/work/RunScope.js`).
 - `InvoiceServices.create#ProjectInvoiceItems`, `create#WorkerInvoiceItems` and `create#TimeEntryInvoiceItems` (`account/TimeBillingAccess.js`): a project the user sees, or one of an organization they bill for with the permission below (`PROJECT_UNAVAILABLE`), billed by its own vendor (`PROJECT_SCOPE_INVALID`), `RECEIVABLE_EDIT` for a client's invoice and `PAYABLE_EDIT` for a worker's in that organization, and a given invoice only as an unposted draft between the same parties. One bills their own time on a project without the permission (My Account), and one who manages money and the project its workers' time. Marble's project picker for billing lists both.
 - `TimeServices.create#TimePeriod` (`ledger/FiscalPeriods.js` `requirePeriodParty`): a period of an internal organization needs GL posting there, as `ensure#Periods`, the previous, next and parent periods named are the same party's, and it is made open (`close#Period` closes it). Another party's periods have no such check.
 - `InvoiceServices.create#EntireOrderPartInvoice` (`account/Payables.js` `orderPartRequest`): `RECEIVABLE_EDIT` for a sale and `PAYABLE_EDIT` for a purchase in the order's organization, a purchase only once it is approved (`ORDER_STATE_INVALID`), and always all of the part's own lines (`SOURCE_LINES_INVALID`). A bill starts as a draft and takes its status from the bill's own workflow (`APPROVAL_REQUIRED`), so only `approve#Payable` approves one; a sales invoice is at most finalized, by the guarded change (`account/InvoiceWorkflow.js` `requestedState`). The invoices of a shipment (`create#SalesShipmentInvoices`, `create#PurchaseShipmentInvoices`) go the same way.
