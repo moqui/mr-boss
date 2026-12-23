@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="navigationId"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- hemp: mr-boss:outline/SiteNavigation#e1bbz -->
-    <transition name="createMenu">
+    <transition name="createMenu" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#SiteNavigation" out-map="saved"
                     in-map="{siteId:siteId, menuKey:menuKey, locale:(locale || null), name:(name || null)}"/>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SiteNavigation#e1bbz -->
-    <transition name="saveMenu">
+    <transition name="saveMenu" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#SiteNavigation"
                     in-map="{siteId:siteId, navigationId:navigationId, expectedRevision:expectedRevision, name:name}"/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SiteNavigation#e2zvs -->
-    <transition name="saveItem">
+    <transition name="saveItem" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#SiteNavigation"
                     in-map="{siteId:siteId, navigationId:navigationId, expectedRevision:expectedRevision,
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SiteNavigation#e2zvs -->
-    <transition name="removeItem">
+    <transition name="removeItem" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#SiteNavigation"
                     in-map="{siteId:siteId, navigationId:navigationId, expectedRevision:expectedRevision, removeItemId:itemId}"/>
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SiteNavigation#e2zvs -->
-    <transition name="moveItem">
+    <transition name="moveItem" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#SiteNavigation"
                     in-map="{siteId:siteId, navigationId:navigationId, expectedRevision:expectedRevision, moveItemId:itemId, direction:direction}"/>
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SiteNavigation#es4du -->
-    <transition name="publishNavigation">
+    <transition name="publishNavigation" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.publish#SiteNavigation" out-map="published"
                     in-map="{siteId:siteId, navigationId:(redirectId ? null : navigationId), redirectId:(redirectId || null),
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SiteNavigation#euhye -->
-    <transition name="saveRedirect">
+    <transition name="saveRedirect" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#SiteNavigation"
                     in-map="{siteId:siteId, redirect:{redirectId:(redirectId || null), expectedRevision:(expectedRevision ?? null), oldPath:oldPath,
@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SiteNavigation#euhye -->
-    <transition name="removeRedirect">
+    <transition name="removeRedirect" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#SiteNavigation" in-map="{siteId:siteId, removeRedirectId:redirectId}"/>
         </actions>

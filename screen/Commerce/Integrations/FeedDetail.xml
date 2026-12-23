@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="feedBuildId"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- hemp: mr-boss:outline/ProductFeeds#ers7p -->
-    <transition name="saveFeed">
+    <transition name="saveFeed" method="post">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.store#StoreFeed" out-map="saved"
                     in-map="{productStoreFeedId:productStoreFeedId, expectedRevision:expectedRevision, feedName:feedName, feedKey:feedKey,
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductFeeds#ers7p -->
-    <transition name="endFeed">
+    <transition name="endFeed" method="post">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.store#StoreFeed"
                     in-map="{productStoreFeedId:productStoreFeedId, expectedRevision:expectedRevision, ended:'Y', changeReason:(changeReason || null)}"/>
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductFeeds#er0h8 -->
-    <transition name="buildFeed">
+    <transition name="buildFeed" method="post">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.build#StoreFeed" out-map="built" in-map="{productStoreFeedId:productStoreFeedId}"/>
             <if condition="!ec.message.hasError()">
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductFeeds#e2uqf -->
-    <transition name="publishFeed">
+    <transition name="publishFeed" method="post">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.publish#StoreFeed" out-map="published"
                     in-map="{productStoreFeedId:productStoreFeedId, feedBuildId:feedBuildId, expectedRevision:expectedRevision, operationKey:operationKey}"/>
