@@ -549,7 +549,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.message.pushErrors()
                     try {
                         const cmp = ec.service.sync().name('org.moqui.git.GitServices.get#GitCompare').parameters({repositoryId, base: 'refs/heads/' + defaultBranch,
-                            head: ref.refName}).call() || {}
+                            head: ref.refName, withFiles: false}).call() || {}
                         if (!ec.message.hasError()) { row.aheadBy = cmp.aheadBy ?? null; row.behindBy = cmp.behindBy ?? null }
                     } catch (err) { ec.logger.warn(`Branch ${ref.shortName} of ${repositoryId}: not compared: ${err}`) }
                     finally { ec.message.clearErrors(); ec.message.popErrors() }
@@ -1962,7 +1962,7 @@ along with this software (see the LICENSE.md file). If not, see
                         ec.message.pushErrors()
                         try {
                             const cmp = ec.service.sync().name('org.moqui.git.GitServices.get#GitCompare').parameters({repositoryId: link.repositoryId,
-                                base: 'refs/heads/' + (defaults[link.repositoryId] || 'main'), head: link.refName}).call() || {}
+                                base: 'refs/heads/' + (defaults[link.repositoryId] || 'main'), head: link.refName, withFiles: false}).call() || {}
                             if (!ec.message.hasError()) { row.aheadBy = cmp.aheadBy ?? null; row.behindBy = cmp.behindBy ?? null }
                         } catch (err) { ec.logger.warn(`Development of ${workEffortId}: ${name} not compared: ${err}`) }
                         finally { ec.message.clearErrors(); ec.message.popErrors() }
