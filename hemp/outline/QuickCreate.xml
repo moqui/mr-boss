@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/QuickCreate.xml#QuickTask"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createTask:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createTask:post"/>
         </element>
         <element id="em87t" kind="form" label="Activity">
             <interaction>a call, an email, a to-do or a meeting planned on the record; there is none without a
@@ -38,14 +38,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#ai3fj"/>
             <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/QuickCreate.xml#QuickActivity"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createActivity:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createActivity:post"/>
         </element>
         <element id="ewgsc" kind="form" label="Event">
             <interaction>name, begin and end, the calendar and who is to come</interaction>
             <response>the event is in the calendar, and those named are invited</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/QuickCreate.xml#QuickEvent"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createEvent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createEvent:post"/>
         </element>
         <element id="e5lb9" kind="form" label="Note">
             <response>with a record, the note joins what was said about it, for those who may read it; without one
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/KeepOwnOffice#a3v29"/>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/QuickCreate.xml#QuickNote"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createNote:post"/>
         </element>
         <element id="edvk7" kind="form" label="Contact">
             <interaction>a person or an organization, with email, phone and the contact book</interaction>
@@ -61,13 +61,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageParties#a9viu"/>
             <link type="designs" ref="mr-mantle:story/ManageParties#a1qye"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/QuickCreate.xml#QuickContact"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createContact:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createContact:post"/>
         </element>
         <element id="eu5ix" kind="form" label="Request">
             <interaction>what is asked for, its type, urgency and customer</interaction>
             <link type="designs" ref="story/StartTheDay#ai3fj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/QuickCreate.xml#QuickRequest"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/QuickCreate.xml#createRequest:post"/>
         </element>
     </section>
 </screen-outline>

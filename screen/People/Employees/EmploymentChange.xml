@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- the draft given up: discarded, and the wizard starts again -->
     <!-- hemp: mr-boss:outline/EmploymentChange#e3v5r -->
-    <transition name="discardDraft">
+    <transition name="discardDraft" method="post">
         <actions>
             <if condition="changeDraftId">
                 <service-call name="mantle.humanres.PeopleServices.delete#EmploymentDraft" in-map="{employmentDraftId:changeDraftId}"/>

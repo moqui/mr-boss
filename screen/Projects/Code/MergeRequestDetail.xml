@@ -41,10 +41,10 @@ along with this software (see the LICENSE.md file). If not, see
 
     <subscreens default-item="Overview"/>
 
-    <transition name="mergeRequests"><default-response url="../MergeRequests"/></transition>
-    <transition name="repositoryDetail"><default-response url="../RepositoryDetail"/></transition>
+    <transition name="mergeRequests" method="get"><default-response url="../MergeRequests"/></transition>
+    <transition name="repositoryDetail" method="get"><default-response url="../RepositoryDetail"/></transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#ek0i0 -->
-    <transition name="markReady">
+    <transition name="markReady" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.update#MergeRequestInfo" out-map="updateOut" in-map="{mergeRequestId:mergeRequestId, draft:(draft || 'N')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(updateOut.message, 'success')</script></if>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#ek0i0 -->
-    <transition name="editMergeRequest">
+    <transition name="editMergeRequest" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.update#MergeRequestInfo" out-map="updateOut" in-map="{mergeRequestId:mergeRequestId, title:title,
                     description:(description || ''), targetRef:targetRef}"/>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#ek0i0 -->
-    <transition name="addReviewers">
+    <transition name="addReviewers" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.set#MergeRequestReviewersBoss" out-map="reviewersOut" in-map="{mergeRequestId:mergeRequestId, addUserIds:addUserIds}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(reviewersOut.message, 'success')</script></if>
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#e3twj -->
-    <transition name="submitReview">
+    <transition name="submitReview" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.submit#Review" out-map="reviewOut" in-map="{mergeRequestId:mergeRequestId, decision:decision, note:note}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(reviewOut.message, 'success')</script></if>
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#ek0i0 -->
-    <transition name="closeMergeRequest">
+    <transition name="closeMergeRequest" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.close#MergeRequestBoss" out-map="closeOut" in-map="{mergeRequestId:mergeRequestId, reopen:(reopen == 'Y')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(closeOut.message, 'success')</script></if>
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#el6fa -->
-    <transition name="mergeMergeRequest">
+    <transition name="mergeMergeRequest" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.merge#MergeRequestBoss" out-map="mergeOut" in-map="{mergeRequestId:mergeRequestId, mergeMethodEnumId:mergeMethodEnumId,
                     commitMessage:commitMessage, deleteSourceBranch:(deleteSourceBranch || 'N')}"/>

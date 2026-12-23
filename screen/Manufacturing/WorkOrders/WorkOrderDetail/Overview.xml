@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Overview" default-menu-index="1">
     <parameter name="workEffortId"/>
     <!-- hemp: mr-boss:outline/WorkOrderRecord#e4g2l -->
-    <transition name="storeHeader">
+    <transition name="storeHeader" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="mantle.work.ProductionServices.store#ProductionOrder" out-map="stored"
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/WorkOrderRecord#ekeim -->
-    <transition name="storeEquipment">
+    <transition name="storeEquipment" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/WorkOrderRecord#ekeim -->
-    <transition name="storeParty">
+    <transition name="storeParty" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <if condition="remove == 'true' &amp;&amp; !workEffortPartyId"><return error="true" message="Choose an assignment to end"/></if>

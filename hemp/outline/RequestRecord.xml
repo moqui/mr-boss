@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                 own page</response>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="designs" ref="mr-mantle:story/HandleRequests#ay8t0"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#changeStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#changeStatus:post"/>
         </element>
         <element id="ejyoo" kind="form" label="Edit, Reassign">
             <interaction>what is asked for, its type, priority and day; for whom, in which project and who takes
@@ -48,17 +48,17 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#RequestHeader"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#AssignRequest"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#SetProject"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#updateRequest:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#reassign:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#saveRequest:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#triage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#updateRequest:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#reassign:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#saveRequest:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#triage:post"/>
         </element>
         <element id="eki22" kind="form" label="Resolve">
             <interaction>completed or cancelled, with how it was resolved and a note</interaction>
             <response>who asked reads it on the conversation</response>
             <link type="designs" ref="mr-mantle:story/HandleRequests#a9ts1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#ResolveRequest"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#resolve:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#resolve:post"/>
         </element>
     </section>
     <section id="sysiw" title="Overview">
@@ -73,8 +73,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#RequestLinkRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#RequestDetails"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#ProjectRequestPeople"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#linkRecord:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#unlinkRecord:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#linkRecord:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#unlinkRecord:post"/>
         </element>
         <element id="ec3qh" kind="form" label="Comment">
             <interaction>a comment written; an answer to someone outside goes by email</interaction>
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
             <link type="target" ref="outline/RecordParts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#RequestComment"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#addComment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#addComment:post"/>
         </element>
     </section>
     <section id="s5lb7" title="Work">
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#NewRequestTask"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#RequestTasks"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#addTask:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#addTask:post"/>
         </element>
         <element id="evgi8" kind="form" label="Make work item, Link work item">
             <interaction>a work item made from the request in a project, or one that is there linked</interaction>
@@ -103,16 +103,16 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#MakeWorkItem"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#LinkWorkItem"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#RequestWork"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#makeWorkItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#linkWorkItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#unlinkWorkItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#makeWorkItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#linkWorkItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#unlinkWorkItem:post"/>
         </element>
         <element id="eb0fy" kind="form" label="Convert to project">
             <interaction>the name and the key of the project</interaction>
             <response>the project has the customer as its client</response>
             <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RequestDetail.xml#ConvertToProject"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#convertToProject:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RequestDetail.xml#convertToProject:post"/>
         </element>
         <element id="e5z4o" kind="table" label="Items">
             <shows>what is to be bought, quoted or taken from stock, with the day it is needed and how far it is</shows>

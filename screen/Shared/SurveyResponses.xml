@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="publicationId"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- hemp: mr-boss:outline/SurveyResponses#evyne -->
-    <transition name="findResponses">
+    <transition name="findResponses" method="get">
         <default-response url="."><parameter name="formId"/><parameter name="periodId"/><parameter name="requestCategoryId"/>
             <parameter name="teamPartyId"/><parameter name="customerPartyId"/><parameter name="score"/>
             <parameter name="statusId"/><parameter name="publicationId"/></default-response>

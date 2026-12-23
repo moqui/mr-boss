@@ -119,7 +119,10 @@ function invoke(service, parameters = {}) {
 function page(path, parameters = {}, mode = "qvt") {
     const renderer = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Manufacturing.xml").renderMode(mode)
     if (mode === "qvt") renderer.withStaticData()
-    const result = renderer.render(path, Object.assign({lastStandalone: "-2"}, parameters), null)
+    const values = Object.assign({lastStandalone: "-2"}, parameters)
+    let result = renderer.render(path, values, null)
+    // a transition that takes only a POST refuses a GET and runs nothing (405): it is sent as its form sends it
+    if (result.status === 405) result = renderer.render(path, values, "post")
     const output = String(result.output || "")
     const failed = output.match(/(Error rendering|Exception in render)[^\n<]*/g) || []
     const errors = Array.from(result.errorMessages || []).concat(failed)

@@ -180,12 +180,12 @@ feature("a recovery key's holders and the recovery groups are not told to a user
     }
 })
 
-feature("the recovery register answers the holder and group pickers' POST searches", {
+feature("the recovery register answers the holder and group pickers' searches", {
     when() {
         login("admin.access")
         const lookup = (transition, parameters) => {
             const response = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml")
-                .render("Security/RecoveryKeys/" + transition, parameters, "post")
+                .render("Security/RecoveryKeys/" + transition, parameters, "get")
             return {status: response.status, output: String(response.output || "").trim()}
         }
         return {people: lookup("userChoices", {holders: "true", term: "vault"}), groups: lookup("groupChoices", {term: "vault"})}

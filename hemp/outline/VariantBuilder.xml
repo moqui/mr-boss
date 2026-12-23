@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#VariantCombinations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#GenerateSelection"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#GeneratePageSelection"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#generate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#generate:post"/>
         </element>
         <element id="e8s9v" kind="form" label="Results and durable operations">
             <shows>the result of each combination</shows>
@@ -49,8 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#QueuePageSelection"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#ResumeOperation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#VariantResults"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#queue:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#run:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#queue:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/VariantBuilderTui.xml#run:post"/>
         </element>
     </section>
 </screen-outline>

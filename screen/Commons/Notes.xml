@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <transition name="searchRecords" read-only="true">
+    <transition name="searchRecords" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.search#LinkRecords').parameter('term', term || '').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? [] : (out.optionList || []))
@@ -100,7 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== Writes ========== -->
 
     <!-- hemp: mr-boss:outline/Notes#ed2sr -->
-    <transition name="createNote">
+    <transition name="createNote" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.create#Note').parameters({title: title || null, pageText: pageText || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {wikiPageId: out.wikiPageId, pagePath: out.pagePath})
@@ -109,7 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a save of the editor: on idle (no note) or a named version (versionNote) -->
     <!-- hemp: mr-boss:outline/Notes#ed2sr -->
-    <transition name="saveNote">
+    <transition name="saveNote" method="post">
         <actions><script><![CDATA[
             const page = ec.service.sync().name('ironstone.commons.KnowledgeServices.get#PageRef').parameters({wikiPageId: wikiPageId || '', need: 'update'}).call()
             if (!ec.message.hasError() && !page?.isMyNotes) ec.message.addError(ec.l10n.localize('Note not found'))
@@ -123,7 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Notes#ejnn2 -->
-    <transition name="setTags">
+    <transition name="setTags" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.set#PageTags').parameters({wikiPageId: wikiPageId || '', tags: tags || ''}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {tagList: out.tagList})
@@ -131,7 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Notes#ejnn2 -->
-    <transition name="setPinned">
+    <transition name="setPinned" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.set#PagePinned').parameters({wikiPageId: wikiPageId || '',
                 pinned: String(pinned) === 'true'}).call()
@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Notes#ed2sr -->
-    <transition name="deleteNote">
+    <transition name="deleteNote" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.KnowledgeServices.delete#Page').parameter('wikiPageId', wikiPageId || '').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: ec.l10n.localize('Note deleted')}]})
@@ -149,7 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Move to a space: the note becomes a page there, with its history (replayed into a git space) -->
     <!-- hemp: mr-boss:outline/Notes#ec6p8 -->
-    <transition name="moveNote">
+    <transition name="moveNote" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.move#Page').parameters({wikiPageId: wikiPageId || '',
                 toWikiSpaceId: toWikiSpaceId || '', toParentPath: toParentPath || '', toPageName: toPageName || null, versionNote: versionNote || null}).call()
@@ -161,7 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Notes#ewqd3 -->
-    <transition name="restoreVersion">
+    <transition name="restoreVersion" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.KnowledgeServices.restore#Version').parameters({wikiPageId: wikiPageId || '',
                 versionName: versionName || ''}).call()
@@ -171,7 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Notes#ew8vu -->
-    <transition name="linkRecord">
+    <transition name="linkRecord" method="post">
         <actions><script><![CDATA[
             // the drop-down's value is entity|id
             const value = String(record || '')
@@ -185,7 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Notes#ew8vu -->
-    <transition name="unlinkRecord">
+    <transition name="unlinkRecord" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.KnowledgeServices.unlink#PageRecord').parameters({wikiPageId: wikiPageId || '',
                 recordEntityName: recordEntityName || '', recordId: recordId || ''}).call()

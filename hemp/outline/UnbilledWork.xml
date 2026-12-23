@@ -34,13 +34,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
             <link type="target" ref="outline/InvoiceRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Unbilled/CreateInvoice.xml#CreateProjectInvoice"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Unbilled/CreateInvoice.xml#createInvoice:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Unbilled/CreateInvoice.xml#createInvoice:post"/>
         </element>
         <element id="e6ven" kind="table" label="Milestones due">
             <shows>shares of an order that are due because their milestone is reached</shows>
             <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Billing/Unbilled.xml#MilestonesDueList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Unbilled.xml#invoiceMilestone:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Billing/Unbilled.xml#invoiceMilestone:post"/>
         </element>
     </section>
 </screen-outline>

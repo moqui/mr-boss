@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
                 order</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#CloseReview"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#requestReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#requestReview:post"/>
         </element>
         <element id="e46zj" kind="link" label="Cost close">
             <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>

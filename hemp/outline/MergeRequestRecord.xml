@@ -30,10 +30,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#LinkMergeRequestItem"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#MergeRequestReviewers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#OverviewAddReviewers"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#linkItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#unlinkItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#addReviewers:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#removeReviewer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#linkItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#unlinkItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#addReviewers:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#removeReviewer:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Commits.xml#MergeRequestCommits"/>
         </element>
         <element id="e5y2j" kind="table" label="Changes">
@@ -41,15 +41,15 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a line commented on, an answer given, a thread resolved; a file marked as viewed</interaction>
             <link type="designs" ref="framework:story/GitHosting#ai69z"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#changes:get"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#comment:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#resolveThread:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#comment:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#resolveThread:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#ChangesTuiFiles"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#ChangesTuiLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#ChangesTuiCommentForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#ChangesTuiReplyForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#ChangesTuiThreads"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#comment:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#resolveThread:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#comment:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/ChangesTui.xml#resolveThread:post"/>
         </element>
         <element id="e3twj" kind="form" label="Submit review">
             <interaction>approved, changes asked for, or only a comment</interaction>
@@ -57,8 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
                 or ask for changes</response>
             <link type="designs" ref="framework:story/GitHosting#ai69z"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#SubmitReview"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#submitReview:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#submitReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#submitReview:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Changes.xml#submitReview:post"/>
         </element>
         <element id="el6fa" kind="form" label="Merge">
             <shows>the checks, the approvals given of those needed, and what still stands in the way</shows>
@@ -67,9 +67,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/GitHosting#ae8yh"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#MergeBox"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#MergeChecks"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#mergeMergeRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail/Overview.xml#mergeMergeRequest:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#MergeHeader"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#mergeMergeRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#mergeMergeRequest:post"/>
         </element>
         <element id="ek0i0" kind="form" label="Edit, Add reviewers, Mark ready, Close, Reopen">
             <response>by its author or who may push to the repository; a draft cannot be merged until it is marked
@@ -78,10 +78,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#EditMergeRequest"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#AddReviewers"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#editMergeRequest:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#addReviewers:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#markReady:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#closeMergeRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#editMergeRequest:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#addReviewers:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#markReady:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequestDetail.xml#closeMergeRequest:post"/>
         </element>
     </section>
 </screen-outline>

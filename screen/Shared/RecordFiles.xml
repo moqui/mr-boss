@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- add files (contentFile, one or several), with a type and a description -->
     <!-- hemp: mr-boss:outline/RecordParts#ew29g -->
-    <transition name="upload">
+    <transition name="upload" method="post">
         <actions><script><![CDATA[
             // a client contact adds files to a request it sees (ironstone.client.ClientServices, impl-projects.md P10b); nothing else
             const forClient = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#ew29g -->
-    <transition name="remove">
+    <transition name="remove" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.remove#RecordFile').parameters({recordEntityName: recordEntity,
                 recordId: recordId, contentKey: contentKey}).call()
@@ -139,7 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#e8del -->
-    <transition name="uploadVersion">
+    <transition name="uploadVersion" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.upload#RecordFileVersion').parameters({recordEntityName: recordEntity,
                 recordId: recordId, drivePath: drivePath || '', contentFile: contentFile || null, versionNote: versionNote || null}).call()
@@ -148,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#e8del -->
-    <transition name="restoreVersion">
+    <transition name="restoreVersion" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.restore#RecordFileVersion').parameters({recordEntityName: recordEntity,
                 recordId: recordId, drivePath: drivePath || '', versionName: versionName || ''}).call()
@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- files picked in Files, copied to the record -->
     <!-- hemp: mr-boss:outline/RecordParts#ew29g -->
-    <transition name="addFromFiles">
+    <transition name="addFromFiles" method="post">
         <actions><script><![CDATA[
             let items = []
             try { items = JSON.parse(itemsJson || '[]') } catch (err) { items = [] }

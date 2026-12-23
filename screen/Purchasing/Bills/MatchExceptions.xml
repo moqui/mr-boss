@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- ReevaluateMatch: the selected bills (selectedIds), a result per bill -->
     <!-- hemp: mr-boss:outline/SupplierBills#etvuc -->
-    <transition name="reevaluate">
+    <transition name="reevaluate" method="post">
         <actions>
             <service-call name="ironstone.purchasing.BillServices.reevaluate#Matches" out-map="evaluated"
                     in-map="{appRoot:appRoot, invoiceIds:selectedIds}"/>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- RequestHoldRelease: the hold's bill is one the user may work with; Accounting's service checks the permission and
         the organization again -->
     <!-- hemp: mr-boss:outline/SupplierBills#etvuc -->
-    <transition name="requestRelease">
+    <transition name="requestRelease" method="post">
         <actions>
             <entity-find-one entity-name="mantle.account.invoice.InvoiceHold" value-field="hold" disable-authz="true"/>
             <if condition="hold == null"><return error="true" message="The hold is not available"/></if>
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- LegacyMatches: link the bills of the preview from their evidence, each bill on its own -->
     <!-- hemp: mr-boss:outline/SupplierBills#epvrf -->
-    <transition name="linkLegacyBills">
+    <transition name="linkLegacyBills" method="post">
         <actions>
             <!-- the bill dates (a date-period); a day that does not read refuses the backfill rather than widen it to every
                 bill -->

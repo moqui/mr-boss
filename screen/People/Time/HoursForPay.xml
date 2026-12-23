@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the period prepared, or previewed: each employment on its own, a block named and the rest going on -->
     <!-- hemp: mr-boss:outline/PayrollInputs#ev2r3 -->
-    <transition name="prepareInputs">
+    <transition name="prepareInputs" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.prepare#Inputs" out-map="prepared"
                     in-map="{payrollGroupId:payrollGroupId, timePeriodId:timePeriodId,
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the hours or pieces of a day payroll resolves: an adjustment waiting for a payroll approver -->
     <!-- hemp: mr-boss:outline/PayrollInputs#e2mdz -->
-    <transition name="resolveInput">
+    <transition name="resolveInput" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.store#Adjustment" out-map="stored"
                     in-map="{partyRelationshipId:partyRelationshipId, inputTypeEnumId:(inputTypeEnumId || 'PitWorked'), inputDate:(inputDate || null),

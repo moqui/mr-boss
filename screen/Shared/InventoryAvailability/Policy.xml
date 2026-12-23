@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     
 
     <!-- hemp: mr-boss:outline/ProductStock#effyr -->
-    <transition name="stockPolicy">
+    <transition name="stockPolicy" method="post">
         <actions>
             <service-call name="ironstone.products.InventoryServices.store#FacilityPolicy" in-map="context"/>
         </actions>
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductStock#epc8w -->
-    <transition name="trackingPolicy">
+    <transition name="trackingPolicy" method="post">
         <actions>
             <service-call name="ironstone.products.InventoryServices.store#TrackingPolicy" in-map="context"/>
         </actions>

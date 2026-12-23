@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/Acknowledgements mr-boss:outline/PurchaseOrderChange -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="startRevision">
+    <transition name="startRevision" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the supplier's response: one promised date for every line, or none; a line's own promise is linePromise -->
-    <transition name="recordAcknowledgement">
+    <transition name="recordAcknowledgement" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="linePromise">
+    <transition name="linePromise" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- one order (OrderDetail: orderId) or the selected ones (Acknowledgements: selectedIds), a result per order; Mantle checks
         each order's organization and names the ones it refuses -->
-    <transition name="sendReminders">
+    <transition name="sendReminders" method="post">
         <actions>
             <if condition="orderId">
                 <service-call name="ironstone.purchasing.AccessServices.check#Record"

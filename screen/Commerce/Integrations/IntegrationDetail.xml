@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="term"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- hemp: mr-boss:outline/StoreIntegrations#eyd68 -->
-    <transition name="saveBinding">
+    <transition name="saveBinding" method="post">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.store#StoreIntegration" out-map="saved"
                     in-map="{systemMessageRemoteId:systemMessageRemoteId, description:description, enabled:enabled,
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="systemMessageRemoteId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/StoreIntegrations#eyd68 -->
-    <transition name="saveMapping">
+    <transition name="saveMapping" method="post">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.store#StoreIntegration" out-map="saved"
                     in-map="{systemMessageRemoteId:systemMessageRemoteId, mappingVersion:(mappingVersion || null),
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="systemMessageRemoteId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/StoreIntegrations#ep00g -->
-    <transition name="retryMessages">
+    <transition name="retryMessages" method="post">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.retry#StoreMessages" out-map="retried"
                     in-map="{systemMessageRemoteId:systemMessageRemoteId, systemMessageIds:(systemMessageIds || null),

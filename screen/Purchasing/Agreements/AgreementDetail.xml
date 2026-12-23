@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <transition-include name="releaseAgreement" location="component://mr-boss/template/PurchasingAgreementRelease.xml"/>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
-    <transition name="updateAgreement">
+    <transition name="updateAgreement" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
-    <transition name="storeItem">
+    <transition name="storeItem" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
-    <transition name="endItem">
+    <transition name="endItem" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
-    <transition name="storeTerm">
+    <transition name="storeTerm" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#ebdq5 -->
-    <transition name="endTerm">
+    <transition name="endTerm" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
@@ -104,7 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
-    <transition name="storeSigner">
+    <transition name="storeSigner" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#el9fu -->
-    <transition name="submitAgreement">
+    <transition name="submitAgreement" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
@@ -128,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#el9fu -->
-    <transition name="decideAgreement">
+    <transition name="decideAgreement" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'approve'}"/>
@@ -142,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#exygb -->
-    <transition name="changeStatus">
+    <transition name="changeStatus" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
@@ -153,7 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#edkj0 -->
-    <transition name="newFromTemplate">
+    <transition name="newFromTemplate" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>
@@ -169,7 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the print as of a time: a link form back to the agreement with the time, whose page then offers the PDF -->
     <!-- hemp: mr-boss:outline/PurchasingAgreement#exygb -->
-    <transition name="asOf">
+    <transition name="asOf" method="get">
         <default-response url=".">
             <parameter name="agreementId"/>
             <parameter name="printAsOf"/>
@@ -210,7 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#ei0ov -->
-    <transition name="uploadFile">
+    <transition name="uploadFile" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'agreement', recordId:agreementId, capability:'buy'}"/>

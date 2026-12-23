@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="appName"/>
 
     <!-- hemp: mr-boss:outline/NotificationCenter#eefp7 -->
-    <transition name="openNotification">
+    <transition name="openNotification" method="post">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CommonsServices.open#Notification').parameters({notificationMessageId: notificationMessageId}).call()
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the terminal's title: the center's post that reads the row and opens its record under /apps -->
     <transition-include name="openRead" location="component://mr-boss/screen/Commons/Notifications.xml"/>
     <!-- hemp: mr-boss:outline/NotificationCenter#egidx -->
-    <transition name="markRead">
+    <transition name="markRead" method="post">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.CommonsServices.mark#NotificationsRead').parameters({notificationMessageId: notificationMessageId}).call()
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a reminder snoozed from its row (Easy-Wins C2-4): the user's own reminder of the task or event, sent again when the snooze ends -->
     <!-- hemp: mr-boss:outline/NotificationCenter#e9076 -->
-    <transition name="snooze">
+    <transition name="snooze" method="post">
         <parameter name="notificationMessageId" required="true"/>
         <parameter name="snoozeMinutes"/>
         <actions><script><![CDATA[
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/NotificationCenter#egidx -->
-    <transition name="markAllRead">
+    <transition name="markAllRead" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CommonsServices.mark#InboxRead').parameters({inboxEnumId: inboxEnumId || 'NinNotifications'}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {viewedCount: out.viewedCount, messageInfos: [{type: 'success',
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
-    <transition name="approve">
+    <transition name="approve" method="post">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
             ec.service.sync().name('org.moqui.ui.NotificationServices.approve#NotificationMessage').parameters({notificationMessageId: notificationMessageId}).call()
@@ -89,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/NotificationCenter#efvv0 -->
-    <transition name="refuse">
+    <transition name="refuse" method="post">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
             ec.service.sync().name('org.moqui.ui.NotificationServices.refuse#NotificationMessage')

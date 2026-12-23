@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#CreateSupplierOrganization"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#CreateSupplierPerson"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#createSupplier:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#createSupplier:post"/>
         </element>
         <element id="esfnv" kind="table" label="Is it one of these suppliers?">
             <shows>suppliers that may be the same one, before a new record is made</shows>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/QualifySuppliers#ahih2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#BulkBuyer"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#BulkCategory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#bulkChange:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#bulkChange:post"/>
         </element>
         <element id="ef22g" kind="link" label="Supplier prices, Explain price">
             <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0"/>

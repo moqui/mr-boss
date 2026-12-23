@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- a new note (Notes' createNote calls the same service), then Notes on it -->
     <!-- hemp: mr-boss:outline/Notes#ed2sr -->
-    <transition name="createNote">
+    <transition name="createNote" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.create#Note" in-map="{title:(title || null), pageText:(pageText || null)}" out-map="createOut"/>
         <default-response url="//Commons/Notes"><parameter name="wikiPageId" from="createOut.wikiPageId"/></default-response>
     </transition>

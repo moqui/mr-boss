@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>planners and supervisors only read it</response>
             <link type="designs" ref="story/SetUpApp#ayorb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Teams.xml#TeamDefaults"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Settings/Teams.xml#storeTeamDefaults:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Settings/Teams.xml#storeTeamDefaults:post"/>
         </element>
     </section>
     <section id="s0rd2" title="Lookups">
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#LookupValues"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#AddValue"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#EditValue"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#storeLookup:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#storeLookup:post"/>
         </element>
         <element id="emw5z" kind="form" label="End">
             <response>the value is no longer offered; records that hold it keep it</response>

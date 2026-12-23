@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <!-- hemp: mr-boss:outline/MethodList#e1inb -->
-    <transition name="createBom">
+    <transition name="createBom" method="post">
         <actions>
             <service-call name="mantle.product.BomServices.store#Bom"
                     in-map="{productId:newProductId, organizationPartyId:organizationPartyId, methodCode:methodCode || 'MAIN',
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MethodList#e1inb -->
-    <transition name="cloneBom">
+    <transition name="cloneBom" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{recordType:'method', recordId:sourceProductBomId, capability:'methodEdit'}"/>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MethodList#e69yl -->
-    <transition name="importLegacy">
+    <transition name="importLegacy" method="post">
         <actions>
             <service-call name="mantle.product.BomServices.import#LegacyBom"
                     in-map="{productId:legacyProductId, organizationPartyId:organizationPartyId, quantityUomId:quantityUomId,
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MethodList#e6g9g -->
-    <transition name="importCsv">
+    <transition name="importCsv" method="post">
         <actions>
             <service-call name="mantle.product.BomServices.import#BomCsv"
                     in-map="{organizationPartyId:organizationPartyId, contentFile:contentFile, csvText:csvText,

@@ -25,14 +25,14 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Sync" default-menu-index="6" menu-image="sym_o_sync" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/DeviceSync#e08vb -->
-    <transition name="createAppPassword">
+    <transition name="createAppPassword" method="post">
         <service-call name="org.moqui.impl.UserServices.create#UserAppPassword" in-map="{name:name, scope:(scope == 'ssh' ? 'ssh' : 'dav')}" out-map="passwordOut"/>
         <actions><!-- shown once, after the redirect -->
             <script>if (!ec.message.hasError()) { ec.web.sessionAttributes.newAppPassword = passwordOut.password ?? ''; ec.web.sessionAttributes.newAppPasswordName = name ?? '' }</script></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/DeviceSync#ete2v -->
-    <transition name="revokeAppPassword">
+    <transition name="revokeAppPassword" method="post">
         <service-call name="org.moqui.impl.UserServices.revoke#UserAppPassword" in-map="{appPasswordId:appPasswordId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Revoked: the device using it is signed out of sync</message></if></actions>
         <default-response url="."/>

@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/PurchaseRequests mr-boss:outline/RequestRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="purchaseRequestChoices" read-only="true">
+    <transition name="purchaseRequestChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.get#Choices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a line added or changed: only the fields the form posts, so a dialog that changes the supplier leaves the rest -->
-    <transition name="storePurchaseRequestItem">
+    <transition name="storePurchaseRequestItem" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'request', recordId:requestId}"/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="removePurchaseRequestItem">
+    <transition name="removePurchaseRequestItem" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'request', recordId:requestId}"/>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="submitPurchaseRequest">
+    <transition name="submitPurchaseRequest" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'request', recordId:requestId}"/>
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- approve or refuse the step waiting, at the revision reviewed -->
-    <transition name="decidePurchaseRequest">
+    <transition name="decidePurchaseRequest" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'request', recordId:requestId, capability:'approve'}"/>
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="cancelPurchaseRequest">
+    <transition name="cancelPurchaseRequest" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'request', recordId:requestId}"/>
@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P17 (F127): Complete an approved request with something sourced: with no reason once received in full, else
         closed with a reason; a line sourced short gives up the rest -->
-    <transition name="completePurchaseRequest">
+    <transition name="completePurchaseRequest" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'request', recordId:requestId}"/>

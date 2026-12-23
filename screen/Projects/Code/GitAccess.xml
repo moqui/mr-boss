@@ -24,25 +24,25 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Git access" default-menu-index="3" menu-image="sym_o_key" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/GitAccess#eqxvf -->
-    <transition name="createAccessToken">
+    <transition name="createAccessToken" method="post">
         <service-call name="org.moqui.impl.UserServices.create#UserAccessToken" out-map="tokenOut" in-map="{description:description, expireDays:expireDays}"/>
         <actions><script>ec.web.sessionAttributes.newAccessToken = tokenOut.accessToken ?? ''</script></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/GitAccess#eqxvf -->
-    <transition name="revokeAccessToken">
+    <transition name="revokeAccessToken" method="post">
         <service-call name="org.moqui.impl.UserServices.revoke#UserAccessToken" in-map="{loginKey:loginKey}"/>
         <actions><message type="success">Access token revoked</message></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/GitAccess#eulh4 -->
-    <transition name="addSshKey">
+    <transition name="addSshKey" method="post">
         <service-call name="org.moqui.impl.UserServices.create#UserSshKey" in-map="{publicKey:publicKey, description:description}"/>
         <actions><message type="success">SSH key added</message></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/GitAccess#eulh4 -->
-    <transition name="deleteSshKey">
+    <transition name="deleteSshKey" method="post">
         <service-call name="org.moqui.impl.UserServices.delete#UserSshKey" in-map="{sshKeyId:sshKeyId}"/>
         <actions><message type="success">SSH key removed</message></actions>
         <default-response url="."/><error-response url="."/>

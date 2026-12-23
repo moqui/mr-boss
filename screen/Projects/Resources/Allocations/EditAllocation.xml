@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="partyId"/>
 
     <!-- hemp: mr-boss:outline/TeamPlanner#ecege -->
-    <transition name="saveAllocation">
+    <transition name="saveAllocation" method="post">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.save#Allocation" out-map="saveOut" in-map="{workEffortAllocationId:(workEffortAllocationId || null),
                     workEffortId:(allocWorkEffortId || null), partyId:(partyId || null), roleTypeId:(allocRoleTypeId ?? null), skillTypeEnumId:(allocSkillTypeEnumId ?? null),
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url=".."/>
         <error-response url=".."/>
     </transition>
-    <transition name="people" read-only="true">
+    <transition name="people" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.search#AllocationPeople" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>

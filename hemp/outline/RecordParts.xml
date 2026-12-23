@@ -46,12 +46,12 @@ along with this software (see the LICENSE.md file). If not, see
                 who may not see the record is not shown it. A confidential case takes only notes</response>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="target" ref="basic-comms:outline/Compose"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#sendMessage:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#logNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#sendMessage:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#logNote:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/ChatterTui.xml#ChatterTuiNote"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/ChatterTui.xml#ChatterTuiClientMessage"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ChatterTui.xml#logNote:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ChatterTui.xml#sendClientMessage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ChatterTui.xml#logNote:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ChatterTui.xml#sendClientMessage:post"/>
         </element>
         <element id="emhp2" kind="table" label="Timeline">
             <shows>messages, notes, activities and changes, the newest first</shows>
@@ -62,10 +62,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#timeline:get"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#reply:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#editEntry:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#deleteEntry:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#unlink:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#reply:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#editEntry:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#deleteEntry:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#unlink:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/ChatterTui.xml#ChatterTuiTimeline"/>
         </element>
         <element id="er8l8" kind="button" label="Discuss">
@@ -83,10 +83,10 @@ along with this software (see the LICENSE.md file). If not, see
             <response>followers hear of new messages, notes and activities, and of changes if they asked for
                 it</response>
             <link type="designs" ref="story/WorkOnRecord#ajskw"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#follow:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#unfollow:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#addFollowers:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#searchUsers:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#follow:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#unfollow:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#addFollowers:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#searchUsers:get"/>
         </element>
         <element id="ebq18" kind="form" label="Schedule activity">
             <shows>what is planned for the record: a call, an email, a to-do or a meeting, with its day and who does
@@ -95,10 +95,10 @@ along with this software (see the LICENSE.md file). If not, see
                 what came of it, and the next one planned with that</interaction>
             <response>it is among the tasks of who is to do it; what came of it is a note on the record</response>
             <link type="designs" ref="story/WorkOnRecord#a3kjj"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#scheduleActivity:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#updateActivity:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#markDone:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#cancelActivity:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#scheduleActivity:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#updateActivity:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#markDone:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Chatter.xml#cancelActivity:post"/>
         </element>
     </section>
     <section id="scuni" title="Files">
@@ -109,9 +109,9 @@ along with this software (see the LICENSE.md file). If not, see
                 them downloaded; one removed by who added it or who may change the record</interaction>
             <response>what is removed is in the trash</response>
             <link type="designs" ref="story/WorkOnRecord#a252s"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#upload:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#addFromFiles:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#remove:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#upload:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#addFromFiles:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#remove:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#download:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#preview:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#downloadZip:get"/>
@@ -123,8 +123,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#a252s"/>
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#versions:get"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#uploadVersion:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#restoreVersion:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#uploadVersion:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RecordFiles.xml#restoreVersion:post"/>
         </element>
     </section>
 </screen-outline>

@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <!-- the facility's identity and contact (Mantle's store#Facility checks FACILITY_EDIT, the owner and the parent cycle) -->
     <!-- hemp: mr-boss:outline/FacilityRecord#e8gy2 -->
-    <transition name="updateFacility">
+    <transition name="updateFacility" method="post">
         <actions>
             <!-- the mounting app's own record check (impl-maintenance F22): Maintenance's under Maintenance, Warehouse's otherwise -->
             <if condition="appRoot == 'Maintenance'"><then>

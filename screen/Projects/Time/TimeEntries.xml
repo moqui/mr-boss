@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- the bulk changes: selectedIds (a comma list), the change and its value; keep is the list's state -->
     <!-- hemp: mr-boss:outline/TimeEntries#ebrud -->
-    <transition name="bulkAction">
+    <transition name="bulkAction" method="post">
         <actions>
             <service-call name="ironstone.projects.TimeServices.bulk#TimeEntries" out-map="bulkOut" in-map="{action:bulk, selectedIds:(selectedIds || ''), value:(value ?? null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(bulkOut.message, bulkOut.failedCount ? 'warning' : 'success')</script></if>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- ProjectTime's Update rates, for a manager of the project who manages money -->
     <!-- hemp: mr-boss:outline/TimeEntries#egeb5 -->
-    <transition name="updateRates">
+    <transition name="updateRates" method="post">
         <actions>
             <service-call name="ironstone.projects.TimeServices.update#ProjectRates" out-map="ratesOut"
                     in-map="{workEffortId:(ec.context.get('projectTabId') || workEffortId || '')}"/>
@@ -87,14 +87,14 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the work items the user logs time on (EditEntry, the move and the find) -->
-    <transition name="itemOptions" read-only="true">
+    <transition name="itemOptions" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.projects.TimeServices.search#TimeItems" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="import"><default-response url="//${appRoot == 'People' ? 'People' : 'Projects'}/Time/Import"/></transition>
+    <transition name="import" method="get"><default-response url="//${appRoot == 'People' ? 'People' : 'Projects'}/Time/Import"/></transition>
 
     <actions>
         <script><![CDATA[

@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/MaintenanceOrder mr-boss:outline/MaintenanceOrderFacts mr-boss:outline/MaintenanceRequests mr-boss:outline/MaintenanceTimeAndCost mr-boss:outline/NewMaintenanceWork -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="createWorkOrder">
+    <transition name="createWorkOrder" method="post">
         <actions>
             <service-call name="mantle.work.MaintenanceServices.create#MaintenanceWorkOrder" out-map="created"
                     in-map="{assetId:(targetKind == 'facility' ? null : assetId), facilityId:(targetKind == 'facility' ? facilityId : null),
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="adoptRecord">
+    <transition name="adoptRecord" method="post">
         <actions>
             <service-call name="mantle.work.MaintenanceServices.adopt#MaintenanceRecord" out-map="adopted"
                     in-map="{assetMaintenanceId:assetMaintenanceId}"/>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="lifecycleAction">
+    <transition name="lifecycleAction" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>
@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId"/>
         </error-response>
     </transition>
-    <transition name="storeWorkOrder">
+    <transition name="storeWorkOrder" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>
@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId"/>
         </error-response>
     </transition>
-    <transition name="scheduleWorkOrder">
+    <transition name="scheduleWorkOrder" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>
@@ -144,7 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId"/>
         </error-response>
     </transition>
-    <transition name="startTimer">
+    <transition name="startTimer" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>
@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId"/>
         </error-response>
     </transition>
-    <transition name="stopTimer">
+    <transition name="stopTimer" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>
@@ -172,7 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId"/>
         </error-response>
     </transition>
-    <transition name="recordTime">
+    <transition name="recordTime" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>

@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Shares" default-menu-index="2" menu-image="sym_o_folder_shared" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/Shares#ejtbd -->
-    <transition name="answerShare">
+    <transition name="answerShare" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name(answer === 'decline' ? 'org.moqui.resource.FileServices.decline#Share' : 'org.moqui.resource.FileServices.accept#Share')
                     .parameter('shareId', shareId || '').call()
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Shares#exbvc -->
-    <transition name="revokeShare">
+    <transition name="revokeShare" method="post">
         <service-call name="org.moqui.resource.FileServices.revoke#Share" in-map="{shareId:shareId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Sharing ended</message></if></actions>
         <default-response url="."/>

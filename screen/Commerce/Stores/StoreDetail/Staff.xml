@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Staff" default-menu-index="4">
     <transition-include name="storeOptions" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- hemp: mr-boss:outline/StoreParts#e0e91 -->
-    <transition name="saveStaff">
+    <transition name="saveStaff" method="post">
         <actions>
             <if condition="end == 'Y' &amp;&amp; !productStorePartyId"><return error="true" message="Select the assignment to end"/></if>
             <service-call name="mantle.product.StoreAdminServices.store#StoreParty"

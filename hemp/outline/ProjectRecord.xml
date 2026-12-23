@@ -31,9 +31,9 @@ along with this software (see the LICENSE.md file). If not, see
                 follow it</response>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="designs" ref="story/WorkOnRecord#ajskw"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#changeStatus:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#follow:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#unfollow:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#changeStatus:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#follow:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#unfollow:post"/>
         </element>
         <element id="eg7kg" kind="form" label="Post update">
             <interaction>on track, at risk or off track, how far it is, and what was done and comes next</interaction>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#amed2"/>
             <link type="designs" ref="story/FollowProjects#ayp8w"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#PostUpdate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#postUpdate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#postUpdate:post"/>
         </element>
         <element id="ek93c" kind="form" label="Clone, Save as template">
             <response>work items, members and settings are copied, the work back in planning and without days</response>
@@ -49,8 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#CloneProject"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#SaveAsTemplate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#cloneProject:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#saveAsTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#cloneProject:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#saveAsTemplate:post"/>
         </element>
         <element id="eiy9u" kind="link" label="Print status report">
             <shows>health, milestones and work by state on paper; hours and budget only for who manages it</shows>
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#Members"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#RepositoriesBox"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#RecentActivity"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#saveDescription:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#saveDescription:post"/>
         </element>
         <element id="elos8" kind="table" label="Requirements">
             <shows>what the project must meet, such as a standard, and the work items that see to each</shows>

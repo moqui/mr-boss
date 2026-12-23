@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- a change of the offered list: offer or stop offering a type, move it up or down, or its icon -->
     <!-- hemp: mr-boss:outline/WorkItemSettings#ey4kt -->
-    <transition name="changeType">
+    <transition name="changeType" method="post">
         <actions><script><![CDATA[
             const info = ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').call() || {}
             const offered = Array.from(info.offeredList || []).map((row) => row.enumId)
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemSettings#ey4kt -->
-    <transition name="createType">
+    <transition name="createType" method="post">
         <service-call name="ironstone.projects.ProjectServices.create#WorkItemType" in-map="{label:label, icon:icon}" out-map="typeOut"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(typeOut.message, 'success')</script></if></actions>
         <default-response url="."/>

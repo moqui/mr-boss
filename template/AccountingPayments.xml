@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/AccountingHome mr-boss:outline/BetweenOrganizations mr-boss:outline/PaymentRecord mr-boss:outline/PaymentReview mr-boss:outline/Payments mr-boss:outline/SettlementWorkbench -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="savePaymentDraft">
+    <transition name="savePaymentDraft" method="post">
         <actions>
             <service-call name="ironstone.accounting.PaymentScreenServices.save#PaymentDraft" in-map="context"
                     out-map="savedPayment"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="${sharedLinks['Payments/PaymentDetail']}"/>
         <error-response url="."/>
     </transition>
-    <transition name="previewGatewayAction">
+    <transition name="previewGatewayAction" method="post">
         <actions>
             <service-call name="ironstone.accounting.PaymentScreenServices.preview#PaymentGatewayAction" in-map="context"
                     out-map="gatewayPreview"/>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="${sharedLinks['Payments/PaymentDetail']}/Review"/>
         <error-response url="."/>
     </transition>
-    <transition name="previewInternalTransfer">
+    <transition name="previewInternalTransfer" method="post">
         <actions>
             <service-call name="ironstone.accounting.PaymentScreenServices.preview#InternalTransfer" in-map="context"
                     out-map="transferPreview"/>

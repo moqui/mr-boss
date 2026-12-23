@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="asOfDate"/>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
     <!-- hemp: mr-boss:outline/CatalogSettings#emqsv -->
-    <transition name="save">
+    <transition name="save" method="post">
         <actions>
             <service-call name="mantle.product.ProductServices.store#CatalogSettings" in-map="{organizationPartyId:organizationPartyId,productCatalogSettingId:productCatalogSettingId,expectedRevision:expectedRevision,scheduleRevision:scheduleRevision,fromDate:effectiveFromDate,changeReason:changeReason,settings:Object.fromEntries(Object.entries({defaultProductTypeEnumId:defaultProductTypeEnumId,defaultAmountUomId:defaultAmountUomId,defaultCurrencyUomId:defaultCurrencyUomId,requiredFields:requiredFields,idPolicy:idPolicy,variantsEnabled:variantsEnabled,packagingEnabled:packagingEnabled,priceListsEnabled:priceListsEnabled,allowCostSelfApproval:allowCostSelfApproval}).filter((entry) =&gt; entry[0] != 'allowCostSelfApproval' || entry[1] != null))}"/>
         </actions>

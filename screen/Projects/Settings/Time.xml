@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Time" default-menu-index="5" server-static="qvt" menu-image="sym_o_work_history" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/ProjectsSettings#e4k70 -->
-    <transition name="savePolicy">
+    <transition name="savePolicy" method="post">
         <service-call name="ironstone.projects.TimeServices.store#TimeSettings" out-map="saveOut" in-map="{weekStart:weekStart, approvers:approvers, lock:(lock || 'N'),
                 needItem:(needItem || 'N'), needComment:(needComment || 'N'), minHours:minHours, future:(future || 'N'), dayHours:dayHours, workDays:workDays,
                 remindDay:remindDay, remindHour:remindHour, required:(required || 'N')}"/>
@@ -37,14 +37,14 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsSettings#e7h61 -->
-    <transition name="changeType">
+    <transition name="changeType" method="post">
         <service-call name="ironstone.projects.TimeServices.change#WorkTypes" out-map="typeOut" in-map="{enumId:enumId, change:change, label:label}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(typeOut.message, 'success')</script></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsSettings#e7h61 -->
-    <transition name="createType">
+    <transition name="createType" method="post">
         <service-call name="ironstone.projects.TimeServices.create#WorkType" out-map="typeOut" in-map="{label:label}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(typeOut.message, 'success')</script></if></actions>
         <default-response url="."/>

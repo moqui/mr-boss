@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#Labels"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#SendAgain"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#EarlierLabels"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#labelPdf:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Shipping/Ship.xml#labelPdf:get"/>
         </element>
         <element id="ecx8z" kind="form" label="Refund">
             <response>only before the shipment leaves; it then needs a new label or tracking number</response>

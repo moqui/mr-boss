@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/ProductionCostClose#e0bpu -->
-    <transition name="postClose">
+    <transition name="postClose" method="post">
         <actions>
             <service-call name="mantle.ledger.ProductionCostServices.post#CostClose" out-map="posted"
                     in-map="{operationKey:operationKey, workEffortId:workEffortId, accountingDate:accountingDate || null,
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductionCostClose#ey0rv -->
-    <transition name="returnReview">
+    <transition name="returnReview" method="post">
         <actions>
             <service-call name="mantle.ledger.ProductionCostServices.return#CostReview"
                     in-map="{workEffortId:workEffortId, note:note}"/>

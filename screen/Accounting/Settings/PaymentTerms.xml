@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/PostingAndPaying#ezc8l -->
-    <transition name="save">
+    <transition name="save" method="post">
         <actions>
             <set field="lines" from="discountPercent ? [{portionPercent:'100', daysBasis:termValue,
                 discountPercent:discountPercent, discountDays:discountDays}] : null"/>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PostingAndPaying#ezc8l -->
-    <transition name="saveLines">
+    <transition name="saveLines" method="post">
         <actions>
             <set field="lines" from="[1, 2, 3].filter(n =&gt; context['portionPercent' + n]).map(n =&gt; ({
                 portionPercent:context['portionPercent' + n], daysBasis:context['daysBasis' + n],

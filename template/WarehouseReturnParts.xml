@@ -30,14 +30,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ReturnRecord mr-boss:outline/ShipmentRecord mr-boss:outline/WarehouseReturns -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="returnChoices" read-only="true">
+    <transition name="returnChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.ReturnServices.get#ReturnChoices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.resultList)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="newReturn">
+    <transition name="newReturn" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
             <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="addReturnItem">
+    <transition name="addReturnItem" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
             <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="requestReturn">
+    <transition name="requestReturn" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
             <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="createReturnShipment">
+    <transition name="createReturnShipment" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
             <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="receiveReturn">
+    <transition name="receiveReturn" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
             <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
@@ -180,7 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="issueSupplierReturn">
+    <transition name="issueSupplierReturn" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
             <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>
@@ -198,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="shipSupplierReturn">
+    <transition name="shipSupplierReturn" method="post">
         <actions>
             <!-- the Warehouse context only: Shared/ReturnDetail and ShipmentDetail include this in every app (P14 review C) -->
             <if condition="appRoot != 'Warehouse'"><return error="true" message="This action is Warehouse's"/></if>

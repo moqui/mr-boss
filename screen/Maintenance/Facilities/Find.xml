@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a level of the tree: the facilities inside one of the scope's (or under an unnamed node) -->
     <!-- hemp: mr-boss:outline/MaintenanceFacilities#esevo -->
-    <transition name="facilityChildren" read-only="true">
+    <transition name="facilityChildren" method="get" read-only="true">
         <actions>
             <service-call name="mantle.product.MaintenanceResourceServices.find#MaintenanceFacilities" out-map="children"
                     in-map="{parentFacilityId:parentFacilityId, pageSize:100}"/>

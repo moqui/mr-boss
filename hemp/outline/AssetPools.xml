@@ -30,21 +30,21 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/KeepStock#ac36e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml#NewPoolForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#EditPoolForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml#createPool:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#savePool:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolList.xml#createPool:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#savePool:post"/>
         </element>
         <element id="e8k2r" kind="table" label="Parties that may consume this stock">
             <interaction>a party added from a day, or ended</interaction>
             <link type="designs" ref="mr-mantle:story/KeepStock#ac36e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#PoolPartys"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#AddPartyForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#storePoolParty:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#storePoolParty:post"/>
         </element>
         <element id="e7fd9" kind="table" label="Stores that may consume this stock">
             <link type="designs" ref="mr-mantle:story/KeepStock#ac36e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#PoolStores"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#AddStoreForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#storePoolStore:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/AssetPools/PoolDetail.xml#storePoolStore:post"/>
         </element>
         <element id="ey50p" kind="table" label="Open reservations on this stock">
             <shows>the orders that hold stock of the pool, and how many of them may not any more</shows>

@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="state"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- hemp: mr-boss:outline/ProductFeeds#e458a -->
-    <transition name="createFeed">
+    <transition name="createFeed" method="post">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.store#StoreFeed" out-map="saved"
                     in-map="{productStoreId:newProductStoreId, siteId:newSiteId, feedName:feedName, feedKey:feedKey,

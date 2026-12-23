@@ -38,21 +38,21 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
             <link type="target" ref="outline/OwnTasks"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Home.xml#TasksThisWeek"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#taskDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#taskDetail:get"/>
         </element>
         <element id="epd20" kind="table" label="Requests assigned">
             <shows>the requests the user is to answer, with their status and when they are due</shows>
             <link type="designs" ref="story/StartTheDay#aji6o"/>
             <link type="target" ref="outline/OwnRequests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Home.xml#RequestsAssigned"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#requestDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#requestDetail:get"/>
         </element>
         <element id="exsxg" kind="table" label="Upcoming events">
             <shows>the events of the next seven days</shows>
             <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
             <link type="target" ref="outline/CalendarView"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Home.xml#UpcomingEvents"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#eventDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#eventDetail:get"/>
         </element>
     </section>
     <section id="sef4r" title="More">
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#aji6o"/>
             <link type="designs" ref="story/SetUpApp#atzls"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Home.xml#SetupItemList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#setSetup:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Home.xml#setSetup:post"/>
         </element>
         <element id="eomzg" kind="link" label="My employment">
             <link type="designs" ref="mr-mantle:story/EmployPeople#ac2dg"/>

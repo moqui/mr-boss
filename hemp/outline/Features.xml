@@ -30,15 +30,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/List.xml#Features"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/NewFeature.xml#NewFeature"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/NewFeature.xml#create:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/NewFeature.xml#create:post"/>
         </element>
         <element id="ev9uz" kind="form" label="Feature">
             <interaction>its description, code, number with unit and what it adds to a price; deleted if nothing
                 uses it</interaction>
             <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureDetail/Summary.xml#Feature"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureDetail.xml#save:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureDetail.xml#delete:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureDetail.xml#save:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureDetail.xml#delete:post"/>
         </element>
         <element id="edbqg" kind="table" label="Products, Groups">
             <shows>the products it is applied to, and the groups it is in, with their dates</shows>
@@ -46,12 +46,12 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureDetail/Products.xml#ProductsRowsList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureDetail/Products.xml#AddProductsRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureDetail/Products.xml#EditProductsRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureDetail/Products.xml#storeProductsRows:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureDetail/Products.xml#updateApplication:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureDetail/Products.xml#storeProductsRows:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureDetail/Products.xml#updateApplication:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureDetail/Groups.xml#GroupsRowsList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureDetail/Groups.xml#AddGroupsRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureDetail/Groups.xml#EditGroupsRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureDetail/Groups.xml#storeGroupsRows:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureDetail/Groups.xml#storeGroupsRows:post"/>
         </element>
     </section>
     <section id="s0bu5" title="Which go together">
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureInteractions.xml#Interactions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureInteractions.xml#Interaction"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureInteractions.xml#EditInteraction"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureInteractions.xml#saveInteraction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureInteractions.xml#saveInteraction:post"/>
             <field id="fwz04" label="Interaction">
                 <link type="maps" artifact="field:mantle.product.feature.ProductFeatureIactn.iactnTypeEnumId"/>
             </field>
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageProducts#a01yd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureInteractions.xml#InteractionPreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureInteractions.xml#InteractionIssues"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureInteractions.xml#preview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureInteractions.xml#preview:get"/>
         </element>
     </section>
 </screen-outline>

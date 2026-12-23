@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="legacyKey"/>
     <!-- StatementOutput: a final slip issued once (Mantle refuses a preview) -->
     <!-- hemp: mr-boss:outline/PayslipRecord#ezzcn -->
-    <transition name="issuePayslip">
+    <transition name="issuePayslip" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollResultServices.issue#Payslip" out-map="issued" in-map="{payslipId:payslipId}"/>
             <if condition="!ec.message.hasError()"><message type="success">Payslip issued ${issued.issuedDateText}; the employee is told it is available</message></if>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the stored statement, as it was issued (Mantle admits a payroll reader of the employer) -->
     <!-- hemp: mr-boss:outline/PayslipRecord#ezzcn -->
-    <transition name="statementFile" read-only="true">
+    <transition name="statementFile" method="get" read-only="true">
         <actions>
             <service-call name="mantle.humanres.PayrollResultServices.get#Payslip" out-map="slipFound" in-map="{payslipId:payslipId}"/>
             <script>if (!ec.message.hasError()) {
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- CorrectPay: a correction run of its own, opened in PayRunDetail to calculate and ask for approval -->
     <!-- hemp: mr-boss:outline/PayslipRecord#ezf75 -->
-    <transition name="createCorrection">
+    <transition name="createCorrection" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.create#Correction" out-map="corrected"
                     in-map="{payslipId:payslipId, reason:(reason || null), payDate:(payDate || null), description:(description || null)}"/>

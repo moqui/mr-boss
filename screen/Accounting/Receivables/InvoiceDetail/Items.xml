@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordId"/>
     <parameter name="invoiceId"/>
     <!-- hemp: mr-boss:outline/InvoiceParts#ejsc8 -->
-    <transition name="financeStoreItem">
+    <transition name="financeStoreItem" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.store#InvoiceDraftItem" in-map="context" out-map="financeResult"/>
         </actions>
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/InvoiceParts#ejsc8 -->
-    <transition name="financeDeleteItem">
+    <transition name="financeDeleteItem" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.delete#InvoiceDraftItem" in-map="context" out-map="financeResult"/>
         </actions>

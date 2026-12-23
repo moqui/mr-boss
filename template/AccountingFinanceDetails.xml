@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/CustomerMoney mr-boss:outline/SupplierMoney -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="saveIdentification">
+    <transition name="saveIdentification" method="post">
         <actions>
             <service-call name="mantle.account.CustomerFinanceServices.store#CustomerIdentification"
                     in-map="context"
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="saveTaxRegistration">
+    <transition name="saveTaxRegistration" method="post">
         <actions>
             <service-call name="mantle.account.CustomerFinanceServices.store#CustomerTaxRegistration"
                     in-map="context"
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="saveFinanceBank">
+    <transition name="saveFinanceBank" method="post">
         <actions>
             <!-- an account or routing number left empty keeps the stored one -->
             <set field="bankFields"

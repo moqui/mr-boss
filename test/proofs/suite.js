@@ -8,7 +8,7 @@
 // 6.3.2 (the demo accounts) runs only there. matrix is the matrix the run's summary (proofs.json, proofs.md) joins its
 // results to, relative to this component's directory. V7SessionManagement adds a second factor and signs sessions out, so
 // it runs last.
-suite(['V3WebFrontend', 'V5FileHandling', 'V6Authentication', 'V15SecureCoding', 'V7SessionManagement'], {
+suite(['V3WebFrontend', 'V4ApiWebService', 'V5FileHandling', 'V6Authentication', 'V15SecureCoding', 'V7SessionManagement'], {
     server: {
         components: ['mr-boss'],
         specs: ['ProofFixtures'],

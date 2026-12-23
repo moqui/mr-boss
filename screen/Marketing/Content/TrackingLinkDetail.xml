@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <transition-include name="storeTrackingLink" location="component://mr-boss/template/MarketingTracking.xml"/>
     <transition-include name="qrCode" location="component://mr-boss/template/MarketingTracking.xml"/>
-    <transition name="linkList"><default-response url="../TrackingLinks"/></transition>
+    <transition name="linkList" method="get"><default-response url="../TrackingLinks"/></transition>
     <actions>
         <service-call name="mantle.marketing.TrackingServices.get#TrackingLink" out-map="detail" transaction="force-new" ignore-error="true"
                 in-map="{trackingCodeId:trackingCodeId}"/>
