@@ -32,12 +32,18 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         const afterConflict = state()
         // the priority is as the form was opened with it: Joe's stays
         const saved = save({ readValues, values: JSON.stringify({ title: "BOSS_TEST Edited", description: "A List<String> when a < b", priority: opened.priority, labels: "BOSS_DEMO_LBL_UI",
-            assignees: "ORG_ZIZI_BD,ORG_ZIZI_JD" }), hours: 1.5, timeComments: "BOSS_TEST time", note: "<p>BOSS_TEST why</p>" })
+            assignees: "ORG_ZIZI_BD,ORG_ZIZI_JD" }), hours: 1.5, timeDay: "2026-07-01", timeWorkTypeEnumId: "WktpProgramming", timeBillable: "N", timeComments: "BOSS_TEST time",
+            note: "<p>BOSS_TEST why</p>" })
         const afterSave = state()
+        const entry = one("mantle.work.time.TimeEntry", { timeEntryId: saved.timeEntryId })
         const refused = save({ values: { title: "BOSS_TEST Half saved", parent: "NO_SUCH_ITEM" }, hours: 2, note: "<p>Not kept</p>" })
         const afterRefused = state()
         const dropped = [{ values: { status: "WeInProgress", resolution: "WerDuplicate" }, timeComments: "BOSS_TEST no hours" }, { values: "title=1" },
-            { values: { title: "A <b>title</b>" } }].map((parameters) => save(parameters).errors)
+            { values: { title: "A <b>title</b>" } }, { values: { title: "", type: "" } }].map((parameters) => save(parameters).errors)
+        // Commons offers a part of the fields
+        const commons = { dropped: save({ app: "commons", values: { points: "3", priority: "2" } }).errors, saved: save({ app: "commons", values: { due: "2026-08-03", points: opened.points } }),
+            rules: sys(() => call(`${service}.get#WorkItemEdit`, { workEffortId: id, app: "commons" }).fieldRules) }
+        const afterCommons = state()
         const byOutsider = as("joe.developer", () => { const joe = save({ workEffortId: "HIRE-1", values: { priority: "1" } }); return joe.errors })
         const changes = Array.from(sys(() => call("ironstone.shared.ChatterServices.get#Timeline", { recordEntityName: "mantle.work.effort.WorkEffort", recordId: id,
             kinds: "changes" })).entryList)
@@ -56,21 +62,25 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
             .filter((row) => row.workEffortId === id && Number(row.sent.sentDate) >= began).sort((a, b) => Number(a.sent.sentDate) - Number(b.sent.sentDate))
             .map((row) => [row.authorName, row.changeList.map((change) => change.label).join(), all("moqui.security.user.NotificationMessageUser",
                 { notificationMessageId: row.sent.notificationMessageId }).map((to) => one("moqui.security.UserAccount", { userId: to.userId }).username).sort().join()])
-        return { dropped, notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest: changes[0],
+        return { dropped, commons, afterCommons, entry, notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest: changes[1],
             assignees: current("mantle.work.effort.WorkEffortParty", { workEffortId: id, roleTypeId: "Assignee" }).map((row) => row.partyId).sort() }
     },
-    then({ dropped, notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest, assignees }) {
+    then({ dropped, commons, afterCommons, entry, notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest, assignees }) {
         opened.priority == "7"
         opened.assignees == "ORG_ZIZI_BD"
         conflict.errors == ""
         conflict.saved == false
         conflict.conflictList.map((row) => [row.field, row.value, row.yourValue, row.changedByName]) == [["priority", "3", "2", "Joe Developer"]]
-        conflict.message.includes("Priority by Joe Developer")
+        conflict.message.includes("Priority (Joe Developer set High (3) at ")
         afterConflict.item.workEffortName == "BOSS_TEST Saved item"
         afterConflict.time == 0
         saved.errors == ""
         saved.saved == true
         saved.changedFields == ["title", "description", "labels", "assignees"]
+        saved.valueTexts.title == "BOSS_TEST Edited"
+        saved.valueTexts.assignees == "Bob Developer, Joe Developer"
+        ec.l10n.format(entry.fromDate, "yyyy-MM-dd HH:mm") == "2026-07-01 09:00"
+        [entry.workTypeEnumId, entry.rateTypeEnumId, entry.comments] == ["WktpProgramming", "RatpNoCharge", "BOSS_TEST time"]
         afterSave.item.description == "A List<String> when a < b"
         afterSave.item.workEffortName == "BOSS_TEST Edited"
         afterSave.item.priority == 3
@@ -85,10 +95,19 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         dropped[0].includes("Enter the hours")
         dropped[1].includes("values is not a map of the fields of a work item")
         dropped[2].includes("HTML not allowed")
+        dropped[3].includes("Title is required")
+        dropped[3].includes("Type is required")
+        commons.dropped.includes("Points is not changed in this app")
+        commons.saved.changedFields == ["due"]
+        commons.saved.valueTexts.due == "2026-08-03"
+        afterCommons.item.priority == 3
+        afterCommons.item.estimatedPoints == null
+        [commons.rules.points.shown, commons.rules.due.shown, commons.rules.title.required, commons.rules.due.required] == [false, true, true, false]
         byOutsider != ""
         // one a save, to the reporter and the assignees but who made it, and as they follow it; Joe, assigned in the save, is told so
         // on WorkItemAssigned
-        notices == [["Joe Developer", "Priority", "bob.developer,john.doe"], ["John Doe", "Title,Description,Label,Assignee", "bob.developer"], ["John Doe", "Title", "joe.developer"]]
+        notices == [["Joe Developer", "Priority", "bob.developer,john.doe"], ["John Doe", "Title,Description,Label,Assignee,Note", "bob.developer"],
+            ["John Doe", "Due", "bob.developer,joe.developer"], ["John Doe", "Title", "joe.developer"]]
         newest.authorName == "John Doe"
         newest.bodyHtml.includes("<strong>Title</strong>: BOSS_TEST Saved item → BOSS_TEST Edited")
         newest.bodyHtml.includes("<strong>Label</strong>")

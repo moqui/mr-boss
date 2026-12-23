@@ -1087,10 +1087,17 @@ scope and the groups a user turned off for agents hold in that scope too.
 **Saving an edit.** `ironstone.projects.WorkItemServices.update#WorkItem` saves the fields, logged time and a note of
 the Edit form in one transaction, each through the service that saves it alone, and refuses the whole when one is
 refused. The user's own assignment ends last, after the note, so one who hands the item on can say why; a visibility
-that would shut the user out is refused together with a note. A resolution needs a closed status, and a time's start and
-comments need its hours. The form sends the values it was opened with (`get#WorkItemEdit`): a field the user left alone
+that would shut the user out is refused together with a note. A resolution needs a closed status, and a time's work type
+and comments need its hours; the time is an entry of the user's week (`save#TimeEntry`), refused when that week is
+submitted. The form sends the values it was opened with (`get#WorkItemEdit`): a field the user left alone
 stays as it is now, and one that someone else changed meanwhile comes back in `conflictList` with its value, who changed
 it and when, and nothing is saved.
+
+Which fields a save may change is one table (`WorkItemEdit.js` `fieldRules`), of each field: shown, only read, or
+required. The save, a change of one field from the list, the board or a bulk edit, and the Edit form all ask it. With
+`app` `commons` the save goes by Commons' rule of who may change a task and offers the title, type, description,
+priority, due date, status with its resolution, and assignees; `projects` offers every field. An issue's description is
+only read, as it is the first post of its conversation. Whoever may change the item may change every field its app offers.
 
 **Closing.** An item is completed only with no open sub-item and no open blocker, and cancelled only with no open
 sub-item: a blocker is no reason to keep what will not be done. The message names the open items the user may open and
@@ -1109,7 +1116,9 @@ maintenance and People's checklists have status services of their own.
 **Notices of changes.** A save of an item someone else made tells the item's followers whose follow has changes on, its
 assignees and its reporter, on the topic `WorkItemChanged`: one notice a save, after it is committed, with the changes
 that reader may see. It is of all that the save's transaction changed and of nothing another one did: a save that also
-adds a link or a person is one notice, and so is a link to one who is on both of its items. A whole bulk change, import,
+adds a link or a person is one notice, and so is a link to one who is on both of its items. A note written with the
+changes is quoted in it to those who may read the note; a follower of notes who is told of no change gets the note's own
+notice, and someone the note mentions is told of that too. A whole bulk change, import,
 or sprint or release completed is one notice too (`WorkNotices.js` `together`). A notice of several items has their
 number and the first five. A user's own follow decides for them, so an assignee who follows the item with changes off is
 not told. One the save assigns is told by `WorkItemAssigned` alone, and a user who may not open the item is told

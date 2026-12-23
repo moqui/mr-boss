@@ -116,10 +116,13 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="check" noun="TimeItem" allow-remote="false">
-        <description>Whether the user may log their own time on a work item: a task they may update in Projects
-            (mantle.work.TaskServices.get#TaskAccess app projects), or a project they are on (or see, with TIMESHEET_APPROVE as
+        <description>Whether the user may log their own time on a work item: a task they may update in the app
+            (mantle.work.TaskServices.get#TaskAccess), or a project they are on (or see, with TIMESHEET_APPROVE as
             a Projects manager or ADMIN holds it). An error otherwise.</description>
-        <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="app" default-value="projects"><description>commons or projects (get#TaskAccess)</description></parameter>
+        </in-parameters>
         <out-parameters><parameter name="workEffort" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             const item = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one()
@@ -135,7 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                 return
             }
             if (item.workEffortTypeEnumId !== 'WetTask') { ec.message.addError(notAvailable); return }
-            ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
+            ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: app}).call()
         ]]></script></actions>
     </service>
 
@@ -243,7 +246,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="save" noun="TimeEntry">
         <description>One entry in full (MyTime's EntryForm, QuickTime): a person's (default the user's) time on a work item on a
             day, from and thru (HH:mm) or hours from 9:00, a break, billable (Y or N), the work type and a comment; timeEntryId
-            changes that entry. The week's access and the item are checked as for save#WeekCell.</description>
+            changes that entry. remaining sets the item's remaining hours, by one who may change the item; without it they go down
+            by the hours. The week's access and the item are checked as for save#WeekCell.</description>
         <in-parameters>
             <parameter name="timeEntryId"/>
             <parameter name="partyId"/>
@@ -256,6 +260,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="billable" default-value="Y"/>
             <parameter name="workTypeEnumId"/>
             <parameter name="comments"/>
+            <parameter name="remaining"/>
+            <parameter name="app" default-value="projects"><description>commons or projects (get#TaskAccess)</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="timeEntryId"/><parameter name="hours" type="BigDecimal"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -279,7 +285,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             if (check.policy?.needItem && !workEffortId) { ec.message.addError(L('Choose the work item')); return }
             if (workEffortId && check.isOwner && workEffortId !== entry?.workEffortId) {
-                ec.service.sync().name('ironstone.projects.TimeServices.check#TimeItem').parameters({workEffortId: workEffortId}).call()
+                ec.service.sync().name('ironstone.projects.TimeServices.check#TimeItem').parameters({workEffortId: workEffortId, app: app}).call()
                 if (ec.message.hasError()) return
             } else if (workEffortId && workEffortId !== entry?.workEffortId && !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(workEffortId)) {
                 // an approver writing another's time: only on an item the approver may see
@@ -293,6 +299,13 @@ along with this software (see the LICENSE.md file). If not, see
                 return Number(String(ec.l10n.parseTimestamp(theDay + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))) + (h * 60 + m) * 60000
             }
             const num = (value) => value == null || String(value).trim() === '' ? null : Number(String(value).replace(',', '.'))
+            const left = num(remaining)
+            if (left != null) {
+                if (!(left >= 0)) { ec.message.addError(ec.resource.expand('${label} is a number of 0 or more', '', {label: L('Remaining')})); return }
+                if (!workEffortId) { ec.message.addError(L('Choose the work item')); return }
+                ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: app}).call()
+                if (ec.message.hasError()) return
+            }
             const breakValue = num(breakHours) || 0
             if (breakValue < 0 || breakValue > 12) { ec.message.addError(L('A break is from 0 to 12 hours')); return }
             let from = at(fromTime), thru = at(thruTime), value = num(hours)
@@ -307,7 +320,8 @@ along with this software (see the LICENSE.md file). If not, see
             if (!(value > 0) || value > 24) { ec.message.addError(L('Hours are more than 0 and at most 24')); return }
             const out = ec.service.sync().name('mantle.work.TimeServices.store#TimeEntry').parameters({timeEntryId: entry?.timeEntryId || null, partyId: person,
                 workEffortId: workEffortId || null, fromDate: new Date(from), thruDate: new Date(thru), hours: value, breakHours: breakValue || null,
-                rateTypeEnumId: billable === 'N' ? 'RatpNoCharge' : 'RatpStandard', workTypeEnumId: workTypeEnumId || null, comments: comments || null}).call()
+                rateTypeEnumId: billable === 'N' ? 'RatpNoCharge' : 'RatpStandard', workTypeEnumId: workTypeEnumId || null, comments: comments || null,
+                remainingWorkTime: left}).call()
             if (ec.message.hasError()) return
             timeEntryId = entry?.timeEntryId || out?.timeEntryId
             hours = value

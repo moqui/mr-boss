@@ -1,8 +1,8 @@
-/* The fields of a work item that its Edit form saves together (WorkItemServices.xml update#WorkItem): the text of each as the
- * form has it, which of them a save changes, and which of those someone else changed since the form was opened. A field is
- * named as update#WorkItemField names it; assignees and labels are comma lists of party and label ids, status is a status id.
- * An item the user may not see is no id here but HIDDEN: what they may see is asked as themselves (WorkItems.js openable),
- * whatever screen saves. The caller checks the user's access to the work item. */
+/* The fields of a work item that its Edit form saves together (WorkItemServices.xml update#WorkItem): what a user may do with
+ * each in an app, the text of each as the form has it, which of them a save changes, and which of those someone else changed
+ * since the form was opened. A field is named as update#WorkItemField names it; assignees and labels are comma lists of party
+ * and label ids, status is a status id. An item the user may not see is no id here but HIDDEN: what they may see is asked as
+ * themselves (WorkItems.js openable), whatever screen saves. The caller checks the user's access to the work item. */
 const {find, one, blank, toMillis, enumText, statusText} = ec.resource.script(
     "component://framework/service/org/moqui/ScriptLib.js"
 )
@@ -32,6 +32,45 @@ const FIELDS = {
     resolution: ["Resolution", "enum", "resolutionEnumId"],
     visibility: ["Visibility", "enum", "visibilityEnumId"],
     assignees: ["Assignee", "parties", "party:Assignee"]
+}
+// Commons offers these fields of a work item, Projects all of them.
+const COMMONS = ["title", "type", "description", "priority", "due", "status", "resolution", "assignees"]
+const REQUIRED = ["title", "type", "priority", "status", "visibility"]
+// What a user who may change a work item may do with each of its fields in an app (commons or projects), once the item is of the
+// type: {shown, required, readOnly (why it is only read, or null)}. The page, the Edit form and every save ask it here.
+function fieldRules(item, type, app) {
+    const {issueNumber} =
+        ec.service
+            .sync()
+            .name("mantle.smithy.SmithyIssueServices.get#TaskIssue")
+            .parameters({workEffortId: item.workEffortId})
+            .call() || {}
+    const readOnly = {
+        // mr-pass design-smithy §8.1
+        description: issueNumber ? L("This item is an issue: its text is the first post, edited on the issue's page") : null
+    }
+    return Object.fromEntries(
+        Object.keys(FIELDS).map(field => [
+            field,
+            {
+                shown: app === "projects" || COMMONS.includes(field),
+                required: REQUIRED.includes(field),
+                readOnly: readOnly[field] ?? null
+            }
+        ])
+    )
+}
+// Whether the rules let the changes {field: value} of the item be saved in the app; an error for each that they do not.
+function allowed(item, changes, app) {
+    const rules = fieldRules(item, changes.type ?? item.purposeEnumId, app)
+    for (const [field, value] of Object.entries(changes)) {
+        const {shown, required, readOnly} = rules[field]
+        const label = L(FIELDS[field][0])
+        if (!shown) ec.message.addError(ec.resource.expand("${label} is not changed in this app", "", {label}))
+        else if (readOnly) ec.message.addError(readOnly)
+        else if (required && blank(value)) ec.message.addError(ec.resource.expand("${label} is required", "", {label}))
+    }
+    return !ec.message.hasError()
 }
 // Whether the user may open a work effort, so may be told of it.
 const mayName = workEffortId => openable([workEffortId]).size > 0
@@ -82,6 +121,11 @@ function values(workEffortId) {
     }
     return out
 }
+// A time of today by its hour, another with its day.
+function timeText(date) {
+    const [now, text] = [ec.user.nowTimestamp, date].map(time => ec.l10n.format(new Date(toMillis(time)), "yyyy-MM-dd HH:mm"))
+    return text.slice(0, 10) === now.slice(0, 10) ? text.slice(11) : text
+}
 function partyName(partyId) {
     const party = ec.entity.find("mantle.party.PartyDetail").condition("partyId", partyId).one()
     if (!party || (party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId)) return L("Someone")
@@ -95,6 +139,8 @@ function assignable(partyId) {
     ec.message.addError(ec.resource.expand("${partyId} is not someone a work item can be assigned to", "", {partyId}))
     return null
 }
+// A priority of 1 to 9 as the lists show it.
+const priorityText = priority => L(priority <= 3 ? "High" : priority <= 6 ? "Normal" : "Low") + " (" + priority + ")"
 // A value as the page shows it: names for ids.
 function textOf(field, value) {
     const kind = FIELDS[field][1]
@@ -102,6 +148,7 @@ function textOf(field, value) {
     if (value === HIDDEN) return L("An item you may not see")
     if (kind === "enum") return L(enumText(value))
     if (kind === "status") return L(statusText(value))
+    if (field === "priority") return priorityText(value)
     if (kind === "number") return ec.l10n.format(toDecimal(value), "#,##0.##")
     if (kind === "work" || kind === "plan") {
         if (!mayName(value)) return L("An item you may not see")
@@ -116,7 +163,8 @@ function textOf(field, value) {
 }
 // What a save does: changes {field: value} are the fields the user changed from what the form was opened with (read) and
 // that differ from what they are now; conflicts are those of them that someone changed meanwhile to another value, each
-// with its value now and who changed it last. A field with no read value is not checked. current has the values now.
+// with its value now and who changed it last, in words in text. A field with no read value is not checked. current has the
+// values now.
 function compare(workEffortId, posted, read) {
     const current = values(workEffortId)
     const changes = {}
@@ -138,15 +186,21 @@ function compare(workEffortId, posted, read) {
         conflicts: conflicts.map(field => {
             const save = history.find(entry => entry.changeList.some(change => change.fieldName === historyName(field)))
             const user = save?.authorUserId ? one("moqui.security.UserAccount", {userId: save.authorUserId}) : null
+            const name = !user ? null : user.partyId ? partyName(user.partyId) : user.userFullName || user.username
+            const valueText = textOf(field, current[field])
+            const value = valueText || "–"
             return {
                 field,
                 label: L(FIELDS[field][0]),
                 value: current[field],
-                valueText: textOf(field, current[field]),
+                valueText,
+                text: name
+                    ? ec.resource.expand("${name} set ${value} at ${time}", "", {name, value, time: timeText(save.date)})
+                    : ec.resource.expand("changed to ${value}", "", {value}),
                 yourValue: changes[field],
                 yourText: textOf(field, changes[field]),
                 changedByUserId: save?.authorUserId ?? null,
-                changedByName: !user ? null : user.partyId ? partyName(user.partyId) : user.userFullName || user.username,
+                changedByName: name,
                 changedDate: save?.date ?? null
             }
         })
@@ -169,7 +223,7 @@ function mapOf(name, value) {
     return null
 }
 // Refuses what a save would drop: a resolution for an item that stays or becomes open, and when time was spent without how much.
-function complete(workEffortId, changes, {hours, timeFromDate, timeComments}) {
+function complete(workEffortId, changes, {hours, timeWorkTypeEnumId, timeComments}) {
     const statusId = changes.status || one(WORK, {workEffortId}).statusId
     const {resolution} = changes
     if (resolution && resolution !== "WerUnresolved" && !DONE.includes(statusId))
@@ -182,9 +236,24 @@ function complete(workEffortId, changes, {hours, timeFromDate, timeComments}) {
                 }
             )
         )
-    if (blank(hours) && (!blank(timeFromDate) || !blank(timeComments)))
+    if (blank(hours) && (!blank(timeWorkTypeEnumId) || !blank(timeComments)))
         ec.message.addError(L("Enter the hours of the time to log"))
     return !ec.message.hasError()
 }
 
-;({FIELDS, HIDDEN, DONE, mayName, listOf, mapOf, values, assignable, textOf, compare, complete})
+;({
+    FIELDS,
+    HIDDEN,
+    DONE,
+    fieldRules,
+    allowed,
+    mayName,
+    listOf,
+    mapOf,
+    values,
+    assignable,
+    priorityText,
+    textOf,
+    compare,
+    complete
+})

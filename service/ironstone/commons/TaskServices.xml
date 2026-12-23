@@ -605,7 +605,7 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.service.sync().name('mantle.work.TaskServices.update#Task').parameters({workEffortId: workEffortId, priority: priority}).call()
                     if (ec.message.hasError()) return
                     // as the lists show it (decorate#TaskRows): High 1-3, Normal 4-6, Low 7-9
-                    valueText = ec.l10n.localize(priority <= 3 ? 'High' : priority <= 6 ? 'Normal' : 'Low') + ' (' + priority + ')'
+                    valueText = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').priorityText(priority)
                     message = ec.resource.expand('${name}: priority ${priority}', '', {name: name, priority: priority})
                 } else {
                     ec.message.addError(ec.resource.expand('${field} is not a field of the task list', '', {field: field}))
