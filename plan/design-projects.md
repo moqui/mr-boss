@@ -1080,7 +1080,9 @@ item only to a user who may open it. That is asked in the user's own scope, unde
 (`RecordReaders.js`, `WorkItems.js` `openable`), never under the grants of the screen the user is on: My Account, a
 public tracker and the REST API show or change records by grants of their own. The screens are the rows of
 `mantle.record.RecordLinkScreen`, which each component with such an app loads (Projects and Commons here, Task in
-mr-marble); a user who holds none of them is told no names.
+mr-marble); a user who holds none of them is told no names, nor is one whose grant of the screen has no organization
+filter, under which every record would be theirs. Such a row is logged as an error when it is loaded. An access token's
+scope and the groups a user turned off for agents hold in that scope too.
 
 **Saving an edit.** `ironstone.projects.WorkItemServices.update#WorkItem` saves the fields, logged time and a note of
 the Edit form in one transaction, each through the service that saves it alone, and refuses the whole when one is

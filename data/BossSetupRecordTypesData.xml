@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the apps that open any work item: a user who holds one is told of an item's changes and of the items it is linked to
         as they see them there (mantle.record.RecordLinkScreen) -->
     <mantle.record.RecordLinkScreen recordEntityName="mantle.work.effort.WorkEffort"
-            screenLocation="component://mr-boss/screen/Projects.xml" sequenceNum="10"/>
+            screenLocation="component://mr-boss/screen/Projects.xml" sequenceNum="10" ownerText="IronStone Projects"/>
     <mantle.record.RecordLinkScreen recordEntityName="mantle.work.effort.WorkEffort"
-            screenLocation="component://mr-boss/screen/Commons.xml" sequenceNum="20"/>
+            screenLocation="component://mr-boss/screen/Commons.xml" sequenceNum="20" ownerText="IronStone Commons"/>
 </entity-facade-xml>

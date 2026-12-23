@@ -6,7 +6,9 @@
  * tasks BOSS makes itself. BOSS adds no rule. It fails closed: when the list cannot be read, no task is shown. vis is
  * get#VisibleProjectInfo's answer when the caller has it; one read of it serves every call on one instance of this script.
  * mayName is BOSS's own visibility rule for one work effort by id (a task: get#TaskAccess; a project, or what is in one: a
- * project the user sees), for the reads and writes that take an id from a request. CC0 plus patent grant. */
+ * project the user sees; anything else, as an event of no project: Mantle's WorkItems.js openable), for the reads and writes
+ * that take an id from a request. CC0 plus patent grant. */
+const {openable} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
 let own = null
 function read() {
     if (own) return own
@@ -71,7 +73,7 @@ function shown(workEffortId) {
     }
 }
 /* Whether the user may be told of a work effort by its id: a task the user may see (get#TaskAccess, in Projects for a
- * project's task), a project the user sees, or anything else of such a project. */
+ * project's task), a project the user sees or anything else of such a project, or another record the user may open. */
 function mayName(workEffortId) {
     if (!workEffortId) return false
     const effort = ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", String(workEffortId)).disableAuthz().one()
@@ -92,7 +94,7 @@ function mayName(workEffortId) {
         }
     }
     const projectId = effort.workEffortTypeEnumId === "WetProject" ? effort.workEffortId : effort.rootWorkEffortId
-    if (!projectId) return true
+    if (!projectId) return openable([effort.workEffortId]).has(effort.workEffortId)
     const info = read()
     return !!info.allProjects || Array.from(info.visibleProjectIds || []).includes(projectId)
 }
