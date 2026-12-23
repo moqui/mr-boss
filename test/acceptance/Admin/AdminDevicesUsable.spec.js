@@ -138,9 +138,9 @@ feature("admin.access registers a browser for the Playlists route group and read
         out.before = deviceRow()
         asUser(users.access, () => page("Security/Devices/registerDevice", registration(display.userId), "html"))
         const device = deviceRow()
-        out.shown = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceCredentialId}))
+        out.shown = asUser(users.access, () => page("Security/Devices"))
         code = (out.shown.output.match(codePattern) || [""])[0]
-        out.again = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceCredentialId}))
+        out.again = asUser(users.access, () => page("Security/Devices"))
         out.stored = deviceRow()
         return out
     },

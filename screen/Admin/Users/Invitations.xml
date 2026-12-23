@@ -17,9 +17,9 @@ along with this software (see the LICENSE.md file). If not, see
     of the Users area apply to UserInvitation too). InvitationFind narrows by address or name, organization and state;
     InvitationList shows each one's person, organization, access, state, expiry and sends, with Resend and Revoke
     (resend#Invitation, revoke#Invitation at the row's revision, ADMIN_IDENTITY_MANAGE, each confirmed). Invite users opens
-    InviteStaff. When the instance cannot send mail, an invitation or a resend comes back here with revealInvitationId, and
-    reveal#InvitationLink makes and shows the acceptance link this once, as text with a copy button, not a link; the showing is
-    audited and the link is never stored or shown again (impl-admin §4). Bulk invite is Data import's (P15). -->
+    InviteStaff. When the instance cannot send mail, the POST of an invitation or a resend also makes the acceptance link
+    (reveal#InvitationLink, audited), and this page shows it once after the redirect (a session attribute, removed as it is
+    read), as text with a copy button, not a link: a load of this page makes nothing (SEC-BOS-134). Bulk invite is Data import's (P15). -->
 <!-- hemp: mr-boss:outline/StaffInvitations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Invitations" menu-image="sym_o_forward_to_inbox" menu-image-type="icon">
@@ -27,9 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="state"/>
     <parameter name="pageIndex"/>
-    <parameter name="revealInvitationId"/>
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected}"/>
@@ -38,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffInvitations#egcfn -->
-    <transition name="resendInvitation">
+    <transition name="resendInvitation" method="post">
         <actions>
             <script>try { baseUrl = ec.web.getWebappRootUrl() || null } catch (err) { baseUrl = null }</script>
             <service-call name="mantle.party.IdentityServices.resend#Invitation" out-map="resent"
@@ -47,14 +46,19 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; resent.applied &amp;&amp; resent.mailSent"><message type="success">Invitation sent again; the earlier link no longer works</message></if>
             <if condition="!ec.message.hasError() &amp;&amp; resent.applied &amp;&amp; !resent.mailSent &amp;&amp; !resent.linkPending">
                 <message type="warning">A new link was made but its email was not sent: resend it again later</message></if>
+            <!-- no mail server: the acceptance link, for the page after the redirect to show once -->
+            <if condition="!ec.message.hasError() &amp;&amp; resent.applied &amp;&amp; resent.linkPending">
+                <service-call name="mantle.party.IdentityServices.reveal#InvitationLink" out-map="revealed"
+                        in-map="{invitationId:invitationId, baseUrl:baseUrl}"/>
+                <script>if (revealed?.applied) ec.web.sessionAttributes.invitationLinkShown = JSON.stringify({emailAddress: revealed.emailAddress, acceptUrl: revealed.acceptUrl})
+                    else if (revealed?.reason) ec.message.addMessage(revealed.reason, 'warning')</script>
+            </if>
         </actions>
-        <conditional-response url="." condition="resent?.applied &amp;&amp; resent?.linkPending">
-            <parameter name="revealInvitationId" from="invitationId"/></conditional-response>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffInvitations#egcfn -->
-    <transition name="revokeInvitation">
+    <transition name="revokeInvitation" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.revoke#Invitation" out-map="revoked"
                     in-map="{invitationId:invitationId, expectedRevision:expectedRevision, reason:(reason || null)}"/>
@@ -66,15 +70,9 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <!-- the acceptance link, made and shown this once (no mail server) -->
-        <if condition="revealInvitationId">
-            <script>try { baseUrl = ec.web.getWebappRootUrl() || null } catch (err) { baseUrl = null }</script>
-            <service-call name="mantle.party.IdentityServices.reveal#InvitationLink" out-map="revealed" transaction="force-new"
-                    ignore-error="true" in-map="{invitationId:revealInvitationId, baseUrl:baseUrl}"/>
-            <script>ec.message.clearErrors()</script>
-        </if>
-        <set field="acceptUrl" from="revealed?.applied ? revealed.acceptUrl : null"/>
-        <set field="revealRefused" from="revealInvitationId &amp;&amp; !acceptUrl ? (revealed?.reason || ec.l10n.localize('The link is not available')) : null"/>
+        <!-- the acceptance link just made (no mail server), shown this once -->
+        <set field="revealed" from="(() =&gt; { try { return JSON.parse(ec.web?.sessionAttributes?.remove('invitationLinkShown') || 'null') } catch (err) { return null } })()"/>
+        <set field="acceptUrl" from="revealed?.acceptUrl || null"/>
         <!-- a refusal is shown as its reason (AdminCalls.read; ignore-error would clear it, F129) -->
         <set field="called" from="ec.resource.script('component://framework/service/org/moqui/admin/AdminCalls.js').read('mantle.party.IdentityServices.find#Invitations', {text:(text || null), organizationPartyId:(organizationPartyId || null), state:(state || null),
                     pageIndex:(pageIndex || 0), pageSize:50}, ec.l10n.localize('Invitations are not available to you.'))"/>
@@ -119,7 +117,6 @@ along with this software (see the LICENSE.md file). If not, see
                 </render-mode></widgets></section>
             </box-body></container-box>
         </widgets></section>
-        <label type="p" style="text-warning" condition="revealRefused" text="${revealRefused}"/>
 
         <!-- hemp: mr-boss:outline/StaffInvitations#emkbv -->
         <form-single name="InvitationFind" transition="." map="findValues">

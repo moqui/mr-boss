@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="parentPartyId"/>
     <parameter name="pageIndex"/>
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected}"/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyList#eddqf -->
-    <transition name="createOrganization">
+    <transition name="createOrganization" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.create#InternalOrganization" out-map="created"
                     in-map="{organizationName:organizationName, pseudoId:(pseudoId || null), parentPartyId:(parentPartyId || null)}"/>

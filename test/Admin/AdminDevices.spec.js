@@ -95,15 +95,15 @@ feature("the identity operator makes a display account in Users and the access a
         byAccess == null
         display != null && display.displayAccount == "Y" && display.currentPassword == null && display.emailAddress == null
         byConfigure == null && forOther == null
-        // registered without a code: it is made at the render that shows it
-        device != null && device.registrationCodeHash == null && device.parameterValue == "SpecPlaylist"
+        // the registration made the code, kept as its hash for the page after the redirect to show once
+        device != null && device.registrationCodeHash != null && device.parameterValue == "SpecPlaylist"
         device.registeredByUserId != null && device.displayUserId == display.userId
     }
 })
 
 feature("Devices shows the device and its code this once, and another organization's device only as a count", {
     when() {
-        rendered = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceCredentialId}))
+        rendered = asUser(users.access, () => page("Security/Devices"))
         return {
             rendered,
             again: asUser(users.access, () => invoke(S + "reveal#SharedDeviceCode", {deviceId: device.deviceCredentialId})),
@@ -116,7 +116,7 @@ feature("Devices shows the device and its code this once, and another organizati
         rendered.output.includes("DeviceFind") && rendered.output.includes("DeviceList") && rendered.output.includes("RegisterDevice")
         rendered.output.includes("Spec plant wall") && rendered.output.includes("Insights wall display")
         rendered.output.includes("Spec retail wall") && rendered.output.includes("Waiting for its code")
-        // the code, shown at this render and never again
+        // the code, shown at this load and never again
         const codes = rendered.output.match(/[a-z2-9]{4}(-[a-z2-9]{4}){4}/g) || []
         new Set(codes).size == 1
         rendered.output.includes("shown only now")
