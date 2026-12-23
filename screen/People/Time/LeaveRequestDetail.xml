@@ -50,6 +50,8 @@ along with this software (see the LICENSE.md file). If not, see
         <script><![CDATA[
             dayRows = Array.from(found?.days || [])
             blockRows = Array.from(found?.blocks || [])
+            // null for one who only asked for the request or decided it once: the request's own line alone
+            balanceShown = !!found?.statement
             statement = found?.statement || {}
             approval = found?.approval || null
             stepRows = Array.from(approval?.steps || [])
@@ -65,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                 {term: statement.taken ? ec.l10n.localize('This leave (taken)') : statement.reserved ? ec.l10n.localize('This request (reserved)') : ec.l10n.localize('This request'),
                     value: ec.resource.expand('${amount} ${unit}', '', {amount: leave.chargedAmount, unit: unitWord})},
                 {term: ec.l10n.localize('Left after it'), value: ec.resource.expand('${amount} ${unit}', '', {amount: statement.remainder, unit: unitWord})}
-            ] : []
+            ].filter((row, index) => balanceShown || index === 2) : []
             decideValues = leave ? {leaveRequestId: leave.leaveRequestId, recordRevision: approval?.recordRevision || null} : {}
             revisionValues = leave ? {leaveRequestId: leave.leaveRequestId, expectedRevision: leave.revision} : {}
             reasonValues = leave ? {reason: leave.reason} : {}
