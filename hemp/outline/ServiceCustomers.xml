@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Customers/Customers.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Customers/ContactDetail.xml"/>
     <link type="code" file="template/CustomerServiceSupportInvite.xml"/>
+    <link type="code" file="template/OutsideContacts.xml"/>
     <link type="code" file="template/CustomerServiceCustomer360.xml"/>
     <section id="snxp3" title="Customers in Customer Service">
         <element id="eq75v" kind="table" label="Customers">

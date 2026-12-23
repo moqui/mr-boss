@@ -27,14 +27,25 @@ feature("Transfers lists the transfer and the subcontract dispatch, and custody 
 feature("a transfer's detail offers sending to the issue group and the move by dispatch to the move group only", {
     when() {
         const detail = user => asUser(user, () => invoke(transfers + "get#TransferDetail", {shipmentId: ids.transferShipmentId}))
+        // three issued on the transfer and one of them put back: two are sent
+        const issuance = asUser("john.doe", () => invoke("create#mantle.product.issuance.AssetIssuance", {
+            assetId: "BOSS_WH_TRF_STOCK", productId: "BOSS_WH_TRF", shipmentId: ids.transferShipmentId, quantity: 2,
+            quantityCancelled: 1, issuedDate: ec.user.nowTimestamp}), false)
+        const partly = detail("warehouse.read")
+        const listed = asUser("warehouse.read", () => Array.from(invoke(transfers + "get#Transfers", {pageSize: 100}).transferRows))
+        asUser("john.doe", () => invoke("delete#mantle.product.issuance.AssetIssuance", issuance), false)
         return {
+            partly,
+            listed: listed.find(row => row.shipmentId === ids.transferShipmentId),
             reader: detail("warehouse.read").transfer,
             issuer: detail("warehouse.issue"),
             subcontract: asUser("warehouse.move", () => invoke(transfers + "get#TransferDetail", {shipmentId: "BOSS_WH_SHIP_SUB"})),
             outbound: asUser("warehouse.read", () => invoke(transfers + "get#TransferDetail", {shipmentId: ids.shipmentId}))
         }
     },
-    then({reader, issuer, subcontract, outbound}) {
+    then({partly, listed, reader, issuer, subcontract, outbound}) {
+        listed.shipText == "Sent 2 of 6"
+        partly.issueRows[0].quantity == 2
         !reader.canIssue && !reader.canShip && !reader.canReceive && !reader.canDispatch
         // the value at the transfer account only with financial read, which no Warehouse group holds
         !reader.financialRead && reader.transferAccountText == null

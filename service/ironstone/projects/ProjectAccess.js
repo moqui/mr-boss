@@ -13,4 +13,19 @@ function manager(path = "Projects/NewProject") {
     return managerGrant || (root.read && app.mayOpen("Projects/" + path, root.authzRows) &&
         ec.artifactExecution.isPermittedOwn("component://mr-boss/screen/Projects/" + path + ".xml", "AT_XML_SCREEN", "AUTHZA_ALL"))
 }
-;({manager})
+// The projects that share their logged hours with the client contact who asks (mantle.work.ProjectServices
+// get#ClientProjectInfo), none when that has no answer; null for everybody else, who is shown the hours of all.
+function sharedHours() {
+    if (!ec.user.userId || !ec.user.hasPermission("PROJECT_CLIENT")) return null
+    ec.message.pushErrors()
+    try {
+        const info = ec.service.sync().name("mantle.work.ProjectServices.get#ClientProjectInfo").call()
+        return new Set(Array.from(info?.shareHoursProjectIds || []).map(String))
+    } catch (err) {
+        return new Set()
+    } finally {
+        ec.message.clearErrors()
+        ec.message.popErrors()
+    }
+}
+;({manager, sharedHours})

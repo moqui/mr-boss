@@ -20,14 +20,19 @@ along with this software (see the LICENSE.md file). If not, see
     Top to bottom: the compose bar (Send message, Log note, Schedule activity as tabs; buttons that open one below 600 px), the
     followers line, the planned activities (Mark done opens the MarkDone dialog, Edit inline, Cancel), the attachments strip
     (Add opens the page's RecordFiles upload, or the RecordFiles panel in a dialog when the page has none), and the timeline
-    newest first in pages with Load more, its filter chips and a search over the entries loaded; a note's author edits it in
+    newest first in pages with Load more, its filter chips (chatterData names them; a work item's choice is a user preference, the
+    same for all) and a search over the entries loaded; what a save of a work item changed and the note written with it are one
+    entry; a page whose address has entry=<a comment's id> opens the timeline at that comment (Copy link gives the address, for a
+    work item); others react to a note with the forum's reactions; a note's author edits it in
     place (marked "(edited)" after) and its author or an admin deletes it from the entry's menu. Discuss opens the record's
     chat room in Comms Chat (made on first use); the room's messages are in the timeline as chat entries. Forms are m-form with the m-*
     inputs; each sits in a chatter-done scope, whose mSubmitHide (the hook m-form calls after an answer without errors) resets
     that form and reloads what it changed. Brand color names only, no style colors (style-guide §4.8, §5). -->
 <template><div class="m-chatter-panel">
     <m-container-box v-if="state !== 'hidden'" :title="t('Chatter')">
-        <template v-slot:toolbar>
+        <!-- in the heading's own row, which a toolbar is below on a phone -->
+        <template v-slot:header>
+            <q-space></q-space>
             <span v-if="state === 'ready' && record" class="text-caption m-muted q-mr-xs ellipsis gt-xs">{{record.typeLabel}} {{record.id}}</span>
             <!-- the record's chat room (Comms Chat makes it on first use, design §13 and §15) -->
             <q-btn v-if="state === 'ready' && record && !forClient" flat dense no-caps size="sm" color="primary" icon="sym_o_forum" :label="narrow ? undefined : t('Discuss')"
@@ -84,12 +89,19 @@ along with this software (see the LICENSE.md file). If not, see
                         <m-form :action="action('logNote')" :fields-initial="logInitial" v-slot="formProps">
                             <m-rich-text v-model="formProps.fields.body" name="body" light rows="2" :label="t('Internal note')" :placeholder="t('Log an internal note… @ to mention, # for a record')"
                                     :mention-url="url('searchUsers')" :record-url="url('searchRecords')"></m-rich-text>
-                            <div class="row items-center q-gutter-sm q-mt-xs">
+                            <!-- a private note takes no files, so one with files is not made private -->
+                            <m-file v-if="attaching && !formProps.fields.isPrivate" v-model="formProps.fields.contentFile" name="contentFile" multiple :label="t('Files')" class="q-mt-xs"></m-file>
+                            <div class="row items-center q-mt-xs">
                                 <q-btn type="submit" dense unelevated no-caps color="primary" icon="sym_o_edit_note" :label="t('Log')"></q-btn>
-                                <span class="text-caption m-muted">{{t('Only people who can see this record')}}</span>
+                                <q-checkbox v-if="canPrivateNote" v-model="formProps.fields.isPrivate" class="q-mx-sm" dense size="sm" :label="t('Private')"
+                                        :disable="!!(formProps.fields.contentFile && formProps.fields.contentFile.length)"></q-checkbox>
+                                <q-btn v-if="canAttach && !attaching" flat dense no-caps color="primary" icon="sym_o_attach_file" :label="t('Attach files')"
+                                        :disable="formProps.fields.isPrivate" @click="attaching = true"></q-btn>
                                 <q-space></q-space>
                                 <q-btn v-if="phone" flat round dense size="sm" icon="sym_o_close" :aria-label="t('Close')" @click="composeOpen = false"></q-btn>
                             </div>
+                            <div class="text-caption m-muted">{{formProps.fields.isPrivate ? t('Only you and those who may read private notes')
+                                : t('Only people who can see this record')}}</div>
                         </m-form>
                     </chatter-done>
 
@@ -243,6 +255,12 @@ along with this software (see the LICENSE.md file). If not, see
                 <template v-slot:append><q-icon name="sym_o_search" size="xs"></q-icon></template>
             </m-text-line>
 
+            <!-- opened at a comment of the address -->
+            <div v-if="entryKey || entryMessage" class="row items-center q-gutter-x-sm q-mb-xs text-caption" role="status">
+                <span class="m-muted">{{entryMessage || t('From the linked comment on')}}</span>
+                <q-btn v-if="entryKey" flat dense no-caps size="sm" color="primary" :label="t('Show the newest')" @click="loadTimeline(false)"></q-btn>
+            </div>
+
             <!-- the timeline, newest first -->
             <div v-if="!shownEntries.length && !loadingTimeline" class="text-body2 m-muted q-pa-sm">
                 {{search ? t('No entries match') : (filter === 'all' ? t('No messages yet') : t('Nothing of this kind yet'))}}
@@ -259,6 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <span class="m-muted"> · {{entry.kindLabel}}</span>
                                 <span v-if="entry.toName" class="m-muted"> → {{entry.toName}}</span>
                             </div>
+                            <q-chip v-if="entry.key === entryKey" dense square class="m-tonal text-primary">{{t('Linked')}}</q-chip>
                             <q-chip v-if="entry.status" dense square :class="'m-tonal text-' + entry.status.color">{{entry.status.label}}</q-chip>
                             <q-btn v-if="hasActions(entry)" flat round dense size="sm" icon="sym_o_more_horiz" :aria-label="t('Actions')">
                                 <q-menu auto-close>
@@ -266,6 +285,12 @@ along with this software (see the LICENSE.md file). If not, see
                                         <q-item v-if="entry.canReply" clickable @click="startReply(entry)">
                                             <q-item-section avatar><q-icon name="sym_o_reply" size="xs"></q-icon></q-item-section>
                                             <q-item-section>{{t('Reply')}}</q-item-section></q-item>
+                                        <q-item v-if="entry.canReply && entry.bodyHtml" clickable @click="startReply(entry, quoteOf(entry))">
+                                            <q-item-section avatar><q-icon name="sym_o_format_quote" size="xs"></q-icon></q-item-section>
+                                            <q-item-section>{{t('Quote')}}</q-item-section></q-item>
+                                        <q-item v-if="canLinkEntry && entry.communicationEventId" clickable @click="copyLink(entry)">
+                                            <q-item-section avatar><q-icon name="sym_o_link" size="xs"></q-icon></q-item-section>
+                                            <q-item-section>{{t('Copy link')}}</q-item-section></q-item>
                                         <q-item v-if="entry.emailReply" clickable @click="replyByEmail(entry)">
                                             <q-item-section avatar><q-icon name="sym_o_reply" size="xs"></q-icon></q-item-section>
                                             <q-item-section>{{t('Reply by email')}}</q-item-section></q-item>
@@ -293,13 +318,20 @@ along with this software (see the LICENSE.md file). If not, see
                             </q-btn>
                         </div>
                     </template>
-                    <div style="overflow-wrap:anywhere">
+                    <div style="overflow-wrap:anywhere" :data-entry="entry.key">
                         <div v-if="entry.title" class="text-body2 text-weight-medium">
                             <a v-if="entry.kind === 'file'" href="#" class="text-primary" @click.prevent="openFile(entry)">{{entry.title}}</a>
                             <m-link v-else-if="entry.url" :href="entry.url">{{entry.title}}</m-link>
                             <span v-else>{{entry.title}}</span>
                         </div>
-                        <div v-if="entry.bodyHtml && editingEntry !== entry.key" class="m-rich-text-content text-body2 m-chatter-body" style="padding:0;cursor:auto" v-html="entry.bodyHtml"></div>
+                        <!-- what a save changed, before the note written with it -->
+                        <div v-if="entry.changesHtml" class="text-body2 m-chatter-changes" v-html="entry.changesHtml"></div>
+                        <div v-if="entry.diffHtml">
+                            <q-btn flat dense size="sm" no-caps icon="sym_o_difference" :label="openDiffs[entry.key] ? t('Hide the changes') : t('Show the changes')"
+                                    class="m-muted" @click="toggleDiff(entry)"></q-btn>
+                            <div v-if="openDiffs[entry.key]" class="scroll-x" v-html="entry.diffHtml"></div>
+                        </div>
+                        <div v-if="entry.bodyHtml && editingEntry !== entry.key" class="m-rich-text-content text-body2 m-chatter-body" :class="entry.changesHtml ? 'q-mt-sm' : ''" style="padding:0;cursor:auto" v-html="entry.bodyHtml"></div>
                         <!-- edit a note in place: its author only (Mantle's update#RecordNote checks it) -->
                         <chatter-done v-if="editingEntry === entry.key" :key="'editEntry' + formKeys.editEntry" :done="afterEditEntry" class="q-mt-xs">
                             <m-form :action="action('editEntry')" :fields-initial="editEntryFields" v-slot="formProps">
@@ -320,6 +352,17 @@ along with this software (see the LICENSE.md file). If not, see
                         <div v-if="entry.attachments && entry.attachments.length" class="row q-gutter-xs q-mt-xs">
                             <q-chip v-for="item in entry.attachments" :key="item.id" dense clickable icon="sym_o_attach_file" @click="openAttachment(item)">
                                 <span class="ellipsis" style="max-width:180px">{{item.name}}</span></q-chip>
+                        </div>
+                        <!-- the reactions to a note: anyone's but its author's -->
+                        <div v-if="entry.reactions.length || entry.canReact" class="row items-center q-gutter-xs q-mt-xs">
+                            <q-chip v-for="item in entry.reactions" :key="item.key" dense :clickable="entry.canReact" :outline="!item.isMine" :icon="reactionOf(item.key).icon"
+                                    :color="item.isMine ? 'primary' : undefined" :text-color="item.isMine ? 'white' : undefined" :aria-pressed="entry.canReact ? item.isMine : undefined"
+                                    :aria-label="reactionOf(item.key).label + ' ' + item.count" @click="entry.canReact && react(entry, item.key, !item.isMine)">{{item.count}}<q-tooltip>{{reactionOf(item.key).label}}: {{item.names}}</q-tooltip></q-chip>
+                            <q-btn v-if="entry.canReact" flat round dense size="sm" icon="sym_o_add_reaction" class="m-muted" :aria-label="t('React')"><q-tooltip>{{t('React')}}</q-tooltip>
+                                <q-menu auto-close><div class="row no-wrap q-pa-xs">
+                                    <q-btn v-for="item in reactionList" :key="item.key" flat round dense :icon="item.icon" :aria-label="item.label"
+                                            @click="react(entry, item.key, true)"><q-tooltip>{{item.label}}</q-tooltip></q-btn>
+                                </div></q-menu></q-btn>
                         </div>
                         <!-- reply in place -->
                         <chatter-done v-if="replyTo === entry.key" :key="'reply' + formKeys.reply" :done="afterReply" class="q-mt-xs">
@@ -411,11 +454,12 @@ module.exports = {
     data() {
         chatterCount += 1;
         return {
-            uid: chatterCount, state: 'loading', record: null, me: {}, forClient: false, canMessage: false, canSchedule: false, mayUpdate: false,
+            uid: chatterCount, state: 'loading', record: null, me: {}, forClient: false, canMessage: false, canPrivateNote: false, canSchedule: false, mayUpdate: false,
             followers: [], isFollowing: false, myKinds: [], planned: [], files: [], fileCount: 0, parties: [], dataFailed: [],
-            entries: [], hasMore: false, nextBeforeDate: null, nextSeenKeys: [], timelineFailed: [], loadingTimeline: false, filter: 'all', search: '',
+            entries: [], hasMore: false, nextBeforeDate: null, nextSeenKeys: [], timelineFailed: [], loadingTimeline: false, filters: [], filter: 'all', filterPreferenceKey: null, search: '',
+            reactionList: [], canLinkEntry: false, canAttach: false, attaching: false, entryKey: null, entryMessage: null,
             tab: null, composeOpen: false, formKeys: { message: 0, log: 0, activity: 0, kinds: 0, followers: 0, edit: 0, reply: 0, done: 0, editEntry: 0 },
-            replyTo: null, replyFields: {}, editing: null, editFields: {}, editOptions: [], openQuotes: {}, editingEntry: null, editEntryFields: {},
+            replyTo: null, replyFields: {}, editing: null, editFields: {}, editOptions: [], openQuotes: {}, openDiffs: {}, editingEntry: null, editEntryFields: {},
             markDone: { open: false, activity: null, fields: {} }, preview: { open: false, src: '', name: '', download: '' },
             filesDialog: { open: false, url: null, panel: null }, emailDialog: { open: false, url: null, key: 0, title: '' }, busy: { follow: false }, loggedHidden: false, requestSeq: 0, panelWidth: 0
         };
@@ -446,7 +490,7 @@ module.exports = {
         messageInitial() {
             return Object.assign({ recordUrl: this.recordUrl, toUserIds: [], subject: this.record ? this.record.subject : '', body: '' }, this.common);
         },
-        logInitial() { return Object.assign({ recordUrl: this.recordUrl, body: '' }, this.common); },
+        logInitial() { return Object.assign({ recordUrl: this.recordUrl, body: '', isPrivate: false, contentFile: null }, this.common); },
         activityInitial() {
             return Object.assign({ recordUrl: this.recordUrl, activityType: 'todo', workEffortName: '', dueDate: this.me.defaultDue || '',
                 endDate: this.me.defaultEnd || '', assignToPartyId: this.me.partyId || '', description: '' }, this.common);
@@ -461,12 +505,6 @@ module.exports = {
         kindOptions() {
             return [{ value: 'messages', label: this.t('Messages') }, { value: 'notes', label: this.t('Notes') },
                 { value: 'activities', label: this.t('Activities') }, { value: 'changes', label: this.t('Changes') }];
-        },
-        filters() {
-            // a client contact gets messages and changes only (no notes, activities or files of the record; impl-projects.md P10b)
-            if (this.forClient) return [{ value: 'all', label: this.t('All') }, { value: 'messages', label: this.t('Messages') }, { value: 'changes', label: this.t('Changes') }];
-            return [{ value: 'all', label: this.t('All') }, { value: 'messages', label: this.t('Messages') }, { value: 'notes', label: this.t('Notes') },
-                { value: 'activities', label: this.t('Activities') }, { value: 'changes', label: this.t('Changes') }, { value: 'files', label: this.t('Files') }];
         },
         followerText() {
             const count = this.followers.length;
@@ -486,7 +524,9 @@ module.exports = {
         failedSources() { return this.dataFailed.concat(this.timelineFailed.filter((name) => !this.dataFailed.includes(name))); }
     },
     watch: {
-        panelKey() { this.reset(); this.load(); }
+        panelKey() { this.reset(); this.load(); },
+        // a link to another comment of this record, followed on its page
+        '$root.currentParameters.entry'() { if (this.state === 'ready' && this.linkedEntry()) this.loadTimeline(false, this.linkedEntry()); }
     },
     methods: {
         t(text) { return moqui.t(text); },
@@ -511,6 +551,9 @@ module.exports = {
             this.editing = null;
             this.editingEntry = null;
             this.loggedHidden = false;
+            this.attaching = false;
+            this.entryKey = null;
+            this.entryMessage = null;
         },
         load() {
             if (!this.recordEntity || !this.recordId) { this.state = 'hidden'; return; }
@@ -520,9 +563,10 @@ module.exports = {
                 const json = result.json || {};
                 if (!json.visible) { this.hide('the record is not visible to this user'); return; }
                 this.applyData(json);
+                this.filter = json.filter || 'all';
                 if (!this.tab || !this.composeTabs.some((item) => item.name === this.tab)) this.tab = this.firstTab();
                 this.state = 'ready';
-                this.loadTimeline(false);
+                this.loadTimeline(false, this.linkedEntry());
             }, (err) => {
                 if (seq !== this.requestSeq) return;
                 // a panel that cannot load shows nothing; the reason goes to the console once
@@ -547,6 +591,7 @@ module.exports = {
             this.me = json.me || {};
             this.forClient = !!json.forClient;
             this.canMessage = !!json.canMessage;
+            this.canPrivateNote = !!json.canPrivateNote;
             this.canSchedule = !!json.canSchedule && !this.forClient;
             this.mayUpdate = !!json.mayUpdate;
             this.followers = json.followerList || [];
@@ -556,6 +601,11 @@ module.exports = {
             this.files = json.fileList || [];
             this.fileCount = json.fileCount || 0;
             this.parties = json.partyList || [];
+            this.filters = json.filterList || [];
+            this.filterPreferenceKey = json.filterPreferenceKey || null;
+            this.reactionList = json.reactionList || [];
+            this.canLinkEntry = !!json.canLinkEntry;
+            this.canAttach = !!json.canAttach;
             this.dataFailed = json.failedSources || [];
         },
         // the panel's data again (followers, planned activities, files), keeping the timeline
@@ -565,19 +615,32 @@ module.exports = {
                 if (json.visible) this.applyData(json);
             }, moqui.handleAjaxError);
         },
-        loadTimeline(more) {
+        // the comment the page's address asks for, when the page is this record's (a panel in a pane of another page has none)
+        linkedEntry() {
+            const parameters = this.$root.currentParameters || {};
+            return this.canLinkEntry && parameters.entry && Object.values(parameters).includes(this.recordId) ? parameters.entry : null;
+        },
+        // the first page, or with entry the one from that comment on, of every kind; more is the page after the last
+        loadTimeline(more, entry) {
             const seq = this.requestSeq;
+            if (entry) this.filter = 'all';
             const params = this.params({ kinds: this.filter, pageSize: 25 });
             // the cursor of the page before: its last date and the entries of that date already shown
             if (more && this.nextBeforeDate) {
                 params.beforeDate = this.nextBeforeDate;
                 if (this.nextSeenKeys.length) params.seenKeys = this.nextSeenKeys.join(',');
             }
+            if (entry) params.entry = entry;
             this.loadingTimeline = true;
             moqui.request(this.url('timeline'), { params }).then((result) => {
                 if (seq !== this.requestSeq) return;
                 this.loadingTimeline = false;
                 const json = result.json || {};
+                if (!more) {
+                    this.entryKey = json.entryKey || null;
+                    this.entryMessage = json.entryMessage || null;
+                    if (this.entryKey) this.$nextTick(this.showLinked);
+                }
                 const list = json.entryList || [];
                 if (more) {
                     const known = new Set(this.entries.map((entry) => entry.key));
@@ -590,9 +653,34 @@ module.exports = {
             }, (err) => { this.loadingTimeline = false; moqui.handleAjaxError(err); });
         },
         loadMore() { this.loadTimeline(true); },
+        showLinked() {
+            const found = Array.from(this.$el.querySelectorAll('[data-entry]')).find((element) => element.dataset.entry === this.entryKey);
+            if (found) found.scrollIntoView({ block: 'center' });
+        },
+        copyLink(entry) {
+            const here = this.$root.currentParameters || {};
+            const page = Object.values(here).includes(this.recordId) && !here.peekId ? this.$root.currentLinkUrl : this.record.url;
+            const url = new URL(page || this.$root.currentLinkUrl, window.location.origin);
+            url.searchParams.set('entry', entry.communicationEventId);
+            const clipboard = window.navigator.clipboard;
+            if (clipboard) clipboard.writeText(url.href).then(() => moqui.notifyMessages([{ type: 'success', message: this.t('Link copied') }]),
+                () => moqui.notifyMessages(null, url.href));
+            else moqui.notifyMessages([{ type: 'info', message: url.href }]);
+        },
+        reactionOf(key) { return this.reactionList.find((item) => item.key === key) || { icon: 'sym_o_thumb_up', label: key }; },
+        // the note's reactions again after it, as the timeline has them
+        react(entry, reactionKey, on) {
+            this.post('react', { communicationEventId: entry.communicationEventId, reactionKey, on }).then(() =>
+                moqui.request(this.url('timeline'), { params: this.params({ entry: entry.communicationEventId, pageSize: 1 }) })).then((result) => {
+                const json = result.json || {};
+                const now = (json.entryList || []).find((item) => item.key === json.entryKey);
+                if (now) entry.reactions = now.reactions;
+            }, () => {});
+        },
         setFilter(value) {
             if (this.filter === value) return;
             this.filter = value;
+            if (this.filterPreferenceKey) this.$root.setPreference(this.filterPreferenceKey, value);
             this.requestSeq += 1;
             this.loadTimeline(false);
         },
@@ -603,7 +691,7 @@ module.exports = {
         },
         // after a form's answer without errors: that form again, empty, and what it changed
         afterMessage() { this.formKeys.message += 1; this.composeOpen = false; this.loadTimeline(false); },
-        afterNote() { this.formKeys.log += 1; this.composeOpen = false; this.loadTimeline(false); },
+        afterNote() { this.formKeys.log += 1; this.attaching = false; this.composeOpen = false; this.loadTimeline(false); },
         afterActivity() { this.formKeys.activity += 1; this.composeOpen = false; this.reloadData(); this.notifyToday(); },
         afterFollowers() { this.formKeys.kinds += 1; this.formKeys.followers += 1; this.reloadData(); },
         afterEdit() { this.editing = null; this.reloadData(); this.notifyToday(); },
@@ -652,14 +740,24 @@ module.exports = {
             this.markDone.open = true;
         },
         hasActions(entry) {
-            return !!(entry.canReply || entry.emailReply || entry.threadUrl || entry.url || entry.kind === 'file' || entry.canEdit || entry.canDelete ||
+            return !!(entry.canReply || (this.canLinkEntry && entry.communicationEventId) || entry.emailReply || entry.threadUrl || entry.url || entry.kind === 'file' || entry.canEdit || entry.canDelete ||
                 (entry.canUnlink && entry.communicationEventId));
         },
-        startReply(entry) {
-            this.replyFields = Object.assign({ parentCommEventId: entry.communicationEventId, recordUrl: this.recordUrl, body: '' }, this.common);
+        // the text of an entry to answer: without what it quoted itself, and its mentions as names, so nobody is told again
+        quoteOf(entry) {
+            const body = new DOMParser().parseFromString(entry.bodyHtml || '', 'text/html').body;
+            body.querySelectorAll('blockquote').forEach((element) => element.remove());
+            body.querySelectorAll('[data-mention-id]').forEach((element) => element.replaceWith(element.textContent));
+            const author = document.createElement('strong');
+            author.textContent = (entry.authorName || this.t('Someone')) + ':';
+            return '<blockquote><p>' + author.outerHTML + '</p>' + body.innerHTML + '</blockquote><p></p>';
+        },
+        startReply(entry, body) {
+            this.replyFields = Object.assign({ parentCommEventId: entry.communicationEventId, recordUrl: this.recordUrl, body: body || '' }, this.common);
             this.formKeys.reply += 1;
             this.replyTo = entry.key;
         },
+        toggleDiff(entry) { this.openDiffs = Object.assign({}, this.openDiffs, { [entry.key]: !this.openDiffs[entry.key] }); },
         toggleQuote(entry) { this.openQuotes = Object.assign({}, this.openQuotes, { [entry.key]: !this.openQuotes[entry.key] }); },
         // a note's text in its editor, in place of the text shown
         startEditEntry(entry) {
@@ -668,10 +766,12 @@ module.exports = {
             this.formKeys.editEntry += 1;
             this.editingEntry = entry.key;
         },
-        // the data-confirm of the menu item asked first; the entry leaves the timeline once deleted
+        // the data-confirm of the menu item asked first; the entry leaves the timeline once deleted, but for the changes with it
         deleteEntry(entry) {
             this.post('deleteEntry', { communicationEventId: entry.communicationEventId }).then((json) => {
-                if (json.deleted) this.entries = this.entries.filter((item) => item.key !== entry.key);
+                if (!json.deleted) return;
+                if (entry.changesHtml) this.loadTimeline(false);
+                else this.entries = this.entries.filter((item) => item.key !== entry.key);
             }, () => {});
         },
         unlink(entry) {

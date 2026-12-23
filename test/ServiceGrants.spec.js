@@ -17,6 +17,8 @@ const locations = [
     ["mantle.work.ShipmentWorkServices.store#ShipmentLoad", "warehouse.picksupervisor", "warehouse.read"],
     ["mantle.sales.AccountServices.create#Account", "sales.rep", "sales.reader"],
     ["mantle.order.SalesOrderServices.place#SalesOrder", "sales.rep", "sales.reader"],
+    ["mantle.order.SalesOrderServices.add#SalesOrderLines", "sales.rep", "sales.reader"],
+    ["mantle.order.SalesOrderServices.update#SalesOrderPart", "customerservice.orderdesk", "customerservice.agent"],
     ["mantle.order.SalesRecurrenceServices.store#SalesRecurrence", "sales.agreement", "sales.reader"],
     ["mantle.humanres.AttendanceServices.import#Records", "people.hr", "people.reader"],
     ["mantle.ledger.JournalServices.store#DraftEntry", "finance.gl", "finance.read"],
