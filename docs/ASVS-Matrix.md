@@ -393,7 +393,7 @@ framework status is a Gap is a gap for BOSS too.
 
 | Requirement | L | Topic | Status | Evidence | Proof |
 | --- | --- | --- | --- | --- | --- |
-| v5.0.0-15.1.1 | 1 | Documented deadlines for patching vulnerable dependencies | Inherited | framework: Gap ([V15](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V15-Secure-Coding-and-Architecture.md)); none in mr-boss `README.md`, `docs/`; BOSS adds no third-party component | - |
+| v5.0.0-15.1.1 | 1 | Documented deadlines for patching vulnerable dependencies | Inherited | framework: Framework ([V15](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V15-Secure-Coding-and-Architecture.md)), `SECURITY.md`; BOSS adds no third-party component | - |
 | v5.0.0-15.1.2 | 2 | Inventory of third-party components from trusted sources | Inherited | framework: Gap ([V15](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V15-Secure-Coding-and-Architecture.md)); mr-boss and Mantle add no third-party library (no `Cargo.toml`, `package.json`, `*.min.js` or vendored lib; find) | - |
 | v5.0.0-15.1.3 | 2 | Resource-heavy features documented with availability defenses | BOSS | [Controls](security/Controls.md) "Heavy work": planning, pay runs, period close, summaries, feeds, imports and searches, each with how it runs and its bound, and that a close or a pay run may outlast its request | the document (a documentation requirement) |
 | v5.0.0-15.1.4 | 3 | Documented list of risky third-party components | Inherited | framework: Framework ([V15](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V15-Secure-Coding-and-Architecture.md)) | - |
