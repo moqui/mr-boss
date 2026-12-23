@@ -164,7 +164,7 @@ feature(
             out.beforeTest == false
             out.tested.passed == true
             out.tested.checkList.every(row => row.state == "ok")
-            out.tested.callbackUrl.endsWith("/sso/callback")
+            out.tested.callbackUrl.endsWith("/sso/callback/" + flowId)
             out.tested.grantPreview.find(row => row.roleName == "engineering").given == true
             out.tested.grantPreview.find(row => row.roleName == "sales").given == false
             out.byIntegrations == false

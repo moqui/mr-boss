@@ -200,7 +200,7 @@ framework status is a Gap is a gap for BOSS too.
 | v5.0.0-6.7.1 | 3 | Keys that verify a cryptographic sign-in protected from change | Inherited | framework: Framework ([V6](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V6-Authentication.md)) | - |
 | v5.0.0-6.7.2 | 3 | Challenge of a cryptographic sign-in long and unique | Inherited | framework: Framework ([V6](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V6-Authentication.md)) | - |
 | v5.0.0-6.8.1 | 2 | No identity spoofing across identity providers | Inherited | framework: Framework ([V6](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V6-Authentication.md)) | - |
-| v5.0.0-6.8.2 | 2 | Assertion signatures always verified | Inherited | framework: Gap ([V6](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V6-Authentication.md)) | - |
+| v5.0.0-6.8.2 | 2 | Assertion signatures always verified | Inherited | framework: Framework ([V6](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V6-Authentication.md)) | - |
 | v5.0.0-6.8.3 | 2 | SAML assertions single use | N/A | no SAML | - |
 | v5.0.0-6.8.4 | 2 | IdP-reported strength and recency checked | Inherited | framework: Gap ([V6](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V6-Authentication.md)) | - |
 
@@ -262,10 +262,10 @@ framework status is a Gap is a gap for BOSS too.
 
 | Requirement | L | Topic | Status | Evidence | Proof |
 | --- | --- | --- | --- | --- | --- |
-| v5.0.0-10.1.1 | 2 | Tokens held only where they are used | Inherited | framework: Gap ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)); Comms mail sign-in is the framework's (mr-boss `ironstone/comms/MailSettingsServices.xml` `start#MailSignIn`); PayTrace's token stays in the process cache, sent only to the gateway (`PayTrace.js` `accessToken`) | - |
+| v5.0.0-10.1.1 | 2 | Tokens held only where they are used | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)); Comms mail sign-in is the framework's (mr-boss `ironstone/comms/MailSettingsServices.xml` `start#MailSignIn`); PayTrace's token stays in the process cache, sent only to the gateway (`PayTrace.js` `accessToken`) | - |
 | v5.0.0-10.1.2 | 2 | Callback values tied to the starting browser session | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)); Comms mail sign-in takes the framework's state, PKCE and nonce | - |
 | v5.0.0-10.2.1 | 2 | Code flow protected from forged token requests | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)) | - |
-| v5.0.0-10.2.2 | 2 | Defense when several authorization servers are used | Inherited | framework: Gap ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)); Comms signs in to Google and Microsoft mail through the framework, which checks no `iss` | - |
+| v5.0.0-10.2.2 | 2 | Defense when several authorization servers are used | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)); Comms signs in to Google and Microsoft mail through the framework | - |
 | v5.0.0-10.2.3 | 3 | Client asks only for scopes it needs | Inherited | framework: Gap ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)) | - |
 | v5.0.0-10.3.1 | 2 | Resource server checks a token's audience | N/A | BOSS takes no OAuth access token: `/rest/s1/mantle` and the apps take the framework's session and keys | - |
 | v5.0.0-10.3.2 | 2 | Access decided by the token's delegation claims | N/A | as 10.3.1 | - |
@@ -289,8 +289,8 @@ framework status is a Gap is a gap for BOSS too.
 | v5.0.0-10.4.15 | 3 | Rich authorization details come from the client's server | N/A | no OAuth server of BOSS's own; the framework's | - |
 | v5.0.0-10.4.16 | 3 | Clients confidential, with key-based authentication | N/A | no OAuth server of BOSS's own; the framework's | - |
 | v5.0.0-10.5.1 | 2 | ID token nonce matched to the request | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)) | - |
-| v5.0.0-10.5.2 | 2 | User identified by a stable provider subject | Inherited | framework: Gap ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)) | - |
-| v5.0.0-10.5.3 | 2 | Provider metadata issuer must match the expected one | Inherited | framework: Gap ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)) | - |
+| v5.0.0-10.5.2 | 2 | User identified by a stable provider subject | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)) | - |
+| v5.0.0-10.5.3 | 2 | Provider metadata issuer must match the expected one | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)) | - |
 | v5.0.0-10.5.4 | 2 | ID token audience is this client | Inherited | framework: Framework ([V10](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V10-OAuth-and-OIDC.md)) | - |
 | v5.0.0-10.5.5 | 2 | Back-channel logout tokens checked | N/A | no back-channel logout in BOSS or the framework | - |
 | v5.0.0-10.6.1 | 2 | Provider allows only safe response types | N/A | BOSS is no OpenID provider | - |
