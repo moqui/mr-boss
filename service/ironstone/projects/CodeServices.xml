@@ -1736,6 +1736,11 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.git.GitReviewServices.submit#MergeRequestReview').parameters({mergeRequestId, decision, expectedHeadCommitId,
                 note: note && String(note).trim() ? String(note).trim() : null}).call() || {}
+            // new commits came since the page was drawn: said as Smithy says it, not by the hosting service's code
+            if (Array.from(ec.message.errors).some((error) => String(error).startsWith('GitStaleRef'))) {
+                ec.message.clearErrors()
+                ec.message.addError(ec.l10n.localize('The source has new commits since you read it; reload and look at them'))
+            }
             if (ec.message.hasError()) return
             statusId = out.statusId
             message = {GmrrApproved: ec.l10n.localize('Approved'), GmrrChangesRequested: ec.l10n.localize('Changes requested'),
