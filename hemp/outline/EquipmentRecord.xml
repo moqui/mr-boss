@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Assignments.xml#EquipmentHolders"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Assignments.xml#ChangeCustody"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#returnEquipment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#returnEquipment:post"/>
         </element>
         <element id="etve3" kind="table" label="Registrations">
             <shows>its registrations and licenses with the agency and the dates</shows>

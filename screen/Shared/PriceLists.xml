@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/PriceLists#eiotz -->
-    <transition name="store">
+    <transition name="store" method="post">
         <actions>
             <service-call name="mantle.product.PriceServices.store#ProductPriceList" in-map="context" out-map="saved"/>
         </actions>

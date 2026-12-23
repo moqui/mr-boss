@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="methodEnumId"/>
     <parameter name="exceptionsOnly"/>
     <!-- the drop-downs of the mount's app: Purchasing's (planFacilities, planProducts, planningMethods), else Manufacturing's -->
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <if condition="appRoot == 'Purchasing'">
                 <then>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- PlanParameters: a new calculation of the plant's plan (the last one is superseded) -->
     <!-- hemp: mr-boss:outline/SupplyPlan#e8wcz -->
-    <transition name="runPlan">
+    <transition name="runPlan" method="post">
         <actions>
             <set field="planNodeId" from="appRoot == 'Purchasing' ? planFacilityId : plantId"/>
             <if condition="appRoot == 'Manufacturing'">
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- PlanSchedule: the schedule that covers the facility, else a new one for it -->
     <!-- hemp: mr-boss:outline/SupplyPlan#eraaq -->
-    <transition name="storeSchedule">
+    <transition name="storeSchedule" method="post">
         <actions>
             <set field="planNodeId" from="appRoot == 'Purchasing' ? planFacilityId : plantId"/>
             <if condition="appRoot == 'Manufacturing'">
@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- ConvertSuggestions: each selected suggestion on its own, a result each -->
     <!-- hemp: mr-boss:outline/SupplyPlan#exbrm -->
-    <transition name="convertSuggestions">
+    <transition name="convertSuggestions" method="post">
         <actions>
             <if condition="appRoot == 'Manufacturing'">
                 <!-- a planner converts make suggestions, a buyer outside processing (P14); Mantle checks each suggestion's -->

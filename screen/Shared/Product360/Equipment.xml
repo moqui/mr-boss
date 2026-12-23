@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ProductUse -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Equipment templates" default-menu-include="false" default-menu-index="12">
     <!-- hemp: mr-boss:outline/ProductUse#eji7n -->
-    <transition name="storeRow">
+    <transition name="storeRow" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'meter'})"/>
         </actions>
@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductUse#eji7n -->
-    <transition name="storeMaintenance">
+    <transition name="storeMaintenance" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'maintenance'})"/>
         </actions>

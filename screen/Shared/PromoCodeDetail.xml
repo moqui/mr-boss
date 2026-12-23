@@ -30,16 +30,16 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <!-- the mounting app's drop-downs (its stores and customers: Commerce's, or Marketing's within Commerce's store scope) -->
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <script>ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/shared/PromotionApps.js').choices(appRoot,
                     {choice: choice, term: term, selected: selected}))</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="codes"><default-response url="${sharedLinks['Promotions/PromoCodes']}"/></transition>
+    <transition name="codes" method="get"><default-response url="${sharedLinks['Promotions/PromoCodes']}"/></transition>
     <!-- hemp: mr-boss:outline/PromoCodes#ecrq8 -->
-    <transition name="saveCode">
+    <transition name="saveCode" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#PromoCode"
                     in-map="{promoCodeId:promoCodeId, fromDate:(fromDate || null), thruDate:(thruDate || null),
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PromoCodes#ecrq8 -->
-    <transition name="expireCode">
+    <transition name="expireCode" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.expire#PromoCode"
                     in-map="{promoCodeId:promoCodeId, changeReason:(changeReason || null)}"/>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PromoCodes#e68v3 -->
-    <transition name="addParty">
+    <transition name="addParty" method="post">
         <actions>
             <!-- a customer the user may work with (the mounting app's customer scope: Commerce's, Marketing's), then Mantle's save -->
             <script>ec.resource.script('component://mr-boss/service/ironstone/shared/PromotionApps.js').checkCustomer(appRoot, partyId)</script>
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PromoCodes#e68v3 -->
-    <transition name="removeParty">
+    <transition name="removeParty" method="post">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#PromoCodeParty"
                     in-map="{promoCodeId:promoCodeId, partyId:partyId, remove:true}"/>

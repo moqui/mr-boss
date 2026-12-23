@@ -45,11 +45,11 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="recordFound" from="!!sitePage"/>
     </always-actions>
     <subscreens default-item="PageContent" always-use-full-path="true"/>
-    <transition name="pages"><default-response url="../Pages"/></transition>
+    <transition name="pages" method="get"><default-response url="../Pages"/></transition>
     <!-- impl-marketing P15 (its §4 Nov 14): a registration's optional review (Marketing's landing pages): asked at the text version read,
         decided by an approver; the registration names the services, which check the permission, the organization and the version -->
     <!-- hemp: mr-boss:outline/SitePageRecord#erjny -->
-    <transition name="requestPageReview">
+    <transition name="requestPageReview" method="post">
         <actions>
             <if condition="pagesContext.review">
                 <script>ec.service.sync().name(pagesContext.review.requestService).parameters({targetKind:pagesContext.review.targetKind,
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SitePageRecord#erjny -->
-    <transition name="decidePageReview">
+    <transition name="decidePageReview" method="post">
         <actions>
             <if condition="pagesContext.review">
                 <script>ec.service.sync().name(pagesContext.review.decideService).parameters({targetKind:pagesContext.review.targetKind,

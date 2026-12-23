@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#MaterialLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#MaterialActionForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#materialAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MaterialIssueReceipt.xml#materialAction:post"/>
         </element>
         <element id="eba2z" kind="button" label="Backflush">
             <shows>for a production run, what each component would be taken from, and what is short</shows>

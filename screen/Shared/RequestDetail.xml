@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="requestId" required="true"/>
     <parameter name="tab"/>
 
-    <transition name="requests"><default-response url="../List"/></transition>
+    <transition name="requests" method="get"><default-response url="../List"/></transition>
     <!-- Warehouse (impl-warehouse P15): a stock request's items, approval and allocation (WarehouseTransferParts.xml) -->
     <transition-include name="transferChoices" location="component://mr-boss/template/WarehouseTransferParts.xml"/>
     <transition-include name="addStockRequestItem" location="component://mr-boss/template/WarehouseTransferParts.xml"/>
@@ -149,7 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a move of the status-bar: in Projects a triage move by one who may triage it (ironstone.projects.ProjectRequestServices triage#Request),
         else the requester's Submit and Cancel (Commons' set#RequestStatus) -->
     <!-- hemp: mr-boss:outline/RequestRecord#e41zg -->
-    <transition name="changeStatus">
+    <transition name="changeStatus" method="post">
         <actions><script><![CDATA[
             // a client contact cancels a request it raised, and makes no other move (ironstone.client.ClientServices, impl-projects.md P10b)
             if (!!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')) {
@@ -172,7 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
-    <transition name="updateRequest">
+    <transition name="updateRequest" method="post">
         <actions>
             <service-call name="ironstone.commons.RequestServices.update#MyRequest" out-map="updateOut" in-map="{requestId:requestId, requestName:requestName,
                     requestTypeEnumId:requestTypeEnumId, priority:(priority || null), customerPartyId:(customerPartyId || null), description:description,
@@ -183,7 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
-    <transition name="reassign">
+    <transition name="reassign" method="post">
         <actions>
             <service-call name="ironstone.commons.RequestServices.reassign#Request" out-map="reassignOut" in-map="{requestId:requestId, assignToPartyId:assignToPartyId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(reassignOut.message, 'success')</script></if>
@@ -192,7 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#ec3qh -->
-    <transition name="addComment">
+    <transition name="addComment" method="post">
         <actions>
             <service-call name="ironstone.commons.RequestServices.comment#Request" out-map="commentOut" in-map="{requestId:requestId, body:(body || '')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(commentOut.message, 'success')</script></if>
@@ -201,7 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#exqu3 -->
-    <transition name="addTask">
+    <transition name="addTask" method="post">
         <actions>
             <service-call name="ironstone.commons.RequestServices.add#RequestTask" out-map="taskOut" in-map="{requestId:requestId, workEffortName:(workEffortName || ''),
                     dueDate:(dueDate || null)}"/>
@@ -211,7 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#e4csb -->
-    <transition name="linkRecord">
+    <transition name="linkRecord" method="post">
         <actions>
             <service-call name="ironstone.commons.RequestServices.link#RequestRecord" out-map="linkOut" in-map="{requestId:requestId, record:record,
                     recordEntityName:recordEntityName, recordId:recordId}"/>
@@ -221,7 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#e4csb -->
-    <transition name="unlinkRecord">
+    <transition name="unlinkRecord" method="post">
         <actions>
             <service-call name="ironstone.commons.RequestServices.unlink#RequestRecord" out-map="unlinkOut" in-map="{requestId:requestId,
                     recordEntityName:recordEntityName, recordId:recordId}"/>
@@ -230,21 +230,21 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="searchRecords" read-only="true">
+    <transition name="searchRecords" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.comms.InboxServices.search#LinkRecords" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(Array.from(found.optionList || []).map((option) =&gt; ({value: option.value, label: option.label})))</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="assigneeSearch" read-only="true">
+    <transition name="assigneeSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="customerSearch" read-only="true">
+    <transition name="customerSearch" method="get" read-only="true">
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
                 <econditions combine="or">
@@ -268,7 +268,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Projects: triage and work ========== -->
     <!-- hemp: mr-boss:outline/RequestRecord#eki22 -->
-    <transition name="resolve">
+    <transition name="resolve" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.triage#Request" out-map="triageOut" in-map="{requestId:requestId, action:'status',
                     value:(toStatusId || 'ReqCompleted'), resolutionEnumId:(resolutionEnumId || null), comment:(comment || null)}"/>
@@ -278,7 +278,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
-    <transition name="triage">
+    <transition name="triage" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.triage#Request" out-map="triageOut" in-map="{requestId:requestId, action:triageAction, value:(value ?? '')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(triageOut.message, 'success')</script></if>
@@ -287,7 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
-    <transition name="saveRequest">
+    <transition name="saveRequest" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.update#ProjectRequest" out-map="saveOut" in-map="{requestId:requestId, requestName:requestName,
                     requestTypeEnumId:requestTypeEnumId, priority:priority, customerPartyId:(customerPartyId || null), rootWorkEffortId:(rootWorkEffortId || null),
@@ -298,7 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#evgi8 -->
-    <transition name="makeWorkItem">
+    <transition name="makeWorkItem" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.make#WorkItemFromRequest" out-map="makeOut" in-map="{requestId:requestId,
                     rootWorkEffortId:(rootWorkEffortId || null), parentWorkEffortId:(parentWorkEffortId || null), workEffortName:workEffortName,
@@ -310,7 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#evgi8 -->
-    <transition name="linkWorkItem">
+    <transition name="linkWorkItem" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.link#RequestWorkItem" out-map="linkOut" in-map="{requestId:requestId, workEffortId:(workEffortId || '')}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
@@ -319,7 +319,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#evgi8 -->
-    <transition name="unlinkWorkItem">
+    <transition name="unlinkWorkItem" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.unlink#RequestWorkItem" out-map="unlinkOut" in-map="{requestId:requestId, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(unlinkOut.message, 'success')</script></if>
@@ -328,7 +328,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RequestRecord#eb0fy -->
-    <transition name="convertToProject">
+    <transition name="convertToProject" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.convert#RequestToNewProject" out-map="convertOut" in-map="{requestId:requestId,
                     workEffortId:(newProjectId || ''), workEffortName:(newProjectName || null), templateWorkEffortId:(templateWorkEffortId || null)}"/>
@@ -337,7 +337,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="workItemSearch" read-only="true">
+    <transition name="workItemSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.search#WorkItemOptions" in-map="{term:term, rootWorkEffortId:(rootWorkEffortId || null)}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>

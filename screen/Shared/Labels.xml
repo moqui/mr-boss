@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
     <!-- hemp: mr-boss:outline/ProductLabels#e7sbm -->
-    <transition name="prepareLabels">
+    <transition name="prepareLabels" method="post">
         <actions>
             <service-call name="mantle.product.LabelServices.prepare#ProductLabels" in-map="Object.assign({},context,{productIds:String(productIds || productId || &quot;&quot;).split(/[\s,]+/).filter(Boolean)})" out-map="result" />
         </actions>
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/ProductLabels#exxrh -->
-    <transition name="renderLabels">
+    <transition name="renderLabels" method="post">
         <actions>
             <service-call name="mantle.product.LabelServices.render#ProductLabels" in-map="context" out-map="result" />
             <script>if(result.lastError)ec.message.addMessage(result.lastError)</script>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/ProductLabels#exxrh -->
-    <transition name="printLabels">
+    <transition name="printLabels" method="post">
         <actions>
             <service-call name="mantle.product.LabelServices.print#ProductLabels" in-map="context" out-map="result" />
             <script>if(result.lastError)ec.message.addMessage(result.lastError)</script>

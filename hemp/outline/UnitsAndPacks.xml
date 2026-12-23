@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#UnitFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#Units"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#UnitMetadata"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Units.xml#storeUnit:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Units.xml#storeUnit:post"/>
         </element>
         <element id="e0kn2" kind="table" label="Dated conversions">
             <interaction>a factor that counts from a date</interaction>
@@ -36,8 +36,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#Conversions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#UnitConversion"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Units.xml#EndUnitConversion"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Units.xml#storeConversion:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Units.xml#endConversion:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Units.xml#storeConversion:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Units.xml#endConversion:post"/>
         </element>
         <element id="e44r4" kind="form" label="Preview conversion">
             <interaction>an amount converted as of a day, without keeping anything</interaction>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Packaging.xml#Packaging"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Packaging.xml#PackagingFindings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Packaging.xml#ProductPackaging"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Packaging.xml#storePack:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Packaging.xml#storePack:post"/>
         </element>
         <element id="exy6h" kind="form" label="Resolve a scan">
             <shows>the product and the quantity it stands for, or all it could stand for</shows>

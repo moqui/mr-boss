@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Publication" default-menu-index="3">
     <!-- hemp: mr-boss:outline/SitePageRecord#efery -->
-    <transition name="publishPage">
+    <transition name="publishPage" method="post">
         <actions>
             <service-call name="mantle.public.SiteServices.publish#SitePage" out-map="published"
                     in-map="{input:{sitePageId:sitePageId, publishAction:(publishAction || 'publish'), versionName:(versionName || null),

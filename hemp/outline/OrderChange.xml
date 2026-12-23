@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageOrders#ageeo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeProposal"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeProposalEdit"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#saveChange:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#saveChange:post"/>
         </element>
         <element id="ee2ns" kind="table" label="Impact, Effects">
             <shows>each line before and after, with what of it is reserved, picked, packed, shipped and billed
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeDecision"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeDecisions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#decideChange:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#decideChange:post"/>
         </element>
         <element id="eqjy7" kind="button" label="Apply">
             <interaction>by who may make order changes, while the approval holds</interaction>
@@ -62,13 +62,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ApplyChange"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#applyChange:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#applyChange:post"/>
         </element>
         <element id="ewyy2" kind="form" label="Withdraw">
             <interaction>by who proposed it or who may approve it, with a reason</interaction>
             <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeWithdraw"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#withdrawChange:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#withdrawChange:post"/>
         </element>
         <element id="ewxoa" kind="form" label="Send confirmation">
             <shows>the change as it was made, as a document kept with the order</shows>
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlaceOrder#afvi5"/>
             <link type="designs" ref="story/WorkOnRecord#akxu7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeConfirmation"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#sendChangeConfirmation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#sendChangeConfirmation:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#appliedFile:get"/>
         </element>
     </section>
