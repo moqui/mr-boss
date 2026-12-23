@@ -216,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                     + '</tbody></table>' + (hasMore ? '<p style="color:#555">' + enc(L('The first') + ' ' + rows.length + ' ' + L('of') + ' ' + rowCount) + '</p>' : '')
             }
             newContactHtml = '<q-btn unelevated no-caps dense color="primary" class="q-ml-sm" icon="sym_o_person_add" label="' + enc(L('New contact')) + '"'
-                    + ' @click="$root.openQuickCreate({url: \'' + enc(sri.buildUrl('../../QuickCreate').path) + '?kind=contact&amp;openAfter=Y\', label: \'' + enc(L('New contact').replace(/['\\]/g, '')) + '\'})"></q-btn>'
+                    + ' @click="$root.openQuickCreate({url: \'' + WebUtilities.encodeHtmlJsSafe(sri.buildUrl('../../QuickCreate').path) + '?kind=contact&amp;openAfter=Y\', label: \'' + WebUtilities.encodeHtmlJsSafe(L('New contact')) + '\'})"></q-btn>'
         ]]></script>
     </actions>
 

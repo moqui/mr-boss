@@ -249,7 +249,9 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- a series and the start of one of its instances that was changed on its own (the link of a notification about that
             instance): the instance's event -->
         <if condition="instanceStart"><script><![CDATA[
-            const match = /^(\d{4}-\d{2}-\d{2})([ T](\d{2}):(\d{2}))?/.exec(String(instanceStart))
+            // a day, or a day and time, and nothing else: another value is no instance, so the series shows
+            const match = /^(\d{4}-\d{2}-\d{2})([ T](\d{2}):(\d{2})(:\d{2}(\.\d{1,9})?)?)?$/.exec(String(instanceStart))
+            if (!match) instanceStart = null
             const keyTs = match ? ec.l10n.parseTimestamp(match[1] + ' ' + (match[3] ? match[3] + ':' + match[4] : '00:00') + ':00.000', 'yyyy-MM-dd HH:mm:ss.SSS') : null
             // the key is the series' (a day for an all-day series: mr-mantle RecurrenceKeys.js)
             const keys = ec.resource.script('component://mr-mantle/service/mantle/work/RecurrenceKeys.js')
@@ -327,7 +329,7 @@ along with this software (see the LICENSE.md file). If not, see
             tabsHtml = '<q-tabs dense no-caps inline-label narrow-indicator outside-arrows mobile-arrows align="left" active-color="primary" indicator-color="primary"'
                     + ' class="text-grey-8 m-event-tabs" model-value="' + enc(tab) + '">' + tabs.map(([key, label]) => {
                         const cls = key === 'chatter' && tab !== 'chatter' ? ' class="lt-lg"' : ''
-                        return '<q-tab name="' + key + '" label="' + enc(L(label)) + '"' + cls + ' data-tab="' + key + '" @click="$root.setUrl(\'' + enc(base + '&tab=' + key) + '\')"></q-tab>'
+                        return '<q-tab name="' + key + '" label="' + enc(L(label)) + '"' + cls + ' data-tab="' + key + '" @click="$root.setUrl(\'' + WebUtilities.encodeHtmlJsSafe(base + '&tab=' + key) + '\')"></q-tab>'
                     }).join('') + '</q-tabs><q-separator class="q-mb-sm"></q-separator>'
             // the terminal's tabs: links to this screen with the tab
             tabsTui = {t: 'row', id: 'EventTabs', c: tabs.map(([key, label]) => ({t: 'link', id: 'EventTab_' + key, text: key === tab ? '[' + L(label) + ']' : L(label),

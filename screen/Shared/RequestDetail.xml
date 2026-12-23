@@ -559,7 +559,7 @@ along with this software (see the LICENSE.md file). If not, see
             const fact = (label, value, cls) => '<div class="col-auto"><div class="text-caption m-muted">' + enc(L(label)) + '</div><div class="text-body2' + (cls ? ' ' + cls : '') + '">' + value + '</div></div>'
             const person = (name, userId) => name ? '<span class="row inline items-center no-wrap"><m-avatar name="' + enc(name) + '"'
                     + (userId ? ' user-id="' + enc(userId) + '"' : '') + ' size="22px" class="q-mr-xs"></m-avatar>' + enc(name) + '</span>' : '—'
-            const link = (text, url) => '<a href="' + enc(url) + '" @click.prevent="$root.setUrl(\'' + enc(url) + '\')">' + enc(text) + '</a>'
+            const link = (text, url) => '<a href="' + enc(url) + '" @click.prevent="$root.setUrl(\'' + WebUtilities.encodeHtmlJsSafe(url) + '\')">' + enc(text) + '</a>'
             if (projects) {
                 canTriage = !!pd.canTriage
                 canConvert = !!pd.canConvert
@@ -620,7 +620,7 @@ along with this software (see the LICENSE.md file). If not, see
                     + ' class="text-grey-8 m-request-tabs" model-value="' + enc(tab) + '">' + tabs.map(([key, label]) => {
                         // the conversation is beside the overview from 1440 px, a tab below
                         const cls = key === 'conversation' && tab !== 'conversation' ? ' class="lt-lg"' : ''
-                        return '<q-tab name="' + key + '" label="' + enc(L(label)) + '"' + cls + ' data-tab="' + key + '" @click="$root.setUrl(\'' + enc(base + '&tab=' + key) + '\')"></q-tab>'
+                        return '<q-tab name="' + key + '" label="' + enc(L(label)) + '"' + cls + ' data-tab="' + key + '" @click="$root.setUrl(\'' + WebUtilities.encodeHtmlJsSafe(base + '&tab=' + key) + '\')"></q-tab>'
                     }).join('') + '</q-tabs><q-separator class="q-mb-sm"></q-separator>'
             // the tabs in the terminal: links to this screen with the tab
             tabsTui = {t: 'row', id: 'RequestTabs', c: tabs.map(([key, label]) => ({t: 'link', id: 'RequestTab_' + key, text: key === tab ? '[' + L(label) + ']' : L(label),

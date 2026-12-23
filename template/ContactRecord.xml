@@ -227,7 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const enc = (text) => WebUtilities.encodeHtml(text)
                     // a link of this screen with these parameters (recordBase is the screen's own path, from the resolver)
                     const linkTo = (params) => recordBase + '?' + Object.keys(params).filter((key) => params[key] != null && params[key] !== '')
-                            .map((key) => encodeURIComponent(key) + '=' + encodeURIComponent(params[key]).replace(/'/g, '%27')).join('&')
+                            .map((key) => encodeURIComponent(key) + '=' + encodeURIComponent(params[key])).join('&')
                     recordFound = !!rec.found
                     if (!recordFound) return
                     record = rec.record
@@ -264,12 +264,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 const url = linkTo({partyId: recordPartyId, tab: key})
                                 // with the chatter column, Activity is a tab only below 1440 px
                                 const cls = key === 'activity' && chatterColumn && tab !== 'activity' ? ' class="lt-lg"' : ''
-                                return '<q-tab name="' + key + '" label="' + enc(L(label)) + '"' + cls + ' data-tab="' + key + '" @click="$root.setUrl(\'' + enc(url) + '\')"></q-tab>'
+                                return '<q-tab name="' + key + '" label="' + enc(L(label)) + '"' + cls + ' data-tab="' + key + '" @click="$root.setUrl(\'' + WebUtilities.encodeHtmlJsSafe(url) + '\')"></q-tab>'
                             }).join('') + '</q-tabs><q-separator class="q-mb-sm"></q-separator>'
                     // the actions that need the shell: new event and new task on the contact (quick create with the record of the screen context)
                     const quickPath = appPath('//Commons/QuickCreate')
                     const quick = (kind, label, icon) => '<q-btn unelevated no-caps dense class="m-btn-tonal q-ml-xs" icon="' + icon + '" label="' + enc(L(label)) + '"'
-                            + ' @click="$root.openQuickCreate({url: \'' + enc(quickPath) + '?kind=' + kind + '\', label: \'' + enc(L(label).replace(/['\\]/g, '')) + '\'})"></q-btn>'
+                            + ' @click="$root.openQuickCreate({url: \'' + WebUtilities.encodeHtmlJsSafe(quickPath) + '?kind=' + kind + '\', label: \'' + WebUtilities.encodeHtmlJsSafe(L(label)) + '\'})"></q-btn>'
                     quickHtml = quickPath ? quick('event', 'New event', 'sym_o_event') + quick('task', 'New task', 'sym_o_task_alt') : ''
                     // the terminal's: Quick create's screen on the contact, as the shell's dialog has it
                     quickLinks = !quickPath ? [] : [['event', 'New event'], ['task', 'New task']].map(([kind, label]) => ({text: L(label),
