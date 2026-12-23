@@ -592,8 +592,9 @@ along with this software (see the LICENSE.md file). If not, see
                     partyIds = Array.from(new Set(partyIds.filter((id) => id)))
                     if (partyIds.length === 0) return
                     const emails = {}
-                    for (const row of ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', 'in', partyIds)
-                            .condition('contactMechTypeEnumId', 'CmtEmailAddress').condition(current).orderBy('-fromDate').list()) {
+                    for (const row of ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js').shownContacts(
+                            ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', 'in', partyIds)
+                            .condition('contactMechTypeEnumId', 'CmtEmailAddress').condition(current).orderBy('-fromDate').list())) {
                         if (!row.infoString) continue
                         if (!emails[row.partyId] || row.contactMechPurposeId === 'EmailPrimary') emails[row.partyId] = String(row.infoString)
                     }
@@ -1097,7 +1098,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="replyAudience" from="parentOut.commEvent.communicationEventTypeId === 'Message' &amp;&amp;
                     ec.resource.script('component://mr-mantle/service/mantle/record/RecordNotes.js').external(parentOut.commEvent) ? 'RecExternal' : 'RecInternal'"/>
             <service-call name="mantle.party.CommunicationServices.reply#CommunicationEvent" out-map="replyOut" in-map="{parentCommEventId:parentCommEventId,
-                    audienceEnumId:replyAudience,
+                    recordEntityName:recordOut.info.recordEntityName, recordId:recordId, audienceEnumId:replyAudience,
                     subject:(parentSubject ? (parentSubject.startsWith('Re: ') ? parentSubject : 'Re: ' + parentSubject) : null), body:body,
                     contentType:'text/html', mentionPartyIdList:mentionsOut.partyIdList}"/>
             <if condition="ec.message.hasError()"><return/></if>
@@ -1297,8 +1298,27 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
+    <service verb="change" noun="Activity" allow-remote="false">
+        <description>Changes the fields given of an activity check#Activity has passed: a task as its own service says who may
+            (mantle.work.TaskServices.update#Task); a meeting (an event) is changed by its owner and assignees, which check#Activity
+            is, so through mantle.work.WorkEffortServices.update#WorkEffort with authorization off, in a project that is open; but
+            one an application keeps is changed there (check#EventAccess managedBy).</description>
+        <in-parameters>
+            <parameter name="workEffort" type="Map" required="true"><description>As check#Activity answers it</description></parameter>
+            <parameter name="fields" type="Map" required="true"/>
+        </in-parameters>
+        <actions><script><![CDATA[
+            const parameters = Object.assign({}, fields, {workEffortId: workEffort.workEffortId})
+            if (workEffort.workEffortTypeEnumId !== 'WetEvent') { ec.service.sync().name('mantle.work.TaskServices.update#Task').parameters(parameters).call(); return }
+            const {managedBy} = ec.service.sync().name('mantle.work.EventServices.check#EventAccess').parameters({workEffortId: workEffort.workEffortId, permission: 'check'}).call() || {}
+            if (managedBy) { ec.message.addError(ec.resource.expand('${name} is changed on ${managedBy}', '', {name: workEffort.workEffortName || workEffort.workEffortId, managedBy})); return }
+            ec.service.sync().name('mantle.work.WorkEffortServices.check#WorkEffortOpen').parameters({workEffortId: workEffort.workEffortId}).call()
+            if (!ec.message.hasError()) ec.service.sync().name('mantle.work.WorkEffortServices.update#WorkEffort').parameters(parameters).disableAuthz().call()
+        ]]></script></actions>
+    </service>
+
     <service verb="complete" noun="Activity">
-        <description>Mark done (the MarkDone dialog): the activity to WeComplete (mantle.work.TaskServices.update#Task); the
+        <description>Mark done (the MarkDone dialog): the activity to WeComplete (change#Activity); the
             feedback becomes a Comment on the record (log#Note, its mentions notified); with a next activity (type, summary, due)
             it is scheduled the same way.</description>
         <in-parameters>
@@ -1325,8 +1345,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="nextActivityType &amp;&amp; !(nextName &amp;&amp; nextDueDate)">
                 <return error="true" message="The next activity needs a summary and a due date"/></if>
-            <service-call name="mantle.work.TaskServices.update#Task" in-map="{workEffortId:workEffortId, statusId:'WeComplete',
-                    resolutionEnumId:'WerCompleted', actualCompletionDate:ec.user.nowTimestamp}"/>
+            <service-call name="ironstone.shared.ChatterServices.change#Activity" in-map="{workEffort:checked.workEffort, fields:{statusId:'WeComplete',
+                    resolutionEnumId:'WerCompleted', actualCompletionDate:ec.user.nowTimestamp}}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="activityName" from="checked.workEffort.workEffortName || workEffortId"/>
             <if condition="feedback &amp;&amp; String(feedback).replace(/&lt;[^&gt;]*&gt;/g, '').replace(/&amp;nbsp;/g, ' ').trim()">
@@ -1349,7 +1369,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="update" noun="Activity">
         <description>Edit a planned activity: its summary, due (a meeting's start and end), note and assignee
-            (mantle.work.TaskServices.update#Task; the assignee through mantle.work.WorkEffortServices.replace#WorkEffortParty).</description>
+            (change#Activity; the assignee through mantle.work.WorkEffortServices.replace#WorkEffortParty).</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>
@@ -1369,7 +1389,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{info:recordOut.info, recordId:recordId, workEffortId:workEffortId}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
-                updateFields = {workEffortId: workEffortId, workEffortName: workEffortName, description: description || null}
+                updateFields = {workEffortName: workEffortName, description: description || null}
                 if (checked.workEffort.purposeEnumId === 'WepMeeting' || checked.workEffort.workEffortTypeEnumId === 'WetEvent') {
                     if (dueDate != null) {
                         const startMillis = Number(String(dueDate))
@@ -1378,7 +1398,7 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                 } else if (dueDate != null) updateFields.estimatedCompletionDate = dueDate
             ]]></script>
-            <service-call name="mantle.work.TaskServices.update#Task" in-map="updateFields"/>
+            <service-call name="ironstone.shared.ChatterServices.change#Activity" in-map="{workEffort:checked.workEffort, fields:updateFields}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="assignToPartyId">
                 <service-call name="mantle.work.WorkEffortServices.replace#WorkEffortParty" in-map="{workEffortId:workEffortId,
@@ -1389,7 +1409,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="cancel" noun="Activity">
-        <description>Cancel a planned activity (WeCancelled through mantle.work.TaskServices.update#Task); it leaves the planned
+        <description>Cancel a planned activity (WeCancelled through change#Activity); it leaves the planned
             list and the timeline.</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
@@ -1404,7 +1424,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.shared.ChatterServices.check#Activity" out-map="checked"
                     in-map="{info:recordOut.info, recordId:recordId, workEffortId:workEffortId}"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <service-call name="mantle.work.TaskServices.update#Task" in-map="{workEffortId:workEffortId, statusId:'WeCancelled'}"/>
+            <service-call name="ironstone.shared.ChatterServices.change#Activity" in-map="{workEffort:checked.workEffort, fields:{statusId:'WeCancelled'}}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="message" from="ec.resource.expand('Activity cancelled: ${name}', '', {name:(checked.workEffort.workEffortName || workEffortId)})"/>
         </actions>

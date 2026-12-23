@@ -245,11 +245,13 @@ along with this software (see the LICENSE.md file). If not, see
                     consent.granted ? 'text-positive' : 'text-negative', [when(consent.consentDate), enumText(consent.sourceEnumId)].filter((part) => part).join(' · '))).join('')
             // the purposes that solicit through each kind of address
             const purposesOf = {CmtEmailAddress: ['PcpMarketingEmail'], CmtTelecomNumber: ['PcpSms', 'PcpPhone']}
-            addressList = Array.from(state.addressList || []).map((address) => {
+            // one an employee keeps private (leftOut, Mantle's PersonPrivacy.js) is listed without its address, for what was answered for it
+            addressList = Array.from(state.addressList || []).filter((address) => !address.leftOut || address.allowSolicitation
+                    || Array.from(address.consentList || []).length).map((address) => {
                 const kind = address.contactMechTypeEnumId === 'CmtTelecomNumber' ? 'phone' : 'email'
                 const purposes = purposesOf[address.contactMechTypeEnumId] || []
                 return {contactMechId: address.contactMechId, kind: kind, kindText: kind === 'phone' ? L('Phone') : L('Email'),
-                    addressText: address.addressText || address.contactMechId, isCurrent: !!address.isCurrent,
+                    addressText: address.addressText || address.contactMechId, isCurrent: !!address.isCurrent, leftOut: !!address.leftOut,
                     allowSolicitation: address.allowSolicitation ?? null,
                     allowText: address.allowSolicitation === 'Y' ? L('Allows contact') : address.allowSolicitation === 'N' ? L('Does not allow contact') : L('Not asked'),
                     allowColor: address.allowSolicitation === 'Y' ? 'positive' : address.allowSolicitation === 'N' ? 'negative' : 'grey-7',
@@ -275,7 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
             const options = ec.service.sync().name('ironstone.comms.ConsentServices.get#ConsentOptions').call()
             const onIds = new Set(listList.map((list) => list.contactListId))
             addListOptions = Array.from(options.listOptions || []).filter((option) => !option.archived && !onIds.has(option.key))
-            addressOptions = addressList.filter((address) => address.isCurrent).map((address) => ({key: address.contactMechId, text: address.addressText + ' · ' + address.kindText}))
+            addressOptions = addressList.filter((address) => address.isCurrent && !address.leftOut).map((address) => ({key: address.contactMechId, text: address.addressText + ' · ' + address.kindText}))
             purposeOptions = Array.from(options.purposeOptions || [])
             sourceOptions = Array.from(options.sourceOptions || [])
             if (!includeHistory) return
