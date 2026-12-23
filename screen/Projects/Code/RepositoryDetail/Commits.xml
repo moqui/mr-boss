@@ -24,8 +24,8 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="path"/>
     <parameter name="afterCommitId"/>
 
-    <transition name="commitDetail"><default-response url="../../CommitDetail"/></transition>
-    <transition name="pickRef"><default-response url="."><parameter name="repositoryId"/><parameter name="ref"/><parameter name="path"/></default-response></transition>
+    <transition name="commitDetail" method="get"><default-response url="../../CommitDetail"/></transition>
+    <transition name="pickRef" method="get"><default-response url="."><parameter name="repositoryId"/><parameter name="ref"/><parameter name="path"/></default-response></transition>
 
     <actions>
         <script><![CDATA[

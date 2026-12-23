@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Cart" default-menu-include="false">
     <parameter name="orderId" required="true"/>
     <!-- hemp: mr-boss:outline/StoreCarts#eeije -->
-    <transition name="sendRecovery">
+    <transition name="sendRecovery" method="post">
         <actions>
             <service-call name="mantle.order.StoreOperationsServices.send#CartRecovery" out-map="sent"
                     in-map="{orderId:orderId, reason:(reason || null), operationKey:(operationKey || null), orderRevision:(orderRevision || null)}"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Shop P8 (impl-commerce F108): a stuck placement retried, or its kept payment released or refunded and the cart cancelled
         (resolve#StuckPlacement: COMMERCE_PLACEMENT_RESOLVE, the store's scope, an operation key and a reason) -->
     <!-- hemp: mr-boss:outline/StoreCarts#enu7k -->
-    <transition name="resolvePlacement">
+    <transition name="resolvePlacement" method="post">
         <actions>
             <service-call name="mantle.order.ShopOperationsServices.resolve#StuckPlacement" out-map="resolvedOut"
                     in-map="{orderId:orderId, action:resolveAction, reason:(reason || null), operationKey:(operationKey || null)}"/>

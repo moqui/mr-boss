@@ -30,10 +30,10 @@ along with this software (see the LICENSE.md file). If not, see
 
     <parameter name="workEffortId" required="true"/>
 
-    <transition name="workItemDetail"><default-response url="//Projects/WorkItems/WorkItemDetail"/></transition>
-    <transition name="roadmap"><default-response url="../Roadmap"/></transition>
+    <transition name="workItemDetail" method="get"><default-response url="//Projects/WorkItems/WorkItemDetail"/></transition>
+    <transition name="roadmap" method="get"><default-response url="../Roadmap"/></transition>
     <!-- hemp: mr-boss:outline/ReleaseRecord#eyrmf -->
-    <transition name="savePlanItem">
+    <transition name="savePlanItem" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#PlanItem" out-map="saveOut" in-map="{workEffortId:workEffortId, workEffortName:workEffortName,
                     description:(description ?? ''), startDay:(startDay ?? ''), dueDay:(dueDay ?? '')}"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReleaseRecord#eyrmf -->
-    <transition name="changeStatus">
+    <transition name="changeStatus" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.update#PlanItemField" out-map="statusOut" in-map="{workEffortId:workEffortId, field:'status', value:statusId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(statusOut.message, 'success')</script></if>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReleaseRecord#eys3q -->
-    <transition name="releaseRelease">
+    <transition name="releaseRelease" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.release#ReleaseBoss" out-map="releaseOut" in-map="{workEffortId:workEffortId,
                     moveUnfinishedTo:(moveUnfinishedTo || 'none'), createTag:(createTag == 'Y'), repositoryId:repositoryId, tagName:releaseTagName, revision:revision,
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReleaseRecord#eeqvr -->
-    <transition name="addItems">
+    <transition name="addItems" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.set#PlanItemItems" out-map="itemsOut" in-map="{workEffortId:workEffortId, workEffortIds:itemWorkEffortIds}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(itemsOut.message, itemsOut.failedCount ? 'warning' : 'success')</script></if>
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReleaseRecord#eeqvr -->
-    <transition name="removeItem">
+    <transition name="removeItem" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.set#PlanItemItems" out-map="itemsOut" in-map="{workEffortId:workEffortId, workEffortIds:itemWorkEffortId, remove:true}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(itemsOut.message, 'success')</script></if>
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReleaseRecord#eeqvr -->
-    <transition name="searchItems" read-only="true">
+    <transition name="searchItems" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.search#PlanItemCandidates').parameters({workEffortId: workEffortId || '', term: term || ''}).call() || {}
             ec.message.clearErrors()
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/ReleaseRecord#er32u -->
-    <transition name="createTag">
+    <transition name="createTag" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.create#ReleaseTag" out-map="tagOut" in-map="{workEffortId:workEffortId, repositoryId:repositoryId,
                     tagName:releaseTagName, revision:revision}"/>
@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Link an existing tag: tagKey is repositoryId|refName -->
     <!-- hemp: mr-boss:outline/ReleaseRecord#er32u -->
-    <transition name="linkTag">
+    <transition name="linkTag" method="post">
         <actions>
             <script>const tagText = String(tagKey || ''); const tagBar = tagText.indexOf('|'); const tagParts = tagBar &gt; 0 ? [tagText.substring(0, tagBar), tagText.substring(tagBar + 1)] : [tagText, '']</script>
             <service-call name="ironstone.projects.CodeServices.link#RefWorkEffort" out-map="linkOut" in-map="{repositoryId:tagParts[0], refName:(tagParts[1] || ''), workEffortId:workEffortId}"/>
@@ -111,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReleaseRecord#er32u -->
-    <transition name="unlinkTag">
+    <transition name="unlinkTag" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#RefWorkEffort" out-map="linkOut" in-map="{repositoryId:repositoryId, refName:refName, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the notes: Save (the text), Generate draft (generate Y) and Publish (publish Y with where) -->
     <!-- hemp: mr-boss:outline/ReleaseRecord#ez8ok -->
-    <transition name="saveNotes">
+    <transition name="saveNotes" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#ReleaseNotes" out-map="notesOut" in-map="{workEffortId:workEffortId, notesText:notesText,
                     generate:(generate == 'Y'), publish:(publish == 'Y'), toDocs:(toDocs == 'Y'), toChangelog:(toChangelog == 'Y'), repositoryId:repositoryId,

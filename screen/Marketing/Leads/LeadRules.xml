@@ -26,12 +26,12 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <!-- New lead rule: the chosen lead form's rule opened (a link: LeadRuleDetail with the publication) -->
     <!-- hemp: mr-boss:outline/LeadRules#ezyn8 -->
-    <transition name="newLeadRule">
+    <transition name="newLeadRule" method="get">
         <default-response url="../LeadRuleDetail"><parameter name="publicationId"/></default-response>
     </transition>
     <!-- P18: an event offer's rule opened (LeadRuleDetail with the offer and its trigger) -->
     <!-- hemp: mr-boss:outline/LeadRules#ezyn8 -->
-    <transition name="newEventLeadRule">
+    <transition name="newEventLeadRule" method="get">
         <default-response url="../LeadRuleDetail"><parameter name="eventRegistrationOfferId"/><parameter name="triggerEnumId"/></default-response>
     </transition>
     <actions>

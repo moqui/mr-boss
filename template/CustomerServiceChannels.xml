@@ -23,14 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/CaseRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="previewForumReply">
+    <transition name="previewForumReply" method="get">
         <default-response url=".">
             <parameter name="requestId"/>
             <parameter name="tab" value="conversation"/>
             <parameter name="forumReplyBody"/>
         </default-response>
     </transition>
-    <transition name="publishForumReply">
+    <transition name="publishForumReply" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>

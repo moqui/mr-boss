@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="selectFacility" location="component://mr-boss/template/WarehouseParts.xml"/>
     <!-- a scan resolved to one of the user's records (resolve#Scan) is looked up as that kind -->
     <!-- hemp: mr-boss:outline/WarehouseHome#eju4w -->
-    <transition name="lookup">
+    <transition name="lookup" method="post">
         <actions>
             <set field="lookupId" from="scanText"/>
             <set field="lookupType" from="scanText_type || null"/>

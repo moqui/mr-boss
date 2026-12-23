@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ProductStock mr-boss:outline/StockList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="relocateAssets">
+    <transition name="relocateAssets" method="post">
         <actions>
             <script>if (appRoot !== 'Warehouse') throw new Error('Stock-location actions require the Warehouse context')</script>
             <set field="selectedIds" from="[...new Set(Array.from(assetIdList || []).flatMap(id =&gt; String(id).split(','))

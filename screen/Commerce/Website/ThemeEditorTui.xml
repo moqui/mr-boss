@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="template"/>
     <parameter name="sectionId"/>
     <!-- hemp: mr-boss:outline/ThemeEditor#esl7k -->
-    <transition name="moveSection">
+    <transition name="moveSection" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.get#ThemeComposition" out-map="current" in-map="{themeId:themeId}"/>
             <script><![CDATA[
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ThemeEditor#eus4w -->
-    <transition name="saveSetting">
+    <transition name="saveSetting" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#ThemeSettings"
                     in-map="{themeId:themeId, expectedRevision:expectedRevision, template:(scope == 'theme' ? null : template),
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ThemeEditor#ecg6h -->
-    <transition name="previewLink">
+    <transition name="previewLink" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.create#ThemePreview" out-map="made"
                     in-map="{themeId:themeId, siteId:siteId, pageKind:String(template || 'home').split('.')[0]}"/>

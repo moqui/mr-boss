@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="storeEquipment" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <!-- a scanned tag's equipment (the scan-input filled assetId with the one match) -->
     <!-- hemp: mr-boss:outline/EquipmentRegister#eukic -->
-    <transition name="openScanned">
+    <transition name="openScanned" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'asset', recordId:assetId}"/>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the chosen rows' tags: AssetTags with their ids -->
     <!-- hemp: mr-boss:outline/EquipmentRegister#ewiw8 -->
-    <transition name="printTags">
+    <transition name="printTags" method="post">
         <actions>
             <set field="assetIds" from="(assetIds &amp;&amp; typeof assetIds === 'object' ? Array.from(assetIds) : String(assetIds || '')
                     .split(',')).map(id =&gt; String(id).trim()).filter(Boolean).join(',')"/>

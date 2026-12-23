@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/PurchaseOrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="dropShipLine">
+    <transition name="dropShipLine" method="post">
         <actions>
             <service-call name="mantle.order.DropShipServices.route#OrderItemToDropShip" out-map="routed"
                     in-map="{orderId:orderId, orderItemSeqId:orderItemSeqId, supplierPartyId:supplierPartyId}"/>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="confirmDelivery">
+    <transition name="confirmDelivery" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>

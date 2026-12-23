@@ -193,15 +193,16 @@ const plainValues = (xml) => Array.from(xml.matchAll(TEXTS))
     .filter(([, types]) => types.split(",").some((type) => ["html", "html-print", "qvt", "vuet"].includes(type)) && !types.includes("csv"))
     .flatMap(([, , body]) => expressionsOf(body))
     .filter((expression) => !ENCODED.test(expression) && !SAFE.some((safe) => safe.test(expression)))
-// Every screen and screen template of mr-boss, as (file name, text).
-const eachScreen = (work) => {
-    const read = (directory) => {
+// Every screen and screen template of mr-boss, as (file name, text, its path).
+const eachScreen = (work, roots = ["screen", "template"], kinds = /\.xml$/) => {
+    const read = (directory, path) => {
         for (const child of directory.getDirectoryEntries()) {
-            if (child.isDirectory()) read(child)
-            else if (child.getFileName().endsWith(".xml")) work(child.getFileName(), child.getText())
+            const name = child.getFileName()
+            if (child.isDirectory()) read(child, `${path}/${name}`)
+            else if (kinds.test(name)) work(name, child.getText(), `${path}/${name}`)
         }
     }
-    for (const root of ["screen", "template"]) read(ec.resource.getLocationReference(`component://mr-boss/${root}`))
+    for (const root of roots) read(ec.resource.getLocationReference(`component://mr-boss/${root}`), root)
 }
 feature("v5.0.0-1.2.1: a value in a screen's inline HTML is encoded where it is put", {
     when() {
@@ -299,5 +300,148 @@ feature("v5.0.0-1.2.2: a value in an address a service builds is URL encoded", {
         // the control
         plain.every((links) => links.length == 1)
         encoded.length == 0
+    },
+})
+
+// A transition names the HTTP method it takes, so any other is a 405 before its actions run, and what a GET reaches (a
+// transition that takes one, and a page as it is loaded, whatever its parameters) calls no service of a writing verb, runs no
+// job, registers nothing to run at the commit and writes no record. A transition of another component's screen that BOSS
+// mounts (transition-include) is read where it is written. A service that previews what it would write says so in the call,
+// and is one of PREVIEWED, each read to stop before it writes; one whose verb does not say that it reads is in COMPUTES. The
+// few that do write are named here, each with why (docs/ASVS-Matrix.md, 3.5.3).
+// The controls: the reader finds an undeclared transition, an included one, a GET and a page that write in each of those ways,
+// and passes a preview; and each name below is still such a call.
+// Does not prove: a write inside a service whose verb reads (the matrix names those that keep a record), nor one a script
+// module makes, nor a service named by a variable or an expression (Shared/Pages' choices, Shared/Survey*'s
+// survey.services), nor the page actions of another component's screen that BOSS shows, nor its screens that BOSS mounts whole
+// (Comms, Insights' Explore, Admin's System: the framework's rows); V3WebFrontend's proofs ask the server.
+const WRITES_ON_GET = [
+    // an export kept in the transfer history with who took it, as the reports' exports are in the audit log
+    "template/MarketingAudiences.xml#exportMembers: org.moqui.admin.DataTransferServices.run#Export",
+    // one of a public link's allowed downloads, counted, and its access record
+    "screen/PublicShare.xml#download: org.moqui.resource.FileServices.download#PublicShare",
+    // the user's own first contact book, made when they first add a contact
+    "screen/Commons/QuickCreate.xml: mantle.party.ContactBookServices.ensure#UserDefaultContactBook",
+    // the result of checking the theme's draft, kept for publishing it: the same for whoever asks
+    "screen/Commerce/Website/ThemeDetail.xml: mantle.public.ThemeServices.validate#Theme",
+    // a try at a token, counted so that tokens cannot be guessed
+    "screen/Unsubscribe.xml#state: mantle.party.ConsentServices.resolve#UnsubscribeToken",
+]
+// a verb that reads (and Mantle's reports, run#), and a service that only computes its answer though its verb does not say so
+const READS = /(?:^|\.)(?:calculate|check|compare|count|decorate|download|evaluate|explain|export|find|get|list|parse|preview|read|search|simulate|test|validate)#|^mantle\.\w+\.\w*ReportServices\.run#/
+const COMPUTES = ["mantle.ledger.SetupServices.clone#Preferences", "mantle.product.StoreMerchandisingServices.propose#StorePublication",
+    "mantle.shipment.WarehouseTaskServices.generate#TrackingIdentities", "ironstone.customerservice.CaseServices.prepare#Case",
+    "ironstone.customerservice.KnowledgeServices.prepare#ArticleFromCase", "ironstone.customerservice.ReturnServices.prepare#Return",
+    "ironstone.manufacturing.ShopFloorServices.resolve#OperationScan", "mantle.humanres.PeopleApprovalServices.resolve#Approvers",
+    // the user's organizations, stores and client projects, put in the user context of the request
+    "ironstone.commerce.ContextServices.setup#StoreScope", "mantle.party.PartyServices.setup#UserOrganizationInfo",
+    "mantle.work.ProjectServices.setup#ClientProjectInfo",
+    "org.moqui.report.ReportServices.render#Dashboard", "org.moqui.report.ReportServices.versions#Definition"]
+const PREVIEWS = /\bpreview(?:Only)?: ?(?:true|'Y')|\baction: ?'preview'/
+const PREVIEWED = ["mantle.humanres.PayrollSetupServices.prepare#Periods", "mantle.humanres.ReviewServices.start#Cycle",
+    "mantle.humanres.ScheduleServices.store#Shift", "mantle.order.SalesQuoteIssueServices.send#Quote",
+    "mantle.order.SourcingServices.close#QuoteRequest", "mantle.product.MaintenanceResourceServices.move#MaintenanceEquipment",
+    "mantle.product.StoreAdminServices.clone#Store", "mantle.product.StorePromotionServices.generate#PromoCodes",
+    "mantle.work.MaintenancePlanServices.generate#MaintenanceWorkOrders", "mantle.work.ProcessServices.amend#ProcessExecution",
+    "mantle.work.ProductionPlanningServices.schedule#ProductionOperation", "mantle.work.ProductionPlanningServices.store#WorkCenterOffline"]
+// a service's name as a call writes it: whole, or as its verb and noun, with or without its path
+const nameOf = (written) => {
+    const parts = Array.from(written.matchAll(/["']([^"']*)["']/g)).map(([, part]) => part)
+    return parts.length < 2 ? parts[0] || "" : `${parts.length > 2 ? parts[0] + "." : ""}${parts.at(-2)}#${parts.at(-1)}`
+}
+const writesOf = (xml) => {
+    const calls = Array.from(xml.matchAll(/<service-call\s[^>]*?\bname=("[\w.]+#[\w.]+")[^>]*|\.name\(\s*((?:["'][\w.#]+["'][\s,]*)+)\)[^]*?\.call\(/g))
+        .map(([call, name, inScript]) => ({ call, name: nameOf(name || inScript) }))
+        .filter(({ call, name }) => KEPT.includes(name)
+            || !(READS.test(name) || COMPUTES.includes(name) || (PREVIEWS.test(call) && PREVIEWED.includes(name))))
+        .map(({ name }) => name)
+    const later = Array.from(xml.matchAll(/\.service\s*\.(job|special)\(/g)).map(([, kind]) => kind)
+    const records = Array.from(xml.matchAll(/<(entity-(?:create|update|delete|store|set|delete-by-condition))\b|\.(createOrUpdate|deleteAll|create|store|update|delete)\(\)|\.(updateAll)\(/g))
+        .map(([, element, method, all]) => element || method || all)
+    return calls.concat(later, records)
+}
+const KEPT = WRITES_ON_GET.map((line) => line.split(": ")[1])
+const TRANSITIONS = /<transition\s((?:[^>"']|"[^"]*"|'[^']*')*?)(?:\/>|>([^]*?)<\/transition>)/g
+const INCLUDES = /<transition-include\s[^>]*>/g
+const declaredIn = (path, xml) => Array.from(xml.matchAll(TRANSITIONS)).map(([, attributes, body]) => ({
+    name: `${path}#${/\bname="([^"]*)"/.exec(attributes)?.[1]}`, method: /\bmethod="([^"]*)"/.exec(attributes)?.[1], body: body || "" }))
+const plain = (text) => text.replace(/<!--[^]*?-->/g, "")
+// the transitions a screen takes from another component's screen or template
+const includedIn = (xml, textAt = (location) => ec.resource.getLocationText(location, true)) => Array.from(xml.matchAll(INCLUDES))
+    .map(([tag]) => [/\blocation="([^"]*)"/.exec(tag)?.[1], /\bname="([^"]*)"/.exec(tag)?.[1]])
+    .filter(([location]) => !location.startsWith("component://mr-boss/"))
+    .map(([location, name]) => {
+        const key = `${location.replace("component://", "")}#${name}`
+        return declaredIn(location.replace("component://", ""), plain(textAt(location))).find((one) => one.name === key) || { name: key, body: "" }
+    })
+// a screen's transitions without a method, its own and the included ones, and what its GETs and its load write
+const methodsOf = (path, text, textAt) => {
+    const xml = plain(text)
+    const included = includedIn(xml, textAt)
+    const own = declaredIn(path, xml)
+    const page = Array.from(xml.replace(TRANSITIONS, "").matchAll(/<(actions|pre-actions|always-actions|row-actions)>([^]*?)<\/\1>/g))
+        .map(([, , body]) => body).join("\n")
+    return {
+        count: own.length,
+        included: included.map(({ name }) => name),
+        undeclared: own.concat(included).filter(({ method }) => !method).map(({ name }) => name),
+        writing: own.concat(included).filter(({ method }) => method === "get" || method === "any")
+            .flatMap(({ name, body }) => writesOf(body).map((write) => `${name}: ${write}`))
+            .concat(writesOf(page).map((write) => `${path}: ${write}`)),
+    }
+}
+feature("v5.0.0-3.5.3 and v5.0.0-4.1.4: each BOSS transition declares its method and a GET writes nothing", {
+    when() {
+        const all = { count: 0, included: new Set(), undeclared: [], writing: [] }
+        eachScreen((name, xml, path) => {
+            const one = methodsOf(path, xml)
+            all.count += one.count
+            one.included.forEach((key) => all.included.add(key))
+            all.undeclared.push(...one.undeclared)
+            all.writing.push(...one.writing)
+        }, ["screen", "template", "screen-extend"])
+        const made = methodsOf("x", `<screen><transition name="a"><default-response url="."/></transition>
+            <transition-include name="e" location="component://tools/T.xml"/><transition-include name="f" location="component://tools/T.xml"/>
+            <transition name="b" method="get"><actions><service-call name="a.B.store#Row" in-map="{id:id}"/></actions></transition>
+            <transition name="c" method="post"><actions><service-call name="a.B.store#Row"/></actions></transition>
+            <actions><script>ec.service.sync().name('a.B.run#Row').parameters({id}).call(); ec.service.sync().name('delete', 'a.Row').call()
+                    ec.service.job('a_job').run(); ec.service.special().registerOnCommit(); ec.entity.find('a.Row').updateAll({b: 1})</script>
+                <service-call name="a.B.move#Row" in-map="{id:id, preview:true}"/>
+                <service-call name="mantle.humanres.ReviewServices.start#Cycle" in-map="{reviewCycleId:id, preview:true}"/></actions></screen>`,
+            () => `<screen><transition name="e"><actions/></transition>
+                <transition name="f" method="get"><actions><entity-update value-field="row"/></actions></transition></screen>`)
+        return { all, made }
+    },
+    then({ all, made }) {
+        all.count > 2200 && all.included.size > 60
+        all.undeclared.join("\n") == ""
+        Array.from(new Set(all.writing)).sort().join("\n") == WRITES_ON_GET.toSorted().join("\n")
+        // the controls
+        made.undeclared.join() == "x#a,tools/T.xml#e"
+        made.writing.join() == "x#b: a.B.store#Row,tools/T.xml#f: entity-update,x: a.B.run#Row,x: delete#a.Row,x: a.B.move#Row,x: job,x: special,x: updateAll"
+    },
+})
+
+// The session's anti-forgery token goes in a form's body or a request's header, never in an address, which logs and the
+// browser's history keep: no source of a BOSS screen writes one into an address, or into a form that is not a POST. A form
+// element (form-single, m-form) whose transition takes a GET leaves it out in the browser (webroot's client spec
+// WebrootVue.qvt.links); the html render and the terminal post every form.
+// The control: the reader finds both ways.
+// Does not prove: an address put together from the names of a map (moqui.request with no method, whose params hold a token).
+const TOKEN_IN_ADDRESS = /[?&]moquiSessionToken=|<form(?=[\s>])(?![^>]*\bmethod="post")[^>]*>(?:(?!<\/form>)[^])*?moquiSessionToken/g
+feature("v5.0.0-14.2.1: no BOSS screen puts the session's token in an address", {
+    when() {
+        const found = []
+        let files = 0
+        eachScreen((name, text, path) => {
+            files++
+            if (text.includes("moquiSessionToken")) for (const [match] of text.matchAll(TOKEN_IN_ADDRESS)) found.push(`${path}: ${match.slice(0, 80)}`)
+        }, ["screen", "template", "screen-extend"], /\.(?:xml|qvue|js)$/)
+        return { found, files, made: ['"/a?b=1&moquiSessionToken=" + token', '<form action="/a"><input name="moquiSessionToken"></form>',
+            '<form method="post" action="/a"><input name="moquiSessionToken"></form>'].map((text) => Array.from(text.matchAll(TOKEN_IN_ADDRESS)).length) }
+    },
+    then({ found, files, made }) {
+        found.join("\n") == "" && files > 1000
+        made.join() == "1,1,0"
     },
 })

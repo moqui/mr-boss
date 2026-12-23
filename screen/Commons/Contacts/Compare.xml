@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="returnTo"/>
 
     <!-- hemp: mr-boss:outline/ContactDuplicates#e1p5c -->
-    <transition name="mergeContacts">
+    <transition name="mergeContacts" method="post">
         <actions><script><![CDATA[
             // the side chosen for each field that differs: take the other one's value where it is not the kept one's side
             const keepSide = keepPartyId === partyId ? 'left' : 'right'
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactDuplicates#e6q8i -->
-    <transition name="notDuplicate">
+    <transition name="notDuplicate" method="post">
         <actions>
             <service-call name="ironstone.commons.ContactServices.mark#NotDuplicate" in-map="{partyId:partyId, otherPartyId:otherPartyId}"/>
             <if condition="!ec.message.hasError()"><message type="success">Marked as not duplicates</message></if>

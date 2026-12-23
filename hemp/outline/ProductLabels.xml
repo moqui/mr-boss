@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/KeepCatalog#aegi9"/>
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Labels.xml#LabelSelection"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#prepareLabels:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#prepareLabels:post"/>
         </element>
         <element id="e1a32" kind="table" label="Label preview">
             <shows>each label as it will look, the product its symbol stands for, and the products no label could be
@@ -41,8 +41,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Labels.xml#RenderLabels"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Labels.xml#PrintLabels"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#renderLabels:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#printLabels:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#renderLabels:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#printLabels:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#printable:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Labels.xml#download:get"/>
         </element>

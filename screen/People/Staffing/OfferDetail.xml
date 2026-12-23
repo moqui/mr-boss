@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the terms (a recruiter's or HR's) and the pay (payroll's), each its own form: Mantle checks who changes what and the revision -->
     <!-- hemp: mr-boss:outline/JobOffer#eii4v -->
-    <transition name="storeTerms">
+    <transition name="storeTerms" method="post">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.store#Offer" out-map="stored"
                     in-map="{employmentOfferId:employmentOfferId, revision:(revision || null), emplPositionId:(emplPositionId ?? null),
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="employmentOfferId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/JobOffer#e8sdz -->
-    <transition name="storePay">
+    <transition name="storePay" method="post">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.store#Offer" out-map="stored"
                     in-map="{employmentOfferId:employmentOfferId, revision:(revision || null), payAmount:(payAmount ?? ''),
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- submit, approve, refuse, withdraw, issue, accept or decline: Mantle checks who may, the revision and the approval again -->
     <!-- hemp: mr-boss:outline/JobOffer#e2zwe mr-boss:outline/JobOffer#e9h3d mr-boss:outline/JobOffer#ea3ph
          mr-boss:outline/JobOffer#em3hv mr-boss:outline/JobOffer#ep2rd -->
-    <transition name="changeState">
+    <transition name="changeState" method="post">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.change#OfferState" out-map="changed"
                     in-map="{employmentOfferId:employmentOfferId, action:action, revision:(revision || null), reason:(reason || null),
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the issued letter as it was stored (get#OfferLetter checks the reader, and payroll's for a letter with pay) -->
     <!-- hemp: mr-boss:outline/JobOffer#e9h3d -->
-    <transition name="letter" read-only="true">
+    <transition name="letter" method="get" read-only="true">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.get#OfferLetter" out-map="letterFound"
                     in-map="{employmentOfferId:employmentOfferId}"/>
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P17 review: the issued letter emailed to the applicant again after a failed send (Mantle checks the editor and sends it once) -->
     <!-- hemp: mr-boss:outline/JobOffer#e9h3d -->
-    <transition name="sendLetter">
+    <transition name="sendLetter" method="post">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.send#OfferLetter" out-map="sent"
                     in-map="{employmentOfferId:employmentOfferId}"/>
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the candidate's signed acceptance kept with the offer, a file the user uploaded: downloaded, never shown inline (P17 review) -->
     <!-- hemp: mr-boss:outline/JobOffer#e2zwe -->
-    <transition name="evidence" read-only="true">
+    <transition name="evidence" method="get" read-only="true">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.get#OfferEvidence" out-map="evidenceFound"
                     in-map="{employmentOfferId:employmentOfferId}"/>

@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the quick actions: each answers JSON messages, so the page under the tray stays; the service is called in the script so
         that an error is answered too (a JSON answer with errors is a 500 the m-form shows) -->
     <!-- hemp: mr-boss:outline/TodayPanel#ejwfb -->
-    <transition name="markDone">
+    <transition name="markDone" method="post">
         <parameter name="workEffortId" required="true"/>
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CommonsServices.complete#TodayItem').parameters({workEffortId: workEffortId}).call()
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/TodayPanel#eujn2 -->
-    <transition name="snooze">
+    <transition name="snooze" method="post">
         <parameter name="workEffortId" required="true"/>
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.work.WorkEffortServices.snooze#UserTodayItem').parameters({workEffortId: workEffortId}).call()
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/TodayPanel#eujn2 -->
-    <transition name="reschedule">
+    <transition name="reschedule" method="post">
         <parameter name="workEffortId" required="true"/>
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CommonsServices.reschedule#TodayItem')
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Projects' running timer (its today-source): stopped now, its hours logged (mantle.work.TimesheetServices.stop#Timer) -->
     <!-- hemp: mr-boss:outline/TodayPanel#eq37b -->
-    <transition name="stopTimer">
+    <transition name="stopTimer" method="post">
         <parameter name="timeEntryId" required="true"/>
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.work.TimesheetServices.stop#Timer').parameters({timeEntryId: timeEntryId}).call()
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/TodayPanel#end1f -->
-    <transition name="quickAdd">
+    <transition name="quickAdd" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CommonsServices.add#TodayTask')
                     .parameters({workEffortName: workEffortName, recordEntity: recordEntity, recordId: recordId}).call()

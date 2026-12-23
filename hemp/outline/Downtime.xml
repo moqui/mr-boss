@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a fault of a machine also records that it cannot be used; for operators and supervisors</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#ak9cv"/>
             <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ReportDowntime.xml#reportStop:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ReportDowntime.xml#reportStop:post"/>
             <field id="fdlc0" label="Reason">
                 <link type="maps" artifact="field:mantle.work.production.ProductionDowntime.reasonCode"/>
             </field>

@@ -17,13 +17,14 @@ along with this software (see the LICENSE.md file). If not, see
     display's playlists first) as a display account, with no person signed in. DeviceFind narrows by name, route group, site,
     state and last seen; DeviceList shows each with its route group, display account, site, who registered it, when it was
     last seen and from where, and its state, with Revoke (the device's next request is refused, on every server);
-    RegisterDevice registers one and shows its code once, made at the render that shows it (revealDeviceId), to be entered
+    RegisterDevice registers one, and the page after the redirect shows its code once (made by that POST), to be entered
     on the device at /Device. The account a device runs as is made in Users (NewDisplayAccount, the identity operator's).
     Everything is Mantle's mantle.party.IdentityServices (find#SharedDevices, find#DisplayAccounts, register#SharedDevice,
     reveal#SharedDeviceCode, revoke#SharedDevice) over the framework's org.moqui.admin.DeviceServices: each checks
     ADMIN_ACCESS_VIEW or ADMIN_ACCESS_MANAGE and the caller's identity scope
     itself, whatever opens the screen: another organization's display account or device is not available, and is counted,
-    never named. No code, secret or hash is listed, and the code is in no request, session or message. Another app opens
+    never named. No code, secret or hash is listed; the code is in no request or message, and in the session only until the page
+    after the redirect takes it (template/ShownOnce.js), so a load of this page makes none (SEC-BOS-134). Another app opens
     RegisterDevice for its route group with newRouteGroupId and newParameterValue (Insights' Playlists, P11), and links one device
     with deviceId (its mount route adminDevice: People's clocking kiosk notice, impl-people follow-up 4), listed whatever its
     state. -->
@@ -36,12 +37,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="state"/>
     <parameter name="seenSinceDays"/>
     <parameter name="pageIndex"/>
-    <parameter name="revealDeviceId"/>
     <parameter name="deviceId"/>
     <parameter name="newRouteGroupId"/>
     <parameter name="newParameterValue"/>
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected}"/>
@@ -50,9 +50,9 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/AdminDevices#e7l4e -->
-    <transition name="registerDevice">
+    <transition name="registerDevice" method="post">
         <actions>
-            <!-- registered without a code: the code is made at the render that shows it, so nothing carries it there -->
+            <!-- registered without a code: reveal#SharedDeviceCode makes the one that the page after the redirect shows -->
             <service-call name="mantle.party.IdentityServices.register#SharedDevice" out-map="registered"
                     in-map="{deviceName:deviceName, routeGroupId:newRouteGroupId, displayUserId:displayUserId,
                         parameterValue:(newParameterValue || null), facilityId:(newFacilityId || null), ipAllowed:(ipAllowed || null),
@@ -61,14 +61,18 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="!ec.message.hasError() &amp;&amp; !registered.applied"><script>ec.message.addMessage(registered.reason, 'warning')</script></if>
             <if condition="!ec.message.hasError() &amp;&amp; registered.applied &amp;&amp; registered.repeated">
                 <script>ec.message.addMessage(registered.reason, 'warning')</script></if>
+            <if condition="!ec.message.hasError() &amp;&amp; registered.applied &amp;&amp; !registered.repeated">
+                <service-call name="mantle.party.IdentityServices.reveal#SharedDeviceCode" out-map="revealed" in-map="{deviceId:registered.deviceId}"/>
+                <script>if (revealed?.applied) ec.resource.script('component://mr-boss/template/ShownOnce.js').keep('deviceCodesShown', registered.deviceId, {deviceName: revealed.deviceName,
+                        registrationCode: revealed.registrationCode, codeExpireDate: Number(revealed.codeExpireDate) || null})
+                    else if (revealed?.reason) ec.message.addMessage(revealed.reason, 'warning')</script>
+            </if>
         </actions>
-        <conditional-response url="." condition="registered?.applied &amp;&amp; !registered?.repeated">
-            <parameter name="revealDeviceId" from="registered.deviceId"/></conditional-response>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/AdminDevices#ec5ar -->
-    <transition name="revokeDevice">
+    <transition name="revokeDevice" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.revoke#SharedDevice" out-map="revoked"
                     in-map="{deviceId:deviceId, reason:(reason || null)}"/>
@@ -81,14 +85,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <actions>
-        <!-- the registration code, made and shown this once -->
-        <if condition="revealDeviceId">
-            <service-call name="mantle.party.IdentityServices.reveal#SharedDeviceCode" out-map="revealed" transaction="force-new"
-                    ignore-error="true" in-map="{deviceId:revealDeviceId}"/>
-            <script>ec.message.clearErrors()</script>
-        </if>
-        <set field="registrationCode" from="revealed?.applied ? revealed.registrationCode : null"/>
-        <set field="revealRefused" from="revealDeviceId &amp;&amp; !registrationCode ? (revealed?.reason || 'The code is not available') : null"/>
+        <!-- the registration codes just made, shown this once -->
+        <set field="codesShown" from="ec.resource.script('component://mr-boss/template/ShownOnce.js').take('deviceCodesShown')"/>
         <service-call name="mantle.party.IdentityServices.find#SharedDevices" out-map="found" transaction="force-new" ignore-error="true"
                 in-map="{text:(text || null), routeGroupId:(routeGroupId || null), facilityId:(facilityId || null),
                     deviceId:(deviceId || null), state:(state &amp;&amp; state != 'all' ? state : null),
@@ -128,7 +126,6 @@ along with this software (see the LICENSE.md file). If not, see
                 idleTimeoutMinutes: chosenGroup?.defaultIdleMinutes || 10080, lifetimeDays: chosenGroup?.defaultLifetimeDays || 365,
                 operationKey: 'device-' + ec.user.userId + '-' + Date.now()}
             parameterTitle = chosenGroup?.parameterTitle || 'Shows'
-            codeExpiresText = revealed?.codeExpireDate ? ec.l10n.format(Number(revealed.codeExpireDate), 'HH:mm') : ''
             try { devicePageUrl = (ec.web.getWebappRootUrl() || '') + '/Device' } catch (err) { devicePageUrl = '/Device' }
         ]]></script>
         <set field="filtered" from="!!(text || routeGroupId || facilityId || state || seenSinceDays || deviceId)"/>
@@ -186,17 +183,18 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
 
-        <section name="CodeShown" condition="registrationCode"><widgets>
+        <section-iterate name="CodesShown" list="codesShown" entry="revealed">
+            <actions><set field="codeExpiresText" from="revealed.codeExpireDate ? ec.l10n.format(Number(revealed.codeExpireDate), 'HH:mm') : ''"/></actions>
+            <widgets>
             <container-box type="warning"><box-header title="Registration code for ${revealed.deviceName}"/><box-body>
                 <label type="p" text="On the device, open ${devicePageUrl} and enter this code before ${codeExpiresText}. It works once and is shown only now: to get another, revoke the device and register it again."/>
                 <section name="CodeKept" ai-opt-out="true"><widgets><render-mode>
-                    <text type="qvt"><![CDATA[<q-input class="m-device-code" readonly outlined dense model-value="${WebUtilities.encodeHtml(registrationCode)}" aria-label="Registration code" input-class="text-h6" style="max-width: 24em"><template v-slot:append><q-btn flat round dense icon="sym_o_content_copy" aria-label="Copy the code" @click="$q.copyToClipboard ? $q.copyToClipboard('${WebUtilities.encodeHtmlJsSafe(registrationCode)}') : navigator.clipboard.writeText('${WebUtilities.encodeHtmlJsSafe(registrationCode)}')"></q-btn></template></q-input>]]></text>
-                    <text type="html"><![CDATA[<p><strong>${WebUtilities.encodeHtml(registrationCode)}</strong></p>]]></text>
-                    <text type="tui">${JSON.stringify({t: 'text', text: registrationCode})}</text>
+                    <text type="qvt"><![CDATA[<q-input class="m-device-code" readonly outlined dense model-value="${WebUtilities.encodeHtml(revealed.registrationCode)}" aria-label="Registration code" input-class="text-h6" style="max-width: 24em"><template v-slot:append><q-btn flat round dense icon="sym_o_content_copy" aria-label="Copy the code" @click="$q.copyToClipboard ? $q.copyToClipboard('${WebUtilities.encodeHtmlJsSafe(revealed.registrationCode)}') : navigator.clipboard.writeText('${WebUtilities.encodeHtmlJsSafe(revealed.registrationCode)}')"></q-btn></template></q-input>]]></text>
+                    <text type="html"><![CDATA[<p><strong>${WebUtilities.encodeHtml(revealed.registrationCode)}</strong></p>]]></text>
+                    <text type="tui">${JSON.stringify({t: 'text', text: revealed.registrationCode})}</text>
                 </render-mode></widgets></section>
             </box-body></container-box>
-        </widgets></section>
-        <label type="p" style="text-warning" condition="revealRefused" text="${revealRefused}"/>
+        </widgets></section-iterate>
 
         <label type="p" style="text-negative" condition="!available" text="Devices are not available to you."/>
         <section name="DeviceSection" condition="available"><widgets>

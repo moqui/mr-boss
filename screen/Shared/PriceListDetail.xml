@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/PriceLists#evsjj -->
-    <transition name="store">
+    <transition name="store" method="post">
         <actions>
             <service-call name="mantle.product.PriceServices.store#ProductPriceList" in-map="context" out-map="saved"/>
         </actions>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PriceLists#emi6w -->
-    <transition name="rule">
+    <transition name="rule" method="post">
         <actions>
             <service-call name="mantle.product.PriceServices.store#ProductPriceRule" in-map="context"/>
         </actions>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PriceLists#e2b1v -->
-    <transition name="publish">
+    <transition name="publish" method="post">
         <actions>
             <service-call name="mantle.product.PriceServices.publish#ProductPriceList" in-map="context"/>
         </actions>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PriceLists#evsjj -->
-    <transition name="retire">
+    <transition name="retire" method="post">
         <actions>
             <service-call name="mantle.product.PriceServices.retire#ProductPriceList" in-map="context"/>
         </actions>

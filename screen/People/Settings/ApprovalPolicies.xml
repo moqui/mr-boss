@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a new rule row, a row's dated change or its end: Mantle checks the administrator, the employer, the people named and the
         revision read -->
     <!-- hemp: mr-boss:outline/PeopleSettings#e53o8 -->
-    <transition name="storePolicy">
+    <transition name="storePolicy" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleApprovalServices.store#Policy"
                     in-map="{approvalPolicyId:(approvalPolicyId || null), organizationPartyId:(organizationPartyId || null),

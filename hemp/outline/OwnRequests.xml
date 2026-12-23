@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
                 kept as a draft</interaction>
             <link type="designs" ref="story/StartTheDay#ai3fj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Requests/List.xml#NewRequest"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Requests/List.xml#createRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Requests/List.xml#createRequest:post"/>
         </element>
         <element id="e1hag" kind="form" label="Find">
             <interaction>by words, type, status, priority or when it was raised</interaction>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#aji6o"/>
             <link type="target" ref="outline/RequestRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Requests/List.xml#Requests"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Requests/List.xml#requestDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Requests/List.xml#requestDetail:get"/>
         </element>
     </section>
 </screen-outline>

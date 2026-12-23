@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <!-- a card moved to another status column: the lifecycle action of that move, at the card's revision -->
     <!-- hemp: mr-boss:outline/MaintenanceWork#ehyhe -->
-    <transition name="moveCard">
+    <transition name="moveCard" method="post">
         <actions>
             <script><![CDATA[
                 const actionOf = {WeApproved: 'approve', WeInProgress: 'start'}
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the selected work orders (selectedIds) and the action, a result per work order -->
     <!-- hemp: mr-boss:outline/MaintenanceWork#ejsdp mr-boss:outline/MaintenanceWork#ewsg9 -->
-    <transition name="bulkAction">
+    <transition name="bulkAction" method="post">
         <actions>
             <set field="workEffortIds" from="Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(',').filter(Boolean)"/>
             <!-- P8: assign's team and technicians, schedule's window (the fields the form posts; a field not posted is left as it is) -->

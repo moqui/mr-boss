@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HoldEvents#a83pk"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
             <link type="target" ref="outline/EventRecord"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#moveEvent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#moveEvent:post"/>
         </element>
         <element id="ebg3j" kind="button" label="Yes, Maybe, No, Cancel event">
             <interaction>an answer to an invitation; or, for who may change the event, that it does not take
@@ -48,8 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
                 Registrations</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#adagy"/>
             <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#respond:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#cancelEvent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#respond:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Calendar.xml#cancelEvent:post"/>
         </element>
     </section>
 </screen-outline>

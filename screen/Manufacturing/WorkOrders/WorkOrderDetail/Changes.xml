@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="methodDate"/>
     <parameter name="returnUnused"/>
     <!-- hemp: mr-boss:outline/WorkOrderChanges#edu4f -->
-    <transition name="amendOrder">
+    <transition name="amendOrder" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="mantle.work.ProductionServices.amend#ProductionOrder" out-map="amended"
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/WorkOrderChanges#e613u -->
-    <transition name="closeOut">
+    <transition name="closeOut" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="mantle.work.ProductionServices.cancel#ProductionOrder" out-map="closed"

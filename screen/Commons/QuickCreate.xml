@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- each kind's create: the service in the script, so its errors are answered too (a 500 the form shows) -->
     <!-- hemp: mr-boss:outline/QuickCreate#esh2v -->
-    <transition name="createTask">
+    <transition name="createTask" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Task').parameters({workEffortName: workEffortName,
                 estimatedCompletionDate: estimatedCompletionDate || null, assignToPartyId: assignToPartyId || null, priority: priority || null,
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/QuickCreate#em87t -->
-    <transition name="createActivity">
+    <transition name="createActivity" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Activity').parameters({activityType: activityType,
                 workEffortName: workEffortName, dueDate: dueDate || null, endDate: endDate || null, assignToPartyId: assignToPartyId || null,
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/QuickCreate#ewgsc -->
-    <transition name="createEvent">
+    <transition name="createEvent" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Event').parameters({workEffortName: workEffortName,
                 estimatedStartDate: estimatedStartDate || null, estimatedCompletionDate: estimatedCompletionDate || null, allDay: allDay || null,
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/QuickCreate#e5lb9 -->
-    <transition name="createNote">
+    <transition name="createNote" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Note').parameters({title: title || null, noteText: noteText,
                 recordEntity: recordEntity || null, recordId: recordId || null, recordTitle: recordTitle || null}).call()
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/QuickCreate#edvk7 -->
-    <transition name="createContact">
+    <transition name="createContact" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Contact').parameters({partyTypeEnumId: partyTypeEnumId || null,
                 contactName: contactName, emailAddress: emailAddress || null, phone: phone || null,
@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/QuickCreate#eu5ix -->
-    <transition name="createRequest">
+    <transition name="createRequest" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.QuickCreateServices.create#Request').parameters({requestName: requestName,
                 requestTypeEnumId: requestTypeEnumId || null, priority: priority || null, customerPartyId: customerPartyId || null,
@@ -104,14 +104,14 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- the server-search options of the party drop-downs, and the @ mentions of a note: value (the party) and label, the
         user's filters applying (a personal contact of another user is never found) -->
-    <transition name="searchPeople" read-only="true">
+    <transition name="searchPeople" method="get" read-only="true">
         <actions>
             <service-call name="mantle.party.PartyServices.search#Person" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.outList || [])</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="searchParties" read-only="true">
+    <transition name="searchParties" method="get" read-only="true">
         <parameter name="organizationsOnly"/>
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">

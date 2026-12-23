@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a shift dragged to another time or day</interaction>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRoster.xml#schedule:get"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRoster.xml#moveShift:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRoster.xml#moveShift:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiShifts"/>
         </element>
         <element id="ejkvo" kind="form" label="Shift">
@@ -37,22 +37,22 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiShift"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiFindings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiSave"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#previewShift:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#saveShift:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#previewShift:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#saveShift:post"/>
         </element>
         <element id="ee7s1" kind="form" label="Remove shift">
             <response>the person is told if the shift was published</response>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiRemove"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#removeShift:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#removeShift:post"/>
         </element>
         <element id="ee5bu" kind="button" label="Publish">
             <response>drafts are checked again; each person is told once of all their shifts, and a shift that
                 cannot be published is named</response>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#a89ov"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRoster.xml#publishShifts:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRoster.xml#publishShifts:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#RosterTuiPublishForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#publishShifts:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/ShiftRosterTui.xml#publishShifts:post"/>
         </element>
         <element id="e762w" kind="link" label="Print">
             <shows>a table for each week with the hours of each person</shows>

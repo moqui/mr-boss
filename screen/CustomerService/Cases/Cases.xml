@@ -42,14 +42,14 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P5: BulkCaseAction's reply: the saved reply chosen for the selected cases, previewed per case on BulkReply (a transition
         with actions, so the row selection posts its ids) -->
     <!-- hemp: mr-boss:outline/CaseList#ekc79 -->
-    <transition name="bulkReply">
+    <transition name="bulkReply" method="post">
         <actions>
             <set field="requestIds" from="(Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(','))
                     .filter((id) =&gt; id).join(',')"/>
         </actions>
         <default-response url="../BulkReply"><parameter name="requestIds"/><parameter name="emailTextBlockId"/></default-response>
     </transition>
-    <transition name="bulkReplyChoices" read-only="true">
+    <transition name="bulkReplyChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.customerservice.ReplyServices.find#SavedReplies" out-map="found"
                     in-map="{appRoot:appRoot, text:(term || null), forCase:true}"/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a board move (the new status as statusId) and the row's Change status (toStatusId): the case's workflow decides -->
     <!-- hemp: mr-boss:outline/CaseList#ed6wm -->
-    <transition name="changeCaseStatus">
+    <transition name="changeCaseStatus" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>

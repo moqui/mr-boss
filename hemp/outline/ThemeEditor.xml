@@ -29,14 +29,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#Template"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#Sections"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#SectionSettings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#moveSection:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#moveSection:post"/>
         </element>
         <element id="eus4w" kind="form" label="Theme">
             <interaction>colors, fonts, logo and the other settings of the theme</interaction>
             <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditor.xml#saveSettings:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#ThemeSettings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#saveSetting:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#saveSetting:post"/>
         </element>
         <element id="e4omr" kind="form" label="Assets, Texts">
             <interaction>pictures brought in, and the fixed texts of the pages in each language</interaction>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>its address works for 20 minutes</response>
             <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditor.xml#preview:post"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#previewLink:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#previewLink:post"/>
         </element>
     </section>
 </screen-outline>

@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/AccountingPolicies#etobj -->
-    <transition name="storeLevel">
+    <transition name="storeLevel" method="post">
         <actions>
             <service-call name="mantle.account.CollectionServices.store#Level" in-map="context"/>
             <message type="success">${ended == 'Y' ? 'Reminder level ended' : 'Reminder level saved'}</message>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/AccountingPolicies#eal0i -->
-    <transition name="storeDefaults">
+    <transition name="storeDefaults" method="post">
         <actions>
             <service-call name="mantle.account.CreditServices.store#Defaults" in-map="context" out-map="stored"/>
             <message type="success">${stored.changed ? 'Default credit policy saved' : 'Nothing changed'}</message>

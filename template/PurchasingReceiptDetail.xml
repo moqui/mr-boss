@@ -31,14 +31,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/PurchaseReceipts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="purchaseReceiptChoices" read-only="true">
+    <transition name="purchaseReceiptChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.get#Choices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="prepareReceipt">
+    <transition name="prepareReceipt" method="post">
         <actions>
             <set field="partKey" from="String(orderPart || '').split(':')"/>
             <if condition="!partKey[0]">
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="purchaseReceive">
+    <transition name="purchaseReceive" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'receipt', recordId:shipmentId, capability:'receive'}"/>
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="shipmentId"/>
         </error-response>
     </transition>
-    <transition name="purchaseFinishReceipt">
+    <transition name="purchaseFinishReceipt" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'receipt', recordId:shipmentId, capability:'receive'}"/>
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="shipmentId"/>
         </error-response>
     </transition>
-    <transition name="purchaseReceiveAll">
+    <transition name="purchaseReceiveAll" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'receipt', recordId:shipmentId, capability:'receive'}"/>
@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="shipmentId"/>
         </error-response>
     </transition>
-    <transition name="purchaseBillReceipt">
+    <transition name="purchaseBillReceipt" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'receipt', recordId:shipmentId, capability:'payableEdit'}"/>

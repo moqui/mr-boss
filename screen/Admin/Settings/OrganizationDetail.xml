@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Organization" default-menu-include="false">
     <parameter name="organizationPartyId" required="true"/>
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected}"/>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#e111u -->
-    <transition name="storeProfile">
+    <transition name="storeProfile" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#InternalOrganization" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId, expectedRevision:expectedRevision, organizationName:organizationName,
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#e111u -->
-    <transition name="storeParent">
+    <transition name="storeParent" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationParent" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId, parentPartyId:(parentPartyId || null), fromDate:(fromDate || null)}"/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#efu2k -->
-    <transition name="storeContacts">
+    <transition name="storeContacts" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'organization', recordId:organizationPartyId, capability:'settingsManage'}"/>
@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#eaic7 -->
-    <transition name="addMember">
+    <transition name="addMember" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationMembership" out-map="stored"
                     in-map="{partyId:partyId, organizationPartyId:organizationPartyId, relationshipTypeEnumId:relationshipTypeEnumId,
@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#eaic7 -->
-    <transition name="endMember">
+    <transition name="endMember" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationMembership" out-map="stored"
                     in-map="{partyRelationshipId:partyRelationshipId, expectedRevision:expectedRevision, thruDate:(thruDate || null),
@@ -119,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#embtg -->
-    <transition name="storeDefault">
+    <transition name="storeDefault" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationDefault" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId, partySettingTypeId:partySettingTypeId, settingValue:(settingValue ?? ''),

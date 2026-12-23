@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/PostingAndPaying#etiwf -->
-    <transition name="save">
+    <transition name="save" method="post">
         <actions>
             <service-call name="mantle.ledger.SetupServices.store#PostingDefault"
                     in-map="Object.assign({}, context, {mapping:context})"

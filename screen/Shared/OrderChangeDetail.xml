@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- impl-sales P14: Sales' choices for its proposal form (the order's lines, the customer's addresses, carriers) -->
     <transition-include name="salesChangeChoices" location="component://mr-boss/template/SalesOrderChanges.xml"/>
     <!-- hemp: mr-boss:outline/OrderChange#eqov8 -->
-    <transition name="saveChange">
+    <transition name="saveChange" method="post">
         <actions>
             <!-- impl-sales P14: in Sales the change or the order is Sales' (check#Record); Mantle checks who may file it -->
             <if condition="appRoot == 'Sales'"><then>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OrderChange#ecqie -->
-    <transition name="decideChange">
+    <transition name="decideChange" method="post">
         <actions>
             <if condition="appRoot == 'Sales'"><then>
                 <service-call name="ironstone.sales.ContextServices.check#Record"
@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OrderChange#eqjy7 -->
-    <transition name="applyChange">
+    <transition name="applyChange" method="post">
         <actions>
             <if condition="appRoot == 'Sales'"><then>
                 <service-call name="ironstone.sales.ContextServices.check#Record"
@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OrderChange#ewyy2 -->
-    <transition name="withdrawChange">
+    <transition name="withdrawChange" method="post">
         <actions>
             <if condition="appRoot == 'Sales'"><then>
                 <service-call name="ironstone.sales.ContextServices.check#Record"
@@ -133,7 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OrderChange#ewxoa -->
-    <transition name="sendChangeConfirmation">
+    <transition name="sendChangeConfirmation" method="post">
         <actions>
             <if condition="appRoot == 'Sales'"><then>
                 <service-call name="ironstone.sales.ContextServices.check#Record"

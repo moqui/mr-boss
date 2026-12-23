@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="submitCount" location="component://mr-boss/template/WarehouseCountParts.xml"/>
     <!-- a scanned location, product or asset narrows the lines -->
     <!-- hemp: mr-boss:outline/CountEntry#ecujb -->
-    <transition name="selectScan">
+    <transition name="selectScan" method="post">
         <actions>
             <set field="scanType" from="scanCode_type || ''"/>
             <set field="locationSeqId" from="scanType == 'location' ? scanCode : null"/>

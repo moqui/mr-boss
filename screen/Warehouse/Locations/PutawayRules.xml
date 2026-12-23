@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="selectFacility" location="component://mr-boss/template/WarehouseParts.xml"/>
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
-    <transition name="putawayChoices" read-only="true">
+    <transition name="putawayChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.PutawayServices.get#PutawayChoices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/PutawayRules#e95n5 -->
-    <transition name="storeRule">
+    <transition name="storeRule" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'facilityEdit'}"/>

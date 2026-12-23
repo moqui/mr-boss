@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>human resources plan it; nobody can be recruited for it before it is approved</response>
             <link type="designs" ref="mr-mantle:story/HirePeople#ayzry"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/Positions.xml#NewPosition"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/Positions.xml#storePosition:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/Positions.xml#storePosition:post"/>
         </element>
     </section>
     <section id="sw363" title="A position">
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#PositionTerms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#EditPosition"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#storePosition:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#storePosition:post"/>
         </element>
         <element id="elves" kind="form" label="Request activation">
             <interaction>from which day, and why it is needed</interaction>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HirePeople#ayzry"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#RequestActivation"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#requestApproval:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#requestApproval:post"/>
         </element>
         <element id="eznj2" kind="form" label="Approve, Refuse">
             <shows>who asked and why, who decides each step, and what was decided</shows>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#ApprovalFacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#ApprovalSteps"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#ApprovalDecisions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#decideApproval:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#decideApproval:post"/>
         </element>
         <element id="eioyt" kind="table" label="Holders">
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>not before the last day of who holds it</response>
             <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PositionDetail.xml#EndPosition"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#endPosition:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PositionDetail.xml#endPosition:post"/>
         </element>
     </section>
 </screen-outline>

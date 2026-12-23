@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     (salesInviteFor: the person) and template/SalesCustomer360.xml (the account). -->
 <!-- hemp: mr-boss:outline/CustomerRecord mr-boss:outline/SalesContacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="inviteSalesContact">
+    <transition name="inviteSalesContact" method="post">
         <actions>
             <set field="chosen" from="String(inviteChoice || '').split('|')"/>
             <service-call name="mantle.sales.AccountServices.invite#SalesContact" out-map="invited"

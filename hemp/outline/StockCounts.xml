@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/Counts.xml#DueList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/Counts.xml#CountDue"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Counts/Counts.xml#countDue:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Counts/Counts.xml#countDue:post"/>
         </element>
         <element id="e8onu" kind="table" label="Counts">
             <shows>each with what it covers, how far it is, who counts and when it is due</shows>

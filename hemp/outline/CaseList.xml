@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a move the workflow does not allow, or allows to managers only, is refused</response>
             <link type="designs" ref="mr-mantle:story/HandleRequests#a9ts1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#ChangeCaseStatus"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/Cases.xml#changeCaseStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/Cases.xml#changeCaseStatus:post"/>
         </element>
     </section>
     <section id="sbdag" title="Many cases">
@@ -64,10 +64,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/AnswerCustomers#a6j1h"/>
             <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#BulkReplyPick"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/Cases.xml#bulkReply:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/Cases.xml#bulkReply:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/BulkReply.xml#BulkReplyList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/BulkReply.xml#BulkReplyConfirm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/BulkReply.xml#applyBulkReply:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/BulkReply.xml#applyBulkReply:post"/>
         </element>
     </section>
 </screen-outline>

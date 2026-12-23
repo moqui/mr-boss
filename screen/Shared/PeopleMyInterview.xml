@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- the caller's own scorecard, once: the form's answers are the request's values, checked again in Mantle -->
     <!-- hemp: mr-boss:outline/PeopleMyInterview#eqxq5 -->
-    <transition name="submitScorecard">
+    <transition name="submitScorecard" method="post">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.submit#Scorecard"
                     in-map="{invitationId:invitationId, values:Object.assign({}, ec.web.parameters)}"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a file shared with the panel (get#ApplicationFile checks the panel and the sharing) -->
     <!-- hemp: mr-boss:outline/PeopleMyInterview#e7ak3 -->
-    <transition name="sharedFile" read-only="true">
+    <transition name="sharedFile" method="get" read-only="true">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.get#ApplicationFile" out-map="sharedOut"
                     in-map="{applicationContentId:applicationContentId}"/>

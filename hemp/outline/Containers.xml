@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a facility and location, a type and a number</interaction>
             <link type="designs" ref="mr-mantle:story/KeepStock#ali56"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Containers.xml#NewContainer"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Containers.xml#createContainer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Containers.xml#createContainer:post"/>
         </element>
         <element id="e6rea" kind="link" label="Container labels">
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6"/>
@@ -39,20 +39,20 @@ along with this software (see the LICENSE.md file). If not, see
             <response>only stock at the same location goes in; it is not moved by that</response>
             <link type="designs" ref="mr-mantle:story/KeepStock#ali56"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#AddOrRemoveAsset"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#attachAsset:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#attachAsset:post"/>
         </element>
         <element id="e08fr" kind="table" label="Contents">
             <shows>what is in it, with lot, owner and status</shows>
             <interaction>one of them taken out</interaction>
             <link type="designs" ref="mr-mantle:story/KeepStock#ali56"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#ContainerContents"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#detachAsset:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#detachAsset:post"/>
         </element>
         <element id="evgdn" kind="form" label="Move container">
             <response>all that is in it moves with it, or nothing does</response>
             <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#MoveContainer"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#moveContainer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#moveContainer:post"/>
         </element>
     </section>
 </screen-outline>

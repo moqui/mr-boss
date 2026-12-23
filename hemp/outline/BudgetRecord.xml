@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanBudgets#a7gvb"/>
             <link type="designs" ref="mr-mantle:story/PlanBudgets#alfyr"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/Budgets.xml#NewBudget"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/Budgets.xml#createBudget:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/Budgets.xml#createBudget:post"/>
         </element>
         <element id="e7kbx" kind="table" label="Accounts">
             <interaction>an account with its amount, spread over the periods and then changed for each</interaction>
@@ -44,20 +44,20 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#BudgetAccounts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#AddAccountForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#AccountAmounts"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#saveAccount:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#saveAccount:post"/>
         </element>
         <element id="evy58" kind="button" label="Approve budget">
             <interaction>by who may approve budgets and wrote nothing of this one, unless the organization allows
                 that</interaction>
             <response>once all who must approve did, the budget holds and is kept as a document</response>
             <link type="designs" ref="mr-mantle:story/PlanBudgets#apo4m"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#approveBudget:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#approveBudget:post"/>
         </element>
         <element id="es5nx" kind="form" label="Close budget, Cancel budget">
             <link type="designs" ref="mr-mantle:story/PlanBudgets#af7pi"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#CloseBudgetForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#CancelBudgetForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#changeState:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#changeState:post"/>
         </element>
         <element id="e6np7" kind="table" label="Revisions, Parties">
             <shows>each revision with who made it and why, its document, and the amounts as they were then</shows>
@@ -68,8 +68,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#BudgetRevisions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#BudgetParties"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#AddPartyForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#budgetPdf:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#storeParty:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#budgetPdf:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#storeParty:post"/>
         </element>
         <element id="ezuxm" kind="table" label="Commitments">
             <shows>the requests, orders and bills that count against it</shows>

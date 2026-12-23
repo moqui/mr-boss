@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="health"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- hemp: mr-boss:outline/StoreIntegrations#esiny -->
-    <transition name="createBinding">
+    <transition name="createBinding" method="post">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.store#StoreIntegration" out-map="saved"
                     in-map="{productStoreId:newProductStoreId, connectorId:newConnectorId, description:description,

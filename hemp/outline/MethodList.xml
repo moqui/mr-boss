@@ -33,14 +33,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#NewBom"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#CloneBom"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#createBom:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#cloneBom:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#createBom:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#cloneBom:post"/>
         </element>
         <element id="e69yl" kind="form" label="Import legacy components">
             <interaction>a product whose components were recorded in the older form</interaction>
             <link type="designs" ref="mr-mantle:story/DefineProduction#an10m"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#ImportLegacy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#importLegacy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#importLegacy:post"/>
         </element>
         <element id="e6g9g" kind="form" label="Import from CSV">
             <interaction>a file or pasted rows, first as a preview</interaction>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/BringInRecords#a825n"/>
             <link type="designs" ref="story/BringInRecords#aczdm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#ImportCsv"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#importCsv:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/BillsOfMaterials/Find.xml#importCsv:post"/>
         </element>
     </section>
     <section id="supt3" title="Routings">
@@ -61,14 +61,14 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ewx0v" kind="form" label="New routing">
             <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/Find.xml#NewRouting"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/Find.xml#createRouting:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/Find.xml#createRouting:post"/>
         </element>
         <element id="e5eu6" kind="form" label="Import from CSV">
             <response>each routing comes in whole or not at all, as draft operations</response>
             <link type="designs" ref="story/BringInRecords#a825n"/>
             <link type="designs" ref="story/BringInRecords#aczdm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/Find.xml#ImportRoutingCsv"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/Find.xml#importCsv:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/Find.xml#importCsv:post"/>
         </element>
     </section>
 </screen-outline>

@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/Index.xml#CatalogSettings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/Index.xml#CatalogPolicyDate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/Index.xml#CatalogPolicyHistory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Settings/Index.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Settings/Index.xml#save:post"/>
         </element>
         <element id="eew44" kind="form" label="Variant policy">
             <interaction>what variants may take over from their product, and how many are made in one go</interaction>
@@ -39,14 +39,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageProducts#a01yd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/VariantSettings.xml#VariantPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/VariantSettings.xml#VariantPolicyHistory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Settings/VariantSettings.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Settings/VariantSettings.xml#save:post"/>
         </element>
         <element id="ea0pz" kind="form" label="Organization pricing defaults">
             <interaction>the sales price list, currency, purpose and rounding proposed for new prices</interaction>
             <link type="designs" ref="story/SetUpApp#ayorb"/>
             <link type="designs" ref="mr-mantle:story/PriceProducts#amh4g"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/PricingSettings.xml#PricingPolicy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Settings/PricingSettings.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Settings/PricingSettings.xml#save:post"/>
         </element>
         <element id="edi9j" kind="link" label="Identification types">
             <link type="designs" ref="story/KeepCatalog#akrp1"/>

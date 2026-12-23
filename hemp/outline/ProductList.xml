@@ -28,14 +28,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageProducts#a2tty"/>
             <link type="target" ref="outline/ProductRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/List.xml#ProductList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/List.xml#productDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/List.xml#productDetail:get"/>
         </element>
         <element id="ed7e0" kind="form" label="Create product">
             <interaction>a number or none, a name, type, owner and unit</interaction>
             <response>a draft opens for the rest</response>
             <link type="designs" ref="mr-mantle:story/ManageProducts#allpi"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/NewProduct.xml#NewProduct"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/NewProduct.xml#create:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/NewProduct.xml#create:post"/>
         </element>
         <element id="eddrz" kind="form" label="Category, Feature">
             <interaction>products selected, and a category or a feature applied to them or ended</interaction>
@@ -45,14 +45,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/List.xml#BulkCategory"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/List.xml#BulkFeature"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/List.xml#bulk:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/List.xml#bulk:post"/>
         </element>
         <element id="ektrj" kind="form" label="Prices">
             <link type="designs" ref="story/KeepCatalog#a0lra"/>
             <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
             <link type="target" ref="outline/BulkPrices"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/List.xml#BulkPriceStart"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/List.xml#bulkPrice:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/List.xml#bulkPrice:post"/>
         </element>
     </section>
 </screen-outline>

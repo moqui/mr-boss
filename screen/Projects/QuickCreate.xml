@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="rootWorkEffortId"/>
 
     <!-- hemp: mr-boss:outline/ProjectsQuickCreate#ewog6 -->
-    <transition name="createWorkItem">
+    <transition name="createWorkItem" method="post">
         <actions><script><![CDATA[
             const linkable = recordEntity && recordId && recordEntity !== 'mantle.work.effort.WorkEffort'
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.quickAdd#WorkItem').parameters({rootWorkEffortId: rootWorkEffortId || null,
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the open sprints of the project chosen in the form -->
     <!-- hemp: mr-boss:outline/ProjectsQuickCreate#ewog6 -->
-    <transition name="sprintOptions" read-only="true">
+    <transition name="sprintOptions" method="get" read-only="true">
         <actions><script><![CDATA[
             const options = ec.service.sync().name('ironstone.projects.PlanningServices.get#SprintOptions').parameters({rootWorkEffortId: rootWorkEffortId || null}).call()?.optionList || []
             ec.web.sendJsonResponse(Array.from(options).map((option) => ({value: option.key, label: option.text})))
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- time: one entry on a work item -->
     <!-- hemp: mr-boss:outline/ProjectsQuickCreate#eoo5z -->
-    <transition name="createTime">
+    <transition name="createTime" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.save#TimeEntry').parameters({workEffortId: timeWorkEffortId || null, day: day || null,
                 hours: hours || null, billable: billable === 'Y' ? 'Y' : 'N', workTypeEnumId: workTypeEnumId || null, comments: comments || null}).call()
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsQuickCreate#ewog6 -->
-    <transition name="searchPeople" read-only="true">
+    <transition name="searchPeople" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>

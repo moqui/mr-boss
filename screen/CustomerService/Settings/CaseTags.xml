@@ -21,11 +21,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Case tags" default-menu-index="4">
     <parameter name="organizationPartyId"/>
-    <transition name="chooseOrganization">
+    <transition name="chooseOrganization" method="get">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTypes#ebipn -->
-    <transition name="saveTag">
+    <transition name="saveTag" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTagDefinition"
                     in-map="{organizationPartyId:organizationPartyId, recordTagDefinitionId:(recordTagDefinitionId || null),
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTypes#ebipn -->
-    <transition name="retireTag">
+    <transition name="retireTag" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.retire#CaseTagDefinition"
                     in-map="{organizationPartyId:organizationPartyId, recordTagDefinitionId:recordTagDefinitionId, restore:(restore == 'Y')}"/>

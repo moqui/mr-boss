@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="assetReceiptIds"/>
     <parameter name="receiptText"/>
     <!-- hemp: mr-boss:outline/LandedCosts#ezpaa -->
-    <transition name="postLandedCost">
+    <transition name="postLandedCost" method="post">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.post#LandedCost" in-map="context" out-map="posted"/>
             <message type="success">Landed cost posted in transaction ${posted.acctgTransId}</message>

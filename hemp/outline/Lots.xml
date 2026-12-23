@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>for people who may receive</response>
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#azyi2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#NewLot"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#createLot:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#createLot:post"/>
         </element>
         <element id="eus1h" kind="table" label="Stock of the lot">
             <shows>where it is and in which status</shows>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
                 another organization holds stock of the lot</response>
             <link type="designs" ref="mr-mantle:story/KeepStock#arbqe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#CorrectLot"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#correctLot:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#correctLot:post"/>
             <field id="fgck0" label="Lot number">
                 <link type="maps" artifact="field:mantle.product.asset.Lot.lotNumber"/>
             </field>

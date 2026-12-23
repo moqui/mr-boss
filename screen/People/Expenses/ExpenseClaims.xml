@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the claim made: the claimant's own (their employment), or one for an employee under PEOPLE_EXPENSE_MANAGE; Mantle checks who and where -->
     <!-- hemp: mr-boss:outline/ExpenseClaims#e0qu1 -->
-    <transition name="createClaim">
+    <transition name="createClaim" method="post">
         <actions>
             <script><![CDATA[
                 claimant = people?.partyId || null

@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="recordFound" from="!!runCheck?.recordId"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/ProductionTime#ef6ui -->
-    <transition name="stopTimer">
+    <transition name="stopTimer" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'run', recordId:workEffortId}"/>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/ProductionTime#e08c7 -->
-    <transition name="submitWeek">
+    <transition name="submitWeek" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'run', recordId:workEffortId}"/>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/ProductionTime#e08c7 -->
-    <transition name="approveWeek">
+    <transition name="approveWeek" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'run', recordId:workEffortId, capability:'supervise'}"/>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/ProductionTime#e08c7 -->
-    <transition name="reopenWeek">
+    <transition name="reopenWeek" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'run', recordId:workEffortId, capability:'supervise'}"/>

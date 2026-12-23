@@ -21,11 +21,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Status categories" default-menu-index="5" server-static="qvt">
     <parameter name="organizationPartyId"/>
-    <transition name="chooseOrganization">
+    <transition name="chooseOrganization" method="get">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTypes#eyctc -->
-    <transition name="saveMapping">
+    <transition name="saveMapping" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseStatusMapping"
                     in-map="{caseWorkflowId:caseWorkflowId, statusId:statusId, agentLabel:agentLabel, customerLabel:customerLabel,
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
-    <transition name="saveMove">
+    <transition name="saveMove" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseWorkflow"
                     in-map="{caseWorkflowId:caseWorkflowId, statusId:statusId, toStatusId:toStatusId,

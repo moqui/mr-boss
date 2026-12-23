@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the bank account, the reference, the period, the opening and the closing balance</interaction>
             <link type="designs" ref="mr-mantle:story/ManageCash#augba"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/Reconciliations.xml#StartReconciliation"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/Reconciliations.xml#createReconciliation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/Reconciliations.xml#createReconciliation:post"/>
         </element>
         <element id="eymlx" kind="table" label="Lines of the statement">
             <interaction>lines cleared, one or several at once; one that is not matched yet matched or left out
@@ -40,23 +40,23 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#ClearSelected"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#MatchLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#ExcludeLine"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#clearLines:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#unclearLine:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#matchLine:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#excludeLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#clearLines:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#unclearLine:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#matchLine:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#excludeLine:post"/>
         </element>
         <element id="eou2c" kind="form" label="Edit statement">
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="designs" ref="mr-mantle:story/ManageCash#augba"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#EditStatement"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#storeStatement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#storeStatement:post"/>
         </element>
         <element id="emkqu" kind="button" label="Finish statement">
             <shows>the opening balance, what was cleared in and out, the closing balance and the difference</shows>
             <response>it finishes only when every line of its period is cleared and there is no difference</response>
             <link type="designs" ref="mr-mantle:story/ManageCash#augba"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#FinishStatement"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#finishStatement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/ReconciliationDetail.xml#finishStatement:post"/>
         </element>
     </section>
 </screen-outline>

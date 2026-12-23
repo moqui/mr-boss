@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     Assignment, replies and resolution stay Customer Service's (X7). -->
 <!-- hemp: mr-boss:outline/RequestRecord mr-boss:outline/StoreCustomers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="commerceRequestNote">
+    <transition name="commerceRequestNote" method="post">
         <actions>
             <service-call name="mantle.order.StoreOperationsServices.add#StoreRequestNote" in-map="{requestId:requestId, body:body}"/>
             <if condition="!ec.message.hasError()"><message type="success">The note is on case ${requestId}</message></if>

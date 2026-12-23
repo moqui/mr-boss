@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/KeepAccounts#aplbo"/>
             <link type="designs" ref="mr-mantle:story/CollectPayments#awm19"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#ConfirmReview"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#confirmReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Review.xml#confirmReview:post"/>
         </element>
         <element id="eky1f" kind="table" label="Results">
             <shows>the entries that were posted, a refund and the documents issued</shows>

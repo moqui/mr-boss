@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="importId"/>
 
     <!-- hemp: mr-boss:outline/ContactImport#eyduv -->
-    <transition name="runImport">
+    <transition name="runImport" method="post">
         <parameter name="background"/>
         <actions>
             <service-call name="ironstone.commons.ContactServices.run#Import" in-map="{importId:importId, background:(background == 'Y' ? true : null)}" out-map="runOut"/>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the rows that failed, as a CSV file with the reason first -->
     <!-- hemp: mr-boss:outline/ContactImport#er0dr -->
-    <transition name="failuresCsv">
+    <transition name="failuresCsv" method="post">
         <actions><script><![CDATA[
             const current = ec.service.sync().name('ironstone.commons.ContactServices.get#ImportDraft').parameters({importId: importId}).call()
             const failures = Array.from(current?.draft?.result?.failureList || [])
