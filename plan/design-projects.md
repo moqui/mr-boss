@@ -1067,6 +1067,21 @@ actions.
   (the flow, estimate unit, branch pattern); Development status flow; Story points; Recurring work items; Peek pane;
   `view-tree`; Work item tree; Client access; Chatter for client users.
 
+**History.** Every change of a work item is recorded, whatever makes it: its fields, its people, labels, links and plan
+items. The entity audit log holds it. WorkEffort's own logged fields and the dated rows of its people and links are logged by
+their entities; title, description, type, priority, visibility, start, due and project are logged for work items alone (the
+`WorkItemHistory` rule, `WorkHistory.js`), since production and calendars write the same fields in bulk. A text is kept to
+4,000 characters. The timeline shows a save as one entry, the description as a diff; the log has no save of its own, so the
+changes of one user in one session within two seconds of each other are one. Each reader's entries leave out the items,
+projects and plan items that reader may not see, and a change that names nothing else is not shown.
+
+**Notices of changes.** A save of an item someone else made tells the item's followers whose follow has changes on, its
+assignees and its reporter, on the topic `WorkItemChanged`: one notice a save, after it is committed, with the changes that
+reader may see. A user's own follow decides for them, so an assignee who follows the item with changes off is not told. One
+the save assigns is told by `WorkItemAssigned` alone, and a user who may not open the item is told nothing. A new item, and
+logged time, tell no one. Who may open the item is asked under the screens of the conf attribute `mantle@work-item-screens`
+(`WorkNotices.js`, `RecordReaders.js`).
+
 **Per-app context (Task / work item).**
 
 | App | Tabs or panes shown | Filters fixed | Action set | Emphasis |
@@ -2676,7 +2691,7 @@ record is read through a service that checks the repository's rights (R21).
 
 | Need | Kind | Proposed as | Used by | Stub spec |
 | --- | --- | --- | --- | --- |
-| Notification topics | seed data | `WorkItemAssigned` (Notifications inbox), `MergeRequestReview` (review requested), `MergeRequestUpdate` (new commits, approvals, comments, merged; Updates), `CommitStatusFailed` (the head's author and the merge request's), `TimesheetApproval` (approval), `TimesheetReturned`, `TimesheetApproved` (Updates; added in P6a), `TimesheetMissing` (reminder), `AllocationRequest` (approval), `AllocationDecision`, `MilestoneApproval` (approval), `ProjectStatusUpdate` (Updates), `RequestTriage` (a new request in a project I triage), `RequestUpdate` (a request moved by its work, to its followers; Updates; added in P5), `ReleasePublished` (Updates); each with title and link templates into Projects' screens | the screens above, the tray | design-drawers-commons §19 "Notification fields and approvals" |
+| Notification topics | seed data | `WorkItemAssigned` (Notifications inbox), `WorkItemChanged` (a save of an item I follow, am assigned or reported; Updates), `MergeRequestReview` (review requested), `MergeRequestUpdate` (new commits, approvals, comments, merged; Updates), `CommitStatusFailed` (the head's author and the merge request's), `TimesheetApproval` (approval), `TimesheetReturned`, `TimesheetApproved` (Updates; added in P6a), `TimesheetMissing` (reminder), `AllocationRequest` (approval), `AllocationDecision`, `MilestoneApproval` (approval), `ProjectStatusUpdate` (Updates), `RequestTriage` (a new request in a project I triage), `RequestUpdate` (a request moved by its work, to its followers; Updates; added in P5), `ReleasePublished` (Updates); each with title and link templates into Projects' screens | the screens above, the tray | design-drawers-commons §19 "Notification fields and approvals" |
 | Search documents | seed data | `MantleTask` gains sprint, release, component and labels; `MantleProject` and `MantleRequest` link to Projects' screens; the `MantleTask` and `MantleRequest` topics' links (seeded by mr-marble with `/vapps/my/…`) map to Projects for its users | WorkItems search, palette | |
 
 ## 16. Decided
@@ -2721,6 +2736,7 @@ record is read through a service that checks the repository's rights (R21).
 | One timer per person, shown in Home, the work item and the Today tab | OpenProject's menu timer; the baseline's clock-in |
 | Utilization, billable utilization, cost, billable value, margin and budget used are defined once, in §11, and every report and card uses those definitions | Research §12: the references define them several ways |
 | Story points are optional per project; hours are the default estimate | Service providers bill hours; agile teams plan in points |
+| A work item's history is the entity audit log, read as saves (§5 History) | No second log to keep in step; the log already serves sprint and status reports |
 | Work item import with Jira, Redmine and GitHub presets is in the first release | The audience is moving from those tools |
 | No custom fields on work items in the first release; labels, components and types cover most uses | Proper customization comes with the visual developer tools under way, and perhaps a general form extension mechanism that attaches custom fields to any entity by its primary key, rather than a field mechanism for work items alone |
 | WorkItems has a Peek pane: WorkItemDetail, compact, in a wide right pane of `container-split` beside the list | OpenProject's split view and Ever Gauzy's quick look; a triager reads items without leaving the list |

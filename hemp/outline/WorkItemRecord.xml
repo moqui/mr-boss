@@ -113,6 +113,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#deleteTime:any"/>
         </element>
         <element id="ejg2f" kind="table" label="Files, Chatter">
+            <shows>beside the notes and messages, each save of the task with who changed what from what to what, its
+                people, labels and links too, and the change of its description line by line; what is linked to it and
+                the reader may not see is not named</shows>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="designs" ref="story/WorkOnRecord#a252s"/>
             <link type="target" ref="outline/RecordParts"/>

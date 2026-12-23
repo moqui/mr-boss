@@ -639,7 +639,8 @@ along with this software (see the LICENSE.md file). If not, see
             with quoted text apart (quotedHtml, collapsed in the panel), the delivery status of an email, its attachments, the
             thread's Inbox link, and which actions apply (reply here, reply by email, unlink, and for a note edit, for its author,
             with its text as editBody, and delete, for its author or the ADMIN group while it has no replies), and whether a note
-            was edited (edited, editedText); a message of the record's chat room
+            was edited (edited, editedText); a work item's change is one save with a line for each thing it changed, and the
+            description's as diffHtml; a message of the record's chat room
             links to it in Comms Chat. kinds is all, messages, notes, activities, changes or files. The next page is asked with
             beforeDate and seenKeys, the nextBeforeDate and nextSeenKeys of this one (get#RecordTimeline's cursor, which neither
             skips nor repeats entries of the same date).</description>
@@ -829,7 +830,7 @@ along with this software (see the LICENSE.md file). If not, see
                     if (out.nextBeforeDate == null && dateMillis != null && (nextBeforeDate == null || dateMillis < nextBeforeDate)) nextBeforeDate = dateMillis
                     // a field set when the record was made is no change, except its status ("Set to Submitted")
                     const isStatus = /statusId$/i.test(entry.fieldName || '')
-                    if (entry.kind === 'change' && (entry.oldValue == null || entry.oldValue === '') && !isStatus) continue
+                    if (entry.kind === 'change' && !entry.changeList && (entry.oldValue == null || entry.oldValue === '') && !isStatus) continue
                     const authorName = names[entry.authorPartyId] || userName(entry.authorUserId) || null
                     const decorated = {kind: entry.kind, dateMillis: dateMillis, dateText: whenText(dateMillis),
                         dateFull: dateMillis == null ? '' : fmt(dateMillis, 'yyyy-MM-dd HH:mm'), authorPartyId: entry.authorPartyId || null,
@@ -873,6 +874,16 @@ along with this software (see the LICENSE.md file). If not, see
                         Object.assign(decorated, {key: 'we-' + entry.workEffortId, icon: purpose[0], color: 'positive', kindLabel: L(purpose[1]),
                             workEffortId: entry.workEffortId, url: link?.url || null, bodyHtml: parts.bodyHtml})
                         searchText += ' ' + parts.text
+                    } else if (entry.changeList) {
+                        // a work item's save: a line for each thing it changed; the description's as a diff to open
+                        const changes = Array.from(entry.changeList)
+                        const diff = changes.find((change) => change.diffHtml)
+                        const note = diff?.clipped ? '<div class="text-caption">' + escapeHtml(L('Only the first 4000 characters are kept')) + '</div>' : ''
+                        Object.assign(decorated, {key: 'audit-' + entry.auditHistorySeqId, icon: 'sym_o_history', color: 'grey-6', kindLabel: L('Change'),
+                            title: changes.length === 1 ? changes[0].label : null, diffHtml: diff ? note + diff.diffHtml : null,
+                            bodyHtml: changes.map((change) => (changes.length === 1 ? '' : '<strong>' + escapeHtml(change.label) + '</strong>: ') + escapeHtml(change.text))
+                                .concat(entry.changeReason ? [textHtml(entry.changeReason)] : []).join('<br>')})
+                        searchText += ' ' + entry.body
                     } else if (entry.kind === 'change') {
                         const from = entry.oldValueDescription ?? entry.oldValue ?? ''
                         const to = entry.newValueDescription ?? entry.newValue ?? ''
@@ -1414,7 +1425,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="follow" noun="Record">
         <description>The user follows the record (mantle.party.CommunicationServices.follow#Record), with the kinds given (messages,
-            notes, activities, changes) or, new, messages, notes and activities.</description>
+            notes, activities, changes) or, new, messages, notes and activities, and a work item's changes.</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>

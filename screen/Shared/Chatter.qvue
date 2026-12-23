@@ -317,6 +317,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     class="m-muted" @click="toggleQuote(entry)"></q-btn>
                             <div v-if="openQuotes[entry.key]" class="m-rich-text-content text-body2 m-muted" style="padding:0;cursor:auto" v-html="entry.quotedHtml"></div>
                         </div>
+                        <div v-if="entry.diffHtml">
+                            <q-btn flat dense size="sm" no-caps icon="sym_o_difference" :label="openQuotes[entry.key] ? t('Hide the changes') : t('Show the changes')"
+                                    class="m-muted" @click="toggleQuote(entry)"></q-btn>
+                            <div v-if="openQuotes[entry.key]" class="scroll-x" v-html="entry.diffHtml"></div>
+                        </div>
                         <div v-if="entry.attachments && entry.attachments.length" class="row q-gutter-xs q-mt-xs">
                             <q-chip v-for="item in entry.attachments" :key="item.id" dense clickable icon="sym_o_attach_file" @click="openAttachment(item)">
                                 <span class="ellipsis" style="max-width:180px">{{item.name}}</span></q-chip>

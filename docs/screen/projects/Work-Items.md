@@ -75,6 +75,18 @@ On the Overview, **Requirements** lists the project's requirements the item meet
 deploys or delivers). **Link requirement** picks one of the project's, **Add requirement** records a new one and links
 the item to it, and **Unlink** removes the link, for those who may change the item.
 
+### History
+
+The conversation's **Changes** show each save of the item as one entry: who, when, and each thing it changed with its old
+and new value, the assignees, labels, links and plan items included. **Show the changes** opens the change of the
+description line by line. A linked item, a parent or a project that you may not open is not named, and a client contact
+sees only the status changes.
+
+Those who follow the item, its assignees and its reporter are told of a save made by someone else, in one notice that
+lists its changes. **Follow** in the conversation chooses what you hear of (messages, notes, activities, changes);
+turning **changes** off there stops these notices for an item you are assigned to or reported too. The topic **Work Item
+Changed** in **Notification settings** says how they reach you.
+
 ### Visibility and who may change it
 
 **General** shares an item with the project's client, **Work group** keeps it internal, and **Restricted** keeps it to

@@ -370,6 +370,9 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Projects' link of the WorkItemAssigned topic that Mantle seeds and sends (mantle.work.TaskServices.notify#TaskAssigned): the
         work item in Projects, for the email; the tray opens the record's screen (ironstone.commons.PaletteServices.get#RecordLink) -->
     <moqui.security.user.NotificationTopic topic="WorkItemAssigned" linkTemplate="/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=${workEffortId}"/>
+    <!-- and of WorkItemChanged (mantle.work.TaskServices.notify#WorkItemChanged), told to users of Commons alone too: through Commons'
+        record-link resolver, which opens the screen of an app the user has -->
+    <moqui.security.user.NotificationTopic topic="WorkItemChanged" linkTemplate="/apps/Commons/openRecord?docType=MantleWorkEffort&amp;id=${workEffortId}"/>
     <!-- and of ProjectStatusUpdate (mantle.work.ProjectServices.post#ProjectUpdate): the project's overview -->
     <moqui.security.user.NotificationTopic topic="ProjectStatusUpdate" linkTemplate="/qapps/Projects/Projects/ProjectDetail?workEffortId=${workEffortId}"/>
     <!-- and of the code topics (mantle.work.GitServices notify#MergeRequest, notify#CommitStatusFailed): a merge request opens its
