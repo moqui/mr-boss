@@ -2,7 +2,7 @@
 // identity as the Retail identity operator: its Retail organization alone, the Shared identity marker and why account-wide
 // changes need ADMIN_IDENTITY_GLOBAL, its memberships, factors, credentials, sessions and history), and the delegated rule on
 // UserDetail's transitions: the Retail operator signs a Retail user's session out, is refused the shared identity's session
-// (IDENTITY_GLOBAL) and every Services-only identity (RECORD_UNAVAILABLE); and identity scope by the organization filters of the
+// (IDENTITY_GLOBAL) and every Services-only identity (RECORD_UNAVAILABLE), and ends a Retail user's public file link; and identity scope by the organization filters of the
 // grant the call runs under (impl-admin §4, the P4 follow-up): ADMIN sees a Services-only identity with no active organization
 // and not with Retail active, the administrator's Users list shows it (F65), the Retail operator's palette never does. Mantle's
 // rules are Mantle's StaffIdentity, the
@@ -12,6 +12,8 @@
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
 const visits = {retail: "ADM_USERS_VISIT_RETAIL", shared: "ADM_USERS_VISIT_SHARED"}
+const linkId = "ADM_USERS_LINK"
+const link = () => system(() => ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", linkId).one())
 const make = (entityName, fields) =>
     system(() => {
         const row = ec.entity.makeValue(entityName)
@@ -36,11 +38,22 @@ spec({
             })
             make("moqui.server.HttpSession", {sessionId: key + "_S", userId, visitId: key})
         }
+        make("moqui.resource.ResourceDrive", {driveId: "ADM_USERS_DRIVE", driveName: "Spec drive", ownerUserId: ids.retailUserId})
+        system(() => {
+            const share = ec.entity.makeValue("moqui.resource.ResourceShare")
+            share.setFields({resourceShareId: linkId, driveId: "ADM_USERS_DRIVE", path: "prices.txt", isDirectory: "N",
+                isLink: "Y", linkTokenHash: "adm-users-spec-link", permissionEnumId: "RspView"}, true, null, null)
+            // setFields leaves who made it to the create
+            share.set("createdByUserId", ids.retailUserId)
+            share.create()
+        })
     },
     cleanupSpec() {
         ec.message.clearErrors()
         login("john.doe")
         system(() => {
+            ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", linkId).deleteAll()
+            ec.entity.find("moqui.resource.ResourceDrive").condition("driveId", "ADM_USERS_DRIVE").deleteAll()
             for (const key of Object.values(visits)) {
                 ec.entity.find("moqui.server.HttpSession").condition("visitId", key).deleteAll()
                 ec.entity.find("moqui.server.Visit").condition("visitId", key).deleteAll()
@@ -101,6 +114,20 @@ feature("the Retail operator signs a Retail user out, and is refused the shared 
         !other.output.includes("AdminUserChatter")
         loginAs.includes("ADMIN_LOGIN_AS")
         reader.includes("ADMIN_IDENTITY_VIEW")
+    }
+})
+
+feature("the Retail operator ends a public file link a Retail user made", {
+    when() {
+        const open = link()
+        const ended = asUser(users.identity, () =>
+            page("Users/UserDetail/endFileLinks", {userId: ids.retailUserId, shareId: linkId}, "html"))
+        return {open, ended}
+    },
+    then({open, ended}) {
+        open.revokedDate == null
+        ended.errors.length == 0
+        link().revokedDate != null
     }
 })
 

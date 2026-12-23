@@ -62,6 +62,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#resetAuthentication:any"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#revokeAccess:any"/>
         </element>
+        <element id="efk7p" kind="table" label="Open public file links">
+            <shows>the public links to files the account made that still open, also when the account is disabled; never the
+                link itself</shows>
+            <interaction>one ended, or all of them</interaction>
+            <response>the link opens nothing any more</response>
+            <link type="designs" ref="framework:story/AccessControl#a1t32"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccountFileLinks"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endFileLinks:any"/>
+        </element>
         <element id="ekls2" kind="table" label="Sessions and history">
             <shows>where they are signed in, and what was done to the account, by whom and why</shows>
             <interaction>signed out of one session or everywhere</interaction>
