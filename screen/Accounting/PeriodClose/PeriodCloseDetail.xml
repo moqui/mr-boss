@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="timePeriodId"/>
     <!-- hemp: mr-boss:outline/FiscalPeriods#eh4xn -->
-    <transition name="closePeriod" begin-transaction="false">
+    <transition name="closePeriod" method="post" begin-transaction="false">
         <actions>
             <service-call name="mantle.ledger.CloseServices.start#PeriodClose"
                     in-map="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId, changeReason:changeReason,
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         it stops at the first refusal, which the year's page and the notification say, and the periods closed before it stay
         closed -->
     <!-- hemp: mr-boss:outline/FiscalPeriods#eafqq -->
-    <transition name="closeYear" begin-transaction="false">
+    <transition name="closeYear" method="post" begin-transaction="false">
         <actions>
             <service-call name="mantle.ledger.CloseServices.start#PeriodClose"
                     in-map="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId, changeReason:changeReason,
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/FiscalPeriods#evssl -->
-    <transition name="reopenPeriod">
+    <transition name="reopenPeriod" method="post">
         <actions>
             <service-call name="mantle.ledger.CloseServices.reopen#Period"
                     in-map="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId, changeReason:changeReason}"/>

@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/ExchangeRates#e16oj -->
-    <transition name="rate">
+    <transition name="rate" method="post">
         <actions>
             <service-call name="mantle.ledger.CurrencyServices.store#Rate" in-map="context" out-map="result"/>
         </actions>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ExchangeRates#ewg6e -->
-    <transition name="currency">
+    <transition name="currency" method="post">
         <actions>
             <service-call name="mantle.ledger.CurrencyServices.store#Currency" in-map="context" out-map="result"/>
         </actions>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- no transaction: refresh#Rates asks the provider outside one and writes its proposals in their own -->
     <!-- hemp: mr-boss:outline/ExchangeRates#ef9fm -->
-    <transition name="fetchRates" begin-transaction="false">
+    <transition name="fetchRates" method="post" begin-transaction="false">
         <actions>
             <set field="chosenUomIds"
                     from="(Array.isArray(uomIdList) ? uomIdList : String(uomIdList || '').split(',')).filter(id =&gt; id)"/>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ExchangeRates#ef9fm -->
-    <transition name="acceptRates">
+    <transition name="acceptRates" method="post">
         <actions>
             <service-call name="mantle.ledger.CurrencyServices.accept#RateProposals" out-map="result"
                     in-map="{organizationPartyId:organizationPartyId, rateProposalIdList:rateProposalIdList,
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ExchangeRates#ef9fm -->
-    <transition name="rejectRates">
+    <transition name="rejectRates" method="post">
         <actions>
             <service-call name="mantle.ledger.CurrencyServices.reject#RateProposals" out-map="result"
                     in-map="{organizationPartyId:organizationPartyId, rateProposalIdList:rateProposalIdList}"/>
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ExchangeRates#e5gvn -->
-    <transition name="import">
+    <transition name="import" method="post">
         <actions>
             <service-call name="mantle.ledger.CurrencyServices.import#Rates" in-map="context" out-map="result"/>
             <set field="importId" from="result.importId"/>

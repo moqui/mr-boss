@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>those who may approve it hear of it</response>
             <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#requestApproval:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#requestApproval:post"/>
         </element>
         <element id="et8pj" kind="button" label="Approve bill">
             <interaction>by a finance approver who neither recorded nor changed the bill, unless the organization
@@ -35,21 +35,21 @@ along with this software (see the LICENSE.md file). If not, see
             <response>it is posted, and can be paid; not while it is on hold or over a budget that may not be
                 overrun</response>
             <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#approveBill:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#approveBill:post"/>
         </element>
         <element id="eshok" kind="form" label="Approve over budget">
             <interaction>why, by who may allow it</interaction>
             <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#BillOverBudgetForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#approveBill:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#approveBill:post"/>
         </element>
         <element id="e057a" kind="form" label="Edit bill, Cancel bill">
             <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#BillHeader"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#BillCancelForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#financeSaveHeader:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#financeChangeStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#financeSaveHeader:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#financeChangeStatus:post"/>
         </element>
     </section>
     <section id="sbry0" title="Check">
@@ -73,9 +73,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PayBills#a22dh"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#BillHoldForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/BillDetail/Holds.xml#BillHolds"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#holdBill:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail/Holds.xml#releaseHold:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail/Holds.xml#requestRelease:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#holdBill:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail/Holds.xml#releaseHold:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail/Holds.xml#requestRelease:post"/>
         </element>
         <element id="eipo7" kind="link" label="Items and taxes, Payments and credits, Orders, Receipts">
             <link type="designs" ref="story/WorkOnRecord#agb5p"/>
