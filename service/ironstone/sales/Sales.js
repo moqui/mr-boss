@@ -15,6 +15,7 @@
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const salesAccess = ec.resource.script("component://mr-mantle/service/mantle/sales/SalesAccess.js")
 const {find, one, denied} = lib
+const {shownContacts} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
 const access = lib.access
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 
@@ -883,7 +884,7 @@ choiceSources.orderLines = (userScope, term, selected, p) => {
 choiceSources.customerAddresses = (userScope, term, selected, p) => {
     const so = p.orderId ? salesAccess.orderOf(userScope.mantle, p.orderId) : null
     if (!so) return []
-    const ids = Array.from(
+    const ids = shownContacts(
         find("mantle.party.contact.PartyContactMech")
             .condition("partyId", so.customerPartyId)
             .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)

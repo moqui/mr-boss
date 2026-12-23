@@ -216,6 +216,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <service-call name="ironstone.commons.ContactServices.get#ContactRecord" out-map="rec"
                             in-map="{partyId:recordPartyId, showExpired:(showExpired == 'Y')}"/>
                 </if>
+                <!-- the kinds of relationship another app keeps and the user may not give (add#ContactRelationship refuses them) -->
+                <set field="withheldKinds" from="ec.resource.script('component://mr-mantle/service/mantle/party/Relationships.js').withheldKinds()"/>
                 <set field="act" from="{}"/>
                 <if condition="rec.found &amp;&amp; ['calendar', 'tasks', 'requests'].includes(tab)">
                     <service-call name="ironstone.commons.ContactServices.get#ContactActivity" in-map="{partyId:recordPartyId, tab:tab}" out-map="act"/>
@@ -474,7 +476,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <default-field><ignored/></default-field></field>
                                                         <field name="nickname"><conditional-field condition="!record.isOrganization" title="Nickname"><text-line size="15"/></conditional-field>
                                                             <default-field><ignored/></default-field></field>
-                                                        <field name="birthDate"><conditional-field condition="!record.isOrganization" title="Birthday"><date-time type="date" format="yyyy-MM-dd"/></conditional-field>
+                                                        <!-- an employee's birthday is left out where it is not shown (get#ContactRecord privateLeftOut), so a save keeps it -->
+                                                        <field name="birthDate"><conditional-field condition="!record.isOrganization &amp;&amp; !record.privateLeftOut" title="Birthday"><date-time type="date" format="yyyy-MM-dd"/></conditional-field>
                                                             <default-field><ignored/></default-field></field>
                                                         <field name="comments"><default-field title="About"><text-area rows="3" cols="50"/></default-field></field>
                                                         <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
@@ -519,14 +522,14 @@ along with this software (see the LICENSE.md file). If not, see
                                                         <field name="emailAddress"><default-field title="Email"><text-line size="30" input-type="email"/>
                                                             <visible-when field="kind" value="email"/></default-field></field>
                                                         <field name="emailPurposeId"><default-field title="Purpose">
-                                                            <drop-down no-current-selected-key="EmailPrimary"><entity-options key="${contactMechPurposeId}" text="${description}">
+                                                            <drop-down no-current-selected-key="${record.privateLeftOut ? 'EmailWork' : 'EmailPrimary'}"><entity-options key="${contactMechPurposeId}" text="${description}">
                                                                 <entity-find entity-name="mantle.party.contact.ContactMechPurpose" cache="true">
                                                                     <econdition field-name="contactMechTypeEnumId" value="CmtEmailAddress"/><order-by field-name="description"/></entity-find>
                                                             </entity-options></drop-down><visible-when field="kind" value="email"/></default-field></field>
                                                         <field name="phone"><default-field title="Phone"><text-line size="20" input-type="tel"/>
                                                             <visible-when field="kind" value="phone"/></default-field></field>
                                                         <field name="phonePurposeId"><default-field title="Purpose">
-                                                            <drop-down no-current-selected-key="PhoneMobile"><entity-options key="${contactMechPurposeId}" text="${description}">
+                                                            <drop-down no-current-selected-key="${record.privateLeftOut ? 'PhoneWork' : 'PhoneMobile'}"><entity-options key="${contactMechPurposeId}" text="${description}">
                                                                 <entity-find entity-name="mantle.party.contact.ContactMechPurpose" cache="true">
                                                                     <econdition field-name="contactMechTypeEnumId" value="CmtTelecomNumber"/><order-by field-name="description"/></entity-find>
                                                             </entity-options></drop-down><visible-when field="kind" value="phone"/></default-field></field>
@@ -780,6 +783,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         <field name="relationshipTypeEnumId"><default-field title="Relationship">
                                                             <drop-down no-current-selected-key="PrtContact"><entity-options key="${enumId}" text="${description}">
                                                                 <entity-find entity-name="moqui.basic.Enumeration" cache="true"><econdition field-name="enumTypeId" value="PartyRelationshipType"/>
+                                                                    <econdition field-name="enumId" operator="not-in" from="withheldKinds" ignore-if-empty="true"/>
                                                                     <order-by field-name="description"/></entity-find></entity-options></drop-down></default-field></field>
                                                         <field name="direction"><default-field title="Which way"><radio no-current-selected-key="to">
                                                             <option key="to" text="${record.name} is this of the other"/><option key="from" text="The other is this of ${record.name}"/></radio></default-field></field>
