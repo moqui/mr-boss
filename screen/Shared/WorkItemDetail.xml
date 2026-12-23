@@ -1419,7 +1419,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="lagText" align="right"><default-field title="Lag (days)"><display/></default-field></field>
                             <field name="remove" align="right"><conditional-field condition="canUpdate" title="">
                                 <link url="removeLink" link-type="hidden-form-link" icon="sym_o_link_off" text="" tooltip="Remove the link" style="m-btn-flat"
-                                        parameter-map="{workEffortId:workEffortId, fromWorkEffortId:workEffortId, toWorkEffortId:toWorkEffortId,
+                                        parameter-map="{workEffortId:workEffortId, fromWorkEffortId:fromWorkEffortId, toWorkEffortId:toWorkEffortId,
                                             workEffortAssocTypeEnumId:workEffortAssocTypeEnumId, workEffortAssocId:workEffortAssocId}"/>
                             </conditional-field><default-field title=""><label text="" type="span"/></default-field></field>
                         </form-list>

@@ -113,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <notification-topic topic="ChatterMention"/>
         <notification-topic topic="RecordFollow"/>
+        <notification-topic topic="WorkItemChanged"/>
         <!-- the same to a user who may not open the record (SH-UI-009) -->
         <notification-topic topic="ChatterMentionHidden"/>
         <notification-topic topic="RecordFollowHidden"/>

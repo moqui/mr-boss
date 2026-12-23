@@ -623,7 +623,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="expectedRevision"/>
             <parameter name="workEffortName"/>
             <parameter name="purposeEnumId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="priority"/>
             <parameter name="dueDate"/>
         </in-parameters>
@@ -760,7 +760,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             doneCount = 0; failedCount = 0; failures = []
-            const ids = (Array.isArray(workEffortIds) ? workEffortIds : String(workEffortIds || '').split(',')).map((id) => String(id).trim()).filter((id) => id)
+            let ids = (Array.isArray(workEffortIds) ? workEffortIds : String(workEffortIds || '').split(',')).map((id) => String(id).trim()).filter((id) => id)
             const actions = ['complete', 'reassign', 'setDue', 'setPriority', 'moveToProject']
             if (!actions.includes(action)) { ec.message.addError(ec.resource.expand('${action} is not a bulk action', '', {action: action})); return }
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Select one or more tasks first')); return }
@@ -770,6 +770,8 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.service.sync().name('ironstone.commons.TaskServices.check#Project').parameters({rootWorkEffortId: rootWorkEffortId}).call()
                 if (ec.message.hasError()) return
             }
+            // sub-tasks and blockers first, so a task completes after those that hold it open
+            if (action === 'complete') ids = ec.resource.script('component://mr-mantle/service/mantle/work/WorkClosing.js').order(ids)
             // a task leaves its project (for another or for none) only by one who may put tasks in it (SEC-BOS-110)
             const leaveRefusal = (task) => {
                 if (!task.rootWorkEffortId || task.rootWorkEffortId === (rootWorkEffortId || null)) return null
@@ -778,37 +780,40 @@ along with this software (see the LICENSE.md file). If not, see
                         .requireNewTransaction(true).call()
                 return ec.message.hasError() ? ec.message.getErrorsString() : null
             }
-            for (const id of ids) {
-                ec.message.pushErrors()
-                let reason = null
-                try {
-                    const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check'}).call() || {}
-                    if (!access.visible) reason = ec.l10n.localize('not available')
-                    else if (!access.canUpdate) reason = ec.l10n.localize('you may not change it')
-                    else if (action === 'complete' && ['WeComplete', 'WeClosed'].includes(access.workEffort.statusId)) reason = null
-                    else if (action === 'moveToProject' && (reason = leaveRefusal(access.workEffort))) { /* stays in its project */ }
-                    else {
-                        let call
-                        if (action === 'complete') call = ['ironstone.commons.TaskServices.set#TaskStatus', {workEffortId: id, toStatusId: 'WeComplete'}]
-                        else if (action === 'reassign') call = ['ironstone.commons.TaskServices.reassign#Task', {workEffortId: id, assignToPartyId: assignToPartyId}]
-                        else if (action === 'setDue') call = ['ironstone.commons.TaskServices.update#TaskField', {workEffortId: id, field: 'due', value: dueDate || ''}]
-                        else if (action === 'setPriority') call = ['ironstone.commons.TaskServices.update#TaskField', {workEffortId: id, field: 'priority', value: priority}]
-                        else call = ['mantle.work.TaskServices.update#Task', {workEffortId: id, rootWorkEffortId: rootWorkEffortId || null}]
-                        ec.service.sync().name(call[0]).parameters(call[1]).requireNewTransaction(true).call()
-                        if (ec.message.hasError()) reason = ec.message.getErrorsString()
+            // one notice a user for all the tasks
+            ec.resource.script('component://mr-mantle/service/mantle/work/WorkClosing.js').together(() => {
+                for (const id of ids) {
+                    ec.message.pushErrors()
+                    let reason = null
+                    try {
+                        const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: id, need: 'check'}).call() || {}
+                        if (!access.visible) reason = ec.l10n.localize('not available')
+                        else if (!access.canUpdate) reason = ec.l10n.localize('you may not change it')
+                        else if (action === 'complete' && ['WeComplete', 'WeClosed'].includes(access.workEffort.statusId)) reason = null
+                        else if (action === 'moveToProject' && (reason = leaveRefusal(access.workEffort))) { /* stays in its project */ }
+                        else {
+                            let call
+                            if (action === 'complete') call = ['ironstone.commons.TaskServices.set#TaskStatus', {workEffortId: id, toStatusId: 'WeComplete'}]
+                            else if (action === 'reassign') call = ['ironstone.commons.TaskServices.reassign#Task', {workEffortId: id, assignToPartyId: assignToPartyId}]
+                            else if (action === 'setDue') call = ['ironstone.commons.TaskServices.update#TaskField', {workEffortId: id, field: 'due', value: dueDate || ''}]
+                            else if (action === 'setPriority') call = ['ironstone.commons.TaskServices.update#TaskField', {workEffortId: id, field: 'priority', value: priority}]
+                            else call = ['mantle.work.TaskServices.update#Task', {workEffortId: id, rootWorkEffortId: rootWorkEffortId || null}]
+                            ec.service.sync().name(call[0]).parameters(call[1]).requireNewTransaction(true).call()
+                            if (ec.message.hasError()) reason = ec.message.getErrorsString()
+                        }
+                    } catch (err) {
+                        reason = String(err && err.message ? err.message : err)
+                    } finally {
+                        ec.message.clearErrors()
+                        ec.message.popErrors()
                     }
-                } catch (err) {
-                    reason = String(err && err.message ? err.message : err)
-                } finally {
-                    ec.message.clearErrors()
-                    ec.message.popErrors()
+                    if (reason) {
+                        failedCount++
+                        failures.push({workEffortId: id, reason: reason})
+                        ec.logger.warn(`Tasks bulk ${action}: task ${id} skipped: ${reason}`)
+                    } else doneCount++
                 }
-                if (reason) {
-                    failedCount++
-                    failures.push({workEffortId: id, reason: reason})
-                    ec.logger.warn(`Tasks bulk ${action}: task ${id} skipped: ${reason}`)
-                } else doneCount++
-            }
+            })
             const verbs = {complete: 'completed', reassign: 'reassigned', setDue: 'given the due date', setPriority: 'given the priority', moveToProject: 'moved'}
             message = ec.resource.expand('${count} ${tasks} ${verb}', '', {count: doneCount, tasks: doneCount === 1 ? ec.l10n.localize('task') : ec.l10n.localize('tasks'),
                 verb: ec.l10n.localize(verbs[action])}) + (failedCount ? ec.resource.expand('; ${count} skipped: ${reasons}', '',
@@ -1047,7 +1052,9 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="clone" noun="Task">
         <description>A copy of the task for the user (mantle.work.WorkEffortServices.clone#WorkEffort): In Planning, the same name
             with "(copy)", description, purpose, priority, due date, estimate, project and parent, with its files and notes but
-            no time, no actual dates and no parties; the user's party owns it and is its assignee; on the same records.</description>
+            no time, no actual dates and no parties; the user's party owns it and is its assignee; on the same records. In a
+            project it takes the project's next number (KEY-n, as mantle.work.TaskServices.create#Task), by one who may put
+            tasks in the project (check#Project).</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="app" default-value="commons"><description>commons or projects (get#TaskAccess)</description></parameter>
@@ -1057,6 +1064,14 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="base" from="access.workEffort"/>
+            <if condition="base.rootWorkEffortId">
+                <entity-find-one entity-name="mantle.work.effort.WorkEffort" value-field="baseRoot" disable-authz="true">
+                    <field-map field-name="workEffortId" from="base.rootWorkEffortId"/></entity-find-one>
+                <if condition="baseRoot?.workEffortTypeEnumId == 'WetProject'">
+                    <service-call name="ironstone.commons.TaskServices.check#Project" in-map="{rootWorkEffortId:base.rootWorkEffortId}"/>
+                    <if condition="ec.message.hasError()"><return/></if>
+                </if>
+            </if>
             <set field="cloneName" from="ec.resource.expand('${name} (copy)', '', {name:(base.workEffortName || workEffortId)})"/>
             <service-call name="mantle.work.WorkEffortServices.clone#WorkEffort" out-map="cloneOut" in-map="{baseWorkEffortId:workEffortId,
                     workEffortName:cloneName, statusId:'WeInPlanning', resolutionEnumId:'WerUnresolved', clearDates:true,

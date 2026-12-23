@@ -1067,6 +1067,67 @@ actions.
   (the flow, estimate unit, branch pattern); Development status flow; Story points; Recurring work items; Peek pane;
   `view-tree`; Work item tree; Client access; Chatter for client users.
 
+**History.** Every change of a work item is recorded, whatever makes it: its fields, its people, labels, links and plan
+items. The entity audit log holds it. WorkEffort's own logged fields and the dated rows of its people and links are logged by
+their entities; title, description, type, priority, visibility, start, due and project are logged for work items alone (the
+`WorkItemHistory` rule, `WorkHistory.js`), since production and calendars write the same fields in bulk. A text is kept to
+4,000 characters. The timeline shows a save as one entry, the description as a diff: a save is what one user changed in one
+transaction (the log's `changedInTransactionId`), however long it took. Each reader's entries leave out the items, projects
+and plan items that reader may not see, and a change that names nothing else is not shown.
+
+**What a user may open.** The closing rules' messages, the history, the notices and a save's conflicts name another work
+item only to a user who may open it. That is asked in the user's own scope, under the screens that open work items
+(`RecordReaders.js`, `WorkItems.js` `openable`), never under the grants of the screen the user is on: My Account, a
+public tracker and the REST API show or change records by grants of their own. The screens are the rows of
+`mantle.record.RecordLinkScreen`, which each component with such an app loads (Projects and Commons here, Task in
+mr-marble); a user who holds none of them is told no names, nor is one whose grant of the screen has no organization
+filter, under which every record would be theirs. Such a row is logged as an error when it is loaded. An access token's
+scope and the groups a user turned off for agents hold in that scope too.
+
+**Saving an edit.** `ironstone.projects.WorkItemServices.update#WorkItem` saves the fields, logged time and a note of
+the Edit form in one transaction, each through the service that saves it alone, and refuses the whole when one is
+refused. The user's own assignment ends last, after the note, so one who hands the item on can say why; a visibility
+that would shut the user out is refused together with a note. A resolution needs a closed status, and a time's start and
+comments need its hours. The form sends the values it was opened with (`get#WorkItemEdit`): a field the user left alone
+stays as it is now, and one that someone else changed meanwhile comes back in `conflictList` with its value, who changed
+it and when, and nothing is saved.
+
+**Closing.** An item is completed only with no open sub-item and no open blocker, and cancelled only with no open
+sub-item: a blocker is no reason to keep what will not be done. The message names the open items the user may open and
+counts the others; someone outside the organization (a client contact, an account of a public tracker) is told only that
+other work is open. The `WorkItemClosing` rule on WorkEffort refuses it whatever makes the change, and `set#TaskStatus`,
+which the page, the board, bulk edit, agents, commits and calendars call, asks first (`WorkClosing.js`); import and bulk
+edit take an item's sub-items and blockers before it. Completing an item completes its open duplicates with its
+resolution, once it is committed (`complete#Duplicates`), each in a transaction of its own by `set#TaskStatus`, so their
+own rules run and a refused one stops neither the item nor the others. Bulk edit and import complete the duplicates of
+their items at the end (`WorkClosing.js` `together`), so one that is itself among the items is completed as chosen. One that has open work of its own, that repeats
+(completing it would make the next one) or that the user may not change stays open, and the message names it as a
+duplicate and says why, to staff who may open it. A completion with no user (a commit read by a job) completes the
+duplicates of the item's own project. Tasks and project items only: production, shipments, warehouse work, managed
+maintenance and People's checklists have status services of their own.
+
+**Notices of changes.** A save of an item someone else made tells the item's followers whose follow has changes on, its
+assignees and its reporter, on the topic `WorkItemChanged`: one notice a save, after it is committed, with the changes
+that reader may see. It is of all that the save's transaction changed and of nothing another one did: a save that also
+adds a link or a person is one notice, and so is a link to one who is on both of its items. A whole bulk change, import,
+or sprint or release completed is one notice too (`WorkNotices.js` `together`). A notice of several items has their
+number and the first five. A user's own follow decides for them, so an assignee who follows the item with changes off is
+not told. One the save assigns is told by `WorkItemAssigned` alone, and a user who may not open the item is told
+nothing. The duplicates completed with an item have a notice of their own; those completed with the items of a bulk
+change or an import are in its one notice. A new item, and logged time, tell no one. A change with no user (a mirror's
+commit) is told with no author. Who may open the item is asked under the screens that open work items and, for the staff
+on the item, those the change was made in.
+
+**Private notes.** A note of an item may be private: `RECORD_NOTE_PRIVATE_VIEW` reads them, `RECORD_NOTE_PRIVATE_ADD`
+writes them, the project managers hold both, and an author always reads their own. A client contact reads none, not even
+one they wrote before they became one. Everyone else is not told that one exists. So a private note is kept apart
+instead of being left out by each reader: a `CommunicationEvent` with the audience `RecPrivate` that names its item
+itself (`noteWorkEffortId`), with no link row and no party, which the finds by link and by party (timelines, counts,
+search documents, activity, exports, clones, client views) do not meet; the filter `MANTLE_PRIVATE_NOTE` keeps it from
+every find with authorization on, and a reader by id answers it as missing. `PrivateNotes.js` alone writes and reads
+them, for the item's own conversation; a reply is private as its parent is, and a notice goes to those followers and
+people mentioned who may read it, the others told nothing. Work items only.
+
 **Per-app context (Task / work item).**
 
 | App | Tabs or panes shown | Filters fixed | Action set | Emphasis |
@@ -2676,7 +2737,7 @@ record is read through a service that checks the repository's rights (R21).
 
 | Need | Kind | Proposed as | Used by | Stub spec |
 | --- | --- | --- | --- | --- |
-| Notification topics | seed data | `WorkItemAssigned` (Notifications inbox), `MergeRequestReview` (review requested), `MergeRequestUpdate` (new commits, approvals, comments, merged; Updates), `CommitStatusFailed` (the head's author and the merge request's), `TimesheetApproval` (approval), `TimesheetReturned`, `TimesheetApproved` (Updates; added in P6a), `TimesheetMissing` (reminder), `AllocationRequest` (approval), `AllocationDecision`, `MilestoneApproval` (approval), `ProjectStatusUpdate` (Updates), `RequestTriage` (a new request in a project I triage), `RequestUpdate` (a request moved by its work, to its followers; Updates; added in P5), `ReleasePublished` (Updates); each with title and link templates into Projects' screens | the screens above, the tray | design-drawers-commons §19 "Notification fields and approvals" |
+| Notification topics | seed data | `WorkItemAssigned` (Notifications inbox), `WorkItemChanged` (a save of an item I follow, am assigned or reported, or a bulk change with some of them; Updates), `MergeRequestReview` (review requested), `MergeRequestUpdate` (new commits, approvals, comments, merged; Updates), `CommitStatusFailed` (the head's author and the merge request's), `TimesheetApproval` (approval), `TimesheetReturned`, `TimesheetApproved` (Updates; added in P6a), `TimesheetMissing` (reminder), `AllocationRequest` (approval), `AllocationDecision`, `MilestoneApproval` (approval), `ProjectStatusUpdate` (Updates), `RequestTriage` (a new request in a project I triage), `RequestUpdate` (a request moved by its work, to its followers; Updates; added in P5), `ReleasePublished` (Updates); each with title and link templates into Projects' screens | the screens above, the tray | design-drawers-commons §19 "Notification fields and approvals" |
 | Search documents | seed data | `MantleTask` gains sprint, release, component and labels; `MantleProject` and `MantleRequest` link to Projects' screens; the `MantleTask` and `MantleRequest` topics' links (seeded by mr-marble with `/vapps/my/…`) map to Projects for its users | WorkItems search, palette | |
 
 ## 16. Decided
@@ -2721,6 +2782,9 @@ record is read through a service that checks the repository's rights (R21).
 | One timer per person, shown in Home, the work item and the Today tab | OpenProject's menu timer; the baseline's clock-in |
 | Utilization, billable utilization, cost, billable value, margin and budget used are defined once, in §11, and every report and card uses those definitions | Research §12: the references define them several ways |
 | Story points are optional per project; hours are the default estimate | Service providers bill hours; agile teams plan in points |
+| Open sub-items and blockers refuse completing, everywhere alike (§5 Closing) | A parent done over open work makes every list and report wrong |
+| A work item's history is the entity audit log, read as saves (§5 History) | No second log to keep in step; the log already serves sprint and status reports |
+| A private note is kept apart from the record's notes, not filtered from each list of them (§5 Private notes) | A reader that forgets a filter would show it; one that does not know of it finds nothing |
 | Work item import with Jira, Redmine and GitHub presets is in the first release | The audience is moving from those tools |
 | No custom fields on work items in the first release; labels, components and types cover most uses | Proper customization comes with the visual developer tools under way, and perhaps a general form extension mechanism that attaches custom fields to any entity by its primary key, rather than a field mechanism for work items alone |
 | WorkItems has a Peek pane: WorkItemDetail, compact, in a wide right pane of `container-split` beside the list | OpenProject's split view and Ever Gauzy's quick look; a triager reads items without leaving the list |
