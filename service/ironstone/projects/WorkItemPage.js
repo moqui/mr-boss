@@ -603,12 +603,12 @@ function page({workEffortId, appRoot, peek, allSubItems}) {
 // them. A status is one that it may be moved to.
 function fieldValue(item, field, app) {
     const {workEffortId} = item
-    const rule = edit.fieldRules(item, item.purposeEnumId, app)[field]
-    const value = edit.values(workEffortId)[field]
+    const rule = edit.isField(field) ? edit.fieldRules(item, item.purposeEnumId, app)[field] : null
     if (!rule?.shown) {
         ec.message.addError(ec.resource.expand("${field} is not a field of a work item", "", {field}))
         return {}
     }
+    const value = edit.values(workEffortId)[field]
     if (WIDGETS[field] !== "select" && field !== "status") return {value, allowEmpty: !rule.required}
     const options = edit.optionsOf(field, item, app, value)
     return {

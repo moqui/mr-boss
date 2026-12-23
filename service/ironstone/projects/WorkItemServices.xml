@@ -623,7 +623,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
                 const ruled = {assignee: 'assignees', label: 'labels', unlabel: 'labels'}[field] || field
-                if (!edit.FIELDS[ruled]) { ec.message.addError(ec.resource.expand('${field} is not a field of a work item', '', {field})); return }
+                if (!edit.isField(ruled)) { ec.message.addError(ec.resource.expand('${field} is not a field of a work item', '', {field})); return }
                 if (!edit.allowed(access.workEffort, {[ruled]: value}, app)) return
                 const text = value == null ? '' : String(value).trim()
                 if (field !== 'description' && text.includes('<')) {
@@ -899,7 +899,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const posted = edit.mapOf('values', values)
                 const read = posted && edit.mapOf('readValues', readValues)
                 if (!read) return
-                const unknown = Object.keys(posted).filter((field) => !edit.FIELDS[field])
+                const unknown = Object.keys(posted).filter((field) => !edit.isField(field))
                 if (unknown.length) { ec.message.addError(ec.resource.expand('${field} is not a field of a work item', '', {field: unknown.join(', ')})); return }
                 // two saves at once: the second waits here, then sees what the first wrote; a person's lock goes before the item's
                 const [periods, work] = ['PeriodGuard.js', 'work/WorkPeriods.js'].map((file) => ec.resource.script('component://mr-mantle/service/mantle/' + file))
@@ -913,7 +913,7 @@ along with this software (see the LICENSE.md file). If not, see
                         {changes: conflicts.map((row) => row.label + ' (' + row.text + ')').join(', ')})
                     return
                 }
-                if (!edit.complete(workEffortId, changes, {hours, timeWorkTypeEnumId, timeComments})) return
+                if (!edit.complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeComments})) return
                 const call = (name, parameters) => {
                     const out = ec.service.sync().name(name).parameters(Object.assign({workEffortId: workEffortId}, parameters)).call()
                     return ec.message.hasError() ? null : (out || {})

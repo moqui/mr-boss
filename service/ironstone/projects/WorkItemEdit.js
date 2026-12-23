@@ -35,6 +35,7 @@ const FIELDS = {
     visibility: ["Visibility", "enum", "visibilityEnumId"],
     assignees: ["Assignee", "parties", "party:Assignee"]
 }
+const isField = name => Object.hasOwn(FIELDS, name)
 // Commons offers these fields of a work item, Projects all of them.
 const COMMONS = ["title", "type", "description", "priority", "due", "status", "resolution", "assignees"]
 const REQUIRED = ["title", "type", "priority", "status", "visibility"]
@@ -373,8 +374,9 @@ function mapOf(name, value) {
     )
     return null
 }
-// Refuses what a save would drop: a resolution for an item that stays or becomes open, and when time was spent without how much.
-function complete(workEffortId, changes, {hours, timeWorkTypeEnumId, timeComments}) {
+// Refuses what a save would drop: a resolution for an item that stays or becomes open, and when time was spent without how much;
+// and a due date before the start, once either is changed. now has the values as they are.
+function complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeComments}) {
     const statusId = changes.status || one(WORK, {workEffortId}).statusId
     const {resolution} = changes
     if (resolution && resolution !== "WerUnresolved" && !DONE.includes(statusId))
@@ -387,6 +389,11 @@ function complete(workEffortId, changes, {hours, timeWorkTypeEnumId, timeComment
                 }
             )
         )
+    const {start, due} = {...now, ...changes}
+    if (("start" in changes || "due" in changes) && [start, due].every(day => /^\d{4}-\d{2}-\d{2}$/.test(day)) && due < start)
+        ec.message.addError(
+            ec.resource.expand("It would be due ${due}, before it starts ${start}", "", {due: shortDay(due), start: shortDay(start)})
+        )
     if (blank(hours) && (!blank(timeWorkTypeEnumId) || !blank(timeComments)))
         ec.message.addError(L("Enter the hours of the time to log"))
     return !ec.message.hasError()
@@ -394,6 +401,7 @@ function complete(workEffortId, changes, {hours, timeWorkTypeEnumId, timeComment
 
 ;({
     FIELDS,
+    isField,
     HIDDEN,
     DONE,
     fieldRules,

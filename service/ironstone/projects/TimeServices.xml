@@ -274,7 +274,10 @@ along with this software (see the LICENSE.md file). If not, see
                 if (entry.thruDate == null) { ec.message.addError(L('The timer runs on this entry: stop it first')); return }
             }
             const person = entry ? entry.partyId : (partyId || me)
-            const theDay = /^\d{4}-\d{2}-\d{2}$/.test(String(day || '')) ? String(day) : ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
+            const theDay = String(day || '').trim() || ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
+            const start = /^\d{4}-\d{2}-\d{2}$/.test(theDay) ? ec.l10n.parseTimestamp(theDay + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS') : null
+            if (start == null || ec.l10n.format(start, 'yyyy-MM-dd') !== theDay) {
+                ec.message.addError(ec.resource.expand('Not a date: ${text}; use yyyy-MM-dd', '', {text: theDay})); return }
             // the week the entry leaves and the one it goes to
             if (entry) {
                 ec.service.sync().name('ironstone.projects.TimeServices.check#WeekEdit').parameters({partyId: person, day: ec.l10n.format(String(Number(String(entry.fromDate))), 'yyyy-MM-dd')}).call()
@@ -295,7 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!/^\d{1,2}:\d{2}$/.test(text)) return null
                 const [h, m] = text.split(':').map(Number)
                 if (h > 24 || m > 59) return null
-                return Number(String(ec.l10n.parseTimestamp(theDay + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))) + (h * 60 + m) * 60000
+                return Number(String(start)) + (h * 60 + m) * 60000
             }
             const num = (value) => value == null || String(value).trim() === '' ? null : Number(String(value).replace(',', '.'))
             const left = num(remaining)

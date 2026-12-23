@@ -34,7 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="save">
         <actions><script><![CDATA[
             const posted = ec.web.requestParameters
-            const read = JSON.parse(posted.readValues || '{}')
+            const read = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').mapOf('readValues', posted.readValues)
+            if (!read) return
             const EXTRA = ['note', 'notePrivate', 'hours', 'timeDay', 'timeWorkTypeEnumId', 'timeBillable', 'timeComments']
             const typed = {}
             for (const field of Object.keys(read)) {
