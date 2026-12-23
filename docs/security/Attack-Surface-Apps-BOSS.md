@@ -678,7 +678,11 @@ none. A user account for a party (`create#PartyUserAccount`, and the two above w
 requireNewAccount`) needs `ADMIN_IDENTITY_MANAGE`, a party the user reads with no account yet, `ADMIN_IDENTITY_GLOBAL` for one
 who works for an organization out of the user's scope, and has no password: a mailed reset gives the first
 (an instance administrator may set one). Mantle's callers (hiring, invitations, staff accounts, recruiting, support intake,
-forums, imports) and a call with no user check their own. Marble shows Create User, New Employee and its user group to who may
+forums, imports) and a call with no user check their own. Bringing an existing person into an organization by a membership, a
+staff account or an invitation needs `ADMIN_IDENTITY_GLOBAL` besides `ADMIN_IDENTITY_MANAGE` for one who works for an
+organization out of the operator's scope, has an account of no organization, or is known to none in scope (`Identity.js
+knownTo`: it owns the person's party, or for a shared person has a relationship with them, got their application, or has a
+company they are a contact of; an instance with no other organization asks nothing more). Marble shows Create User, New Employee and its user group to who may
 use them.
 
 **Party settings and print templates.** `PartyServices.store#PartySetting` (Marble's party and customer screens, REST) asks a
