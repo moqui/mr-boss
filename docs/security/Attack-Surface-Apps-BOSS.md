@@ -706,7 +706,8 @@ is given, and the person of an allocation (`create#`, `staff#Allocation`). An ev
 change; a production run by the rules of runs. Under the timesheet policy of the projects' managers, the default, a manager
 approves, reads and edits the whole week only of a person who works for the project's organization, for one the manager
 works for, or for none (a contractor); for another organization's person on the project they have the project's own entries
-(`check#TimeEntryPerson`, `find#TimeEntries`), and that person's week is approved by their own organization.
+(`check#TimeEntryPerson`, `find#TimeEntries`), and that person's week is approved by their own organization: by a project's
+manager as above, else by their line managers (`get#TimesheetApprovers`).
 
 **The work a look-up names.** `WorkAccess.js` `seenWork` is what a drop-down, a look-up by id or a calendar names of projects,
 tasks, runs, picklists and events: what the finds of their app show the user (`lookup#ById`, `get#ProjectParties`,
