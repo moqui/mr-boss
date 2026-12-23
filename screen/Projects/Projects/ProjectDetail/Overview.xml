@@ -61,7 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
             // the status chips with their counts, and the donut over them (the brand colors, grey for the waiting ones)
             statusChipsHtml = statusCountList.map((row) => '<m-link href="' + enc(row.url) + '"><q-chip dense square clickable class="q-ml-none m-tonal text-' + enc(row.color)
                     + '" data-status="' + enc(row.statusId) + '">' + enc(row.label) + ' · ' + row.count + '</q-chip></m-link>').join('')
-            donutLabels = JSON.stringify(statusCountList.map((row) => row.label))
+            // for a single-quoted attribute, as Costs.js json does
+            donutLabels = JSON.stringify(statusCountList.map((row) => row.label)).replace(/'/g, '\\u0027').replace(/</g, '\\u003c')
             donutCounts = JSON.stringify(statusCountList.map((row) => row.count))
             donutColors = JSON.stringify(statusCountList.map((row) => String(row.color).startsWith('grey') ? '' : row.color))
             latestUpdateHtml = latestUpdate ? '<div class="row items-center q-gutter-x-sm q-mb-xs"><q-chip dense square class="q-ma-none m-tonal text-' + enc(latestUpdate.healthColor) + '">'

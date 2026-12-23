@@ -586,7 +586,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                             <render-mode>
                                                                 <text type="qvt"><![CDATA[<span class="text-${messageColor}">${WebUtilities.encodeHtml(messageText)}</span>]]></text>
                                                                 <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: messageText})}]]></text>
-                                                                <text type="html">${messageText}</text>
+                                                                <text type="html">${WebUtilities.encodeHtml(messageText)}</text>
                                                             </render-mode>
                                                         </default-field>
                                                     </field>

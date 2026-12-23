@@ -95,16 +95,27 @@ feature(
                     () => invoke(R + "get#PurchaseSpend", {supplierPartyId: ids.sharedSupplierId, groupBy: "supplier"}).answer
                 )
             const tracker = user => asUser(user, () => invoke(R + "get#ProcurementTracker", {orderId: fixture.orderId}).answer)
+            // one of the ten ordered at 9.00 cancelled: 9.00 less is committed, and 9 are ordered
+            const before = spend(users.buyer)
+            system(() =>
+                invoke("mantle.order.OrderServices.cancel#OrderItem", {
+                    orderId: fixture.orderId,
+                    orderItemSeqId: fixture.orderItemSeqId,
+                    cancelQuantity: 1
+                })
+            )
             return {
                 fixture,
+                before,
                 buyerSpend: spend(users.buyer),
                 readerSpend: spend(users.read),
                 buyerTracker: tracker(users.buyer),
                 matchTracker: tracker(users.buyMatch)
             }
         },
-        then({fixture, buyerSpend, readerSpend, buyerTracker, matchTracker}) {
+        then({fixture, before, buyerSpend, readerSpend, buyerTracker, matchTracker}) {
             buyerSpend.spendRows.length == 1
+            toDecimal(before.spendRows[0].committed).subtract(buyerSpend.spendRows[0].committed).compare(9) == 0
             buyerSpend.spendRows[0].committed != null
             buyerSpend.spendRows[0].billed != null
             toDecimal(buyerSpend.spendRows[0].billed).compare(toDecimal("76.00")) >= 0
@@ -114,6 +125,7 @@ feature(
             readerSpend.spendRows[0].billedText == "Withheld"
             readerSpend.omittedText.includes("Committed and received amounts are withheld")
             buyerTracker.trackerRows.length == 1
+            buyerTracker.trackerRows[0].orderedText == "9"
             buyerTracker.trackerRows[0].receiptText.startsWith("8 in 1 receipt")
             buyerTracker.trackerRows[0].billText.includes(fixture.invoiceId)
             buyerTracker.trackerRows[0].paymentText == "Withheld"

@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!current?.found || !failures.length) { ec.web.sendJsonResponse({errors: ec.l10n.localize('No failures to download')}); return }
             const columns = []
             for (const failure of failures) for (const key of Object.keys(failure.values || {})) if (!columns.includes(key)) columns.push(key)
-            const quote = (value) => { const text = value == null ? '' : String(value); return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text }
+            const quote = ec.resource.script('component://mr-mantle/service/mantle/product/CatalogCsv.js').cell
             const lines = [['Row', 'Error'].concat(columns).map(quote).join(',')]
             for (const failure of failures) lines.push([failure.rowNumber, failure.error].concat(columns.map((key) => (failure.values || {})[key])).map(quote).join(','))
             const location = current.folder + '/import-failures.csv'

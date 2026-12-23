@@ -137,7 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <render-mode>
                                         <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${statusColor}">${WebUtilities.encodeHtml(statusText)}</q-chip>]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(statusText ?? "") + (reasonCode ? " " + reasonCode : "")})}]]></text>
-                                        <text type="html">${statusText} ${reasonCode}</text>
+                                        <text type="html">${WebUtilities.encodeHtml(statusText)} ${WebUtilities.encodeHtml(reasonCode)}</text>
                                     </render-mode>
                                 </default-field>
                             </field>

@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <render-mode>
                                     <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none q-mr-sm text-mono">${WebUtilities.encodeHtml(component.componentCode)}</q-chip>]]></text>
                                     <text type="tui"><![CDATA[${JSON.stringify({t: "text", style: "strong", text: component.componentCode})}]]></text>
-                                    <text type="html">${component.componentCode}</text>
+                                    <text type="html">${WebUtilities.encodeHtml(component.componentCode)}</text>
                                 </render-mode>
                                 <label text="${component.componentName}" type="h5"/>
                             </container>

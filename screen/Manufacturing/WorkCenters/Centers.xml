@@ -251,9 +251,9 @@ along with this software (see the LICENSE.md file). If not, see
                 <default-field title="Utilization">
                     <render-mode>
                         <text type="qvt"><![CDATA[${utilizationText ? '<q-chip dense square class="q-ma-none m-tonal text-' +
-                            utilizationColor + '">' + utilizationText + '</q-chip>' : ''}]]></text>
+                            utilizationColor + '">' + WebUtilities.encodeHtml(utilizationText) + '</q-chip>' : ''}]]></text>
                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: utilizationText})}]]></text>
-                        <text type="html">${utilizationText}</text>
+                        <text type="html">${WebUtilities.encodeHtml(utilizationText)}</text>
                     </render-mode>
                 </default-field>
             </field>

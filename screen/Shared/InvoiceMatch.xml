@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 }</q-chip>]]></text>
                             <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "MatchResult", style: "strong",
                                 text: "Match: " + matchHeadline})}]]></text>
-                            <text type="html">Match: ${matchHeadline}</text>
+                            <text type="html">Match: ${WebUtilities.encodeHtml(matchHeadline)}</text>
                         </render-mode>
                     </container>
                     <container style="col-auto">

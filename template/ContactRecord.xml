@@ -350,11 +350,11 @@ along with this software (see the LICENSE.md file). If not, see
                             <!-- the actions at its right (in the split's narrow pane under it): email; chat with a contact who is a user; new event and task; the rest in More -->
                             <container style="${inSplit ? 'col-12 row items-center q-gutter-y-xs m-contact-actions' : 'col-12 col-md-auto row items-center q-gutter-y-xs m-record-actions m-contact-actions'}">
                                 <section name="EmailAction" condition="composeUrl"><widgets>
-                                    <render-mode><text type="qvt"><![CDATA[<m-link href="${composeUrl}"><q-btn unelevated no-caps dense color="primary" icon="sym_o_mail" label="${ec.l10n.localize('Email')}"></q-btn></m-link>]]></text>
+                                    <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(composeUrl)}"><q-btn unelevated no-caps dense color="primary" icon="sym_o_mail" label="${ec.l10n.localize('Email')}"></q-btn></m-link>]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('Email'), url: composeUrl})}]]></text></render-mode>
                                 </widgets></section>
                                 <section name="ChatAction" condition="chatUrl"><widgets>
-                                    <render-mode><text type="qvt"><![CDATA[<m-link href="${chatUrl}" class="q-ml-xs"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_chat" label="${ec.l10n.localize('Chat')}"></q-btn></m-link>]]></text>
+                                    <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(chatUrl)}" class="q-ml-xs"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_chat" label="${ec.l10n.localize('Chat')}"></q-btn></m-link>]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('Chat'), url: chatUrl})}]]></text></render-mode>
                                 </widgets></section>
                                 <render-mode><text type="qvt"><![CDATA[${quickHtml}]]></text>
@@ -509,7 +509,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             (ironstone.commons.ContactServices.get#ContactRecord over mantle.party.ContactServices.get#PartyContactInfo) -->
                                         <container-box><box-header title="Contact info"/>
                                             <box-toolbar>
-                                                <render-mode><text type="qvt"><![CDATA[<m-link href="${showExpiredUrl}" class="q-mr-sm text-caption">${showExpired == 'Y' || rec.expiredCount ? expiredText : ''}</m-link>]]></text>
+                                                <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(showExpiredUrl)}" class="q-mr-sm text-caption">${showExpired == 'Y' || rec.expiredCount ? WebUtilities.encodeHtml(expiredText) : ''}</m-link>]]></text>
                                                     <text type="tui"><![CDATA[${JSON.stringify(showExpired == 'Y' || rec.expiredCount ? [{t: "link", text: expiredText, url: showExpiredUrl}] : [])}]]></text></render-mode>
                                                 <container-dialog id="ContactInfoAddDialog" button-text="Add" icon="add" width="520" title="Add contact info" condition="canEditIdentity">
                                                     <form-single name="ContactInfoAdd" transition="contactInfoStore" focus-field="emailAddress">
@@ -967,13 +967,13 @@ along with this software (see the LICENSE.md file). If not, see
                     </actions><widgets>
                         <section name="ConsentTabLink" condition="isConsentAdmin &amp;&amp; consentPageUrl"><widgets>
                             <container style="row justify-end q-mb-sm">
-                                <render-mode><text type="qvt"><![CDATA[<m-link href="${consentPageUrl}"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_history" label="${ec.l10n.localize('History and export in Comms Consent')}"></q-btn></m-link>]]></text>
+                                <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(consentPageUrl)}"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_history" label="${ec.l10n.localize('History and export in Comms Consent')}"></q-btn></m-link>]]></text>
                                     <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('History and export in Comms Consent'), url: consentPageUrl})}]]></text></render-mode>
                             </container>
                         </widgets></section>
                         <section name="ConsentTabMarketingLink" condition="marketingConsentUrl"><widgets>
                             <container style="row justify-end q-mb-sm">
-                                <render-mode><text type="qvt"><![CDATA[<m-link href="${marketingConsentUrl}"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_history" label="${ec.l10n.localize('History in Marketing Consent')}"></q-btn></m-link>]]></text>
+                                <render-mode><text type="qvt"><![CDATA[<m-link href="${WebUtilities.encodeHtml(marketingConsentUrl)}"><q-btn unelevated no-caps dense class="m-btn-tonal" icon="sym_o_history" label="${ec.l10n.localize('History in Marketing Consent')}"></q-btn></m-link>]]></text>
                                     <text type="tui"><![CDATA[${JSON.stringify({t: "link", text: ec.l10n.localize('History in Marketing Consent'), url: marketingConsentUrl})}]]></text></render-mode>
                             </container>
                         </widgets></section>

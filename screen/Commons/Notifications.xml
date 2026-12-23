@@ -256,7 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <conditional-field condition="sri.getRenderMode() === 'html' || sri.getRenderMode() === 'tui'" title="What">
                                     <link url="openRead" text="${titleText}" link-type="hidden-form-link" parameter-map="{notificationMessageId:notificationMessageId}"/></conditional-field>
                                 <default-field title="What">
-                                <render-mode><text type="qvt"><![CDATA[<q-btn flat dense no-caps align="left" type="submit" form="NotificationOpen_${notificationMessageId}" padding="none" color="primary" class="text-left"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
+                                <render-mode><text type="qvt"><![CDATA[<q-btn flat dense no-caps align="left" type="submit" form="NotificationOpen_${WebUtilities.encodeHtml(notificationMessageId)}" padding="none" color="primary" class="text-left"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
                                 <label type="span" text="${titleText}"/>
                                 <render-mode><text type="qvt"><![CDATA[</div></q-btn>]]></text><text type="tui" template="false">[]</text></render-mode>
                             </default-field></field>
@@ -325,7 +325,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <conditional-field condition="sri.getRenderMode() === 'html' || sri.getRenderMode() === 'tui'" title="Notification">
                                 <link url="openRead" text="${titleText}" link-type="hidden-form-link" parameter-map="{notificationMessageId:notificationMessageId}"/></conditional-field>
                             <default-field title="Notification">
-                            <render-mode><text type="qvt"><![CDATA[<q-btn flat dense no-caps align="left" type="submit" form="NotificationOpen_${notificationMessageId}" padding="none" color="primary" class="text-left${unread ? ' text-weight-medium' : ''}"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
+                            <render-mode><text type="qvt"><![CDATA[<q-btn flat dense no-caps align="left" type="submit" form="NotificationOpen_${WebUtilities.encodeHtml(notificationMessageId)}" padding="none" color="primary" class="text-left${unread ? ' text-weight-medium' : ''}"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
                             <label type="span" text="${titleText}"/>
                             <render-mode><text type="qvt"><![CDATA[</div></q-btn>]]></text><text type="tui" template="false">[]</text></render-mode>
                         </default-field></field>
@@ -352,7 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the forms the row titles post (open marks read): outside the lists, whose rows are forms, as the macros do for a
             hidden-form-link in a cell; the title is a left-aligned text button with form= (a hidden-form-link centers its text) -->
         <section-iterate name="OpenForms" list="openRows" entry="row"><widgets>
-            <render-mode><text type="qvt"><![CDATA[<m-form action="${openAction}" id="NotificationOpen_${row.notificationMessageId}" name="NotificationOpen_${row.notificationMessageId}"><input type="hidden" name="notificationMessageId" value="${row.notificationMessageId}"></m-form>]]></text><text type="tui" template="false">[]</text></render-mode>
+            <render-mode><text type="qvt"><![CDATA[<m-form action="${WebUtilities.encodeHtml(openAction)}" id="NotificationOpen_${WebUtilities.encodeHtml(row.notificationMessageId)}" name="NotificationOpen_${WebUtilities.encodeHtml(row.notificationMessageId)}"><input type="hidden" name="notificationMessageId" value="${WebUtilities.encodeHtml(row.notificationMessageId)}"></m-form>]]></text><text type="tui" template="false">[]</text></render-mode>
         </widgets></section-iterate>
     </widgets>
 </screen>

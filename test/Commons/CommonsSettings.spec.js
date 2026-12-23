@@ -383,8 +383,9 @@ feature("Where you are signed in lists my sessions and signs another one out, no
 })
 
 // Sign out everywhere and end my keys and app passwords (SEC-WEB-06; org.moqui.admin.IdentityServices.revoke#OwnAccess):
-// refused without a sign-in in the last five minutes, then it ends the user's own login keys and app passwords
-feature("Sign out everywhere ends my own keys and app passwords, after a recent sign-in", {
+// refused without a sign-in in the last five minutes, then it ends the user's own login keys and app passwords; so is
+// signing out one session of the list above
+feature("v5.0.0-7.5.2: signing out one session, or everywhere with my keys and app passwords, needs a recent sign-in", {
     when() {
         const run = String(Date.now()).slice(-7)
         const username = "cms.everywhere." + run
@@ -399,22 +400,32 @@ feature("Sign out everywhere ends my own keys and app passwords, after a recent 
                 passwordHash: "cms-" + run, createdDate: ec.user.nowTimestamp })
             // Commons is opened by BOSS_USERS
             call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_USERS", userId, fromDate: ec.user.nowTimestamp })
+            call("create#moqui.server.Visit", { visitId: "CMS_EVERYWHERE_V_" + run, userId, fromDate: ec.user.nowTimestamp })
+            call("create#moqui.server.HttpSession", { sessionId: "CMS_EVERYWHERE_S_" + run, userId, visitId: "CMS_EVERYWHERE_V_" + run })
         })
+        const other = () => one("moqui.server.HttpSession", { sessionId: "CMS_EVERYWHERE_S_" + run })
+        const endOther = () => post("Settings/Account/signOutSession", { sessionKey: "CMS_EVERYWHERE_V_" + run })
         const key = () => one("moqui.security.UserLoginKey", { loginKey: "CMS_EVERYWHERE_KEY_" + run })
         const app = () => one("moqui.security.UserAppPassword", { appPasswordId: "CMS_EVERYWHERE_APP_" + run })
         ec.user.internalLoginUser(username)
         try {
+            const staleOne = endOther()
+            const keptOther = other() != null
             const stale = post("Settings/Account/signOutEverywhere", {})
             const keptKey = key().thruDate == null
             const keptApp = app().revokedDate == null
             sys(() => ec.service.sync().name("org.moqui.sso.RecentAuthServices.reauthenticate#User").parameters({ password: "moqui1!!" }).call())
+            const doneOne = endOther()
+            const otherAfter = other()
             const done = post("Settings/Account/signOutEverywhere", {})
-            return { stale, keptKey, keptApp, done, keyAfter: key(), appAfter: app() }
+            return { staleOne, keptOther, doneOne, otherAfter, stale, keptKey, keptApp, done, keyAfter: key(), appAfter: app() }
         } finally {
             login("john.doe")
         }
     },
-    then({ stale, keptKey, keptApp, done, keyAfter, appAfter }) {
+    then({ staleOne, keptOther, doneOne, otherAfter, stale, keptKey, keptApp, done, keyAfter, appAfter }) {
+        staleOne.errors.includes("Confirm it is you") && keptOther
+        doneOne.errors == "" && otherAfter == null
         stale.errors.includes("Confirm it is you") && keptKey && keptApp
         done.errors == ""
         keyAfter.thruDate != null

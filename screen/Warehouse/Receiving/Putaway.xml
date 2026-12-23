@@ -275,7 +275,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <text type="qvt"><![CDATA[<span class="text-${suggestionColor}">${
                                             WebUtilities.encodeHtml(suggestionText)}</span>]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: suggestionText})}]]></text>
-                                        <text type="html">${suggestionText}</text>
+                                        <text type="html">${WebUtilities.encodeHtml(suggestionText)}</text>
                                     </render-mode>
                                 </default-field>
                             </field>

@@ -49,11 +49,19 @@ feature("v5.0.0-3.2.2: Chatter shows a summary as text and a note's markup witho
         assert(added.workEffortId && added.communicationEventId,
             `the activity or the note was not saved: ${planned.text.slice(0, 200)} ${logged.text.slice(0, 200)}`)
 
-        const page = browser.newPage({ user: username, password })
+        // signed in by the form with the record to return to, so the app's own first page is not loaded before it (half the time)
+        const page = browser.newPage()
         // the image the cleaned body may keep has no file, nor has a person without a photo (the avatar shows initials)
         page.allowProblems(`boss-probe-${stamp}`)
         page.allowProblems(/userPhoto\?userId=/)
-        page.goto(`/qapps/Commons/Requests/RequestDetail?requestId=${encodeURIComponent(REQUEST)}`)
+        const recordPage = `/qapps/Commons/Requests/RequestDetail?requestId=${encodeURIComponent(REQUEST)}`
+        page.goto(`/Login?returnTo=${encodeURIComponent(recordPage)}`)
+        page.evaluate(({ username, password }) => {
+            const form = document.getElementById("login_form")
+            form.username.value = username
+            form.password.value = password
+            form.requestSubmit()
+        }, { username, password })
         page.waitFor((stamp) => document.body.innerText.includes(`Proof ${stamp} note`) && document.body.innerText.includes(`Proof ${stamp} &lt;i`),
             { arg: stamp, timeout: 20 })
         const seen = page.evaluate((stamp) => {
@@ -88,5 +96,25 @@ feature("v5.0.0-3.2.2: Chatter shows a summary as text and a note's markup witho
         added = null
         if (communicationEventId) s.post("/apps/Commons/Chatter/deleteEntry", { form: Object.assign({ communicationEventId }, record), accept: "json" })
         if (workEffortId) s.post("/apps/Commons/Chatter/cancelActivity", { form: Object.assign({ workEffortId }, record), accept: "json" })
+    },
+})
+
+// The framework's page policy on a BOSS app: a record screen of the shell with its Chatter breaks none of it. That the
+// policy refuses another site's script is the framework's proof.
+// Does not prove: every BOSS screen; a violation on another one is a console error, which any browser spec fails on.
+feature("v5.0.0-3.4.3: a BOSS record page breaks none of the framework's page policy", {
+    when() {
+        if (!REQUEST) skip("no request to open: pass --param requestId=ID, a request the account may read")
+        const { username, password } = account()
+        const page = browser.newPage({ user: username, password })
+        page.allowProblems(/userPhoto\?userId=/)
+        const res = page.goto(`/qapps/Commons/Requests/RequestDetail?requestId=${encodeURIComponent(REQUEST)}`)
+        page.waitFor(() => !!document.querySelector(".q-page, .q-card"), { timeout: 20 })
+        return { status: res.status, policy: res.headers["content-security-policy"] ?? "", problems: page.problems().map(String) }
+    },
+    then({ status, policy, problems }) {
+        status == 200
+        ["object-src 'none'", "base-uri 'none'", "script-src 'self'"].every((part) => policy.includes(part))
+        problems.filter((problem) => /Content Security Policy/i.test(problem)) == []
     },
 })

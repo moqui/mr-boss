@@ -442,10 +442,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (ec.message.hasError()) return
             const history = ec.service.sync().name('mantle.party.ConsentServices.get#PartyConsentHistory').parameters({partyId: partyId, pageNoLimit: true}).call()
             if (ec.message.hasError()) return
-            const quote = (value) => {
-                const text = value == null ? '' : String(value)
-                return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
-            }
+            const quote = ec.resource.script('component://mr-mantle/service/mantle/product/CatalogCsv.js').cell
             const iso = (value) => value == null || value === '' ? '' : new Date(Number(String(value))).toISOString()
             const name = ec.resource.expand('PartyFullNameTemplate', '', access.party).trim() || partyId
             const lines = [['Party ID', 'Name', 'When', 'Purpose', 'Status', 'Address', 'List', 'Source', 'Evidence', 'Comments', 'Recorded By'].map(quote).join(',')]

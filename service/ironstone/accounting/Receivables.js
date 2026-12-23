@@ -386,11 +386,7 @@ function batchContext(parameters) {
                 : ""
         }))
     })
-    const csvCell = (value, numeric) => {
-        let text = value == null ? "" : String(value)
-        if (!numeric && /^[=+@\-\t\r]/.test(text)) text = "'" + text
-        return '"' + text.replace(/"/g, '""') + '"'
-    }
+    const {quote: csvCell} = ec.resource.script("component://mr-mantle/service/mantle/product/CatalogCsv.js")
     const csvRows = [["Invoice", "Customer", "Currency", "Invoice total", "Unpaid", "Status", "Review"]]
     for (const row of batchRows)
         csvRows.push([
@@ -404,7 +400,7 @@ function batchContext(parameters) {
         ])
     const batchCsv =
         csvRows
-            .map((row, at) => row.map((value, column) => csvCell(value, at > 0 && [3, 4].includes(column))).join(","))
+            .map(row => row.map(csvCell).join(","))
             .join("\r\n") + "\r\n"
     return {
         batchRows,
