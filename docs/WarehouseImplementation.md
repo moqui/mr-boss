@@ -790,7 +790,9 @@ Ground, Second Day and Next Day and its binding to the gateway; its own `TestCar
 zone from the two postal codes' first digits), a 4×6 PDF label with the tracking number as Code 128 (the framework's
 `barcodeSvg`, drawn into a hand-built PDF, so it needs no Chromium), refund, tracking (in transit with an estimate) and address
 validation. Postal code 99901 issues the label and then times out (the label exists when asked), 99902 refuses the label, 99903
-is an invalid address (validation sets CmtlInvalid). New interface pieces, compatible with existing gateways:
+is an invalid address (validation sets CmtlInvalid). On a production instance (`instance@purpose`) every operation of it is
+refused with TEST_GATEWAY_PRODUCTION, unless `mantle@allow-test-gateways` is `true` (mr-mantle `MoquiConf.xml`; for a public
+demo): a store whose rates come from it shows "Delivery options cannot be read now" at checkout. New interface pieces, compatible with existing gateways:
 `CarrierServices.find#ShippingLabels` (ShippingGatewayConfig `findLabelServiceName`), `requestReference` on the label and refund
 interfaces, the outputs of `get#ShippingRate`, `ShippingGatewayConfig.testMode`.
 
