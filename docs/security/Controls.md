@@ -16,6 +16,12 @@ Staff sign in by the framework's ways ([Sign-In-Pathways](https://github.com/moq
 | A project client, on a project with client sign-in on | An account of the framework, with its password and second factor | As staff; it reaches its projects only | The framework's lockout |
 | An invitation | The link that was mailed, once, for 1 to 30 days (7 unless set) | Possession of the mailbox; it makes an account or adds a role, and one who is signed in has to own the address | A token of 43 characters |
 
+**A lost second factor.** Admin's UserDetail does not end one: it starts the framework's
+[recovery](https://github.com/moqui/mr-moqui/blob/master/docs/security/Factor-Recovery.md). The administrator records how they verified the person
+(in person, a video call, a call to the number on the employee record) and hands over a code shown once; an account with
+sealed access waits for a second administrator. Mantle keeps it to the identities in the administrator's scope
+(`Identity.js` `recoverFactor`).
+
 **Guessing at the kiosk** (`mantle/humanres/KioskIdentity.js`, constants, no setting). The fifth wrong PIN in a row
 locks the badge for 15 minutes, twice as long each time after, until a right PIN. The twentieth in a day stops the
 badge until HR resets its PIN or issues a new one. A device with many refusals waits up to 5 seconds before its next

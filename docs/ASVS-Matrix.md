@@ -21,7 +21,7 @@ and not copied).
 | Gap | Not met today by BOSS's own code, or BOSS undoes what the framework meets. |
 | N/A | Does not apply to BOSS, with the reason. |
 
-Counts: 222 inherited, 53 met by BOSS, 4 configuration, 28 gaps, 38 not applicable, of 345. An inherited row whose
+Counts: 222 inherited, 54 met by BOSS, 4 configuration, 27 gaps, 38 not applicable, of 345. An inherited row whose
 framework status is a Gap is a gap for BOSS too.
 
 ## V1 Encoding and Sanitization
@@ -182,7 +182,7 @@ framework status is a Gap is a gap for BOSS too.
 | v5.0.0-6.4.1 | 1 | System-made initial secrets random, brief, one-time | BOSS | `mr-mantle` `Invitations.js:255` token `randomString(43)`, only its hash kept (`:323`), 7 days by default, 1 to 30 (`:318`), single use; the person sets their own password; kiosk badge number 20 random digits, hash only (`KioskIdentity.js:78`); HR's one-time PIN never becomes the PIN (`:434`) | mr-mantle StaffInvitation "acceptance makes exactly one account, ... and the token is single use", "a resend invalidates the earlier token; revoked, expired and wrong-address tokens are refused" (in-process) |
 | v5.0.0-6.4.2 | 1 | No password hints or secret questions | Inherited | framework: Framework ([V6](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V6-Authentication.md)); no hint in mr-boss (grep) | - |
 | v5.0.0-6.4.3 | 2 | Password reset keeps the second factor | Inherited | framework: Framework ([V6](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V6-Authentication.md)); Admin's "Send password reset" is `reset#Password` (`Identity.js` `resetAuthentication`) | - |
-| v5.0.0-6.4.4 | 2 | Lost-factor recovery with identity proofing | Gap | Admin `Users/UserDetail.xml:121-125` `resetAuthentication` ends a factor (`Identity.js` `resetAuthentication`, reason audited); the user enrols anew at the next sign-in (`skill/reset-factor.md`); no proofing step (SEC-BOS-145) | - |
+| v5.0.0-6.4.4 | 2 | Lost-factor recovery with identity proofing | BOSS | Admin's Recover second factor (`Users/UserDetail.xml` `recoverFactor`, `approveRecovery`, `showRecoveryCode`; mr-mantle `Identity.js` `recoverFactor`) over the framework's [Factor-Recovery](https://github.com/moqui/mr-moqui/blob/master/docs/security/Factor-Recovery.md): the administrator records how they verified the person, a second one approves for an account with sealed access, and the code is shown once; ending a factor (`resetKind` `factor`) is refused (SEC-BOS-145, fixed) | V6Authentication "v5.0.0-6.4.4: an administrator says how they verified the person; the code shown once, with the password, sets up a new factor", "v5.0.0-6.4.4: the recovery of an administrator's factor needs a second administrator, and not who asked for it"; `Admin/AdminFactorRecovery`; mr-mantle `party/StaffIdentity` |
 | v5.0.0-6.4.5 | 3 | Reminders before a sign-in credential expires | Inherited | framework: Gap ([V6](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V6-Authentication.md)) | - |
 | v5.0.0-6.4.6 | 3 | Administrators start a reset but never choose the password | Inherited | framework: Gap ([V6](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V6-Authentication.md)) | - |
 | v5.0.0-6.5.1 | 2 | One-time codes usable once | Inherited | framework: Framework ([V6](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V6-Authentication.md)); the invitation's code through `validate#UserAuthcFactorCode` | - |

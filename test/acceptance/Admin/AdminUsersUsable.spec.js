@@ -1,6 +1,6 @@
 // Admin P4's "usable when" (impl-admin P4; design-admin §15.3 "Delegated administration", its account half), as an acceptance
 // walk with artifact authorization on: the Retail identity operator (admin.identity) sends the shared identity a reset request
-// for its Retail relationship but is refused its account-wide changes (a factor reset, revoking its access) without
+// for its Retail relationship but is refused its account-wide changes (recovering its lost factor, revoking its access) without
 // ADMIN_IDENTITY_GLOBAL, and cannot open a Services-only identity; a session it revokes for a Retail user is gone, so that
 // browser's next request starts signed out; and Commons Account signs the user's other browser out. The rules themselves are
 // Mantle's StaffIdentity, the framework's AdminSessions and BOSS's AdminUsers; the golden walk is the client AdminUsersWalk.
@@ -9,6 +9,7 @@ const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
 const identity = "mantle.party.IdentityServices."
 const factorId = "ADM_USABLE_FACTOR"
+const secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"
 const visits = {retail: "ADM_USABLE_RETAIL", other: "ADM_USABLE_OTHER", own: "ADM_USABLE_OWN"}
 const make = (entityName, fields) =>
     system(() => {
@@ -42,6 +43,7 @@ spec({
             factorId,
             userId: ids.sharedUserId,
             factorTypeEnumId: "UafTotp",
+            factorOption: secret,
             fromDate: ec.user.nowTimestamp,
             needsValidation: "N"
         })
@@ -77,7 +79,11 @@ feature(
                     resetKind: "password",
                     reason: "Forgot it"
                 }),
-                factor: invoke(identity + "reset#Authentication", {userId: ids.sharedUserId, resetKind: "factor", factorId}),
+                factor: invoke(identity + "request#FactorRecovery", {
+                    userId: ids.sharedUserId,
+                    verifyMethodEnumId: "FvmInPerson",
+                    verifyNote: "At their desk"
+                }),
                 revoke: refusal("ironstone.admin.ContextServices.check#Record", {
                     recordType: "user",
                     recordId: ids.sharedUserId,
@@ -113,6 +119,12 @@ feature("a session the operator revokes is gone at once, and Commons Account sig
         let commons
         try {
             ec.user.internalLoginUser(users.shared)
+            // a session of the account ends only after a recent sign-in, by the password and the factor
+            ec.artifactExecution.disableAuthz()
+            invoke("org.moqui.sso.RecentAuthServices.reauthenticate#User", {
+                password: "moqui",
+                code: ec.resource.script("component://framework/test/Authenticator.js").code(secret)
+            })
             ec.artifactExecution.enableAuthz()
             commons = ec.screen
                 .makeTest()

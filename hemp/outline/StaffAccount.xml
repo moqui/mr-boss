@@ -52,15 +52,23 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e59o8" kind="table" label="Credentials">
             <shows>second factors, keys, app passwords and phones, with when each was used; never a secret</shows>
-            <interaction>a mail sent to set a new password, a second factor ended, one key or all of them revoked, a
-                lock after failed sign-ins released</interaction>
-            <response>the user never learns or chooses the password of another</response>
+            <interaction>a mail sent to set a new password, one key or all of them revoked, a lock after failed sign-ins
+                released; for a lost second factor, how the administrator verified the person, then a code to hand
+                over</interaction>
+            <response>nobody learns or chooses the password of another; the code shows once, after a second administrator
+                approved it for an account with sealed access, and the user is told and can cancel it</response>
             <link type="designs" ref="tools:story/AdministerSignIn#aa31m"/>
             <link type="designs" ref="tools:story/AdministerSignIn#ak8td"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#Authentication"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccessCredentials"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#resetAuthentication:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#revokeAccess:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#RecoverFactor"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#FactorRecoveries"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#recoverFactor:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#approveRecovery:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#showRecoveryCode:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#cancelRecovery:post"/>
         </element>
         <element id="efk7p" kind="table" label="Open public file links">
             <shows>the public links to files the account made that still open, also when the account is disabled; never the
