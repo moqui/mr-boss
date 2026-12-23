@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a bar dragged, or a work center and a start given</interaction>
             <response>nothing moves until it is applied; an operation that has started stays where it is</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Planning/ProductionSchedule.xml#moveOperation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Planning/ProductionSchedule.xml#moveOperation:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiMove"/>
         </element>
         <element id="ealac" kind="button" label="Unschedule">
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
                 allow it; the operation moves with the approval</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Planning/ProductionSchedule.xml#decideOverride:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Planning/ProductionSchedule.xml#decideOverride:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiDecide"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiRequestList"/>
         </element>

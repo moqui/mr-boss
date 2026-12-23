@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- a row opens its link in the canvas (or another page) and is read -->
     <!-- hemp: mr-boss:outline/NotificationCenter#eefp7 -->
-    <transition name="openNotification">
+    <transition name="openNotification" method="post">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CommonsServices.open#Notification').parameters({notificationMessageId: notificationMessageId}).call()
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Standard's and the terminal's title (DC-UI-042), and the drawer's in the terminal (transition-include): a post, as Mark read is, that reads the row and opens its record under /apps, or the center
         with the notice of a record that is gone; a link out of the shell goes as it is -->
     <!-- hemp: mr-boss:outline/NotificationCenter#eefp7 -->
-    <transition name="openRead">
+    <transition name="openRead" method="post">
         <parameter name="notificationMessageId" required="true"/>
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CommonsServices.open#Notification').parameters({notificationMessageId: notificationMessageId}).call() || {}
@@ -61,30 +61,30 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the others change the list, which shows again -->
     <!-- hemp: mr-boss:outline/NotificationCenter#egidx -->
-    <transition name="markRead">
+    <transition name="markRead" method="post">
         <service-call name="ironstone.commons.CommonsServices.mark#NotificationsRead" in-map="{notificationMessageId:notificationMessageId}"/>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/NotificationCenter#egidx -->
-    <transition name="markAllRead">
+    <transition name="markAllRead" method="post">
         <service-call name="ironstone.commons.CommonsServices.mark#InboxRead" in-map="{inboxEnumId:(inboxEnumId || 'NinNotifications')}" out-map="readOut"/>
         <actions><message type="success">${readOut.viewedCount || 0} marked read</message></actions>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
-    <transition name="approve">
+    <transition name="approve" method="post">
         <service-call name="org.moqui.ui.NotificationServices.approve#NotificationMessage" in-map="{notificationMessageId:notificationMessageId}"/>
         <actions><message type="success">Approved</message></actions>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
-    <transition name="approveSelected">
+    <transition name="approveSelected" method="post">
         <service-call name="ironstone.commons.CommonsServices.approve#Notifications" in-map="{notificationMessageId:notificationMessageId}" out-map="approveOut"/>
         <actions><message type="success">${approveOut.approvedCount} approved</message></actions>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/NotificationCenter#efvv0 -->
-    <transition name="refuse">
+    <transition name="refuse" method="post">
         <service-call name="org.moqui.ui.NotificationServices.refuse#NotificationMessage" in-map="{notificationMessageId:notificationMessageId, reason:reason}"/>
         <actions><message type="success">Refused</message></actions>
         <default-response url="."/>

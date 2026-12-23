@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="caseChoices" location="component://mr-boss/template/CustomerServiceCaseDetail.xml"/>
     <transition-include name="logCaseCall" location="component://mr-boss/template/CustomerServiceCallLog.xml"/>
     <!-- hemp: mr-boss:outline/ChannelSessions#e1vq0 -->
-    <transition name="findSessions">
+    <transition name="findSessions" method="get">
         <default-response url=".">
             <parameter name="customerPartyId"/>
             <parameter name="channel"/>

@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Intake" default-menu-index="8" menu-image="sym_o_inbox" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
-    <transition name="saveTypes">
+    <transition name="saveTypes" method="post">
         <service-call name="ironstone.projects.ProjectRequestServices.store#IntakeTypes" out-map="saveOut" in-map="{offered:(offered ?? []), triaged:(triaged ?? []),
                 defaultType:(defaultType || null), triagePartyId:(triagePartyId || null)}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
-    <transition name="saveCategory">
+    <transition name="saveCategory" method="post">
         <service-call name="ironstone.projects.ProjectRequestServices.store#RequestCategory" out-map="saveOut" in-map="{requestCategoryId:(requestCategoryId || null),
                 description:description, parentCategoryId:(parentCategoryId || null), responsiblePartyId:(responsiblePartyId || null)}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>
@@ -42,14 +42,14 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
-    <transition name="deleteCategory">
+    <transition name="deleteCategory" method="post">
         <service-call name="ironstone.projects.ProjectRequestServices.store#RequestCategory" out-map="saveOut" in-map="{requestCategoryId:requestCategoryId, remove:true}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
-    <transition name="saveAddress">
+    <transition name="saveAddress" method="post">
         <service-call name="ironstone.projects.ProjectRequestServices.save#IntakeAddress" out-map="saveOut" in-map="{workEffortId:(addressProjectId || ''),
                 emailAccountId:(emailAccountId || null), plusTag:(plusTag || null), makes:(makes || 'requests')}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>
@@ -57,21 +57,21 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
-    <transition name="removeAddress">
+    <transition name="removeAddress" method="post">
         <service-call name="ironstone.projects.ProjectRequestServices.save#IntakeAddress" out-map="saveOut" in-map="{workEffortId:addressProjectId, emailAccountId:null}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsSettings#ebn0a -->
-    <transition name="saveForm">
+    <transition name="saveForm" method="post">
         <service-call name="ironstone.projects.ProjectRequestServices.store#PublicForm" out-map="saveOut" in-map="{captcha:(captcha || 'N'), files:(files || 'N'),
                 maxFiles:maxFiles, maxMb:maxMb, confirm:(confirm || 'N')}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="partySearch" read-only="true">
+    <transition name="partySearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>

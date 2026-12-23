@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>for the resource administrator</response>
             <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkCenters/Centers.xml#NewCenter"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkCenters/Centers.xml#createCenter:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkCenters/Centers.xml#createCenter:post"/>
         </element>
         <element id="eu20f" kind="table" label="Equipment">
             <shows>each machine with where it is, the operation it is on, whether it can be used and when it is next

@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/AccountingRecords mr-boss:outline/ProductRecord mr-boss:outline/StockValue -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="repairCost">
+    <transition name="repairCost" method="post">
         <actions>
             <!-- the Accounting context only: another app's mount of the shared screen has no such action -->
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="storeProductGl">
+    <transition name="storeProductGl" method="post">
         <actions>
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
             <service-call name="mantle.ledger.SetupServices.store#PostingDefault"

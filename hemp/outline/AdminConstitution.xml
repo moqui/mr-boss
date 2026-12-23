@@ -30,8 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="tools:story/SetUpAgents#aw3ou"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#CustomizeForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#ResetForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/Constitution.xml#customize:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/Constitution.xml#reset:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/Constitution.xml#customize:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/Constitution.xml#reset:post"/>
         </element>
         <element id="e23ue" kind="table" label="Rules">
             <interaction>a rule written, moved or removed, and whether an agent stops at it or only points it
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#AddRuleForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#EditRuleForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/Constitution.xml#RuleOptionsForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/Constitution.xml#applyEdit:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/Constitution.xml#applyEdit:post"/>
         </element>
         <element id="e9vvq" kind="table" label="Groups, References, Application notes">
             <interaction>headings, pages that support a rule, and how it applies in one kind of work</interaction>

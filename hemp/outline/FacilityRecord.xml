@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t"/>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail.xml#EditFacility"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail.xml#updateFacility:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail.xml#updateFacility:post"/>
         </element>
         <element id="eaey5" kind="form" label="Move">
             <shows>what the move changes; made only after that is confirmed</shows>

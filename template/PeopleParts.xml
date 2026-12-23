@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
       employees (P3), departments (P4), positions and work locations (P6), choiceDepartmentPartyId the department of positions (P6). -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.people.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:(term || null), selected:(selected || null),

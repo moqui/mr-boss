@@ -29,14 +29,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>how many days ahead, and one product if only that is meant</interaction>
             <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanParameters"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#runPlan:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#runPlan:post"/>
         </element>
         <element id="eraaq" kind="form" label="Schedule">
             <interaction>every how many hours, how many days ahead, and whether stock held for inspection
                 counts</interaction>
             <link type="designs" ref="mr-mantle:story/PlanSupply#a24ue"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanSchedule"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#storeSchedule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#storeSchedule:post"/>
         </element>
     </section>
     <section id="s4mj4" title="Suggestions">
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                 one that fails says why; an outdated plan must be calculated again first</response>
             <link type="designs" ref="mr-mantle:story/PlanSupply#awhzz"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#ConvertSuggestions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#convertSuggestions:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#convertSuggestions:post"/>
         </element>
         <element id="esr48" kind="table" label="Demand and supply">
             <shows>for a chosen product the orders that need it and the stock and orders that cover them, by

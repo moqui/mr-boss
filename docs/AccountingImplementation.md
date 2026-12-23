@@ -131,8 +131,9 @@ has the contracts). Mantle decides every financial question; BOSS shapes its ans
   dialog. Invoices is one list with list and calendar views. Statements show `get#Statements`. DocumentSettings'
   preview renders Mantle's invoice print template over a sample. Customer360's finance transitions are in its
   FinanceDetails tab only.
-- **Projects.** Billing's invoice services are inline XML Actions over Mantle's; its `send#Invoice` passes its
-  time-detail print to Mantle's `send#Invoice` (`printLocation`), so the emailed PDF keeps the time detail.
+- **Projects.** Billing's invoice services are inline XML Actions over Mantle's; its `send#Invoice` calls
+  Mantle's with `projectBilling`, which prints with the organization's project print screen
+  (`OrgTemplateProjectInvoicePrint`, BOSS's time-detail print by default), so the emailed PDF keeps the time detail.
 - **Settlement.** ReceivablesWorkbench keeps its selection in Mantle behind a `draftId` (`store#`/`get#SettlementDraft`)
   and confirms a review by its id, fingerprint and the operation key Mantle's preview returned.
 - **Payments.** The detail's dialogs review and confirm through Mantle's preview and confirm services: state changes,
@@ -244,9 +245,10 @@ What the user sees is in [screen/accounting/Period-Close.md](screen/accounting/P
 
 - **PeriodCloseDetail** shows `get#Checklist`: each row that is not clear with its count and items, each item linked to
   the screen that resolves it (an invoice, bill, payment, journal entry, bank account or period) where the user may open
-  that screen; Close period (FISCAL_CLOSE) when nothing blocks, Reopen period (FISCAL_REOPEN) under More once closed,
-  the period's trial balance, invoice reconciliation and period runs, and the close history. Periods links each period
-  here.
+  that screen; Close period (FISCAL_CLOSE) when nothing blocks, which runs in the background (`start#PeriodClose`) while
+  the page follows it (CloseProgress, the island of the contact import) and shows why the last one did not close; Reopen
+  period (FISCAL_REOPEN) under More once closed, the period's trial balance, invoice reconciliation and period runs, and
+  the close history. Periods links each period here.
 - **PeriodRuns** lists `ironstone.accounting.PeriodRunServices.find#Runs`; Start a run calls `preview#Run`, a run chosen
   from the list shows `get#Run`'s results, and Post run posts the version shown.
 - **InvoiceReconciliation** shows `run#InvoiceReconciliation` for an organization's period, receivables or payables.

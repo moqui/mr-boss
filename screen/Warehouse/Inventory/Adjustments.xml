@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <!-- hemp: mr-boss:outline/StockAdjustment#eay5k -->
-    <transition name="adjustStock">
+    <transition name="adjustStock" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="assetId ? {recordType:'asset', recordId:assetId, capability:'adjust'}
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/StockAdjustment#eg135 -->
-    <transition name="scrapAsset">
+    <transition name="scrapAsset" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'asset', recordId:assetId, capability:'adjust'}"/>

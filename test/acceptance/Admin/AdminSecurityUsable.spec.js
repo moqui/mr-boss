@@ -30,12 +30,12 @@ const post = (user, transition, parameters) =>
         page("Security/IdentityProviderDetail/" + transition, Object.assign({authFlowId: flowId}, parameters), "html")
     )
 // Commons Account, as the notice's link opens it
-function commons(path, parameters = {}) {
+function commons(path, parameters = {}, method = null) {
     const result = ec.screen
         .makeTest()
         .rootScreen("component://mr-boss/screen/Commons.xml")
         .renderMode("html")
-        .render(path, Object.assign({lastStandalone: "-2"}, parameters), null)
+        .render(path, Object.assign({lastStandalone: "-2"}, parameters), method)
     ec.message.clearErrors()
     return {status: result.status, output: String(result.output || "")}
 }
@@ -164,7 +164,7 @@ feature(
             out.beforeTest == false
             out.tested.passed == true
             out.tested.checkList.every(row => row.state == "ok")
-            out.tested.callbackUrl.endsWith("/sso/callback")
+            out.tested.callbackUrl.endsWith("/sso/callback/" + flowId)
             out.tested.grantPreview.find(row => row.roleName == "engineering").given == true
             out.tested.grantPreview.find(row => row.roleName == "sales").given == false
             out.byIntegrations == false
@@ -317,7 +317,7 @@ feature("a sign-in from a new browser sends the account one notice, whose link o
         out.afterAgain = notices().length
         // the account's owner opens the link and signs that session out
         out.account = asUser(username, () => commons("Settings/Account"))
-        asUser(username, () => commons("Settings/Account/signOutSession", {sessionKey: visitIds[1]}))
+        asUser(username, () => commons("Settings/Account/signOutSession", {sessionKey: visitIds[1]}, "post"))
         out.ended = system(() => find("moqui.server.Visit", {visitId: visitIds[1]}).one().thruDate)
         return out
     },

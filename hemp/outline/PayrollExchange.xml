@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/BringInRecords#abxhe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#ExchangeScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#RecentExchanges"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#previewBatch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#previewBatch:post"/>
         </element>
         <element id="e87x8" kind="table" label="Rows">
             <shows>each row with what becomes of it, or why it does not go</shows>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#LiveReasons"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#Totals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#Employees"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#reconcileBatch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#reconcileBatch:post"/>
         </element>
         <element id="eg927" kind="button" label="Export, Import">
             <response>only when nothing differs. The results of a provider become a pay run, if the group is live
@@ -51,8 +51,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/BringInRecords#aczdm"/>
             <link type="designs" ref="story/BringInRecords#awzi6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#Commit"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#executeBatch:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#exchangeFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#executeBatch:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#exchangeFile:get"/>
         </element>
     </section>
 </screen-outline>

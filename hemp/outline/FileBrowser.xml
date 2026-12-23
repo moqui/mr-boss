@@ -47,26 +47,26 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>files or a whole folder dropped in, a folder made, or a text written</interaction>
             <response>for a file that is there already: replaced as a new version, both kept, or left out</response>
             <link type="designs" ref="framework:story/FilesAndPages#a0ym3"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#upload:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#uploadCheck:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#newFolder:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#saveText:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#upload:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#uploadCheck:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#newFolder:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#saveText:post"/>
         </element>
         <element id="eci5d" kind="button" label="Rename, Move, Copy, Add to favorites, Add tags">
             <link type="designs" ref="framework:story/FilesAndPages#a0ym3"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#rename:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#moveCopy:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#favorite:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#tags:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#rename:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#moveCopy:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#favorite:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#tags:post"/>
         </element>
         <element id="eccbv" kind="button" label="Move to the trash, Restore, Delete forever">
             <response>what is in the trash can be restored to its place, with its versions; deleted forever it
                 cannot be taken back, though a drive kept as a repository still has it in its history</response>
             <link type="designs" ref="framework:story/FilesAndPages#ac9og"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#trash:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#restore:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#deleteForever:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#emptyTrash:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#trash:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#restore:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#deleteForever:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#emptyTrash:post"/>
         </element>
     </section>
     <section id="seixw" title="Details">
@@ -77,9 +77,9 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the link is shown once</response>
             <link type="designs" ref="framework:story/FilesAndPages#a03ph"/>
             <link type="target" ref="outline/Shares"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#share:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#revokeShare:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#answerShare:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#share:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#revokeShare:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#answerShare:post"/>
         </element>
         <element id="e70ya" kind="table" label="Versions">
             <shows>each version, who made it, and what they said it changed</shows>
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/FilesAndPages#acv9h"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#versions:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#diff:get"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#restoreVersion:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files.xml#restoreVersion:post"/>
         </element>
         <element id="ehe31" kind="button" label="Transcribe">
             <interaction>for a sound or film file; the page may be left meanwhile</interaction>

@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/FilesAndPages#a9rc9"/>
             <link type="designs" ref="framework:story/FilesAndPages#azwzh"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Search.xml#UniversalSearch"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Search.xml#suggest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Search.xml#suggest:get"/>
         </element>
         <element id="edbi6" kind="link" label="Types and categories">
             <shows>how many results there are of each type and category</shows>

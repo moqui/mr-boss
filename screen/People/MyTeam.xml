@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="My team" default-menu-index="2" menu-image="sym_o_diversity_3" menu-image-type="icon">
     <!-- P10: Remind missing time, the selected people (selectedIds, a comma list of their parties), for last week -->
     <!-- hemp: mr-boss:outline/MyTeam#ebu61 -->
-    <transition name="remindMissing">
+    <transition name="remindMissing" method="post">
         <actions>
             <service-call name="mantle.work.TimesheetServices.send#MissingTimeReminders" out-map="remindOut"
                     in-map="{partyIds:Array.from(new Set(String(selectedIds || '').split(',').map(id =&gt; id.trim()).filter(id =&gt; id)))}"/>

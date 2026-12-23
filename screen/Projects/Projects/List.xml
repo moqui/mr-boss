@@ -43,12 +43,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="due_thru"/>
 
     <!-- hemp: mr-boss:outline/ProjectList#ezx9e -->
-    <transition name="projectDetail"><default-response url="../ProjectDetail"/></transition>
-    <transition name="newProject"><default-response url="../NewProject"/></transition>
+    <transition name="projectDetail" method="get"><default-response url="../ProjectDetail"/></transition>
+    <transition name="newProject" method="get"><default-response url="../NewProject"/></transition>
 
     <!-- the bulk changes: selectedIds (a comma list), the change and its value -->
     <!-- hemp: mr-boss:outline/ProjectList#em07k -->
-    <transition name="bulkAction">
+    <transition name="bulkAction" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.bulk#Projects" out-map="bulkOut" in-map="{action:bulk, workEffortIds:(selectedIds || ''), value:(value || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(bulkOut.message, bulkOut.failedCount ? 'warning' : 'success')</script></if>
@@ -68,14 +68,14 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the board: a card moved to another status column -->
     <!-- hemp: mr-boss:outline/ProjectList#ezx9e -->
-    <transition name="moveCard">
+    <transition name="moveCard" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.ProjectServices.set#ProjectStatus').parameters({workEffortId: workEffortId, statusId: statusId || ''}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: out.message}]})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <transition name="clientSearch" read-only="true">
+    <transition name="clientSearch" method="get" read-only="true">
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
                 <econdition field-name="partyTypeEnumId" value="PtyOrganization"/>
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="peopleSearch" read-only="true">
+    <transition name="peopleSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>

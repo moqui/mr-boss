@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="printAsOf"/>
 
     <!-- hemp: mr-boss:outline/OrderRecord#e1e1j -->
-    <transition name="sendEstimate">
+    <transition name="sendEstimate" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.send#Estimate" out-map="sendOut" in-map="{workEffortId:projectId, depth:(depth ? Number(depth) : 2), comments:comments}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(sendOut.message, 'success')</script></if>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="invoices"><default-response url="//Projects/Billing/Invoices"/></transition>
+    <transition name="invoices" method="get"><default-response url="//Projects/Billing/Invoices"/></transition>
     <transition-include name="invoiceFromSource" location="component://mr-boss/template/AccountingRecords.xml"/>
     <transition-include name="uploadOrderBill" location="component://mr-boss/template/AccountingRecords.xml"/>
     <transition-include name="releaseCreditHold" location="component://mr-boss/template/AccountingCollections.xml"/>

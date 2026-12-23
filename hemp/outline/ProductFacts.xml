@@ -34,9 +34,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Features.xml#AddFeatures"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Features.xml#EditFeatures"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Features.xml#NewFeature"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Features.xml#newFeature:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Features.xml#storeRow:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Features.xml#updateApplication:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Features.xml#newFeature:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Features.xml#storeRow:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Features.xml#updateApplication:post"/>
             <field id="fkm5w" label="Application">
                 <link type="maps" artifact="field:mantle.product.feature.ProductFeatureAppl.applTypeEnumId"/>
             </field>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Categories.xml#CategoriesRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Categories.xml#AddCategories"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Categories.xml#EditCategories"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Categories.xml#storeRow:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Categories.xml#storeRow:post"/>
         </element>
         <element id="emabk" kind="table" label="Identifiers">
             <shows>its numbers by type, and those that hold for one store or market only</shows>
@@ -68,8 +68,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Identifiers.xml#OtherIdentifiers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Identifiers.xml#AddOtherIdentification"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Identifiers.xml#OtherIdentifications"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Identifiers.xml#storeRow:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Identifiers.xml#storeOther:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Identifiers.xml#storeRow:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Identifiers.xml#storeOther:post"/>
         </element>
         <element id="emzc5" kind="form" label="Generate an internal identifier">
             <interaction>a type chosen; the number is shown before it is given to the product</interaction>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/KeepCatalog#akrp1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Identifiers.xml#GenerateIdentifierPreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Identifiers.xml#AssignGeneratedIdentifier"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Identifiers.xml#assignGenerated:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Identifiers.xml#assignGenerated:post"/>
         </element>
     </section>
     <section id="se87y" title="Size">
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Dimensions.xml#DimensionsRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Dimensions.xml#AddDimensions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Dimensions.xml#EditDimensions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Dimensions.xml#storeRow:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Dimensions.xml#storeRow:post"/>
         </element>
     </section>
     <section id="s9t29" title="Other products and parties">
@@ -97,8 +97,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/KitComponents.xml#KitComponentsRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/KitComponents.xml#AddKitComponents"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/KitComponents.xml#EditKitComponents"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/KitComponents.xml#storeRow:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/KitComponents.xml#updateAssociation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/KitComponents.xml#storeRow:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/KitComponents.xml#updateAssociation:post"/>
         </element>
         <element id="e8dih" kind="table" label="Associations">
             <shows>its substitutes and replacements, and the products it is a substitute for</shows>
@@ -107,8 +107,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Associations.xml#AddAssociations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Associations.xml#EditAssociations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Associations.xml#Incoming"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Associations.xml#storeRow:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Associations.xml#updateAssociation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Associations.xml#storeRow:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Associations.xml#updateAssociation:post"/>
         </element>
         <element id="eax41" kind="table" label="Parties">
             <shows>its manufacturer and distributors, and customers with the number and name they know it by</shows>
@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Parties.xml#PartiesRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Parties.xml#AddParties"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Parties.xml#EditParties"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Parties.xml#storeRow:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Parties.xml#storeRow:post"/>
         </element>
     </section>
 </screen-outline>

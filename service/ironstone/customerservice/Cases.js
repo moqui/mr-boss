@@ -7,6 +7,8 @@ const recordTags = ec.resource.script("component://mr-mantle/service/mantle/reco
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
 const {find, one, rows, denied, ms} = lib
+// an employee's private contacts are for the person and HR (they are neither shown here nor find the person)
+const {shownContacts} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
 
 const CASE = "mantle.request.support.CaseRequest",
     CASE_PARTY = "mantle.request.support.CaseRequestParty",
@@ -575,14 +577,17 @@ function serviceCustomers(p) {
             .list())
             mechIds.push(row.contactMechId)
     if (mechIds.length)
-        for (const row of find("mantle.party.contact.PartyContactMech")
-            .condition("contactMechId", "in", mechIds)
-            .selectField("partyId")
-            .list())
+        for (const row of shownContacts(
+            find("mantle.party.contact.PartyContactMech")
+                .condition("contactMechId", "in", mechIds)
+                .selectField("partyId")
+                .selectField("contactMechPurposeId")
+                .list()
+        ))
             if (ids.size < limit && cs.customerOf(userScope, row.partyId)) ids.add(row.partyId)
     const customerIds = Array.from(ids).filter(partyId => cs.customerOf(userScope, partyId))
     const contact = (partyId, type) => {
-        const mech = rows("mantle.party.contact.PartyContactMech", {partyId})
+        const mech = shownContacts(rows("mantle.party.contact.PartyContactMech", {partyId}))
             .filter(row => lib.active(row))
             .map(row => one("mantle.party.contact.ContactMech", {contactMechId: row.contactMechId}))
             .find(row => row?.contactMechTypeEnumId === type)

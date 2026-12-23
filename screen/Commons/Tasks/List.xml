@@ -46,11 +46,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="due_thru"/>
 
     <!-- hemp: mr-boss:outline/OwnTasks#ekjrw -->
-    <transition name="taskDetail"><default-response url="../TaskDetail"/></transition>
+    <transition name="taskDetail" method="get"><default-response url="../TaskDetail"/></transition>
 
     <!-- ========== changes that show the list again, with the find of the keep field ========== -->
     <!-- hemp: mr-boss:outline/OwnTasks#ez6kh -->
-    <transition name="quickAdd">
+    <transition name="quickAdd" method="post">
         <actions>
             <service-call name="ironstone.commons.TaskServices.quickAdd#Task" out-map="addOut" in-map="{workEffortName:(workEffortName || ''),
                     dueDate:(dueDate || null), list:list, rootWorkEffortId:(rootWorkEffortId || null)}"/>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OwnTasks#ekjrw -->
-    <transition name="toggleDone">
+    <transition name="toggleDone" method="post">
         <actions>
             <service-call name="ironstone.commons.TaskServices.toggle#TaskDone" out-map="doneOut" in-map="{workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(doneOut.message, 'success')</script></if>
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/OwnTasks#ekjrw -->
-    <transition name="addToToday">
+    <transition name="addToToday" method="post">
         <actions>
             <service-call name="ironstone.commons.TaskServices.add#TaskToToday" out-map="todayOut" in-map="{workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(todayOut.message, 'success')</script></if>
@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the bulk actions: selectedTaskIds (a comma list) and the action of the form -->
     <!-- hemp: mr-boss:outline/OwnTasks#ebehh -->
-    <transition name="bulkAction">
+    <transition name="bulkAction" method="post">
         <actions>
             <service-call name="ironstone.commons.TaskServices.bulk#Tasks" out-map="bulkOut" in-map="{action:bulk, workEffortIds:(selectedTaskIds || ''),
                     assignToPartyId:(assignToPartyId || null), dueDate:(dueDate || ''), priority:(priority || null), rootWorkEffortId:(projectId || null)}"/>
@@ -127,7 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== the in-place edits of a row (m-editable), as JSON ========== -->
     <!-- hemp: mr-boss:outline/OwnTasks#ekjrw -->
-    <transition name="updateTaskField">
+    <transition name="updateTaskField" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.TaskServices.update#TaskField').parameters({workEffortId: workEffortId, field: field,
                 value: value == null ? '' : value}).call()
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <transition name="taskFieldValue" read-only="true">
+    <transition name="taskFieldValue" method="post" read-only="true">
         <actions><script><![CDATA[
             const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'view'}).call()
             let value = ''
@@ -151,7 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== the board and calendar views (m-list-views), as JSON ========== -->
     <!-- a card moved to another column: the status, along the flow (set#TaskStatus) -->
     <!-- hemp: mr-boss:outline/OwnTasks#elzf7 -->
-    <transition name="moveTaskStatus">
+    <transition name="moveTaskStatus" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.TaskServices.set#TaskStatus').parameters({workEffortId: workEffortId, toStatusId: toStatusId}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: out.message}]})
@@ -160,7 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a task moved to another day: the due date, as the in-place edit (update#TaskField, which keeps the time of day) -->
     <!-- hemp: mr-boss:outline/OwnTasks#elzf7 -->
-    <transition name="moveTaskDue">
+    <transition name="moveTaskDue" method="post">
         <actions><script><![CDATA[
             // the date of the day the task went to (a task is a whole day on the calendar); never empty, which would clear it
             const day = estimatedCompletionDate == null ? '' : String(estimatedCompletionDate).trim().substring(0, 10)
@@ -172,7 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a click on an empty day of the calendar: a task for the user due then (the quick-add row's service) -->
     <!-- hemp: mr-boss:outline/OwnTasks#elzf7 -->
-    <transition name="calendarAdd">
+    <transition name="calendarAdd" method="post">
         <actions><script><![CDATA[
             const due = estimatedCompletionDate == null ? '' : String(estimatedCompletionDate).trim().substring(0, 16)
             const out = ec.service.sync().name('ironstone.commons.TaskServices.quickAdd#Task').parameters({workEffortName: workEffortName || '', dueDate: due || null,
@@ -183,7 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <!-- the people of the reassign drop-down -->
-    <transition name="assigneeSearch" read-only="true">
+    <transition name="assigneeSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>

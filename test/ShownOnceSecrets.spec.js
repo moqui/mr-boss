@@ -8,8 +8,8 @@ const SHOWN = [
     [SCREEN + "Commons/Settings/Sync.xml", ["${newAppPassword}"]],
     [SCREEN + "Projects/Code/GitAccess.xml", ["${newAccessToken}"]],
     [SCREEN + "AcceptInvitation.xml", ["${summary.factor?.qrSecret}", "${summary.factor?.qrUri}"]],
-    [SCREEN + "Admin/Security/Devices.xml", ["${registrationCode}"]],
-    [SCREEN + "Admin/Users/Invitations.xml", ["${acceptUrl}"]],
+    [SCREEN + "Admin/Security/Devices.xml", ["encodeHtml(revealed.registrationCode)"]],
+    [SCREEN + "Admin/Users/Invitations.xml", ["encodeHtml(revealed.acceptUrl)"]],
     [SCREEN + "Commons/Vault.qvue", ["<m-dialog"]],
     [SCREEN + "Commons/Contacts/VaultContacts.qvue", ["boss-vault-contact\""]],
 ]

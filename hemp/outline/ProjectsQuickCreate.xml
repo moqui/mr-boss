@@ -24,15 +24,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#ai3fj"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/QuickCreate.xml#QuickWorkItem"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#createWorkItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#sprintOptions:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#searchPeople:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#createWorkItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#sprintOptions:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#searchPeople:get"/>
         </element>
         <element id="eoo5z" kind="form" label="Time">
             <interaction>the work item, day, hours, whether it is billable and what was done</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/QuickCreate.xml#QuickTime"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#createTime:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickCreate.xml#createTime:post"/>
         </element>
         <element id="ez3j9" kind="form" label="Project">
             <interaction>name, key, client and template</interaction>
@@ -40,8 +40,8 @@ along with this software (see the LICENSE.md file). If not, see
                 until that is changed</response>
             <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/QuickProject.xml#QuickProject"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickProject.xml#createProject:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickProject.xml#searchClients:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickProject.xml#createProject:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/QuickProject.xml#searchClients:get"/>
         </element>
     </section>
 </screen-outline>

@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="recent"/>
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected}"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/StaffList#etbfl -->
-    <transition name="revokeSessions">
+    <transition name="revokeSessions" method="post">
         <actions><script><![CDATA[
             const keys = Array.from(typeof sessionKeys === 'string' ? sessionKeys.split(',') : (sessionKeys || []))
                 .map(key => String(key).trim()).filter(Boolean)

@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/FeatureGroups -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Categories" default-menu-index="3">
     <!-- hemp: mr-boss:outline/FeatureGroups#eyky1 -->
-    <transition name="storeCategoriesRows">
+    <transition name="storeCategoriesRows" method="post">
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#FeatureRow" in-map="Object.assign({},context,{rowKind:'categoryGroup'})"/>
         </actions>

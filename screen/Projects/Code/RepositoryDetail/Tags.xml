@@ -21,9 +21,9 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Tags" default-menu-index="4" menu-image="sym_o_tag" menu-image-type="icon">
 
-    <transition name="commitDetail"><default-response url="../../CommitDetail"/></transition>
+    <transition name="commitDetail" method="get"><default-response url="../../CommitDetail"/></transition>
     <!-- hemp: mr-boss:outline/RepositoryRecord#eze6j -->
-    <transition name="createTag">
+    <transition name="createTag" method="post">
         <actions>
             <service-call name="org.moqui.git.GitServices.create#GitRef" out-map="refOut" in-map="{repositoryId:repositoryId, refName:refName, refType:'tag',
                     revision:(revision || null), message:(message || null)}"/>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RepositoryRecord#eze6j -->
-    <transition name="deleteTag">
+    <transition name="deleteTag" method="post">
         <actions>
             <service-call name="org.moqui.git.GitServices.delete#GitRef" in-map="{repositoryId:repositoryId, refName:refName, refType:'tag'}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.resource.expand('Tag ${name} deleted', '', {name: refName}), 'success')</script></if>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RepositoryRecord#eze6j -->
-    <transition name="linkTag">
+    <transition name="linkTag" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.link#RefWorkEffort" out-map="linkOut" in-map="{repositoryId:repositoryId, refName:refName, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RepositoryRecord#eze6j -->
-    <transition name="unlinkTag">
+    <transition name="unlinkTag" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#RefWorkEffort" out-map="linkOut" in-map="{workEffortGitRefId:workEffortGitRefId, repositoryId:repositoryId, refName:refName, workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(linkOut.message, 'success')</script></if>

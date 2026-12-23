@@ -35,20 +35,20 @@ along with this software (see the LICENSE.md file). If not, see
                 method and the accounts; its class proposes them</interaction>
             <link type="designs" ref="mr-mantle:story/AccountForAssets#aleng"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#Capitalize"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#capitalizeAsset:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#capitalizeAsset:post"/>
         </element>
         <element id="ez9i0" kind="form" label="Adjust book">
             <interaction>a change of its cost, its life or its final value, from a day and with a reason</interaction>
             <link type="designs" ref="mr-mantle:story/AccountForAssets#aol97"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#AdjustBook"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#adjustBook:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#adjustBook:post"/>
         </element>
         <element id="e9y4l" kind="form" label="Dispose">
             <interaction>sold or scrapped, the day, what was paid for it and by whom</interaction>
             <response>the gain or the loss is posted, once every month before is depreciated</response>
             <link type="designs" ref="mr-mantle:story/AccountForAssets#av9gf"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#Dispose"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#disposeAsset:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#disposeAsset:post"/>
         </element>
         <element id="e2yu5" kind="table" label="Book events">
             <shows>each event with its amount and entry</shows>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/AccountForAssets#av9gf"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#BookEvents"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#ReverseEvent"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#reverseBookEvent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#reverseBookEvent:post"/>
         </element>
         <element id="e4unj" kind="form" label="Repair acquire cost">
             <interaction>by who administers the accounting; never for an asset already put on the books with
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                 Adjust book</response>
             <link type="designs" ref="mr-mantle:story/AccountForAssets#azqby"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#RepairCost"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#repairCost:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#repairCost:post"/>
         </element>
     </section>
 </screen-outline>

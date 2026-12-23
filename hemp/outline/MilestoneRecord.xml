@@ -24,9 +24,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MoveUnfinished"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#changeStatus:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#savePlanItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#moveUnfinished:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#changeStatus:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#savePlanItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#moveUnfinished:post"/>
         </element>
         <element id="erdvt" kind="table" label="Work items">
             <response>a work item is in one milestone at a time</response>
@@ -35,9 +35,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/WorkItemRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#AddMilestoneItems"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#addItems:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#removeItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#searchItems:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#addItems:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#removeItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#searchItems:get"/>
         </element>
         <element id="e7b6n" kind="form" label="Gate">
             <shows>when it was asked for, by whom, and what was decided</shows>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneGateForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneRequests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#AskApproval"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#estimateFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#estimateFile:get"/>
         </element>
         <element id="e3wgy" kind="form" label="Approve, Refuse">
             <response>the person named decides, or who manages the project records their answer, but never who
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#adc4h"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#a5gp0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#RefuseApproval"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#decideGate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#decideGate:post"/>
         </element>
         <element id="el2pd" kind="form" label="Billing">
             <interaction>the share of the order that is due when it is reached, and later the draft of an invoice
@@ -64,8 +64,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/BillCustomers#amjy9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneShares"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneShareForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#saveShare:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#invoiceMilestone:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#saveShare:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#invoiceMilestone:post"/>
         </element>
         <element id="e93t3" kind="table" label="Deliverables">
             <interaction>what is handed over, and that it was accepted</interaction>
@@ -74,8 +74,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#azl5a"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneDeliverables"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#MilestoneDeliverableForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#saveDeliverable:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#deliverableState:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#saveDeliverable:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/MilestoneDetail.xml#deliverableState:post"/>
         </element>
     </section>
 </screen-outline>

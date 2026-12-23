@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="newOrderId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- hemp: mr-boss:outline/SupplierReturn#e4ttv -->
-    <transition name="newSupplierReturn">
+    <transition name="newSupplierReturn" method="post">
         <actions>
             <!-- the order is one the user may buy on; create#ReturnFromOrder takes its approved, sent or completed part, and
                 add#ReceiptToReturn checks PURCHASE_ORDER_EDIT, the organization, the supplier and the eligibility again -->

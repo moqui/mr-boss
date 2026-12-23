@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <!-- hemp: mr-boss:outline/FacilitySetup#egd9i -->
-    <transition name="storeLocation">
+    <transition name="storeLocation" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'facilityEdit'}"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/FacilitySetup#edcim -->
-    <transition name="closeLocation">
+    <transition name="closeLocation" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'facilityEdit'}"/>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/FacilitySetup#edcim -->
-    <transition name="reopenLocation">
+    <transition name="reopenLocation" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'facilityEdit'}"/>
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/FacilitySetup#e3nho -->
-    <transition name="storeLocationType">
+    <transition name="storeLocationType" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'facilityEdit'}"/>

@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="taxStatementId"/>
     <!-- the export records who exported the statement and when, which keeps it: a posted form, not a link -->
     <!-- hemp: mr-boss:outline/TaxStatements#eezdx -->
-    <transition name="exportStatement">
+    <transition name="exportStatement" method="post">
         <actions>
             <service-call name="mantle.other.TaxServices.export#Statement" in-map="{taxStatementId:taxStatementId}"
                     out-map="exported"/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/TaxStatements#eezdx -->
-    <transition name="deleteStatement">
+    <transition name="deleteStatement" method="post">
         <actions>
             <service-call name="ironstone.accounting.TaxServices.get#StatementDetail"
                     in-map="{organizationPartyId:organizationPartyId, taxStatementId:taxStatementId}"

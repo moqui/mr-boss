@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="previewing"/>
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <!-- hemp: mr-boss:outline/MarketingSettings#e2ggb -->
-    <transition name="storePolicy">
+    <transition name="storePolicy" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.store#MarketingPolicy" in-map="context"/>
             <if condition="!ec.message.hasError()"><message type="success">Campaign defaults saved from now</message></if>

@@ -44,29 +44,29 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkAddToGroup"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkAddToBook"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkRemoveFromBook"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkAddToGroup:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkAddToBook:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkRemoveFromBook:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkAddToGroup:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkAddToBook:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkRemoveFromBook:post"/>
         </element>
         <element id="ewmcp" kind="button" label="Export vCard, Export CSV, Print">
             <link type="designs" ref="framework:story/PrintAndConvert#al4ug"/>
             <link type="designs" ref="framework:story/PrintAndConvert#a83io"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkExportVcard"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkExportCsv"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkExport:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkExport:post"/>
         </element>
         <element id="ez5xg" kind="button" label="Merge two">
             <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
             <link type="target" ref="outline/ContactDuplicates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkMerge"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkMerge:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkMerge:post"/>
         </element>
         <element id="eadkk" kind="button" label="Delete">
             <interaction>the user's own contacts; those of the directory by who looks after it</interaction>
             <response>a contact that nothing refers to is removed; any other is disabled</response>
             <link type="designs" ref="mr-mantle:story/ManageParties#ah32n"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkDelete"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkDelete:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkDelete:post"/>
         </element>
         <element id="ei5ph" kind="link" label="Import">
             <link type="designs" ref="mr-mantle:story/ManageParties#asxgo"/>

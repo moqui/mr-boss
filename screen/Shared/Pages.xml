@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="pagesContext.sharedLinks"/>
     </always-actions>
     <!-- the mounting app's drop-downs (its sites: Commerce's of the user's stores, Marketing's of their organizations) -->
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="${pagesContext.choicesService}" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:(term || null), selected:(selected || null)}"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/SitePages#ehlo6 -->
-    <transition name="createPage">
+    <transition name="createPage" method="post">
         <actions>
             <if condition="!pagesContext.app"><return error="true" message="The pages are not available here"/></if>
             <service-call name="mantle.public.ThemeServices.store#SitePage" out-map="created"

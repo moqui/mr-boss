@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- EvaluateSkill: Mantle checks the evaluator (PEOPLE_DEVELOP_EDIT and the person in scope, or the person's manager), the level,
         the date and the revision -->
     <!-- hemp: mr-boss:outline/SkillsMatrix#e5ubb -->
-    <transition name="evaluateSkill">
+    <transition name="evaluateSkill" method="post">
         <actions><script><![CDATA[
             const value = (name) => { const found = ec.context.get(name); return found == null || found === '' ? null : String(found) }
             ec.service.sync().name('mantle.humanres.DevelopmentServices.store#Skill').requireNewTransaction(true).parameters({

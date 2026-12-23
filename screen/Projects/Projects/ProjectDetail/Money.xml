@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     </subscreens>
 
     <!-- hemp: mr-boss:outline/ProjectMoney#ev96i -->
-    <transition name="saveBudget">
+    <transition name="saveBudget" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.save#ProjectMoney" out-map="saveOut" in-map="{workEffortId:(ec.context.get('projectTabId') || workEffortId || ''),
                     billingBasis:billingBasis, totalTimeAllowed:totalTimeAllowed, totalClientCostAllowed:totalClientCostAllowed}"/>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectMoney#e6do7 -->
-    <transition name="linkOrderLine">
+    <transition name="linkOrderLine" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.link#OrderLine" out-map="linkOut" in-map="{workEffortId:(ec.context.get('projectTabId') || workEffortId || ''),
                     orderLine:orderLine, orderId:orderId, orderItemSeqId:orderItemSeqId, remove:(remove == 'Y')}"/>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectMoney#eyk7z -->
-    <transition name="sendEstimate">
+    <transition name="sendEstimate" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.send#Estimate" out-map="sendOut" in-map="{workEffortId:(ec.context.get('projectTabId') || workEffortId || ''),
                     depth:(depth ? Number(depth) : 2), comments:comments}"/>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectMoney#e6do7 -->
-    <transition name="orderLineSearch" read-only="true">
+    <transition name="orderLineSearch" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.BillingServices.search#OrderLines').parameters({workEffortId: ec.context.get('projectTabId') || workEffortId || '', term: term || ''}).call() || {}
             ec.message.clearErrors()

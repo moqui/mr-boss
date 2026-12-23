@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="taxDate"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/TaxSetup#e3tua -->
-    <transition name="storeRate">
+    <transition name="storeRate" method="post">
         <actions>
             <service-call name="mantle.other.TaxServices.store#Rate" in-map="context" out-map="stored"/>
         </actions>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/TaxSetup#ejryr -->
-    <transition name="simulateTax">
+    <transition name="simulateTax" method="post">
         <actions>
             <set field="simulate" value="Y"/>
         </actions>

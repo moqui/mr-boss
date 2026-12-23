@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>it opens nothing from then on</response>
             <link type="designs" ref="story/KeepOwnOffice#a4apu"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/OutsideLinks.xml#OutsideLinks"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/OutsideLinks.xml#revokeLink:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/OutsideLinks.xml#revokeLink:post"/>
         </element>
     </section>
 </screen-outline>

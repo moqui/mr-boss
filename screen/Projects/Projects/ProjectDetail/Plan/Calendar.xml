@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <transition name="searchPeople" read-only="true">
+    <transition name="searchPeople" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.search#Attendees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a new meeting of the project's team, linked to the project -->
     <!-- hemp: mr-boss:outline/Timeline#e7v1q -->
-    <transition name="createEvent">
+    <transition name="createEvent" method="post">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
             const out = places.project.create({workEffortName, start, end, allDay, calendarId, facilityId,
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a drag: a milestone, release or work item to other days; an event as Commons Calendar moves it -->
     <!-- hemp: mr-boss:outline/Timeline#e7v1q -->
-    <transition name="moveEvent">
+    <transition name="moveEvent" method="post">
         <actions><script><![CDATA[
             const id = ec.context.get('eventWorkEffortId') || ''
             const record = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', id).one()
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Timeline#e7v1q -->
-    <transition name="cancelEvent">
+    <transition name="cancelEvent" method="post">
         <actions><script><![CDATA[
             const id = ec.context.get('eventWorkEffortId') || ''
             ec.service.sync().name('ironstone.commons.CalendarServices.get#EventAccessInfo').parameters({workEffortId: id, need: 'edit'}).call()
@@ -110,7 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Timeline#e7v1q -->
-    <transition name="respond">
+    <transition name="respond" method="post">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
             const out = places.project.respond({workEffortId: ec.context.get('eventWorkEffortId'), response, message})

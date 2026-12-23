@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordId"/>
     <parameter name="emailMessageId"/>
     <!-- hemp: mr-boss:outline/CaseAnswers#e8eo0 -->
-    <transition name="draftReply">
+    <transition name="draftReply" method="post">
         <actions>
             <if condition="entityName != 'mantle.request.Request'"><return error="true" message="Open a case to draft a reply on it"/></if>
             <service-call name="ironstone.customerservice.ReplyServices.draft#CaseReply" out-map="drafted"

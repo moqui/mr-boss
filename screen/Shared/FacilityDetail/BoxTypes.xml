@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-index="5">
     <parameter name="facilityId"/>
     <!-- hemp: mr-boss:outline/FacilitySetup#e4amy -->
-    <transition name="storeFacilityBoxType">
+    <transition name="storeFacilityBoxType" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'facilityEdit'}"/>

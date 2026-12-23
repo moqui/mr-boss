@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="assetPoolId"/>
     <transition-include name="policyChoices" location="component://mr-boss/template/WarehousePolicyParts.xml"/>
     <!-- hemp: mr-boss:outline/AssetPools#en7m8 -->
-    <transition name="savePool">
+    <transition name="savePool" method="post">
         <actions>
             <service-call name="mantle.product.AssetPoolServices.store#AssetPool" in-map="context"/>
         </actions>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/AssetPools#e8k2r -->
-    <transition name="storePoolParty">
+    <transition name="storePoolParty" method="post">
         <actions>
             <service-call name="mantle.product.AssetPoolServices.store#AssetPoolParty" in-map="context"/>
         </actions>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/AssetPools#e7fd9 -->
-    <transition name="storePoolStore">
+    <transition name="storePoolStore" method="post">
         <actions>
             <service-call name="mantle.product.AssetPoolServices.store#AssetPoolStore" in-map="context"/>
         </actions>

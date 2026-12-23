@@ -32,16 +32,16 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>what it is for, where it goes and by when</interaction>
             <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#CreatePurchaseRequest"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#createRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#createRequest:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/NewPurchaseRequest.xml#QuickPurchaseRequest"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/NewPurchaseRequest.xml#createRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/NewPurchaseRequest.xml#createRequest:post"/>
         </element>
         <element id="ei1ua" kind="button" label="Source">
             <interaction>requests selected to be bought together</interaction>
             <link type="designs" ref="story/SourceSupplies#aw7z4"/>
             <link type="target" ref="outline/SourceRequests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#SourceRequests"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#sourceRequests:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#sourceRequests:post"/>
         </element>
     </section>
     <section id="s33dh" title="Request">

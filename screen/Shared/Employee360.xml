@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- a correction of the person's private data: Mantle checks the caller, the fields and the revision read -->
     <!-- hemp: mr-boss:outline/EmployeeRecord#el7p0 -->
-    <transition name="storePersonalInfo">
+    <transition name="storePersonalInfo" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#PersonalInfo" in-map="context"/>
             <if condition="!ec.message.hasError()"><message type="success">Personal information saved</message></if>
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P6: an employment change's step decided by its approver: Mantle rechecks the approver and the change's revision; the last
         approval applies the change -->
     <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
-    <transition name="decideChange">
+    <transition name="decideChange" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.decide#EmploymentChange" out-map="decided"
                     in-map="{employmentChangeId:employmentChangeId, approvalId:(approvalId || null),
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P23: a pay change asked by a payroll editor (Mantle checks the caller, the salary's terms and the salary revision read): it
         waits for approval (P23 review: the first salary too) -->
     <!-- hemp: mr-boss:outline/EmployeeRecord#ekdlp -->
-    <transition name="changePay">
+    <transition name="changePay" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.apply#EmploymentChange" out-map="payChanged"
                     in-map="{partyRelationshipId:partyRelationshipId, changeKind:'pay', effectiveDate:(effectiveDate || null),
@@ -111,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- P7: a change set for a later date withdrawn by HR (Mantle checks the caller, the change and the employment's revision) -->
     <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
-    <transition name="withdrawChange">
+    <transition name="withdrawChange" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.withdraw#EmploymentChange" out-map="withdrawn"
                     in-map="{employmentChangeId:employmentChangeId, reason:reason}"/>
@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P18: a resume line added, changed or removed (Mantle checks the person or an HR or development editor of their employer) -->
     <!-- hemp: mr-boss:outline/EmployeeRecord#efnn5 -->
-    <transition name="storeResumeLine">
+    <transition name="storeResumeLine" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.store#ResumeLine"
                     in-map="{partyResumeId:(partyResumeId || null), partyId:partyId, resumeLineTypeEnumId:(resumeLineTypeEnumId || null),
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P7: a failed access request made again by its key (Admin's lifecycle; the hire or separation stands either way) -->
     <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
-    <transition name="requestAccess">
+    <transition name="requestAccess" method="post">
         <actions>
             <if condition="changeKindEnumId == 'EckHire'"><then>
                 <service-call name="ironstone.admin.LifecycleServices.request#Provisioning" out-map="requested"
@@ -153,7 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P17: an applied change's lifecycle letter issued by HR (Mantle renders and stores it once, on the offer letter's template),
         and the issued letter as it was stored -->
     <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
-    <transition name="issueLetter">
+    <transition name="issueLetter" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.issue#EmploymentLetter" out-map="issuedLetter"
                     in-map="{employmentChangeId:employmentChangeId}"/>
@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="partyId"/><parameter name="partyRelationshipId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/EmployeeRecord#enji8 -->
-    <transition name="employmentLetter" read-only="true">
+    <transition name="employmentLetter" method="get" read-only="true">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.get#EmploymentLetter" out-map="letterFound"
                     in-map="{employmentChangeId:employmentChangeId}"/>
@@ -177,7 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
         keeps after an error), a badge's PIN reset the same way, and a badge revoked, by an HR editor of the employer: Mantle checks the
         employer, the employment and the PIN. The worker's own PIN is theirs alone (SelfService). -->
     <!-- hemp: mr-boss:outline/EmployeeRecord#e7ytn -->
-    <transition name="issueBadge">
+    <transition name="issueBadge" method="post">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.issue#KioskBadge" out-map="badgeIssued"
                     in-map="{partyRelationshipId:partyRelationshipId, oneTimePin:(newPassword || null)}"/>
@@ -187,7 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="partyId"/><parameter name="partyRelationshipId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/EmployeeRecord#e7ytn -->
-    <transition name="resetBadgePin">
+    <transition name="resetBadgePin" method="post">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.reset#KioskPin"
                     in-map="{kioskBadgeId:kioskBadgeId, oneTimePin:(newPassword || null)}"/>
@@ -197,7 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="partyId"/><parameter name="partyRelationshipId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/EmployeeRecord#e7ytn -->
-    <transition name="revokeBadge">
+    <transition name="revokeBadge" method="post">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.revoke#KioskBadge" in-map="{kioskBadgeId:kioskBadgeId, reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()"><message type="success">Badge revoked</message></if>

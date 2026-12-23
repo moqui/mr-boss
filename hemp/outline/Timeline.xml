@@ -30,21 +30,21 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/FollowProjects#adot4"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#timeline:get"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#moveItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#moveItem:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiPlanItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiMove"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#moveItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#moveItem:post"/>
         </element>
         <element id="el2nz" kind="form" label="Dependency">
             <interaction>an item that starts after another is done, and how many working days later</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#saveDependency:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#removeDependency:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#saveDependency:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/Timeline.xml#removeDependency:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiDependency"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#TimelineTuiRemove"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#saveDependency:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#removeDependency:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#saveDependency:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/TimelineTui.xml#removeDependency:post"/>
         </element>
         <element id="e7v1q" kind="table" label="Calendar">
             <shows>the meetings of the project with its milestones, releases, sprints and due days</shows>
@@ -54,10 +54,10 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#calendarSetup:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#calendarEvents:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#eventSummary:get"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#createEvent:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#moveEvent:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#cancelEvent:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#respond:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#createEvent:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#moveEvent:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#cancelEvent:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/Calendar.xml#respond:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Plan/CalendarTui.xml#ProjectAgenda"/>
         </element>
     </section>

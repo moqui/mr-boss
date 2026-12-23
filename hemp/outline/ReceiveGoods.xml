@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>on a handheld, the receipt scanned</interaction>
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#ScanReceipt"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#selectReceipt:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#selectReceipt:post"/>
         </element>
         <element id="erlub" kind="table" label="Lines due">
             <shows>what is still due of each product, and in how many steps this facility receives</shows>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#ag9g5"/>
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#az1bj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#ReceiveLine"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#receiveLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#receiveLine:post"/>
             <field id="fq4jv" label="Accepted">
                 <link type="maps" artifact="field:mantle.product.receipt.AssetReceipt.quantityAccepted"/>
             </field>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#IdentityPreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#ReceiveSerials"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#ReceiveLots"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#receiveLots:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#receiveLots:post"/>
         </element>
         <element id="elduw" kind="form" label="Receive without an order">
             <interaction>product, quantity, location and the reason</interaction>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                 may read financial figures can give another cost</response>
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#aenzt"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#AdHocReceipt"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#receiveAdHoc:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Receive.xml#receiveAdHoc:post"/>
         </element>
         <element id="e17yl" kind="form" label="Finish receipt, Receive all as expected">
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#aoanf"/>

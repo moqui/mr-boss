@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- hemp: mr-boss:outline/PurchasingSettings#e9q9p -->
-    <transition name="storePurpose">
+    <transition name="storePurpose" method="post">
         <actions>
             <service-call name="ironstone.purchasing.SettingsServices.store#RequestPurpose"
                     in-map="{requestCategoryId:requestCategoryId, description:description, parentCategoryId:parentCategoryId,
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchasingSettings#e9q9p -->
-    <transition name="storeCategory">
+    <transition name="storeCategory" method="post">
         <actions>
             <service-call name="ironstone.purchasing.SettingsServices.store#SupplierCategory"
                     in-map="{partyClassificationId:partyClassificationId, description:description,

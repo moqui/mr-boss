@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new component of an employer: Mantle checks the configuration holder, the code and the employer -->
     <!-- hemp: mr-boss:outline/PayRules#ex4dq -->
-    <transition name="storeComponent">
+    <transition name="storeComponent" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#Component" out-map="stored"
                     in-map="{organizationPartyId:(organizationPartyId || null), componentCode:(componentCode || null),

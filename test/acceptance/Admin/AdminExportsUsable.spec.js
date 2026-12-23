@@ -29,7 +29,10 @@ function screen(root, username, path, parameters = {}, mode = "html") {
             .rootScreen("component://mr-boss/screen/" + root + ".xml")
             .renderMode(mode)
         if (mode === "qvt") renderer.withStaticData()
-        const result = renderer.render(path, Object.assign(mode === "qvt" ? {lastStandalone: "-2"} : {}, parameters), null)
+        const values = Object.assign(mode === "qvt" ? {lastStandalone: "-2"} : {}, parameters)
+        let result = renderer.render(path, values, null)
+        // a transition that takes only a POST refuses a GET and runs nothing (405): it is sent as its form sends it
+        if (result.status === 405) result = renderer.render(path, values, "post")
         const errors = Array.from(result.errorMessages || [])
         ec.message.clearErrors()
         return {status: result.status, output: String(result.output || ""), errors}

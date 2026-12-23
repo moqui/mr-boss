@@ -49,7 +49,9 @@ invoiced, and for a week payroll has paid, which stays approved; a correction pa
 
 Who approves is the organization's choice in the time settings: the managers of the projects the week's time is on
 (the default), the person's line manager, or any project manager who may approve time. Nobody approves their own
-week. The person and their approvers are told by notification when a week waits, is returned or is approved, and
+week. Where one installation keeps several organizations, a project's manager approves the weeks of the people of their
+own or the project's organization, and of contractors; a person lent from another organization has their week approved
+there, and the project's manager sees and corrects their time on the project. The person and their approvers are told by notification when a week waits, is returned or is approved, and
 people are reminded of weeks not submitted.
 
 ### Time entries
@@ -64,8 +66,9 @@ or Running (a timer).
 - Selected entries take **Move** (to another work item), **Work type**, **Billable**, **Not billable**, **Update
   rates** (those who manage money) and **Delete**. Each entry changes on its own; invoiced entries stay, and those of
   submitted weeks change only in billable and rates.
-- **Import** reads a time entries CSV in three steps (Source, Preview, Import). Each row goes in on its own; a row on
-  a submitted week, or naming a person or item not found, fails and is named. A file imported again adds nothing.
+- **Import** reads a time entries CSV (at most 5,000 rows and 10 MB) in three steps (Source, Preview, Import). Each row
+  goes in on its own; a row on a submitted week, or naming a person or item not found, fails and is named. A file
+  imported again adds nothing.
 - **Print** gives the found entries as a team timesheet: by day, with the hours by person and lines to sign.
 
 A project's Time tab is this list with the project fixed, with its hours by person, work item and work type above.

@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
             <link type="designs" ref="story/KeepAccounts#apel9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#ConfirmTransfer"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#confirmTransfer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/TransferReview.xml#confirmTransfer:post"/>
         </element>
         <element id="eqd0y" kind="table" label="Results">
             <link type="designs" ref="mr-mantle:story/ManageCash#akjl8"/>
