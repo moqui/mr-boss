@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // the post's safe HTML in a qvt page, a Vue template: its braces as references, so {{ }} in it is text
             postHtml = String(post?.body || '').replaceAll('{', '&#123;')
-            postText = String(post?.body || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+            postText = StringUtilities.stripTags(String(post?.body || ''), ' ').replace(/\s+/g, ' ').trim()
         ]]></script>
     </actions>
     <widgets>

@@ -337,8 +337,7 @@ function prepareArticle(p) {
             fromName: cs.partyName(event.fromPartyId),
             dateText: textOf(event.entryDate),
             subject: event.subject || "",
-            text: String(event.body || "")
-                .replace(/<[^>]*>/g, " ")
+            text: StringUtilities.stripTags(String(event.body || ""), " ")
                 .replace(/&nbsp;/g, " ")
                 .replace(/\s+/g, " ")
                 .trim()

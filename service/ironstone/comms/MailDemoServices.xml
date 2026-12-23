@@ -54,11 +54,10 @@ along with this software (see the LICENSE.md file). If not, see
                 const store = (entityName, fields) => ec.service.sync().name('store#' + entityName).parameters(fields).call()
                 // the text part of an HTML body: a paragraph, heading or list a block of its own, a line break a new line and a quoted
                 // part's lines starting "> ", the spaces within a line squeezed
-                const textOf = (html) => String(html || '').replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, ' ').replace(/\s+/g, ' ')
+                const textOf = (html) => StringUtilities.stripTags(StringUtilities.stripStyleScript(String(html || ''), ' ').replace(/\s+/g, ' ')
                         .replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, (whole, quoted) =>
                             '\n\n' + textOf(quoted).split('\n').map((line) => (line ? '> ' + line : '>')).join('\n') + '\n\n')
-                        .replace(/<br\s*\/?>/gi, '\n').replace(/<li[^>]*>/gi, '\n- ').replace(/<\/(p|div|h[1-6]|ul|ol|table|tr)>/gi, '\n\n')
-                        .replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+                        .replace(/<br\s*\/?>/gi, '\n').replace(/<li[^>]*>/gi, '\n- ').replace(/<\/(p|div|h[1-6]|ul|ol|table|tr)>/gi, '\n\n'), ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
                         .replace(/&#39;/g, "'").replace(/&amp;/g, '&')
                         .split('\n').map((line) => line.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim()
 

@@ -94,8 +94,7 @@ function messageSource(p) {
             submittedName: sender || null,
             opportunityName: String(message.subject || thread.subject || "").trim() || null,
             description:
-                String(message.body || "")
-                    .replace(/<[^>]*>/g, " ")
+                StringUtilities.stripTags(String(message.body || ""), " ")
                     .trim()
                     .substring(0, 20000) || null,
             communicationEventId

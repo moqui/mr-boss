@@ -284,7 +284,7 @@ along with this software (see the LICENSE.md file). If not, see
                         url = '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(workEffortId) + '&tab=chatter'
                         recordText = workEffortId
                     }
-                    const text = String(row.body || '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<')
+                    const text = StringUtilities.stripTags(String(row.body || '').replace(/<br\s*\/?>/gi, ' '), ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<')
                             .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
                     home.replyList.push({communicationEventId: row.communicationEventId, fromName: nameOf(row.fromPartyId), subject: row.subject || '',
                         snippet: text.length > 140 ? text.substring(0, 140) + '…' : text, whenText: fmt(row.entryDate, 'MMM d, h:mm a'), url: url, recordText: recordText,

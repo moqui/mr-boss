@@ -1063,8 +1063,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             if (!['task', 'request', 'event'].includes(kind)) { ec.message.addError(`Create a task, request or event, not ${kind}`); return }
             let subject = '', body = '', fromPartyId = null, fromName = null
-            const textOf = (html) => String(html || '').replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, ' ').replace(/<br\s*\/?>/gi, '\n')
-                    .replace(/<\/(p|div|li|h\d)>/gi, '\n').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+            const textOf = (html) => StringUtilities.stripTags(StringUtilities.stripStyleScript(String(html || ''), ' ').replace(/<br\s*\/?>/gi, '\n')
+                    .replace(/<\/(p|div|li|h\d)>/gi, '\n'), ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
                     .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/[ \t]+/g, ' ').replace(/\n\s*\n\s*\n+/g, '\n\n').trim()
             if (emailMessageId) {
                 const out = ec.service.sync().name('org.moqui.mail.EmailClientServices.get#Thread').parameter('emailMessageId', emailMessageId).call()

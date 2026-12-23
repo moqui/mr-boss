@@ -29,8 +29,7 @@ const listOf = value =>
               .map(s => s.trim())
               .filter(Boolean)
 const textOf = html =>
-    String(html || "")
-        .replace(/<[^>]*>/g, " ")
+    StringUtilities.stripTags(String(html || ""), " ")
         .replace(/&nbsp;/g, " ")
         .replace(/&amp;/g, "&")
         .replace(/\s+/g, " ")

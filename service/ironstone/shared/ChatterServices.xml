@@ -712,8 +712,8 @@ along with this software (see the LICENSE.md file). If not, see
                     return fmt(millis, 'yyyy-MM-dd')
                 }
                 const escapeHtml = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-                const textHtml = (text) => escapeHtml(String(text).replace(/\s+$/, '')).replace(/\r?\n/g, '<br>')
-                const plain = (html) => String(html).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ')
+                const textHtml = (text) => escapeHtml(String(text).trimEnd()).replace(/\r?\n/g, '<br>')
+                const plain = (html) => StringUtilities.stripTags(String(html).replace(/<br\s*\/?>/gi, ' '), ' ').replace(/&nbsp;/g, ' ')
                         .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
                 const clean = (html) => {
                     try {
