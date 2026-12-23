@@ -111,9 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
         ]]></script>
         <if condition="panelWorkItem">
-            <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="panelRecord" ignore-error="true"
-                    in-map="{workEffortId:ec.context.recordId || '', appRoot:'People', part:'activity'}"/>
-            <script>if (!ec.context.panelRecord?.recordId) throw new Error('RECORD_PANEL_UNAVAILABLE: Notes and files of this record are not available')</script>
+            <script>if (!ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemContexts.js').panel(String(ec.context.recordId || ''), 'People').recordId) throw new Error('RECORD_PANEL_UNAVAILABLE: Notes and files of this record are not available')</script>
         </if>
     </always-actions>
 

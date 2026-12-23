@@ -246,4 +246,9 @@ function required(workEffortId, appRoot, part = null, itemId = null) {
     throw denied("RECORD_UNAVAILABLE: " + ec.resource.expand("${workEffortId} is not available", "", {workEffortId}))
 }
 
-;({open, required})
+// The item for a record panel (Chatter, RecordFiles) that an app's root is asked for: the check's answer, with its recordId, or {}
+// for one who may not have it there, or is not authorized for the check at all.
+const panel = (workEffortId, appRoot) =>
+    ask("ironstone.projects.WorkItemServices.check#WorkItemContext", {workEffortId, appRoot, part: "activity"})
+
+;({open, required, panel})

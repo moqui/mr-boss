@@ -148,10 +148,12 @@ feature("in the other apps an item has its row's sections and actions, one who m
             reads: [reads.available, reads.readOnly, ...flags(reads)], does: as("people.hr", () => [...flags(pageOf(step, "People")), save("People", "Tasks/WorkItemDetail", step)]),
             watcher: flags(pageOf("BOSS_DEMO_TASK_WATCH", "Commons")),
             may: pageOf(followUp, "Maintenance").may, deleted: rootOf("Maintenance")("WorkOrders/WorkItemDetail/Delete/deleteItem", { workEffortId: followUp }), left: one(WORK, { workEffortId: followUp }),
+            // an employee with no People is told no more of a panel than one whose item it is not
+            panels: as("people.employee", () => ["Chatter/chatterData", "RecordFiles/filesData"].map((path) => render("apps/People/" + path, { recordEntity: WORK, recordId: step }).errors)),
             order: as("maint.tech", () => flags(pageOf("BOSS_MNT_TASK_AHU_GASKET", "Maintenance"))),
         }
     },
-    then({ follow, joe, followers, hr, cases, sales, reads, does, watcher, may, deleted, left, order }) {
+    then({ follow, joe, followers, hr, cases, sales, reads, does, watcher, may, deleted, left, panels, order }) {
         cases == ["activity,files,people,records,subItems,time", "addSubItem,clone,edit,logTime,request,timer,today,watch", "success"]
         sales == ["activity,files,people,records", "edit,watch"]
         reads == [false, true, "", ""]
@@ -160,6 +162,7 @@ feature("in the other apps an item has its row's sections and actions, one who m
         follow[1] == "" && follow[2].includes("Follower")
         followers == [hr]
         joe[0] == "" && joe[1].includes("Bob Developer")
+        panels.every((error) => error.includes("Notes and files of this record are not available") && !error.includes("authorized"))
         watcher == ["activity,files,people,records,subItems,time", "clone,request,watch"]
         // on the task, not its owner: no delete
         order == ["activity,files,people,records,subItems,time", "addSubItem,edit,logTime,request,timer,watch"]
