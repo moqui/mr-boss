@@ -148,8 +148,18 @@ along with this software (see the LICENSE.md file). If not, see
                             reason:(reason || null)}"/>
             </if>
             <if condition="!ec.message.hasError()">
-                <script>ec.message.addMessage(revoked.failedKinds?.length ? ec.resource.expand('Some access could not be revoked: ${kinds}', '', {kinds: revoked.failedKinds.join(', ')})
-                    : credentialKind ? ec.l10n.localize('Credential revoked') : ec.l10n.localize('Sessions, keys, app passwords, phones, mesh radios and links revoked'), revoked.failedKinds?.length ? 'warning' : 'success')
+                <script>const kindNames = {sessions: ec.l10n.localize('Sessions'), loginKeys: ec.l10n.localize('Access tokens and device keys'),
+                        appPasswords: ec.l10n.localize('App passwords'), sshKeys: ec.l10n.localize('SSH keys'), sipDevices: ec.l10n.localize('Phones'),
+                        meshRadios: ec.l10n.localize('Mesh radios'), fastTokens: ec.l10n.localize('Chat app sign-ins'), deviceCredentials: ec.l10n.localize('Shared devices'),
+                        passDelegations: ec.l10n.localize('PASS sign-ins'), ingestKeys: ec.l10n.localize('Monitoring ingest keys'),
+                        shareLinks: ec.l10n.localize('File and invite links'), callLinks: ec.l10n.localize('Call links'), agents: ec.l10n.localize('Agent triggers and runs')}
+                    const kindName = kind => kindNames[kind] || kind
+                    if (revoked.failedKinds?.length) ec.message.addMessage(ec.resource.expand('Some access could not be revoked: ${kinds}', '', {kinds: Array.from(revoked.failedKinds).map(kindName).join(', ')}), 'warning')
+                    if (credentialKind) { if (!revoked.failedKinds?.length) ec.message.addMessage(ec.l10n.localize('Credential revoked'), 'success') }
+                    else {
+                        const ended = Object.entries(revoked.revokedCounts || {}).filter(([, count]) => Number(count) > 0).map(([kind, count]) => kindName(kind) + ' ' + count)
+                        ec.message.addMessage(ended.length ? ec.resource.expand('Access revoked: ${kinds}', '', {kinds: ended.join(', ')}) : ec.l10n.localize('Nothing was left to revoke'), 'success')
+                    }
                     if (revoked.leftList?.length) {
                         const leftKinds = {gitMirror: ec.l10n.localize('Repository mirror'), gitWebhook: ec.l10n.localize('Repository webhook'),
                             chatBridge: ec.l10n.localize('Chat bridge'), sharedDevice: ec.l10n.localize('Shared device')}
@@ -586,7 +596,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="resetAuthentication" text="Release sign-in lock" link-type="hidden-form-link" icon="sym_o_lock_open" condition="canChangeAccount &amp;&amp; account.locked"
                                 confirmation="Release the failed sign-in lock of ${account.username}?" parameter-map="{userId:userId, resetKind:'lock'}"/>
                         <link url="revokeAccess" text="Revoke all access" link-type="hidden-form-link" icon="sym_o_block" condition="canChangeAccount &amp;&amp; account.userId != ec.user.userId"
-                                confirmation="Sign ${account.username} out everywhere, revoke their keys, app passwords, SSH keys, phones and mesh radios, and end the file, invite and call links they made? The account stays enabled."
+                                confirmation="Sign ${account.username} out everywhere, revoke their keys, app passwords, SSH keys, phones, mesh radios and monitoring ingest keys (a server that reports with one goes silent), and end the file, invite and call links they made? The account stays enabled."
                                 parameter-map="{userId:userId}"/>
                     </box-toolbar>
                     <box-body-nopad>
