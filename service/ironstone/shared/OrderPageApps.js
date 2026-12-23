@@ -43,6 +43,7 @@ const apps = {
             change: ["Orders/OrderChangeDetail", "requestId"],
             changes: ["Orders/OrderChanges", "orderId"],
             opportunity: ["Pipeline/OpportunityDetail", "salesOpportunityId"],
+            agreement: ["Agreements/AgreementDetail", "agreementId"],
             recurring: ["Agreements/RecurringOrders", "sourceOrderId"]
         },
         words: {unavailable: L("it does not exist, or it is not a quote or order you see in Sales.")}

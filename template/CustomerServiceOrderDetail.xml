@@ -28,10 +28,8 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="resendConfirmation">
         <actions>
-            <service-call name="ironstone.customerservice.AccessServices.check#Record"
-                    in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'caseEdit'}"/>
-            <service-call name="mantle.order.OrderConfirmationServices.resend#OrderConfirmation" out-map="resent"
-                    in-map="{orderId:orderId, toAddress:toAddress, emailAccountId:(emailAccountId || null), note:(note || null),
+            <service-call name="ironstone.shared.OrderPageServices.resend#Confirmation" out-map="resent"
+                    in-map="{appRoot:appRoot, orderId:orderId, toAddress:toAddress, emailAccountId:(emailAccountId || null), note:(note || null),
                         operationKey:operationKey}"/>
             <script><![CDATA[if (!ec.message.hasError()) ec.message.addMessage(resent.status === 'sent'
                     ? ec.resource.expand('The confirmation of order ${orderId} is sent to ${recipient}', '', {orderId: orderId, recipient: resent.recipient})

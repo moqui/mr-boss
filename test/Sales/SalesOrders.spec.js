@@ -1,7 +1,7 @@
 // Sales' order screens (impl-sales P11; design-sales §6 Orders and OrderDetail's sales-order context): a rep's direct order placed
 // for Wingtip waits for approval (Retail approves as built: ORDER_APPROVE, its net-terms order never auto-approved); OrderDetail's
-// one qvt render as the sales approver shows it in the order context (the header with Approve, the approval box, the lines, the
-// fulfillment and the conversation and files), and Orders' one html render as the approver lists it under Awaiting approval with the
+// one qvt render as the sales approver shows it on the order page (the header with Approve and what it confirms, the lines, the
+// delivery and the conversation and files), and Orders' one html render as the approver lists it under Awaiting approval with the
 // customer's reference; follow-up 5: the order ships from Retail's default facility; the rep edits the placed order and the approver
 // may not. The rules are Mantle's SalesOrderApproval, SalesOrderEdits and StorelessOrderConfirmation. Demo data: Retail East's Wingtip Traders.
 // Run: ./moq test mr-boss --spec SalesOrders
@@ -43,7 +43,7 @@ spec({
 })
 
 feature(
-    "OrderDetail shows a placed direct order in the order context with Approve for the approver; Awaiting approval lists it",
+    "OrderDetail shows a placed direct order on the order page with Approve for the approver; Awaiting approval lists it",
     {
         when() {
             return {
@@ -55,13 +55,12 @@ feature(
             detail.errors.length == 0
             detail.output.includes("Order " + orderId)
             detail.output.includes("Wingtip direct shelving")
-            detail.output.includes("PO WT-PO-2211")
-            detail.output.includes("Approve")
-            detail.output.includes("Approval")
+            detail.output.includes("WT-PO-2211")
+            // what the approver confirms, with the rules and the warnings of the order
+            detail.output.includes("SalesOrderApproveForm") && detail.output.includes("Approved as it is now, for ")
             detail.output.includes("Demo Product One-One")
-            detail.output.includes("Nothing shipped yet")
-            detail.output.includes("SalesOrderChatter")
-            detail.output.includes("SalesOrderFiles")
+            detail.output.includes("Not shipped")
+            detail.output.includes("OrderChatter")
             // View map of the ship-to (design-crosscut §3.32): Mantle's transactionAddress adapter
             detail.output.includes("View map")
             // follow-up 5: the part ships from Retail's default facility
@@ -69,7 +68,7 @@ feature(
             // an approver sees the order to decide it, not to change it: no line editing or copy
             !detail.output.includes("Copy as a new order")
             !detail.output.includes("Change ships from")
-            !detail.output.includes("Propose")
+            !detail.output.includes("Propose") && !detail.output.includes("Add lines") && !detail.output.includes("SalesOrderEdit")
             // Big-Reviews1 E:C1-9: the ship-to in the overview, its check for one who may change the order only
             detail.output.includes("Ship to")
             !detail.output.includes("Check address")
@@ -103,6 +102,16 @@ feature("the rep edits the placed order's part and lines; the approver reads the
         const open = (user, service, parameters = {}) =>
             asUser(user, () => lib.system(() => invoke(S + service, Object.assign({orderId, appRoot: "Sales"}, parameters))))
         const printed = open(users.rep, "get#OrderPrint")
+        const opened = (user, id = orderId) => asUser(user, () => page("Orders/OrderDetail/salesPrintOrder", {orderId: id}, "html"))
+        // the confirmation, by who may approve or confirm orders: the rep is refused before anything is sent
+        const resend = user =>
+            asUser(user, () =>
+                page(
+                    "Orders/OrderDetail/resendConfirmation",
+                    {orderId, toAddress: "nobody@example.com", operationKey: "spec-resend-" + user},
+                    "html"
+                )
+            ).errors.join(" | ")
         return {
             refused,
             updated,
@@ -119,6 +128,8 @@ feature("the rep edits the placed order's part and lines; the approver reads the
                 missing: open(users.rep2, "get#OrderPage", {orderId: "BOSS_SAL_NONE"}),
                 line: open(users.rep, "get#OrderRecord", {orderItemSeqId: lines[1].orderItemSeqId})
             },
+            opened: {rep: opened(users.rep), other: opened(users.rep2), missing: opened(users.rep2, "BOSS_SAL_NONE")},
+            resend: {rep: resend(users.rep), approver: resend(users.approver)},
             printed: {fileName: printed.fileName, start: String.fromCharCode(...Array.from(printed.pdfBytes).slice(0, 4))}
         }
     },
@@ -151,6 +162,11 @@ feature("the rep edits the placed order's part and lines; the approver reads the
         r.pages.line.parts[0].lines.length == 1
         r.printed.start == "%PDF"
         r.printed.fileName.includes(orderId)
+        r.opened.rep.status == 200 && r.opened.rep.errors.length == 0
+        r.opened.other.errors.length > 0
+        r.opened.other.errors.join().replaceAll(orderId, "") == r.opened.missing.errors.join().replaceAll("BOSS_SAL_NONE", "")
+        r.resend.rep.includes("PERMISSION_DENIED")
+        r.resend.approver.includes("RECIPIENT_UNCHECKED")
     }
 })
 
@@ -167,7 +183,7 @@ feature("the rep checks the order's ship-to with the seller's carrier gateway; t
     },
     then({rep, approver, shipTo}) {
         rep == ""
-        approver.includes("PERMISSION_DENIED")
+        approver == "You may not do this"
         shipTo.trustLevelEnumId == "CmtlValid"
     }
 })

@@ -91,6 +91,16 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').open(context)"/>
         </actions>
     </service>
+    <service verb="resend" noun="Confirmation" allow-remote="false">
+        <description>The order's confirmation sent again (mantle.order.OrderConfirmationServices.resend#OrderConfirmation), for a user
+            whose order page offers it. Refuses an order the user does not see in the app (RECORD_UNAVAILABLE), a user who may not send
+            one (PERMISSION_DENIED) and one that cannot be sent now (CONFIRMATION_REFUSED, with the reason).</description>
+        <implements service="mantle.order.OrderConfirmationServices.resend#OrderConfirmation"/>
+        <in-parameters><parameter name="appRoot"/></in-parameters>
+        <actions>
+            <script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/shared/OrderPages.js').execute('resendConfirmation', context))</script>
+        </actions>
+    </service>
     <service verb="get" noun="OrderPrint" allow-remote="false" read-only="true">
         <description>A placed order as it is now, as a PDF (mantle.order.OrderRecordServices.get#OrderPrint, or the app's own service
             over it). Stores nothing and sends nothing. Refuses an order the user may not see and an app without an order page

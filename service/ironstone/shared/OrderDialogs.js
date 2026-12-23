@@ -457,6 +457,18 @@ function run(p, service, parameters, saidText, words = {}) {
     if (out.statusId && before && out.statusId !== before && movedTexts[out.statusId]) say(L(movedTexts[out.statusId]), "warning")
     return out
 }
+// One of the page's own actions, which has no dialog to fill in or only a reason: its answer, after saying what saidOf makes of it
+// ([text, type]), or null, refused.
+const pageStaleText = "Nothing was done: someone changed this order since you opened it. Load the page again to see it as it is now"
+function act(service, parameters, saidOf, words = {}) {
+    const {out, ...refused} = attempt(service, parameters)
+    const own = staleCodes.includes(refused.code) ? pageStaleText : words[refused.code]
+    if (!out) return refuse(own ? Object.assign(refused, {message: L(own)}) : refused)
+    say(...saidOf(out))
+    return out
+}
+const revised = p => ({orderId: p.orderId, orderRevision: p.orderRevision || null})
+const heldText = "it is on hold now, the page says why"
 const isDate = said => ec.l10n.parseTimestamp(said) != null
 // the fields that hold a number or a date, with the words for one that holds something else
 const numberFields = {quantity: "Quantity", unitAmount: "Price", amount: "Amount", proposedUnitAmount: "New price"}
@@ -810,10 +822,79 @@ const saves = {
     payment: savePayment,
     proposeChange,
     authorize: authorizePayment,
+    place: p =>
+        act(
+            S + "place#SalesOrder",
+            revised(p),
+            out =>
+                out.outcome === "held"
+                    ? [L("Order placed") + "; " + L(heldText), "warning"]
+                    : [L(out.outcome === "approved" ? "Order placed and approved" : "Order placed; it waits for approval")],
+            {LINES_REQUIRED: "Add a product first"}
+        ),
+    approve: p =>
+        act(S + "approve#SalesOrder", Object.assign({operationKey: p.operationKey || null}, revised(p)), out =>
+            out.creditHeld
+                ? [L("Not approved: the order is over the customer's credit limit, so it is on hold"), "warning"]
+                : out.outcome === "held"
+                  ? [L("Approval saved") + "; " + L(heldText), "warning"]
+                  : [L(out.outcome === "approved" ? "Order approved" : "Approval saved; another approver has to approve it too")]
+        ),
+    hold: p =>
+        blank(p.holdComment)
+            ? refuse({message: L("Give the reason for the hold")})
+            : act(
+                  S + "hold#SalesOrder",
+                  {orderId: p.orderId, holdTypeEnumId: p.holdTypeEnumId || "OhtManual", holdComment: p.holdComment},
+                  () => [L("The order is on hold")]
+              ),
+    release: p =>
+        blank(p.releaseComment)
+            ? refuse({message: L("Give the reason for the release")})
+            : act(
+                  S + "release#SalesOrderHold",
+                  {orderHoldReasonId: p.orderHoldReasonId, releaseComment: p.releaseComment},
+                  out => (out.outcome === "held" ? [L("Hold released; another one is open"), "warning"] : [L("Hold released")])
+              ),
     cancelOrder: p =>
         blank(p.reason)
             ? refuse({message: L("Give the reason the order is cancelled")})
-            : run(p, S + "cancel#SalesOrder", {reason: p.reason}, "Order cancelled"),
+            : act(S + "cancel#SalesOrder", Object.assign({reason: p.reason}, revised(p)), () => [L("Order cancelled")]),
+    cancelRemainder: p =>
+        act(S + "cancel#SalesOrderRemainder", revised(p), out => [
+            ec.resource.expand("Cancelled what was left of ${count} line(s)", "", {count: out.cancelledCount})
+        ]),
+    clone: p =>
+        act(S + "clone#SalesOrder", {orderId: p.orderId}, out => [
+            ec.resource.expand("Order ${copy} copied from ${orderId}", "", {copy: out.orderId, orderId: p.orderId})
+        ]),
+    facility: p =>
+        act(S + "update#SalesOrderFacility", Object.assign({facilityId: p.facilityId || null}, revised(p)), () => [
+            ec.resource.expand("${orderId} ships from the facility chosen", "", {orderId: p.orderId})
+        ]),
+    checkAddress: p =>
+        act(S + "check#SalesOrderAddress", {orderId: p.orderId}, out => [
+            [
+                L("Ship-to") + ": " + out.trustText,
+                out.validateMessage,
+                out.correction &&
+                    L("the carrier suggests") +
+                        " " +
+                        out.correction.text +
+                        "; " +
+                        L("the order keeps its address until you confirm it")
+            ]
+                .filter(Boolean)
+                .join(" · "),
+            out.trustLevelEnumId === "CmtlInvalid" || out.correction ? "warning" : "success"
+        ]),
+    confirmAddress: p =>
+        act(S + "confirm#SalesOrderAddress", {orderId: p.orderId, contactMechId: p.contactMechId}, out => [
+            L("The order ships to the corrected address") +
+                (out.shipmentIds.length ? "; " + L("so does shipment") + " " + out.shipmentIds.join(", ") : "")
+        ]),
+    deleteLine: p =>
+        act(S + "delete#SalesOrderLine", Object.assign({orderItemSeqId: p.orderItemSeqId}, revised(p)), () => [L("Line removed")]),
     closeLine: p =>
         run(p, S + "close#SalesOrderLine", {orderItemSeqId: p.orderItemSeqId}, "What was left of the line is cancelled"),
     addPromoCode: p => run(p, S + "add#SalesOrderPromoCode", {promoCode: p.promoCode || ""}, "Promotion code added"),

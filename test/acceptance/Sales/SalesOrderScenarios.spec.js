@@ -156,8 +156,8 @@ feature("a storeless order's placement sends one confirmation and its invoice ca
         // no product of Retail's
         asUser(users.otherRep, () =>
             page(
-                "Orders/OrderDetail/salesStoreOrderLine",
-                {orderId, orderRevision: revisionOf(orderId), productId: "BOSS_SAL_PRD_UPGRADE", quantity: "2"},
+                "Orders/OrderDetail/AddLines/saveLines",
+                {orderId, orderRevision: revisionOf(orderId), productId1: "BOSS_SAL_PRD_UPGRADE", quantity1: "2"},
                 "html"
             )
         )
@@ -207,8 +207,8 @@ feature("a rep enters a direct order with no quote and places it", {
         const orderId = orderNamed(users.rep, name, "draft")?.orderId
         asUser(users.rep, () =>
             page(
-                "Orders/OrderDetail/salesStoreOrderLine",
-                {orderId, orderRevision: revisionOf(orderId), productId: "DEMO_1_1", quantity: "1"},
+                "Orders/OrderDetail/AddLines/saveLines",
+                {orderId, orderRevision: revisionOf(orderId), productId1: "DEMO_1_1", quantity1: "1"},
                 "html"
             )
         )

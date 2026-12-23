@@ -15,6 +15,7 @@ const L = text => ec.l10n.localize(text)
 const allLinesUpTo = 30
 const firstLines = 20
 const firstLinks = 5
+const finished = ["OrderCompleted", "OrderCancelled", "OrderRejected"]
 const lineFilters = ["all", "open", "short"]
 const missing = {orderFound: false}
 
@@ -44,6 +45,26 @@ function printOf(appRoot, orderId) {
     return call(app.print, {appRoot, orderId})
 }
 
+// The confirmation sent again to a user who may send it of an order they see in the app: its record says so, and Mantle's service
+// checks the user, their organizations and the address again.
+function resendConfirmation(p) {
+    const record = recordOf(p.appRoot, p.orderId, {approvalWarnings: false})
+    if (!record.orderFound) lib.denied("RECORD_UNAVAILABLE", "Order " + (p.orderId || "") + " is not available")
+    const {allowed, shown, reason} = record.can.resendConfirmation
+    if (!allowed)
+        lib.denied(
+            shown ? "CONFIRMATION_REFUSED" : "PERMISSION_DENIED",
+            reason || L("You may not send the confirmation of this order")
+        )
+    return call("mantle.order.OrderConfirmationServices.resend#OrderConfirmation", {
+        orderId: p.orderId,
+        toAddress: p.toAddress,
+        emailAccountId: p.emailAccountId || null,
+        note: p.note || null,
+        operationKey: p.operationKey
+    })
+}
+
 // ===== links =====
 // Where a record of a kind opens in the app, null where the app has no screen for it.
 function linksOf(app, context) {
@@ -57,7 +78,7 @@ function linksOf(app, context) {
 }
 const firstText = values => values.filter(Boolean).join(" · ")
 // The records beside the order, by kind: {key, title, total, rows: [{text, note, statusText, url}] first ones, all}.
-function linkedOf(record, urlTo, operations) {
+function linkedOf(record, urlTo, operations, agreements) {
     const {order, sales, store} = record
     const kinds = []
     const add = (key, title, rows) => {
@@ -135,6 +156,16 @@ function linkedOf(record, urlTo, operations) {
             : []
     )
     add(
+        "agreements",
+        "Agreements",
+        agreements.map(row => ({
+            text: row.description || row.agreementId,
+            note: firstText([row.agreementId, row.intervalText]),
+            statusText: row.statusText,
+            url: urlTo("agreement", row.agreementId)
+        }))
+    )
+    add(
         "notices",
         "Notices",
         (store?.notices || []).map(row => ({
@@ -145,6 +176,17 @@ function linkedOf(record, urlTo, operations) {
         }))
     )
     return kinds
+}
+
+// The agreements whose prices the order's lines took, for an app with a screen of them and a user who reads them.
+function agreementsOf(app, orderId) {
+    if (!app.links.agreement) return []
+    try {
+        return lib.probe("mantle.party.SalesAgreementServices.find#SalesAgreements", {orderId, state: "all", pageSize: 20}).agreementList || []
+    } catch (error) {
+        if (!codeOf(error)) throw error
+        return []
+    }
 }
 
 // Where else the order opens for the user: what the other apps do with it, such as a shipment, an invoice or a refund, is done there.
@@ -278,7 +320,7 @@ function factsOf(record, urlTo) {
         {key: "payment", label: "Payment", text: short ? "" : order.paymentText, main: true},
         {
             key: "shipped",
-            label: "Shipped",
+            label: "Fulfillment",
             text: order.fulfillmentText,
             url: shipment.url,
             tracking: shipment.tracking,
@@ -337,10 +379,10 @@ function primaryOf(app, can, draft) {
 }
 
 // What stands beside the first action: the edit, or for an order that takes none the proposal of a change, or "why" for an edit that is
-// refused now.
-function secondOf(can, primary) {
+// refused now; nothing of an order that ended.
+function secondOf(can, primary, order) {
     if (["edit", "proposeChange"].includes(primary)) return ""
-    return can.edit.allowed ? "edit" : can.proposeChange.allowed ? "proposeChange" : can.edit.shown ? "why" : ""
+    return can.edit.allowed ? "edit" : can.proposeChange.allowed ? "proposeChange" : can.edit.shown && !finished.includes(order.statusId) ? "why" : ""
 }
 // The stages of the order for the status bar, with its words: one that is held or ended stands after the last one it reached.
 function stagesOf(order) {
@@ -496,7 +538,7 @@ function page(p) {
     return Object.assign({}, record, {
         can,
         primary,
-        second: secondOf(can, primary),
+        second: secondOf(can, primary, order),
         stages: stagesOf(order),
         facts: factsOf(record, urlTo),
         alerts,
@@ -519,7 +561,7 @@ function page(p) {
         files: filesOf(orderId),
         order: Object.assign({}, order, {customerUrl: order.customerUrl || urlTo("customer", customerPartyId)}),
         shipments: record.shipments.map(row => Object.assign({}, row, {url: row.url || urlTo("shipment", row.shipmentId)})),
-        linked: linkedOf(record, urlTo, operations),
+        linked: linkedOf(record, urlTo, operations, agreementsOf(app, orderId)),
         links: {
             newCase: urlTo("newCase", orderId, {customerPartyId}),
             newReturn: urlTo("newReturn", orderId, {customerPartyId}),
@@ -533,7 +575,8 @@ function page(p) {
 const operations = {
     getOrderPage: p => page(p),
     getOrderRecord: p => recordOf(p.appRoot, p.orderId, {orderItemSeqId: p.orderItemSeqId || null}),
-    getOrderPrint: p => printOf(p.appRoot, p.orderId)
+    getOrderPrint: p => printOf(p.appRoot, p.orderId),
+    resendConfirmation
 }
 ;({
     recordOf,

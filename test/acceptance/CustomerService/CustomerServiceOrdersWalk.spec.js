@@ -77,8 +77,8 @@ feature(
             !overview.output.includes("Payment details")
             held.errors == []
             held.output.includes("Waiting for the customer to confirm the delivery address")
-            held.output.includes("Read only")
-            !held.output.includes("Release hold")
+            held.output.includes("An order approver or the order desk releases it")
+            !held.output.includes("SalesOrderRelease")
         }
     }
 )

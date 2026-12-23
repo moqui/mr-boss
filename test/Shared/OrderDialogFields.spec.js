@@ -1,7 +1,7 @@
 // The fields of the sales order page's dialogs and its proposed changes (Shared/OrderDetail; OrderDialogs.js) in Sales, on orders of a
 // rep's: a field emptied is cleared or refused, one left as it was is not sent, numbers are read as the user writes them, and what is
-// wrong is said in words with its field or its row; a proposed change waits or is applied as the dialog said. OrderDialogs has what each
-// dialog shows and the order changed meanwhile. The rules of the edits are Mantle's SalesOrderParts and SalesOrderEdits.
+// wrong is said in words with its field or its row; another team's rep changes nothing; a proposed change waits or is applied as the
+// dialog said. OrderDialogs has what each dialog shows and the order changed meanwhile. The rules of the edits are Mantle's SalesOrderParts and SalesOrderEdits.
 // Run: ./moq test mr-boss --spec OrderDialogFields
 const {users, invoke, system} = ec.resource.script("component://mr-boss/test/Sales/SalesSpecLib.js")
 const {product, one, rows, revisionOf, partOf, repOrder, open, post} = ec.resource.script(
@@ -114,6 +114,48 @@ feature("a field emptied is cleared where it may be empty, one left as it was is
     }
 })
 
+// A rep of another team, who may change orders of their own: nothing the page or its dialogs save is done to this one, and each answer
+// is that of an order that does not exist. Nobody reads from it that the order is there.
+feature("another team's rep changes nothing of the order: every save answers as for one that does not exist", {
+    when() {
+        const orderId = repOrder("Dialogs spec order of another team")
+        const orderRevision = revisionOf(orderId)
+        const part = {orderPartSeqId: "01"}
+        const line = {orderItemSeqId: "01"}
+        const saves = [
+            ["Edit/saveOrder", {orderName: "Taken over"}],
+            ["Delivery/saveDelivery", Object.assign({shippingInstructions: "Leave it outside"}, part)],
+            ["Line/saveLine", Object.assign({quantity: "9"}, line)],
+            ["AddLines/saveLines", {productId1: product, quantity1: "1"}],
+            ["Payment/savePayment", {payBy: "PiPersonalCheck", amount: "5", operationKey: "other-team"}],
+            ["salesPlaceOrder", {}],
+            ["salesApproveOrder", {operationKey: "other-team-approve"}],
+            ["salesHoldOrder", {holdTypeEnumId: "OhtManual", holdComment: "Mine"}],
+            ["salesCancelOrder", {reason: "Mine"}],
+            ["salesCancelRemainder", {}],
+            ["salesCloneOrder", {}],
+            ["salesDeleteOrderLine", line],
+            ["salesCloseOrderLine", line],
+            ["salesPromoCode", {promoCode: "SAVE"}],
+            ["salesCheckAddress", {}],
+            ["salesUpdateOrderFacility", Object.assign({facilityId: "ZIRET_WH"}, part)],
+            ["resendConfirmation", {toAddress: "dana.morales@wingtip.example", operationKey: "other-team-send"}]
+        ]
+        const missing = "ODL_NONE"
+        const answers = saves.map(([transition, values]) => {
+            const answer = id =>
+                post(transition, Object.assign({}, values, {orderId: id, orderRevision}), users.rep2).errors.replaceAll(id, "ID")
+            return {transition, hidden: answer(orderId), missing: answer(missing)}
+        })
+        return {answers, orderRevision, after: revisionOf(orderId)}
+    },
+    then(r) {
+        const wrong = r.answers.filter(row => !row.hidden || row.hidden != row.missing)
+        JSON.stringify(wrong) == "[]"
+        r.after == r.orderRevision
+    }
+})
+
 feature("a change proposed from an approved order says whether it waits, and does as it said; an order is cancelled with its reason", {
     when() {
         const orderId = repOrder("Dialogs spec changed order")
@@ -172,6 +214,10 @@ feature("a change proposed from an approved order says whether it waits, and doe
             orderRevision: revisionOf(cancelId),
             reason: "Ordered twice"
         })
+        // the page's own actions refuse in words, without a code
+        const line = {orderId: cancelId, orderItemSeqId: "01"}
+        const stale = post("salesDeleteOrderLine", Object.assign({orderRevision: 1}, line)).errors
+        const ended = post("salesDeleteOrderLine", Object.assign({orderRevision: revisionOf(cancelId)}, line)).errors
         return {
             reason,
             edit,
@@ -191,6 +237,8 @@ feature("a change proposed from an approved order says whether it waits, and doe
             applied,
             appliedPrice,
             cancelled,
+            stale,
+            ended,
             cancelId
         }
     },
@@ -212,7 +260,9 @@ feature("a change proposed from an approved order says whether it waits, and doe
         r.atOnce.atOnceKinds.split(",").includes("OckPrice")
         r.applied.errors == "" && r.applied.said.includes("is applied")
         r.appliedPrice == 7.5
-        r.cancelled.errors == ""
+        r.cancelled.errors == "" && r.cancelled.said == "Order cancelled"
+        r.stale.startsWith("Nothing was done: someone changed this order")
+        r.ended == "Order " + r.cancelId + " is Cancelled and takes no change"
         one("mantle.order.OrderHeader", {orderId: r.cancelId}).statusId == "OrderCancelled"
     }
 })
