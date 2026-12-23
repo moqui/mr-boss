@@ -703,7 +703,9 @@ an app user runs, `get#PartyContentLocation` in a person's call, Marble's Files 
 left out) and its download, and the records drive through `get#RecordLinkInfo` (`fileRule`, `recordFile`), for a managed drive's
 members below the manage level. A payment method's signatures follow the payment signature rule in Marble's list and download,
 the Files panel and the record timeline; a payment's check images (`PctCheckImage`) follow `PaymentWorkflow.js` `treasury`, in
-the records drive too.
+the records drive too. An agreement's approved document (`AcntApprovedVersion`) shows its prices, so in the records drive too it is
+for a purchase order editor or approver and a reader of supplier prices or of the books (`PurchaseAgreements.js` `readsFile`). The
+issued purchase order's PDF is kept in `order-issued/`, which the drive's map leaves out: no member finds it there.
 
 **Older services on a person's call.** A screen, REST or an app's service calling one of these is checked in the Mantle service (`EntityLib.personCall`); a Mantle service beneath checks its own, and a call with no user passes. Marble's transitions name the parameters they pass.
 
