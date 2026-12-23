@@ -316,7 +316,7 @@ function orderLines(userScope, buyers, p) {
             supplierName: partyNames[order.vendorPartyId] || order.vendorPartyId,
             productText: product ? (product.pseudoId || product.productId) + " · " + (product.productName || "") : "",
             service,
-            ordered: dec(item.quantity).subtract(dec(item.quantityCancelled)),
+            ordered: dec(item.quantity),
             accepted: (item.salesOrderId ? delivered[key] : service ? accepted[key] : received[key]) || toDecimal(0),
             billed: billed[key] || toDecimal(0),
             lastReceiptDate: lastReceipt[key] || null,

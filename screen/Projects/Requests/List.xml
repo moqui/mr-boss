@@ -137,7 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
     <transition name="workItemSearch" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.projects.ProjectRequestServices.search#WorkItemOptions" in-map="{term:term, rootWorkEffortId:(ec.context.get('projectTabId') || null)}" out-map="found"/>
+            <service-call name="ironstone.projects.WorkItemServices.search#WorkItemOptions" in-map="{term:term, rootWorkEffortId:(ec.context.get('projectTabId') || null)}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
         </actions>
         <default-response type="none"/>
@@ -158,7 +158,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <order-by field-name="^organizationName,^firstName,^lastName"/>
             </entity-find>
             <script><![CDATA[
-                ec.web.sendJsonResponse(Array.from(partyList).map((party) => ({value: party.partyId,
+                ec.web.sendJsonResponse(ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').withoutApplicants(partyList)
+                    .map((party) => ({value: party.partyId,
                     label: (party.organizationName || [party.firstName, party.lastName].filter((part) => part).join(' ') || party.partyId) +
                         ' (' + (party.pseudoId || party.partyId) + ')'})))
             ]]></script>

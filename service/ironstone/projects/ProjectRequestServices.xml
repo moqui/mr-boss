@@ -338,7 +338,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="requestName" required="true"/>
             <parameter name="requestTypeEnumId"/>
             <parameter name="customerPartyId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="priority"/>
             <parameter name="responseRequiredDate"/>
             <parameter name="assigneePartyId"/>
@@ -558,7 +558,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="rootWorkEffortId"/>
             <parameter name="assigneePartyId"/>
             <parameter name="responseRequiredDate"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -650,7 +650,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="estimatedCompletionDate"/>
             <parameter name="estimatedWorkTime"/>
             <parameter name="assignToPartyId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
         </in-parameters>
         <out-parameters><parameter name="workEffortId"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -818,22 +818,6 @@ along with this software (see the LICENSE.md file). If not, see
                 channelLabel: channel, customerOutside: customerOutside, noteList: notes,
                 canConvert: canTriage && open && ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').manager(),
                 projectName: project ? (project.workEffortName || project.workEffortId) : ''}
-        ]]></script></actions>
-    </service>
-    <service verb="search" noun="WorkItemOptions">
-        <description>The work items a request may be linked to: by key or title, of the projects the user sees (of the
-            request's project first when it has one), as drop-down options.</description>
-        <in-parameters>
-            <parameter name="term"/>
-            <parameter name="rootWorkEffortId"/>
-        </in-parameters>
-        <out-parameters><parameter name="optionList" type="List"/></out-parameters>
-        <actions><script><![CDATA[
-            optionList = []
-            const text = term ? String(term).trim() : ''
-            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.find#WorkItems').parameters({list: 'all', text: text || null,
-                rootWorkEffortId: rootWorkEffortId || null, pageSize: 20, withCounts: false}).call() || {}
-            optionList = Array.from(out.rowList || []).map((row) => ({value: row.workEffortId, label: row.workEffortId + ' ' + row.workEffortName}))
         ]]></script></actions>
     </service>
 

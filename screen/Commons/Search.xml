@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <if condition="!term || term.length &lt; 2"><script>ec.web.sendJsonResponse([])</script><return/></if>
             <service-call name="mantle.search.UniversalSearchServices.search#Universal" out-map="suggestOut"
-                    in-map="{q:term, mode:'autocomplete', limit:10, highlight:false, indexName:searchIndexName, linkSet:searchLinkSets}"/>
+                    in-map="{q:term, mode:'autocomplete', limit:10, highlight:false, linkSet:searchLinkSets}"/>
             <!-- a task the user may not name is no suggestion, as it is no hit (get#SearchResultLink) -->
             <script>ec.web.sendJsonResponse(Array.from(suggestOut.results || []).filter((result) => !ec.service.sync()
                     .name('ironstone.commons.PaletteServices.get#SearchResultLink').parameters({result}).call()?.hidden)
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <if condition="q || entityType">
             <service-call name="mantle.search.UniversalSearchServices.search#Universal" out-map="searchOut"
                     in-map="{q:q, entityType:entityType, mode:(mode || 'lexical'), offset:pageIndexNum * pageSize, limit:pageSize,
-                        facets:['entityType', 'category'], indexName:searchIndexName, linkSet:searchLinkSets}"/>
+                        facets:['entityType', 'category'], linkSet:searchLinkSets}"/>
         </if>
         <script><![CDATA[
             results = searchOut ? searchOut.results : []
@@ -102,10 +102,8 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // more contacts' staff notes matched the words than the party results took in
             noteMatchesTruncated = !!searchOut?.noteMatchesTruncated
-            const orderAmounts = ec.resource.script('component://mr-boss/service/ironstone/shared/OrderAmounts.js')
             for (const result of results) {
-                // an order's total only for a reader of its amounts, as on its card
-                const shown = orderAmounts.resultAttributes(result)
+                const shown = result.attributes || {}
                 result.detailText = (details[result.entityType] || []).filter((name) => shown[name] != null)
                         .map((name) => dateFields.includes(name) ? ec.l10n.format(shown[name], 'dd MMM yyyy') : String(shown[name]))
                         .join(' · ')

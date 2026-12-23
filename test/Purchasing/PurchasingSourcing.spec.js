@@ -7,7 +7,7 @@
 // The rules of RFQs, quotes and the price publish are Mantle's (mr-mantle test/order/Sourcing); the access cases are
 // PurchasingRecordAccess's; the usable-when walk is acceptance PurchasingSourcingWalk. Run: ./moq test mr-boss --spec PurchasingSourcing
 const lib = ec.resource.script("component://mr-boss/test/Purchasing/PurchasingSpecLib.js")
-const {ids, users, asUser, invoke, page} = lib
+const {ids, users, asUser, system, invoke, page} = lib
 const S = "mantle.order.SourcingServices.",
     B = "ironstone.purchasing.SourcingServices."
 const capture = ec.factory.getTool("MailCapture")
@@ -174,9 +174,39 @@ feature(
                 .condition("orderId", state.otherQuoteId)
                 .disableAuthz()
                 .one()
-            return {compared, exportLinks, award, awards, closedIds: Array.from(closed.orderRows || []).map(row => row.orderId), marked}
+            // the quote awarded, then two of its five cancelled: three are ordered
+            asUser(
+                users.buyer,
+                () =>
+                    invoke(S + "commit#Award", {
+                        requestId: state.requestId,
+                        allocationsText,
+                        operationKey: "spec-award-" + Date.now()
+                    }),
+                false
+            )
+            system(() =>
+                invoke("mantle.order.OrderServices.cancel#OrderItem", {
+                    orderId: state.quoteId,
+                    orderItemSeqId: state.lineSeqId,
+                    cancelQuantity: 2
+                })
+            )
+            const awarded = asUser(users.buyer, () =>
+                invoke("ironstone.purchasing.AwardServices.get#QuoteAwards", {orderId: state.quoteId})
+            )
+            return {
+                awarded,
+                compared,
+                exportLinks,
+                award,
+                awards,
+                closedIds: Array.from(closed.orderRows || []).map(row => row.orderId),
+                marked
+            }
         },
-        then({compared, exportLinks, award, awards, closedIds, marked}) {
+        then({awarded, compared, exportLinks, award, awards, closedIds, marked}) {
+            awarded.awardRows[0].orderedText.startsWith("3 ")
             compared.errors.join(" | ") == ""
             compared.output.includes("Compare quotes")
             compared.output.includes("Awaiting the supplier")
