@@ -166,8 +166,8 @@ along with this software (see the LICENSE.md file). If not, see
                                             'm-tonal text-' + promiseColor + '">' + WebUtilities.encodeHtml(promiseText) +
                                             '</q-chip>' : ''}]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: promiseText})}]]></text>
-                                        <text type="html">${promiseText}</text>
-                                        <text type="html-print">${promiseText}</text>
+                                        <text type="html">${WebUtilities.encodeHtml(promiseText)}</text>
+                                        <text type="html-print">${WebUtilities.encodeHtml(promiseText)}</text>
                                     </render-mode>
                                 </default-field>
                             </field>

@@ -120,7 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
         <render-mode>
             <text type="qvue" location="component://mr-boss/screen/Commerce/Website/ThemeEditor.qvue" template="false"/>
             <text type="tui"><![CDATA[${JSON.stringify([{t:'dynamicContainer',id:'ThemeEditorTui',url:sri.buildUrl('../ThemeEditorTui').addParameters({themeId:themeId}).getUrlWithParams()}])}]]></text>
-            <text type="html,qvt"><![CDATA[<p><a href="ThemeEditorTui?themeId=${themeId}">Open the theme as forms</a></p>]]></text>
+            <text type="html,qvt"><![CDATA[<p><a href="ThemeEditorTui?themeId=${encodeURIComponent(themeId)}">Open the theme as forms</a></p>]]></text>
         </render-mode>
     </widgets>
 </screen>

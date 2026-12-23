@@ -389,7 +389,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${openedState.stateColor}">${
                                             WebUtilities.encodeHtml(openedState.stateText)}</q-chip>]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: "Employment: " + openedState.stateText})}]]></text>
-                                        <text type="html">Employment: ${openedState.stateText}</text>
+                                        <text type="html">Employment: ${WebUtilities.encodeHtml(openedState.stateText)}</text>
                                     </render-mode>
                                 </container>
                             </widgets>
@@ -917,7 +917,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${badgeStateColors[kioskBadge.state] || 'grey-8'}">${
                                                 WebUtilities.encodeHtml(kioskBadge.stateText)}</q-chip>]]></text>
                                             <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: "Badge: " + kioskBadge.stateText})}]]></text>
-                                            <text type="html">Badge: ${kioskBadge.stateText}</text>
+                                            <text type="html">Badge: ${WebUtilities.encodeHtml(kioskBadge.stateText)}</text>
                                         </render-mode>
                                         <!-- hemp: mr-boss:outline/EmployeeRecord#e7ytn -->
                                         <form-list name="BadgeFacts" list="badgeFacts" skip-form="true" paginate="false">

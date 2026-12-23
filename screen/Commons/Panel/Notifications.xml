@@ -239,7 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <render-mode><text type="qvt"><![CDATA[<q-item class="q-px-sm">
                         <q-item-section avatar style="min-width: 28px;"><q-icon name="sym_o_how_to_reg" color="info" size="xs"></q-icon></q-item-section>
                         <q-item-section><q-item-label lines="2">]]></text><text type="tui" template="false">[]</text></render-mode>
-                    <render-mode><text type="qvt"><![CDATA[<m-form action="${openAction}"><input type="hidden" name="notificationMessageId" value="${row.notificationMessageId}"><q-btn flat dense no-caps align="left" type="submit" padding="none" color="primary" class="full-width text-left"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
+                    <render-mode><text type="qvt"><![CDATA[<m-form action="${WebUtilities.encodeHtml(openAction)}"><input type="hidden" name="notificationMessageId" value="${WebUtilities.encodeHtml(row.notificationMessageId)}"><q-btn flat dense no-caps align="left" type="submit" padding="none" color="primary" class="full-width text-left"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
                     <label type="span" text="${row.titleText}"/>
                     <render-mode><text type="qvt"><![CDATA[</div></q-btn></m-form></q-item-label><q-item-label caption lines="2">]]></text><text type="tui" template="false">[]</text></render-mode>
                     <label type="span" text="${row.caption}"/>
@@ -309,7 +309,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <render-mode><text type="qvt"><![CDATA[</q-tooltip>]]></text><text type="tui" template="false">[]</text></render-mode>
                         </widgets></section>
                         <render-mode><text type="qvt"><![CDATA[</q-item-section><q-item-section><q-item-label lines="2" class="${row.unread ? 'text-weight-medium' : ''}">]]></text><text type="tui" template="false">[]</text></render-mode>
-                        <render-mode><text type="qvt"><![CDATA[<m-form action="${openAction}"><input type="hidden" name="notificationMessageId" value="${row.notificationMessageId}"><q-btn flat dense no-caps align="left" type="submit" padding="none" color="primary" class="full-width text-left"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <render-mode><text type="qvt"><![CDATA[<m-form action="${WebUtilities.encodeHtml(openAction)}"><input type="hidden" name="notificationMessageId" value="${WebUtilities.encodeHtml(row.notificationMessageId)}"><q-btn flat dense no-caps align="left" type="submit" padding="none" color="primary" class="full-width text-left"><div class="full-width text-left">]]></text><text type="tui" template="false">[]</text></render-mode>
                         <label type="span" text="${row.titleText}"/>
                         <render-mode><text type="qvt"><![CDATA[</div></q-btn></m-form></q-item-label><q-item-label caption lines="1">]]></text><text type="tui" template="false">[]</text></render-mode>
                         <label type="span" text="${row.caption}"/>

@@ -303,7 +303,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         WebUtilities.encodeHtml(count.physicalInventoryId)}</q-chip>]]></text>
                                     <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "CountKey", style: "strong",
                                         text: count.physicalInventoryId})}]]></text>
-                                    <text type="html">${count.physicalInventoryId}</text>
+                                    <text type="html">${WebUtilities.encodeHtml(count.physicalInventoryId)}</text>
                                 </render-mode>
                                 <label text="${count.countModeText} count: ${count.scopeText}" type="h5"/>
                             </container>

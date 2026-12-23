@@ -243,7 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <text type="qvt"><![CDATA[${vacancy ? '<q-chip dense square class="q-ma-none m-tonal text-' + (vacancyColors[vacancy] || 'grey-8') + '">' +
                                             WebUtilities.encodeHtml(vacancyText) + '</q-chip>' : ''}]]></text>
                                         <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: vacancyText || ""})}]]></text>
-                                        <text type="html">${vacancyText}</text>
+                                        <text type="html">${WebUtilities.encodeHtml(vacancyText)}</text>
                                     </render-mode>
                                 </default-field>
                             </field>

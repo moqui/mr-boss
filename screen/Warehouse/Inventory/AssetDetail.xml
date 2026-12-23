@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         WebUtilities.encodeHtml(assetId)}</q-chip>]]></text>
                                     <text type="tui"><![CDATA[${JSON.stringify({t: "text", id: "AssetKey", style: "strong",
                                         text: assetId})}]]></text>
-                                    <text type="html">${assetId}</text>
+                                    <text type="html">${WebUtilities.encodeHtml(assetId)}</text>
                                 </render-mode>
                                 <label text="${asset.assetName || asset.productName}" type="h5"/>
                             </container>

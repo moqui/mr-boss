@@ -69,13 +69,13 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                         <dashboard min-width="160">
                             <number-card title="Open cases" value="${customerDetail.openCaseCount}" size="sm"
-                                    icon="sym_o_support_agent" link="${sharedLinks['Customers/Customer360']}/ServiceCases?customerPartyId=${customerPartyId}"/>
+                                    icon="sym_o_support_agent" link="${sharedLinks['Customers/Customer360']}/ServiceCases?customerPartyId=${encodeURIComponent(customerPartyId)}"/>
                             <number-card title="Open orders" value="${customerDetail.openOrderCount}" size="sm"
-                                    icon="sym_o_receipt_long" link="${sharedLinks['Customers/Customer360']}/ServiceOrders?customerPartyId=${customerPartyId}"/>
+                                    icon="sym_o_receipt_long" link="${sharedLinks['Customers/Customer360']}/ServiceOrders?customerPartyId=${encodeURIComponent(customerPartyId)}"/>
                             <number-card title="Open invoices" value="${customerDetail.openInvoiceCount}" size="sm"
-                                    icon="sym_o_request_quote" link="${sharedLinks['Customers/Customer360']}/ServiceBilling?customerPartyId=${customerPartyId}"/>
+                                    icon="sym_o_request_quote" link="${sharedLinks['Customers/Customer360']}/ServiceBilling?customerPartyId=${encodeURIComponent(customerPartyId)}"/>
                             <number-card title="Held orders" value="${customerDetail.heldOrders.length}" size="sm"
-                                    icon="sym_o_pause_circle" link="${sharedLinks['Customers/Customer360']}/ServiceOrders?customerPartyId=${customerPartyId}"/>
+                                    icon="sym_o_pause_circle" link="${sharedLinks['Customers/Customer360']}/ServiceOrders?customerPartyId=${encodeURIComponent(customerPartyId)}"/>
                         </dashboard>
                         <subscreens-panel id="CustomerServiceCustomerTabs" type="tab"/>
                     </widgets>

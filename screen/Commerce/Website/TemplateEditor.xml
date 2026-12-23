@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <render-mode>
             <text type="qvue" location="component://mr-boss/screen/Commerce/Website/TemplateEditor.qvue" template="false"/>
             <text type="tui"><![CDATA[${JSON.stringify([{t:'dynamicContainer',id:'TemplateEditorTui',url:sri.buildUrl('../TemplateEditorTui').addParameters({themeId:themeId, path:path||null}).getUrlWithParams()}])}]]></text>
-            <text type="html,qvt"><![CDATA[<p><a href="TemplateEditorTui?themeId=${themeId}">Open the source as forms</a></p>]]></text>
+            <text type="html,qvt"><![CDATA[<p><a href="TemplateEditorTui?themeId=${encodeURIComponent(themeId)}">Open the source as forms</a></p>]]></text>
         </render-mode>
     </widgets>
 </screen>

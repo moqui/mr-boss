@@ -1049,7 +1049,7 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.commons.CalendarServices.get#EventAccessInfo" in-map="{workEffortId:workEffortId, need:'view'}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
             <service-call name="mantle.work.EventServices.respond#EventInvitation" out-map="answer" in-map="{workEffortId:workEffortId, response:response,
-                    message:message, eventUrl:'/qapps/Commons/Calendar/EventDetail?workEffortId=' + workEffortId}"/>
+                    message:message, eventUrl:'/qapps/Commons/Calendar/EventDetail?workEffortId=' + encodeURIComponent(workEffortId)}"/>
             <if condition="ec.message.hasError()"><return/></if>
             <set field="statusId" from="answer.statusId"/>
             <set field="resultMessage" from="ec.l10n.localize({accept: 'You accepted', tentative: 'You answered maybe', decline: 'You declined'}[String(response).toLowerCase()] || 'Answer saved')"/>

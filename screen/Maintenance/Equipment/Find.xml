@@ -304,7 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <text type="qvt"><![CDATA[${warrantyText ? '<q-chip dense square class="q-ma-none m-tonal text-' +
                                     warrantyColor + '">' + WebUtilities.encodeHtml(warrantyText) + '</q-chip>' : ''}]]></text>
                                 <text type="tui"><![CDATA[${JSON.stringify({t: "text", text: warrantyText || ""})}]]></text>
-                                <text type="html">${warrantyText || ''}</text>
+                                <text type="html">${WebUtilities.encodeHtml(warrantyText || '')}</text>
                             </render-mode>
                         </default-field>
                     </field>

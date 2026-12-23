@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <render-mode>
             <text type="qvue" location="component://mr-boss/screen/Products/Products/VariantBuilder.qvue" template="false"/>
             <text type="tui"><![CDATA[${JSON.stringify([{t:'dynamicContainer',id:'VariantBuilderTui',url:sri.buildUrl('../VariantBuilderTui').addParameters({productId:productId||null}).getUrlWithParams()}])}]]></text>
-            <text type="html,qvt"><![CDATA[<p><a href="${sri.buildUrl('../VariantBuilderTui').addParameters({productId:productId||null}).getUrlWithParams()}">Open variant setup and combination list</a></p>]]></text>
+            <text type="html,qvt"><![CDATA[<p><a href="${WebUtilities.encodeHtml(sri.buildUrl('../VariantBuilderTui').addParameters({productId:productId||null}).getUrlWithParams())}">Open variant setup and combination list</a></p>]]></text>
         </render-mode>
     </widgets>
 </screen>
