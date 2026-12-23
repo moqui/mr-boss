@@ -21,7 +21,7 @@ and not copied).
 | Gap | Not met today by BOSS's own code, or BOSS undoes what the framework meets. |
 | N/A | Does not apply to BOSS, with the reason. |
 
-Counts: 222 inherited, 53 met by BOSS, 4 configuration, 28 gaps, 38 not applicable, of 345. An inherited row whose
+Counts: 223 inherited, 53 met by BOSS, 4 configuration, 27 gaps, 38 not applicable, of 345. An inherited row whose
 framework status is a Gap is a gap for BOSS too.
 
 ## V1 Encoding and Sanitization
@@ -150,7 +150,7 @@ framework status is a Gap is a gap for BOSS too.
 | v5.0.0-5.3.3 | 3 | Unpacking ignores paths the user put in the archive | Inherited | framework: Framework ([V5](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V5-File-Handling.md)) | - |
 | v5.0.0-5.4.1 | 2 | Download name set by server in Content-Disposition | BOSS | the name is the stored row's or the server's (`screen/Shared/RecordFiles.xml:99` `out.fileName`, `screen/Commons/Files.xml:143`; prints `RFQ-<id>.pdf`, `mantle/order/Sourcing.js:602`); a request names a record or a path, never the file name | mr-boss `Commons/Files` "downloads: a file as it is, a picture inline, a folder and a selection as zips" |
 | v5.0.0-5.4.2 | 2 | Served file names encoded against header injection | BOSS | through `sendResourceResponse` (the framework's `attachment_disposition`); four print transitions write `filename="..."` of a server-made name from a record id, not encoded (`screen/Purchasing/Sourcing/QuoteComparison.xml:100`, `QuoteRequestDetail.xml:113`, `screen/Purchasing/Agreements/AgreementDetail.xml:174`, `screen/Shared/PriceListDetail.xml:69`) | V5FileHandling "v5.0.0-5.4.2: a record file's uploaded name cannot add a header or a parameter to its download" |
-| v5.0.0-5.4.3 | 2 | Untrusted files scanned for malware | Gap | only Commerce theme images and fonts are scanned (`pass@scanner-service`, `mantle/public/ThemeAuthoring.js:611`); record files, `/r` and `/s` uploads and expense receipts are not; the framework has no hook (SEC-BOS-144) | - |
+| v5.0.0-5.4.3 | 2 | Untrusted files scanned for malware | Inherited | framework: Configuration ([V5](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V5-File-Handling.md)): with `resource-facade/malware-scan@address` set, record files, `/r` and `/s` uploads, receipts, imports and mail are scanned as they come in, and a contact card's photo by `ContactDavServices.put#DavObject`; theme images and fonts by `pass@scanner-service` or the same scanner (`mantle/public/ThemeAuthoring.js` `assetBytes`) and refused with neither (SEC-BOS-144) | V5FileHandling "v5.0.0-5.4.3: a record's file and a visitor's upload that the malware scanner flags are refused, ordinary ones kept"; mr-mantle Dav (spec) "a card's photo that the malware scan refuses is left out, and the card is stored" |
 
 ## V6 Authentication
 
