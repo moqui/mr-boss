@@ -64,7 +64,8 @@ The tabs:
   entry of yours that is not invoiced can be removed.
 - **Files**: the task's files.
 - **Chatter**: notes, messages and activities on the task, its changes and the time logged on it; it sits beside the
-  overview on a wide screen. The buttons above it show only comments, changes or time, and your choice stays.
+  overview on a wide screen. The buttons above it show only comments, changes or time, and your choice stays. You can
+  send files with a note, quote a comment, copy a link to it, and react to another person's note.
 
 ### Who may change a task
 

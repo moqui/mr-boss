@@ -1083,6 +1083,14 @@ The filters are All, Comments (notes and messages), Changes, Time and, when the 
 `get#ChatterData` names them, and the user's choice is one preference for all work items (`ironstone.workitem.activity`).
 The commits are those of the repositories the reader may view (`WorkItemCommits.js`), the ones the Development part lists.
 
+A comment can be quoted: the reply opens with its text, without what it quoted itself and with its mentions as plain names, so
+nobody is told twice; the answer to a private note is private, quoted or not. **Copy link** gives the page's address with
+`entry=<the comment's id>`, which opens the timeline from that comment on; a comment that is gone and one the reader may not
+see get the same words, "That comment is not available". Others react to a note with the forum's five reactions, kept in the
+forum's `ForumReaction` (`react#RecordNote`): nobody is told of one, nobody reacts to their own note, and a client contact, who
+reads no notes, to none. Files sent with a comment are the note's own `RecordContent`, seen by who sees the note and deleted
+with it; a private note takes none, nor does a note of a confidential case.
+
 **What a user may open.** The closing rules' messages, the history, the notices and a save's conflicts name another work
 item only to a user who may open it. That is asked in the user's own scope, under the screens that open work items
 (`RecordReaders.js`, `WorkItems.js` `openable`), never under the grants of the screen the user is on: My Account, a

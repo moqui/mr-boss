@@ -87,7 +87,11 @@ the item to it, and **Unlink** removes the link, for those who may change the it
 The conversation shows each save of the item as one entry: who, when, and each thing it changed with its old
 and new value, the assignees, labels, links and plan items included; a note written in the same save is under its changes.
 Logged time and, when the project uses code, the commits linked to the item are there too. The buttons above it show only
-**Comments**, **Changes**, **Time** or **Commits**; your choice stays for every item. **Show the changes** opens the change of the
+**Comments**, **Changes**, **Time** or **Commits**; your choice stays for every item.
+
+**Attach files** under a note sends files with it; a private note takes none. In a comment's menu, **Quote** starts a reply
+with its text and **Copy link** copies an address that opens the item at that comment. The smile under another person's note
+adds a reaction: like, thanks, insightful, agree or laugh. Nobody gets a notice of one, and a second click takes yours off. **Show the changes** opens the change of the
 description line by line. A linked item, a parent or a project that you may not open is not named, and a client contact
 sees only the status changes.
 

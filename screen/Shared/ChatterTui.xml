@@ -98,10 +98,14 @@ along with this software (see the LICENSE.md file). If not, see
                     recordId: recordId, kinds: filter}).call()
                 if (!ec.message.hasError()) {
                     hasMore = out.hasMore === true
+                    const reactionLabels = Object.fromEntries(Array.from(data.reactionList || []).map((item) => [item.key, item.label]))
                     entryList = Array.from(out.entryList || []).map((entry) => ({dateText: entry.dateFull || entry.dateText || '',
                         authorName: entry.authorName || '', whatText: [entry.kindLabel, entry.title].filter((part) => part).join(': ')
                             + (entry.edited ? ' (' + L('edited') + ')' : ''),
-                        bodyText: [entry.changesHtml, entry.bodyHtml].filter((html) => html).map(textOf).join('\n')}))
+                        bodyText: [entry.changesHtml, entry.bodyHtml].filter((html) => html).map(textOf)
+                            .concat(entry.attachments.length ? [L('Files') + ': ' + entry.attachments.map((item) => item.name).join(', ')] : [])
+                            .concat(entry.reactions.length ? [entry.reactions.map((item) => (reactionLabels[item.key] || item.key) + ' ' + item.count).join(' · ')] : [])
+                            .join('\n')}))
                 }
             }
         }

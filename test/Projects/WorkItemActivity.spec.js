@@ -1,6 +1,6 @@
 // The activity of a work item in its Chatter (service/ironstone/shared/ChatterServices.xml, Mantle's get#RecordTimeline;
-// design-projects.md §5): a save's changes and its note as one entry, the filters, and the commits of the repositories the
-// reader may view. Authorization stays on.
+// design-projects.md §5): a save's changes and its note as one entry, the filters, the commits of the repositories the reader
+// may view, and a comment's files, reactions and link. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItemActivity
 const {post, sys, as, one, all, itemOfNobody} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const WORK = "mantle.work.effort.WorkEffort"
@@ -155,5 +155,80 @@ feature("the filters of a work item: comments, changes, time and commits, as the
         terminal.output.includes("Priority: 2 → 3")
         !terminal.output.includes("BOSS_TEST alone")
         /ChatterTui\?[^"]*kinds=commits/.test(terminal.output)
+    }
+})
+
+feature("a comment has its files and others' reactions, and a link opens the timeline at it", {
+    when() {
+        const entryOf = (id, more) => Array.from(timeline(made.item, more).entryList).find(entry => entry.communicationEventId === id)
+        const log = (body, more) => post("Chatter/logNote", {...recordOf(made.item), body, ...more})
+        const id = log("<p>BOSS_TEST the plan</p>", {
+            contentFile: [uploadedFile("plan.txt", "The plan"), uploadedFile("costs.txt", "The costs")]
+        }).json.communicationEventId
+        const privateId = log("<p>BOSS_TEST hush</p>", {isPrivate: "true"}).json.communicationEventId
+        const latest = log("<p>BOSS_TEST the last</p>").json.communicationEventId
+        const attachment = communicationEventContentId =>
+            post("Chatter/attachment", {...recordOf(made.item), communicationEventContentId}, "get")
+        const react = (communicationEventId, reactionKey, on) =>
+            post("Chatter/react", {...recordOf(made.item), communicationEventId, reactionKey, on})
+        const own = react(id, "like", "true").errors
+        const joe = as("joe.developer", () => {
+            for (const key of ["thanks", "like", "laugh"]) react(id, key, "true")
+            react(id, "laugh", "false")
+            const {attachments, reactions, canReact} = entryOf(id)
+            return {
+                attachments: attachments.map(item => [item.name, attachment(item.id).output]),
+                reactions,
+                canReact,
+                hush: react(privateId, "like", "true").errors.replace(privateId, ""),
+                none: react("BOSS_TEST_NONE", "like", "true").errors.replace("BOSS_TEST_NONE", ""),
+                // a link to a comment he may not read, and to one there never was
+                links: [privateId, "BOSS_TEST_NONE"].map(entry => {
+                    const {entryKey, entryMessage, entryList} = timeline(made.item, {entry})
+                    return [entryKey, entryMessage, entryList[0].communicationEventId === latest]
+                })
+            }
+        })
+        const linked = timeline(made.item, {entry: id, kinds: "time", pageSize: 2})
+        const after = timeline(made.item, {beforeDate: linked.nextBeforeDate, seenKeys: linked.nextSeenKeys.join()})
+        const seen = entryOf(id)
+        const deleted = post("Chatter/deleteEntry", {...recordOf(made.item), communicationEventId: id}).json.deleted
+        return {
+            own,
+            joe,
+            linked: [linked.entryKey, linked.entryList[0].key, linked.entryMessage],
+            id,
+            repeated: after.entryList.some(entry => linked.entryList.some(before => before.key === entry.key)),
+            seen: {reactions: seen.reactions, canReact: seen.canReact},
+            deleted,
+            left: all("mantle.forum.ForumReaction", {communicationEventId: id}).length
+        }
+    },
+    then({own, joe, linked, id, repeated, seen, deleted, left}) {
+        own.includes("your own note")
+        joe.attachments ==
+            [
+                ["plan.txt", "The plan"],
+                ["costs.txt", "The costs"]
+            ]
+        joe.reactions ==
+            [
+                {key: "like", count: 1, isMine: true, names: "Joe Developer"},
+                {key: "thanks", count: 1, isMine: true, names: "Joe Developer"}
+            ]
+        joe.canReact == true
+        joe.hush == joe.none
+        joe.hush.includes("not found")
+        joe.links ==
+            [
+                [null, "That comment is not available", true],
+                [null, "That comment is not available", true]
+            ]
+        linked == ["ce-" + id, "ce-" + id, null]
+        repeated == false
+        seen.reactions.map(item => item.isMine) == [false, false]
+        seen.canReact == false
+        deleted == true
+        left == 0
     }
 })
