@@ -636,7 +636,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (rollup.pointsText) factsHtml += fact('Points', enc(rollup.pointsText), '')
                 if (plans.sprint) {
                     const sprintUrl = sri.buildUrl('../SprintDetail').addParameters({workEffortId: plans.sprint.workEffortId}).getUrlWithParams()
-                    factsHtml += fact('Sprint', '<a href="' + enc(sprintUrl) + '" @click.prevent="$root.setUrl(\'' + enc(sprintUrl) + '\')">' + enc(plans.sprint.name) + '</a>', '')
+                    factsHtml += fact('Sprint', '<a href="' + enc(sprintUrl) + '" @click.prevent="$root.setUrl(\'' + WebUtilities.encodeHtmlJsSafe(sprintUrl) + '\')">' + enc(plans.sprint.name) + '</a>', '')
                 }
                 for (const [key, label] of [['milestone', 'Milestone'], ['release', 'Release']])
                     if (plans[key]) factsHtml += fact(label, enc(plans[key].name), '')
@@ -655,7 +655,7 @@ along with this software (see the LICENSE.md file). If not, see
             tabsHtml = '<q-tabs dense no-caps inline-label narrow-indicator outside-arrows mobile-arrows align="left" active-color="primary" indicator-color="primary"'
                     + ' class="text-grey-8 m-task-tabs" model-value="' + enc(tab) + '">' + tabs.map(([key, label]) => {
                         const cls = key === 'chatter' && tab !== 'chatter' ? ' class="lt-lg"' : ''
-                        return '<q-tab name="' + key + '" label="' + enc(L(label)) + '"' + cls + ' data-tab="' + key + '" @click="$root.setUrl(\'' + enc(base + '&tab=' + key) + '\')"></q-tab>'
+                        return '<q-tab name="' + key + '" label="' + enc(L(label)) + '"' + cls + ' data-tab="' + key + '" @click="$root.setUrl(\'' + WebUtilities.encodeHtmlJsSafe(base + '&tab=' + key) + '\')"></q-tab>'
                     }).join('') + '</q-tabs><q-separator class="q-mb-sm"></q-separator>'
             // the tabs in the terminal: links to this screen with the tab
             tabsTui = {t: 'row', id: 'TaskTabs', c: tabs.map(([key, label]) => ({t: 'link', id: 'TaskTab_' + key, text: key === tab ? '[' + L(label) + ']' : L(label),
@@ -687,7 +687,7 @@ along with this software (see the LICENSE.md file). If not, see
                 typeIcon = extra.typeIcon || 'sym_o_task_alt'
                 breadcrumbList = extra.breadcrumbList || []
                 breadcrumbHtml = '<div class="row items-center q-gutter-x-xs text-caption m-workitem-path">' + breadcrumbList.map((crumb, i) =>
-                        (i ? '<q-icon name="sym_o_chevron_right" size="xs" class="m-muted"></q-icon>' : '') + '<a href="' + enc(crumb.url) + '" @click.prevent="$root.setUrl(\'' + enc(crumb.url) + '\')">'
+                        (i ? '<q-icon name="sym_o_chevron_right" size="xs" class="m-muted"></q-icon>' : '') + '<a href="' + enc(crumb.url) + '" @click.prevent="$root.setUrl(\'' + WebUtilities.encodeHtmlJsSafe(crumb.url) + '\')">'
                         + enc(crumb.label) + '</a>').join('') + '</div>'
                 labelList = extra.labelList || []
                 relationList = extra.relationList || []

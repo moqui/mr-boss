@@ -15,6 +15,8 @@ const yesNo = value => (value === "Y" ? "Yes" : value === "N" ? "No" : "")
 const number = value => (value == null ? "" : String(Number(String(value))))
 // a party's name, another user's personal contact by its ID (EntityLib partyName)
 const partyName = partyId => lib.partyName(partyId)
+// the request categories purposes are: one an organization owns is a queue of its Customer Service, changed there
+const purposes = () => find("mantle.request.RequestCategory").condition("ownerPartyId", "is-null", null)
 function settingsScope(write = false) {
     const userScope = purchasing.required()
     if (!userScope.capabilities.settings) denied("PERMISSION_DENIED", ec.l10n.localize("Purchasing settings are not available"))
@@ -149,7 +151,7 @@ function settings(p) {
             area: ec.l10n.localize("Request purposes"),
             description: ec.l10n.localize("The purposes a purchase request is filed under, with who handles them"),
             effectiveText: ec.resource.expand("${count} purposes", "", {
-                count: String(find("mantle.request.RequestCategory").count())
+                count: String(purposes().count())
             }),
             owner: ec.l10n.localize("Purchasing"),
             url: null
@@ -186,7 +188,7 @@ function settings(p) {
         organizationName: partyName(organizationPartyId),
         settingsRows,
         dependencyRows: dependencies(organizationPartyId, at),
-        purposeRows: Array.from(find("mantle.request.RequestCategory").orderBy("description").limit(200).list()).map(row =>
+        purposeRows: Array.from(purposes().orderBy("description").limit(200).list()).map(row =>
             Object.assign(lib.map(row), {
                 parentText: row.parentCategoryId
                     ? one("mantle.request.RequestCategory", {requestCategoryId: row.parentCategoryId})?.description ||
@@ -213,14 +215,14 @@ function settings(p) {
 }
 
 // store#RequestPurpose: a new purchase request purpose or a change of one (RequestCategory), with its parent and the party
-// responsible for its requests.
+// responsible for its requests. Not a queue of Customer Service (purposes).
 function storeRequestPurpose(p) {
     settingsScope(true)
     const description = String(p.description || "").trim()
     if (!description) denied("PURPOSE_INVALID", ec.l10n.localize("Give the purpose a name"))
     if (!blank(p.parentCategoryId)) {
         if (
-            !one("mantle.request.RequestCategory", {requestCategoryId: p.parentCategoryId}) ||
+            !purposes().condition("requestCategoryId", p.parentCategoryId).count() ||
             p.parentCategoryId === p.requestCategoryId
         )
             denied("PURPOSE_INVALID", ec.l10n.localize("Choose another purpose as the parent"))
@@ -234,7 +236,7 @@ function storeRequestPurpose(p) {
     }
     if (blank(p.requestCategoryId))
         return {requestCategoryId: call("create#mantle.request.RequestCategory", values).requestCategoryId}
-    if (!one("mantle.request.RequestCategory", {requestCategoryId: p.requestCategoryId}))
+    if (!purposes().condition("requestCategoryId", p.requestCategoryId).count())
         denied("PURPOSE_INVALID", "Purpose " + p.requestCategoryId + " is not available")
     call("update#mantle.request.RequestCategory", Object.assign({requestCategoryId: p.requestCategoryId}, values))
     return {requestCategoryId: p.requestCategoryId}
