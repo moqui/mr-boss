@@ -67,6 +67,9 @@ const gatewayReasonMessages = {
     GATEWAY_OUTCOME_UNKNOWN: ec.l10n.localize(
         "The gateway's answer to the last operation is not known. Nothing more is sent until it is."
     ),
+    GATEWAY_OUTCOME_PENDING: ec.l10n.localize(
+        "The gateway has not decided the last operation yet. Nothing more is sent until it does."
+    ),
     GATEWAY_ACTION_UNAVAILABLE: ec.l10n.localize("No gateway action is available for this payment in its status.")
 }
 // The state actions of a payment, in the order of its flow; cancel and void end it.
@@ -350,7 +353,7 @@ function detailContext(parameters) {
     const isTransfer = payment.cashDirection === "transfer"
     const sourceVersion = result.sourceVersion || null
     const gatewayList = array(result.gatewayActions?.actionList)
-    const lostOperation = result.gatewayActions?.lostOperation || null
+    const openOperation = result.gatewayActions?.openOperation || null
     const gatewayPrimary = ["authorize", "capture"].find(action => gatewayList.includes(action)) || null
     const statePrimary = gatewayPrimary
         ? null
@@ -451,12 +454,17 @@ function detailContext(parameters) {
         gatewayActions: result.gatewayActions || {},
         canReadGateway: cap.canReadGateway === true,
         canGatewayLookup: cap.canGatewayLookup === true,
-        lostOperation: lostOperation
-            ? Object.assign(policy.display(lostOperation), {currencyUomId: lostOperation.amountUomId || currency})
+        openOperation: openOperation
+            ? Object.assign(policy.display(openOperation), {currencyUomId: openOperation.amountUomId || currency})
             : null,
-        // the operation as it is recorded by hand, at a gateway with no lookup
+        // the operation as it is recorded by hand, where asking the gateway does not tell
         canRecordGatewayOutcome: cap.canRecordGatewayOutcome === true,
-        outcomeValue: {organizationPartyId, paymentId, sentDate: lostOperation ? String(Number(lostOperation.sentDate)) : ""},
+        outcomeValue: {
+            organizationPartyId,
+            paymentId,
+            sentDate: openOperation ? String(Number(openOperation.sentDate)) : "",
+            referenceNum: openOperation?.referenceNum || ""
+        },
         gatewayReasonRows: result.gatewayActions?.reasonCode
             ? [{message: gatewayReasonMessages[result.gatewayActions.reasonCode] || ec.l10n.localize("Gateway actions are unavailable.")}]
             : [],

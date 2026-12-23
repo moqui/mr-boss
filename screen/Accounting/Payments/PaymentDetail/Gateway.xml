@@ -13,9 +13,9 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- PaymentDetail's Gateway tab: the payment's gateway, each answer it gave, and Check with the gateway, which settles a
-    pending answer (mantle.account.PaymentServices.lookup#PaymentGatewayDetails). Where the gateway has no lookup, Record the
-    outcome settles an operation whose answer is not known (record#PaymentGatewayOutcome). The gateway actions are in the payment
-    header. It reads the payment when the client loads the tab alone. -->
+    pending answer (mantle.account.PaymentServices.lookup#PaymentGatewayDetails). Where the gateway has no lookup, or a day after the
+    send still cannot tell, Record the outcome settles the operation (record#PaymentGatewayOutcome). The gateway actions are in the
+    payment header. It reads the payment when the client loads the tab alone. -->
 <!-- hemp: mr-boss:outline/PaymentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 width="560"
                                 type="default"
                                 condition="financePayment.canRecordGatewayOutcome">
-                            <label text="Look the operation up at the gateway first: this gateway cannot be asked from here. The payment changes as if it had answered."
+                            <label text="Look the operation up in the gateway's own pages first. The payment changes as if the gateway had answered."
                                     type="p"/>
                             <!-- hemp: mr-boss:outline/PaymentRecord#eq0ya -->
                             <form-single name="RecordGatewayOutcome" transition="recordGatewayOutcome" map="financePayment.outcomeValue">
@@ -79,13 +79,13 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="outcome">
                                     <default-field title="The gateway">
                                         <radio>
-                                            <option key="done" text="Did it"/>
-                                            <option key="notDone" text="Did not do it"/>
+                                            <option key="done" text="Approved it"/>
+                                            <option key="notDone" text="Did not approve it"/>
                                         </radio>
                                     </default-field>
                                 </field>
                                 <field name="referenceNum">
-                                    <default-field title="Gateway reference" tooltip="Needed for an authorization the gateway did">
+                                    <default-field title="Gateway reference" tooltip="Needed for an authorization the gateway approved">
                                         <text-line/>
                                     </default-field>
                                 </field>
@@ -121,9 +121,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${gatewayReason.message}" type="p" style="m-muted"/>
                             </widgets>
                         </section-iterate>
-                        <section name="GatewayLostOperation" condition="financePayment.lostOperation">
+                        <section name="GatewayOpenOperation" condition="financePayment.openOperation">
                             <widgets>
-                                <form-single name="LostGatewayOperation" map="financePayment.lostOperation">
+                                <form-single name="OpenGatewayOperation" map="financePayment.openOperation">
                                     <field name="paymentOperationEnumId">
                                         <default-field title="Sent, not answered">
                                             <display-entity entity-name="moqui.basic.Enumeration"/>

@@ -246,7 +246,44 @@ feature("the outcome of an authorization that was not answered is recorded on th
         recorded.errors == []
         after.statusId == "PmntAuthorized"
         after.canRecordGatewayOutcome == false
-        after.lostOperation == null
+        after.openOperation == null
+    }
+})
+
+feature("a payment held for review is asked of its gateway, and recorded by hand once a lookup a day later could not tell", {
+    when() {
+        const paymentId = promised("40")
+        const {paymentGatewayResponseId} = app.call("create#mantle.account.method.PaymentGatewayResponse", {
+            paymentGatewayConfigId: gatewayId,
+            paymentOperationEnumId: "PgoAuthorize",
+            paymentId,
+            referenceNum: "BOSS-HELD",
+            transactionDate: new Date(Date.now() - 90000000)
+        })
+        const read = () =>
+            app.asUser(
+                "finance.treasury",
+                () =>
+                    app.call("ironstone.accounting.PaymentScreenServices.get#PaymentContext", {
+                        organizationPartyId: org,
+                        paymentId
+                    }).financePayment
+            )
+        const held = read()
+        app.call("update#mantle.account.method.PaymentGatewayResponse", {
+            paymentGatewayResponseId,
+            lookupDate: ec.user.nowTimestamp
+        })
+        return {held, asked: read()}
+    },
+    then({held, asked}) {
+        held.gatewayReasonRows[0].message.includes("has not decided the last operation yet")
+        held.gatewayActionRows.length == 0
+        held.canGatewayLookup == true
+        held.canRecordGatewayOutcome == false
+        asked.canGatewayLookup == true
+        asked.canRecordGatewayOutcome == true
+        asked.outcomeValue.referenceNum == "BOSS-HELD"
     }
 })
 
