@@ -22,8 +22,8 @@ Admin never sets or shows a password, factor secret or recovery code.
      password stays valid);
    - a lost or replaced authenticator: Reset on that factor (the user enrols a new one at the next sign-in);
    - too many failed sign-ins: Release sign-in lock;
-   - a lost device: Sign out on its session, or Revoke all access (sessions, keys, app passwords, SSH keys and phones;
-     the account stays enabled).
+   - a lost device: Sign out on its session, or Revoke all access (sessions, keys, app passwords, SSH keys, phones,
+     mesh radios and the links the user made; the account stays enabled).
 4. A disabled or ended account is restored through its lifecycle, not here; allowed IPs are on the Account box.
 
 ## After
