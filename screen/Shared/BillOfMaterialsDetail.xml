@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.products.MethodServices.get#MethodContext" in-map="context" out-map="context" />
     </always-actions>
     <!-- hemp: mr-boss:outline/BillOfMaterials#edhmu -->
-    <transition name="saveHeader">
+    <transition name="saveHeader" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#Bom" in-map="context" out-map="saved" />
             <if condition="saved.productBomId">
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/BillOfMaterials#edhmu -->
-    <transition name="importLegacy">
+    <transition name="importLegacy" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.import#LegacyBom" in-map="context" out-map="saved" />
             <if condition="saved.productBomId">
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/BillOfMaterials#e3ezj -->
-    <transition name="release">
+    <transition name="release" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.release#BomDraft" in-map="context" />
         </actions>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/BillOfMaterials#e3ezj -->
-    <transition name="validate">
+    <transition name="validate" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.validate#BomDraft" in-map="context" out-map="checked" />
             <script>if(checked.valid)ec.message.addMessage('Draft checks passed');else for(const f of checked.findings||[])ec.message.addError(f.recordId+': '+f.message)</script>
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Manufacturing P2: a method engineer without release authority asks the approvers to release the draft; its checks
         run first, and a draft that fails them is answered with its findings -->
     <!-- hemp: mr-boss:outline/BillOfMaterials#e3ezj -->
-    <transition name="requestRelease">
+    <transition name="requestRelease" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.request#BomRelease" in-map="context" out-map="requested" />
             <script>if(requested.notified)ec.message.addMessage('Release requested from the method approvers');else if(requested.valid)ec.message.addMessage(requested.message||'Nothing is waiting to be released');else for(const f of requested.findings||[])ec.message.addMessage(f.recordId+': '+f.message,'warning')</script>

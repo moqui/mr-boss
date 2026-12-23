@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     once placed is an order, on the sales order page (SalesOrderRecord.xml). -->
 <!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/QuoteInSales -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="salesChoices" read-only="true">
+    <transition name="salesChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.sales.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:(term || null), selected:(selected || null),

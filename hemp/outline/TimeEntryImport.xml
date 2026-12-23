@@ -26,8 +26,8 @@ along with this software (see the LICENSE.md file). If not, see
                 weeks one approves</interaction>
             <link type="designs" ref="story/BringInRecords#abxhe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Source.xml#TimeImportSource"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Source.xml#saveSource:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Source.xml#template:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Source.xml#saveSource:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Source.xml#template:get"/>
         </element>
         <element id="eh81e" kind="table" label="Preview">
             <shows>which columns are read and which are not, and what becomes of each of the first fifty rows</shows>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/BringInRecords#a0m0h"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Preview.xml#TimeImportPreviewRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Preview.xml#TimeImportPreviewConfirm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Preview.xml#confirmPreview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Preview.xml#confirmPreview:post"/>
         </element>
         <element id="e3uml" kind="table" label="Result">
             <response>hours that are there already are left out</response>
@@ -46,8 +46,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Result.xml#TimeImportCounts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Result.xml#TimeImportFailures"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Result.xml#TimeImportWarnings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Result.xml#runImport:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Result.xml#failuresCsv:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Result.xml#runImport:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Result.xml#failuresCsv:post"/>
         </element>
     </section>
 </screen-outline>

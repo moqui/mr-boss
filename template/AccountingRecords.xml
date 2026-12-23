@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/AccountingRecords mr-boss:outline/OrderRecord mr-boss:outline/ReturnRecord mr-boss:outline/ShipmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="invoiceFromSource">
+    <transition name="invoiceFromSource" method="post">
         <actions>
             <!-- the Accounting context only: another app's mount of the shared screen has no such action -->
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="uploadOrderBill">
+    <transition name="uploadOrderBill" method="post">
         <actions>
             <!-- the Accounting context only: another app's mount of the shared screen has no such action -->
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="settleReturn">
+    <transition name="settleReturn" method="post">
         <actions>
             <!-- the Accounting context only: another app's mount of the shared screen has no such action -->
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="organizationPartyId"/>
         </error-response>
     </transition>
-    <transition name="issueSupplierLink">
+    <transition name="issueSupplierLink" method="post">
         <actions>
             <!-- the Accounting context only: another app's mount of the shared screen has no such action -->
             <script>if (appRoot !== 'Accounting') throw new Error('This action is not available in ' + appRoot)</script>

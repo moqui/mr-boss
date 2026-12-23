@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Expense claim" default-menu-include="false">
     <parameter name="invoiceId"/>
     <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
-    <transition name="saveHeader">
+    <transition name="saveHeader" method="post">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.store#Claim"
                     in-map="{invoiceId:invoiceId, purpose:(purpose ?? ''), workEffortId:(workEffortId ?? null),
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="invoiceId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
-    <transition name="saveLine">
+    <transition name="saveLine" method="post">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.store#ClaimItem"
                     in-map="{invoiceId:invoiceId, invoiceItemSeqId:(invoiceItemSeqId || null), itemTypeEnumId:(itemTypeEnumId || null),
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="invoiceId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
-    <transition name="removeLine">
+    <transition name="removeLine" method="post">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.store#ClaimItem"
                     in-map="{invoiceId:invoiceId, invoiceItemSeqId:invoiceItemSeqId, remove:true}"/>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         in the session for the next render of this claim (peopleReceiptProposal), read once there, so what the receipt says never
         rides in the page's address, the browser's history or the access log. -->
     <!-- hemp: mr-boss:outline/ExpenseClaims#ez2au -->
-    <transition name="readReceipt">
+    <transition name="readReceipt" method="post">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.read#Receipt" out-map="read"
                     in-map="{invoiceId:invoiceId, invoiceItemSeqId:(invoiceItemSeqId || null), receiptText:(receiptText || null)}"/>
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="invoiceId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/ExpenseClaims#emk0c -->
-    <transition name="submitClaim">
+    <transition name="submitClaim" method="post">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.submit#Claim" out-map="submitted" in-map="{invoiceId:invoiceId}"/>
             <if condition="!ec.message.hasError() &amp;&amp; submitted">
@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a decision, return, refusal, withdrawal or cancellation: Mantle checks who decides and the revision again -->
     <!-- hemp: mr-boss:outline/ExpenseClaims#emk0c mr-boss:outline/ExpenseClaims#er19j -->
-    <transition name="decide">
+    <transition name="decide" method="post">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.decide#Claim" out-map="decided"
                     in-map="{invoiceId:invoiceId, decision:(decision || null), reason:(reason || null), recordRevision:(recordRevision || null)}"/>
@@ -113,7 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a receipt, sent to a reader of the claim (get#ClaimReceipt checks) -->
     <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
-    <transition name="receipt" read-only="true">
+    <transition name="receipt" method="get" read-only="true">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.get#ClaimReceipt" out-map="receiptFile"
                     in-map="{invoiceId:invoiceId, invoiceContentId:invoiceContentId}"/>
@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the evidence bundle (design §15): the claim's PDF and its receipts in a zip, for a reader of the claim -->
     <!-- hemp: mr-boss:outline/ExpenseClaims#eue1e -->
-    <transition name="evidence" read-only="true">
+    <transition name="evidence" method="get" read-only="true">
         <actions>
             <set field="bundle" from="ec.resource.script('component://mr-boss/service/ironstone/people/Expenses.js').evidence(invoiceId)"/>
             <script>if (!ec.message.hasError() &amp;&amp; bundle) ec.web.sendResourceResponse(bundle.location, false, bundle.fileName)</script>

@@ -25,11 +25,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Service defaults" default-menu-index="6">
     <parameter name="organizationPartyId"/>
-    <transition name="chooseOrganization">
+    <transition name="chooseOrganization" method="get">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/ServiceSettings#evtm7 -->
-    <transition name="saveDefaults">
+    <transition name="saveDefaults" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceDefaults"
                     in-map="{organizationPartyId:organizationPartyId, defaultCategoryId:(defaultCategoryId || null),
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P13: the feedback delivery policy from a date, or ended -->
     <!-- hemp: mr-boss:outline/ServiceSettings#eq9kn -->
-    <transition name="saveFeedbackPolicy">
+    <transition name="saveFeedbackPolicy" method="post">
         <actions>
             <service-call name="mantle.request.CaseFeedbackServices.save#InvitationPolicy"
                     in-map="{organizationPartyId:organizationPartyId, formId:formId, requestTypeEnumIds:(requestTypeEnumIds || null),
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ServiceSettings#eq9kn -->
-    <transition name="endFeedbackPolicy">
+    <transition name="endFeedbackPolicy" method="post">
         <actions>
             <service-call name="mantle.request.CaseFeedbackServices.save#InvitationPolicy"
                     in-map="{organizationPartyId:organizationPartyId, end:true, changeReason:(changeReason || null)}"/>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P15: the Support mount's settings (its queues, case types and knowledge spaces) from a date -->
     <!-- hemp: mr-boss:outline/ServiceSettings#edi6n -->
-    <transition name="saveSupportMount">
+    <transition name="saveSupportMount" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#SupportAppSetting"
                     in-map="{organizationPartyId:organizationPartyId, queueIds:(supportQueueIds || null),

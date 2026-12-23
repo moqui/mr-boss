@@ -24,9 +24,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#RepositoryGeneral"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#RepositoryProjects"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#LinkProject"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#saveGeneral:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#linkProject:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#unlinkProject:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#saveGeneral:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#linkProject:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#unlinkProject:post"/>
         </element>
         <element id="e7rdu" kind="table" label="Branch rules">
             <interaction>for a branch, who may push to it, how many approvals and which checks a merge
@@ -37,8 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#BranchRules"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#NewRule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#EditRule"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#storeRule:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#deleteRule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#storeRule:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#deleteRule:post"/>
         </element>
         <element id="etjpp" kind="table" label="Webhooks">
             <shows>another system that is told of pushes and merge requests, and what became of each message</shows>
@@ -47,9 +47,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#WebhookDeliveries"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#NewWebhook"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#EditWebhook"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#storeWebhook:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#deleteWebhook:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#testWebhook:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#storeWebhook:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#deleteWebhook:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#testWebhook:post"/>
         </element>
         <element id="ebg77" kind="form" label="Large files, Mirror, Storage, Export and import">
             <response>mirror, storage, export and import are for administrators</response>
@@ -59,19 +59,19 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#MirrorSource"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#ExportRepository"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#ImportRepository"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#setupLfs:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#saveMirror:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#fetchNow:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#collect:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#checkStorage:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#exportRepository:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#importRepository:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#setupLfs:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#saveMirror:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#fetchNow:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#collect:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#checkStorage:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#exportRepository:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#importRepository:post"/>
         </element>
         <element id="ezz3f" kind="button" label="Archive, Unarchive">
             <response>an archived repository can only be read, and its open merge requests are closed</response>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#archive:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#unarchive:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#archive:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/RepositoryDetail/Settings.xml#unarchive:post"/>
         </element>
     </section>
 </screen-outline>

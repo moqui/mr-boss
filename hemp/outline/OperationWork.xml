@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="e5qco" kind="form" label="Scan">
             <link type="designs" ref="story/RunShopFloor#azku2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#OperationScan"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#openScanned:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#openScanned:post"/>
         </element>
         <element id="enuo5" kind="table" label="Start checks">
             <shows>whether the work order runs, the operation before it is far enough, quality is passed, material
@@ -35,8 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#StartForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#StopTimerForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#startOperation:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#stopTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#startOperation:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#stopTimer:post"/>
         </element>
         <element id="e5h3m" kind="form" label="Override start checks">
             <interaction>a reason, who asked for it, and whether the instructions may be left unread</interaction>
@@ -44,14 +44,14 @@ along with this software (see the LICENSE.md file). If not, see
                 their own work unless the settings allow it</response>
             <link type="designs" ref="story/RunShopFloor#adzdc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#OverrideForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#overrideStart:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#overrideStart:post"/>
         </element>
         <element id="ejrju" kind="form" label="Pause">
             <interaction>a reason, and whether the timer stops</interaction>
             <response>if the whole line stopped, the stop is reported next</response>
             <link type="designs" ref="story/RunShopFloor#a4ii1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#PauseForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#pauseOperation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#pauseOperation:post"/>
         </element>
         <element id="ei0dw" kind="form" label="Complete">
             <interaction>good, waiting for inspection, lost, scrapped and rework, with the reason; for the last
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MakeProducts#ab4bj"/>
             <link type="designs" ref="mr-mantle:story/MakeProducts#alshp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#CompleteForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#completeOperation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#completeOperation:post"/>
         </element>
         <element id="et5uy" kind="table" label="Machine runtime">
             <shows>the hours of the machine, apart from those of people</shows>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#MachineForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#MachineIntervalForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#MachineRuntimeList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#machineRuntime:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#machineRuntime:post"/>
         </element>
         <element id="ec9m1" kind="table" label="Material of this operation">
             <link type="designs" ref="mr-mantle:story/MakeProducts#axy6b"/>

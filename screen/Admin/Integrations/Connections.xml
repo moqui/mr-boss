@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="pageIndex"/>
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>

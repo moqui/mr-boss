@@ -43,9 +43,9 @@ along with this software (see the LICENSE.md file). If not, see
         <subscreens-item name="MergeRequests" location="component://mr-boss/screen/Projects/Code/MergeRequests.xml" menu-title="Merge requests" menu-index="5"/>
     </subscreens>
 
-    <transition name="repositories"><default-response url="../Repositories"/></transition>
-    <transition name="compare"><default-response url="../Compare"/></transition>
-    <transition name="gitAccess"><default-response url="../GitAccess"/></transition>
+    <transition name="repositories" method="get"><default-response url="../Repositories"/></transition>
+    <transition name="compare" method="get"><default-response url="../Compare"/></transition>
+    <transition name="gitAccess" method="get"><default-response url="../GitAccess"/></transition>
 
     <actions>
         <script><![CDATA[

@@ -8,7 +8,7 @@
 // run took it out) are set on every run; a room, its Inbox threads or a mail account is made only when missing.
 // Not demo data: no production load reaches it. The server half of the walk (each of its two servers):
 //     moqui test ... mr-boss --acceptance --spec MobileAndroidFixtures --serve ...
-const PASSWORD = "Md6Droid1!!"
+const PASSWORD = "Willow-quartz-45!"
 const PHONE = "md6.droid"
 const PEER = "md6.peer"
 const CODES = Array.from({length: 12}, (_, i) => String(70610001 + i))

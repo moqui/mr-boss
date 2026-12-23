@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     rfqDecline (with the requester told at the previewed address). A screen includes each transition it uses by name. -->
 <!-- hemp: mr-boss:outline/SalesQuoteRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="createQuoteRequest">
+    <transition name="createQuoteRequest" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.create#QuoteRequest" out-map="created"
                     in-map="{organizationPartyId:(organizationPartyId || null), customerPartyId:(customerPartyId || null),
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="rfqChoices" read-only="true">
+    <transition name="rfqChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.sales.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:(term || null), selected:(selected || null),
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="rfqStoreItem">
+    <transition name="rfqStoreItem" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.store#QuoteRequestItem"
                     in-map="{requestId:requestId, requestRevision:requestRevision, requestItemSeqId:(requestItemSeqId || null),
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."><parameter name="requestId"/></error-response>
     </transition>
-    <transition name="rfqUpdate">
+    <transition name="rfqUpdate" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.update#QuoteRequest"
                     in-map="{requestId:requestId, requestRevision:requestRevision, requestName:(requestName || null),
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."><parameter name="requestId"/></error-response>
     </transition>
-    <transition name="rfqCreateQuote">
+    <transition name="rfqCreateQuote" method="post">
         <actions>
             <set field="chosenIds" from="requestItemSeqIdList == null ? [] : (Array.isArray(requestItemSeqIdList) ? requestItemSeqIdList
                     : String(requestItemSeqIdList).split(',')).map(id =&gt; String(id).trim()).filter(Boolean)"/>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."><parameter name="requestId"/></error-response>
     </transition>
-    <transition name="rfqDecline">
+    <transition name="rfqDecline" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.decline#QuoteRequest" out-map="declined"
                     in-map="{requestId:requestId, requestRevision:requestRevision, reason:(reason || null), notify:(notify || null),

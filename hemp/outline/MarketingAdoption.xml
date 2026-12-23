@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
                 that changed in the meantime is refused and says so</response>
             <link type="designs" ref="story/PlanMarketing#acvtv"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Settings/Adoption.xml#AdoptionRecords"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Settings/Adoption.xml#adopt:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Settings/Adoption.xml#adopt:post"/>
         </element>
     </section>
 </screen-outline>

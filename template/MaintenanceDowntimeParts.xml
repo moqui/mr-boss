@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/MaintenanceDowntime -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="recordDowntime">
+    <transition name="recordDowntime" method="post">
         <actions>
             <if condition="workEffortId"><then>
                 <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId"/>
         </error-response>
     </transition>
-    <transition name="restoreResource">
+    <transition name="restoreResource" method="post">
         <actions>
             <service-call name="mantle.work.ResourceBookingServices.end#ResourceUnavailability" out-map="restored"
                     in-map="{resourceUnavailabilityId:resourceUnavailabilityId, expectedRevision:expectedRevision,
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId"/>
         </error-response>
     </transition>
-    <transition name="correctDowntime">
+    <transition name="correctDowntime" method="post">
         <actions>
             <service-call name="mantle.work.ResourceBookingServices.correct#ResourceUnavailability" out-map="corrected"
                     in-map="{resourceUnavailabilityId:resourceUnavailabilityId, expectedRevision:expectedRevision,

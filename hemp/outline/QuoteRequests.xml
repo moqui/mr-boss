@@ -29,9 +29,9 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="eg1bq" kind="form" label="New RFQ">
             <link type="designs" ref="mr-mantle:story/QualifySuppliers#amz1r"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequests.xml#NewQuoteRequest"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequests.xml#createRfq:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequests.xml#createRfq:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/NewQuoteRequest.xml#QuickQuoteRequest"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/NewQuoteRequest.xml#createRfq:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/NewQuoteRequest.xml#createRfq:post"/>
         </element>
     </section>
     <section id="s5x1k" title="Request">
@@ -43,8 +43,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#AddQuoteRequestItem"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#EditQuoteRequestItem"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#EditQuoteRequestForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#storeRfqItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#updateRfq:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#storeRfqItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#updateRfq:post"/>
         </element>
         <element id="evq45" kind="table" label="Suppliers">
             <shows>each supplier asked, when it was sent to them and what they answered</shows>
@@ -55,8 +55,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#QuoteRequestSuppliers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#InviteSupplier"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#DeclineInvitation"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#inviteSupplier:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#declineInvitation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#inviteSupplier:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#declineInvitation:post"/>
         </element>
         <element id="ecrn3" kind="form" label="Send">
             <response>each supplier gets it by mail, and its PDF is kept; a supplier that could not be reached is
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/QualifySuppliers#amz1r"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#SendQuoteRequestForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#QuoteRequestPublishedList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#sendRfq:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#sendRfq:post"/>
         </element>
         <element id="e6y2d" kind="table" label="Responses">
             <shows>what each supplier answered, for how long it holds and what it comes to</shows>
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/RecordParts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#QuoteRequestHistoryList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#QuoteRequestAsOf"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#asOf:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#asOf:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#printRfq:get"/>
         </element>
     </section>

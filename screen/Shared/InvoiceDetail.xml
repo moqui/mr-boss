@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="invoiceId" required="true"/>
 
     <!-- hemp: mr-boss:outline/InvoiceRecord#e2bk6 -->
-    <transition name="changeStatus">
+    <transition name="changeStatus" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.update#InvoiceStatus" out-map="statusOut" in-map="{invoiceId:invoiceId, action:action}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(statusOut.message, 'success')</script></if>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/InvoiceRecord#e0w9b -->
-    <transition name="updateHeader">
+    <transition name="updateHeader" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.update#InvoiceHeader" out-map="headerOut" in-map="{invoiceId:invoiceId, invoiceDate:(invoiceDate || null),
                     settlementTermId:(settlementTermId || null), referenceNumber:(referenceNumber ?? null), description:(description ?? null), invoiceMessage:(invoiceMessage ?? null)}"/>
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/InvoiceRecord#e0w9b -->
-    <transition name="removeLine">
+    <transition name="removeLine" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.remove#InvoiceLine" out-map="removeOut" in-map="{invoiceId:invoiceId, invoiceItemSeqId:invoiceItemSeqId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(removeOut.message, 'success')</script></if>
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/InvoiceRecord#e2bk6 -->
-    <transition name="sendInvoice">
+    <transition name="sendInvoice" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.send#Invoice" out-map="sendOut" in-map="{invoiceId:invoiceId, toAddresses:(toAddresses || ''), note:(note || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(sendOut.message, 'success')</script></if>
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="invoiceId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="invoices"><default-response url="//Projects/Billing/Invoices"/></transition>
+    <transition name="invoices" method="get"><default-response url="//Projects/Billing/Invoices"/></transition>
     <!-- Purchasing (impl-purchasing P6): ask for a hold's release -->
     <transition-include name="billRequestRelease" location="component://mr-boss/template/PurchasingInvoiceDetail.xml"/>
     <!-- Customer Service (impl-customer-service P3): send a copy -->

@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordId"/>
     <parameter name="invoiceId"/>
     <!-- hemp: mr-boss:outline/SupplierBill#ey9ye -->
-    <transition name="releaseHold">
+    <transition name="releaseHold" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.release#InvoiceHold" in-map="context"/>
             <message type="success">Hold released</message>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierBill#ey9ye -->
-    <transition name="requestRelease">
+    <transition name="requestRelease" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.request#HoldRelease" in-map="context"/>
             <message type="success">Release asked for; the approvers are notified</message>

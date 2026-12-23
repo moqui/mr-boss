@@ -81,11 +81,14 @@ function run(username, service, parameters) {
 function render(root, path, parameters = {}, mode = "html") {
     let result
     try {
-        result = ec.screen
+        const renderer = ec.screen
             .makeTest()
             .rootScreen(`component://mr-boss/screen/${root}.xml`)
             .renderMode(mode)
-            .render(path, Object.assign({lastStandalone: "-2"}, parameters), null)
+        const values = Object.assign({lastStandalone: "-2"}, parameters)
+        result = renderer.render(path, values, null)
+        // a transition that takes only a POST refuses a GET and runs nothing (405): it is sent as its form sends it
+        if (result.status === 405) result = renderer.render(path, values, "post")
     } catch (error) {
         result = {status: 0, output: "", errorMessages: [String(error.message)]}
     }

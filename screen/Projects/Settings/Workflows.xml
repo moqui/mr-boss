@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="statusFlowId"/>
 
     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
-    <transition name="storeTransition">
+    <transition name="storeTransition" method="post">
         <service-call name="ironstone.projects.ProjectServices.store#FlowTransition" in-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId,
                 transitionName:transitionName, remove:remove}" out-map="moveOut"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(moveOut.message, 'success')</script></if></actions>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
-    <transition name="updateStatus">
+    <transition name="updateStatus" method="post">
         <service-call name="ironstone.projects.ProjectServices.update#WorkStatus" in-map="{statusId:statusId, description:description, sequenceNum:sequenceNum,
                 statusColor:statusColor}" out-map="statusOut"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(statusOut.message, 'success')</script></if></actions>

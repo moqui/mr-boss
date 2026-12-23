@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     today's prices, no payment copied), which opens the new cart. -->
 <!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/StoreOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="commerceReorder">
+    <transition name="commerceReorder" method="post">
         <actions>
             <script>reordered = ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('reorder', context)</script>
             <if condition="reordered"><set field="orderId" from="reordered.orderId"/></if>

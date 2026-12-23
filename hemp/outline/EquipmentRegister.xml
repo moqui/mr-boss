@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the equipment opens, if the user may read it</response>
             <link type="designs" ref="story/DispatchMaintenance#aj1u6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/Find.xml#ScanTag"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Equipment/Find.xml#openScanned:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Equipment/Find.xml#openScanned:post"/>
         </element>
         <element id="ef8b7" kind="table" label="Equipment">
             <shows>each with its serial number, model, owner, place, who is responsible for it, its state and the
@@ -52,8 +52,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/Find.xml#PrintChosenTags"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/AssetTags.xml#TagOptionsForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Equipment/AssetTags.xml#AddTag"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Equipment/Find.xml#printTags:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Equipment/AssetTags.xml#addTag:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Equipment/Find.xml#printTags:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Equipment/AssetTags.xml#addTag:post"/>
         </element>
         <element id="esidk" kind="link" label="Import">
             <response>for those who look after equipment and may import it</response>

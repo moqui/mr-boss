@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/QuotePrices#alme6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/QuoteSend.xml#QuoteSendForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/QuoteSend.xml#QuoteSendRecipients"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Orders/QuoteSend.xml#sendQuote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Orders/QuoteSend.xml#sendQuote:post"/>
         </element>
         <element id="e0dz7" kind="table" label="Issues and responses">
             <shows>every version that was issued, to whom it was sent, whether that failed, and what the customer

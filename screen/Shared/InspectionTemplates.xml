@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="storeTemplate" location="component://mr-boss/template/WarehouseInspectionParts.xml"/>
     <!-- the characteristics as of a date: a link (no actions) back to this screen with asOfDate -->
     <!-- hemp: mr-boss:outline/InspectionTemplates#eqe5f -->
-    <transition name="showAsOf">
+    <transition name="showAsOf" method="get">
         <default-response url="."/>
     </transition>
     <actions>

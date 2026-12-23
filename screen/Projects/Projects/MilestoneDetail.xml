@@ -37,10 +37,10 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId" required="true"/>
     <parameter name="state"/>
 
-    <transition name="workItemDetail"><default-response url="//Projects/WorkItems/WorkItemDetail"/></transition>
-    <transition name="roadmap"><default-response url="../Roadmap"/></transition>
+    <transition name="workItemDetail" method="get"><default-response url="//Projects/WorkItems/WorkItemDetail"/></transition>
+    <transition name="roadmap" method="get"><default-response url="../Roadmap"/></transition>
     <!-- hemp: mr-boss:outline/MilestoneRecord#eq4y1 -->
-    <transition name="savePlanItem">
+    <transition name="savePlanItem" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#PlanItem" out-map="saveOut" in-map="{workEffortId:workEffortId, workEffortName:workEffortName,
                     description:(description ?? ''), startDay:(startDay ?? ''), dueDay:(dueDay ?? '')}"/>
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MilestoneRecord#eq4y1 -->
-    <transition name="changeStatus">
+    <transition name="changeStatus" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.update#PlanItemField" out-map="statusOut" in-map="{workEffortId:workEffortId, field:'status', value:statusId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(statusOut.message, 'success')</script></if>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MilestoneRecord#erdvt -->
-    <transition name="addItems">
+    <transition name="addItems" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.set#PlanItemItems" out-map="itemsOut" in-map="{workEffortId:workEffortId, workEffortIds:itemWorkEffortIds}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(itemsOut.message, itemsOut.failedCount ? 'warning' : 'success')</script></if>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MilestoneRecord#erdvt -->
-    <transition name="removeItem">
+    <transition name="removeItem" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.set#PlanItemItems" out-map="itemsOut" in-map="{workEffortId:workEffortId, workEffortIds:itemWorkEffortId, remove:true}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(itemsOut.message, 'success')</script></if>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MilestoneRecord#eq4y1 -->
-    <transition name="moveUnfinished">
+    <transition name="moveUnfinished" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.move#UnfinishedItems" out-map="moveOut" in-map="{workEffortId:workEffortId, toWorkEffortId:toWorkEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(moveOut.message, 'success')</script></if>
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a client contact approves or refuses the gate it is the approver of (ironstone.client.ClientServices.decide#ClientGate,
         impl-projects.md P10b); the team's gate actions are PlanningServices' -->
     <!-- hemp: mr-boss:outline/MilestoneRecord#e3wgy -->
-    <transition name="decideGate">
+    <transition name="decideGate" method="post">
         <actions>
             <if condition="ec.user.userId &amp;&amp; ec.user.hasPermission('PROJECT_CLIENT')"><then>
                 <service-call name="ironstone.client.ClientServices.decide#ClientGate" out-map="gateOut" in-map="{workEffortId:workEffortId, decision:action,
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MilestoneRecord#el2pd -->
-    <transition name="saveShare">
+    <transition name="saveShare" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.save#MilestoneShare" out-map="shareOut" in-map="{workEffortId:workEffortId, orderLine:orderLine, kind:shareKind,
                     value:shareValue, remove:(remove == 'Y')}"/>
@@ -113,7 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MilestoneRecord#el2pd -->
-    <transition name="invoiceMilestone">
+    <transition name="invoiceMilestone" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.invoice#Milestone" out-map="invoiceOut" in-map="{workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(invoiceOut.message, 'success')</script></if>
@@ -123,7 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MilestoneRecord#e93t3 -->
-    <transition name="saveDeliverable">
+    <transition name="saveDeliverable" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#Deliverable" out-map="deliverableOut" in-map="{workEffortId:workEffortId, deliverableId:(deliverableId || null),
                     deliverableName:deliverableName, deliverableTypeEnumId:deliverableTypeEnumId, description:description}"/>
@@ -133,7 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/MilestoneRecord#e93t3 -->
-    <transition name="deliverableState">
+    <transition name="deliverableState" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.update#DeliverableState" out-map="stateOut" in-map="{workEffortId:workEffortId, deliverableId:deliverableId, action:action}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(stateOut.message, 'success')</script></if>
@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the estimate a request asks to approve (PlanningServices.get#MilestoneEstimateFile: SEC-BOS-96) -->
     <!-- hemp: mr-boss:outline/MilestoneRecord#e7b6n -->
-    <transition name="estimateFile" read-only="true">
+    <transition name="estimateFile" method="get" read-only="true">
         <actions><script><![CDATA[
             const found = ec.service.sync().name('ironstone.projects.PlanningServices.get#MilestoneEstimateFile').parameters({workEffortId: workEffortId || '',
                 workEffortContentId: workEffortContentId || ''}).call() || {}
@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Add items: the project's work items not in it, by key or words -->
     <!-- hemp: mr-boss:outline/MilestoneRecord#erdvt -->
-    <transition name="searchItems" read-only="true">
+    <transition name="searchItems" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.search#PlanItemCandidates').parameters({workEffortId: workEffortId || '', term: term || ''}).call() || {}
             ec.message.clearErrors()

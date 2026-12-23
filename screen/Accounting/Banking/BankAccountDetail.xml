@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/BankAccounts#exqcn -->
-    <transition name="reconcileLine">
+    <transition name="reconcileLine" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.reconcile#BankLine"
                     in-map="{paymentMethodId:paymentMethodId, fitId:fitId, candidate:candidate}"/>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankAccounts#exqcn -->
-    <transition name="excludeLine">
+    <transition name="excludeLine" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess"
                     in-map="{paymentMethodId:paymentMethodId, need:'reconcile'}"/>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankAccounts#exqcn -->
-    <transition name="unreconcileLine">
+    <transition name="unreconcileLine" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess"
                     in-map="{paymentMethodId:paymentMethodId, need:'reconcile'}"/>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankAccounts#ehngs -->
-    <transition name="addLine">
+    <transition name="addLine" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess"
                     in-map="{paymentMethodId:paymentMethodId, need:'reconcile'}"/>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankAccounts#ehngs -->
-    <transition name="matchLines">
+    <transition name="matchLines" method="post">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess"
                     in-map="{paymentMethodId:paymentMethodId, need:'reconcile'}"/>
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankAccounts#e97k2 -->
-    <transition name="createDeposit">
+    <transition name="createDeposit" method="post">
         <actions>
             <service-call name="mantle.account.PaymentServices.create#DepositSlip"
                     in-map="{paymentMethodId:paymentMethodId, paymentIdList:paymentIdList, depositDate:depositDate,
@@ -104,7 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankAccounts#eiqo7 -->
-    <transition name="sendBankFile">
+    <transition name="sendBankFile" method="post">
         <actions>
             <service-call name="mantle.account.PaymentMethodServices.produce#PaymentMethodFileSystemMessage"
                     in-map="{paymentMethodFileId:paymentMethodFileId}"/>
@@ -113,7 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankAccounts#eiqo7 -->
-    <transition name="cancelBankFile">
+    <transition name="cancelBankFile" method="post">
         <actions>
             <service-call name="mantle.account.PaymentMethodServices.cancel#PaymentMethodFile"
                     in-map="{paymentMethodFileId:paymentMethodFileId}"/>
@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BankAccounts#eiqo7 -->
-    <transition name="makePositivePayFile">
+    <transition name="makePositivePayFile" method="post">
         <actions>
             <service-call name="mantle.ext.account.PositivePayServices.generate#PositivePayFile"
                     in-map="{paymentMethodId:paymentMethodId}" out-map="posPay"/>
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a POST, as a run's file download: the file holds the payees' account numbers, and a GET would leave them in a history -->
     <!-- hemp: mr-boss:outline/BankAccounts#eiqo7 -->
-    <transition name="downloadBankFile">
+    <transition name="downloadBankFile" method="post">
         <actions>
             <service-call name="mantle.account.PaymentMethodServices.get#PaymentMethodFileText"
                     in-map="{paymentMethodId:paymentMethodId, paymentMethodFileId:paymentMethodFileId}" out-map="bankFile"/>
@@ -629,6 +629,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <link url="downloadBankFile"
                                                     text="Download"
                                                     link-type="hidden-form"
+                                                    condition="canRead"
                                                     parameter-map="{paymentMethodId:paymentMethodId,
                                                         paymentMethodFileId:paymentMethodFileId}"/>
                                             <link url="sendBankFile"

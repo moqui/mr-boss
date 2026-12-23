@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
                 made from a prefix and the product's number</interaction>
             <link type="designs" ref="story/KeepCatalog#akrp1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/IdentificationTypes.xml#IdentifierPolicy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/IdentificationTypes.xml#storePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/IdentificationTypes.xml#storePolicy:post"/>
         </element>
         <element id="e1bmy" kind="form" label="Test an identifier">
             <shows>whether a number would be accepted, and why not; nothing is recorded</shows>

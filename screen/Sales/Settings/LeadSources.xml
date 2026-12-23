@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <!-- hemp: mr-boss:outline/LeadSources#eki7x -->
-    <transition name="storeSource">
+    <transition name="storeSource" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#LeadSource"
                     in-map="{dataSourceId:(dataSourceId || null), description:(description ?? null), dataSourceTypeEnumId:(dataSourceTypeEnumId || null),
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P5: a UTM mapping added or ended -->
     <!-- hemp: mr-boss:outline/LeadSources#e9nni -->
-    <transition name="storeMapping">
+    <transition name="storeMapping" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#LeadSourceMapping"
                     in-map="{salesLeadSourceMapId:(salesLeadSourceMapId || null), organizationPartyId:(organizationPartyId || null),
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P5: a team's intake address and default source -->
     <!-- hemp: mr-boss:outline/LeadSources#eakmw -->
-    <transition name="storeTeamIntake">
+    <transition name="storeTeamIntake" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#TeamIntake"
                     in-map="{teamPartyId:(teamPartyId || ''), intakePlusTag:(intakePlusTag || null), intakeDataSourceId:(intakeDataSourceId || null)}"/>

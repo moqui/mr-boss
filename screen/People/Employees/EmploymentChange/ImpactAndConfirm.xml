@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Impact and confirm" default-menu-index="2" menu-image="sym_o_fact_check" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/EmploymentChange#eidte -->
-    <transition name="applyChange">
+    <transition name="applyChange" method="post">
         <actions>
             <script><![CDATA[
                 const parameters = ec.resource.script('component://mr-boss/service/ironstone/people/People.js').changeParameters(

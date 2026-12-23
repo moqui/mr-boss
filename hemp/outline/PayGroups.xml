@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#NewGroup"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#EditGroup"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#EndGroup"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayGroups.xml#storeGroup:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayGroups.xml#storeGroup:post"/>
             <field id="fiiki" label="Live pay">
                 <description>without it the runs of the group are previews</description>
                 <link type="maps" artifact="field:mantle.humanres.payroll.PayrollGroup.liveEnabled"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#Periods"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#PreparePeriods"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayGroups.xml#NextPeriodList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayGroups.xml#preparePeriods:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayGroups.xml#preparePeriods:post"/>
         </element>
         <element id="ebzjc" kind="form" label="Overpayment recovery">
             <interaction>the deduction by which what was paid too much is taken back, and the most in one
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRecovery.xml#Employers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayRecovery.xml#EditSettings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRecovery.xml#storeSettings:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayRecovery.xml#storeSettings:post"/>
         </element>
     </section>
     <section id="sjzt5" title="Assignments">
@@ -72,8 +72,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#AssignPay"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#AssignmentHistory"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#EndAssignment"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#assignPay:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#endAssignment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#assignPay:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#endAssignment:post"/>
         </element>
         <element id="e4dwo" kind="form" label="Payroll bank account">
             <response>numbers are never shown again in full, and the employee is told of the change</response>
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#PaymentRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#AddPayrollBank"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#ChangePayrollBank"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#storePayrollBank:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#storePayrollBank:post"/>
         </element>
         <element id="erm42" kind="form" label="Tax and benefits">
             <interaction>what the rules of the country ask for, and benefits with their cost and the employer's
@@ -93,8 +93,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#BenefitRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#AddBenefit"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayAssignments.xml#EndBenefit"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#storeProfile:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#storeBenefit:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#storeProfile:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayAssignments.xml#storeBenefit:post"/>
         </element>
         <element id="eydug" kind="link" label="Rates">
             <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>

@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ProductFacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Parties" default-menu-index="8">
     <!-- hemp: mr-boss:outline/ProductFacts#eax41 -->
-    <transition name="storeRow">
+    <transition name="storeRow" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'party'})"/>
         </actions>

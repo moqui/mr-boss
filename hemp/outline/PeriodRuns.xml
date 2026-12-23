@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>it is worked out; nothing is posted yet</response>
             <link type="designs" ref="mr-mantle:story/ClosePeriod#agxj2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#StartRun"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#previewRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#previewRun:post"/>
         </element>
         <element id="exlww" kind="table" label="Results">
             <shows>the amount of each source, and what it was posted as or why it failed</shows>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ClosePeriod#agxj2"/>
             <link type="designs" ref="story/KeepAccounts#akgod"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#PostRun"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#postRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/PeriodClose/PeriodRuns.xml#postRun:post"/>
         </element>
     </section>
     <section id="suhwn" title="Depreciation">
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/AccountForAssets#aq10d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#DepreciationScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#Recalculate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#previewDepreciation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#previewDepreciation:post"/>
         </element>
         <element id="equ63" kind="table" label="Assets">
             <shows>cost, depreciation before, this month's and what is left, or why it could not be worked out</shows>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/AccountForAssets#aq10d"/>
             <link type="designs" ref="story/KeepAccounts#akgod"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#PostDepreciation"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#postDepreciation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/FixedAssets/DepreciationRunDetail.xml#postDepreciation:post"/>
         </element>
         <element id="e538b" kind="table" label="Recent runs">
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>

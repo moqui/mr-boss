@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordId"/>
     <parameter name="paymentId"/>
     <!-- hemp: mr-boss:outline/PaymentRecord#e4nkh -->
-    <transition name="previewPaymentRefund">
+    <transition name="previewPaymentRefund" method="post">
         <actions>
             <service-call name="ironstone.accounting.PaymentScreenServices.preview#PaymentRefund" in-map="context"
                     out-map="refundPreview"/>

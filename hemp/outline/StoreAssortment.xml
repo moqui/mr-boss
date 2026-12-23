@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>badge, place in lists, page template and whether delivery needs a signature, from a
                 date</interaction>
             <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#storeProduct:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Assortment.xml#storeProduct:post"/>
         </element>
         <element id="ew219" kind="form" label="Publish or withdraw">
             <interaction>products selected, and published, withdrawn, or a variant left out or let in
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#PublicationItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#PublicationVariants"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#PublishForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#publish:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/PublishProducts.xml#publish:post"/>
         </element>
         <element id="elfer" kind="link" label="Price lists, Explain price">
             <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>

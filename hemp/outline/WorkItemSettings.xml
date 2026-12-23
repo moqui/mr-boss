@@ -27,8 +27,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#TypeList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#NewType"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#TypeIcon"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#changeType:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#createType:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#changeType:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/WorkItemTypes.xml#createType:post"/>
         </element>
         <element id="en068" kind="table" label="Workflows">
             <shows>how many projects use each flow</shows>
@@ -39,8 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#AddMove"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#StatusList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Workflows.xml#EditStatus"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Workflows.xml#storeTransition:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Workflows.xml#updateStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Workflows.xml#storeTransition:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Workflows.xml#updateStatus:post"/>
         </element>
         <element id="efb5v" kind="table" label="Labels">
             <interaction>a label created, renamed, deleted or merged into another</interaction>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Labels.xml#NewLabel"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Labels.xml#EditLabel"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Labels.xml#MergeLabels"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Labels.xml#changeLabel:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Labels.xml#changeLabel:post"/>
         </element>
         <element id="eb12l" kind="table" label="Project templates">
             <shows>each with its work items, members and how many projects were made from it</shows>
@@ -57,8 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/FollowProjects#a23ou"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Templates.xml#TemplateList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Templates.xml#NewTemplate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Templates.xml#createTemplate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Templates.xml#projectDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Templates.xml#createTemplate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Templates.xml#projectDetail:get"/>
         </element>
     </section>
 </screen-outline>

@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#NewBoxType"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#EditBoxType"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#RetireBoxType"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#storeBoxType:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#storeBoxType:post"/>
         </element>
         <element id="enlqr" kind="table" label="Carrier package codes">
             <shows>what each carrier calls a box</shows>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#CarrierBoxCodes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#NewCarrierCode"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#RemoveCarrierCode"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#storeCarrierCode:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/BoxTypes.xml#storeCarrierCode:post"/>
         </element>
     </section>
     <section id="sjwzk" title="Carriers">
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#AddMethod"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#EditMethod"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#RemoveMethod"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#storeCarrierMethod:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#storeCarrierMethod:post"/>
         </element>
         <element id="ei3go" kind="table" label="Shipping gateways, Which gateway serves a carrier">
             <shows>the services labels are bought through, whether each works for real or as a test, and whether its
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#CarrierBindings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#BindGateway"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#UnbindGateway"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#storeGatewayCarrier:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/Carriers.xml#storeGatewayCarrier:post"/>
         </element>
         <element id="eaavo" kind="form" label="Carrier test">
             <shows>the rates the service gives for it; no label is bought</shows>

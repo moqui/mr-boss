@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="requestId" required="true"/>
     <parameter name="audience"/>
     <!-- hemp: mr-boss:outline/CaseSummary#esqzs -->
-    <transition name="sendSummary">
+    <transition name="sendSummary" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>

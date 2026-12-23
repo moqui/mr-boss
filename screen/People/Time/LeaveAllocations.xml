@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the previewed grant or adjustment posted once under its operation key; each refusal named -->
     <!-- hemp: mr-boss:outline/LeaveRules#eqair -->
-    <transition name="allocate">
+    <transition name="allocate" method="post">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.allocate#Leave" out-map="allocated"
                     in-map="{leavePolicyId:(leavePolicyId || ''), partyRelationshipIds:(partyRelationshipId ? [partyRelationshipId] : null),

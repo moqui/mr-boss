@@ -30,21 +30,21 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ejwfb" kind="button" label="Done">
             <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#markDone:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#markDone:post"/>
         </element>
         <element id="eujn2" kind="form" label="Snooze to tomorrow 9:00, Reschedule">
             <interaction>put off to the next morning, or a new due date given</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#snooze:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#snooze:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Today.xml#RescheduleForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Today.xml#RescheduleRowForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#reschedule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#reschedule:post"/>
         </element>
         <element id="eq37b" kind="button" label="Stop the timer">
             <shows>the timer of the user's that is running on a project task</shows>
             <response>the timer ends and its time is recorded</response>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#stopTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#stopTimer:post"/>
         </element>
         <element id="egzox" kind="link" label="Approvals waiting">
             <shows>how many approvals wait for the user</shows>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
             <link type="designs" ref="story/StartTheDay#ai3fj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Panel/Today.xml#TodayQuickAdd"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#quickAdd:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Panel/Today.xml#quickAdd:post"/>
         </element>
         <element id="ejmf7" kind="button" label="Add activity on this record">
             <link type="designs" ref="story/StartTheDay#ai3fj"/>

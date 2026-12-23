@@ -28,11 +28,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="formId"/>
     <parameter name="preview"/>
-    <transition name="chooseOrganization">
+    <transition name="chooseOrganization" method="get">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <!-- a condition row's values: the options of its source field -->
-    <transition name="conditionValues" read-only="true">
+    <transition name="conditionValues" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.customerservice.TemplateServices.get#ConditionValues" out-map="found"
                     in-map="{appRoot:appRoot, formId:formId, sourceFieldName:sourceFieldName}"/>
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTemplates#eiryj -->
-    <transition name="createTemplate">
+    <transition name="createTemplate" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplate" out-map="saved"
                     in-map="{organizationPartyId:organizationPartyId, description:description, comments:(comments || null)}"/>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTemplates#eiryj -->
-    <transition name="saveTemplate">
+    <transition name="saveTemplate" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplate"
                     in-map="{formId:formId, description:description, comments:(comments ?? '')}"/>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTemplates#eeleh -->
-    <transition name="publishTemplate">
+    <transition name="publishTemplate" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplate" out-map="published"
                     in-map="{formId:formId, publish:true, fromDate:(fromDate || null)}"/>
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTemplates#eeleh -->
-    <transition name="useForQueue">
+    <transition name="useForQueue" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplate"
                     in-map="{formId:formId, requestCategoryId:requestCategoryId, useForQueue:(useForQueue != 'N')}"/>
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTemplates#ex3gg -->
-    <transition name="saveField">
+    <transition name="saveField" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplateField" out-map="savedField"
                     in-map="{formId:formId, fieldName:(fieldName || null), title:title, tooltip:(tooltip || null),
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTemplates#ex3gg -->
-    <transition name="endField">
+    <transition name="endField" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.end#CaseTemplatePart"
                     in-map="{formId:formId, part:'field', fieldName:fieldName, thruDate:(thruDate || null)}"/>
@@ -104,7 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTemplates#e372w -->
-    <transition name="saveCondition">
+    <transition name="saveCondition" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplateCondition"
                     in-map="{formId:formId, dependencySeqId:(dependencySeqId || null), sourceFieldName:sourceFieldName,
@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CaseTemplates#e372w -->
-    <transition name="endCondition">
+    <transition name="endCondition" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.end#CaseTemplatePart"
                     in-map="{formId:formId, part:'condition', dependencySeqId:dependencySeqId}"/>
@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- TemplatePreview's check: the sample values back on the page, which checks them for both audiences -->
     <!-- hemp: mr-boss:outline/CaseTemplates#e6uqs -->
-    <transition name="checkPreview">
+    <transition name="checkPreview" method="post">
         <actions>
             <set field="previewParameters" from="Object.fromEntries(Object.entries(Object.assign({}, ec.web.parameters))
                     .filter(([name]) =&gt; !['moquiSessionToken', 'lastStandalone', 'moquiFormName'].includes(name)))"/>

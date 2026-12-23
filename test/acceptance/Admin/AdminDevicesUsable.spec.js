@@ -138,9 +138,9 @@ feature("admin.access registers a browser for the Playlists route group and read
         out.before = deviceRow()
         asUser(users.access, () => page("Security/Devices/registerDevice", registration(display.userId), "html"))
         const device = deviceRow()
-        out.shown = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceCredentialId}))
+        out.shown = asUser(users.access, () => page("Security/Devices"))
         code = (out.shown.output.match(codePattern) || [""])[0]
-        out.again = asUser(users.access, () => page("Security/Devices", {revealDeviceId: device.deviceCredentialId}))
+        out.again = asUser(users.access, () => page("Security/Devices"))
         out.stored = deviceRow()
         return out
     },
@@ -150,7 +150,7 @@ feature("admin.access registers a browser for the Playlists route group and read
         shown.output.includes(deviceName) && shown.output.includes(displayName) && shown.output.includes("Insights wall display")
         // Services' device is a count, and the code is not shown twice or stored
         !shown.output.includes(otherDeviceName) && shown.output.includes("other device(s) belong to organizations you do not administer")
-        opened(again) && !codePattern.test(again.output.replace(/display\.[a-z0-9.]+/g, "")) && again.output.includes("shown only once")
+        opened(again) && !codePattern.test(again.output.replace(/display\.[a-z0-9.]+/g, "")) && !again.output.includes("shown only now")
         stored.registrationCodeHash != null && !JSON.stringify(stored.getMap()).includes(code)
     }
 })

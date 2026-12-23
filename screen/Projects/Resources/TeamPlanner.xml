@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- AllocationForm: a new allocation, or the changes to one -->
     <!-- hemp: mr-boss:outline/TeamPlanner#ecege -->
-    <transition name="saveAllocation">
+    <transition name="saveAllocation" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.ResourceServices.save#Allocation').parameters({workEffortAllocationId: workEffortAllocationId || null,
                 workEffortId: allocWorkEffortId || null, partyId: partyId || null, roleTypeId: allocRoleTypeId ?? null, skillTypeEnumId: allocSkillTypeEnumId ?? null,
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a drag: an allocation moved (shiftDays) or an end stretched (allocFromDate, allocThruDate) -->
     <!-- hemp: mr-boss:outline/TeamPlanner#ecege -->
-    <transition name="moveAllocation">
+    <transition name="moveAllocation" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.ResourceServices.move#Allocation').parameters({workEffortAllocationId: workEffortAllocationId || '',
                 shiftDays: shiftDays ? Number(shiftDays) : null, fromDate: allocFromDate || null, thruDate: allocThruDate || null}).call() || {}
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- approve, reject (reason), cancel, staff (partyId) -->
     <!-- hemp: mr-boss:outline/TeamPlanner#ewdd2 -->
-    <transition name="decideAllocation">
+    <transition name="decideAllocation" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation').parameters({workEffortAllocationId: workEffortAllocationId || '',
                 action: action || '', reason: reason || null, partyId: partyId || null}).call() || {}

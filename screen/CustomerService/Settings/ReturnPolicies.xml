@@ -24,12 +24,12 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Return policies" default-menu-index="12">
     <parameter name="organizationPartyId"/>
     <parameter name="previewOrderId"/>
-    <transition name="chooseOrganization">
+    <transition name="chooseOrganization" method="get">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- hemp: mr-boss:outline/ReturnPolicies#emqcz -->
-    <transition name="savePolicy">
+    <transition name="savePolicy" method="post">
         <actions>
             <set field="multi" from="(value) =&gt; Array.isArray(value) ? value.join(',') : (value ?? '')"/>
             <service-call name="mantle.order.ReturnPolicyServices.save#Policy"
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReturnPolicies#emqcz -->
-    <transition name="endPolicy">
+    <transition name="endPolicy" method="post">
         <actions>
             <service-call name="mantle.order.ReturnPolicyServices.save#Policy"
                     in-map="{returnPolicyId:returnPolicyId, end:true, fromDate:(fromDate || null)}"/>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReturnPolicies#etzj1 -->
-    <transition name="saveReason">
+    <transition name="saveReason" method="post">
         <actions>
             <service-call name="mantle.order.ReturnPolicyServices.save#ReturnReason"
                     in-map="{organizationPartyId:organizationPartyId, returnReasonEnumId:returnReasonEnumId,
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReturnPolicies#e8krh -->
-    <transition name="previewPolicy">
+    <transition name="previewPolicy" method="get">
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="previewOrderId"/></default-response>
     </transition>
     <actions>

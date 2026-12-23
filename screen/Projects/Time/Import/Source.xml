@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="fresh"><description>Y: a new import, leaving the one in the URL</description></parameter>
 
     <!-- hemp: mr-boss:outline/TimeEntryImport#efxsb -->
-    <transition name="saveSource">
+    <transition name="saveSource" method="post">
         <service-call name="ironstone.projects.TimeImportServices.save#ImportSource" in-map="{importId:importId, timeEntryFile:timeEntryFile, characterSet:characterSet,
                 partyId:partyId}" out-map="sourceOut"/>
         <actions><set field="importId" from="sourceOut?.importId || importId"/></actions>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the Time entries CSV's columns, as a file to fill in -->
     <!-- hemp: mr-boss:outline/TimeEntryImport#efxsb -->
-    <transition name="template" read-only="true">
+    <transition name="template" method="get" read-only="true">
         <actions><script><![CDATA[
             const today = ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
             const text = 'date,person,work item,hours,start,end,work type,billable,comment\r\n'

@@ -143,7 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </div>
                     <div class="q-mt-xs" style="max-width:420px">
                         <m-drop-down id="boss-notes-record" name="linkRecord" :model-value="linkRecordValue" server-search :server-min-length="2" allow-empty
-                                :options-url="url('searchRecords')" :label="t('Link a task, event or request (id or words)')" @update:model-value="linkRecord"></m-drop-down>
+                                :options-url="url('searchRecords')" options-method="get" :label="t('Link a task, event or request (id or words)')" @update:model-value="linkRecord"></m-drop-down>
                     </div>
                 </div>
             </template>

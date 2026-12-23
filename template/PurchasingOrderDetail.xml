@@ -26,14 +26,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/PurchaseOrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="purchaseChoices" read-only="true">
+    <transition name="purchaseChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.get#Choices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="storeLine">
+    <transition name="storeLine" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="deleteLine">
+    <transition name="deleteLine" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="updateOrder">
+    <transition name="updateOrder" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="placeOrder">
+    <transition name="placeOrder" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="approveOrder">
+    <transition name="approveOrder" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'approve'}"/>
@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="sendOrder">
+    <transition name="sendOrder" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="holdOrder">
+    <transition name="holdOrder" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId}"/>
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="releaseHold">
+    <transition name="releaseHold" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'holdRelease'}"/>
@@ -130,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="cancelOrder">
+    <transition name="cancelOrder" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="closeRemainder">
+    <transition name="closeRemainder" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -151,7 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="cloneOrder">
+    <transition name="cloneOrder" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
@@ -162,7 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="acceptService">
+    <transition name="acceptService" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId}"/>
@@ -175,7 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the print as of a time: a link form back to the order with the time, whose page then offers the PDF -->
-    <transition name="asOf">
+    <transition name="asOf" method="get">
         <default-response url=".">
             <parameter name="orderId"/>
             <parameter name="printAsOf"/>

@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#a8n7p"/>
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#aobjr"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#PutawayConfirm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#putawayStock:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#putawayStock:post"/>
         </element>
         <element id="ebt47" kind="table" label="Locations tried">
             <shows>each location in the order it was tried, from which rule it came, and why it was taken or passed
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ReceiveShipments#a8n7p"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#HandheldSelect"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#HandheldPutawayForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#selectScan:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#selectScan:post"/>
         </element>
     </section>
 </screen-outline>

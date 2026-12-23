@@ -37,13 +37,13 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- FeedbackFind: the list again with the filters (a link form) -->
     <!-- hemp: mr-boss:outline/ArticleReview#ebpwt -->
-    <transition name="findFeedback">
+    <transition name="findFeedback" method="get">
         <default-response url="."/>
     </transition>
     <!-- FeedbackReview: the selected feedback reviewed (a transition with actions, so the row selection posts its ids), the
         result of each named -->
     <!-- hemp: mr-boss:outline/ArticleReview#eask7 -->
-    <transition name="reviewFeedback">
+    <transition name="reviewFeedback" method="post">
         <actions>
             <set field="articleFeedbackIds" from="(Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(','))
                     .filter((id) =&gt; id)"/>

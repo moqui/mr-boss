@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a draft for accounts payable; a number the supplier used before is refused</response>
             <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/BillList.xml#UploadSupplierBill"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/BillList.xml#uploadBill:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/BillList.xml#uploadBill:post"/>
         </element>
         <element id="e9si0" kind="table" label="Bill">
             <shows>in Purchasing, the lines, what does not agree, what holds it, its orders and receipts, and its
@@ -53,8 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#MatchFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#MatchExceptionBills"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#ReevaluateMatch"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#requestRelease:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#reevaluate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#requestRelease:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#reevaluate:post"/>
         </element>
         <element id="eq6x4" kind="table" label="Received, not billed; Billed, not received">
             <shows>order lines whose receipts have no bill, or whose bills are for more than was accepted</shows>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#LegacyFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#LegacyPreviewRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#linkLegacyBills:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#linkLegacyBills:post"/>
         </element>
     </section>
 </screen-outline>

@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#NavigationSite"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#NewMenuForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#RenameMenuForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#createMenu:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#saveMenu:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#createMenu:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#saveMenu:post"/>
         </element>
         <element id="e2zvs" kind="table" label="Items">
             <shows>whether each can be shown, checked anew when the menu is published</shows>
@@ -31,9 +31,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PublishSite#ahhvc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#MenuItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#AddItemForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#saveItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#removeItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#moveItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#saveItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#removeItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#moveItem:post"/>
         </element>
         <element id="es4du" kind="form" label="Publish, Withdraw">
             <interaction>now or from a date, with the reason</interaction>
@@ -41,15 +41,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#PublishMenuForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#PublishMenuItems"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#publishNavigation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#publishNavigation:post"/>
         </element>
         <element id="euhye" kind="table" label="Redirects">
             <interaction>the old address, where it leads, whether for good or for a time, and until when</interaction>
             <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#Redirects"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Navigation.xml#AddRedirectForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#saveRedirect:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#removeRedirect:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#saveRedirect:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Navigation.xml#removeRedirect:post"/>
         </element>
     </section>
 </screen-outline>

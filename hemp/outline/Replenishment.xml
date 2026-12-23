@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#LevelOptions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#SuggestedLevels"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#ApplyLevels"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#applyLevels:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#applyLevels:post"/>
         </element>
         <element id="eto1p" kind="form" label="Plan schedule">
             <shows>the last run and what went wrong in it</shows>
@@ -56,9 +56,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanSupply#a24ue"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#ScheduleScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#PlanScheduleForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#storeSchedule:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#removeSchedule:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#previewRun:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#storeSchedule:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#removeSchedule:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#previewRun:post"/>
         </element>
     </section>
 </screen-outline>

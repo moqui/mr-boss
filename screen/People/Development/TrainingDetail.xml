@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the session changed or cancelled by a development editor, at the revision read -->
     <!-- hemp: mr-boss:outline/Training#e8rzp -->
-    <transition name="storeTraining">
+    <transition name="storeTraining" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.store#Training"
                     in-map="{workEffortId:workEffortId, startDate:(startDate || null), endDate:(endDate || null), location:(location ?? null),
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a place: the user's own asked for (it waits for approval), or a person enrolled by a development editor -->
     <!-- hemp: mr-boss:outline/Training#e1ufm mr-boss:outline/Training#evl32 -->
-    <transition name="enroll">
+    <transition name="enroll" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.enroll#Training" out-map="enrolled"
                     in-map="{workEffortId:workEffortId, partyId:(partyId || null), reason:(reason || null)}"/>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a place approved, refused or withdrawn: Mantle checks the approver, the revision and the seats -->
     <!-- hemp: mr-boss:outline/Training#eagbk -->
-    <transition name="decide">
+    <transition name="decide" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.decide#Enrollment" out-map="decided"
                     in-map="{personTrainingId:personTrainingId, decision:(decision || null), reason:(reason || null),
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- attended (with the hours) or absent, by the trainer or a development editor once the session started -->
     <!-- hemp: mr-boss:outline/Training#eagbk -->
-    <transition name="markAttendance">
+    <transition name="markAttendance" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.mark#TrainingAttendance"
                     in-map="{personTrainingId:personTrainingId, attended:(attended || 'N'), attendedHours:(attendedHours || null),
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an assessment: the form's answers are the request's values, checked again in Mantle; a pass completes the place once -->
     <!-- hemp: mr-boss:outline/Training#e1azn -->
-    <transition name="completeTraining">
+    <transition name="completeTraining" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.complete#Training" out-map="completed"
                     in-map="{personTrainingId:personTrainingId, outcome:(outcome || null), score:(score || null), evidence:(evidence || null),
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the stored PDF of a completed place's certificate, as issued (get#TrainingCertificate checks the reader) -->
     <!-- hemp: mr-boss:outline/Training#e1azn -->
-    <transition name="certificatePdf" read-only="true">
+    <transition name="certificatePdf" method="get" read-only="true">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.get#TrainingCertificate" out-map="certificate"
                     in-map="{personTrainingId:personTrainingId}"/>

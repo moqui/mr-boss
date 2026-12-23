@@ -9,6 +9,7 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const cs = ec.resource.script("component://mr-boss/service/ironstone/customerservice/CustomerService.js")
 const orders = ec.resource.script("component://mr-boss/service/ironstone/customerservice/Orders.js")
 const {find, one, rows, ms} = lib
+const {shownContacts} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
 
 const contactRelationships = ["PrtContact", "PrtEmployee", "PrtRepresentative"]
 const caseOpenStatuses = ["ReqSubmitted", "ReqReviewed", "ReqInProgress", "ReqWaitingCustomer", "ReqOnHold"]
@@ -18,10 +19,10 @@ const dayText = value => (value == null || value === "" ? "" : ec.l10n.format(ne
 const money = (value, currencyUomId) =>
     value == null ? "" : ec.l10n.formatCurrency(ec.l10n.roundCurrency(toDecimal(value), currencyUomId), currencyUomId)
 
-// The customer's current contact mechanisms, each with its kind, value and purpose.
+// The customer's current contact mechanisms, each with its kind, value and purpose (an employee's private ones left out).
 function contactsOf(partyId) {
     const out = []
-    for (const row of rows("mantle.party.contact.PartyContactMech", {partyId}).filter(row => lib.active(row))) {
+    for (const row of shownContacts(rows("mantle.party.contact.PartyContactMech", {partyId})).filter(row => lib.active(row))) {
         const mech = one("mantle.party.contact.ContactMech", {contactMechId: row.contactMechId})
         if (!mech) continue
         let value = mech.infoString || ""
@@ -262,9 +263,14 @@ function customer360(p) {
         value: row.valueText,
         expireText: dayText(row.expireDate)
     }))
+    const taxIds = ec.resource.script("component://mr-mantle/service/mantle/other/TaxIds.js")
     const taxRows = rows("mantle.other.tax.TaxAuthorityParty", {partyId: customerPartyId})
         .filter(row => lib.active(row))
-        .map(row => ({authorityText: row.taxAuthorityId, partyTaxId: row.partyTaxId || "", exempt: row.isExempt === "Y"}))
+        .map(row => ({
+            authorityText: row.taxAuthorityId,
+            partyTaxId: taxIds.masked(row.partyTaxId),
+            exempt: row.isExempt === "Y"
+        }))
     return {
         customerFound: true,
         customerPartyId,

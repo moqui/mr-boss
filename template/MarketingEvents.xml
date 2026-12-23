@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/EventRegistrationSetup mr-boss:outline/MarketingQuickCreate -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="createEvent">
+    <transition name="createEvent" method="post">
         <actions>
             <!-- the organization and permission first, so no calendar event is made for someone who cannot offer it -->
             <if condition="!marketing.capabilities.eventManage">
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="storeOffer">
+    <transition name="storeOffer" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.store#RegistrationOffer" out-map="stored"
                     in-map="{eventRegistrationOfferId:(eventRegistrationOfferId || null), expectedRevision:(expectedRevision || null),
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId"/><parameter name="eventRegistrationOfferId" from="stored?.eventRegistrationOfferId || eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="storeTicket">
+    <transition name="storeTicket" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.store#TicketType"
                     in-map="{ticketTypeId:(ticketTypeId || null), eventRegistrationOfferId:(ticketTypeId ? null : eventRegistrationOfferId),
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="storeQuestions">
+    <transition name="storeQuestions" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.store#RegistrationForm"
                     in-map="{eventRegistrationOfferId:eventRegistrationOfferId, expectedRevision:(expectedRevision || null), formId:(formId ?? ''),
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="storeNotice">
+    <transition name="storeNotice" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.store#CommunicationSchedule"
                     in-map="{scheduleId:(scheduleId || null), eventRegistrationOfferId:(scheduleId ? null : eventRegistrationOfferId),
@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="publishOffer">
+    <transition name="publishOffer" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.publish#Registration" out-map="published"
                     in-map="{eventRegistrationOfferId:eventRegistrationOfferId, expectedRevision:(expectedRevision || null)}"/>
@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="closeOffer">
+    <transition name="closeOffer" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.close#Registration"
                     in-map="{eventRegistrationOfferId:eventRegistrationOfferId, expectedRevision:(expectedRevision || null), reason:(reason || null)}"/>
@@ -124,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/><parameter name="eventRegistrationOfferId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="addVideoCall">
+    <transition name="addVideoCall" method="post">
         <actions>
             <service-call name="mantle.work.EventRegistrationServices.add#EventVideoCall" in-map="{workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><message type="success">Video call added; registrants get its link with their confirmation</message></if>

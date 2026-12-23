@@ -23,17 +23,17 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="lines"/>
     <parameter name="showAll"/>
 
-    <transition name="saveLines">
+    <transition name="saveLines" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('lines', context)</script></actions>
         <default-response url=".."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></default-response>
         <error-response url=".."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></error-response>
     </transition>
-    <transition name="saveCharge">
+    <transition name="saveCharge" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('charge', context)</script></actions>
         <default-response url=".."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></default-response>
         <error-response url=".."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></error-response>
     </transition>
-    <transition name="productChoices" read-only="true">
+    <transition name="productChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.shared.OrderPageServices.get#ProductChoices" out-map="choicesOut"
                     in-map="{appRoot:appRoot, organizationPartyId:(organizationPartyId || null), term:(term || null), selected:(selected || null)}"/>

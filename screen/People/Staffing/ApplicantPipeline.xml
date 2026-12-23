@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a card dragged to a stage: the same guarded change as the bulk move -->
     <!-- hemp: mr-boss:outline/Applicants#er926 -->
-    <transition name="moveStage">
+    <transition name="moveStage" method="post">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.change#ApplicationStage" out-map="moved"
                     in-map="{employmentApplicationId:employmentApplicationId, statusId:statusId, revision:(revision || null)}"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the selected applications moved together, each on its own; the refused ones named -->
     <!-- hemp: mr-boss:outline/Applicants#e5pr7 -->
-    <transition name="moveSelected">
+    <transition name="moveSelected" method="post">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.change#ApplicationStage" out-map="moved"
                     in-map="{employmentApplicationIds:(Array.isArray(employmentApplicationIds) ? employmentApplicationIds
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a new application and its resume: Mantle checks the recruiter, the opening, the person and the referral -->
     <!-- hemp: mr-boss:outline/Applicants#e538q -->
-    <transition name="addApplication">
+    <transition name="addApplication" method="post">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.create#Application" out-map="made"
                     in-map="{jobOpeningId:jobOpeningId, applicantPartyId:(applicantPartyId || null), firstName:(firstName || null),

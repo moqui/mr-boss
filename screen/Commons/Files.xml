@@ -204,7 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the people and groups of the share dialog and the drive members: [{value, label}] -->
-    <transition name="shareTargets" read-only="true">
+    <transition name="shareTargets" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.search#ShareTargets').parameters({term: term || '', driveId: driveId || null,
                 path: path || null}).call()
@@ -214,7 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the names of an upload that are there already -->
     <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
-    <transition name="uploadCheck" read-only="true">
+    <transition name="uploadCheck" method="post" read-only="true">
         <actions><script><![CDATA[
             let names = []
             try { names = JSON.parse(nameListJson || '[]') } catch (err) { names = [] }
@@ -227,7 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== Writes ========== -->
 
     <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
-    <transition name="upload">
+    <transition name="upload" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.upload#Files').parameters({driveId: driveId || '', path: path || '',
                 contentFile: contentFile || null, relativePath: relativePath || null, conflictPolicy: conflictPolicy || 'replace', versionNote: versionNote || null}).call()
@@ -239,7 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
-    <transition name="newFolder">
+    <transition name="newFolder" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.create#Folder').parameters({driveId: driveId || '',
                 path: path || '', name: name || ''}).call()
@@ -250,7 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a new text or markdown file, or an edit of one (replace true, path the file) -->
     <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
-    <transition name="saveText">
+    <transition name="saveText" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.create#TextFile').parameters({driveId: driveId || '', path: path || '',
                 name: name || null, text: text ?? '', versionNote: versionNote || null, replace: String(replace) === 'true'}).call()
@@ -260,7 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#eci5d -->
-    <transition name="rename">
+    <transition name="rename" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.rename#Resource').parameters({driveId: driveId || '',
                 path: path || '', newName: newName || ''}).call()
@@ -270,7 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- move or copy (mode) the selection into a folder of the same drive or another -->
     <!-- hemp: mr-boss:outline/FileBrowser#eci5d -->
-    <transition name="moveCopy">
+    <transition name="moveCopy" method="post">
         <actions><script><![CDATA[
             let paths = []
             try { paths = JSON.parse(pathListJson || '[]') } catch (err) { paths = [] }
@@ -289,7 +289,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#eccbv -->
-    <transition name="trash">
+    <transition name="trash" method="post">
         <actions><script><![CDATA[
             let paths = []
             try { paths = JSON.parse(pathListJson || '[]') } catch (err) { paths = [] }
@@ -305,7 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#eccbv -->
-    <transition name="restore">
+    <transition name="restore" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.restore#Resource').parameter('trashId', trashId || '').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {driveId: out.driveId, path: out.path, messageInfos: [{type: 'success',
@@ -314,7 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#eccbv -->
-    <transition name="deleteForever">
+    <transition name="deleteForever" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('org.moqui.resource.FileServices.delete#TrashForever').parameter('trashId', trashId || '').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: ec.l10n.localize('Deleted for good')}]})
@@ -322,7 +322,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#eccbv -->
-    <transition name="emptyTrash">
+    <transition name="emptyTrash" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.empty#Trash').parameter('driveId', driveId || '').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {deletedCount: out.deletedCount, messageInfos: [{type: 'success',
@@ -331,7 +331,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#eci5d -->
-    <transition name="favorite">
+    <transition name="favorite" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('org.moqui.resource.FileServices.set#Favorite').parameters({driveId: driveId || '', path: path || '',
                 favorite: String(favorite) !== 'false'}).call()
@@ -340,7 +340,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#eci5d -->
-    <transition name="tags">
+    <transition name="tags" method="post">
         <actions><script><![CDATA[
             let names = []
             try { names = JSON.parse(tagNamesJson || '[]') } catch (err) { names = [] }
@@ -352,7 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- share with a person or a group (who is told), or make a link (its address answered once) -->
     <!-- hemp: mr-boss:outline/FileBrowser#elze6 -->
-    <transition name="share">
+    <transition name="share" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.share#Item').parameters({driveId: driveId || '', path: path || '',
                 shareWith: shareWith || null, isLink: isLink || 'N', permissionEnumId: permissionEnumId || 'RspView',
@@ -364,7 +364,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#elze6 -->
-    <transition name="revokeShare">
+    <transition name="revokeShare" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('org.moqui.resource.FileServices.revoke#Share').parameter('shareId', shareId || '').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success', message: ec.l10n.localize('Sharing ended')}]})
@@ -372,7 +372,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#elze6 -->
-    <transition name="answerShare">
+    <transition name="answerShare" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name(answer === 'decline' ? 'org.moqui.resource.FileServices.decline#Share' : 'org.moqui.resource.FileServices.accept#Share')
                     .parameter('shareId', shareId || '').call()
@@ -381,7 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/FileBrowser#e70ya -->
-    <transition name="restoreVersion">
+    <transition name="restoreVersion" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.restore#Version').parameters({driveId: driveId || '',
                 path: path || '', versionName: versionName || '', versionNote: versionNote || null}).call()
@@ -441,7 +441,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- administrators: fetch a mirror now -->
-    <transition name="fetchMirror">
+    <transition name="fetchMirror" method="post">
         <actions><script><![CDATA[
             if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only an administrator fetches a mirror'))
             const access = ec.message.hasError() ? null : ec.service.sync().name('org.moqui.resource.FileServices.get#DriveAccess').parameter('driveId', driveId || '').call()

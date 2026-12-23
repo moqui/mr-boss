@@ -23,7 +23,7 @@ const loggedIn = (res) => res.status == 200 && res.text.replace(/\s/g, "").toLow
 
 // ProofFixtures' boss.pw.proof: its password is set again on every run.
 const PW_USER = "boss.pw.proof"
-const PW = "BossPwProof1!!"
+const PW = "Birch-ridge-52!"
 
 // Commons › Settings › Account's Change password (changePassword: the framework's update#Password for the signed-in user,
 // with the current password).
@@ -32,7 +32,7 @@ const PW = "BossPwProof1!!"
 feature("v5.0.0-6.2.2: a BOSS user changes their password on Commons Account; only the new one signs in", {
     given() { needsFixtures(`the user ${PW_USER}`) },
     when() {
-        const fresh = `BossPw${Date.now() % 1000000}!a`
+        const fresh = `Harbour${Date.now() % 1000000}!a`
         const s = signIn(PW_USER, PW)
         const page = s.get("/apps/Commons/Settings/Account")
         const res = s.post("/apps/Commons/Settings/Account/changePassword", {

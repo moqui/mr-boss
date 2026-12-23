@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     NewSalesOrderForm is the dialog's form, reading newOrderDefaults. A screen includes each transition and section it uses by name. -->
 <!-- hemp: mr-boss:outline/SalesOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="createSalesOrder">
+    <transition name="createSalesOrder" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.create#SalesOrder" out-map="created"
                     in-map="{organizationPartyId:(organizationPartyId || null), customerPartyId:customerPartyId,
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="applyOrderBatch">
+    <transition name="applyOrderBatch" method="post">
         <actions>
             <set field="orderKeys" from="Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean)"/>
             <service-call name="mantle.order.SalesOrderServices.apply#SalesOrderBatch" out-map="batchOut"
@@ -60,74 +60,74 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the order page's own actions, each said and refused in words for its reader (OrderDialogs.js save); a promotion code is removed
         when its promoCodeId is given. salesUpdateOrderFacility is a quote draft's too -->
-    <transition name="salesDeleteOrderLine">
+    <transition name="salesDeleteOrderLine" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('deleteLine', context)</script></actions>
         <default-response url="."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesPlaceOrder">
+    <transition name="salesPlaceOrder" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('place', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesUpdateOrderFacility">
+    <transition name="salesUpdateOrderFacility" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('facility', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesCheckAddress">
+    <transition name="salesCheckAddress" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('checkAddress', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesConfirmAddress">
+    <transition name="salesConfirmAddress" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('confirmAddress', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesApproveOrder">
+    <transition name="salesApproveOrder" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('approve', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesHoldOrder">
+    <transition name="salesHoldOrder" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('hold', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesReleaseHold">
+    <transition name="salesReleaseHold" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('release', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesCancelRemainder">
+    <transition name="salesCancelRemainder" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('cancelRemainder', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesCancelOrder">
+    <transition name="salesCancelOrder" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('cancelOrder', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesCloseOrderLine">
+    <transition name="salesCloseOrderLine" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('closeLine', context)</script></actions>
         <default-response url="."><parameter name="orderId"/><parameter name="lines"/><parameter name="showAll"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesAuthorizePayment">
+    <transition name="salesAuthorizePayment" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('authorize', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesPromoCode">
+    <transition name="salesPromoCode" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js')
                 .save(promoCodeId ? 'removePromoCode' : 'addPromoCode', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <!-- the order as it is now, as a PDF: nothing is stored or sent -->
-    <transition name="salesPrintOrder" read-only="true">
+    <transition name="salesPrintOrder" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.shared.OrderPageServices.get#OrderPrint" out-map="printed" in-map="{appRoot:appRoot, orderId:orderId}"/>
             <script>ec.web.sendBytesResponse(printed.pdfBytes, 'application/pdf', true, printed.fileName)</script>
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesCloneOrder">
+    <transition name="salesCloneOrder" method="post">
         <actions>
             <script>cloned = ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('clone', context)</script>
         </actions>

@@ -32,8 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#afb1d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml#NewAccount"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml#AssignExistingAccount"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml#create:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml#assign:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml#create:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml#assign:post"/>
         </element>
         <element id="eb0oc" kind="table" label="Account">
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
                 change</interaction>
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#afb1d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#AccountHeader"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#save:post"/>
         </element>
         <element id="e4eig" kind="form" label="Assignment and dimensions">
             <interaction>from when to when the organization uses it, and whether an entry has to name a facility or
@@ -56,12 +56,12 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#afb1d"/>
             <link type="designs" ref="story/SetUpApp#a00e1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#RequiredDimensions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#assignment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#assignment:post"/>
         </element>
         <element id="eozrs" kind="form" label="Add category or report group">
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#afb1d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#AccountClassification"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#classification:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#classification:post"/>
         </element>
     </section>
 </screen-outline>

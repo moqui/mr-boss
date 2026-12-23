@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new lead or opportunity (NewLead, NewOpportunity): OpportunityDetail of the new deal under Sales, else the list again -->
-    <transition name="createOpportunity">
+    <transition name="createOpportunity" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.create#Opportunity" in-map="context" out-map="created"/>
             <set field="detailPath" from="sales.sharedLinks['Pipeline/OpportunityDetail'] || null"/>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a card moved on the board to another stage column, at the card's revision: the board groups by the stage's name (stageText,
         a stage's name is unique in its pipeline; the board's column labels are the values of a field that is no status or
         enumeration), which names the stage of the deal's pipeline; the answer is JSON, and a refused move goes back with its message -->
-    <transition name="moveCard">
+    <transition name="moveCard" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.get#Opportunity" out-map="moving"
                     in-map="{salesOpportunityId:salesOpportunityId}"/>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- ChangeStage: the same move from a dialog, with its probability mode and note (the board's visible alternative to dragging,
         on a phone and in the terminal too) -->
-    <transition name="changeStage">
+    <transition name="changeStage" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.move#Opportunity"
                     in-map="{salesOpportunityId:salesOpportunityId, opportunityStageId:opportunityStageId, expectedRevision:expectedRevision,
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- OpportunityBatch: the selected deals (selectionKey: id@revision) moved, assigned or lost, each on its own -->
-    <transition name="applyBatch">
+    <transition name="applyBatch" method="post">
         <actions>
             <set field="opportunityKeys" from="Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean)"/>
             <service-call name="mantle.sales.OpportunityServices.apply#OpportunityBatch" out-map="batchOut"
@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- QualifyLead: the same record promoted, its operation key the lead and the revision read (a retry answers the first result) -->
-    <transition name="qualifyLead">
+    <transition name="qualifyLead" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.qualify#Lead" out-map="qualified"
                     in-map="{salesOpportunityId:salesOpportunityId, expectedRevision:expectedRevision,
@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the deal's facts (Opportunity), at the revision read -->
-    <transition name="updateOpportunity">
+    <transition name="updateOpportunity" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.update#Opportunity" in-map="context"/>
             <if condition="!ec.message.hasError()"><message type="success">Saved</message></if>
@@ -130,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- CloseOpportunity and ReopenOpportunity -->
-    <transition name="closeOpportunity">
+    <transition name="closeOpportunity" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.close#Opportunity"
                     in-map="{salesOpportunityId:salesOpportunityId, expectedRevision:expectedRevision, statusId:statusId,
@@ -140,7 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="reopenOpportunity">
+    <transition name="reopenOpportunity" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.reopen#Opportunity"
                     in-map="{salesOpportunityId:salesOpportunityId, expectedRevision:expectedRevision, reason:reason,
@@ -151,7 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- OpportunityParties: the owner, team and contacts, dated -->
-    <transition name="storeParty">
+    <transition name="storeParty" method="post">
         <actions>
             <if condition="endParty == 'Y' &amp;&amp; !salesOpportunityPartyId"><return error="true" message="Refresh the people on this deal"/></if>
             <service-call name="mantle.sales.OpportunityServices.store#OpportunityParty"
@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Competitors -->
-    <transition name="storeCompetitor">
+    <transition name="storeCompetitor" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#Competitor"
                     in-map="{salesOpportunityId:salesOpportunityId, expectedRevision:expectedRevision, competitorPartyId:competitorPartyId,
@@ -175,7 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- an activity on the deal (a Commons task linked to it) -->
-    <transition name="addActivity">
+    <transition name="addActivity" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.add#OpportunityActivity"
                     in-map="{salesOpportunityId:salesOpportunityId, workEffortName:workEffortName, description:(description || null),

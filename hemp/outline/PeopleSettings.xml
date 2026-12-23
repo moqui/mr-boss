@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Preferences.xml#EmployerPreferences"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Preferences.xml#ClockingForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Preferences.xml#IntakeForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/Preferences.xml#storeClocking:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/Preferences.xml#storeIntake:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/Preferences.xml#storeClocking:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/Preferences.xml#storeIntake:post"/>
         </element>
         <element id="e8pft" kind="table" label="Lookups">
             <interaction>reasons for leaving, skills and their levels, kinds of leave and of
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Lookups.xml#AddValue"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Lookups.xml#EditValue"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/Lookups.xml#EndValue"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/Lookups.xml#storeLookup:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/Lookups.xml#storeLookup:post"/>
         </element>
         <element id="e6qnj" kind="link" label="Forms">
             <link type="designs" ref="story/SetUpApp#apvo3"/>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#NewRule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#ChangeRule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#EndRule"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#storePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Settings/ApprovalPolicies.xml#storePolicy:post"/>
         </element>
         <element id="eh2i1" kind="form" label="Who would decide">
             <shows>who would decide each step, and why</shows>

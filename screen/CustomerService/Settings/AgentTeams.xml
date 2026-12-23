@@ -28,11 +28,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Agent teams" default-menu-index="3">
     <parameter name="organizationPartyId"/>
-    <transition name="chooseOrganization">
+    <transition name="chooseOrganization" method="get">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
-    <transition name="memberSearch" read-only="true">
+    <transition name="memberSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/ServiceQueues#eripc -->
-    <transition name="saveTeam">
+    <transition name="saveTeam" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceTeam"
                     in-map="{organizationPartyId:organizationPartyId, teamPartyId:(teamPartyId || null), teamName:teamName}"/>
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ServiceQueues#examg -->
-    <transition name="saveHours">
+    <transition name="saveHours" method="post">
         <actions>
             <!-- the time fields' HH:mm (Mantle's store#WorkingHours reads H:mm or HH:mm), seconds dropped if a client sends them -->
             <service-call name="ironstone.commons.CalendarServices.store#WorkingHours"
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Big-Reviews1 3.8: the holidays alone, so the hours stay as they are (around the clock when there are none); a post
         that leaves holidayCategoryId out keeps it, an empty one clears it -->
     <!-- hemp: mr-boss:outline/ServiceQueues#examg -->
-    <transition name="saveHolidays">
+    <transition name="saveHolidays" method="post">
         <actions>
             <service-call name="mantle.work.CalendarServices.store#CalendarHolidays"
                     in-map="holidayCategoryId == null ? {partyId:teamPartyId} : {partyId:teamPartyId, holidayCategoryId:holidayCategoryId}"/>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- P5: a member's participation from a date, and the substitute and calendar choices -->
-    <transition name="teamChoices" read-only="true">
+    <transition name="teamChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.customerservice.AssignmentServices.get#RuleChoices" out-map="found"
                     in-map="{appRoot:appRoot, organizationPartyId:organizationPartyId, choice:choice, term:term, selected:selected,
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/ServiceQueues#ejvru -->
-    <transition name="saveParticipation">
+    <transition name="saveParticipation" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceTeamMember"
                     in-map="{teamPartyId:teamPartyId, partyId:partyId, participation:true, assignmentEligible:(assignmentEligible == 'Y' ? 'Y' : 'N'),
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ServiceQueues#eripc -->
-    <transition name="saveMember">
+    <transition name="saveMember" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceTeamMember"
                     in-map="{teamPartyId:teamPartyId, partyId:partyId, roleTypeId:(roleTypeId || 'Agent'), end:(end == 'Y')}"/>

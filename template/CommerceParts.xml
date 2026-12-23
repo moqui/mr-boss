@@ -23,14 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/Promotions mr-boss:outline/ProductReviews -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commerce.ContextServices.get#Choices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="storeOptions" read-only="true">
+    <transition name="storeOptions" method="get" read-only="true">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.find#StoreOptions" out-map="found"
                     in-map="{choice:choice, productStoreId:(productStoreId || null), productStoreGroupId:(productStoreGroupId || null),
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P3: the catalog's categories and products for a Commerce form (Products' search#CatalogChoices in Commerce's catalog
         context: the user's organizations' records) -->
-    <transition name="catalogChoices" read-only="true">
+    <transition name="catalogChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.products.CatalogServices.search#CatalogChoices" out-map="found"
                     in-map="{appRoot:'Commerce', choice:(choice || 'products'), term:term, selected:selected}"/>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P7: a promotion form's drop-downs: the registered promotion rules (choice rules) and the promotions of the user's
         stores (choice promotions), from mantle.product.StorePromotionServices.find#PromotionOptions -->
-    <transition name="promotionOptions" read-only="true">
+    <transition name="promotionOptions" method="get" read-only="true">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.find#PromotionOptions" out-map="found"
                     in-map="{choice:choice, productStoreId:(productStoreId || null), term:(term || null), selected:(selected || null)}"/>

@@ -1,6 +1,6 @@
 // Invitations in Admin (impl-admin P5; design-admin §4 Invitations and AcceptInvitation, §4.1): with no mail server InviteStaff
-// sends the invitation and Invitations shows its acceptance link once, as text with a copy button and not a link, a second
-// render refusing it; AcceptInvitation's one qvt render at /i/<token> (who invited, the organization, the access by name, the
+// sends the invitation and makes its acceptance link, which Invitations shows once, as text with a copy button and not a link: a
+// second load shows none and makes none (SEC-BOS-134); AcceptInvitation's one qvt render at /i/<token> (who invited, the organization, the access by name, the
 // account step's form posting under the route) and its stale-token page, "This invitation is no longer valid" for a revoked
 // token. Mantle's rules are Mantle's StaffInvitation; the "usable when" is the acceptance AdminInvitationsUsable.
 // Run: ./moq test mr-boss --spec Admin/AdminInvitations
@@ -59,12 +59,15 @@ feature("with no mail server InviteStaff's link is shown once on Invitations, as
             invitationId = system(() =>
                 ec.entity.find("mantle.party.UserInvitation").condition("emailAddress", address).one()
             )?.userInvitationId
-            const shown = page("Users/Invitations", {revealInvitationId: invitationId})
+            const shown = page("Users/Invitations")
+            const hashOf = () => system(() => ec.entity.find("mantle.party.UserInvitation").condition("userInvitationId", invitationId).one()).tokenHash
+            const hash = hashOf()
+            // the parameter that made a link on a page load until SEC-BOS-134
             const again = page("Users/Invitations", {revealInvitationId: invitationId})
-            return {sent, shown, again}
+            return {sent, shown, again, kept: hashOf() === hash}
         })
     },
-    then({sent, shown, again}) {
+    then({sent, shown, again, kept}) {
         sent.errors.length == 0 && invitationId
         const row = system(() => ec.entity.find("mantle.party.UserInvitation").condition("userInvitationId", invitationId).one())
         // BOSS_USERS always comes with the proposal
@@ -79,7 +82,7 @@ feature("with no mail server InviteStaff's link is shown once on Invitations, as
         token && shown.output.includes("m-invitation-link") && shown.output.includes("Copy the link")
         !shown.output.includes('href="' + "/i/" + token) && !shown.output.includes("/i/" + token + '"' + " class")
         shown.output.includes(address) && shown.output.includes("Purchasing app users")
-        !again.output.includes("/i/" + token) && again.output.includes("shown only once")
+        !again.output.includes("/i/" + token) && !again.output.includes("m-invitation-link") && kept
         !JSON.stringify(row).includes(token)
     }
 })
@@ -134,10 +137,10 @@ feature("a GET of the invitation's account step makes no account; the form's pos
                     "html"
                 )
                 const id = system(() => ec.entity.find("mantle.party.UserInvitation").condition("emailAddress", invited).one())?.userInvitationId
-                return (page("Users/Invitations", {revealInvitationId: id}).output.match(/\/i\/([A-Za-z0-9_-]{43})/) || [])[1]
+                return id && (page("Users/Invitations").output.match(/\/i\/([A-Za-z0-9_-]{43})/) || [])[1]
             })
         const inviteToken = tokenOf()
-        const account = {username, userFullName: "Gia Get", newPassword: "Get-" + run + "-Passw0rd!", newPasswordVerify: "Get-" + run + "-Passw0rd!"}
+        const account = {username, userFullName: "Gia Get", newPassword: "Harbour-quartz-49!", newPasswordVerify: "Harbour-quartz-49!"}
         const accountOf = () => system(() => ec.entity.find("moqui.security.UserAccount").condition("username", username).one())
         logout()
         acceptPage(inviteToken, account, "createAccount")

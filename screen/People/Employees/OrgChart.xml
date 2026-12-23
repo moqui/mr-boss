@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a level of the tree: the reports of a node (organizationPartyId/partyId) on the date -->
     <!-- hemp: mr-boss:outline/OrganizationUnits#ektay -->
-    <transition name="reportChildren" read-only="true">
+    <transition name="reportChildren" method="get" read-only="true">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.get#ReportingTree" out-map="children"
                     in-map="{asOfDate:(asOfDate || null), parentNodeId:parentNodeId, pageNoLimit:'true'}"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a dated reporting change: Mantle checks the editor, the scope, the employments, cycles and the line read -->
     <!-- hemp: mr-boss:outline/OrganizationUnits#ewufu -->
-    <transition name="changeManager">
+    <transition name="changeManager" method="post">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.change#Manager"
                     in-map="{partyId:partyId, organizationPartyId:(lineOrganizationPartyId || null),

@@ -57,5 +57,8 @@ approval approves each on its own, each with its credit check.
 
 Only a sales approver of the order's organization decides, and only in the rule's group when it names one. Unless a rule
 allows it, an approver does not decide a quote they own, priced, changed or asked approval for, nor an order they own,
-entered or placed. An approver sees a quote once its approval is asked, and an order while it waits, to decide it, not
+entered, placed or changed. An approver sees a quote once its approval is asked, and an order while it waits, to decide it, not
 to change it. The Sales administrator keeps the rules and does not approve.
+
+Where the organization has every sales order wait for an approver, an approved order's lines and terms change only by an order
+change, or after the order is taken back to Placed.
