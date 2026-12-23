@@ -1,9 +1,10 @@
 /* The time of a work item that is moved to another item when the item is deleted (commons/TaskServices.xml delete#OwnTask).
  * The caller checks the user's right to delete the item. CC0 plus patent grant. */
 const {find} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {DONE} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
 const ENTRY = "mantle.work.time.TimeEntry"
-/* The condition for the work items that may take the time of an item: not closed or cancelled, and in the item's own project, as
- * the rates and the billing of time are the project's. The time of an item of no project goes nowhere. */
+/* The condition for the work items that may take the time of an item: open, and in the item's own project, as the rates and the
+ * billing of time are the project's. The time of an item of no project goes nowhere. */
 function takers(item) {
     const cf = ec.entity.conditionFactory
     return cf.makeCondition(
@@ -11,7 +12,7 @@ function takers(item) {
             cf.makeCondition("workEffortTypeEnumId", "equals", "WetTask"),
             cf.makeCondition("rootWorkEffortId", "equals", item.rootWorkEffortId || "_NONE_"),
             cf.makeCondition("workEffortId", "not-equals", item.workEffortId),
-            cf.makeCondition("statusId", "not-in", ["WeClosed", "WeCancelled"])
+            cf.makeCondition("statusId", "not-in", DONE)
         ],
         "and"
     )

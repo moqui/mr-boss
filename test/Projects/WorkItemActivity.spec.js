@@ -196,6 +196,7 @@ feature("a comment has its files and others' reactions, and a link opens the tim
         const react = (communicationEventId, reactionKey, on) =>
             post("Chatter/react", {...recordOf(made.item), communicationEventId, reactionKey, on})
         const own = react(id, "like", "true").errors
+        const noFile = ["x", {name: "x"}].map(contentFile => log("<p>BOSS_TEST no file</p>", {contentFile}).json.errors)
         const joe = as("joe.developer", () => {
             for (const key of ["thanks", "like", "laugh"]) react(id, key, "true")
             react(id, "laugh", "false")
@@ -219,6 +220,7 @@ feature("a comment has its files and others' reactions, and a link opens the tim
         const deleted = post("Chatter/deleteEntry", {...recordOf(made.item), communicationEventId: id}).json.deleted
         return {
             own,
+            noFile,
             joe,
             linked: [linked.entryKey, linked.entryList[0].key, linked.entryMessage],
             id,
@@ -228,8 +230,9 @@ feature("a comment has its files and others' reactions, and a link opens the tim
             left: all("mantle.forum.ForumReaction", {communicationEventId: id}).length
         }
     },
-    then({own, joe, linked, id, repeated, seen, deleted, left}) {
+    then({own, noFile, joe, linked, id, repeated, seen, deleted, left}) {
         own.includes("your own note")
+        noFile.every(errors => String(errors).endsWith("What is attached is not a file: attach the file again"))
         joe.attachments ==
             [
                 ["plan.txt", "The plan"],

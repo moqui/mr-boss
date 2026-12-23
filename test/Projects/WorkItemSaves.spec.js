@@ -87,7 +87,8 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         afterSave.time == 1
         afterSave.notes == afterConflict.notes + 1
         assignees == ["ORG_ZIZI_BD", "ORG_ZIZI_JD"]
-        refused.errors.includes("NO_SUCH_ITEM")
+        // after the title and the time were written: its reason alone
+        refused.errors == "service ironstone.projects.WorkItemServices.update#WorkItem failed: Work item NO_SUCH_ITEM is not available"
         afterRefused.item.workEffortName == "BOSS_TEST Edited"
         afterRefused.time == 1
         afterRefused.notes == afterSave.notes

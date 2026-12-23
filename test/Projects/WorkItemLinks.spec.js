@@ -172,7 +172,7 @@ feature("the searches of an item name only what the user sees: the parent, sub-i
         const top = item("top")
         const middle = item("middle", {parentWorkEffortId: top})
         const ids = {top, middle, low: item("low", {parentWorkEffortId: middle}), other: item("other"),
-            hidden: item("hidden", {visibilityEnumId: "WevRestricted"}), cancelled: item("cancelled", {statusId: "WeCancelled"}),
+            hidden: item("hidden", {visibilityEnumId: "WevRestricted"}), cancelled: item("cancelled", {statusId: "WeCancelled"}), done: item("done", {statusId: "WeComplete"}),
             acme: item("acme", {rootWorkEffortId: "ACME"})}
         const names = Object.fromEntries(Object.entries(ids).map(([name, id]) => [id, name]))
         const search = (parameters) => ask("projects.WorkItemServices.search#WorkItemOptions", {term: "boss_test pick", ...parameters})
@@ -186,18 +186,18 @@ feature("the searches of an item name only what the user sees: the parent, sub-i
                 request: postTo("component://mr-boss/screen/Commons.xml")("Requests/RequestDetail/workItemSearch", {term: "boss_test pick"}, "get")
                     .json.map(({value}) => names[value]).sort().join(),
                 hire: search({term: "HIRE-1"}).optionList, key: search({term: "iron-1", workEffortId: middle}).optionList[0].value})),
-            bad: search({workEffortId: middle, use: "other"}).errors, top, other: ids.other,
+            bad: search({workEffortId: middle, use: "other"}).errors, top, other: ids.other, done: ids.done,
         }
     },
-    then({john, joe, bad, top, other}) {
-        john == {parent: "hidden,other,top", subItem: "hidden,other", link: "acme,cancelled,hidden,low,other,top", moveTime: "hidden,low,other,top"}
-        joe.parent == "other,top"
-        joe.subItem == "other"
-        joe.link == "acme,cancelled,low,other,top"
+    then({john, joe, bad, top, other, done}) {
+        john == {parent: "done,hidden,other,top", subItem: "done,hidden,other", link: "acme,cancelled,done,hidden,low,other,top", moveTime: "hidden,low,other,top"}
+        joe.parent == "done,other,top"
+        joe.subItem == "done,other"
+        joe.link == "acme,cancelled,done,low,other,top"
         joe.moveTime == "low,other,top"
         joe.hidden == {parent: "", subItem: "", link: "", moveTime: ""}
-        joe.screen.map(({value}) => value).sort() == ["", top, other].sort()
-        joe.request == "acme,cancelled,low,middle,other,top"
+        joe.screen.map(({value}) => value).sort() == ["", top, other, done].sort()
+        joe.request == "acme,cancelled,done,low,middle,other,top"
         joe.hire == []
         joe.key == "IRON-1"
         bad.includes("is not a use of a work item")
@@ -211,12 +211,12 @@ feature("a person put on an item in a role and taken off it, by one who may chan
         const change = (parameters) => ask("projects.WorkItemServices.change#WorkItemPerson", {workEffortId, ...parameters})
         const people = () => current("mantle.work.effort.WorkEffortParty", {workEffortId}).filter((row) => row.statusId === "WeptAssigned")
             .map((row) => row.partyId + " " + row.roleTypeId).sort().join()
-        sys(() => call("create#mantle.party.Party", {partyId: "BOSS_TEST_PRIVATE", partyTypeEnumId: "PtyPerson", privateOwnerUserId: "ORG_ZIZI_JD"}))
+        sys(() => call("create#mantle.party.Party", {partyId: "BOSS_TEST_LINKS_PRIVATE", partyTypeEnumId: "PtyPerson", privateOwnerUserId: "ORG_ZIZI_JD"}))
         const joe = {partyId: "ORG_ZIZI_JD"}
         const out = {
             added: [change(joe), change({...joe, roleTypeId: "Manager"})].map(({message, errors}) => errors || message), both: people(),
             refused: [change({...joe, roleTypeId: "Customer"}), change({...joe, roleTypeId: "Watcher"}), change({...joe, roleTypeId: "Manager", remove: true, app: "commons"}),
-                change({partyId: "BOSS_TEST_PRIVATE"}), change({partyId: "NO_SUCH_PARTY"})].map(({errors}) => errors),
+                change({partyId: "BOSS_TEST_LINKS_PRIVATE"}), change({partyId: "NO_SUCH_PARTY"})].map(({errors}) => errors),
             taken: change({partyId: "ORG_ZIZI_BD", remove: true}).message, left: people(),
         }
         // one who declined is asked again
@@ -229,7 +229,7 @@ feature("a person put on an item in a role and taken off it, by one who may chan
         // the time of one's own on an item or a project one does not see
         out.timer = as("joe.developer", () => ["HIRE-1", "NO_SUCH-1", "HIRE"].map((id) =>
             ask("projects.TimeServices.start#Timer", {workEffortId: id}).errors.replace(id, "it")))
-        sys(() => ec.entity.find("mantle.party.Party").condition("partyId", "BOSS_TEST_PRIVATE").deleteAll())
+        sys(() => ec.entity.find("mantle.party.Party").condition("partyId", "BOSS_TEST_LINKS_PRIVATE").deleteAll())
         return out
     },
     then({added, both, refused, taken, left, declined, again, hire, timer}) {

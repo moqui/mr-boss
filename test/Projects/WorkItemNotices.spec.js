@@ -73,21 +73,44 @@ feature("a save with a note tells each reader once: of the changes with the note
     },
 })
 
-feature("a bulk completion of items that duplicate each other completes the duplicate no one chose too, and tells who is on them once", {
+feature("a bulk completion of items that duplicate each other completes the duplicate no one chose too, and tells who is on them once; what is refused keeps no notice of the rest", {
     when() {
         const twins = ["one", "two", "three"].map((name) => itemOfNobody("BOSS_TEST Twin " + name, { statusFlowId: "Default" }))
         asNobody(() => [[0, 1], [1, 0], [2, 0]].forEach(([from, to]) => call("create#mantle.work.effort.WorkEffortAssoc", { workEffortId: twins[from],
             toWorkEffortId: twins[to], workEffortAssocTypeEnumId: "WeatDuplicates" })))
-        const completed = post("WorkItems/List/bulkAction", { bulk: "status", selectedIds: twins.slice(0, 2).join(), value: "WeComplete", keep: keep() })
+        // one with an open sub-item among them is refused
+        const held = itemOfNobody("BOSS_TEST Held", { statusFlowId: "Default" })
+        itemOfNobody("BOSS_TEST Part", { parentWorkEffortId: held })
+        const completed = post("WorkItems/List/bulkAction", { bulk: "status", selectedIds: [twins[0], held, twins[1]].join(), value: "WeComplete", keep: keep() })
+        // a change committed on its own, then one in place that is rolled back
+        const [kept, lost] = ["kept", "lost"].map((name) => itemOfNobody("BOSS_TEST Half " + name))
+        const change = (workEffortId) => ec.service.sync().name("update#mantle.work.effort.WorkEffort").parameters({ workEffortId, priority: 1 })
+        const half = sys(() => {
+            const began = ec.transaction.begin(null)
+            try {
+                ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js").together(() => {
+                    change(kept).requireNewTransaction(true).call()
+                    change(lost).call()
+                    ec.transaction.setRollbackOnly("BOSS_TEST refused", null)
+                })
+                return ec.message.getErrorsString() || ""
+            } finally {
+                ec.transaction.rollback(began, "BOSS_TEST refused", null)
+                ec.message.clearErrors()
+            }
+        })
         assert(ec.factory.waitWorkerPoolEmpty(50), "The notices were not sent")
-        const notices = all("moqui.security.user.NotificationMessageByUser", { topic: "WorkItemChanged", userId: "ORG_ZIZI_BD" }).map((row) => JSON.parse(row.messageJson))
-            .filter((row) => row.authorName === "John Doe" && JSON.stringify(row).includes("BOSS_TEST Twin")).map((row) => row.itemCount)
-        return { completed, notices, statuses: twins.map((id) => one("mantle.work.effort.WorkEffort", { workEffortId: id }).statusId) }
+        const about = (name) => all("moqui.security.user.NotificationMessageByUser", { topic: "WorkItemChanged", userId: "ORG_ZIZI_BD" }).map((row) => JSON.parse(row.messageJson))
+            .filter((row) => row.authorName === "John Doe" && JSON.stringify(row).includes("BOSS_TEST " + name))
+        return { completed, half, notices: about("Twin").map((row) => row.itemCount), halves: about("Half").map((row) => row.workEffortName),
+            statuses: twins.concat(held).map((id) => one("mantle.work.effort.WorkEffort", { workEffortId: id }).statusId) }
     },
     allowMessageErrors: true,
-    then({ completed, notices, statuses }) {
+    then({ completed, half, notices, halves, statuses }) {
         completed.errors == ""
-        statuses == ["WeComplete", "WeComplete", "WeComplete"]
+        statuses == ["WeComplete", "WeComplete", "WeComplete", "WeInPlanning"]
         notices == [3]
+        half == ""
+        halves == ["BOSS_TEST Half kept"]
     },
 })

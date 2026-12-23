@@ -1054,7 +1054,7 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <if condition="!String(body).replace(/&lt;[^&gt;]*&gt;/g, '').replace(/&amp;nbsp;/g, ' ').trim()">
                 <return error="true" message="Write the note first"/></if>
-            <set field="contentFiles" from="(Array.isArray(contentFile) ? contentFile : [contentFile]).filter(file => file != null &amp;&amp; typeof file === 'object')"/>
+            <set field="contentFiles" from="(Array.isArray(contentFile) ? contentFile : [contentFile]).filter(file => file != null &amp;&amp; file !== '')"/>
             <service-call name="ironstone.shared.ChatterServices.get#UserIdsParties" in-map="{html:body}" out-map="mentionsOut"/>
             <service-call name="ironstone.shared.ChatterServices.check#RecordUrl" in-map="{recordUrl:recordUrl, fallbackUrl:recordOut.url}" out-map="urlOut"/>
             <service-call name="mantle.party.CommunicationServices.log#RecordNote" out-map="noteOut" in-map="{recordEntityName:recordOut.info.recordEntityName,
