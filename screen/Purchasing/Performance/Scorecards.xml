@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="view"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- hemp: mr-boss:outline/SupplierScorecards#edv05 -->
-    <transition name="evaluateSuppliers">
+    <transition name="evaluateSuppliers" method="post">
         <actions>
             <if condition="evaluateSupplierPartyId">
                 <service-call name="ironstone.purchasing.AccessServices.check#Record"

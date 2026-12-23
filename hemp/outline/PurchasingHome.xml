@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#aqlva"/>
             <link type="target" ref="outline/ProductRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Products/ProductFind.xml#ProductLookup"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Products/ProductFind.xml#open:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Products/ProductFind.xml#open:get"/>
         </element>
     </section>
 </screen-outline>
