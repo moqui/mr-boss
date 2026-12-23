@@ -458,4 +458,7 @@ along with this software (see the LICENSE.md file). If not, see
     <mantle.party.PartySettingType partySettingTypeId="OrgTemplateProjectInvoicePrint"
             defaultValue="component://mr-boss/screen/Projects/Billing/InvoicePrint.xml"/>
 
+    <!-- the commits linked to a work item in its record timeline (Chatter; mantle.party.CommunicationServices.get#RecordTimeline) -->
+    <moqui.service.ServiceRegister serviceRegisterId="WorkItemCommitTimeline" serviceTypeEnumId="RecordTimelineSource"
+            description="Commits linked to a work item" serviceName="ironstone.projects.CodeServices.get#CommitTimeline"/>
 </entity-facade-xml>

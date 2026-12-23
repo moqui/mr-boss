@@ -20,7 +20,9 @@ along with this software (see the LICENSE.md file). If not, see
     Top to bottom: the compose bar (Send message, Log note, Schedule activity as tabs; buttons that open one below 600 px), the
     followers line, the planned activities (Mark done opens the MarkDone dialog, Edit inline, Cancel), the attachments strip
     (Add opens the page's RecordFiles upload, or the RecordFiles panel in a dialog when the page has none), and the timeline
-    newest first in pages with Load more, its filter chips and a search over the entries loaded; a note's author edits it in
+    newest first in pages with Load more, its filter chips (chatterData names them; a work item's choice is a user preference, the
+    same for all) and a search over the entries loaded; what a save of a work item changed and the note written with it are one
+    entry; a note's author edits it in
     place (marked "(edited)" after) and its author or an admin deletes it from the entry's menu. Discuss opens the record's
     chat room in Comms Chat (made on first use); the room's messages are in the timeline as chat entries. Forms are m-form with the m-*
     inputs; each sits in a chatter-done scope, whose mSubmitHide (the hook m-form calls after an answer without errors) resets
@@ -301,7 +303,14 @@ along with this software (see the LICENSE.md file). If not, see
                             <m-link v-else-if="entry.url" :href="entry.url">{{entry.title}}</m-link>
                             <span v-else>{{entry.title}}</span>
                         </div>
-                        <div v-if="entry.bodyHtml && editingEntry !== entry.key" class="m-rich-text-content text-body2 m-chatter-body" style="padding:0;cursor:auto" v-html="entry.bodyHtml"></div>
+                        <!-- what a save changed, before the note written with it -->
+                        <div v-if="entry.changesHtml" class="text-body2 m-chatter-changes" v-html="entry.changesHtml"></div>
+                        <div v-if="entry.diffHtml">
+                            <q-btn flat dense size="sm" no-caps icon="sym_o_difference" :label="openDiffs[entry.key] ? t('Hide the changes') : t('Show the changes')"
+                                    class="m-muted" @click="toggleDiff(entry)"></q-btn>
+                            <div v-if="openDiffs[entry.key]" class="scroll-x" v-html="entry.diffHtml"></div>
+                        </div>
+                        <div v-if="entry.bodyHtml && editingEntry !== entry.key" class="m-rich-text-content text-body2 m-chatter-body" :class="entry.changesHtml ? 'q-mt-sm' : ''" style="padding:0;cursor:auto" v-html="entry.bodyHtml"></div>
                         <!-- edit a note in place: its author only (Mantle's update#RecordNote checks it) -->
                         <chatter-done v-if="editingEntry === entry.key" :key="'editEntry' + formKeys.editEntry" :done="afterEditEntry" class="q-mt-xs">
                             <m-form :action="action('editEntry')" :fields-initial="editEntryFields" v-slot="formProps">
@@ -318,11 +327,6 @@ along with this software (see the LICENSE.md file). If not, see
                             <q-btn flat dense size="sm" no-caps icon="sym_o_more_horiz" :label="openQuotes[entry.key] ? t('Hide quoted text') : t('Show quoted text')"
                                     class="m-muted" @click="toggleQuote(entry)"></q-btn>
                             <div v-if="openQuotes[entry.key]" class="m-rich-text-content text-body2 m-muted" style="padding:0;cursor:auto" v-html="entry.quotedHtml"></div>
-                        </div>
-                        <div v-if="entry.diffHtml">
-                            <q-btn flat dense size="sm" no-caps icon="sym_o_difference" :label="openQuotes[entry.key] ? t('Hide the changes') : t('Show the changes')"
-                                    class="m-muted" @click="toggleQuote(entry)"></q-btn>
-                            <div v-if="openQuotes[entry.key]" class="scroll-x" v-html="entry.diffHtml"></div>
                         </div>
                         <div v-if="entry.attachments && entry.attachments.length" class="row q-gutter-xs q-mt-xs">
                             <q-chip v-for="item in entry.attachments" :key="item.id" dense clickable icon="sym_o_attach_file" @click="openAttachment(item)">
@@ -420,9 +424,9 @@ module.exports = {
         return {
             uid: chatterCount, state: 'loading', record: null, me: {}, forClient: false, canMessage: false, canPrivateNote: false, canSchedule: false, mayUpdate: false,
             followers: [], isFollowing: false, myKinds: [], planned: [], files: [], fileCount: 0, parties: [], dataFailed: [],
-            entries: [], hasMore: false, nextBeforeDate: null, nextSeenKeys: [], timelineFailed: [], loadingTimeline: false, filter: 'all', search: '',
+            entries: [], hasMore: false, nextBeforeDate: null, nextSeenKeys: [], timelineFailed: [], loadingTimeline: false, filters: [], filter: 'all', filterPreferenceKey: null, search: '',
             tab: null, composeOpen: false, formKeys: { message: 0, log: 0, activity: 0, kinds: 0, followers: 0, edit: 0, reply: 0, done: 0, editEntry: 0 },
-            replyTo: null, replyFields: {}, editing: null, editFields: {}, editOptions: [], openQuotes: {}, editingEntry: null, editEntryFields: {},
+            replyTo: null, replyFields: {}, editing: null, editFields: {}, editOptions: [], openQuotes: {}, openDiffs: {}, editingEntry: null, editEntryFields: {},
             markDone: { open: false, activity: null, fields: {} }, preview: { open: false, src: '', name: '', download: '' },
             filesDialog: { open: false, url: null, panel: null }, emailDialog: { open: false, url: null, key: 0, title: '' }, busy: { follow: false }, loggedHidden: false, requestSeq: 0, panelWidth: 0
         };
@@ -468,12 +472,6 @@ module.exports = {
         kindOptions() {
             return [{ value: 'messages', label: this.t('Messages') }, { value: 'notes', label: this.t('Notes') },
                 { value: 'activities', label: this.t('Activities') }, { value: 'changes', label: this.t('Changes') }];
-        },
-        filters() {
-            // a client contact gets messages and changes only (no notes, activities or files of the record; impl-projects.md P10b)
-            if (this.forClient) return [{ value: 'all', label: this.t('All') }, { value: 'messages', label: this.t('Messages') }, { value: 'changes', label: this.t('Changes') }];
-            return [{ value: 'all', label: this.t('All') }, { value: 'messages', label: this.t('Messages') }, { value: 'notes', label: this.t('Notes') },
-                { value: 'activities', label: this.t('Activities') }, { value: 'changes', label: this.t('Changes') }, { value: 'files', label: this.t('Files') }];
         },
         followerText() {
             const count = this.followers.length;
@@ -527,6 +525,7 @@ module.exports = {
                 const json = result.json || {};
                 if (!json.visible) { this.hide('the record is not visible to this user'); return; }
                 this.applyData(json);
+                this.filter = json.filter || 'all';
                 if (!this.tab || !this.composeTabs.some((item) => item.name === this.tab)) this.tab = this.firstTab();
                 this.state = 'ready';
                 this.loadTimeline(false);
@@ -564,6 +563,8 @@ module.exports = {
             this.files = json.fileList || [];
             this.fileCount = json.fileCount || 0;
             this.parties = json.partyList || [];
+            this.filters = json.filterList || [];
+            this.filterPreferenceKey = json.filterPreferenceKey || null;
             this.dataFailed = json.failedSources || [];
         },
         // the panel's data again (followers, planned activities, files), keeping the timeline
@@ -601,6 +602,7 @@ module.exports = {
         setFilter(value) {
             if (this.filter === value) return;
             this.filter = value;
+            if (this.filterPreferenceKey) this.$root.setPreference(this.filterPreferenceKey, value);
             this.requestSeq += 1;
             this.loadTimeline(false);
         },
@@ -668,6 +670,7 @@ module.exports = {
             this.formKeys.reply += 1;
             this.replyTo = entry.key;
         },
+        toggleDiff(entry) { this.openDiffs = Object.assign({}, this.openDiffs, { [entry.key]: !this.openDiffs[entry.key] }); },
         toggleQuote(entry) { this.openQuotes = Object.assign({}, this.openQuotes, { [entry.key]: !this.openQuotes[entry.key] }); },
         // a note's text in its editor, in place of the text shown
         startEditEntry(entry) {
@@ -676,10 +679,12 @@ module.exports = {
             this.formKeys.editEntry += 1;
             this.editingEntry = entry.key;
         },
-        // the data-confirm of the menu item asked first; the entry leaves the timeline once deleted
+        // the data-confirm of the menu item asked first; the entry leaves the timeline once deleted, but for the changes with it
         deleteEntry(entry) {
             this.post('deleteEntry', { communicationEventId: entry.communicationEventId }).then((json) => {
-                if (json.deleted) this.entries = this.entries.filter((item) => item.key !== entry.key);
+                if (!json.deleted) return;
+                if (entry.changesHtml) this.loadTimeline(false);
+                else this.entries = this.entries.filter((item) => item.key !== entry.key);
             }, () => {});
         },
         unlink(entry) {

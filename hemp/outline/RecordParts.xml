@@ -54,8 +54,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ChatterTui.xml#sendClientMessage:any"/>
         </element>
         <element id="emhp2" kind="table" label="Timeline">
-            <shows>messages, notes, activities and changes, the newest first</shows>
-            <interaction>narrowed to one kind or searched; a message answered; an own note corrected, or deleted
+            <shows>messages, notes, activities and changes, the newest first; on a task also the time logged and the commits
+                of the repositories the reader may see, and what a save changed with the note written in it as one</shows>
+            <interaction>narrowed to one kind or searched, a task's the way it was last chosen; a message answered; an own note corrected, or deleted
                 while nobody answered it; a message taken off the record by who sent it or who may change the
                 record</interaction>
             <response>a note that was changed says so</response>

@@ -40,13 +40,14 @@ along with this software (see the LICENSE.md file). If not, see
             else if (!out.visible) ec.web.sendJsonResponse({visible: false})
             else ec.web.sendJsonResponse({visible: true, record: out.record, me: out.me, forClient: out.forClient, canMessage: out.canMessage,
                 canPrivateNote: out.canPrivateNote, canSchedule: out.canSchedule, mayUpdate: out.mayUpdate,
+                filterList: out.filterList, filter: out.filter, filterPreferenceKey: out.filterPreferenceKey,
                 followerList: out.followerList, isFollowing: out.isFollowing, myKinds: out.myKinds,
                 plannedActivities: out.plannedActivities, fileList: out.fileList, fileCount: out.fileCount, hasContent: out.hasContent,
                 partyList: out.partyList, failedSources: out.failedSources})
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <!-- a page of the timeline: kinds (all, messages, notes, activities, changes, files), and for the next page beforeDate (epoch
+    <!-- a page of the timeline: kinds (a value of chatterData's filterList), and for the next page beforeDate (epoch
         millis) and seenKeys (comma separated), the nextBeforeDate and nextSeenKeys of the page before -->
     <!-- hemp: mr-boss:outline/RecordParts#emhp2 -->
     <transition name="timeline" method="get" read-only="true">

@@ -63,7 +63,8 @@ The tabs:
   tab names another task you are clocked in on. **Add time** records hours after the fact, with what was done. An
   entry of yours that is not invoiced can be removed.
 - **Files**: the task's files.
-- **Chatter**: notes, messages and activities on the task; it sits beside the overview on a wide screen.
+- **Chatter**: notes, messages and activities on the task, its changes and the time logged on it; it sits beside the
+  overview on a wide screen. The buttons above it show only comments, changes or time, and your choice stays.
 
 ### Who may change a task
 

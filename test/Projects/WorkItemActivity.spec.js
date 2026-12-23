@@ -1,0 +1,159 @@
+// The activity of a work item in its Chatter (service/ironstone/shared/ChatterServices.xml, Mantle's get#RecordTimeline;
+// design-projects.md §5): a save's changes and its note as one entry, the filters, and the commits of the repositories the
+// reader may view. Authorization stays on.
+// Run: ./moq test mr-boss --spec WorkItemActivity
+const {post, sys, as, one, all, itemOfNobody} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const WORK = "mantle.work.effort.WorkEffort"
+const made = {}
+const recordOf = recordId => ({recordEntity: WORK, recordId})
+const timeline = (recordId, more) => post("Chatter/timeline", {...recordOf(recordId), ...more}, "get").json
+const text = html =>
+    String(html || "")
+        .replace(/<br>/g, "; ")
+        .replace(/<[^>]*>/g, "")
+const shown = (recordId, more) =>
+    Array.from(timeline(recordId, more).entryList || [], entry =>
+        [entry.kindLabel, text(entry.changesHtml), text(entry.bodyHtml), entry.title].filter(part => part).join(" | ")
+    )
+const save = parameters =>
+    sys(() => call("ironstone.projects.WorkItemServices.update#WorkItem", {workEffortId: made.item, ...parameters}))
+
+spec({
+    setupSpec() {
+        login("john.doe")
+        made.item = itemOfNobody("BOSS_TEST Active item")
+    }
+})
+
+feature("what a save changed and the note written with it are one entry, on one page; who may not read the note sees no sign of it", {
+    when() {
+        const logged = save({
+            values: {priority: "2", description: "BOSS_TEST text"},
+            note: "<p>BOSS_TEST why</p>",
+            hours: 1.5,
+            timeDay: "2026-07-02",
+            timeComments: "BOSS_TEST looked"
+        })
+        save({values: {priority: "3"}, note: "<p>BOSS_TEST secret</p>", notePrivate: true})
+        save({note: "<p>BOSS_TEST alone</p>"})
+        const mantle = more =>
+            sys(() =>
+                call("mantle.party.CommunicationServices.get#RecordTimeline", {
+                    recordEntityName: WORK,
+                    recordId: made.item,
+                    kinds: "changes,notes",
+                    ...more
+                })
+            )
+        const groups = () => Array.from(mantle().entryList, entry => entry.kind + (entry.group ?? ""))
+        const first = mantle({pageSize: 2})
+        const rest = mantle({pageSize: 2, beforeDate: first.nextBeforeDate, seenKeys: first.nextSeenKeys})
+        const ids = all("moqui.entity.EntityAuditLog", {pkPrimaryValue: made.item}).map(row => row.changedInTransactionId)
+        const answers = JSON.stringify([mantle(), timeline(made.item)])
+        const john = {shown: shown(made.item), groups: groups()}
+        const diff = Array.from(timeline(made.item).entryList).find(
+            entry => entry.communicationEventId === logged.communicationEventId
+        ).diffHtml
+        const outcome = {
+            john,
+            diff,
+            joe: as("joe.developer", () => ({shown: shown(made.item), groups: groups(), all: JSON.stringify(timeline(made.item))})),
+            pages: [first, rest].map(page => Array.from(page.entryList, entry => entry.kind)),
+            withId: ids.filter(id => id && answers.includes(id)).length,
+            ids: ids.filter(id => id).length
+        }
+        // a note brought with a date of its own is no part of the save that brought it
+        sys(() =>
+            call("update#mantle.party.communication.CommunicationEvent", {
+                communicationEventId: logged.communicationEventId,
+                entryDate: Number(ec.user.nowTimestamp) - 3600000
+            })
+        )
+        return {...outcome, brought: groups()}
+    },
+    then({john, joe, pages, withId, ids, diff, brought}) {
+        john.shown.slice(0, 4) ==
+            [
+                "Note | BOSS_TEST alone",
+                "Change · Private note | Priority: 2 → 3 | BOSS_TEST secret",
+                "Change · Note | Description: Changed (+1 −0); Priority: 5 → 2 | BOSS_TEST why",
+                "Change | Status: Set to In Planning"
+            ]
+        john.shown[4].startsWith("Time logged | BOSS_TEST looked | 1.5 h")
+        john.groups == ["note", "note1", "change1", "note2", "change2", "change"]
+        joe.shown[1] == "Change | Priority: 2 → 3"
+        joe.groups == ["note", "change", "note1", "change1", "change"]
+        !joe.all.includes("secret")
+        pages == [
+            ["note", "note", "change"],
+            ["note", "change"]
+        ]
+        withId == 0
+        ids > 0
+        diff.includes("BOSS_TEST text")
+        brought == ["note", "note1", "change1", "change", "change", "note"]
+    }
+})
+
+feature("the filters of a work item: comments, changes, time and commits, as the user chose last for all of them", {
+    when() {
+        for (const [repositoryId, commitId, summary] of [
+            ["iron", "aaaaaaaaaaaa1", "BOSS_TEST a commit"],
+            ["acme-portal", "bbbbbbbbbbbb2", "BOSS_TEST elsewhere"]
+        ])
+            sys(() =>
+                call("create#mantle.work.effort.WorkEffortGitCommit", {
+                    workEffortId: made.item,
+                    repositoryId,
+                    commitId,
+                    summary,
+                    authorName: "Ann Author",
+                    commitDate: ec.user.nowTimestamp,
+                    refName: "refs/heads/main",
+                    linkSourceEnumId: "WglsMessage"
+                })
+            )
+        const kinds = value => shown(made.item, {kinds: value}).map(line => line.split(" | ")[0])
+        const data = (recordEntity, recordId) => {
+            const {filterList, filter, filterPreferenceKey} = post("Chatter/chatterData", {recordEntity, recordId}, "get").json
+            return {values: filterList.map(item => item.value).join(), filter, filterPreferenceKey}
+        }
+        const before = data(WORK, made.item)
+        ec.user.setPreference(before.filterPreferenceKey, "changes")
+        const chosen = {item: data(WORK, "IRON-3"), project: data(WORK, "IRON")}
+        ec.user.setPreference(before.filterPreferenceKey, "files")
+        const unknown = data(WORK, "IRON-3").filter
+        ec.user.setPreference(before.filterPreferenceKey, "all")
+        const terminal = ec.screen
+            .makeTest()
+            .rootScreen("component://mr-boss/screen/Projects.xml")
+            .renderMode("tui")
+            .render("Chatter/ChatterTui", {...recordOf(made.item), kinds: "changes"}, null)
+        return {
+            by: Object.fromEntries(["comments", "changes", "time", "commits"].map(value => [value, kinds(value)])),
+            commits: shown(made.item, {kinds: "commits"}),
+            bob: as("bob.developer", () => shown(made.item, {kinds: "commits"})),
+            before,
+            chosen,
+            unknown,
+            terminal: {status: terminal.status, output: String(terminal.output || "")}
+        }
+    },
+    then({by, commits, bob, before, chosen, unknown, terminal}) {
+        by.comments == ["Note", "Private note", "Note"]
+        by.changes == ["Change", "Change", "Change"]
+        by.time == ["Time logged"]
+        by.commits == ["Commit", "Commit"]
+        commits == ["Commit | bbbbbbbbbb BOSS_TEST elsewhere", "Commit | aaaaaaaaaa BOSS_TEST a commit"]
+        bob == ["Commit | aaaaaaaaaa BOSS_TEST a commit"]
+        before == {values: "all,comments,changes,time,commits", filter: "all", filterPreferenceKey: "ironstone.workitem.activity"}
+        chosen.item.filter == "changes"
+        chosen.project == {values: "all,messages,notes,activities,changes,files", filter: "all", filterPreferenceKey: null}
+        unknown == "all"
+        terminal.status == 200
+        !terminal.output.includes("Error rendering")
+        terminal.output.includes("Priority: 2 → 3")
+        !terminal.output.includes("BOSS_TEST alone")
+        /ChatterTui\?[^"]*kinds=commits/.test(terminal.output)
+    }
+})

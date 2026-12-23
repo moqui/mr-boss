@@ -2078,7 +2078,8 @@ mailbox's members, and reach a record only when linked to it.
   (avatars, count, Follow or Unfollow, Add followers); the **planned activities** block (each
   with type icon, summary, due with overdue in warning, assignee, Mark done, Edit, Cancel); the
   attachments strip (the record's files, Add); then the timeline newest first with filter chips
-  All, Messages, Notes, Activities, Changes and a search line; each entry: avatar, author, kind
+  All, Messages, Notes, Activities, Changes, Files (a work item's: All, Comments, Changes, Time, Commits;
+  [design-projects §5](design-projects.md), Activity) and a search line; each entry: avatar, author, kind
   icon, time, body (collapsed quotes), attachments, delivery status for email (sent, received,
   viewed, bounced in negative), and the actions reply, forward, open thread, link elsewhere,
   react (chat-bound rooms).

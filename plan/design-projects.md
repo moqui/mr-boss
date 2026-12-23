@@ -1075,6 +1075,14 @@ their entities; title, description, type, priority, visibility, start, due and p
 transaction (the log's `changedInTransactionId`), however long it took. Each reader's entries leave out the items, projects
 and plan items that reader may not see, and a change that names nothing else is not shown.
 
+**Activity.** An item's Chatter shows its saves, notes, messages, logged time and commits, newest first. What a save changed
+and the note written with it are one entry, the changes first: `get#RecordTimeline` finds a note's transaction by the audit
+row of its status and gives the entries of one save the same `group`, numbered in the answer after the entries the reader may
+not see are left out, so neither the number nor a gap tells of a private note, and the transaction's id stays on the server.
+The filters are All, Comments (notes and messages), Changes, Time and, when the item's project uses code, Commits;
+`get#ChatterData` names them, and the user's choice is one preference for all work items (`ironstone.workitem.activity`).
+The commits are those of the repositories the reader may view (`WorkItemCommits.js`), the ones the Development part lists.
+
 **What a user may open.** The closing rules' messages, the history, the notices and a save's conflicts name another work
 item only to a user who may open it. That is asked in the user's own scope, under the screens that open work items
 (`RecordReaders.js`, `WorkItems.js` `openable`), never under the grants of the screen the user is on: My Account, a

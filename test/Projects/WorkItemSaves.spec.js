@@ -109,9 +109,9 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         notices == [["Joe Developer", "Priority", "bob.developer,john.doe"], ["John Doe", "Title,Description,Label,Assignee,Note", "bob.developer"],
             ["John Doe", "Due", "bob.developer,joe.developer"], ["John Doe", "Title", "joe.developer"]]
         newest.authorName == "John Doe"
-        newest.bodyHtml.includes("<strong>Title</strong>: BOSS_TEST Saved item → BOSS_TEST Edited")
-        newest.bodyHtml.includes("<strong>Label</strong>")
-        newest.bodyHtml.includes("<strong>Assignee</strong>: Added")
+        newest.changesHtml.includes("<strong>Title</strong>: BOSS_TEST Saved item → BOSS_TEST Edited")
+        newest.changesHtml.includes("<strong>Label</strong>")
+        newest.changesHtml.includes("<strong>Assignee</strong>: Added")
     },
 })
 

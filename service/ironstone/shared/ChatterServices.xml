@@ -400,7 +400,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The panel apart from its timeline: the record (title, type, screen, icon, whether it has files), the user,
             what the user may do (message and note, schedule, update the record), the followers with the kinds they get and the
             user's own, the planned activities soonest first (type, summary, due with overdue, assignee, whether the user may
-            change it), the first files for the attachments strip, and the record's parties with an email address for "Email…".
+            change it), the first files for the attachments strip, the timeline's filters, and the record's parties with an email
+            address for "Email…".
             Each part stands alone: one that fails is logged and named in failedSources. Nothing but visible false for a record
             the user may not see.</description>
         <in-parameters>
@@ -418,6 +419,10 @@ along with this software (see the LICENSE.md file). If not, see
                 and they may write one (PrivateNotes.js)</description></parameter>
             <parameter name="canSchedule" type="Boolean"/>
             <parameter name="mayUpdate" type="Boolean"/>
+            <parameter name="filterList" type="List"><description>What the timeline may be limited to: {value (get#Timeline's kinds), label}</description></parameter>
+            <parameter name="filter"><description>The one it opens with</description></parameter>
+            <parameter name="filterPreferenceKey"><description>The user preference that keeps the user's choice, for a work item: the same
+                for all of them. None for another record</description></parameter>
             <parameter name="followerList" type="List"/>
             <parameter name="isFollowing" type="Boolean"/>
             <parameter name="myKinds" type="List"/>
@@ -570,6 +575,25 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                 })
 
+                // the filters: of a work item its comments (messages and notes), changes, time and, when its project uses code,
+                // commits; a client contact gets messages and changes alone
+                const item = forClient || entityName !== 'mantle.work.effort.WorkEffort' ? null
+                    : ec.resource.script('component://mr-mantle/service/mantle/work/WorkItems.js').itemOf(recordId)
+                let offered = ['all', 'messages', 'notes', 'activities', 'changes', 'files']
+                if (forClient) offered = ['all', 'messages', 'changes']
+                else if (item) {
+                    offered = ['all', 'comments', 'changes', 'time']
+                    part('commits', () => {
+                        if (ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCommits.js').usesCode(item.rootWorkEffortId)) offered.push('commits')
+                    })
+                }
+                const filterLabels = {all: 'All', comments: 'Comments', messages: 'Messages', notes: 'Notes', activities: 'Activities', changes: 'Changes',
+                    time: 'Time', commits: 'Commits', files: 'Files'}
+                filterList = offered.map((value) => ({value: value, label: L(filterLabels[value])}))
+                filterPreferenceKey = item ? 'ironstone.workitem.activity' : null
+                const chosen = item ? ec.user.getPreference(filterPreferenceKey) : null
+                filter = offered.includes(chosen) ? chosen : 'all'
+
                 // the attachments strip: the first files
                 if (hasContent && !(forClient && entityName !== 'mantle.request.Request')) part('files', () => {
                     const out = ec.service.sync().name('ironstone.shared.RecordFilesServices.get#RecordFiles')
@@ -644,9 +668,10 @@ along with this software (see the LICENSE.md file). If not, see
             thread's Inbox link, and which actions apply (reply here, reply by email, unlink, and for a note edit, for its author,
             with its text as editBody, and delete, for its author or the ADMIN group while it has no replies), and whether a note
             was edited (edited, editedText); a private note of a work item, which only those who may read it have, is isPrivate and
-            is answered by a private note alone; a work item's change is one save with a line for each thing it changed, and the
-            description's as diffHtml; a message of the record's chat room
-            links to it in Comms Chat. kinds is all, messages, notes, activities, changes or files. The next page is asked with
+            is answered by a private note alone; a work item's change is one save, with a line for each thing it changed in
+            changesHtml and the description's as diffHtml, and a note written in that save has them with it, as one entry; a message
+            of the record's chat room links to it in Comms Chat, and a commit to its page for one who opens Projects. kinds is all,
+            comments (messages and notes), messages, notes, activities, changes, time, commits or files. The next page is asked with
             beforeDate and seenKeys, the nextBeforeDate and nextSeenKeys of this one (get#RecordTimeline's cursor, which neither
             skips nor repeats entries of the same date).</description>
         <in-parameters>
@@ -679,8 +704,8 @@ along with this software (see the LICENSE.md file). If not, see
                 const L = (text) => ec.l10n.localize(text)
                 const info = recordOut.info
                 const entityName = info.recordEntityName
-                const kindValues = ['messages', 'notes', 'activities', 'changes', 'files']
-                const wanted = kinds && kindValues.includes(String(kinds)) ? [String(kinds)] : null
+                const kindValues = ['messages', 'notes', 'activities', 'changes', 'time', 'commits', 'files']
+                const wanted = String(kinds) === 'comments' ? ['messages', 'notes'] : kindValues.includes(String(kinds)) ? [String(kinds)] : null
                 const beforeMillis = beforeDate != null && /^\d+$/.test(String(beforeDate)) ? Number(String(beforeDate)) : null
                 const seen = seenKeys == null ? [] : (Array.isArray(seenKeys) ? seenKeys : String(seenKeys).split(',')).map((key) => String(key).trim()).filter((key) => key)
                 const out = ec.service.sync().name('mantle.party.CommunicationServices.get#RecordTimeline').parameters({recordEntityName: entityName,
@@ -690,7 +715,7 @@ along with this software (see the LICENSE.md file). If not, see
                 hasMore = !!out.hasMore
                 nextSeenKeys = Array.from(out.nextSeenKeys || []).map((key) => String(key))
                 const sourceLabels = {communicationEvents: 'messages and notes', notes: 'notes', privateNotes: 'notes', activities: 'activities', auditLog: 'changes',
-                    content: 'files', attachments: 'attachments', authors: 'authors', chatRoom: 'chat messages'}
+                    content: 'files', attachments: 'attachments', authors: 'authors', chatRoom: 'chat messages', TimeEntryTimeline: 'time', WorkItemCommitTimeline: 'commits'}
                 failedSources = Array.from(out.failedSources || []).map((name) => L(sourceLabels[name] || name))
 
                 const toMillis = (value) => {
@@ -830,6 +855,10 @@ along with this software (see the LICENSE.md file). If not, see
                     return JSON.stringify(key)
                 }
 
+                const inProjects = entries.some((entry) => entry.kind === 'commit')
+                    && ec.resource.script('component://mr-boss/service/ironstone/shared/AppAccess.js').mayOpen('Projects')
+                // the entries of a save, by its group
+                const saves = new Map()
                 // the cursor of the next page (get#RecordTimeline's), else the oldest entry of this one
                 nextBeforeDate = toMillis(out.nextBeforeDate)
                 for (const entry of entries) {
@@ -843,7 +872,7 @@ along with this software (see the LICENSE.md file). If not, see
                         dateFull: dateMillis == null ? '' : fmt(dateMillis, 'yyyy-MM-dd HH:mm'), authorPartyId: entry.authorPartyId || null,
                         authorName: authorName, isMine: !!myPartyId && entry.authorPartyId === myPartyId, title: entry.title || null,
                         authorImage: !!entry.authorPartyId && faceIds.has(entry.authorPartyId),
-                        bodyHtml: null, quotedHtml: null, status: null, attachments: [], canReply: false, emailReply: false, canUnlink: false,
+                        bodyHtml: null, changesHtml: null, diffHtml: null, quotedHtml: null, status: null, attachments: [], canReply: false, emailReply: false, canUnlink: false,
                         threadUrl: null, toName: null, edited: false, editedText: null, canEdit: false, canDelete: false, editBody: null, isPrivate: false}
                     let searchText = [authorName, entry.title].filter((part) => part).join(' ')
                     if (entry.kind === 'message' || entry.kind === 'note') {
@@ -890,8 +919,8 @@ along with this software (see the LICENSE.md file). If not, see
                         const diff = changes.find((change) => change.diffHtml)
                         const note = diff?.clipped ? '<div class="text-caption">' + escapeHtml(L('Only the first 4000 characters are kept')) + '</div>' : ''
                         Object.assign(decorated, {key: 'audit-' + entry.auditHistorySeqId, icon: 'sym_o_history', color: 'grey-6', kindLabel: L('Change'),
-                            title: changes.length === 1 ? changes[0].label : null, diffHtml: diff ? note + diff.diffHtml : null,
-                            bodyHtml: changes.map((change) => (changes.length === 1 ? '' : '<strong>' + escapeHtml(change.label) + '</strong>: ') + escapeHtml(change.text))
+                            title: null, diffHtml: diff ? note + diff.diffHtml : null,
+                            changesHtml: changes.map((change) => '<strong>' + escapeHtml(change.label) + '</strong>: ' + escapeHtml(change.text))
                                 .concat(entry.changeReason ? [textHtml(entry.changeReason)] : []).join('<br>')})
                         searchText += ' ' + entry.body
                     } else if (entry.kind === 'change') {
@@ -925,6 +954,15 @@ along with this software (see the LICENSE.md file). If not, see
                         Object.assign(decorated, {key: 'time-' + entry.timeEntryId, icon: 'sym_o_schedule', color: 'teal', kindLabel: L('Time logged'),
                             title: entry.title + (entry.billable === false ? ' · ' + L('not billable') : '') + (span ? ' · ' + span : ''), bodyHtml: parts.bodyHtml})
                         searchText += ' ' + parts.text
+                    } else if (entry.kind === 'commit') {
+                        // a commit linked to a work item (ironstone.projects.CodeServices.get#CommitTimeline)
+                        const shortId = String(entry.commitId).substring(0, 10)
+                        Object.assign(decorated, {key: 'commit-' + entry.repositoryId + '-' + entry.commitId, icon: 'sym_o_commit', color: 'secondary',
+                            kindLabel: L('Commit'), authorName: entry.authorName || null, title: [shortId, entry.title].filter((part) => part).join(' '),
+                            toName: entry.refName ? String(entry.refName).replace(/^refs\/(heads|tags)\//, '') : null,
+                            url: inProjects ? '/qapps/Projects/Code/CommitDetail?repositoryId=' + encodeURIComponent(entry.repositoryId) + '&commitId=' +
+                                encodeURIComponent(entry.commitId) : null})
+                        searchText = [entry.authorName, entry.commitId, entry.title].filter((part) => part).join(' ')
                     } else {
                         // a registered source's entry
                         const parts = bodyParts(entry.body, entry.contentType)
@@ -934,6 +972,17 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                     decorated.searchText = searchText.toLowerCase()
                     entryList.push(decorated)
+                    if (entry.group) saves.set(entry.group, (saves.get(entry.group) || []).concat([decorated]))
+                }
+                // what a save changed and the note written with it are one entry, the note's
+                for (const save of saves.values()) {
+                    const note = save.find((entry) => entry.kind === 'note')
+                    const changes = save.filter((entry) => entry.changesHtml)
+                    if (!note || !changes.length) continue
+                    Object.assign(note, {kindLabel: L('Change') + ' · ' + note.kindLabel, changesHtml: changes.map((entry) => entry.changesHtml).join('<br>'),
+                        diffHtml: changes.map((entry) => entry.diffHtml).find((html) => html) || null,
+                        searchText: [note.searchText].concat(changes.map((entry) => entry.searchText)).join(' ')})
+                    entryList = entryList.filter((entry) => !changes.includes(entry))
                 }
             ]]></script>
         </actions>

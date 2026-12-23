@@ -84,8 +84,10 @@ the item to it, and **Unlink** removes the link, for those who may change the it
 
 ### History
 
-The conversation's **Changes** show each save of the item as one entry: who, when, and each thing it changed with its old
-and new value, the assignees, labels, links and plan items included. **Show the changes** opens the change of the
+The conversation shows each save of the item as one entry: who, when, and each thing it changed with its old
+and new value, the assignees, labels, links and plan items included; a note written in the same save is under its changes.
+Logged time and, when the project uses code, the commits linked to the item are there too. The buttons above it show only
+**Comments**, **Changes**, **Time** or **Commits**; your choice stays for every item. **Show the changes** opens the change of the
 description line by line. A linked item, a parent or a project that you may not open is not named, and a client contact
 sees only the status changes.
 
