@@ -520,7 +520,9 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
                 part('contact', () => {
-                    for (const row of ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', partyId).conditionDate('fromDate', 'thruDate', null).list()) {
+                    // an employee's private contacts are left out (Mantle's PersonPrivacy.js)
+                    for (const row of ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js').shownContacts(
+                            ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', partyId).conditionDate('fromDate', 'thruDate', null).list())) {
                         if (row.contactMechTypeEnumId === 'CmtEmailAddress' && !overview.emailText) overview.emailText = row.infoString || ''
                         if (row.contactMechTypeEnumId === 'CmtTelecomNumber' && !overview.phoneText)
                             overview.phoneText = [row.countryCode ? '+' + row.countryCode : '', row.areaCode, row.contactNumber].filter((one) => one).join(' ')

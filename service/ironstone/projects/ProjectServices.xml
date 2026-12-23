@@ -652,8 +652,9 @@ along with this software (see the LICENSE.md file). If not, see
                 if (row.roleTypeId === 'Vendor' || row.roleTypeId === 'VendorBillFrom') continue
                 if (row.roleTypeId === 'OrgTeam') teamList.push(entry)
                 else if (clientRoles.includes(row.roleTypeId)) {
-                    const email = ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', row.partyId)
-                            .condition('contactMechTypeEnumId', 'CmtEmailAddress').conditionDate('fromDate', 'thruDate', null).orderBy('-fromDate,contactMechId').list()[0]
+                    const email = ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js').shownContacts(
+                            ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', row.partyId)
+                            .condition('contactMechTypeEnumId', 'CmtEmailAddress').conditionDate('fromDate', 'thruDate', null).orderBy('-fromDate,contactMechId').list())[0]
                     entry.email = email?.infoString || ''
                     entry.signInText = user ? ec.l10n.localize('Has a user') : ''
                     clientList.push(entry)
@@ -1031,7 +1032,7 @@ along with this software (see the LICENSE.md file). If not, see
         <description>NewProject's Modules and code step (design-projects.md §4 ProjectModulesStep): the modules, the estimate unit
             and the work item flow (save#ProjectSettingValues); a repository (repositoryChoice none, local or db: a new one,
             mantle.work.GitServices.create#ProjectRepository with repositoryId, by default the key in lower case; link: an
-            existing one the user may view, add#ProjectRepository); documentation (docsChoice none, db: a space on database
+            existing one whose settings the user may change, add#ProjectRepository); documentation (docsChoice none, db: a space on database
             files, or repository: a space in the repository made or linked here, else the project's first, at docs/;
             mantle.work.ProjectServices.create#ProjectDocsSpace, the docsWikiSpaceId of its profile). By one who manages the project; a
             repository already linked or a space already set is left as it is.</description>
