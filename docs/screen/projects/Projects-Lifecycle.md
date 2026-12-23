@@ -51,7 +51,9 @@ date; **Withdraw** takes back one no longer needed. A requirement is **Fulfilled
 open again when an item is reopened or more work is linked; the items are linked from their own pages.
 
 **Team** holds the members and their roles (**Add member**, **End**), teams, client contacts (Customer, Client
-manager, Client billing, with whether they may sign in), and allocations (**Request allocation**).
+manager, Client billing, with whether they may sign in), and allocations (**Request allocation**). Where one
+installation keeps several organizations, a member is one of your own group of organizations, a contractor or a client;
+another organization's people are put on the project by one of their own.
 
 **Settings** (managers) holds General (name, purpose, priority, who sees it, client, program, dates), the modules,
 how work items behave, intake, code, client access, the template choice, and **Close or delete**.

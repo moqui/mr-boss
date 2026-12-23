@@ -668,6 +668,15 @@ rights in it; it is made for the project and unlinked by one who manages the pro
 its owner and assignees after its own check (`change#Activity`). Marble's Project area answers any work effort that is neither
 a project the user sees nor part of one as not available.
 
+**Making a project, its people and their weeks.** `create#Project` asks a person's call (`requireProjectCreate`) for
+`PROJECT_MANAGE` or an administrator of Projects, an owner and a vendor that are not another internal organization, a parent
+the user may change, and no other kind than a project. A party put on a project (`create#Project`, `add#` and
+`replace#WorkEffortParty`; `requireParty`) is one the user reaches (`PartyReach.js`) who works for no internal organization or
+for one of the group the user works for (`mantle/work/ProjectPeople.js`). Under the timesheet policy of the projects' managers,
+the default, a manager approves, reads and edits the whole week only of a person who works for the project's organization, for
+one the manager works for, or for none (a contractor); for another organization's person on the project they have the project's
+own entries (`check#TimeEntryPerson`, `find#TimeEntries`), and that person's week is approved by their own organization.
+
 **New parties and user accounts.** `PartyServices.create#Person`, `create#Organization`, `create#PersonCustomer` and
 `create#PersonEmployee` ask a person's call (`mantle/party/PartyNotes.js requireNewParty`): a role other than Customer,
 Supplier or Contact by the rule of `ensure#PartyRole`, an account or employer the user reads, `PEOPLE_HR_EDIT` and work in it
