@@ -63,7 +63,7 @@ own machine relies on that machine's protection.
 | Supply planning | When a person starts it, or by `run_ScheduledSupplyPlans` each 15 minutes | 500 products a plan; past it the plan says so |
 | Calculating a pay run | In a request, each employment in a transaction of its own | A call takes 100 employments (500 at most) and stops after a minute; the rest wait for the next call. 10,000 employees a pay group |
 | Exchanging a pay run with a provider, repairing cost data, making shipment loads | In a request, at most 10 minutes | - |
-| Closing a period or a year | In the background as the user who asks, each period at most 30 minutes; the page follows it, and a notification tells how it ended | The permission to close; one close of a period at a time |
+| Closing a period or a year | In the background as the user who asks, each period at most 30 minutes; the page follows it, and a notification tells how it ended. A close ends with its server, and its user is told | The permission to close; one close of a period at a time, and none beside its year's |
 | Importing contacts or work items | More than 100 rows as a job that tells its progress, fewer in the request; at most an hour | - |
 | Finding duplicate parties | Nightly, a job that is paused until someone turns it on; or in the background when someone asks, at most an hour, with a notification at its end | One scan at a time that a person started |
 | Applying an audience import, merging lists, starting a review cycle | In a request, at most 30 minutes | 1000 rows an audience import |

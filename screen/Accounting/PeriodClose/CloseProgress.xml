@@ -14,10 +14,20 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- That a period close runs in the background: Commons' progress component (screen/Commons/Contacts/ImportProgress.qvue) on the
     topic its query names (PeriodClose, which mantle.ledger.CloseServices.run#PeriodClose sends the user who closes, once, when the
-    close has ended), loaded by PeriodCloseDetail in a dynamic-container while the close runs. It reads nothing itself. -->
+    close has ended), loaded by PeriodCloseDetail in a dynamic-container while the close runs. It asks state too, since a quick
+    close may end, and send its one message, before the page listens. -->
 <!-- hemp: mr-boss:outline/FiscalPeriods -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Close progress" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
+    <!-- hemp: mr-boss:outline/FiscalPeriods -->
+    <transition name="state" method="get" read-only="true">
+        <parameter name="importId"/>
+        <actions>
+            <service-call name="mantle.ledger.CloseServices.get#CloseState" in-map="{closeRunId:importId}" out-map="state"/>
+            <script>ec.web.sendJsonResponse({finished: state.finished, failed: state.failed})</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
     <widgets>
         <render-mode><text type="qvue" location="component://mr-boss/screen/Commons/Contacts/ImportProgress.qvue" template="false"/><text type="tui" location="component://mr-boss/screen/Accounting/PeriodClose/CloseProgress.tui.json" template="false"/></render-mode>
     </widgets>

@@ -17,11 +17,20 @@ along with this software (see the LICENSE.md file). If not, see
     draft is running. It listens on the notification socket for the topic contactImportProgress, which
     mantle.party.ContactImportServices.import#Contacts sends the user who runs the import (every 25 rows and at the end), and
     shows "Imported 250 of 2,000" with the counts so far; at the end it shows the Result step again. The messages carry counts
-    only, and only to that user; this screen reads nothing itself. No socket: the step says the import goes on, and Refresh
-    shows where it is. -->
+    only, and only to that user. A message sent before the page listens, or while its socket is down, is made up for by asking
+    state, which reads the user's own draft. -->
 <!-- hemp: mr-boss:outline/ContactImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Import progress" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
+    <!-- hemp: mr-boss:outline/ContactImport -->
+    <transition name="state" method="get" read-only="true">
+        <parameter name="importId"/>
+        <actions>
+            <service-call name="ironstone.commons.ContactServices.get#ImportDraft" in-map="{importId:importId}" out-map="found"/>
+            <script>ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/commons/Progress.js').ofImport(found?.draft))</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
     <widgets>
         <render-mode><text type="qvue" location="component://mr-boss/screen/Commons/Contacts/ImportProgress.qvue" template="false"/><text type="tui" location="component://mr-boss/screen/Commons/Contacts/ImportProgress.tui.json" template="false"/></render-mode>
     </widgets>
