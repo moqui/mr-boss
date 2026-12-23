@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                 idField: content.recordEntityName ? 'recordContentId' : found[1], enumTypeId: content.recordEntityName ? content.contentEnumTypeId : found[2], catalogCanChange: true, recordRule: false}
             // These types are issued by their owning service only. Generic uploads and drive copies cannot claim them.
             contentType.reservedIds = ['AcntApprovedVersion', 'BctApprovedDocument', 'RtcntAuthorization', 'RtcntReturnLabel',
-                'RqCntRfqPublished', 'RqCntCaseSummary', 'PctCheckImage', 'IctInvoiceDocument']
+                'RqCntRfqPublished', 'RqCntCaseSummary', 'PctCheckImage', 'IctInvoiceDocument', 'PcntConstitution']
             // recordRule: an owning app's rule decided catalogCanChange (SEC-BAP-95); with none, only a grant the user holds on the
             // record's entity themselves (mayChangeRecord) lets them change or remove another user's file
             const ruled = (allowed) => { contentType.recordRule = true; return allowed }
