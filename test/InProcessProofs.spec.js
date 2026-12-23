@@ -77,12 +77,11 @@ feature("v5.0.0-1.2.9: a grouping mark or a lot pattern's text is matched as its
 })
 
 // The archive BOSS expands, a Commerce theme package (Website › Themes › Import, mantle.public.ThemeServices.import#Theme,
-// ThemeAuthoring.js archiveFiles), is expanded under the package's bounds (Themes.js packageLimits: 8 MB, 300 files), which
-// stop it while it expands: a package whose file grows past 8 MB fails at the bound, and a 301st entry is never written. The
-// manifest (theme.json) names the Liquid engine, which the import refuses once it has read it, so no theme is made: as the
-// first entry it is read (the control); as the 301st it is not, and the package is refused for having none.
-// Does not prove: a limit known before expanding (the archive's headers are read as it expands), nor the framework's own
-// expansions (a spreadsheet's or a document's text), which the framework's row covers.
+// ThemeAuthoring.js archiveFiles), is held to the package's bounds (Themes.js packageLimits: 8 MB, 300 files) before a file of
+// it is written: the framework reads the archive through first (ec.resource.extractArchive), and refuses one whose file
+// grows past 8 MB or that has a 301st file, so neither leaves a folder. The manifest (theme.json) names the Liquid engine,
+// which the import refuses once it has read it, so no theme is made: a package of 300 files with it is read (the control).
+// Does not prove: the framework's own expansions (a spreadsheet's or a document's text), which the framework's row covers.
 feature("v5.0.0-5.2.3: a theme package expands within its byte and file bounds", {
     when() {
         const dir = `runtime://tmp/boss-proof-archive-${ec.user.randomString(12)}`
@@ -101,7 +100,7 @@ feature("v5.0.0-5.2.3: a theme package expands within its byte and file bounds",
             made.push(`${dir}/${name}`)
             return `${dir}/${name}`
         }
-        const control = archive("control.tar.gz", [{ path: "theme.json", location: manifest }].concat(styles))
+        const control = archive("control.tar.gz", [{ path: "theme.json", location: manifest }].concat(styles.slice(1)))
         const tooMany = archive("many.tar.gz", styles.concat([{ path: "theme.json", location: manifest }]))
         const tooBig = archive("big.tar.gz", [{ path: "theme.json", location: manifest }, { path: "assets/big.css", location: big }])
         const themes = () => system(() => ec.entity.find("mantle.public.PublicTheme").condition("productStoreId", ids.storeId).disableAuthz().count())
@@ -120,18 +119,21 @@ feature("v5.0.0-5.2.3: a theme package expands within its byte and file bounds",
         // authorization is the Themes screen's, which this call has no screen for
         const tried = (packageFile) => asUser(users.designer, () =>
             refusal("mantle.public.ThemeServices.import#Theme", { productStoreId: ids.storeId, packageFile }), false)
-        const result = { control: tried(control), tooMany: tried(tooMany), tooBig: tried(tooBig) }
+        const result = { tooMany: tried(tooMany), tooBig: tried(tooBig), refusedLeft: expansions().length }
+        result.control = tried(control)
         const bytes = { control: ec.resource.getLocationReference(control).getSize(), tooBig: ec.resource.getLocationReference(tooBig).getSize() }
         for (const location of made.concat([dir])) ec.resource.getLocationReference(location).delete()
         for (const location of expansions().filter((location) => !before.expansions.includes(location)))
             remove(ec.resource.getLocationReference(location))
         return Object.assign(result, { before, bytes, after: { themes: themes() } })
     },
-    then({ control, tooMany, tooBig, before, bytes, after }) {
+    then({ control, tooMany, tooBig, refusedLeft, before, bytes, after }) {
         // the control: within the bounds the manifest is read, and its engine refused
         control.includes("Liquid themes are not supported")
-        tooMany.includes("A theme package has a theme.json")
+        tooMany.includes("it has more than 300 files")
         tooBig.includes("passes the size limit")
+        // and neither wrote a file
+        refusedLeft == before.expansions.length
         // the package that grows past 8 MB is a few kilobytes
         bytes.tooBig < 100000
         after.themes == before.themes
