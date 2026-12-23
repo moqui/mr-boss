@@ -39,7 +39,7 @@ alone: other workers clock on, the worker's account still signs in, and HR and t
 | Marketing audiences | CSV or vCard | 1 MiB, 1000 rows | The same |
 | Time and payroll imports | A CSV file or a spreadsheet | 1 MiB, 5000 rows, 30 columns | The same |
 | Inventory counts, bills of material and routings | CSV | 2 MiB | The same |
-| Contacts, work items, time sheets, a calendar's `.ics` | CSV, vCard, iCalendar | **No limit of their own**: as the last row | - |
+| Contacts, work items, time sheets, a calendar's `.ics` | CSV, vCard, iCalendar | 10 MB, 5000 rows, cards or events | The import, with the limit |
 | A store theme | `.tar.gz` of theme files; its images and fonts png, jpg, gif, webp, woff2, by their first bytes | 8 MiB unpacked, 300 files, 512 KiB a file, 384 KiB an image or a font | The package, naming the file |
 | Attachments of mail; of chat | Any | 25 MB; `chat@attachment-max-bytes`, 25 MiB | The file |
 | Bills and invoices, quotes, agreements, resumes, signed letters, files of records, Knowledge pages, problem reports, drives and their shared upload links | Any | The framework's `web-protection/requests@max-upload`, 2 GiB; a drive's quota | - |

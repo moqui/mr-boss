@@ -15,7 +15,7 @@ choose a contact.
 Selecting rows offers **Add to group**, **Add to book**, **Remove from this book** (in a book you may change),
 **Export vCard**, **Export CSV**, **Merge two** (exactly two selected) and **Delete**. **Print** prints the list as
 found as a contact sheet of up to 200 rows. **New contact** adds one, **Import** reads contacts from a CSV or vCard
-file, and **Find duplicates** opens Duplicates.
+file (at most 5,000 contacts and 10 MB), and **Find duplicates** opens Duplicates.
 
 While one of your vaults is open, its private contacts are listed too, marked as private. They are decrypted in
 your browser only and never reach the server's search, mail address completion or a phone's contacts.
