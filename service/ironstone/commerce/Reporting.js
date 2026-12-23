@@ -541,13 +541,8 @@ function promotionUse(p) {
 }
 
 // ===== the export =====
-// A cell for a spreadsheet: a number column's value as a plain number; other text a spreadsheet would read as a formula
-// (starting =, +, -, @, a tab or a carriage return) behind an apostrophe; quoted when it holds a comma, quote or line break.
-function csvCell(value, numeric) {
-    let text = value == null ? "" : String(value)
-    if (!(numeric && /^-?\d+(\.\d+)?$/.test(text)) && /^[=+\-@\t\r]/.test(text)) text = "'" + text
-    return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text
-}
+// A cell for a spreadsheet: mr-mantle's CatalogCsv.js has the rule.
+const {cell: csvCell} = ec.resource.script("component://mr-mantle/service/mantle/product/CatalogCsv.js")
 function csvOf(title, answer, tables) {
     const lines = [
         [title],
@@ -555,11 +550,11 @@ function csvOf(title, answer, tables) {
         [L("Filters"), answer.filtersText],
         [L("As of"), answer.asOfText],
         [L("Left out"), answer.omittedText || L("Nothing##left out")]
-    ].map(cells => cells.map(cell => csvCell(cell, false)).join(","))
+    ].map(cells => cells.map(cell => csvCell(cell)).join(","))
     for (const {columns, list} of tables) {
         lines.push("")
-        lines.push(columns.map(column => csvCell(L(column.title), false)).join(","))
-        for (const row of list) lines.push(columns.map(column => csvCell(row[column.field], !!column.number)).join(","))
+        lines.push(columns.map(column => csvCell(L(column.title))).join(","))
+        for (const row of list) lines.push(columns.map(column => csvCell(row[column.field])).join(","))
     }
     return lines.join("\r\n") + "\r\n"
 }
