@@ -2068,7 +2068,10 @@ no longer written from the UI. For a party, the messages are the communication e
 from or to, or a to or cc recipient of, read through
 `mantle.party.CommunicationServices.find#PartyCommunicationEvents` (extended to the recipient
 rows of §19 "Internal message state"); posts in a mailbox are left out, since they belong to the
-mailbox's members, and reach a record only when linked to it.
+mailbox's members, and reach a record only when linked to it. A customer's or a supplier's messages
+are the history everyone who sees the party reads. A person who works for one of our organizations
+is no such record: a Message of theirs shows to them, to those who take part in it, and to
+everyone only when it was linked to them.
 
 ### Chatter (`Shared/Chatter`)
 

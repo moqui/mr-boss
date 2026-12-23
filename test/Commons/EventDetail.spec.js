@@ -639,3 +639,22 @@ feature("Joe Developer: john.doe's family birthday is not available, and john.do
         repeat.errors.includes("Only the organizer")
     },
 })
+
+feature("an editor of john.doe's calendar, who is not on his meeting, invites an attendee to it", {
+    when() {
+        const workEffortId = quickEvent("BOSS_TEST editor's meeting", day(4) + " 09:00", day(4) + " 10:00")
+        const share = {calendarId: "BOSS_DEMO_CAL_JD", userId: "ORG_ZIZI_JD"}
+        sys(() => call("mantle.work.CalendarServices.share#Calendar", {...share, permissionEnumId: "CalpEdit"}))
+        try {
+            const added = as("joe.developer", () => detailPost("addAttendees", {workEffortId, partyIds: "ORG_ZIZI_BD"}))
+            return {added, rows: current("mantle.work.effort.WorkEffortParty", {workEffortId, partyId: "ORG_ZIZI_BD"})}
+        } finally {
+            sys(() => call("mantle.work.CalendarServices.unshare#Calendar", share))
+        }
+    },
+    then({added, rows}) {
+        added.errors == ""
+        rows.length == 1
+        rows[0].statusId == "WeptOffered"
+    }
+})
