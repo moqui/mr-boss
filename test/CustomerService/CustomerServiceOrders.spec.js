@@ -577,6 +577,11 @@ feature(
             r.agent.can.proposeChange.allowed == true
             r.agent.payments == []
             r.agent.amountsShown == true
+            // who changed a price and why is for who may change it
+            r.desk.parts[0].lines[0].priceReason == "Agreed on the phone"
+            r.agent.parts[0].lines[0].priceReason == ""
+            r.agent.parts[0].lines[0].priceByName == ""
+            r.agent.history.every(row => row.userName == "" && row.reason == "" && row.fieldName != "unitAmount")
             r.reader.amountsShown == false
             !JSON.stringify(r.reader).includes("28.00")
             r.reader.can.proposeChange.allowed == false

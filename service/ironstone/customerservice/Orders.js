@@ -413,6 +413,7 @@ const orderAudience = userScope => orderId => {
     const url = (kind, id) => linkOf(userScope, kind, id)
     return facts => ({
         amounts: amountRead(),
+        trail: !!userScope.capabilities.orderEdit,
         finance: moneyRead(),
         payments: moneyRead(),
         invoices: true,
