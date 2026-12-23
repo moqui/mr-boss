@@ -38,7 +38,7 @@ Five entity filter sets hang on the authorization rows. How a filter set is eval
 |---|---|---|---|
 | `MANTLE_USER_ORG` | `mr-mantle/data/10-seed/01OrganizationFilterSets.xml` and `15-seed-initial/OrganizationFilters.xml` | Member scope | Limits transactions, shared masters, policies and child records by `filterOrgIds`. An empty list grants no organization. Facility membership includes the nearest owning ancestor. |
 | `MANTLE_ACTIVE_ORG` | The same two files | Active scope, `applyCond="activeOrgId"` | Limits applicable rows to the selected organization. A protected administrative grant with no selection covers all internal organizations in its own area. |
-| `MANTLE_PRIVATE_CONTACT` | `mr-mantle/data/15-seed-initial/OrganizationFilters.xml` | `allowMissingAlias="N"` | A party may be public or private to the current user. Views must expose the privacy field for each applicable party member. Contact and payment method views join their owning parties. |
+| `MANTLE_PRIVATE_CONTACT` | `mr-mantle/data/15-seed-initial/OrganizationFilters.xml` | `allowMissingAlias="N"` | A party may be public or private to the current user. Views must expose the privacy field for each applicable party member. Contact and payment method views join their owning parties. Also withheld: a party's kept slots (`mantle.party.PartyContent`, `PartyContentReaders.js`). |
 | `COMMERCE_STORE` | `BossSetupData06CommerceAndAdmin.xml` | `ec.user.context.commerceStoreIds != null` | Limits stores, their child records and linked fulfillment or review records by the current Commerce staff assignments. |
 | `BOSS_PROJECT_CLIENT` | `BossSetupData02Projects.xml:21` | always; `allowMissingAlias="N"` | `WorkEffort`, `WorkEffortParty`, `Request`, `CommunicationEvent` and further entities, by the lists `clientProjectIds`, `clientPartyIds`, `clientContactPartyIds` and `clientStatusUpdateIds` of the user context, each `['_NA_']` when unset. |
 
@@ -699,6 +699,16 @@ given and changed by who may change the party (`requirePartyEdit`), on one's own
 signature needs `ACCOUNTING_ADMIN` too, an identity or employment document `PEOPLE_HR_EDIT`, any other type is a system
 administrator's, and a slot's date and author are the call's. An organization's Constitution (`PcntConstitution`) is refused
 there whoever calls: `ConstitutionServices` writes it (`ORG_CONSTITUTION_EDIT`) and reads it only from the folder it writes.
+
+The same script says who reads: a payment signature who keeps them or prints checks (`ACCOUNTING_ADMIN`, or `PAYMENT_EDIT` with
+`PAYMENT_VIEW` or `ACCOUNTING_VIEW`), an identity or employment document who has `PEOPLE_HR_VIEW` or `PEOPLE_HR_EDIT`, and the
+party itself both; the Constitution who may read it (`check#OrganizationConstitutionAccess`); the other slots and attachments
+whoever reads the party. The filter `MANTLE_PRIVATE_PCNT` of the set `MANTLE_PRIVATE_CONTACT` holds it in every find and view
+an app user runs, `get#PartyContentLocation` in a person's call, Marble's Files box in its list (a row not theirs to read is
+left out) and its download, and the records drive through `get#RecordLinkInfo` (`fileRule`, `recordFile`), for a managed drive's
+members below the manage level. A payment method's signatures follow the payment signature rule in Marble's list and download,
+the Files panel and the record timeline; a payment's check images (`PctCheckImage`) follow `PaymentWorkflow.js` `treasury`, in
+the records drive too.
 
 **Older services on a person's call.** A screen, REST or an app's service calling one of these is checked in the Mantle service (`EntityLib.personCall`); a Mantle service beneath checks its own, and a call with no user passes. Marble's transitions name the parameters they pass.
 
