@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     - wrqTitle: the box's title;
     - wrqWorkEffortId: the work effort whose box it is, null for a subject's box;
     - wrqEmpty: what the box says when it has no requirement. -->
+<!-- hemp: mr-boss:outline/WorkItemRecord mr-boss:outline/WorkOrderQuality mr-boss:outline/MaintenanceOrderFacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="storeWorkRequirement">

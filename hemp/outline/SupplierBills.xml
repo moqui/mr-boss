@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Supplier bills" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Suppliers' bills as the buyer sees them. Approving and paying them is Accounting's work.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Bills.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Bills/BillList.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml"/>
+    <link type="code" file="template/PurchasingInvoiceDetail.xml"/>
+    <section id="sxrfe" title="Bills">
+        <element id="erc91" kind="table" label="Supplier bills">
+            <shows>each bill with its order, status, amount, due date and whether it agrees with order and receipt;
+                lists for new, to approve, held, not matched, not paid and paid</shows>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/BillList.xml#SupplierBillList"/>
+        </element>
+        <element id="evasi" kind="form" label="Upload supplier bill">
+            <interaction>the file with the supplier, order, number, date and amount; what is left empty can be read
+                from the file, if the organization has a reader for it</interaction>
+            <response>a draft for accounts payable; a number the supplier used before is refused</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/BillList.xml#UploadSupplierBill"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/BillList.xml#uploadBill:any"/>
+        </element>
+        <element id="e9si0" kind="table" label="Bill">
+            <shows>in Purchasing, the lines, what does not agree, what holds it, its orders and receipts, and its
+                payments</shows>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="designs" ref="story/SourceSupplies#a8hyq"/>
+            <link type="target" ref="outline/InvoiceRecord"/>
+        </element>
+    </section>
+    <section id="ss11c" title="Match exceptions">
+        <element id="etvuc" kind="table" label="Held bills, Match variances">
+            <shows>each bill with what does not agree, since when it is held and who is next</shows>
+            <interaction>its release asked for with the reason, or the comparison made again</interaction>
+            <response>asking releases nothing: finance releases it, and not the one who placed it</response>
+            <link type="designs" ref="story/SourceSupplies#a8hyq"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akkja"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#MatchFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#MatchExceptionBills"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#ReevaluateMatch"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#requestRelease:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#reevaluate:any"/>
+        </element>
+        <element id="eq6x4" kind="table" label="Received, not billed; Billed, not received">
+            <shows>order lines whose receipts have no bill, or whose bills are for more than was accepted</shows>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="designs" ref="story/SourceSupplies#aangn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#MatchExceptionLines"/>
+        </element>
+        <element id="epvrf" kind="form" label="Link earlier bills">
+            <shows>bills from before the comparison was used, and the order lines they can be linked to</shows>
+            <response>only what is certain is linked; the rest is named</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#LegacyFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#LegacyPreviewRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Bills/MatchExceptions.xml#linkLegacyBills:any"/>
+        </element>
+    </section>
+</screen-outline>

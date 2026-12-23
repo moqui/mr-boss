@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     order, from one of its receipts chosen by receipt and lot with what it still allows (find#ReturnableReceipts), through
     mantle.order.ReturnServices.create#ReturnFromOrder and add#ReceiptToReturn, which counts the eligibility again under
     lock; it opens the return in ReturnDetail to add more and authorize it. -->
+<!-- hemp: mr-boss:outline/SupplierReturn -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Supplier returns" default-menu-index="1">
     <parameter name="view"/>
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the order a new return comes from, when opened from OrderDetail's Returns -->
     <parameter name="newOrderId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/SupplierReturn#e4ttv -->
     <transition name="newSupplierReturn">
         <actions>
             <!-- the order is one the user may buy on; create#ReturnFromOrder takes its approved, sent or completed part, and
@@ -96,6 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row items-center q-gutter-xs">
                 <container-dialog id="NewSupplierReturnDialog" button-text="New supplier return" type="primary"
                         icon="sym_o_assignment_return" title="Return goods to a supplier" width="720" condition="can.buy">
+                    <!-- hemp: mr-boss:outline/SupplierReturn#e4ttv -->
                     <form-single name="NewSupplierReturn" transition="newSupplierReturn" map="newReturn">
                         <field name="vendorPartyId">
                             <default-field title="Supplier" tooltip="Narrows the purchase orders to this supplier's">
@@ -200,6 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierReturn#emfgh -->
                 <form-list name="SupplierReturnList" list="returnRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true" show-csv-button="true">
                     <field name="returnId">

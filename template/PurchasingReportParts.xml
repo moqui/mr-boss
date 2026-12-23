@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     when the report is incomplete), and its export, the screen's exportCsv transition with the same parameters (the screen
     sets exportParameters), and (P17) Print, the screen as html-print with the same parameters. PurchaseHistoryRows: the rows of get#PurchaseHistory (historyRows), the quoted, ordered and billed
     prices in their own columns, shared by PurchaseHistory and Product360's Purchase history tab. -->
+<!-- hemp: mr-boss:outline/ProductUse mr-boss:outline/PurchaseReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

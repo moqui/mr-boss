@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Outgoing shipments" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What leaves the facility, and the page of one shipment in Warehouse.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Shipping.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Shipping/Shipments.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Orders.xml"/>
+    <link type="code" file="template/WarehousePickParts.xml"/>
+    <link type="code" file="template/WarehouseShipmentDetail.xml"/>
+    <link type="code" file="template/WarehouseShipParts.xml"/>
+    <section id="sjji7" title="Shipments">
+        <element id="ebtk2" kind="table" label="Outgoing shipments">
+            <shows>each with who gets it, its orders, the day it is to go, how far it is picked and packed, and what
+                is wrong; as a list, a board or a calendar</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aquab"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Shipments.xml#ShipmentList"/>
+        </element>
+        <element id="eyiod" kind="form" label="New shipment">
+            <interaction>an approved order</interaction>
+            <response>a shipment with what is left to ship; refused for an order on hold; for the pick
+                supervisor</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ajuc2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Shipments.xml#NewOutgoing"/>
+        </element>
+    </section>
+    <section id="swedw" title="Shipment">
+        <element id="exfx8" kind="link" label="Shipment">
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="outline/ShipmentRecord"/>
+        </element>
+        <element id="ejq7g" kind="link" label="Pick, Pack, Ship, Tracking">
+            <response>the step that comes next for the shipment, if the user may do it; a shipment a supplier sends
+                directly is only read here</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ae5zk"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aquab"/>
+        </element>
+        <element id="ee1ro" kind="table" label="Items and sources, Packages, Routes and tracking">
+            <shows>each line with its order and what is reserved, picked, packed and short; the boxes; the carrier
+                and its numbers</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+        </element>
+        <element id="etz8q" kind="form" label="Un-ship, Un-deliver">
+            <interaction>a reason</interaction>
+            <response>only the status goes one step back; the invoice, the label and every message already sent
+                stay; for a warehouse administrator or shipping manager only</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#arb1n"/>
+        </element>
+    </section>
+    <section id="sf46v" title="Order and invoice">
+        <element id="e0mcw" kind="link" label="Order">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/OrderRecord"/>
+        </element>
+        <element id="e0s41" kind="link" label="Invoice">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/InvoiceRecord"/>
+        </element>
+    </section>
+</screen-outline>

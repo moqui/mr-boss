@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Price lists" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Rules that make a price from another one, for all customers or some of them. A published list is
+        changed by a new one that follows it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PriceLists.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PriceListDetail.xml"/>
+    <section id="sgxsn" title="Price lists">
+        <element id="eks0b" kind="table" label="Price lists">
+            <shows>each list with its organization, currency, priority, state and dates</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceLists.xml#PriceListFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceLists.xml#PriceLists"/>
+        </element>
+        <element id="eiotz" kind="form" label="New price list">
+            <interaction>a name, currency, priority and for whom it is: a customer, a store, an agreement, a group
+                of customers or a country; the rules of another list copied if wanted</interaction>
+            <response>the list opens as a draft</response>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceLists.xml#NewPriceList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceLists.xml#store:any"/>
+        </element>
+    </section>
+    <section id="s94o7" title="Price list">
+        <element id="edskl" kind="form" label="List policy">
+            <shows>for whom the list is, its state and its dates</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#PriceList"/>
+        </element>
+        <element id="emi6w" kind="table" label="Rules">
+            <shows>the rules in their order, as of a day</shows>
+            <interaction>a rule for all products, a product, a category or a feature: from which price or cost it
+                starts, by how much it changes it, how it is rounded, the lowest and the highest</interaction>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#PriceRulesFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#PriceRules"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#NewPriceRule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#ChangePriceRule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#rule:any"/>
+            <field id="fid7n" label="Base">
+                <link type="maps" artifact="field:mantle.product.ProductPriceRule.baseType"/>
+            </field>
+        </element>
+        <element id="e2b1v" kind="form" label="Publish reviewed list">
+            <interaction>the reason given</interaction>
+            <response>a list without a rule is refused; later prices follow the list, and lines already recorded
+                keep theirs</response>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#a1rlj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#PublishPriceList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#publish:any"/>
+        </element>
+        <element id="evsjj" kind="form" label="Create dated list successor, End price list">
+            <response>the new list is a draft of its own; an ended list counts until its date</response>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#DatedPriceList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#EndPriceListForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#store:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#retire:any"/>
+        </element>
+        <element id="es06l" kind="table" label="Resolved product prices">
+            <shows>the price each product has by this list</shows>
+            <interaction>products, a quantity and a day</interaction>
+            <response>printed, or taken out as a PDF or a file</response>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#EffectivePriceScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PriceListDetail.xml#EffectivePrices"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PriceListDetail.xml#effectiveOutput:get"/>
+        </element>
+    </section>
+</screen-outline>

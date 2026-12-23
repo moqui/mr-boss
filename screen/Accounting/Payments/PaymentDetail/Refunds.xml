@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- PaymentDetail's Refunds tab: what is refunded and left to refund, the refund payments, and Refund payment (a separate
     refund payment, mantle.account.PaymentServices.preview#PaymentRefund) or Refund through the gateway, each reviewed in
     PaymentDetail/Review. It reads the payment when the client loads the tab alone. -->
+<!-- hemp: mr-boss:outline/PaymentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Refunds"
@@ -22,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="recordId"/>
     <parameter name="paymentId"/>
+    <!-- hemp: mr-boss:outline/PaymentRecord#e4nkh -->
     <transition name="previewPaymentRefund">
         <actions>
             <service-call name="ironstone.accounting.PaymentScreenServices.preview#PaymentRefund" in-map="context"
@@ -32,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="${sharedLinks['Payments/PaymentDetail']}/Review"/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentRecord#e4nkh -->
     <transition-include name="previewGatewayAction" location="component://mr-boss/template/AccountingPayments.xml"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <actions>
@@ -66,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="Available to refund: ${financePayment.refundableText}"
                                     type="p"
                                     style="text-caption m-muted"/>
+                            <!-- hemp: mr-boss:outline/PaymentRecord#e4nkh -->
                             <form-single name="PaymentRefund" transition="previewPaymentRefund" map="refundValue">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="paymentId"><default-field><hidden/></default-field></field>
@@ -177,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <section name="RefundSummary" condition="financePayment.refundSummaryAvailable">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PaymentRecord#e4nkh -->
                                 <form-list name="PaymentRefundSummary"
                                         list="financePayment.refundSummaryRows"
                                         skip-form="true"
@@ -215,6 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Linked refunds"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/PaymentRecord#e4nkh -->
                         <form-list name="PaymentRefunds" list="financePayment.refundRows" skip-form="true" paginate="false">
                             <field name="paymentId">
                                 <default-field title="Refund payment">

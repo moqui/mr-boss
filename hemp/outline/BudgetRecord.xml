@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Budgets" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What an organization plans to spend and to earn, by account and period.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Budgets.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Budgets/Budgets.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml"/>
+    <link type="code" file="service/ironstone/accounting/Budgets.js"/>
+    <section id="s7k2b" title="Budgets">
+        <element id="e9qie" kind="table" label="Budgets">
+            <shows>period, kind, total, latest revision and state of each</shows>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a7gvb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/Budgets.xml#FindBudgets"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/Budgets.xml#BudgetList"/>
+        </element>
+        <element id="e25ly" kind="form" label="New budget">
+            <interaction>a name, the period, the kind, and whether amounts are given by month, by quarter or as a
+                whole</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a7gvb"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#alfyr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/Budgets.xml#NewBudget"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/Budgets.xml#createBudget:any"/>
+        </element>
+        <element id="e7kbx" kind="table" label="Accounts">
+            <interaction>an account with its amount, spread over the periods and then changed for each</interaction>
+            <response>after the approval each change is a revision with its reason, and the earlier amounts are
+                kept</response>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a7gvb"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#alfyr"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#aofxe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#BudgetAccounts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#AddAccountForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#AccountAmounts"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#saveAccount:any"/>
+        </element>
+        <element id="evy58" kind="button" label="Approve budget">
+            <interaction>by who may approve budgets and wrote nothing of this one, unless the organization allows
+                that</interaction>
+            <response>once all who must approve did, the budget holds and is kept as a document</response>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#apo4m"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#approveBudget:any"/>
+        </element>
+        <element id="es5nx" kind="form" label="Close budget, Cancel budget">
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#af7pi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#CloseBudgetForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#CancelBudgetForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#changeState:any"/>
+        </element>
+        <element id="e6np7" kind="table" label="Revisions, Parties">
+            <shows>each revision with who made it and why, its document, and the amounts as they were then</shows>
+            <interaction>the people who have to do with the budget</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#aofxe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#BudgetRevisions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#BudgetParties"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#AddPartyForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#budgetPdf:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#storeParty:any"/>
+        </element>
+        <element id="ezuxm" kind="table" label="Commitments">
+            <shows>the requests, orders and bills that count against it</shows>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Budgets/BudgetDetail.xml#BudgetCommitments"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Contact books" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Settings/ContactBooks.xml"/>
+    <section id="s6k0b" title="Contact books">
+        <element id="etmpv" kind="table" label="Books">
+            <shows>the user's own books and those shared with them, with how many contacts and groups each has</shows>
+            <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
+            <link type="target" ref="outline/ContactList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#Books"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#EditBook"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#updateBook:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#deleteBook:any"/>
+        </element>
+        <element id="eac2p" kind="form" label="New book">
+            <interaction>a book for the user alone, or one to share</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#NewBook"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#createBook:any"/>
+        </element>
+        <element id="e6dw3" kind="form" label="Share">
+            <interaction>a user or a group, and what they may do</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#ShareBook"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#BookShareList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#shareBook:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#unshareBook:any"/>
+        </element>
+        <element id="e4u9l" kind="table" label="Groups">
+            <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#Groups"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#NewGroup"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#createGroup:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#updateGroup:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#deleteGroup:any"/>
+        </element>
+        <element id="elcug" kind="table" label="Phones and desktop apps">
+            <link type="designs" ref="framework:story/FilesAndPages#avosv"/>
+            <link type="target" ref="outline/DeviceSync"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/ContactBooks.xml#CardDavBooks"/>
+        </element>
+    </section>
+</screen-outline>

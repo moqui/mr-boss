@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Tax statements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is reported to a tax authority. The data is taken out as a file; the return itself is filed
+        outside.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Tax/TaxStatements.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Tax/TaxStatementDetail.xml"/>
+    <section id="sbuq3" title="Tax statements">
+        <element id="ek7z3" kind="table" label="Tax statements">
+            <interaction>one that was not exported yet deleted</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleTaxes#atwb5"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxStatements.xml#FindStatements"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxStatements.xml#Statements"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Tax/TaxStatements.xml#deleteStatement:any"/>
+        </element>
+        <element id="eq8bl" kind="form" label="New sales tax statement">
+            <interaction>the authority and the period</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleTaxes#atwb5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxStatements.xml#SalesTaxStatement"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Tax/TaxStatements.xml#createSalesTaxStatement:any"/>
+        </element>
+        <element id="eq964" kind="form" label="Make 1099 data">
+            <interaction>the year and the amount from which suppliers are reported</interaction>
+            <response>there is a statement for each such supplier; who could not be done is named</response>
+            <link type="designs" ref="mr-mantle:story/HandleTaxes#a4mlv"/>
+            <link type="designs" ref="mr-mantle:story/BusinessByTheClock#ac7ja"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxStatements.xml#Vendor1099Run"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Tax/TaxStatements.xml#run1099:any"/>
+        </element>
+        <element id="elhhl" kind="table" label="Tax statement">
+            <shows>each invoice with what of it was taxed, the rate and the tax; a warning if invoices changed since
+                the statement was made</shows>
+            <link type="designs" ref="mr-mantle:story/HandleTaxes#atwb5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxStatementDetail.xml#StatementTaxLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Tax/TaxStatementDetail.xml#StatementFormFields"/>
+        </element>
+        <element id="eezdx" kind="button" label="Export">
+            <response>a file with its data, and who took it out and when; refused if invoices changed since the
+                statement was made, then a new one is made for the same period</response>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="designs" ref="mr-mantle:story/HandleTaxes#atwb5"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Tax/TaxStatementDetail.xml#exportStatement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Tax/TaxStatementDetail.xml#deleteStatement:any"/>
+        </element>
+    </section>
+</screen-outline>

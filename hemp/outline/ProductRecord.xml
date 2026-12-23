@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Product" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The page of one product, the same in each app that shows it. Products, Commerce and Maintenance can
+        change it; the other apps read it, each with the tabs of its own work. Prices, suppliers, costs, stock,
+        documents and the manufacturing method are tabs with outlines of their own.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Product360.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Product360/Summary.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Product360/Connections.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Product360/History.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Product360/Documents.xml"/>
+    <link type="code" file="template/AccountingInventory.xml"/>
+    <link type="code" file="template/CatalogChoiceTransitions.xml"/>
+    <section id="slkr7" title="Head">
+        <element id="exrln" kind="label" label="Product">
+            <shows>its name, numbers and type, its status, the categories used as tags, and why it may not be bought
+                if that is so; how many variants, categories, identifiers and documents it has</shows>
+            <response>a category or a figure opens the list it counts</response>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+        </element>
+        <element id="ek8xp" kind="button" label="Activate, Discontinue, Make obsolete">
+            <shows>the stages of a product: draft, active, discontinued, obsolete</shows>
+            <interaction>the next stage confirmed</interaction>
+            <response>before a product becomes active the catalog checks run, and what is missing is named; a
+                discontinued product can become active again; an obsolete one is no longer put on new orders and does
+                not come back</response>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a9opv"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#abdh8"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#ago1y"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#status:any"/>
+        </element>
+        <element id="efmwk" kind="form" label="Clone, Delete unused draft">
+            <interaction>a new number, name and owner, and what is copied: categories, features, dimensions,
+                parties, substitutes, equipment templates</interaction>
+            <response>the new product opens as a draft; only a draft that nothing uses can be deleted</response>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360.xml#CloneProduct"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#clone:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#deleteDraft:any"/>
+        </element>
+    </section>
+    <section id="sca14" title="Summary">
+        <element id="ebq1c" kind="form" label="Product">
+            <shows>name, description, type and class, unit, how its stock is tracked, tax and shipping settings and
+                its dates</shows>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Summary.xml#Product"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360.xml#save:any"/>
+            <field id="fumjb" label="Product type">
+                <link type="maps" artifact="field:mantle.product.Product.productTypeEnumId"/>
+            </field>
+            <field id="f5pod" label="Unit">
+                <description>the unit its stock and orders are counted in</description>
+                <link type="maps" artifact="field:mantle.product.Product.amountUomId"/>
+            </field>
+        </element>
+        <element id="ewnvi" kind="table" label="Conversation">
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+    <section id="skp2s" title="Around the product">
+        <element id="ext86" kind="table" label="Connected records">
+            <shows>how many orders, invoices, shipments, production runs, requests and agreements use it, and the
+                latest of each that the user may read</shows>
+            <interaction>a record opened, where one of the user's apps shows it</interaction>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Connections.xml#Connections"/>
+        </element>
+        <element id="e8zxd" kind="table" label="History">
+            <shows>each field changed, with its value before and after, by whom and when</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/History.xml#History"/>
+        </element>
+        <element id="erfqh" kind="table" label="Publication in your stores">
+            <shows>in Commerce, each store that sells the product, whether it is shown there now, and since when</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360.xml#ProductPublications"/>
+        </element>
+        <element id="eayn1" kind="table" label="Costs and history, Source movements, GL mappings">
+            <shows>Accounting has a page of its own for a product: its stock value beside the ledger, its costs, the
+                movements behind them, and the accounts it posts to</shows>
+            <interaction>an account given for the product or for one of its categories</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#amhvk"/>
+        </element>
+    </section>
+</screen-outline>

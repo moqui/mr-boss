@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Production time" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The time people worked on an order. It is the same time that counts for their timesheets.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml"/>
+    <section id="sjamt" title="Production time">
+        <element id="ef6ui" kind="form" label="Stop my timer">
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#StopTimerForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#stopTimer:any"/>
+        </element>
+        <element id="e4wxm" kind="table" label="Time entries">
+            <shows>each person's hours at an operation; the pieces if they are paid by them; the labor cost for
+                those who may read it</shows>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#TimeList"/>
+        </element>
+        <element id="e08c7" kind="table" label="Weeks">
+            <interaction>a week sent for approval, approved or reopened</interaction>
+            <response>everyone sends only their own week, and someone else approves it; the labor cost of the order
+                comes from approved time if the settings say so; a week that is billed or paid stays approved</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#ak7qy"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#avlzn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#WeekList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#SubmitWeekForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#ApproveWeekForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#ReopenWeekForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#submitWeek:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#approveWeek:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#reopenWeek:any"/>
+        </element>
+    </section>
+</screen-outline>

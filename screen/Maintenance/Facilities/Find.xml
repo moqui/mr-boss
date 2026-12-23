@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     or id. New facility for a holder of FACILITY_EDIT (store#Facility, which checks the owner and the parent cycle); a top-level
     facility asks for its time zone. The map below the list draws the facilities and equipment of the user's organizations
     that have a location of their own (Big-Reviews1, Easy-Wins D-12). -->
+<!-- hemp: mr-boss:outline/MaintenanceFacilities -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Facilities" default-menu-index="1">
     <parameter name="text"/>
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Big-Reviews1 (Easy-Wins D-12): the facilities map's configuration, Mantle's two record layers only (the facilities and
         the assets with a location of their own), whatever the request names; each layer's adapter reads its features in the
         viewer's scope (MapServices get#EffectiveConfig) -->
+    <!-- hemp: mr-boss:outline/MaintenanceFacilities#ef8xq -->
     <transition name="mapConfig" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.maps.MapServices.get#EffectiveConfig').requireNewTransaction(true)
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a level of the tree: the facilities inside one of the scope's (or under an unnamed node) -->
+    <!-- hemp: mr-boss:outline/MaintenanceFacilities#esevo -->
     <transition name="facilityChildren" read-only="true">
         <actions>
             <service-call name="mantle.product.MaintenanceResourceServices.find#MaintenanceFacilities" out-map="children"
@@ -75,6 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section-include name="NewMaintenanceFacility" location="component://mr-boss/template/MaintenanceParts.xml"/>
                     </container>
                 </container>
+                <!-- hemp: mr-boss:outline/MaintenanceFacilities#esevo -->
                 <form-list name="FacilityTree" list="facilityList" skip-form="true" paginate="true" header-dialog="true"
                         select-columns="true" views="tree,list">
                     <field name="text">

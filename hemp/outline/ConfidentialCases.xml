@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Grievances" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A concern an employee raises in confidence. Only who filed it and the handlers their employer named
+        can read it: neither the manager nor human resources, nor an administrator of the app, unless they are one of
+        these.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/Grievances.xml"/>
+    <link type="code" file="template/PeopleCaseDetail.xml"/>
+    <section id="smzp2" title="Cases">
+        <element id="ex8o1" kind="form" label="Raise a concern">
+            <interaction>what it is about, what happened and when, and how to be contacted</interaction>
+            <response>it goes to the employer's case handlers alone; files are added on the case</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/Grievances.xml#SubmitCase"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/Grievances.xml#fileCase:any"/>
+        </element>
+        <element id="edyrx" kind="table" label="Grievances">
+            <shows>the cases the user filed or handles, open or closed, with who handles each</shows>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/Grievances.xml#FindCases"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/Grievances.xml#CaseList"/>
+        </element>
+    </section>
+    <section id="s6rtm" title="A case">
+        <element id="ertvu" kind="button" label="Start, Resolve, Close without action, Reopen, Withdraw">
+            <interaction>a handler takes it up and settles it with its outcome, closes it and says why, or takes it
+                up again; who filed it takes it back</interaction>
+            <response>the outcome is read by the people of the case</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ay8t0"/>
+        </element>
+        <element id="ei824" kind="form" label="Add a handler, Remove a handler">
+            <response>a new handler reads the whole case; one handler always stays</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#abtmr"/>
+        </element>
+        <element id="en8s7" kind="form" label="Ask for work">
+            <interaction>a task for someone else, named so that it says nothing of the case</interaction>
+            <response>they see the task alone, never the case</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca"/>
+        </element>
+        <element id="ewav3" kind="link" label="Conversation, Files">
+            <shows>read by the people of the case only</shows>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

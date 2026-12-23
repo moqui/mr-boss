@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Cases" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The cases of the user's queues and those given to them, as a list or as a board with a column for
+        each status.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases/Cases.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases/BulkReply.xml"/>
+    <link type="code" file="template/CustomerServiceParts.xml"/>
+    <section id="suk33" title="Cases">
+        <element id="egf62" kind="link" label="Assigned to me, New/unassigned, Waiting for customer, Needs response, SLA risk, Recently resolved">
+            <interaction>one of the views chosen, or the cases found by text, customer, queue, status, priority, tag
+                or who has them</interaction>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r"/>
+        </element>
+        <element id="egk1z" kind="table" label="Cases">
+            <shows>each case with its customer, queue, status, priority and who has it, and what is due first on it,
+                marked if that is near or past</shows>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r"/>
+            <link type="target" ref="outline/CaseRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#CaseList"/>
+        </element>
+        <element id="ed6wm" kind="form" label="Change status">
+            <interaction>a case dragged to another column of the board, or its new status chosen, with a resolution
+                or a reason if that status asks for one</interaction>
+            <response>a move the workflow does not allow, or allows to managers only, is refused</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a9ts1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#ChangeCaseStatus"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/Cases.xml#changeCaseStatus:any"/>
+        </element>
+    </section>
+    <section id="sbdag" title="Many cases">
+        <element id="eci8h" kind="form" label="Assign, Set status, Tag">
+            <interaction>cases selected, and one change for all of them</interaction>
+            <response>each is changed on its own, and those that could not be are named</response>
+            <link type="designs" ref="story/AnswerCustomers#a6j1h"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#BulkAssign"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#BulkStatus"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#BulkTag"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/Cases.xml#bulkCases:any"/>
+        </element>
+        <element id="ekc79" kind="form" label="Reply">
+            <shows>for each case who would get it and what else it does, and which cases it cannot be used on</shows>
+            <interaction>a saved reply chosen for the selected cases, then confirmed</interaction>
+            <response>each customer gets a message of their own on their case; one that was not delivered can be
+                sent again, and none is sent twice</response>
+            <link type="designs" ref="story/AnswerCustomers#a6j1h"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/Cases.xml#BulkReplyPick"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/Cases.xml#bulkReply:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/BulkReply.xml#BulkReplyList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/BulkReply.xml#BulkReplyConfirm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/BulkReply.xml#applyBulkReply:any"/>
+        </element>
+    </section>
+</screen-outline>

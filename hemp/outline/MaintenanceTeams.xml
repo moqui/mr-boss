@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Teams and lookups of Maintenance" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Settings/Teams.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Settings/Lookups.xml"/>
+    <section id="s2ce9" title="Teams">
+        <element id="emxko" kind="table" label="Teams">
+            <shows>each team with its lead and members; who belongs to it is recorded in People, and gives nobody
+                any access here</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/OrganizationUnits"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Teams.xml#TeamsFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Teams.xml#TeamList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Teams.xml#TeamMembers"/>
+        </element>
+        <element id="e5n9u" kind="form" label="Dispatch defaults">
+            <interaction>the facility whose work the team takes, the technician proposed first, the project its
+                repairs are charged to, and the ending of the mail address that brings requests to the
+                team</interaction>
+            <response>planners and supervisors only read it</response>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Teams.xml#TeamDefaults"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Settings/Teams.xml#storeTeamDefaults:any"/>
+        </element>
+    </section>
+    <section id="s0rd2" title="Lookups">
+        <element id="em4mv" kind="table" label="Lookups">
+            <interaction>the types of work, severities, reasons, outcomes and ways to fail that people choose from,
+                added, renamed and put in order</interaction>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#FindLookups"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#LookupValues"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#AddValue"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#EditValue"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#storeLookup:any"/>
+        </element>
+        <element id="emw5z" kind="form" label="End">
+            <response>the value is no longer offered; records that hold it keep it</response>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#EndValue"/>
+        </element>
+        <element id="eq5ps" kind="form" label="Applies to">
+            <interaction>the class or the model of equipment a way to fail belongs to; without one it is offered for
+                all</interaction>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#AddApplicability"/>
+        </element>
+        <element id="e2bdr" kind="table" label="Kept by their owners">
+            <shows>meters, classes of assets, units and statuses, each with the app that keeps it</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Lookups.xml#CanonicalEditorRows"/>
+        </element>
+    </section>
+</screen-outline>

@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     with renderMode=html-print or in the html webapp the print itself, and under /fop the same as a PDF; in the browser and
     terminal clients a link to the printed page. The bill's is Payables/BillPrint; both are AccountingDocuments.xml's
     DocumentPrint. -->
+<!-- hemp: mr-boss:outline/CustomerInvoice -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Invoice print"

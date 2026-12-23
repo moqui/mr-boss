@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     request names one of Insights' registrations, never a service or an index, and gives its reason) and is offered only where
     the viewer may run it. It is not
     a replacement for Monitor. -->
+<!-- hemp: mr-boss:outline/InsightsSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Data readiness" default-menu-index="2">
 
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="source"/>
     <parameter name="state"/>
 
+    <!-- hemp: mr-boss:outline/InsightsSettings#eoa4l -->
     <transition name="requestRefresh" method="post">
         <actions>
             <!-- Insights' own registered refreshes only: another owner's is requested from its owner's screen or Admin's Health -->
@@ -72,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Data readiness is shown to Insights readers." type="p" style="m-muted" condition="!insights.capabilities.view"/>
         <label text="Data readiness is not available just now." type="p" style="m-muted" condition="insights.capabilities.view &amp;&amp; !found"/>
 
+        <!-- hemp: mr-boss:outline/InsightsSettings#e91or -->
         <form-single name="ReadinessFind" transition="." map="findValues">
             <field name="organizationPartyId"><default-field title="Organization" tooltip="Whose freshness policy decides what is stale">
                 <drop-down allow-empty="true"><list-options list="scopeOptions" key="${value}" text="${label}"/></drop-down>
@@ -94,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                 type="p" style="m-muted" condition="found &amp;&amp; !sourceRows.length &amp;&amp; !filtered"/>
         <section name="SourceReadinessSection" condition="sourceRows.length">
             <widgets>
+                <!-- hemp: mr-boss:outline/InsightsSettings#e91or -->
                 <form-list name="SourceReadiness" list="sourceRows" skip-form="true" paginate="false">
                     <field name="source"><default-field title="Source">
                         <link url="${detailUrl}" url-type="plain" text="${source}" link-type="anchor" condition="detailUrl"/>
@@ -112,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="RefreshRequest_${datasetId || providerKey}" button-text="Request refresh" icon="sym_o_sync" width="520"
                                 title="Request ${refreshTitle}" condition="refreshKey">
                             <label type="p" text="Asks the owner's refresh for ${source}: ${refreshTitle}. The source shows its new state once it is done."/>
+                            <!-- hemp: mr-boss:outline/InsightsSettings#eoa4l -->
                             <form-single name="RefreshRequestForm" transition="requestRefresh"
                                     map="{refreshKey:refreshKey, operationKey:'refresh-' + ec.user.randomString(24)}">
                                 <field name="refreshKey"><default-field><hidden/></default-field></field>

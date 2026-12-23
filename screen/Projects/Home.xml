@@ -42,12 +42,16 @@ along with this software (see the LICENSE.md file). If not, see
     30 days and Invoices due; the gates it approves, its projects with the latest update posted for it, its open requests, the
     team's recent messages to it, milestones soon and invoices due. Each counter comes from
     mantle.work.ProjectServices.get#ProjectHomeCounts, which answers null for one the user does not get. -->
+<!-- hemp: mr-boss:outline/ProjectsHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/ProjectsHome#etqri -->
     <transition name="workItemDetail"><default-response url="../WorkItems/WorkItemDetail"/></transition>
+    <!-- hemp: mr-boss:outline/ProjectsHome#eeve7 -->
     <transition name="projectDetail"><default-response url="../Projects/ProjectDetail"/></transition>
     <!-- the timer: Stop on the strip, Start timer on a work item -->
+    <!-- hemp: mr-boss:outline/ProjectsHome#egioe -->
     <transition name="stopTimer">
         <actions>
             <service-call name="mantle.work.TimesheetServices.stop#Timer" out-map="timerOut"/>
@@ -56,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectsHome#egioe -->
     <transition name="startTimer">
         <actions>
             <service-call name="ironstone.projects.TimeServices.start#Timer" out-map="timerOut" in-map="{workEffortId:workEffortId}"/>
@@ -222,6 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="col-12 col-md-6">
                     <section name="ClientApprovals" condition="clientApprovalList.length"><widgets>
                         <container-box type="info"><box-header title="Waiting for your approval"/><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectsHome#eg6zj -->
                             <form-list name="ClientApprovalList" list="clientApprovalList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="workEffortName"><default-field>
                                     <link url="${url}" url-type="plain" text="${workEffortName}" link-type="anchor"/>
@@ -233,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Your projects"/><box-toolbar>
                         <link url="../Projects" link-type="anchor" text="All projects"/>
                     </box-toolbar><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProjectsHome#eg6zj -->
                         <form-list name="ClientProjects" list="clientProjectList" skip-form="true" skip-header="true" paginate="false">
                             <field name="workEffortName"><default-field>
                                 <link url="projectDetail" text="${workEffortName}" parameter-map="{workEffortId:workEffortId}"/>
@@ -252,6 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Your open requests"/><box-toolbar>
                         <link url="../Requests/List" link-type="anchor" text="All requests"/>
                     </box-toolbar><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProjectsHome#eg6zj -->
                         <form-list name="ClientRequestList" list="clientRequestList" skip-form="true" skip-header="true" paginate="false">
                             <field name="requestName"><default-field>
                                 <link url="${url}" url-type="plain" text="${requestName}" link-type="anchor"/>
@@ -265,6 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <container style="col-12 col-md-6">
                     <container-box><box-header title="Recent replies"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProjectsHome#eg6zj -->
                         <form-list name="ClientReplyList" list="clientReplyList" skip-form="true" skip-header="true" paginate="false">
                             <field name="subject"><default-field>
                                 <link url="${url}" url-type="plain" text="${subject || recordText}" link-type="anchor" condition="url"/>
@@ -278,6 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body-nopad></container-box>
                     <section name="ClientMilestones" condition="clientMilestoneList.length"><widgets>
                         <container-box><box-header title="Milestones in the next 30 days"/><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectsHome#ehbiu -->
                             <form-list name="ClientMilestoneList" list="clientMilestoneList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="workEffortName"><default-field><link url="${url}" url-type="plain" text="${workEffortName}" link-type="anchor"/></default-field></field>
                                 <field name="dueText"><default-field><label text="${dueText}" type="span" style="text-caption ${overdue ? 'text-warning' : 'm-muted'}"/></default-field></field>
@@ -288,6 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box><box-header title="Invoices due"/><box-toolbar>
                             <link url="../Billing/Invoices" link-type="anchor" text="All invoices"/>
                         </box-toolbar><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/ProjectsHome#ehbiu -->
                             <form-list name="ClientInvoiceList" list="clientInvoiceList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="invoiceId"><default-field>
                                     <link url="${url}" url-type="plain" text="${ec.l10n.localize('Invoice')} ${invoiceId}" link-type="anchor"/>
@@ -368,6 +379,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <text type="tui"><![CDATA[${JSON.stringify([{t: "text", text: myWorkDone + " done · " + myWorkOpen + " open (" + myWorkPercent + "%)", style: "caption"}])}]]></text></render-mode>
                         </container>
                     </widgets></section>
+                    <!-- hemp: mr-boss:outline/ProjectsHome#etqri -->
                     <form-list name="MyWorkItems" list="workItemList" skip-form="true" skip-header="true" paginate="false">
                         <field name="workEffortId"><default-field>
                             <link url="workItemDetail" text="${workEffortId}" parameter-map="{workEffortId:workEffortId}" link-type="anchor" style="text-mono text-no-wrap"/></default-field></field>
@@ -396,6 +408,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box><box-header title="Reviews waiting on me"/><box-toolbar>
                         <link url="../Code/MergeRequests" link-type="anchor" text="All merge requests" parameter-map="{list:'waiting'}"/>
                     </box-toolbar><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProjectsHome#etqri -->
                         <form-list name="ReviewsWaitingList" list="reviewList" skip-form="true" skip-header="true" paginate="false">
                             <field name="title"><default-field>
                                 <link url="../Code/MergeRequestDetail" text="${numText} ${title}" parameter-map="{mergeRequestId:mergeRequestId}"/>
@@ -421,6 +434,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="../Time/Timesheets" link-type="anchor" text="All timesheets to approve" parameter-map="{list:'toApprove'}"/>
                         <link url="../Resources/Allocations" link-type="anchor" text="Allocations" parameter-map="{list:'requested'}" condition="allocationsShown"/>
                     </box-toolbar><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProjectsHome#e88jr -->
                         <form-list name="HomeApprovals" list="approvalList" skip-form="true" skip-header="true" paginate="false">
                             <field name="personName"><default-field>
                                 <link url="${url}" url-type="plain" text="${personName}" link-type="anchor"/>
@@ -438,6 +452,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="${projectsTitle}"/><box-toolbar>
                     <link url="../Projects" link-type="anchor" text="All projects"/>
                 </box-toolbar><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/ProjectsHome#eeve7 -->
                     <form-list name="MyProjects" list="projectList" skip-form="true" skip-header="true" paginate="false">
                         <field name="workEffortName"><default-field>
                             <render-mode><text type="qvt"><![CDATA[
@@ -468,6 +483,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <row-col lg="${unbilledChartShown ? 6 : 12}"><section name="HoursByProject" condition="hoursChartShown"><widgets>
                             <container-box><box-header title="Hours by project · last four weeks"/><box-toolbar>
                                 <container-dialog id="HomeHoursTable" button-text="Table" icon="sym_o_table" width="640" title="Hours by project · last four weeks">
+                                    <!-- hemp: mr-boss:outline/ProjectsHome#eeve7 -->
                                     <form-list name="HomeHoursByProject" list="hoursRows" skip-form="true" paginate="false">
                                         <field name="project"><default-field title="Project"><display/></default-field></field>
                                         <field name="hoursText" align="right"><default-field title="Hours"><display/></default-field></field>
@@ -482,6 +498,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <row-col lg="${hoursChartShown ? 6 : 12}"><section name="UnbilledByClient" condition="unbilledChartShown"><widgets>
                             <container-box><box-header title="Unbilled by client"/><box-toolbar>
                                 <container-dialog id="HomeUnbilledTable" button-text="Table" icon="sym_o_table" width="520" title="Unbilled by client">
+                                    <!-- hemp: mr-boss:outline/ProjectsHome#eeve7 -->
                                     <form-list name="HomeUnbilledByClient" list="unbilledRows" skip-form="true" paginate="false">
                                         <field name="clientName"><default-field title="Client"><display/></default-field></field>
                                         <field name="hoursText" align="right"><default-field title="Hours"><display/></default-field></field>
@@ -510,6 +527,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body></container-box>
 
                 <container-box><box-header title="Recently changed in my projects"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/ProjectsHome#eeve7 -->
                     <form-list name="RecentChanges" list="activityList" skip-form="true" skip-header="true" paginate="false">
                         <field name="title"><default-field>
                             <render-mode><text type="qvt"><![CDATA[<div class="row no-wrap items-start"><q-icon name="${icon}" size="xs" class="q-mr-sm q-mt-xs m-muted"></q-icon><div>]]></text><text type="tui" template="false">[]</text></render-mode>

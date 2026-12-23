@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     (include or exclude, dated, ended never deleted); Evaluation (as of a time: who matches and by what, who is left out and why;
     refused with no count when the filter needs a source the user cannot read). Every change is Mantle's guarded segment service at
     the revision read; an evaluation subscribes no one. -->
+<!-- hemp: mr-boss:outline/SegmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Segment" default-menu-include="false">
     <parameter name="marketSegmentId" required="true"/>
@@ -136,6 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="More" icon="more_horiz">
                                 <container-dialog id="EditSegmentDialog" button-text="Edit segment" icon="sym_o_edit" title="Edit ${segment.segmentName}"
                                         width="760" condition="can.canEdit">
+                                    <!-- hemp: mr-boss:outline/SegmentRecord#ecneq -->
                                     <form-single name="EditSegment" transition="storeSegment" map="segmentValues">
                                         <field name="marketSegmentId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -160,6 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="DuplicateSegmentDialog" button-text="Duplicate" icon="sym_o_content_copy"
                                         title="Duplicate ${segment.segmentName}" width="520" condition="can.canDuplicate">
+                                    <!-- hemp: mr-boss:outline/SegmentRecord#e88iz -->
                                     <form-single name="DuplicateSegment" transition="duplicateSegment" map="{marketSegmentId:marketSegmentId}">
                                         <field name="marketSegmentId"><default-field><hidden/></default-field></field>
                                         <field name="segmentName"><default-field title="Name of the copy" tooltip="Copy of its name when empty"><text-line size="40"/></default-field></field>
@@ -168,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="ArchiveSegmentDialog" button-text="Archive" icon="sym_o_inventory_2"
                                         title="Archive ${segment.segmentName}" width="520" condition="can.canArchive">
+                                    <!-- hemp: mr-boss:outline/SegmentRecord#ecneq -->
                                     <form-single name="ArchiveSegment" transition="archiveSegment" map="segmentValues">
                                         <field name="marketSegmentId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -191,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <button-menu text="Add a rule" icon="sym_o_add" condition="can.canEdit">
                                     <container-dialog id="AddClassificationDialog" button-text="Classification" icon="sym_o_label"
                                             title="Add a classification" width="520">
+                                        <!-- hemp: mr-boss:outline/SegmentRecord#empbr -->
                                         <form-single name="AddClassification" transition="storeSegmentRule" map="revisionValues">
                                             <field name="marketSegmentId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -204,6 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-single>
                                     </container-dialog>
                                     <container-dialog id="AddGeoDialog" button-text="Geography" icon="sym_o_public" title="Add a geography" width="520">
+                                        <!-- hemp: mr-boss:outline/SegmentRecord#empbr -->
                                         <form-single name="AddGeo" transition="storeSegmentRule" map="revisionValues">
                                             <field name="marketSegmentId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -217,6 +223,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-single>
                                     </container-dialog>
                                     <container-dialog id="AddDimensionDialog" button-text="Dimension bounds" icon="sym_o_straighten" title="Set dimension bounds" width="560">
+                                        <!-- hemp: mr-boss:outline/SegmentRecord#empbr -->
                                         <form-single name="AddDimension" transition="storeSegmentRule" map="revisionValues">
                                             <field name="marketSegmentId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -244,12 +251,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 </button-menu>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SegmentRecord#empbr -->
                                 <form-list name="Classifications" list="classificationList" skip-form="true" paginate="false">
                                     <field name="label"><default-field title="Classification (any of them)"><display/></default-field></field>
                                     <field name="rowActions" align="right">
                                         <default-field title="">
                                             <container-dialog id="RemoveClassification_${partyClassificationId}" button-text="Remove" icon="sym_o_close"
                                                     title="Remove ${label}" width="480" condition="can.canEdit">
+                                                <!-- hemp: mr-boss:outline/SegmentRecord#empbr -->
                                                 <form-single name="RemoveClassification" transition="storeSegmentRule"
                                                         map="{marketSegmentId:marketSegmentId, expectedRevision:segment.revision, ruleAction:'removeClassification', partyClassificationId:partyClassificationId}">
                                                     <field name="marketSegmentId"><default-field><hidden/></default-field></field>
@@ -266,12 +275,14 @@ along with this software (see the LICENSE.md file). If not, see
                                         <column><field-ref name="rowActions"/></column>
                                     </columns>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/SegmentRecord#empbr -->
                                 <form-list name="Geos" list="geoList" skip-form="true" paginate="false">
                                     <field name="label"><default-field title="Geography (any of them)"><display/></default-field></field>
                                     <field name="rowActions" align="right">
                                         <default-field title="">
                                             <container-dialog id="RemoveGeo_${geoId}" button-text="Remove" icon="sym_o_close"
                                                     title="Remove ${label}" width="480" condition="can.canEdit">
+                                                <!-- hemp: mr-boss:outline/SegmentRecord#empbr -->
                                                 <form-single name="RemoveGeo" transition="storeSegmentRule"
                                                         map="{marketSegmentId:marketSegmentId, expectedRevision:segment.revision, ruleAction:'removeGeo', geoId:geoId}">
                                                     <field name="marketSegmentId"><default-field><hidden/></default-field></field>
@@ -288,6 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <column><field-ref name="rowActions"/></column>
                                     </columns>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/SegmentRecord#empbr -->
                                 <form-list name="Dimensions" list="dimensionList" skip-form="true" paginate="false">
                                     <field name="label"><default-field title="Dimension (all of them)"><display/></default-field></field>
                                     <field name="boundsText"><default-field title="Bounds, inclusive"><display/></default-field></field>
@@ -296,6 +308,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="RemoveDimension_${uomDimensionTypeId}" button-text="Remove" icon="sym_o_close"
                                                     title="Remove ${label}" width="480" condition="can.canEdit">
+                                                <!-- hemp: mr-boss:outline/SegmentRecord#empbr -->
                                                 <form-single name="RemoveDimension" transition="storeSegmentRule"
                                                         map="{marketSegmentId:marketSegmentId, expectedRevision:segment.revision, ruleAction:'removeDimension', uomDimensionTypeId:uomDimensionTypeId}">
                                                     <field name="marketSegmentId"><default-field><hidden/></default-field></field>
@@ -323,6 +336,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="AddConditionDialog" button-text="Add a condition" icon="sym_o_filter_alt"
                                         title="Add a condition to ${segment.segmentName}" width="640" condition="can.canEdit">
+                                    <!-- hemp: mr-boss:outline/SegmentRecord#e1n5a -->
                                     <form-single name="AddCondition" transition="storeSegmentFilter" map="revisionValues">
                                         <field name="marketSegmentId"><default-field><hidden/></default-field></field>
                                         <field name="marketSegmentFilterId" from="filter?.marketSegmentFilterId"><default-field><hidden/></default-field></field>
@@ -369,6 +383,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <label text="People match ${filter?.matchText} of these conditions." type="span"/>
                                             <section name="FilterMatchToggle" condition="can.canEdit &amp;&amp; conditionList.length &gt; 1">
                                                 <widgets>
+                                                    <!-- hemp: mr-boss:outline/SegmentRecord#e1n5a -->
                                                     <form-single name="FilterMatchForm" transition="storeSegmentFilter"
                                                             map="{marketSegmentId:marketSegmentId, expectedRevision:segment.revision, filterAction:'setMatch', match:(filter?.match == 'any' ? 'all' : 'any')}">
                                                         <field name="marketSegmentId"><default-field><hidden/></default-field></field>
@@ -386,12 +401,14 @@ along with this software (see the LICENSE.md file). If not, see
                                                 style="text-warning q-px-sm" condition="!filter?.readable"/>
                                     </widgets>
                                 </section>
+                                <!-- hemp: mr-boss:outline/SegmentRecord#e1n5a -->
                                 <form-list name="Conditions" list="conditionList" skip-form="true" paginate="false">
                                     <field name="text"><default-field title="Condition"><display/></default-field></field>
                                     <field name="rowActions" align="right">
                                         <default-field title="">
                                             <container-dialog id="RemoveCondition_${index}" button-text="Remove" icon="sym_o_close"
                                                     title="Remove a condition" width="480" condition="can.canEdit">
+                                                <!-- hemp: mr-boss:outline/SegmentRecord#e1n5a -->
                                                 <form-single name="RemoveCondition" transition="storeSegmentFilter"
                                                         map="{marketSegmentId:marketSegmentId, expectedRevision:segment.revision, filterAction:'removeCondition', index:index}">
                                                     <field name="marketSegmentId"><default-field><hidden/></default-field></field>
@@ -424,6 +441,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddSegmentMemberDialog" button-text="Add a member" icon="sym_o_person_add"
                                 title="Add a member to ${segment.segmentName}" width="640" condition="can.canEdit">
+                            <!-- hemp: mr-boss:outline/SegmentRecord#er4yq -->
                             <form-single name="AddSegmentMember" transition="storeSegmentMember" map="{marketSegmentId:marketSegmentId, memberKindEnumId:'MspInclude'}">
                                 <field name="marketSegmentId"><default-field><hidden/></default-field></field>
                                 <field name="partyId">
@@ -451,6 +469,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SegmentRecord#er4yq -->
                         <form-list name="SegmentMembers" list="memberList" skip-form="true" paginate="false">
                             <field name="partyName"><default-field title="Contact"><display/></default-field></field>
                             <field name="kindText">
@@ -465,6 +484,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EndSegmentMember_${marketSegmentPartyId}" button-text="End" icon="sym_o_link_off"
                                             title="End ${partyName}" width="480" condition="can.canEdit">
+                                        <!-- hemp: mr-boss:outline/SegmentRecord#er4yq -->
                                         <form-single name="EndSegmentMember" transition="storeSegmentMember"
                                                 map="{marketSegmentId:marketSegmentId, partyId:partyId, roleTypeId:roleTypeId, marketSegmentPartyId:marketSegmentPartyId, memberAction:'end', expectedRevision:revision}">
                                             <field name="marketSegmentId"><default-field><hidden/></default-field></field>
@@ -494,6 +514,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="${evaluationTitle}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SegmentRecord#e7lkg -->
                         <form-single name="EvaluationOptions" transition=".">
                             <field name="marketSegmentId"><default-field><hidden/></default-field></field>
                             <field name="show">
@@ -512,6 +533,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${evaluationRefusal}" type="p" style="text-warning q-pa-sm" condition="evaluationRefusal"/>
                         <section name="EvaluationRows" condition="evaluation">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/SegmentRecord#e7lkg -->
                                 <form-list name="Evaluation" list="evaluationList" skip-form="true" paginate="true">
                                     <field name="partyName"><default-field title="Contact"><display/></default-field></field>
                                     <field name="stateText">
@@ -538,6 +560,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Filter history"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SegmentRecord#e1n5a -->
                                 <form-list name="FilterHistory" list="filterHistory" skip-form="true" paginate="false">
                                     <field name="fromText"><default-field title="From"><display/></default-field></field>
                                     <field name="thruText"><default-field title="Through"><display/></default-field></field>

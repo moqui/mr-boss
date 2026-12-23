@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Reviews of pages" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Knowledge/Review.xml"/>
+    <section id="sggys" title="Reviews of pages">
+        <element id="er1iu" kind="link" label="To do, Requested by me, All">
+            <shows>what waits for the user, what they asked others to review, or both; decided ones on request</shows>
+            <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+        </element>
+        <element id="e8013" kind="table" label="Pages">
+            <shows>each version that waits, who asked, whom, by when, and their note</shows>
+            <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
+            <link type="target" ref="outline/KnowledgePages"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/Review.xml#ReviewList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#openPage:any"/>
+        </element>
+        <element id="et8c1" kind="button" label="Approve">
+            <interaction>by the reviewer named, or, if none is, by another who may edit the page</interaction>
+            <response>the version is published</response>
+            <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
+            <link type="designs" ref="framework:story/FilesAndPages#adf53"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#decideReview:any"/>
+        </element>
+        <element id="eodff" kind="form" label="Request changes">
+            <interaction>what should change</interaction>
+            <response>the one who asked hears of it</response>
+            <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/Review.xml#ChangesForm"/>
+        </element>
+        <element id="ee0h1" kind="button" label="Cancel request">
+            <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Review.xml#cancelReview:any"/>
+        </element>
+    </section>
+</screen-outline>

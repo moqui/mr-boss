@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     get#Roster; template/PeopleRoster.xml), the shifts of those days with their state and conflicts, and the same commands: Shift
     (a new shift, or a change of one: the person, start, end, break, work location and reason) previews it through store#Shift, whose
     box then saves it; Remove shift; Publish (publish#Shifts, each worker told). Readers have the tables only. -->
+<!-- hemp: mr-boss:outline/ShiftRoster -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Shift roster" default-menu-include="false">
 
@@ -32,11 +33,13 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="shiftReason"/>
 
     <!-- Shift: the preview is this screen's (the box below), so the transition only carries the form's values back -->
+    <!-- hemp: mr-boss:outline/ShiftRoster#ejkvo -->
     <transition name="previewShift">
         <actions><script>ec.message.clearErrors()</script></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ShiftRoster#ejkvo -->
     <transition name="saveShift">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#Shift" out-map="saved"
@@ -54,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ShiftRoster#ee7s1 -->
     <transition name="removeShift">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#Shift"
@@ -63,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ShiftRoster#ee5bu -->
     <transition name="publishShifts">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.publish#Shifts" out-map="published"
@@ -128,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                             parameter-map="{organizationPartyId:organizationPartyId, fromDay:weekAfter, days:days}"/>
                     <container-dialog id="RosterTuiShiftDialog" button-text="Shift" icon="sym_o_edit_calendar" width="640" title="Add or change a shift"
                             condition="canRoster &amp;&amp; laneOptions.length">
+                        <!-- hemp: mr-boss:outline/ShiftRoster#ejkvo -->
                         <form-single name="RosterTuiShift" transition="previewShift" map="shiftDefaults">
                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                             <field name="fromDay"><default-field><hidden default-value="${roster.fromDay}"/></default-field></field>
@@ -157,6 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="RosterTuiRemoveDialog" button-text="Remove shift" icon="sym_o_event_busy" width="560" title="Remove a shift"
                             condition="canRoster &amp;&amp; shiftOptions.length">
                         <label type="p" text="A published shift's worker is told it was removed."/>
+                        <!-- hemp: mr-boss:outline/ShiftRoster#ee7s1 -->
                         <form-single name="RosterTuiRemove" transition="removeShift">
                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                             <field name="fromDay"><default-field><hidden default-value="${roster.fromDay}"/></default-field></field>
@@ -172,6 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                     <section name="RosterTuiPublish" condition="canRoster &amp;&amp; roster.draftCount">
                         <widgets>
+                            <!-- hemp: mr-boss:outline/ShiftRoster#ee5bu -->
                             <form-single name="RosterTuiPublishForm" transition="publishShifts">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="fromDay"><default-field><hidden default-value="${roster.fromDay}"/></default-field></field>
@@ -194,6 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 type="p" style="text-weight-medium"/>
                                         <section name="RosterTuiFindingsSection" condition="shiftFindings.length">
                                             <widgets>
+                                                <!-- hemp: mr-boss:outline/ShiftRoster#ejkvo -->
                                                 <form-list name="RosterTuiFindings" list="shiftFindings" skip-form="true" paginate="false">
                                                     <field name="kind">
                                                         <default-field title="">
@@ -207,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label text="No conflict." type="p" style="text-positive" condition="!shiftFindings.length"/>
                                         <section name="RosterTuiSaveSection" condition="shiftPreview.canApply">
                                             <widgets>
+                                                <!-- hemp: mr-boss:outline/ShiftRoster#ejkvo -->
                                                 <form-single name="RosterTuiSave" transition="saveShift" map="saveValues">
                                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                                     <field name="fromDay"><default-field><hidden default-value="${roster.fromDay}"/></default-field></field>
@@ -236,6 +246,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="RosterTuiShiftsSection" condition="shiftRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ShiftRoster#ewn99 -->
                                 <form-list name="RosterTuiShifts" list="shiftRows" skip-form="true" paginate="false">
                                     <field name="personName"><default-field title="Person"><display/></default-field></field>
                                     <field name="whenText"><default-field title="When"><display/></default-field></field>

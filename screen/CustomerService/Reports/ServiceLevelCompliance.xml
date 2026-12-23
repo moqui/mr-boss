@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     open past due, open within target, the rate over the decided and the open past due (an open case past due counts against
     it), cancelled apart and never in the rate, and the paused business time; a queue's row opens its cases. A clock a merge
     ended is never counted (its copy on the kept case is). The export holds the same rows -->
+<!-- hemp: mr-boss:outline/ServiceReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Service level compliance" default-menu-index="2">
     <parameter name="organizationPartyId"/>
@@ -39,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="salesChannelEnumId"/>
     <parameter name="clockEnumId"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/ServiceReports#eqlph -->
     <transition name="exportCsv" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.customerservice.ReportingServices.get#SlaCompliance" out-map="exported"
@@ -89,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="${sharedLinks['Reports']}" text="All reports" icon="arrow_back" link-type="anchor-button"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/ServiceReports#e5rwb -->
         <form-single name="SlaFind" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -192,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="All clocks"/>
                     <box-body-nopad>
                         <label text="No clock started in this period." type="p" style="q-pa-md m-muted" condition="!totalRows.length"/>
+                        <!-- hemp: mr-boss:outline/ServiceReports#e2d2g -->
                         <form-list name="SlaTotal" list="totalRows" skip-form="true" paginate="false">
                         <field name="groupText"><default-field title="Scope"><display/></default-field></field>
                         <field name="eligibleCount" align="right"><default-field title="Counted"><display/></default-field></field>
@@ -219,6 +223,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="By ${answer.groupLabel.toLowerCase()}"/>
                     <box-body-nopad>
                         <label text="No clock started in this period." type="p" style="q-pa-md m-muted" condition="!groupRows.length"/>
+                        <!-- hemp: mr-boss:outline/ServiceReports#e2d2g -->
                         <form-list name="SlaResults" list="groupRows" skip-form="true" paginate="false">
                         <field name="groupText">
                             <default-field title="${answer.groupLabel}">

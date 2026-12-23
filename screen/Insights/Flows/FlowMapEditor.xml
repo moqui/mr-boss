@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     read, so a second editor's stale save is refused. MapVersions: the report engine's versions of the map, what one changed
     and Restore (a new current version). A template, or another editor's map, shows read only: copy it to change it.
     Nothing typed here is ever run or expanded: a step links only where a registration says. -->
+<!-- hemp: mr-boss:outline/FlowMapEditor -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Edit map" default-menu-include="false">
 
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the step whose Edit dialog opens (a step row's Edit reloads with it and _openDialog=EditStep) -->
     <parameter name="editStepId"/>
 
+    <!-- hemp: mr-boss:outline/FlowMapEditor#ez4qg -->
     <transition name="storeIdentity" method="post">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.store#Map" out-map="saved"
@@ -38,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FlowMapEditor#egtke -->
     <transition name="storeLane" method="post">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.store#MapLane" out-map="saved"
@@ -47,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
     <transition name="storeStep" method="post">
         <actions>
             <set field="nextIds" from="nextStepIds == null || nextStepIds === '' ? [] : (typeof nextStepIds === 'string'
@@ -64,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."><parameter name="editStepId"/><parameter name="_openDialog"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/FlowMapEditor#esiz1 -->
     <transition name="restoreVersion" method="post">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.restore#Map" out-map="saved"
@@ -72,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FlowMapEditor#eztii -->
     <transition name="deleteMap" method="post">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.delete#Map" out-map="deleted"
@@ -82,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- the Knowledge pages a step may link: the wiki's own search as the editor -->
+    <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
     <transition name="pageChoices" read-only="true">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.find#MapPages" in-map="{term:term, selected:selected}" out-map="found"/>
@@ -138,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="m-muted" text="Each of these reads as information on the map until it names something registered."/>
                     </box-body>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/FlowMapEditor#e6pbp -->
                         <form-list name="ProblemList" list="problems" skip-form="true" paginate="false">
                             <field name="stepId"><default-field title="Step"><display/></default-field></field>
                             <field name="message"><default-field title="What is wrong"><display/></default-field></field>
@@ -155,6 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Name and sharing"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/FlowMapEditor#ez4qg -->
                         <form-single name="MapIdentity" transition="storeIdentity" map="identityValues">
                             <field name="expectedVersion"><default-field><hidden/></default-field></field>
                             <field name="mapTitle"><default-field title="Name"><text-line size="50"/></default-field></field>
@@ -176,6 +185,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-header title="Lanes"/>
                 <box-toolbar>
                     <container-dialog id="AddLane" button-text="Add lane" condition="canEdit">
+                        <!-- hemp: mr-boss:outline/FlowMapEditor#egtke -->
                         <form-single name="AddLaneForm" transition="storeLane">
                             <field name="expectedVersion"><default-field><hidden/></default-field></field>
                             <field name="laneTitle"><default-field title="Name" tooltip="Who does these steps: a party, a team or an app."><text-line size="40"/></default-field></field>
@@ -185,12 +195,14 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/FlowMapEditor#egtke -->
                     <form-list name="Lanes" list="laneRows" skip-form="true" paginate="false">
                         <field name="title"><default-field title="Lane"><display/></default-field></field>
                         <field name="description"><default-field title="Description"><display/></default-field></field>
                         <field name="stepCount" align="right"><default-field title="Steps"><display/></default-field></field>
                         <field name="actions"><default-field title="">
                             <container-dialog id="EditLane_${laneId}" button-text="Edit" title="Edit lane ${title}" condition="canEdit">
+                                <!-- hemp: mr-boss:outline/FlowMapEditor#egtke -->
                                 <form-single name="EditLaneForm" transition="storeLane">
                                     <field name="expectedVersion"><default-field><hidden/></default-field></field>
                                     <field name="editLaneId"><default-field><hidden default-value="${laneId}"/></default-field></field>
@@ -220,6 +232,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-header title="Steps"/>
                 <box-toolbar>
                     <container-dialog id="AddStep" button-text="Add step" type="primary" width="700" condition="canEdit &amp;&amp; laneRows.length">
+                        <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
                         <form-single name="AddStepForm" transition="storeStep" map="newStepValues">
                             <field name="expectedVersion"><default-field><hidden/></default-field></field>
                             <field name="laneId"><default-field title="Lane">
@@ -263,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- the selected step's form: one dialog for the list, opened by a row's Edit -->
                     <container-dialog id="EditStep" button-text="Edit ${editStep?.title}" title="Edit step ${editStep?.title}" width="700"
                             condition="canEdit &amp;&amp; editStep">
+                        <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
                         <form-single name="EditStepForm" extends="AddStepForm" transition="storeStep" map="editStep">
                             <field name="storeStepId"><default-field><hidden/></default-field></field>
                         </form-single>
@@ -274,6 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-body-nopad>
                     <section name="StepsSection" condition="stepRows.length">
                         <widgets>
+                            <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
                             <form-list name="Steps" list="stepRows" skip-form="true" paginate="false">
                                 <field name="laneTitle"><default-field title="Lane"><display/></default-field></field>
                                 <field name="title"><default-field title="Step"><display/></default-field></field>
@@ -306,6 +321,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Worklist parameters"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/FlowMapEditor#eoyy0 -->
                         <form-list name="TargetParameters" list="parameterRows" skip-form="true" paginate="false">
                             <field name="title"><default-field title="Worklist"><display/></default-field></field>
                             <field name="parametersText"><default-field title="Opened with one of"><display/></default-field></field>
@@ -323,6 +339,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Versions"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/FlowMapEditor#esiz1 -->
                         <form-list name="MapVersions" list="versionRows" skip-form="true" paginate="false">
                             <field name="version" align="right"><default-field title="Version"><display text="${version}${current ? ' (current)' : ''}"/></default-field></field>
                             <field name="note"><default-field title="Change"><display/></default-field></field>
@@ -351,6 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="VersionChangesSection" condition="changeRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/FlowMapEditor#esiz1 -->
                                 <form-list name="VersionChanges" list="changeRows" skip-form="true" paginate="false">
                                     <field name="op"><default-field title="Change"><display/></default-field></field>
                                     <field name="path"><default-field title="Where"><display/></default-field></field>

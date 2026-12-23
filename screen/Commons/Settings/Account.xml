@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     photo is the face image of the user's party (PartyContent PcntFaceImage, mantle.party.PartyServices.create#PartyContent
     through ironstone.commons.CommonsServices.upload#MyPhoto; Remove takes it away), shown here and by m-avatar wherever BOSS passes a
     party's face image (Contacts, Chatter). -->
+<!-- hemp: mr-boss:outline/OwnAccount -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Account" default-menu-index="1" menu-image="sym_o_manage_accounts" menu-image-type="icon">
 
@@ -33,17 +34,20 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="userId" from="ec.user.userId"/>
     </always-actions>
 
+    <!-- hemp: mr-boss:outline/OwnAccount#eea5b -->
     <transition name="createAccessToken">
         <service-call name="org.moqui.impl.UserServices.create#UserAccessToken" out-map="tokenOut" in-map="{description:description, expireDays:expireDays}"/>
         <actions><script>ec.web.sessionAttributes.newAccessToken = tokenOut.accessToken ?? ''</script></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OwnAccount#eea5b -->
     <transition name="revokeAccessToken">
         <service-call name="org.moqui.impl.UserServices.revoke#UserAccessToken" in-map="{loginKey:loginKey}"/>
         <actions><message type="success">Access token revoked</message></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- sign out of another session of mine (impl-admin P4, F17): the framework ends it on every server, never the current one -->
+    <!-- hemp: mr-boss:outline/OwnAccount#e7t9i -->
     <transition name="signOutSession">
         <service-call name="org.moqui.admin.IdentityServices.revoke#Sessions" out-map="revokeOut" in-map="{userId:ec.user.userId, sessionKeyList:[sessionKey]}"/>
         <actions><if condition="!ec.message.hasError()">
@@ -54,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- sign out everywhere and end my keys and app passwords (SEC-WEB-06): every session (this one at its next request),
         the login and device keys and the app passwords, after a sign-in or confirmation in the last five minutes
         (org.moqui.admin.IdentityServices.revoke#OwnAccess; its reauthRequired answer asks the browser to confirm) -->
+    <!-- hemp: mr-boss:outline/OwnAccount#e7t9i -->
     <transition name="signOutEverywhere">
         <service-call name="org.moqui.admin.IdentityServices.revoke#OwnAccess" out-map="ownOut"/>
         <actions><if condition="!ec.message.hasError() &amp;&amp; !ownOut.reasonCode">
@@ -62,17 +67,20 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- the desktop and mobile apps signed in with a key of their own (plans/archive/Mobile-Desktop.md in mr-moqui) -->
+    <!-- hemp: mr-boss:outline/OwnAccount#e7t9i -->
     <transition name="revokeDevice">
         <service-call name="org.moqui.impl.UserServices.revoke#UserDeviceKey" in-map="{loginKey:loginKey}"/>
         <actions><message type="success">The device is signed out</message></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
     <transition name="updateAccount">
         <service-call name="mantle.party.PartyServices.update#Account" in-map="{userId:ec.user.userId, partyId:ec.user.userAccount?.partyId,
                 firstName:firstName, lastName:lastName, emailAddress:emailAddress, locale:locale, timeZone:timeZone}"/>
         <actions><message type="success">Account saved</message></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
     <transition name="storeContactInfo">
         <service-call name="mantle.party.ContactServices.store#PartyContactInfo" in-map="{partyId:ec.user.userAccount?.partyId,
                 telecomContactMechId:telecomContactMechId, telecomContactMechPurposeId:'PhonePrimary',
@@ -83,11 +91,13 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- the photo: a new one takes the place of the one before; remove leaves the initials -->
+    <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
     <transition name="uploadPhoto">
         <service-call name="ironstone.commons.CommonsServices.upload#MyPhoto" in-map="{contentFile:contentFile}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Photo saved</message></if></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
     <transition name="removePhoto">
         <service-call name="ironstone.commons.CommonsServices.remove#MyPhoto" out-map="removeOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Photo removed</message></if></actions>
@@ -118,30 +128,37 @@ along with this software (see the LICENSE.md file). If not, see
                 web-send-json-response="resultList"/>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/OwnAccount#ehlzy -->
     <transition name="changePassword">
         <service-call name="org.moqui.impl.UserServices.update#Password" in-map="{userId:ec.user.userId, oldPassword:oldPassword,
                 newPassword:newPassword, newPasswordVerify:newPasswordVerify, code:code}"/>
         <default-response url="."/><error-response url="."/>
     </transition>
 
+    <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
     <transition name="createUserAuthcFactorTotp"><service-call name="org.moqui.impl.UserServices.create#UserAuthcFactorTotp"
             in-map="{userId:ec.user.userId, thruDate:thruDate}"/>
         <default-response url="."/></transition>
+    <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
     <transition name="createUserAuthcFactorSingleUse">
         <service-call name="org.moqui.impl.UserServices.create#SingleUseAuthcCodes" in-map="{userId:ec.user.userId, thruDate:thruDate,
                 numberOfCodes:numberOfCodes}" out-map="codesOut"/>
         <actions><!-- session attributes are text: keep the list as JSON -->
             <script>ec.web.sessionAttributes.singleUseCodes = JSON.stringify(codesOut.singleUseCodes || [])</script></actions>
         <default-response url="."/></transition>
+    <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
     <transition name="createUserAuthcFactorEmail"><service-call name="org.moqui.impl.UserServices.create#UserAuthcFactorEmail"
             in-map="{userId:ec.user.userId, thruDate:thruDate, factorOption:factorOption}"/>
         <default-response url="."/></transition>
+    <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
     <transition name="createUserAuthcFactorSms"><service-call name="org.moqui.impl.UserServices.create#UserAuthcFactorSms"
             in-map="{userId:ec.user.userId, thruDate:thruDate, factorOption:factorOption}"/>
         <default-response url="."/></transition>
+    <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
     <transition name="removeFactor"><service-call name="org.moqui.impl.UserServices.invalidate#UserAuthcFactorEntry"
             in-map="{userId:ec.user.userId, factorId:factorId}"/>
         <default-response url="."/></transition>
+    <!-- hemp: mr-boss:outline/OwnAccount#ehlzy -->
     <transition name="sendOtp">
         <service-call name="org.moqui.impl.UserServices.send#ExternalAuthcCode" in-map="{factorId:factorId}"/>
         <default-response url="."/>
@@ -243,6 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <render-mode><text type="qvt"><![CDATA[<div class="col-auto">${photoAvatarHtml}</div>]]></text><text type="tui" template="false"><![CDATA[[]]]></text></render-mode>
                         <container style="col">
                             <label type="p" text="Your photo shows beside your name for the people you work with." style="text-body2 q-mb-xs"/>
+                            <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
                             <form-single name="PhotoUpload" transition="uploadPhoto">
                                 <field name="contentFile"><default-field title="${hasPhoto ? 'Change photo' : 'Add a photo'}">
                                     <file accept="image/png,image/jpeg,image/gif,image/webp"/></default-field></field>
@@ -256,6 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body></container-box>
 
                 <container-box><box-header title="Who you are"/><box-body>
+                    <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
                     <form-single name="Account" transition="updateAccount" map="account">
                         <field name="username"><default-field title="User name"><display/></default-field></field>
                         <field name="firstName"><default-field title="First name"><text-line size="20"/></default-field></field>
@@ -278,6 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <section name="ContactInfoSection" condition="contactInfo"><widgets>
                     <container-box><box-header title="Contact information"/><box-body>
+                        <!-- hemp: mr-boss:outline/OwnAccount#epxgx -->
                         <form-single name="ContactInfo" transition="storeContactInfo" map="contactInfo">
                             <field name="telecomContactMechId"><default-field><hidden/></default-field></field>
                             <field name="postalContactMechId"><default-field><hidden/></default-field></field>
@@ -311,6 +331,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <row-col md="6">
                 <container-box><box-header title="Password"/><box-body>
+                    <!-- hemp: mr-boss:outline/OwnAccount#ehlzy -->
                     <form-single name="ChangePassword" transition="changePassword">
                         <field name="oldPassword"><default-field title="Current password"><password size="20"/></default-field></field>
                         <field name="newPassword"><default-field title="New password"><password size="20"/></default-field></field>
@@ -329,11 +350,13 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <container-box><box-header title="Two-factor sign-in"/><box-toolbar>
                     <container-dialog id="AddTotpDialog" button-text="Authenticator app" icon="sym_o_qr_code_2" width="480" title="Add an authenticator app">
+                        <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                         <form-single name="CreateUserAuthcFactorTotp" transition="createUserAuthcFactorTotp">
                             <field name="thruDate" from="thruDefault"><default-field title="Valid until"><date-time/></default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single></container-dialog>
                     <container-dialog id="AddEmailFactorDialog" button-text="Email" icon="sym_o_mail" width="480" title="Add an email factor">
+                        <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                         <form-single name="CreateUserAuthcFactorEmail" transition="createUserAuthcFactorEmail">
                             <field name="thruDate" from="thruDefault"><default-field title="Valid until"><date-time/></default-field></field>
                             <field name="factorOption" from="ec.user.userAccount?.emailAddress"><default-field title="Email"><text-line size="30"/></default-field></field>
@@ -342,18 +365,21 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="AddSmsFactorDialog" button-text="Text message" icon="sym_o_sms" width="480" title="Add a text message factor" condition="isSmsActive">
                         <!-- the risk of a text message factor, said where it is chosen (SEC-BOS-145) -->
                         <label type="p" style="text-caption m-muted" text="A text message can be redirected to another phone (a SIM swap, a forwarded number). An authenticator app is safer."/>
+                        <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                         <form-single name="CreateUserAuthcFactorSms" transition="createUserAuthcFactorSms">
                             <field name="thruDate" from="thruDefault"><default-field title="Valid until"><date-time/></default-field></field>
                             <field name="factorOption"><default-field title="Phone"><text-line size="15"/></default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single></container-dialog>
                     <container-dialog id="AddSingleUseDialog" button-text="Single use codes" icon="sym_o_password" width="480" title="Add single use codes">
+                        <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                         <form-single name="CreateUserAuthcFactorSingleUse" transition="createUserAuthcFactorSingleUse">
                             <field name="thruDate" from="thruDefault"><default-field title="Valid until"><date-time/></default-field></field>
                             <field name="numberOfCodes"><default-field title="How many"><text-line size="5" default-value="6"/></default-field></field>
                             <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
                         </form-single></container-dialog>
                 </box-toolbar><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/OwnAccount#eu85w -->
                     <form-list name="UserAuthcFactorList" list="userAuthcFactorList" skip-form="true" paginate="false">
                         <field name="factorTypeEnumId"><default-field title="Type"><display-entity entity-name="moqui.basic.Enumeration"/></default-field></field>
                         <field name="factorOption"><default-field title="Sent to"><display/></default-field></field>
@@ -380,6 +406,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Git access"/>
                     <box-toolbar>
                         <container-dialog id="AccountAccessTokenDialog" button-text="New access token" icon="sym_o_key" width="480" title="A new access token" condition="!hasProjects">
+                            <!-- hemp: mr-boss:outline/OwnAccount#eea5b -->
                             <form-single name="AccountAccessToken" transition="createAccessToken" focus-field="description">
                                 <field name="description"><default-field title="For (a computer, a CI job)"><text-line size="40"/></default-field></field>
                                 <field name="expireDays" from="90"><default-field title="Expires in days"><text-line size="6" input-type="number"/></default-field></field>
@@ -400,6 +427,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="AccountNewTokenShown" ai-opt-out="true"><widgets><label text="${newAccessToken}" type="div" style="text-mono"/></widgets></section>
                             </container>
                         </widgets></section>
+                        <!-- hemp: mr-boss:outline/OwnAccount#eea5b -->
                         <form-list name="AccountAccessTokens" list="tokenList" skip-form="true" paginate="false">
                             <field name="description"><default-field title="For"><display/></default-field></field>
                             <field name="createdText"><default-field title="Made"><display/></default-field></field>
@@ -416,6 +444,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
 
                 <container-box><box-header title="Where you are signed in"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/OwnAccount#e7t9i -->
                     <form-list name="Sessions" list="sessionList" skip-form="true" paginate="false">
                         <field name="device"><default-field title="Device"><display/></default-field></field>
                         <field name="where"><default-field title="From"><display/></default-field></field>
@@ -437,6 +466,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body-nopad></container-box>
 
                 <container-box><box-header title="Apps and devices"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/OwnAccount#e7t9i -->
                     <form-list name="Devices" list="deviceList" skip-form="true" paginate="false">
                         <field name="deviceName"><default-field title="App or device"><display/></default-field></field>
                         <field name="sinceText"><default-field title="Signed in"><display/></default-field></field>

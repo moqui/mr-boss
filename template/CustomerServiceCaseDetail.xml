@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     replies (P5: the Saved reply tab, template/CustomerServiceReplies.xml), merge and split (P8: the lineage, a merged case's
     redirect, a closed case's follow-up, template/CustomerServiceLineage.xml), the RMA, order-change and warranty actions (P9-P11) and Knowledge (P12:
     template/CustomerServiceKnowledge.xml). -->
+<!-- hemp: mr-boss:outline/RequestRecord mr-boss:outline/CaseRecord mr-boss:outline/CaseWork -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="caseChoices" read-only="true">

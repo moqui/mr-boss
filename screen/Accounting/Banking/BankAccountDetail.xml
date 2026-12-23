@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     Reads and changes go through mantle.account.ReconciliationServices, which checks the bank account's organization and
     BANK_RECONCILE, and the bank files through Mantle's PaymentMethodServices and PositivePayServices, which check
     PAYMENT_RUN_APPROVE there. An account the user may not see is "not available". -->
+<!-- hemp: mr-boss:outline/BankAccounts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Bank account"
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="text"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/BankAccounts#exqcn -->
     <transition name="reconcileLine">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.reconcile#BankLine"
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankAccounts#exqcn -->
     <transition name="excludeLine">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess"
@@ -54,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankAccounts#exqcn -->
     <transition name="unreconcileLine">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess"
@@ -64,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankAccounts#ehngs -->
     <transition name="addLine">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess"
@@ -77,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankAccounts#ehngs -->
     <transition name="matchLines">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess"
@@ -87,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankAccounts#e97k2 -->
     <transition name="createDeposit">
         <actions>
             <service-call name="mantle.account.PaymentServices.create#DepositSlip"
@@ -96,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankAccounts#eiqo7 -->
     <transition name="sendBankFile">
         <actions>
             <service-call name="mantle.account.PaymentMethodServices.produce#PaymentMethodFileSystemMessage"
@@ -104,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankAccounts#eiqo7 -->
     <transition name="cancelBankFile">
         <actions>
             <service-call name="mantle.account.PaymentMethodServices.cancel#PaymentMethodFile"
@@ -112,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankAccounts#eiqo7 -->
     <transition name="makePositivePayFile">
         <actions>
             <service-call name="mantle.ext.account.PositivePayServices.generate#PositivePayFile"
@@ -124,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a POST, as a run's file download: the file holds the payees' account numbers, and a GET would leave them in a history -->
+    <!-- hemp: mr-boss:outline/BankAccounts#eiqo7 -->
     <transition name="downloadBankFile">
         <actions>
             <service-call name="mantle.account.PaymentMethodServices.get#PaymentMethodFileText"
@@ -235,6 +246,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         width="640"
                                         type="default"
                                         condition="bankContext.canReconcile">
+                                    <!-- hemp: mr-boss:outline/BankAccounts#ehngs -->
                                     <form-single name="AddBankLine" transition="addLine">
                                         <field name="paymentMethodId">
                                             <default-field>
@@ -300,6 +312,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label text="The bank reports the deposit as one line, which reconciles all its receipts."
                                             type="p"
                                             style="m-muted"/>
+                                    <!-- hemp: mr-boss:outline/BankAccounts#e97k2 -->
                                     <form-single name="DepositSlip" transition="createDeposit">
                                         <field name="paymentMethodId">
                                             <default-field>
@@ -388,6 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Bank lines"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/BankAccounts#exqcn -->
                         <form-list name="BankLines"
                                 list="lineRows"
                                 skip-form="true"
@@ -471,6 +485,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             type="default"
                                             condition="state == 'open' &amp;&amp; bankContext.canReconcile">
                                         <label text="${description} · ${transAmount}" type="p" style="m-muted"/>
+                                        <!-- hemp: mr-boss:outline/BankAccounts#exqcn -->
                                         <form-single name="ReconcileLine" transition="reconcileLine">
                                             <field name="paymentMethodId">
                                                 <default-field>
@@ -508,6 +523,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             width="640"
                                             type="default"
                                             condition="state == 'open' &amp;&amp; bankContext.canReconcile">
+                                        <!-- hemp: mr-boss:outline/BankAccounts#exqcn -->
                                         <form-single name="ExcludeLine" transition="excludeLine">
                                             <field name="paymentMethodId">
                                                 <default-field>
@@ -571,6 +587,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="p"
                                         style="m-muted q-pa-md"
                                         condition="!fileRows.length"/>
+                                <!-- hemp: mr-boss:outline/BankAccounts#eiqo7 -->
                                 <form-list name="BankFileList" list="fileRows" skip-form="true" paginate="false">
                                     <field name="paymentMethodFileId">
                                         <default-field title="File">
@@ -652,6 +669,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Deposits"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/BankAccounts#e97k2 -->
                                 <form-list name="Deposits" list="depositRows" skip-form="true" paginate="false">
                                     <field name="paymentDepositId">
                                         <default-field title="Deposit">

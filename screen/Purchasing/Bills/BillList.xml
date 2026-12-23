@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     and UploadSupplierBill: a buyer's upload of the supplier's bill (PAYABLE_IMPORT) through Accounting's intake,
     mantle.account.InvoiceServices.import#Bill, which keys it by organization, supplier and the supplier's reference and
     refuses a second one naming the first; it opens the draft bill in InvoiceDetail for AP's review. -->
+<!-- hemp: mr-boss:outline/SupplierBills -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Supplier bills" default-menu-index="1">
     <parameter name="view"/>
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/SupplierBills#evasi -->
     <transition name="uploadBill">
         <actions>
             <!-- the order, when given, is one the user may work with; import#Bill checks PAYABLE_IMPORT, the organization,
@@ -92,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row items-center q-gutter-xs">
                 <container-dialog id="UploadSupplierBillDialog" button-text="Upload supplier bill" type="primary"
                         icon="sym_o_upload_file" title="Upload a supplier's bill" width="720" condition="can.billImport">
+                    <!-- hemp: mr-boss:outline/SupplierBills#evasi -->
                     <form-single name="UploadSupplierBill" transition="uploadBill" map="newBill">
                         <field name="operationKey">
                             <default-field>
@@ -210,6 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierBills#erc91 -->
                 <form-list name="SupplierBillList" list="billRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true" show-csv-button="true">
                     <field name="invoiceId">

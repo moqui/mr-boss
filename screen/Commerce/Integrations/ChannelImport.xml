@@ -21,10 +21,12 @@ along with this software (see the LICENSE.md file). If not, see
     each order its own message and transaction, a failing one not stopping the rest; committing again answers the outcome).
     ImportResult: each order's outcome, order and error; failed ones are retried from IntegrationDetail. Admin §11 registers
     this wizard as an import target when Admin is built (impl-commerce §7). -->
+<!-- hemp: mr-boss:outline/StoreIntegrations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Channel import" default-menu-index="2">
     <parameter name="systemMessageId"/>
     <parameter name="systemMessageRemoteId"/>
+    <!-- hemp: mr-boss:outline/StoreIntegrations#em5kf -->
     <transition name="prepare">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.prepare#ChannelImport" out-map="prepared"
@@ -38,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="systemMessageId"/></default-response>
         <error-response url="."><parameter name="systemMessageRemoteId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/StoreIntegrations#epc4q -->
     <transition name="commit">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.commit#ChannelImport" out-map="committed"
@@ -85,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="1. Source"/>
                     <box-body>
                         <section name="ImportSourceShown" condition="bindingOptions.length"><widgets>
+                            <!-- hemp: mr-boss:outline/StoreIntegrations#em5kf -->
                             <form-single name="ImportSource" transition="prepare" map="sourceValues">
                                 <field name="systemMessageRemoteId">
                                     <default-field title="Integration">
@@ -128,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="${batch.staged ? '2. Preview' : 'Result'}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StoreIntegrations#em5kf -->
                         <form-list name="ImportRows" list="rows" skip-form="true">
                             <field name="rowKey"><default-field title="External ID"><display/></default-field></field>
                             <field name="outcomeText">
@@ -155,6 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box>
                         <box-header title="3. Commit"/>
                         <box-body>
+                            <!-- hemp: mr-boss:outline/StoreIntegrations#epc4q -->
                             <form-single name="ImportCommit" transition="commit" map="commitValues">
                                 <field name="systemMessageId"><default-field><hidden/></default-field></field>
                                 <field name="digest"><default-field><hidden/></default-field></field>

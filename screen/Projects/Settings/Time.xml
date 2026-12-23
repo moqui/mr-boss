@@ -23,9 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
     Rename of the organization's own) with NewWorkType (an Enumeration of WorkType, WktpOrg and a number). MyTime, QuickTime,
     TimeEntries and the import offer these. Service: ironstone.projects.TimeServices get# and store#TimeSettings, change#WorkTypes,
     create#WorkType. -->
+<!-- hemp: mr-boss:outline/ProjectsSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Time" default-menu-index="5" server-static="qvt" menu-image="sym_o_work_history" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/ProjectsSettings#e4k70 -->
     <transition name="savePolicy">
         <service-call name="ironstone.projects.TimeServices.store#TimeSettings" out-map="saveOut" in-map="{weekStart:weekStart, approvers:approvers, lock:(lock || 'N'),
                 needItem:(needItem || 'N'), needComment:(needComment || 'N'), minHours:minHours, future:(future || 'N'), dayHours:dayHours, workDays:workDays,
@@ -34,12 +36,14 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectsSettings#e7h61 -->
     <transition name="changeType">
         <service-call name="ironstone.projects.TimeServices.change#WorkTypes" out-map="typeOut" in-map="{enumId:enumId, change:change, label:label}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(typeOut.message, 'success')</script></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectsSettings#e7h61 -->
     <transition name="createType">
         <service-call name="ironstone.projects.TimeServices.create#WorkType" out-map="typeOut" in-map="{label:label}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(typeOut.message, 'success')</script></if></actions>
@@ -63,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="Time" style="q-my-none"/>
             <container style="col"/>
             <container-dialog id="NewWorkTypeDialog" button-text="New work type" icon="sym_o_add" width="420" title="A work type of your own" condition="hasOrganization">
+                <!-- hemp: mr-boss:outline/ProjectsSettings#e7h61 -->
                 <form-single name="NewWorkType" transition="createType" focus-field="label">
                     <field name="label"><default-field title="Label"><text-line size="30"/></default-field></field>
                     <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
@@ -76,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-row>
             <row-col md="7">
                 <container-box><box-header title="Timesheet policy"/><box-body>
+                    <!-- hemp: mr-boss:outline/ProjectsSettings#e4k70 -->
                     <form-single name="TimesheetPolicy" transition="savePolicy" map="policyValue">
                         <field name="weekStart"><default-field title="The week starts on"><drop-down>
                             <option key="1" text="Monday"/><option key="2" text="Tuesday"/><option key="3" text="Wednesday"/><option key="4" text="Thursday"/>
@@ -118,6 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
             <row-col md="5">
                 <container-box><box-header title="Work types"/><box-body-nopad>
                     <label type="p" text="The work types offered when time is logged, in this order. ${offeredCount} offered." style="text-caption m-muted q-pa-sm q-mb-none"/>
+                    <!-- hemp: mr-boss:outline/ProjectsSettings#e7h61 -->
                     <form-list name="WorkTypeList" list="typeList" skip-form="true" paginate="false">
                         <field name="label"><default-field title="Work type">
                             <label text="${label}" type="span" style="${offered ? 'text-weight-medium' : 'm-muted'}"/></default-field></field>
@@ -134,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="rename"><default-field title="">
                             <section name="WorkTypeOwn" condition="isOwn"><widgets>
                                 <container-dialog id="RenameWorkTypeDialog" button-text="Rename" icon="sym_o_edit" width="420" title="Rename ${label}">
+                                    <!-- hemp: mr-boss:outline/ProjectsSettings#e7h61 -->
                                     <form-single name="RenameWorkType" transition="changeType">
                                         <field name="enumId"><default-field><hidden/></default-field></field>
                                         <field name="change" from="'rename'"><default-field><hidden/></default-field></field>

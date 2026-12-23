@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     (/apps/Warehouse/InspectionCertificate?renderMode=html-print, hidden from the menu, beside
     QualityInspection at the root so that every Warehouse user reaches it); it reads through
     ironstone.warehouse.InspectionServices.get#InspectionDetail, so it shows what the user may read and posts nothing. -->
+<!-- hemp: mr-boss:outline/WarehouseInspections -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Inspection certificate" default-menu-include="false">
@@ -48,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="${inspection.templateName ? 'Template ' + inspection.templateName + ', as of ' +
                         inspection.templateAsOfDateText : 'No template'} · ${inspection.statusText}" type="p"/>
                 <label text="Characteristics" type="h6"/>
+                <!-- hemp: mr-boss:outline/WarehouseInspections#er8k4 -->
                 <form-list name="CertificateItems" list="itemRows" skip-form="true" paginate="false">
                     <field name="characteristicName">
                         <default-field title="Characteristic">
@@ -74,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </columns>
                 </form-list>
                 <label text="Readings" type="h6"/>
+                <!-- hemp: mr-boss:outline/WarehouseInspections#er8k4 -->
                 <form-list name="CertificateReadings" list="readingRows" skip-form="true" paginate="false">
                     <field name="characteristicName">
                         <default-field title="Characteristic">
@@ -113,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="inspection.verifiedDate"/>
                 <label text="Disposition" type="h6"/>
                 <label text="Nothing disposed." type="p" condition="!dispositionRows.length"/>
+                <!-- hemp: mr-boss:outline/WarehouseInspections#er8k4 -->
                 <form-list name="CertificateDispositions" list="dispositionRows" skip-form="true" paginate="false">
                     <field name="dispositionText">
                         <default-field title="Disposition">

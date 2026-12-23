@@ -18,7 +18,9 @@ along with this software (see the LICENSE.md file). If not, see
     timed by its received date), then CaseDetail. It is offered here, on the message's page; the Inbox's message-actions slot
     (Mail.xml's ext-actions: Create lead, Create RFQ) does not carry it. Mail to a queue's address is the Comms rule's
     createRequest action (ChannelRouting). -->
+<!-- hemp: mr-boss:outline/MessageToWork -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <!-- hemp: mr-boss:outline/MessageToWork#eicbo -->
     <transition name="createCase">
         <actions>
             <service-call name="ironstone.customerservice.ChannelServices.create#CaseFromMessage" out-map="caseMade"

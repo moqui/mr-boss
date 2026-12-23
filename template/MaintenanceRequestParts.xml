@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
       dialogs Create work order (primary while untriaged), Add to a work order, Reject and Assign.
     - MaintenanceReportSummary: the reporter's safe summary of their maintenance request in Commons' RequestDetail (maintenanceSummary,
       Mantle's find#MaintenanceRequests row: the state, the target and the work order's name and status; nothing else of the work). -->
+<!-- hemp: mr-boss:outline/RequestRecord mr-boss:outline/MaintenanceRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="triageRequest">

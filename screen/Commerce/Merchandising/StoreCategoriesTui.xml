@@ -19,12 +19,14 @@ along with this software (see the LICENSE.md file). If not, see
     move#StoreCategory. CategoryProducts: the members of the chosen category, added several at once and ended
     (store#CategoryMembership). Reads for every Commerce user; changes for the merchandiser, checked again in
     mantle.product.StoreMerchandisingServices. -->
+<!-- hemp: mr-boss:outline/StoreCategories -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Store categories as forms" default-menu-include="false">
     <parameter name="productStoreId"/>
     <parameter name="productCategoryId"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <transition-include name="catalogChoices" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/StoreCategories#euy8i -->
     <transition name="storeRole">
         <actions>
             <script>if (end == 'true' &amp;&amp; !productStoreCategoryId) throw new Error("Choose a role to end")</script>
@@ -35,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StoreCategories#emdme -->
     <transition name="moveCategory">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.move#StoreCategory"
@@ -45,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreId"/><parameter name="productCategoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StoreCategories#edpxl -->
     <transition name="storeMembers">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.store#CategoryMembership" out-map="saved"
@@ -85,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col"><label text="Store categories" type="h5"/></container>
             <container style="col-auto"><link url="../StoreCategories" text="Tree view" link-type="anchor" parameter-map="{productStoreId:productStoreId}"/></container>
         </container>
+        <!-- hemp: mr-boss:outline/StoreCategories#exus4 -->
         <form-single name="StoreChoice" transition="." map="storeValues">
             <field name="productStoreId">
                 <default-field title="Store">
@@ -108,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddStoreRole" button-text="Add role" icon="sym_o_add" width="640" title="Give a category a store role"
                                 condition="can.merchandise">
+                            <!-- hemp: mr-boss:outline/StoreCategories#euy8i -->
                             <form-single name="AddStoreRoleForm" transition="storeRole" map="storeValues">
                                 <field name="productStoreId"><default-field><hidden/></default-field></field>
                                 <field name="storeCategoryTypeEnumId">
@@ -141,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StoreCategories#euy8i -->
                         <form-list name="StoreRoots" list="roles" skip-form="true" paginate="false">
                             <field name="typeText"><default-field title="Role"><display/></default-field></field>
                             <field name="categoryName"><default-field title="Category"><display/></default-field></field>
@@ -166,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Category tree"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StoreCategories#exus4 -->
                         <form-list name="CategoryTree" list="tree" skip-form="true" paginate="false">
                             <field name="label">
                                 <default-field title="Category">
@@ -226,6 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="AddMembers" button-text="Add products" icon="sym_o_add" width="640"
                                         title="Add products to ${chosen.categoryName}" condition="can.merchandise">
+                                    <!-- hemp: mr-boss:outline/StoreCategories#edpxl -->
                                     <form-single name="AddMembersForm" transition="storeMembers" map="categoryValues">
                                         <field name="productStoreId"><default-field><hidden/></default-field></field>
                                         <field name="productCategoryId"><default-field><hidden/></default-field></field>
@@ -248,6 +257,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/StoreCategories#edpxl -->
                                 <form-list name="CategoryProducts" list="members" skip-form="true" paginate="false">
                                     <field name="productName"><default-field title="Product"><display/></default-field></field>
                                     <field name="productId"><default-field title="ID"><display/></default-field></field>

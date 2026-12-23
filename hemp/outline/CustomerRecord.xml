@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Customer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The page of a customer, the same customer in each app that serves them. Who may see the page, and
+        which tabs it has, depends on the app; Accounting, Sales and Customer Service have tabs of their own, told in
+        three more outlines, Commerce and Marketing one page.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/Conversation.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/Files.xml"/>
+    <link type="code" file="template/CustomerServiceCustomer360.xml"/>
+    <link type="code" file="template/CommerceCustomer360.xml"/>
+    <link type="code" file="template/SalesCustomer360.xml"/>
+    <link type="code" file="template/MarketingCustomer360.xml"/>
+    <link type="code" file="template/AccountingBillingInvite.xml"/>
+    <link type="code" file="template/SalesInvite.xml"/>
+    <section id="sphw6" title="Head">
+        <element id="eq7le" kind="label" label="Customer">
+            <shows>name, kind, and the figures that matter to the app, such as what is overdue, open orders or open
+                cases; of a customer several organizations share, only what is with those the user works for</shows>
+            <interaction>a figure opened</interaction>
+            <response>the list behind it opens</response>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+        </element>
+        <element id="ej5j4" kind="link" label="Contact record, View map">
+            <shows>the contact record the customer has in Commons, where names, addresses and numbers are kept, and
+                the address on a map</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+        </element>
+        <element id="e1s3v" kind="table" label="Conversation, Files">
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+        <element id="eugqq" kind="form" label="Invite to the Billing app, Invite to Sales">
+            <interaction>a contact of the customer named by their email address</interaction>
+            <response>a link is shown once, to send to them; with it they see the customer's invoices, or accept its
+                quotes, on the public site</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apl19"/>
+        </element>
+    </section>
+    <section id="s617a" title="Commerce">
+        <element id="emvzz" kind="table" label="Orders, Carts, Cases, Returns, Subscriptions">
+            <shows>what the customer did in the stores the user works for</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+        </element>
+        <element id="eq7qz" kind="table" label="Account, Addresses, Payment methods">
+            <shows>whether the customer has an account and a confirmed address, and the ways to pay they keep, with
+                the last four digits only</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+        </element>
+    </section>
+    <section id="sw9m4" title="Marketing">
+        <element id="er6qu" kind="table" label="Campaigns, Sends, Opens and clicks, Lists and segments">
+            <shows>what reached the contact and what they did with it: sends, events, forms and promotions; opens
+                and clicks only while the person allows it; what the user may not read is named, not left out</shows>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+        </element>
+        <element id="ezmtk" kind="table" label="Consent">
+            <shows>for which purpose they may be written to, at which address and since when</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a5iq2"/>
+        </element>
+    </section>
+</screen-outline>

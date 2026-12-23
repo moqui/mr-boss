@@ -19,11 +19,13 @@ along with this software (see the LICENSE.md file). If not, see
     application when People admits the user to it (a recruiter: get#Application; Compose checks it again). Nothing is sent until the
     user submits. An answer about pay, a case or a review never reached Assist (those are not shared with AI), so none is sent from
     here. -->
+<!-- hemp: mr-boss:outline/PeopleAnswers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Send as message" default-menu-include="false">
     <parameter name="entityName"/>
     <parameter name="recordId"/>
     <!-- the people and mailboxes the user may message (Comms' internal recipients) -->
+    <!-- hemp: mr-boss:outline/PeopleAnswers#erp2d -->
     <transition name="recipients" read-only="true">
         <actions>
             <service-call name="ironstone.comms.ComposeServices.search#Recipients" in-map="{term:term, mode:'internal'}" out-map="found"/>
@@ -31,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/PeopleAnswers#erp2d -->
     <transition name="sendMessage">
         <actions>
             <script><![CDATA[
@@ -73,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Send as message" type="h6"/>
+        <!-- hemp: mr-boss:outline/PeopleAnswers#erp2d -->
         <form-single name="SendMessageForm" transition="sendMessage" map="messageValues">
             <field name="entityName"><default-field><hidden/></default-field></field>
             <field name="recordId"><default-field><hidden/></default-field></field>

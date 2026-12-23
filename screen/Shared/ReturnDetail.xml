@@ -30,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     (crosscut §3.18, design-commerce §10, impl-commerce P8): a return of the user's stores' orders, read only, with Open in
     Customer Service and in Accounting (mantle.order.StoreOperationsServices.get#StoreReturn;
     template/CommerceReturnDetail.xml). -->
+<!-- hemp: mr-boss:outline/ReturnRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Return"

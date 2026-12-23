@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CatalogPricing -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Price history" default-menu-index="4">
     <parameter name="productId"/>
     <parameter name="productPriceId"/>
@@ -60,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="History scope"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/CatalogPricing#ev5in -->
                 <form-single name="PriceHistoryFind" transition=".">
                     <field name="productId">
                         <default-field title="Product ID">
@@ -118,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Some earlier changes are outside your current permissions." type="p"/>
                     </widgets>
                 </section>
+                <!-- hemp: mr-boss:outline/CatalogPricing#ev5in -->
                 <form-list name="PriceChanges" list="auditRows" skip-form="true" paginate="false">
                     <field name="changedDateText">
                         <default-field title="When">
@@ -178,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </render-mode>
                     </widgets>
                 </section>
+                <!-- hemp: mr-boss:outline/CatalogPricing#etdtp -->
                 <form-list name="TransactionPriceStatistics" list="statisticsRows" skip-form="true" paginate="false">
                     <field name="productId">
                         <default-field title="Product">

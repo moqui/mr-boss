@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Approval rules" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Until an organization has rules, a price someone entered by hand is approved by anybody else who
+        may approve.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml"/>
+    <section id="sh7kr" title="Approval rules">
+        <element id="edqbx" kind="table" label="Rules">
+            <shows>each rule with who approves, and since when it holds</shows>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#RulesFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#ApprovalRules"/>
+        </element>
+        <element id="edytu" kind="form" label="New rule">
+            <interaction>for quotes or orders: above a discount, above an amount, below a margin over cost, or with
+                a line that is free; who approves, and from when</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#NewRule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#storeRule:any"/>
+        </element>
+        <element id="ey1ft" kind="form" label="Edit, End rule">
+            <response>the change is a new version from its day on; what was decided before stays as it was</response>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#EditRule"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#EndRule"/>
+        </element>
+        <element id="epkza" kind="table" label="Approval of a quote">
+            <shows>for one quote, each rule it meets, by what, and who may approve</shows>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#ApprovalPreview"/>
+        </element>
+    </section>
+</screen-outline>

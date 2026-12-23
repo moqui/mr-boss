@@ -18,11 +18,13 @@ along with this software (see the LICENSE.md file). If not, see
     imported, the warnings, and the way to the time entries. A file of up to 200 rows is imported in the request; a larger one runs
     on as a job, and the step shows how far it is (ImportProgress, on the topic timeImportProgress) until it is done. An import that
     stopped shows why and can be run again. -->
+<!-- hemp: mr-boss:outline/TimeEntryImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Import" default-menu-index="3" menu-image="sym_o_cloud_done" menu-image-type="icon">
 
     <parameter name="importId"/>
 
+    <!-- hemp: mr-boss:outline/TimeEntryImport#e3uml -->
     <transition name="runImport">
         <parameter name="background"/>
         <actions>
@@ -34,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the rows that failed, as a CSV file with the reason first -->
+    <!-- hemp: mr-boss:outline/TimeEntryImport#e3uml -->
     <transition name="failuresCsv">
         <actions><script><![CDATA[
             const current = ec.service.sync().name('ironstone.projects.TimeImportServices.get#ImportDraft').parameters({importId: importId}).call()
@@ -91,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </widgets></section>
                 <label type="p" text="${planText}"/>
                 <label type="p" text="A row that fails is listed with its reason and the others are imported." style="m-muted"/>
+                <!-- hemp: mr-boss:outline/TimeEntryImport#e3uml -->
                 <form-single name="TimeImportRun" transition="runImport">
                     <field name="importId" from="importId"><default-field><hidden/></default-field></field>
                 </form-single>
@@ -99,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="Done" condition="hasDraft &amp;&amp; isDone"><widgets>
             <container-box type="${result.failedCount ? 'warning' : 'success'}"><box-header title="Imported"/><box-body>
                 <render-mode><text type="qvt"><![CDATA[${progressHtml}]]></text><text type="tui" template="false"><![CDATA[[]]]></text></render-mode>
+                <!-- hemp: mr-boss:outline/TimeEntryImport#e3uml -->
                 <form-single name="TimeImportCounts" map="result">
                     <field name="createdCount"><default-field title="Made"><display/></default-field></field>
                     <field name="hoursText"><default-field title="Hours"><display/></default-field></field>
@@ -115,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body></container-box>
             <section name="Failures" condition="failureRows.length"><widgets>
                 <container-box><box-header title="Rows that failed"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/TimeEntryImport#e3uml -->
                     <form-list name="TimeImportFailures" list="failureRows" skip-form="true" paginate="false">
                         <field name="rowNumber" align="right"><default-field title="Row"><display/></default-field></field>
                         <field name="error"><default-field title="Reason"><display style="text-negative"/></default-field></field>
@@ -124,6 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
             <section name="Warnings" condition="warningRows.length"><widgets>
                 <container-box><box-header title="Warnings"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/TimeEntryImport#e3uml -->
                     <form-list name="TimeImportWarnings" list="warningRows" skip-form="true" paginate="false">
                         <field name="rowNumber" align="right"><default-field title="Row"><display/></default-field></field>
                         <field name="warning"><default-field title="Warning"><display style="text-warning"/></default-field></field>

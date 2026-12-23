@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     ShipmentDetail; baseline ShipmentPack, ShipmentByPackage and ShipmentInsert): the shipment's lines with what is packed,
     each package's box, weight and contents, and one insert per package with the ship-to and "package n of m". Printed as
     html-print (/apps/Warehouse/Shipping/PackingSlip?shipmentId=...&renderMode=html-print); printing posts nothing. -->
+<!-- hemp: mr-boss:outline/PackShipment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Packing slip" default-menu-include="false">
@@ -45,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Ship to ${shipment.toName}${shipToText ? ', ' + shipToText : ''}" type="p"/>
                 <label text="From ${shipment.facilityName} · ${packages.length} package${packages.length == 1 ? '' : 's'} ·
                         printed ${printedText}" type="p"/>
+                <!-- hemp: mr-boss:outline/PackShipment#e04rf -->
                 <form-list name="PackingSlipLines" list="lines" skip-form="true" paginate="false">
                     <field name="productName">
                         <default-field title="Product">
@@ -78,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="Package contents · shipment ${shipment.shipmentId}" type="h5"/>
                 <label text="Printed ${printedText}" type="p"/>
+                <!-- hemp: mr-boss:outline/PackShipment#e04rf -->
                 <form-list name="PackageContentLines" list="contentRows" skip-form="true" paginate="false">
                     <field name="packageText">
                         <default-field title="Package">
@@ -114,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${insert.ofText} · shipment ${shipment.shipmentId}" type="h5"/>
                         <label text="Ship to ${shipment.toName}${shipToText ? ', ' + shipToText : ''}" type="p"/>
                         <label text="${insert.boxText} · ${insert.weightText}" type="p"/>
+                        <!-- hemp: mr-boss:outline/PackShipment#e04rf -->
                         <form-list name="InsertContents" list="insert.contentRows" skip-form="true" paginate="false">
                             <field name="productName">
                                 <default-field title="Product">

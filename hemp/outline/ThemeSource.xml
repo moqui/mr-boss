@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Template editor" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The files a theme is made of. Only a theme developer changes them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Website/TemplateEditor.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml"/>
+    <section id="stu61" title="Template editor">
+        <element id="es5k7" kind="table" label="Files">
+            <shows>which other files use it</shows>
+            <interaction>a file added, renamed or removed, with a reason</interaction>
+            <link type="designs" ref="story/TendStores#a98wg"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditor.xml#files:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditor.xml#fileOperation:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#ThemeFiles"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#FileOperation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#fileOperation:any"/>
+        </element>
+        <element id="ef1h3" kind="form" label="Source">
+            <response>a file with a fault or a script is not saved, and the line is shown</response>
+            <link type="designs" ref="story/TendStores#a98wg"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditor.xml#file:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditor.xml#saveFile:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#Source"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#saveFile:any"/>
+        </element>
+        <element id="en4a1" kind="button" label="Changes since the release">
+            <link type="designs" ref="story/TendStores#a98wg"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditor.xml#diff:get"/>
+        </element>
+        <element id="eg78x" kind="button" label="Validate">
+            <link type="designs" ref="story/TendStores#a98wg"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditor.xml#validate:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#Diagnostics"/>
+        </element>
+    </section>
+</screen-outline>

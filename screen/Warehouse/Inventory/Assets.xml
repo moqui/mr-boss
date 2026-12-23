@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     Transfers/Move. Change status (Big-Reviews1 E:C1-1) holds the selected available stock, releases a hold or quarantines it,
     with a reason, for a user with adjust (template/WarehouseInventoryParts.xml changeStockStatus); quarantine is released
     only by its inspection. -->
+<!-- hemp: mr-boss:outline/StockList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Assets" default-menu-index="1">
     <parameter name="facilityId"/>
@@ -88,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="Showing the first 500 groups; narrow the find to see the rest." type="p"
                                 style="q-pa-sm m-muted" condition="groupTruncated"/>
+                        <!-- hemp: mr-boss:outline/StockList#efjjv -->
                         <form-list name="GroupList" list="groupList" skip-form="true" paginate="true">
                             <field name="groupLabel">
                                 <default-field title="Group">
@@ -123,12 +125,14 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Assets"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StockList#e6fu3 -->
                         <form-list name="AssetList" list="assetList" skip-form="true" paginate="true" header-dialog="true"
                                 saved-finds="true" show-csv-button="true">
                             <row-selection id-field="assetId" parameter="assetIdList" list-mode="true"
                                     condition="canRelocate || canRequestCount || canChangeStatus">
                                 <action>
                                     <dialog button-text="Relocate" title="Move the selected assets to one location"/>
+                                    <!-- hemp: mr-boss:outline/StockList#er95s -->
                                     <form-single name="RelocateAssets" transition="relocateAssets"
                                             map="{operationKey:relocateOperationKey}">
                                         <field name="operationKey">
@@ -162,6 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </action>
                                 <action>
                                     <dialog button-text="Request a count" title="Count the selected stock"/>
+                                    <!-- hemp: mr-boss:outline/StockList#exzpp -->
                                     <form-single name="RequestCount" transition="requestCount">
                                         <field name="plannedDate">
                                             <default-field title="Count by">
@@ -201,6 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </action>
                                 <action>
                                     <dialog button-text="Change status" title="Hold, release or quarantine the selected stock"/>
+                                    <!-- hemp: mr-boss:outline/StockList#e7sje -->
                                     <form-single name="ChangeStockStatus" transition="changeStockStatus"
                                             map="{operationKey:statusOperationKey}">
                                         <field name="operationKey">

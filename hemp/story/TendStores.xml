@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Store Manager looks after several stores and those who work on them"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How a store is set up and what it sells is told in Mantle's stories Run a store and Publish a site.
+        Store Manager stands here for all who work on a store; in a larger organization merchandising, publishing,
+        design and channels are different people's.</description>
+    <activity id="a0kcb" actors="mr-mantle:StoreManager">
+        <condition>If the organization has many stores</condition>
+        <action>gathers those that belong together in a group</action>
+    </activity>
+    <activity id="ax4w5" actors="mr-mantle:StoreManager">
+        <condition>If someone asks how a store is set up</condition>
+        <action>takes out its settings and what is still missing in it</action>
+    </activity>
+    <activity id="agagw" actors="mr-mantle:StoreManager">
+        <condition>Before customers see them</condition>
+        <action>tries out what a delivery costs and which tax is charged</action>
+    </activity>
+    <activity id="apwqj" actors="mr-mantle:StoreManager">
+        <condition>If a category is shown in several stores</condition>
+        <action>sees which of them a change reaches before it is made</action>
+    </activity>
+    <activity id="a98wg" actors="mr-mantle:StoreManager mr-mantle:SiteOwner">
+        <condition>If settings are not enough for the look they want</condition>
+        <action>change the files it is made of</action>
+    </activity>
+    <break/>
+    <activity id="acigv" actors="mr-mantle:StoreManager">
+        <condition>If someone asks about an order of a store</condition>
+        <action>sees how far it is paid and shipped, and who deals with what keeps it back</action>
+    </activity>
+    <activity id="a3r38" actors="mr-mantle:StoreManager">
+        <condition>If they know something about an order or a case that others deal with</condition>
+        <action>leaves a note with it for them</action>
+    </activity>
+</process-story>

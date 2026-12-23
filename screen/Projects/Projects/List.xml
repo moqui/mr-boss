@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     by status along the Default flow, every row of the find, a drag moving the project (managers; set#ProjectStatus). Bulk for
     managers: set the manager, put on hold, close. New project opens the NewProject wizard; Timeline opens the Timeline's
     portfolio mode (the projects as bars with their milestones and releases) on the same chip and text. -->
+<!-- hemp: mr-boss:outline/ProjectList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Projects" default-menu-include="false">
 
@@ -41,10 +42,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="due_from"/>
     <parameter name="due_thru"/>
 
+    <!-- hemp: mr-boss:outline/ProjectList#ezx9e -->
     <transition name="projectDetail"><default-response url="../ProjectDetail"/></transition>
     <transition name="newProject"><default-response url="../NewProject"/></transition>
 
     <!-- the bulk changes: selectedIds (a comma list), the change and its value -->
+    <!-- hemp: mr-boss:outline/ProjectList#em07k -->
     <transition name="bulkAction">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.bulk#Projects" out-map="bulkOut" in-map="{action:bulk, workEffortIds:(selectedIds || ''), value:(value || null)}"/>
@@ -64,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the board: a card moved to another status column -->
+    <!-- hemp: mr-boss:outline/ProjectList#ezx9e -->
     <transition name="moveCard">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.ProjectServices.set#ProjectStatus').parameters({workEffortId: workEffortId, statusId: statusId || ''}).call()
@@ -178,10 +182,12 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <container-box><box-header title="${listLabel} · ${projectRowsCount}"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/ProjectList#ezx9e -->
             <form-list name="ProjectList" list="projectRows" skip-form="true" paginate="true" show-page-size="false" views="list,board"
                     header-dialog="true" saved-finds="true" select-columns="true" show-csv-button="true" show-xlsx-button="true">
                 <row-selection id-field="workEffortId" parameter="selectedIds" list-mode="true" condition="!clientUser">
                     <action><dialog button-text="Set manager" button-icon="sym_o_manage_accounts" title="The project manager of the selected projects"/>
+                        <!-- hemp: mr-boss:outline/ProjectList#em07k -->
                         <form-single name="BulkManager" transition="bulkAction">
                             <field name="bulk" from="'manager'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -189,12 +195,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 <drop-down><dynamic-options transition="peopleSearch" server-search="true" min-length="0"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Set manager"><submit/></default-field></field>
                         </form-single></action>
-                    <action><form-single name="BulkHold" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/ProjectList#em07k --><form-single name="BulkHold" transition="bulkAction">
                         <field name="bulk" from="'hold'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Put on hold"><submit icon="sym_o_pause_circle" confirmation="Put the selected projects on hold?"/></default-field></field>
                     </form-single></action>
-                    <action><form-single name="BulkClose" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/ProjectList#em07k --><form-single name="BulkClose" transition="bulkAction">
                         <field name="bulk" from="'close'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Close"><submit icon="sym_o_archive" confirmation="Close the selected projects? Those not complete are completed first."/></default-field></field>

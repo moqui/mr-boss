@@ -17,11 +17,13 @@ along with this software (see the LICENSE.md file). If not, see
     user by default), start and target dates, who sees it (General or Work group), program and description. Next makes the project
     In Planning (ironstone.projects.ProjectServices.create#NewProject) and carries its workEffortId on; Create now opens it at once. Back on
     a project already made shows what was chosen, whose basics change in the project's settings. -->
+<!-- hemp: mr-boss:outline/NewProject -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Start" default-menu-index="1" menu-image="sym_o_flag" menu-image-type="icon">
 
     <parameter name="workEffortId"/>
 
+    <!-- hemp: mr-boss:outline/NewProject#ez64j -->
     <transition name="createProject">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.create#NewProject" out-map="createOut" in-map="{workEffortId:(projectKey || ''), workEffortName:workEffortName,
@@ -75,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="StartMade" condition="draftProject"><widgets>
             <container-box><box-header title="Made"/><box-body>
                 <label type="p" text="${startSummary} is made, in planning. Go on with its team, modules and money; its name, client and dates change in its settings."/>
+                <!-- hemp: mr-boss:outline/NewProject#ez64j -->
                 <form-single name="ProjectStartDone" transition="keepStart">
                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                 </form-single>
@@ -82,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
         <section name="StartBlank" condition="!draftProject &amp;&amp; !startedProject"><widgets>
         <container-box><box-header title="What and for whom"/><box-body>
+            <!-- hemp: mr-boss:outline/NewProject#ez64j -->
             <form-single name="ProjectStart" transition="createProject" map="start" focus-field="workEffortName">
                 <field name="templateWorkEffortId"><default-field title="Start from a template (empty: a blank project)">
                     <drop-down allow-empty="true"><list-options list="templateList" key="${workEffortId}" text="${text}"/></drop-down></default-field></field>

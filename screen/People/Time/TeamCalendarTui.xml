@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     from date (today by default) of mantle.humanres.LeaveServices.get#TeamAbsences, who is out and when, each opening the request
     when the user reads it, and of ScheduleServices.get#TeamShifts, who is on shift (P14); Earlier, Today and Later open the calendar
     two weeks before, today and two weeks after. Read only; never a leave type or a reason. -->
+<!-- hemp: mr-boss:outline/LeaveRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Team calendar" default-menu-include="false">
     <parameter name="date"/>
@@ -47,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link url="../TeamCalendar" link-type="anchor" text="Today"/>
             <link url="../TeamCalendar" link-type="anchor" text="Later" parameter-map="{date:laterDay}"/>
         </container>
+        <!-- hemp: mr-boss:outline/LeaveRequests#e7d3b -->
         <form-list name="TeamAgenda" list="agendaRows" skip-form="true" paginate="false">
             <field name="when"><default-field title="When"><display/></default-field></field>
             <field name="title">

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Instructions" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How the operation is done, as it was published when the work order was released.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/ShopFloor/Instructions.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/ShopFloor/InstructionsPrint.xml"/>
+    <section id="sdczz" title="Instructions">
+        <element id="e28ct" kind="form" label="Acknowledge">
+            <shows>one step after the other with its text and file, and a warning if a newer version was published
+                since</shows>
+            <response>each person confirms a step once</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#au3uy"/>
+            <link type="designs" ref="story/RunShopFloor#a70ui"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/Instructions.xml#AcknowledgeForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/Instructions.xml#recordStep:any"/>
+        </element>
+        <element id="e31yj" kind="form" label="Record evidence">
+            <interaction>what the operation asks for, such as a measured value, with a note</interaction>
+            <link type="designs" ref="story/RunShopFloor#a70ui"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/Instructions.xml#EvidenceForm"/>
+        </element>
+        <element id="ejfxk" kind="table" label="Acknowledgments and evidence">
+            <shows>who confirmed or recorded what, and when</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/Instructions.xml#AcknowledgmentList"/>
+        </element>
+        <element id="ex2hg" kind="link" label="Print">
+            <shows>all steps on paper, for the station</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/InstructionsPrint.xml#PrintAcknowledgmentList"/>
+        </element>
+    </section>
+</screen-outline>

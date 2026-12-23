@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Store categories" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The categories a store shows, as a tree or as forms. A merchandiser changes them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Merchandising/StoreCategories.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml"/>
+    <section id="stjb9" title="Store categories">
+        <element id="exus4" kind="table" label="Categories">
+            <shows>the categories under each other, with how many products each has</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aontv"/>
+            <link type="target" ref="outline/CategoryRecord"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategories.xml#tree:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#StoreChoice"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#CategoryTree"/>
+        </element>
+        <element id="emdme" kind="form" label="Move">
+            <shows>if other stores show it too, which ones the move reaches, to be confirmed</shows>
+            <interaction>a category dragged under another or to another place among its neighbors</interaction>
+            <response>it counts at once; it is refused if one of those stores is not one the user works in</response>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aontv"/>
+            <link type="designs" ref="story/TendStores#apwqj"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategories.xml#move:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#moveCategory:any"/>
+        </element>
+        <element id="euy8i" kind="form" label="Give a category a store role">
+            <interaction>the category the store's menu starts from, or one for another use, from a date</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#StoreRoots"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#AddStoreRoleForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#storeRole:any"/>
+        </element>
+        <element id="edpxl" kind="table" label="Products">
+            <interaction>products added, put in another order, or taken out</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aontv"/>
+            <link type="designs" ref="story/TendStores#apwqj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#CategoryProducts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#AddMembersForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#storeMembers:any"/>
+        </element>
+    </section>
+</screen-outline>

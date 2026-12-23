@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     (transition-include); links go through the root's sharedLinks.
     - NewSendForm: the Sends list's, CampaignDetail's QuickSend (the campaign fixed) and a template's Use (the template fixed) form
       (design §5 NewSend), over the map newSendValues. -->
+<!-- hemp: mr-boss:outline/CampaignDelivery mr-boss:outline/ComposeMessage mr-boss:outline/MarketingQuickCreate mr-boss:outline/SendExperiment mr-boss:outline/SendRecipient mr-boss:outline/SendRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new draft send: its Compose, else the screen again -->

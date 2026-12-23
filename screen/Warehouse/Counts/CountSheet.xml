@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     blank to write the count in and never an expected quantity; and the reviewed variance sheet (sheet=variance), with the
     snapshot, the count, the approved variance and its reason, as Mantle's get#Count gives them to the user (a counter of a
     blind count gets no variance sheet). Opened in the html webapp to print, or as a PDF. -->
+<!-- hemp: mr-boss:outline/StockCounts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Count sheet" default-menu-include="false" server-static="qvt">
     <parameter name="physicalInventoryId" required="true"/>
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                         + count.assigneeName : '', count.plannedDateText].filter(Boolean).join(' · ')}" type="p"/>
                 <section name="BlindSheetList" condition="!varianceSheet">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/StockCounts#emifr -->
                         <form-list name="BlindSheet" list="lines" skip-form="true" paginate="false">
                             <field name="placeText">
                                 <default-field title="Location">
@@ -68,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <section name="VarianceSheetList" condition="varianceSheet">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/StockCounts#emifr -->
                         <form-list name="VarianceSheet" list="lines" skip-form="true" paginate="false">
                             <field name="placeText">
                                 <default-field title="Location">

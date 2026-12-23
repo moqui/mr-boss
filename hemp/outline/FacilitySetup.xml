@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Facility locations and policies" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How a warehouse is laid out and how it works. Each change of a policy counts from a date, and what
+        is not set here is taken from the organization.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Products.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Policies.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/Printers.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/FacilityDetail/BoxTypes.xml"/>
+    <link type="code" file="template/WarehousePolicyParts.xml"/>
+    <link type="code" file="template/WarehouseShipParts.xml"/>
+    <section id="s1r16" title="Locations">
+        <element id="e3nho" kind="table" label="Location types">
+            <shows>the types of location, with the status stock gets when it is put there</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a6v0t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#LocationTypes"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#EditLocationType"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#storeLocationType:any"/>
+        </element>
+        <element id="egd9i" kind="table" label="Locations">
+            <shows>each location with its type, place, what it holds and what is used of that, and its place in the
+                pick sequence</shows>
+            <interaction>a location created or changed; labels printed</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a6v0t"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#aqi4f"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#Locations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#NewLocation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#EditLocation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#storeLocation:any"/>
+            <field id="fafss" label="Pick sequence">
+                <link type="maps" artifact="field:mantle.facility.FacilityLocation.sequenceNum"/>
+            </field>
+        </element>
+        <element id="edcim" kind="button" label="Close, Reopen">
+            <response>a location closes only when nothing is in it or planned for it</response>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ab063"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#CloseLocation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#ReopenLocation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#closeLocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#reopenLocation:any"/>
+        </element>
+    </section>
+    <section id="skiso" title="Products">
+        <element id="e31x9" kind="table" label="Product policies">
+            <shows>the least and the most to keep of each product, how much to order, how it is refilled and how
+                many days it takes to ship</shows>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a1kyc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#ProductPolicies"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#NewProductPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#EditProductPolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#storeProductPolicy:any"/>
+        </element>
+        <element id="ezjye" kind="table" label="Location policies">
+            <interaction>a product given a location, with the least to keep there and how much to bring at a
+                time</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#anu99"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#afofr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#LocationPolicies"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#NewLocationPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#EditLocationPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#RemoveLocationPolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#storeLocationPolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#removeLocationPolicy:any"/>
+        </element>
+    </section>
+    <section id="swnxq" title="How it works">
+        <element id="ewwoz" kind="form" label="Operations">
+            <shows>each value in effect, and whether it comes from here or from the organization</shows>
+            <interaction>the steps to receive and to ship, the locations for them, how much more than ordered may
+                come or go, what happens when stock is short, whether counts are blind and papers print by
+                themselves</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7"/>
+            <field id="fb2us" label="Receipt steps">
+                <link type="maps" artifact="field:mantle.facility.WarehousePolicy.receiptSteps"/>
+            </field>
+        </element>
+        <element id="eio9p" kind="form" label="Reservation default">
+            <interaction>which stock is reserved first, and whether by itself; a store's own setting comes before
+                it</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#amamx"/>
+        </element>
+        <element id="eavpg" kind="table" label="Printers here">
+            <interaction>a printer assigned to labels or to a kind of paper from a date, a test page printed, or the
+                assignment ended</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a65ds"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Printers.xml#PrinterBindings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Printers.xml#BindPrinter"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Printers.xml#TestPrinter"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Printers.xml#EndPrinter"/>
+        </element>
+        <element id="e4amy" kind="table" label="Box types used here">
+            <shows>the boxes the packers may choose from; with none named, all of them</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#a59x8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/BoxTypes.xml#FacilityBoxTypeList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/BoxTypes.xml#AddFacilityBoxType"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/BoxTypes.xml#RemoveFacilityBoxType"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/BoxTypes.xml#storeFacilityBoxType:any"/>
+        </element>
+    </section>
+</screen-outline>

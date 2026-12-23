@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductCosts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Cost roll-up" default-menu-include="false">
     <parameter name="appRoot"/>
     <parameter name="productId"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
+    <!-- hemp: mr-boss:outline/ProductCosts#e0qtj -->
     <transition name="preview">
         <actions>
             <service-call name="ironstone.products.CostServices.preview#CostRollup" in-map="context" out-map="saved"/>
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductCosts#en356 -->
     <transition name="save">
         <actions>
             <service-call name="ironstone.products.CostServices.save#CostRollup" in-map="context" out-map="saved"/>
@@ -66,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="CostAccess" condition="costAccess.read">
             <widgets>
                 <label text="Setup follows the BOM costing lot, with fractional cycles retained. Work-center efficiency adjusts setup and run hours. Percentage overhead applies once to material plus conversion at each level." type="p"/>
+                <!-- hemp: mr-boss:outline/ProductCosts#e0qtj -->
                 <form-single name="CostRollupInputs" transition="preview">
                     <field name="productId" from="productId || null">
                         <default-field title="Product ID">
@@ -157,6 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${complete ? &quot;Complete estimate&quot; : &quot;Incomplete — review findings&quot;}" type="p"/>
                         <section name="CostRollupFindingsAvailable" condition="(findings).length &gt; 0">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ProductCosts#en356 -->
                                 <form-list name="CostRollupFindings" list="findings" skip-form="true" paginate="false" show-csv-button="true">
                                     <field name="recordId">
                                         <default-field title="Input">
@@ -171,6 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-list>
                             </widgets>
                         </section>
+                        <!-- hemp: mr-boss:outline/ProductCosts#en356 -->
                         <form-list name="CostRollupLines" list="componentRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="path">
                                 <default-field title="Component path">
@@ -224,6 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                         <section name="CostOutputAllocationAvailable" condition="(allocationRows || []).length &gt; 0">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ProductCosts#en356 -->
                                 <form-list name="CostOutputAllocation" list="allocationRows || []" skip-form="true" paginate="false">
                                     <field name="productId">
                                         <default-field title="Output">
@@ -264,6 +271,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="SaveDraft" condition="costAccess.edit &amp;&amp; !stale">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ProductCosts#en356 -->
                                 <form-single name="CostRollupSave" transition="save">
                                     <field name="productId" from="productId || null">
                                         <default-field title="Product ID">

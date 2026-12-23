@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Project" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The page of a project, with a tab for each part of the work on it; the tabs for work items,
+        backlog, roadmap, requests and time are the lists of the app, narrowed to the project. Who is on it works in it;
+        who manages it changes the project itself. A customer sees the parts shared with them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Files.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Requirements.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/ClientHours.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/StatusReport.xml"/>
+    <section id="sodt8" title="Head">
+        <element id="enbj7" kind="button" label="Approve, Begin, Hold, Complete, Close, Re-open, Follow">
+            <shows>the stage it is in, its health, and open, overdue and next milestone; hours and money for those
+                who may see them</shows>
+            <response>only who manages it moves it on; a closed project can only be read. Anyone who sees it can
+                follow it</response>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#changeStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#follow:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#unfollow:any"/>
+        </element>
+        <element id="eg7kg" kind="form" label="Post update">
+            <interaction>on track, at risk or off track, how far it is, and what was done and comes next</interaction>
+            <response>the team reads it, and the customer only if it is shared with them</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#amed2"/>
+            <link type="designs" ref="story/FollowProjects#ayp8w"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#PostUpdate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#postUpdate:any"/>
+        </element>
+        <element id="ek93c" kind="form" label="Clone, Save as template">
+            <response>work items, members and settings are copied, the work back in planning and without days</response>
+            <link type="designs" ref="story/FollowProjects#a23ou"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a4owm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#CloneProject"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#SaveAsTemplate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#cloneProject:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail.xml#saveAsTemplate:any"/>
+        </element>
+        <element id="eiy9u" kind="link" label="Print status report">
+            <shows>health, milestones and work by state on paper; hours and budget only for who manages it</shows>
+            <link type="designs" ref="mr-mantle:story/RunProjects#amed2"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+        </element>
+    </section>
+    <section id="sp5j4" title="Overview">
+        <element id="ev0z3" kind="table" label="Status, Next milestones and releases, Breakdown, Time and budget">
+            <shows>the last update and the ones before, work by state, the hours used of the estimate, who is on it
+                and what changed</shows>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#NextMilestones"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#TopLevelProgress"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#ProjectDescription"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#Members"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#RepositoriesBox"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#RecentActivity"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#saveDescription:any"/>
+        </element>
+        <element id="elos8" kind="table" label="Requirements">
+            <shows>what the project must meet, such as a standard, and the work items that see to each</shows>
+            <response>a requirement is met when all of its work is done; those who work on the project add or
+                withdraw one</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#anguk"/>
+            <link type="target" ref="outline/WorkItemRecord"/>
+        </element>
+        <element id="e3mo8" kind="table" label="Hours">
+            <shows>for a customer, if the project shares its hours: the billable hours that are approved or
+                invoiced, by work item shared with them and week, never who worked or at what rate</shows>
+            <link type="designs" ref="story/FollowProjects#aed3j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/ClientHours.xml#ClientHoursByWeek"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/ClientHours.xml#ClientHoursByItem"/>
+        </element>
+    </section>
+    <section id="sddap" title="Other tabs">
+        <element id="e93do" kind="link" label="Docs">
+            <link type="designs" ref="framework:story/FilesAndPages#ahdfj"/>
+            <link type="target" ref="outline/KnowledgePages"/>
+        </element>
+        <element id="ezuvr" kind="link" label="Files, Chatter">
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

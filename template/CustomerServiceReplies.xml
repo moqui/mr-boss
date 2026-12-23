@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     (apply#SavedReply after the case's check: the actions and the reply in one transaction, the reply sent through the mail
     client and filed on the case once sent; its operation key makes a second click the first one's result). The preview's
     display is template/CustomerServiceReplyPreview.xml's ReplyPreviewBody, which SavedReplies' ReplyPreview shows too. -->
+<!-- hemp: mr-boss:outline/CaseReply -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- the saved replies the user may use on the case -->

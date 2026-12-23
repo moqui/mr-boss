@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Accounting setup" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Five steps from nothing to open books. The opening balances count only after the last one, and then
+        the opening day stands; the open invoices and bills are real as soon as they are taken in.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/Setup.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/Setup/Basis.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/Setup/Readiness.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Settings/Setup/Activate.xml"/>
+    <section id="snwng" title="Accounting setup">
+        <element id="ew9rq" kind="form" label="Basis">
+            <interaction>the chart to start from, the base currency, the fiscal year, how stock is costed, the
+                opening day and an account for the changeover</interaction>
+            <response>the accounts and the periods are there</response>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#a4r9w"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#ar7p7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/Basis.xml#SetupBasis"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/Basis.xml#saveBasis:any"/>
+        </element>
+        <element id="eum9g" kind="table" label="Opening balances">
+            <interaction>the balance of each account on the opening day, one by one or from a file</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#av532"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#OpeningBalanceLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#AddOpeningBalanceForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#ImportOpeningBalancesForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#saveLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#importBalances:any"/>
+        </element>
+        <element id="e2lop" kind="table" label="Tie-out">
+            <shows>whether what customers and suppliers owe adds up to the balance of its account</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#av532"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#OpeningTieOut"/>
+        </element>
+        <element id="euoac" kind="table" label="Open items">
+            <interaction>a file with the invoices and bills that are open, only checked or taken in</interaction>
+            <response>each is a real invoice or bill with its own due day, and is collected or paid like any other;
+                a row that was refused says why</response>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#aytx1"/>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="story/BringInRecords#a0m0h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#OpeningItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#ImportOpenItemsForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#RefusedOpenItems"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#importItems:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#template:any"/>
+        </element>
+        <element id="ep9jh" kind="table" label="Readiness">
+            <shows>each check with what it found and the page where it is put right</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie"/>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/Readiness.xml#SetupReadiness"/>
+        </element>
+        <element id="eq8op" kind="button" label="Activate">
+            <response>the opening balances are posted once, on the opening day</response>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#acc98"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/Activate.xml#ActivateAccounting"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/Activate.xml#activate:any"/>
+        </element>
+    </section>
+</screen-outline>

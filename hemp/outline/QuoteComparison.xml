@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Comparison and award" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Choosing between quotes. The comparison ranks them by price; the buyer chooses.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Sourcing/Award.xml"/>
+    <section id="sa5wb" title="Compare">
+        <element id="eoxim" kind="form" label="Basis">
+            <interaction>the currency, the day of the exchange rates and the quantity to compare for</interaction>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a1bhx"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#CompareBasis"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#basis:any"/>
+        </element>
+        <element id="erf1w" kind="table" label="Demand, Offers">
+            <shows>for each item the offers in one unit and currency, with freight, delivery, how punctual the
+                supplier is and the risks; an offer that cannot be compared says why and has no rank</shows>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a1bhx"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#DemandLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#OfferComparison"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#comparisonCsv:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#comparisonPrint:get"/>
+        </element>
+        <element id="e5jnq" kind="form" label="Add allocation">
+            <shows>what is allocated and what is left</shows>
+            <interaction>a quantity given to one offer or shared between several; a substitute accepted</interaction>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#SelectOffer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#AwardDemand"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#AwardAllocations"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteComparison.xml#addAllocation:any"/>
+        </element>
+    </section>
+    <section id="svglk" title="Award">
+        <element id="eb6hs" kind="table" label="Review the award">
+            <shows>the order each supplier would get, whether the supplier and the budget allow it, and what is not
+                covered</shows>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#AwardGroups"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#AwardDemandLines"/>
+        </element>
+        <element id="edvv7" kind="form" label="Place">
+            <response>each becomes a placed purchase order; none is sent to a supplier yet. If awards need an
+                approval, that comes first and the orders are made after it. Those that failed, such as an expired
+                quote, say why and can be tried again</response>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890"/>
+            <link type="designs" ref="story/SourceSupplies#aosgz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#AwardCommitForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#AwardResults"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#commitAward:any"/>
+        </element>
+        <element id="edv0r" kind="form" label="Close RFQ">
+            <interaction>whether the other suppliers are told, and in what words</interaction>
+            <response>the quotes left are not awarded, and each supplier that was not told is named</response>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#az890"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#CloseSolicitationForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#RegretRecipients"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#RegretResults"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/Award.xml#closeRfq:any"/>
+        </element>
+    </section>
+</screen-outline>

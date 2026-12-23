@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     missing mappings, and the error journal's transactions that a missing account sent there (impl-accounting F10). The
     service gives the kind's key and account fields: the mapping form shows those, and a row's Edit extends it with the
     key fixed. A missing mapping's Map opens the form for its kind with its key filled. -->
+<!-- hemp: mr-boss:outline/PostingAndPaying -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Posting defaults"
         default-menu-index="3"
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PostingAndPaying#etiwf -->
     <transition name="save">
         <actions>
             <service-call name="mantle.ledger.SetupServices.store#PostingDefault"
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <container style="row items-end q-col-gutter-sm">
                     <container style="col">
+                        <!-- hemp: mr-boss:outline/PostingAndPaying#etiwf -->
                         <form-single name="MappingFilter" transition=".">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>
@@ -73,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="primary"
                                 icon="sym_o_add"
                                 title="Add a mapping: ${mappingKindLabel}">
+                            <!-- hemp: mr-boss:outline/PostingAndPaying#etiwf -->
                             <form-single name="PostingMapping" transition="save">
                                 <field name="organizationPartyId" from="organizationPartyId">
                                     <default-field>
@@ -709,6 +713,7 @@ along with this software (see the LICENSE.md file). If not, see
                         text="On an invoice's product line, the category, product and asset-type accounts come first."/>
                 <label type="p" style="text-caption m-muted" condition="mappingKind == 'maintenance'"
                         text="A part issued to maintenance work posts to the mapping of its facility (or the nearest facility above it) and kind, else every facility or any kind; with none the issue is refused."/>
+                <!-- hemp: mr-boss:outline/PostingAndPaying#etiwf -->
                 <form-list name="PostingMappings"
                         list="mappingRows"
                         skip-form="true"
@@ -734,6 +739,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     button-text="Edit"
                                     icon="sym_o_edit"
                                     title="Edit the mapping of ${mappingKeyText}">
+                                <!-- hemp: mr-boss:outline/PostingAndPaying#etiwf -->
                                 <form-single name="EditMapping" transition="save" extends="PostingMapping">
                                     <field name="lastUpdatedStamp" from="lastUpdatedStamp">
                                         <default-field>
@@ -760,6 +766,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="MissingMappings" condition="missingMappings.length">
                     <widgets>
                         <label text="Missing mappings" type="h6"/>
+                        <!-- hemp: mr-boss:outline/PostingAndPaying#evmkm -->
                         <form-list name="MissingMappings"
                                 list="missingMappings"
                                 skip-form="true"
@@ -796,6 +803,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="ErrorJournal" condition="errorTransactions.length">
                     <widgets>
                         <label text="Postings waiting in the error journal" type="h6"/>
+                        <!-- hemp: mr-boss:outline/PostingAndPaying#e3axp -->
                         <form-list name="ErrorJournal"
                                 list="errorTransactions"
                                 skip-form="true"

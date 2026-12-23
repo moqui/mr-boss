@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     header and state, each asset's cost, residual, depreciation before the month, the month's amount and the net book after
     it, or why it failed (get#DepreciationPreview), and Post depreciation for the version shown (post#Depreciation): each
     asset-month posts once, with its depreciation row, and an asset that fails leaves the rest posted. -->
+<!-- hemp: mr-boss:outline/PeriodRuns -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Depreciation"
         default-menu-index="3"
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="periodRunId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PeriodRuns#ea9p1 -->
     <transition name="previewDepreciation">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.preview#Depreciation" out-map="previewed"
@@ -35,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PeriodRuns#emyw0 -->
     <transition name="postDepreciation">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.post#Depreciation"
@@ -135,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${readyCount} assets post on ${run.effectiveDateText}, each once for the month;
                                     those that failed stay as they are."
                                         type="p"/>
+                                <!-- hemp: mr-boss:outline/PeriodRuns#emyw0 -->
                                 <form-single name="PostDepreciation" transition="postDepreciation">
                                     <field name="periodRunId" from="run.periodRunId">
                                         <default-field>
@@ -164,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                 </form-single>
                             </container-dialog>
+                            <!-- hemp: mr-boss:outline/PeriodRuns#ea9p1 -->
                             <form-single name="Recalculate" transition="previewDepreciation" map="newRun">
                                 <field name="organizationPartyId">
                                     <default-field>
@@ -186,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                     </container>
                 </container>
+                <!-- hemp: mr-boss:outline/PeriodRuns#equ63 -->
                 <form-list name="DepreciationResults" list="resultRows" skip-form="true" paginate="false">
                     <field name="description">
                         <default-field title="Asset">
@@ -267,6 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body>
                                 <label text="The calculation posts nothing: review each asset's amount, then post them."
                                         type="p"/>
+                                <!-- hemp: mr-boss:outline/PeriodRuns#ea9p1 -->
                                 <form-single name="DepreciationScope" transition="previewDepreciation" map="newRun">
                                     <field name="organizationPartyId">
                                         <default-field title="Organization">
@@ -345,6 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Recent depreciation runs"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PeriodRuns#e538b -->
                         <form-list name="RecentRuns" list="recentRuns" skip-form="true" paginate="false">
                             <field name="periodRunId">
                                 <default-field title="Run">

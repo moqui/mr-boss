@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Ledger reports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What was posted, by account or by customer and supplier.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/TrialBalance.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/GeneralLedger.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/PartnerLedger.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/PostedSummary.xml"/>
+    <link type="code" file="template/AccountingReportParts.xml"/>
+    <link type="code" file="template/AccountingParts.xml"/>
+    <section id="sbulb" title="Ledger reports">
+        <element id="efpkv" kind="form" label="Run report">
+            <interaction>an organization, an account, a period or dates, a currency, a facility, a cost center and
+                dates to compare with</interaction>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+        </element>
+        <element id="esd0j" kind="table" label="Trial balance">
+            <shows>for each account the balance before, debits, credits and the balance after</shows>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#ar854"/>
+            <link type="designs" ref="mr-mantle:story/ClosePeriod#ayldf"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/TrialBalance.xml#ReportRows"/>
+        </element>
+        <element id="e2met" kind="table" label="General ledger">
+            <shows>every line posted to an account, with the balance after it</shows>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#ar854"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="target" ref="outline/LedgerEntry"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/GeneralLedger.xml#ReportRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/GeneralLedger.xml#ComparisonRows"/>
+        </element>
+        <element id="er0rm" kind="table" label="Partner ledger">
+            <shows>what was posted for each customer or supplier, with the invoice or payment behind each line and
+                the balance after it</shows>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#ar854"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ad1vf"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/PartnerLedger.xml#PartnerLedgerOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/PartnerLedger.xml#PartnerLedgerRows"/>
+        </element>
+        <element id="e3j6t" kind="table" label="Posted amounts">
+            <shows>debits, credits and net of each account in one currency</shows>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/PostedSummary.xml#PostedSummaryOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/PostedSummary.xml#PostedRows"/>
+        </element>
+    </section>
+</screen-outline>

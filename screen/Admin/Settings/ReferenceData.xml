@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     applies to, who changes it and a link to the owner's screen, shown only to a viewer that screen opens to. Admin changes none
     of them: Products owns units, Accounting currencies, tax and terms, each app its own types and statuses, and the generic
     status-flow editor stays in Tools for an instance administrator. Every Admin user's, as the settings index. -->
+<!-- hemp: mr-boss:outline/AdminSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Reference data" menu-image="sym_o_category" menu-image-type="icon">
     <parameter name="text"/>
@@ -41,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p" style="text-caption m-muted q-mb-none"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/AdminSettings#e1zr1 -->
         <form-single name="ReferenceFind" transition="." map="findValues">
             <field name="text"><default-field title="Find a kind"><text-line size="24"/></default-field></field>
             <field name="ownerApp">
@@ -60,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/AdminSettings#e1zr1 -->
                 <form-list name="ReferenceOwners" list="entries" skip-form="true" paginate="false">
                     <field name="title">
                         <default-field title="Kind">

@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     set their own. No password is chosen here. Disable users (P6, design §4 Users' bulk disable) reviews each chosen identity's
     disable (preview#Lifecycle, each checked on its own) and on confirmation runs one lifecycle operation per identity, the refused
     ones named. -->
+<!-- hemp: mr-boss:outline/StaffList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Users" menu-image="sym_o_person" menu-image-type="icon">
     <parameter name="text"/>
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffList#ezuzb -->
     <transition name="createStaffAccount">
         <actions>
             <set field="bundleIds" from="Array.from(typeof bundleGroupIdList === 'string' ? bundleGroupIdList.split(',') : (bundleGroupIdList || []))
@@ -62,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a display account for shared devices (P18; design-admin §6 Devices): an identity with no sign-in, which a device
         registered in Security › Devices runs as; create#DisplayAccount checks ADMIN_IDENTITY_MANAGE, the organization and
         the grant proposal itself -->
+    <!-- hemp: mr-boss:outline/StaffList#eed68 -->
     <transition name="createDisplayAccount">
         <actions>
             <set field="bundleIds" from="Array.from(typeof displayBundleIdList === 'string' ? displayBundleIdList.split(',') : (displayBundleIdList || []))
@@ -81,6 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <!-- one lifecycle operation per identity, each on its own (P6) -->
+    <!-- hemp: mr-boss:outline/StaffList#et5tj -->
     <transition name="bulkDisable">
         <actions>
             <set field="bulk" from="ec.resource.script('component://mr-boss/service/ironstone/admin/Lifecycle.js').bulkDisable({userIds:userIds, reason:reason})"/>
@@ -139,6 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="Disable users" disable-condition="!canCreate"
                         disable-message="Needs identity management access, which an administrator can grant.">
                     <label type="p" text="Choose the staff to disable. You review each one before anything is done; each is its own lifecycle operation."/>
+                    <!-- hemp: mr-boss:outline/StaffList#et5tj -->
                     <form-single name="BulkDisablePreview" transition=".">
                         <field name="bulkUserIds">
                             <default-field title="Users">
@@ -157,6 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New staff account" disable-condition="!canCreate"
                         disable-message="Needs identity management access, which an administrator can grant.">
                     <label type="p" text="Invitations are the usual way to add staff. A direct account gets no password: a reset password is mailed so the person sets their own. IronStone BOSS users is always included."/>
+                    <!-- hemp: mr-boss:outline/StaffList#ezuzb -->
                     <form-single name="NewStaffAccount" transition="createStaffAccount" focus-field="firstName">
                         <field name="firstName"><default-field title="First name"><text-line size="25"/></default-field></field>
                         <field name="lastName"><default-field title="Last name"><text-line size="25"/></default-field></field>
@@ -190,6 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New display account" disable-condition="!canCreate"
                         disable-message="Needs identity management access, which an administrator can grant.">
                     <label type="p" text="A display account stands for a shared screen, not a person: it has no password or email and nothing signs it in. A device registered in Security › Devices runs as it and shows the organization and access chosen here."/>
+                    <!-- hemp: mr-boss:outline/StaffList#eed68 -->
                     <form-single name="NewDisplayAccount" transition="createDisplayAccount" focus-field="displayName">
                         <field name="displayName"><default-field title="Name" tooltip="What the display is, such as Plant floor wall"><text-line size="40"/></default-field></field>
                         <field name="displayOrganizationPartyId">
@@ -218,11 +225,13 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Review: disable ${bulkRows.length} user(s)"/>
                     <box-body>
                         <label type="p" text="Each is checked on its own: signed out everywhere, keys, app passwords, SSH keys and phones revoked, the account disabled, and owned shared resources left waiting for a new owner. A refused one is left as it is."/>
+                        <!-- hemp: mr-boss:outline/StaffList#et5tj -->
                         <form-list name="BulkDisableList" list="bulkRows" skip-form="true" paginate="false">
                             <field name="name"><default-field title="User"><display/></default-field></field>
                             <field name="outcomeText"><default-field title="Outcome"><display/></default-field></field>
                         </form-list>
                         <section name="BulkDisableConfirmSection" condition="bulkAllowedIds.length &gt; 0"><widgets>
+                        <!-- hemp: mr-boss:outline/StaffList#et5tj -->
                         <form-single name="BulkDisableConfirm" transition="bulkDisable" map="bulkValues">
                             <field name="userIds"><default-field><hidden/></default-field></field>
                             <field name="reason"><default-field><hidden/></default-field></field>
@@ -234,6 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
             </widgets>
         </section>
+        <!-- hemp: mr-boss:outline/StaffList#efv7e -->
         <form-single name="UserFind" transition="." map="findValues">
             <field name="text"><default-field title="Name or email"><text-find size="20" hide-options="true"/></default-field></field>
             <field name="organizationPartyId">
@@ -264,6 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StaffList#efv7e -->
                 <form-list name="UserList" list="users" skip-form="true" paginate="true">
                     <field name="userFullName">
                         <default-field title="User">

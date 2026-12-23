@@ -28,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     ExperimentDetail's link, or Set up an A/B test for a draft's editor (Mantle's store#Experiment, which ends an approval). P22: a text
     message send shows its text in place of the subject and body, and its characters, encoding, segments and the profile's cost
     estimate (get#Send smsEstimate) in the Summary and the approver's dialog. -->
+<!-- hemp: mr-boss:outline/SendRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Send" default-menu-include="false">
     <parameter name="campaignSendId" required="true"/>
@@ -137,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="PrepareDialog" button-text="Prepare" icon="sym_o_playlist_add_check" type="primary"
                                     title="Prepare ${send.sendName}" width="520" condition="can.canPrepare &amp;&amp; !send.prepared">
                                 <label text="Preparing selects the eligible recipients now and keeps the content as it is: approval is asked of what is prepared." type="p" style="m-muted"/>
+                                <!-- hemp: mr-boss:outline/SendRecord#egvfr -->
                                 <form-single name="PrepareSend" transition="prepareSend" map="sendRef">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -147,6 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="RequestSendApprovalDialog" button-text="Request approval" icon="sym_o_approval" type="primary"
                                     title="Request approval of ${send.sendName}" width="520" condition="can.canRequestApproval &amp;&amp; send.prepared">
                                 <label text="${send.eligibleCount} eligible recipients at revision ${send.sendRevision}." type="p"/>
+                                <!-- hemp: mr-boss:outline/SendRecord#evvco -->
                                 <form-single name="RequestSendApproval" transition="requestSendApproval" map="decisionRef">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="targetRevision"><default-field><hidden/></default-field></field>
@@ -158,6 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Decide on ${send.sendName}, revision ${send.sendRevision}" width="560" condition="can.canDecide">
                                 <label text="${send.eligibleCount} eligible recipients, prepared ${send.preparedDateText}; subject: ${send.subject}" type="p" condition="!isSms"/>
                                 <label text="${send.eligibleCount} eligible recipients, prepared ${send.preparedDateText}; ${smsEstimateText}" type="p" condition="isSms"/>
+                                <!-- hemp: mr-boss:outline/SendRecord#e1zrg -->
                                 <form-single name="SendDecision" transition="decideSendApproval" map="decisionRef">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="targetRevision"><default-field><hidden/></default-field></field>
@@ -179,6 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="p"/>
                                 <label text="You wrote, asked for or approved this send: the one-person team's policy lets you release it, and it is recorded so." type="p" style="text-warning"
                                         condition="control.releaseSelf"/>
+                                <!-- hemp: mr-boss:outline/SendRecord#eghyg -->
                                 <form-single name="ReleaseSend" transition="releaseSend" map="sendRef">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -191,6 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="ResumeSendDialog" button-text="Resume" icon="sym_o_play_arrow" type="primary"
                                     title="Resume ${send.sendName}" width="480" condition="control.canResume">
                                 <label text="${delivery.waitingCount} recipients wait to be handed off." type="p"/>
+                                <!-- hemp: mr-boss:outline/SendRecord#eghyg -->
                                 <form-single name="ResumeSend" transition="releaseSend" map="sendRef">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -202,6 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         parameter-map="{campaignSendId:campaignSendId}"/>
                                 <container-dialog id="PrepareAgainDialog" button-text="Prepare again" icon="sym_o_refresh"
                                         title="Prepare ${send.sendName} again" width="480" condition="can.canPrepare &amp;&amp; send.prepared">
+                                    <!-- hemp: mr-boss:outline/SendRecord#egvfr -->
                                     <form-single name="PrepareAgain" transition="prepareSend" map="sendRef">
                                         <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -212,6 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditSendDialog" button-text="Edit topic and sender" icon="sym_o_edit"
                                         title="Edit ${send.sendName}" width="640" condition="can.canEdit">
                                     <label text="A change of the topic or sender ends an approval." type="p" style="m-muted"/>
+                                    <!-- hemp: mr-boss:outline/SendRecord#euj90 -->
                                     <form-single name="EditSend" transition="storeSend" map="headerValues">
                                         <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -238,6 +246,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="DuplicateSendDialog" button-text="Duplicate" icon="sym_o_content_copy"
                                         title="Duplicate ${send.sendName}" width="480" condition="can.canDuplicate">
+                                    <!-- hemp: mr-boss:outline/SendRecord#ef4mi -->
                                     <form-single name="DuplicateSend" transition="duplicateSend" map="{campaignSendId:campaignSendId}">
                                         <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="sendName"><default-field title="Name" tooltip="Copy of this one when empty"><text-line size="40"/></default-field></field>
@@ -253,6 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         width="480" condition="control.canPause">
                                     <label text="No more recipients are handed off until it is resumed; messages already with the delivery service may still go out."
                                             type="p" style="m-muted"/>
+                                    <!-- hemp: mr-boss:outline/SendRecord#eo9y4 -->
                                     <form-single name="PauseSend" transition="pauseSend" map="{campaignSendId:campaignSendId}">
                                         <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="reason"><default-field title="Reason"><text-line size="50"/></default-field></field>
@@ -263,6 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         width="480" condition="control.canCancel">
                                     <label text="The recipients not yet handed off are not sent. ${delivery.released ? delivery.inFlightCount + ' messages already with the delivery service may still go out.' : ''}"
                                             type="p" style="m-muted"/>
+                                    <!-- hemp: mr-boss:outline/SendRecord#eo9y4 -->
                                     <form-single name="CancelSend" transition="cancelSend" map="{campaignSendId:campaignSendId}">
                                         <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="reason"><default-field title="Reason"><text-line size="50"/></default-field></field>
@@ -312,6 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="ApprovalNeeds" condition="problemList.length &amp;&amp; send.statusId == 'CsDraft'">
                             <widgets>
                                 <label text="Before approval" type="h6"/>
+                                <!-- hemp: mr-boss:outline/SendRecord#egvfr -->
                                 <form-list name="ApprovalProblems" list="problemList" skip-form="true" paginate="false">
                                     <field name="text"><default-field title="Still needed"><display/></default-field></field>
                                 </form-list>
@@ -341,6 +353,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${preview?.renderedText}" type="p" condition="isSms"/>
                         <section name="ContentFindingsSection" condition="findingList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/SendRecord#egvfr -->
                                 <form-list name="ContentFindings" list="findingList" skip-form="true" paginate="false">
                                     <field name="text"><default-field title="To check"><display/></default-field></field>
                                 </form-list>
@@ -357,6 +370,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="EditAudienceDialog" button-text="Edit audience" icon="sym_o_edit" title="The audience of ${send.sendName}"
                                 width="640" condition="can.canEdit">
                             <label text="The recipients are the topic's subscribers whom these find, less those these leave out. A change ends an approval." type="p" style="m-muted"/>
+                            <!-- hemp: mr-boss:outline/SendRecord#euj90 -->
                             <form-single name="EditAudience" transition="storeSend" map="audienceValues">
                                 <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -402,6 +416,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Counted when it is prepared: the topic's members, each in one bucket." type="p" style="m-muted" condition="!bucketList.length"/>
                         <section name="SendBucketsSection" condition="bucketList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/SendRecord#euj90 -->
                                 <form-list name="SendBuckets" list="bucketList" skip-form="true" paginate="false">
                                     <field name="label"><default-field title="Bucket"><display/></default-field></field>
                                     <field name="count" align="right"><default-field title="People"><display format="#,##0"/></default-field></field>
@@ -421,6 +436,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="SendScheduleDialog" button-text="Schedule" icon="sym_o_schedule" title="Schedule ${send.sendName}"
                                 width="520" condition="can.canEdit">
                             <label text="When it may go out once released; empty sends it at its release. A change ends an approval." type="p" style="m-muted"/>
+                            <!-- hemp: mr-boss:outline/SendRecord#euj90 -->
                             <form-single name="SendSchedule" transition="scheduleSend" map="scheduleValues">
                                 <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -445,6 +461,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 width="560" condition="experiment.canSetUp">
                             <label text="Two variants of the content go to equal samples; the rest of the prepared audience waits for the winner. Setting it up ends an approval."
                                     type="p" style="m-muted"/>
+                            <!-- hemp: mr-boss:outline/SendExperiment#ek075 -->
                             <form-single name="SetUpExperiment" transition="storeExperiment"
                                     map="{campaignSendId:campaignSendId, expectedRevision:send.revision, samplePercent:20, observationHours:24}">
                                 <field name="campaignSendId"><default-field><hidden/></default-field></field>
@@ -465,6 +482,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="p" condition="experiment.exists"/>
                         <section name="SendExperimentVariantsSection" condition="experiment.exists">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/SendRecord#e8zu6 -->
                                 <form-list name="SendExperimentVariants" list="experimentVariantList" skip-form="true" paginate="false">
                                     <field name="labelText"><default-field title="Variant"><display/></default-field></field>
                                     <field name="subject"><default-field title="Subject"><display/></default-field></field>
@@ -485,6 +503,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No approval asked yet." type="p" style="m-muted" condition="!decisionList.length"/>
                         <section name="SendDecisionsSection" condition="decisionList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/SendRecord#e1zrg -->
                                 <form-list name="SendDecisions" list="decisionList" skip-form="true" paginate="false">
                                     <field name="decisionDateText"><default-field title="When"><display/></default-field></field>
                                     <field name="decisionText"><default-field title="Decision"><display/></default-field></field>

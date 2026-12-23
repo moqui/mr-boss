@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     order or an order), the order it came from, its recurring base (opening Recurring orders) and agreement, billing ("No billing link"
     when the order was not billed) and access apart. Follow up schedules a task on the customer for a holder of SALES_ACCOUNT_EDIT;
     changing, cancelling or restoring a subscription stays with Commerce and Accounting and their grants. -->
+<!-- hemp: mr-boss:outline/SubscriptionList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Subscriptions" default-menu-index="2">
     <parameter name="productStoreId"/>
@@ -127,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <label type="p" style="text-negative" condition="failure" text="${failure}"/>
                 <label type="p" style="text-caption m-muted" condition="salesFound?.truncated" text="Only the newest 500 of each kind are listed; narrow the find."/>
+                <!-- hemp: mr-boss:outline/SubscriptionList#egdaf -->
                 <form-list name="SalesSubscriptionList" list="salesSubscriptions" skip-form="true" paginate="true" header-dialog="true">
                     <field name="organizationPartyId">
                         <header-field title="Organization">
@@ -210,6 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field title="">
                             <container-dialog id="SalesFollowUp_${rowKey}" button-text="Follow up" icon="sym_o_event" width="560"
                                     title="Follow up ${customerName}'s ${productName}" condition="can.accountEdit">
+                                <!-- hemp: mr-boss:outline/SubscriptionList#e5kfj -->
                                 <form-single name="SalesFollowUpForm" transition="salesSubscriptionFollowUp"
                                         map="{contractId:contractId, subscriptionId:subscriptionId, estimatedCompletionDate:followDefaults.estimatedCompletionDate}">
                                     <field name="contractId"><default-field><hidden/></default-field></field>
@@ -249,6 +252,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row items-center q-col-gutter-sm q-mb-sm">
                     <container style="col"><label text="Subscriptions" type="h5"/></container>
                 </container>
+                <!-- hemp: mr-boss:outline/SubscriptionList#e0zb1 -->
                 <form-single name="SubscriptionFind" transition="." map="findValues">
                     <field name="productStoreId">
                         <default-field title="Store">
@@ -293,6 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="p" style="text-caption m-muted" condition="found?.truncated" text="Only the newest 500 contracts are listed; narrow the find."/>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SubscriptionList#e0zb1 -->
                         <form-list name="SubscriptionList" list="subscriptions" skip-form="true">
                             <field name="contractId">
                                 <conditional-field title="Contract" condition="contractPath">

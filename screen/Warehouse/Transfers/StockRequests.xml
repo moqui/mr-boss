@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     and progress (ironstone.warehouse.TransferServices.get#StockRequests over
     mantle.request.RequestServices.get#InventoryRequestProgress), as a list and a board by status; NewStockRequest
     (create#Request with its RqtInventory validation, and the first item) opens RequestDetail. -->
+<!-- hemp: mr-boss:outline/StockRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Stock requests" default-menu-index="4">
     <parameter name="facilityId"/>
@@ -50,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Stock requests"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StockRequests#eqll2 -->
                 <form-list name="StockRequestList" list="requestRows" skip-form="true" paginate="true" header-dialog="true"
                         select-columns="true">
                     <field name="text">

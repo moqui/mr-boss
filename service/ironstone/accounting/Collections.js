@@ -2,6 +2,7 @@
 // collection policies, the recurring schedules with the recurring orders and their job, the Accounting Today items and the
 // drop-downs these screens use. Mantle's CollectionServices, CreditServices and RecurringInvoiceServices own every change
 // and its authorization; this reads after the Accounting access check and shapes rows for the screens.
+// hemp: mr-boss:outline/Collections
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")

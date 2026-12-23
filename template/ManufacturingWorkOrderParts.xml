@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
       answers the first) and reason;
     - LifecycleActionRow: one action (actionRow; formPrefix names its form): what it does, or why it is refused, and its form;
     - OrderRuns: a sales order's supplying runs, for a user with PRODUCTION_VIEW (Shared/OrderDetail). -->
+<!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/WorkOrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="lifecycleAction">

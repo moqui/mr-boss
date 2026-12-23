@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     impl-purchasing P13): the supplier's purchase agreements and templates with the user's organizations, with their status,
     validity, limit, released and remaining value (withheld from a user who may not see amounts), each opening Purchasing's
     AgreementDetail, from ironstone.purchasing.AgreementServices.find#Agreements. -->
+<!-- hemp: mr-boss:outline/SupplierDealings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Agreements" default-menu-index="9">
     <condition>
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{vendorPartyId:vendorPartyId}"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierDealings#e629h -->
                         <form-list name="SupplierAgreementRows" list="supplierAgreementRows" skip-form="true" paginate="false">
                             <field name="agreementId">
                                 <default-field title="Agreement">

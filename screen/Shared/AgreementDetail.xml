@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     quotes and orders (AgreementConnections, the lines priced from it that the user sees); Documents; History; Conversation and Files
     (AgreementCollaboration). Every change is Mantle's guarded service at the revision shown (template/SalesAgreements.xml). More's
     Print (PDF) renders the agreement as it is now from its own records (get#SalesAgreementPrint; Sales P20 review). -->
+<!-- hemp: mr-boss:outline/CustomerAgreement -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Agreement" default-menu-include="false">
     <parameter name="agreementId" required="true"/>
@@ -102,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="row items-center q-gutter-xs m-record-actions">
                         <container-dialog id="AgreementActivate" button-text="Activate" icon="sym_o_task_alt" width="560" type="primary"
                                 title="Activate agreement ${agreementId}" condition="primaryAction == 'activate'">
+                            <!-- hemp: mr-boss:outline/CustomerAgreement#empr0 -->
                             <form-single name="AgreementActivateForm" transition="salesActivateAgreement" map="revisionValues">
                                 <field name="agreementId"><default-field><hidden/></default-field></field>
                                 <field name="agreementRevision"><default-field><hidden/></default-field></field>
@@ -122,6 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 confirmation="Start a renewal of ${ag.description}? It is a draft until you activate it, which ends this agreement at its start."/>
                         <container-dialog id="AgreementFromTemplate" button-text="New agreement" icon="sym_o_add" width="640" type="primary"
                                 title="New agreement from ${ag.description}" condition="primaryAction == 'agree'">
+                            <!-- hemp: mr-boss:outline/CustomerAgreement#empr0 -->
                             <form-single name="AgreementFromTemplateForm" transition="createSalesAgreement" map="newFromTemplate">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="templateAgreementId"><default-field><hidden/></default-field></field>
@@ -142,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="AgreementAddItem" button-text="Add item" icon="sym_o_add" width="640"
                                 type="${primaryAction == 'addItem' ? 'primary' : 'default'}" title="Add an item to agreement ${agreementId}" condition="ag.canEdit">
+                            <!-- hemp: mr-boss:outline/CustomerAgreement#eec4e -->
                             <form-single name="AgreementAddItemForm" transition="salesStoreAgreementItem" map="revisionValues">
                                 <field name="agreementId"><default-field><hidden/></default-field></field>
                                 <field name="agreementRevision"><default-field><hidden/></default-field></field>
@@ -170,6 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <button-menu text="More" icon="more_horiz">
                             <container-dialog id="AgreementEdit" button-text="Edit agreement" icon="sym_o_edit" width="640"
                                     title="Edit agreement ${agreementId}" condition="ag.canEdit">
+                                <!-- hemp: mr-boss:outline/CustomerAgreement#ewv9o -->
                                 <form-single name="AgreementEditForm" transition="salesStoreAgreement" map="headerValues">
                                     <field name="agreementId"><default-field><hidden/></default-field></field>
                                     <field name="agreementRevision"><default-field><hidden/></default-field></field>
@@ -204,6 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="AgreementAddParty" button-text="Add party" icon="sym_o_person_add" width="560"
                                     title="Add a party to agreement ${agreementId}" condition="ag.canEdit">
+                                <!-- hemp: mr-boss:outline/CustomerAgreement#ey7j1 -->
                                 <form-single name="AgreementAddPartyForm" transition="salesStoreAgreementParty" map="revisionValues">
                                     <field name="agreementId"><default-field><hidden/></default-field></field>
                                     <field name="agreementRevision"><default-field><hidden/></default-field></field>
@@ -229,6 +235,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="AgreementAddTerm" button-text="Add term" icon="sym_o_gavel" width="560"
                                     title="Add a term to agreement ${agreementId}" condition="ag.canEdit">
+                                <!-- hemp: mr-boss:outline/CustomerAgreement#ey7j1 -->
                                 <form-single name="AgreementAddTermForm" transition="salesStoreAgreementTerm" map="revisionValues">
                                     <field name="agreementId"><default-field><hidden/></default-field></field>
                                     <field name="agreementRevision"><default-field><hidden/></default-field></field>
@@ -244,6 +251,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="AgreementAddDocument" button-text="Add document" icon="sym_o_attach_file" width="560"
                                     title="Add a document to agreement ${agreementId}" condition="ag.canEdit">
+                                <!-- hemp: mr-boss:outline/CustomerAgreement#ey7j1 -->
                                 <form-single name="AgreementAddDocumentForm" transition="salesAgreementContent" map="revisionValues">
                                     <field name="agreementId"><default-field><hidden/></default-field></field>
                                     <field name="contentTypeEnumId">
@@ -262,6 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="AgreementEnd" button-text="${ag.statusId == 'AgmStDraft' ? 'Cancel draft' : 'End agreement'}" icon="sym_o_event_busy"
                                     width="560" title="${ag.statusId == 'AgmStDraft' ? 'Cancel draft' : 'End agreement'} ${agreementId}" condition="ag.canEnd">
+                                <!-- hemp: mr-boss:outline/CustomerAgreement#eadc5 -->
                                 <form-single name="AgreementEndForm" transition="salesEndAgreement" map="revisionValues">
                                     <field name="agreementId"><default-field><hidden/></default-field></field>
                                     <field name="agreementRevision"><default-field><hidden/></default-field></field>
@@ -305,6 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Overview"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerAgreement#ewv9o -->
                                 <form-list name="AgreementOverview" list="overviewRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="label"><default-field><label text="${label}" type="span" style="m-muted text-no-wrap"/></default-field></field>
                                     <field name="value"><default-field><display/></default-field></field>
@@ -314,6 +324,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Parties · ${agParties.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerAgreement#ey7j1 -->
                                 <form-list name="AgreementParties" list="agParties" skip-form="true" paginate="false">
                                     <field name="partyName">
                                         <default-field title="Party">
@@ -337,6 +348,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Items and prices · ${agItems.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerAgreement#eec4e -->
                                 <form-list name="AgreementItems" list="agItems" skip-form="true" paginate="false">
                                     <field name="productName">
                                         <default-field title="Item">
@@ -354,6 +366,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="AgreementItemPrice_${agreementItemSeqId}" button-text="Price" icon="sym_o_edit" width="520"
                                                     title="Price of item ${agreementItemSeqId}" condition="ag.canEdit &amp;&amp; productId &amp;&amp; !ended">
+                                                <!-- hemp: mr-boss:outline/CustomerAgreement#eec4e -->
                                                 <form-single name="AgreementItemPriceForm" transition="salesStoreAgreementItem"
                                                         map="{agreementId:agreementId, agreementRevision:ag.agreementRevision, agreementItemSeqId:agreementItemSeqId,
                                                             price:(price == null ? '' : String(price))}">
@@ -381,6 +394,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Terms · ${agTerms.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerAgreement#ey7j1 -->
                                 <form-list name="AgreementTerms" list="agTerms" skip-form="true" paginate="false">
                                     <field name="termTypeText">
                                         <default-field title="Term">
@@ -407,6 +421,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Linked quotes and orders · ${agConnections.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerAgreement#eion0 -->
                                 <form-list name="AgreementConnections" list="agConnections" skip-form="true" paginate="false">
                                     <field name="orderName">
                                         <conditional-field title="Quote or order" condition="orderUrl">
@@ -426,6 +441,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Documents · ${agContents.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerAgreement#ey7j1 -->
                                 <form-list name="AgreementDocuments" list="agContents" skip-form="true" paginate="false">
                                     <field name="typeText">
                                         <default-field title="Document">
@@ -442,6 +458,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="History · ${agHistory.length}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CustomerAgreement#exwl3 -->
                         <form-list name="AgreementHistory" list="agHistory" skip-form="true" paginate="false">
                             <field name="changedText"><default-field title="When"><display/></default-field></field>
                             <field name="fieldText"><default-field title="Change"><display/></default-field></field>

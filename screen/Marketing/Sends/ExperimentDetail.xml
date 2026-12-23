@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     conversions, the orders attributed to a tracked recipient's own click or visit (P20); the remainder; the decision shown, never acted on); Winner (who chose it, why, and its
     release). Every change is Mantle's guarded service (store#Experiment, store#ExperimentVariant at the send's revision read; a change
     ends the send's approval; choose#ExperimentWinner, release#ExperimentWinner a dispatcher's). -->
+<!-- hemp: mr-boss:outline/SendExperiment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Experiment" default-menu-include="false">
     <parameter name="campaignSendId" required="true"/>
@@ -107,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Set up an A/B test of ${send.sendName}" width="560" condition="can.canSetUp">
                                 <label text="Two variants of the content go to equal samples; the rest of the prepared audience waits until you choose the winner and a dispatcher releases it. Setting it up ends an approval."
                                         type="p" style="m-muted"/>
+                                <!-- hemp: mr-boss:outline/SendExperiment#ek075 -->
                                 <form-single name="SetUpExperiment" transition="storeExperiment" map="setupValues">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -127,6 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="ChooseWinnerDialog" button-text="Choose the winner" icon="sym_o_emoji_events" type="primary"
                                     title="Choose the winner of ${send.sendName}" width="560" condition="can.canChoose &amp;&amp; !exp.winnerVariantId">
                                 <label text="${decision.reasonText}${decision.leaderText ? ': ' + decision.leaderText : ''}. Nothing is chosen for you: give your reason." type="p"/>
+                                <!-- hemp: mr-boss:outline/SendExperiment#expxb -->
                                 <form-single name="ChooseWinner" transition="chooseExperimentWinner" map="winnerValues">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -145,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="releasePreview.checkedCount &lt; releasePreview.heldCount"/>
                                 <label text="You wrote, asked for or approved this send: the one-person team's policy lets you release it, and it is recorded so." type="p" style="text-warning"
                                         condition="can.releaseSelf"/>
+                                <!-- hemp: mr-boss:outline/SendExperiment#estn4 -->
                                 <form-single name="ReleaseWinner" transition="releaseExperimentWinner" map="{campaignSendId:campaignSendId, campaignExperimentVariantId:exp.winnerVariantId}">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="campaignExperimentVariantId"><default-field><hidden/></default-field></field>
@@ -159,6 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditExperimentDialog" button-text="Edit the setup" icon="sym_o_edit" title="The A/B test of ${send.sendName}"
                                         width="560" condition="experiment &amp;&amp; can.canEdit">
                                     <label text="A change of the setup ends an approval." type="p" style="m-muted"/>
+                                    <!-- hemp: mr-boss:outline/SendExperiment#ek075 -->
                                     <form-single name="EditExperiment" transition="storeExperiment" map="setupValues">
                                         <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -172,6 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="ChooseAgainDialog" button-text="Choose again" icon="sym_o_emoji_events" title="Choose the winner again"
                                         width="560" condition="can.canChoose &amp;&amp; exp.winnerVariantId">
+                                    <!-- hemp: mr-boss:outline/SendExperiment#expxb -->
                                     <form-single name="ChooseAgain" transition="chooseExperimentWinner" map="winnerValues">
                                         <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -185,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="RemoveExperimentDialog" button-text="Remove the test" icon="sym_o_delete" title="Remove the A/B test"
                                         width="480" condition="experiment &amp;&amp; can.canRemove">
                                     <label text="The send then goes to its whole audience with its own content. Removing it ends an approval." type="p" style="m-muted"/>
+                                    <!-- hemp: mr-boss:outline/SendExperiment#ek075 -->
                                     <form-single name="RemoveExperiment" transition="storeExperiment" map="{campaignSendId:campaignSendId, expectedRevision:send.revision, action:'remove'}">
                                         <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -210,6 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box condition="experiment">
                     <box-header title="Variants"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/SendExperiment#eme8d -->
                         <form-list name="Variants" list="variantList" skip-form="true" paginate="false">
                             <field name="labelText"><default-field title="Variant"><display/></default-field></field>
                             <field name="subject"><default-field title="Subject"><display/></default-field></field>
@@ -219,6 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EditVariant_${campaignExperimentVariantId}" button-text="Edit" icon="sym_o_edit" type="default" width="760"
                                             title="Edit ${labelText}" condition="can.canEdit">
                                         <label text="A part left as the send's stays the send's. A change ends an approval." type="p" style="m-muted"/>
+                                        <!-- hemp: mr-boss:outline/SendExperiment#eme8d -->
                                         <form-single name="EditVariant" transition="storeExperimentVariant"
                                                 map="{campaignSendId:campaignSendId, campaignExperimentVariantId:campaignExperimentVariantId, expectedRevision:send.revision,
                                                     variantName:variantName, subject:subject, preheader:preheader, body:body, bodyText:bodyText}">
@@ -236,6 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="TestVariant_${campaignExperimentVariantId}" button-text="Test" icon="sym_o_outgoing_mail" type="default" width="520"
                                             title="Send a test of ${labelText}" condition="can.canTest &amp;&amp; testOptions.length">
                                         <label text="A test goes to the organization's test list, marked TEST; it is no recipient and enters no result." type="p" style="m-muted"/>
+                                        <!-- hemp: mr-boss:outline/SendExperiment#eme8d -->
                                         <form-single name="TestVariant" transition="testSend"
                                                 map="{campaignSendId:campaignSendId, campaignExperimentVariantId:campaignExperimentVariantId}">
                                             <field name="campaignSendId"><default-field><hidden/></default-field></field>
@@ -263,6 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${decision.reasonText}${decision.leaderText ? ': ' + decision.leaderText : ''}. Open rates are not a measure; a person chooses the winner."
                                 type="p" style="text-weight-medium"/>
                         <label text="Counted at the send's preparation and from the delivery service; a test message counts nowhere." type="p" style="text-caption m-muted"/>
+                        <!-- hemp: mr-boss:outline/SendExperiment#esk64 -->
                         <form-list name="ExperimentResults" list="variantList" skip-form="true" paginate="false">
                             <field name="labelText"><default-field title="Variant"><display/></default-field></field>
                             <field name="assignedCount" align="right"><default-field title="Assigned"><display format="#,##0"/></default-field></field>

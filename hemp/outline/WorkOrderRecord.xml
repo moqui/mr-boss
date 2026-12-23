@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Work order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The page of one production order. Its status decides what can be done with it; its tabs have
+        outlines of their own.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Notes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Traveler.xml"/>
+    <link type="code" file="template/ManufacturingWorkOrderParts.xml"/>
+    <section id="sxgj9" title="Head">
+        <element id="exg5p" kind="label" label="Work order">
+            <shows>product, planned, good and remaining, plant or line, due day, when it was released, its revision
+                and status</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+        </element>
+        <element id="e4bak" kind="button" label="Release, Start, Hold, Resume, Complete, Cancel">
+            <shows>every action open now, with what it does or why it is refused</shows>
+            <response>releasing and taking a release back is for planners, all else for supervisors; at the release
+                the lines are fixed and the operations made; if the method was released anew meanwhile, the draft must
+                first take over the new one</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#aheji"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac6c6"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#adu0s"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ah2gt"/>
+        </element>
+        <element id="epof9" kind="button" label="Request staged release, Approve staged release">
+            <shows>the components that are short, and by how much</shows>
+            <response>a planner asks and a supervisor approves, unless the settings allow it without approval; the
+                short lines cannot be issued until there is stock</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2b97"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+        </element>
+        <element id="eo4sx" kind="button" label="Clone">
+            <response>a new draft with the same product and method; for planners</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail.xml#cloneOrder:any"/>
+        </element>
+        <element id="e0j68" kind="link" label="Print traveler">
+            <shows>a paper that goes with the work: a code to scan, what to make, the operations and the
+                materials</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Traveler.xml#TravelerOperations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Traveler.xml#TravelerMaterials"/>
+        </element>
+    </section>
+    <section id="s9h3t" title="Overview">
+        <element id="e4g2l" kind="form" label="Details">
+            <response>name, priority, days and place change only while it is a draft, and only by planners</response>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#RunDetails"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#EditHeader"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#storeHeader:any"/>
+        </element>
+        <element id="emh2b" kind="table" label="Lines, Short components">
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2b97"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#RunLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#Shortages"/>
+        </element>
+        <element id="ekeim" kind="table" label="Equipment, People">
+            <interaction>a machine from when to when; a person as supervisor or operator</interaction>
+            <response>a machine in maintenance or taken for another order at that time is refused; a worker without
+                a needed skill is assigned with a warning; machines are assigned by planners, people by planners and
+                supervisors</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#af72w"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#AssignEquipment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#RunEquipment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#AssignPerson"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#RunPeople"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#storeEquipment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#storeParty:any"/>
+        </element>
+        <element id="e7s0d" kind="table" label="History, Conversation, Files">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Overview.xml#StatusHistory"/>
+        </element>
+    </section>
+</screen-outline>

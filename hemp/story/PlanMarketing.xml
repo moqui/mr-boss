@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Marketer plans what is to come and gets it ready"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What a campaign, a list, a survey or an event is for, and who approves it, is told in Mantle's
+        stories. This is the work around them.</description>
+    <activity id="a2wf7" actors="mr-mantle:Marketer">
+        <action>sees campaigns, messages, publications and events in one calendar</action>
+    </activity>
+    <activity id="awofb" actors="mr-mantle:Marketer">
+        <action>keeps together the pages, posts and files a campaign uses</action>
+    </activity>
+    <activity id="am0qr" actors="mr-mantle:Marketer">
+        <condition>If something like it was done before</condition>
+        <action>starts from a copy of it</action>
+    </activity>
+    <activity id="aim3r" actors="mr-mantle:Marketer">
+        <condition>If new posts are published</condition>
+        <action>makes a newsletter of them</action>
+    </activity>
+    <activity id="aa1s8" actors="mr-mantle:Marketer">
+        <condition>Before others approve or see it</condition>
+        <action>goes through what is still missing</action>
+    </activity>
+    <break/>
+    <activity id="akkqh" actors="mr-mantle:Marketer">
+        <condition>If fewer people can be reached than expected</condition>
+        <action>finds out what keeps the others out</action>
+    </activity>
+    <activity id="ako2s" actors="mr-mantle:Marketer">
+        <condition>Before messages follow one another by themselves</condition>
+        <action>tries out what would happen to a person, without anything being sent</action>
+    </activity>
+    <activity id="acvtv" actors="framework:Administrator">
+        <condition>If campaigns and lists from earlier belong to no organization</condition>
+        <action>gives each of them to one</action>
+    </activity>
+</process-story>

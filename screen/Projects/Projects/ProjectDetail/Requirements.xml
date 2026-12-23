@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     rootWorkEffortId) and its coverage, the work items that implement, test, fix or deploy each with their states; a requirement is
     Fulfilled when all of its work is done. Add requirement and Withdraw for those who work in the project; a work item is linked on
     its own page (WorkItemDetail's Requirements box). The box is template/WorkRequirementParts.xml's. -->
+<!-- hemp: mr-boss:outline/ProjectRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Requirements" default-menu-index="7" menu-image="sym_o_checklist" menu-image-type="icon">
     <transition-include name="storeWorkRequirement" location="component://mr-boss/template/WorkRequirementParts.xml"/>

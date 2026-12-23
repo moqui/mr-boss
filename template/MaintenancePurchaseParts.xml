@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     - MaintenanceOrder: OrderDetail under Maintenance (appRoot Maintenance, Maintenance/WorkOrders/OrderDetail), read only: an order
       with lines of work orders the user reads (get#MaintenanceOrder, read by OrderDetail's actions), each with its work orders and
       what was accepted, prices only for a price reader. Sourcing, placing, receiving and paying stay Purchasing's. -->
+<!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/MaintenanceMaterials -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="requestPurchase">

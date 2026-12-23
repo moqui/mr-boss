@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Reservation policies" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Which stock is kept for an order, and when. A store's own settings win for the orders of that
+        store. Changing a setting moves no reservation that exists. Changes are for the warehouse manager.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/FacilityReservation.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/StoreReservation.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml"/>
+    <link type="code" file="template/WarehousePolicyParts.xml"/>
+    <section id="sh93x" title="Reservation policies">
+        <element id="ewpvs" kind="form" label="Change reservation default">
+            <interaction>which stock goes first, and whether it is reserved by itself; for orders without a store,
+                or whose store sets nothing</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#amamx"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <field id="fytvt" label="Reservation order">
+                <link type="maps" artifact="field:mantle.facility.WarehousePolicy.reservationOrderEnumId"/>
+            </field>
+        </element>
+        <element id="eriy8" kind="form" label="Show store">
+            <shows>the store's facility and how its orders reserve</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#amamx"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/StoreReservation.xml#ChooseStore"/>
+        </element>
+        <element id="e2iou" kind="form" label="Change store settings">
+            <interaction>the facility it ships from, which stock first, whether by itself, and whether only what is
+                in stock can be ordered</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#amamx"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/StoreReservation.xml#StoreReservation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/StoreReservation.xml#storeStoreReservation:any"/>
+        </element>
+        <element id="ejsdl" kind="form" label="Reservation check">
+            <shows>the reservations that do not fit any more, each with why: stock no longer available, stock set
+                aside for others, or stock that has come for an order that waits</shows>
+            <response>checking changes nothing</response>
+            <link type="designs" ref="story/RunWarehouse#age2f"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml#CheckFor"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml#Findings"/>
+        </element>
+        <element id="egnu9" kind="form" label="Repair reservations">
+            <response>each is made again on stock that fits, and one that cannot be is named; refused if something
+                changed since the check</response>
+            <link type="designs" ref="story/RunWarehouse#age2f"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml#RepairReservations"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/ReservationPolicies/ReservationCheck.xml#repairReservations:any"/>
+        </element>
+    </section>
+</screen-outline>

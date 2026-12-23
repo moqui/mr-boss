@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="What an agent answered on a case" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The agent beside the page proposes to summarize a case or to draft a reply to the customer. Nothing
+        of its answer is kept or sent before the user has read it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/LogNote.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/UseAsReply.xml"/>
+    <section id="s2fyz" title="What an agent answered on a case">
+        <element id="ew11a" kind="form" label="Log as note">
+            <interaction>the answer, corrected first</interaction>
+            <response>it is an internal note on the case, which the customer never sees</response>
+            <link type="designs" ref="story/StartTheDay#ay6ip"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/LogNote.xml#LogNoteForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/LogNote.xml#logNote:any"/>
+        </element>
+        <element id="e8eo0" kind="form" label="Use as reply">
+            <interaction>the answer, corrected first</interaction>
+            <response>it is a draft of a mail to the customer; the user opens it, changes it and sends it, and once
+                sent it is on the case</response>
+            <link type="designs" ref="story/StartTheDay#ay6ip"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="target" ref="basic-comms:outline/Compose"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/UseAsReply.xml#UseAsReplyForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/UseAsReply.xml#draftReply:any"/>
+        </element>
+    </section>
+</screen-outline>

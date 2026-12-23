@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Journal entry" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One entry of the ledger, from draft to posted. A posted entry is never changed; a wrong one is
+        reversed.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml"/>
+    <section id="slbhz" title="Draft">
+        <element id="eyy1n" kind="table" label="Lines">
+            <interaction>a line with account, debit or credit, amount, facility and cost center added, changed,
+                removed, or moved to another draft</interaction>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#aobnm"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#TransactionLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#AddLine"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#EditLine"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#MoveDraftLine"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#line:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#removeLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#move:any"/>
+        </element>
+        <element id="e9ns1" kind="form" label="Edit draft, Delete draft">
+            <link type="designs" ref="mr-mantle:story/PostToLedger#aobnm"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#DraftHeader"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#DeleteDraft"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#delete:any"/>
+        </element>
+        <element id="ejbsf" kind="table" label="Review posting">
+            <shows>in whose books and on which day it will be, and what keeps it from being posted</shows>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#af4co"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#PostingFindings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#preview:any"/>
+        </element>
+        <element id="ersop" kind="form" label="Post entry">
+            <interaction>a reason</interaction>
+            <response>it is posted as it was reviewed; if it was changed since, it is reviewed again</response>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#af4co"/>
+            <link type="designs" ref="story/KeepAccounts#apel9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#PostEntry"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#post:any"/>
+        </element>
+    </section>
+    <section id="slw8y" title="Posted">
+        <element id="ei1kr" kind="form" label="Reverse entry">
+            <interaction>the day and the reason</interaction>
+            <response>an entry with the sides turned is posted, and each of the two names the other</response>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#ao5oe"/>
+            <link type="designs" ref="mr-mantle:story/ClosePeriod#ad1zy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#ReverseEntry"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#reverse:any"/>
+        </element>
+        <element id="evpfj" kind="form" label="Correct description">
+            <interaction>the text only, with a reason</interaction>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#CorrectDescription"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#metadata:any"/>
+        </element>
+        <element id="exfzi" kind="table" label="Files, Audit trail">
+            <shows>its files, and each change with who made it and what it was before</shows>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#asg5x"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="target" ref="outline/RecordParts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalEntryDetail.xml#Audit"/>
+        </element>
+    </section>
+</screen-outline>

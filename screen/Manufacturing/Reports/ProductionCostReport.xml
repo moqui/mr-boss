@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     variance, GL transactions and the frozen estimate (CostRows; the money columns are hidden for others, on screen and
     in the export, since the service leaves them out); totals per unit and per currency. Every Manufacturing reader
     reads it. -->
+<!-- hemp: mr-boss:outline/ProductionReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Cost" default-menu-index="7">
     <parameter name="organizationPartyId"/>
@@ -70,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p" style="text-caption m-muted q-mb-none"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/ProductionReports#e7c3j -->
         <form-single name="CostFind" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization" tooltip="Every organization of yours when empty">
@@ -152,6 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No totals." type="p" style="q-pa-md m-muted"
                                 condition="!quantityTotals.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#e7c3j -->
                         <form-list name="CostQuantityTotals" list="quantityTotals" skip-form="true" paginate="false">
                             <field name="unitText">
                                 <default-field title="Unit">
@@ -204,6 +207,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No amounts." type="p" style="q-pa-md m-muted"
                                 condition="!moneyTotals.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#e7c3j -->
                         <form-list name="CostMoneyTotals" list="moneyTotals" skip-form="true" paginate="false">
                             <field name="currencyUomId">
                                 <default-field title="Currency">
@@ -284,6 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="!costRows.length"/>
                         <section name="CostRowsMoney" condition="financialRead">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ProductionReports#e7c3j -->
                                 <form-list name="CostRows" list="costRows" skip-form="true" paginate="true"
                                         select-columns="true" show-csv-button="true" show-xlsx-button="true">
                                     <field name="workEffortId">
@@ -413,6 +418,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="CostRowsQuantities" condition="!financialRead">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ProductionReports#e7c3j -->
                                 <form-list name="CostRowsQuantities" list="costRows" skip-form="true" paginate="true"
                                         select-columns="true" show-csv-button="true" show-xlsx-button="true">
                                     <field name="workEffortId">

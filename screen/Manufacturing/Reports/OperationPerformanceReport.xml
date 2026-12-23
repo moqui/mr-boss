@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     Not calculable with its reason where its figures are missing (CenterRows); the plant's factors as number cards; and
     the downtime by reason (DowntimeRows). The export holds the parameters and columns. Every Manufacturing reader
     reads it. -->
+<!-- hemp: mr-boss:outline/ProductionReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Performance" default-menu-index="4">
     <parameter name="organizationPartyId"/>
@@ -67,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p" style="text-caption m-muted q-mb-none"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/ProductionReports#e9suw -->
         <form-single name="PerformanceFind" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization" tooltip="Every organization of yours when empty">
@@ -143,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No work center in this scope." type="p" style="q-pa-md m-muted"
                                 condition="!centerRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#e9suw -->
                         <form-list name="CenterRows" list="centerRows" skip-form="true" paginate="true"
                                 select-columns="true" show-csv-button="true" show-xlsx-button="true">
                             <field name="facilityName">
@@ -259,6 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No stop or outage in this period." type="p" style="q-pa-md m-muted"
                                 condition="!downtimeRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#e9suw -->
                         <form-list name="DowntimeRows" list="downtimeRows" skip-form="true" paginate="false">
                             <field name="facilityName">
                                 <default-field title="Work center">

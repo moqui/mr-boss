@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     2026); New structure (the one primary: a name, an employer, a currency, never assumed, and a pay basis) needs PAYROLL_EDIT and
     PAYROLL_CONFIGURE, which Mantle checks, and opens the structure, where it is composed, previewed
     and published. Copying is on the structure. No amount is listed. -->
+<!-- hemp: mr-boss:outline/PayRules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pay structures" default-menu-index="7">
     <parameter name="term"/>
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new structure of an employer: Mantle checks the configuration holder, the employer and the currency -->
+    <!-- hemp: mr-boss:outline/PayRules#ewpr5 -->
     <transition name="storeStructure">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#Structure" out-map="stored"
@@ -65,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New pay structure" disable-condition="!canEdit"
                         disable-message="Needs payroll editing access, which an administrator can grant.">
                     <label type="p" text="A structure is composed of the employer's components in one currency, previewed gross to net and published before employees are assigned to it."/>
+                    <!-- hemp: mr-boss:outline/PayRules#ewpr5 -->
                     <form-single name="NewStructure" transition="storeStructure">
                         <field name="structureName"><default-field title="Name"><text-line size="40"/></default-field></field>
                         <field name="organizationPartyId">
@@ -115,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="StructureRows" condition="structuresFound">
             <widgets>
                 <label text="Reusable pay calculations, each a set of components in one currency." type="p" style="text-caption m-muted"/>
+                <!-- hemp: mr-boss:outline/PayRules#ewpr5 -->
                 <form-single name="FindStructures" transition="." map="findValues">
                     <field name="term"><default-field title="Name"><text-find size="20" hide-options="true"/></default-field></field>
                     <field name="state">
@@ -137,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="StructuresSection" condition="structureRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayRules#ewpr5 -->
                                 <form-list name="Structures" list="structureRows" skip-form="true" paginate="true">
                                     <field name="structureName">
                                         <default-field title="Structure">

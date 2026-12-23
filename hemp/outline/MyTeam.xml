@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="My team" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For a manager: the people who report to them now, and what each of these needs. Someone who works
+        for a second employer appears only with the job they have under this manager.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/MyTeam.xml"/>
+    <section id="s4e0q" title="My team">
+        <element id="ebu61" kind="table" label="Team">
+            <shows>each person's title, department and place, whether they work or are on leave now, and, for those
+                who keep time, whether last week's timesheet was sent</shows>
+            <interaction>several people chosen, and Remind missing time</interaction>
+            <response>a reminder goes to those whose timesheet the manager approves; how many were left out is
+                told</response>
+            <link type="designs" ref="story/HelpYourself#ak6hr"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#asnpr"/>
+            <link type="target" ref="outline/EmployeeRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#TeamRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#RemindMissing"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/MyTeam.xml#remindMissing:any"/>
+        </element>
+        <element id="epah2" kind="table" label="Who is out">
+            <shows>approved leave of the next two weeks, without its kind or reason</shows>
+            <link type="designs" ref="story/HelpYourself#ak6hr"/>
+            <link type="designs" ref="mr-mantle:story/TakeLeave#aguw6"/>
+            <link type="target" ref="outline/LeaveRequests"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#OutRows"/>
+        </element>
+        <element id="e0kei" kind="table" label="Reviews due">
+            <link type="designs" ref="story/HelpYourself#ak6hr"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a0teo"/>
+            <link type="target" ref="outline/ReviewRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#ReviewRows"/>
+        </element>
+        <element id="er922" kind="table" label="Decisions waiting on you">
+            <shows>each request the manager may decide now, with its step and since when it waits</shows>
+            <response>it opens where it is decided</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="target" ref="outline/PeopleApprovals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/MyTeam.xml#DecisionRows"/>
+        </element>
+    </section>
+</screen-outline>

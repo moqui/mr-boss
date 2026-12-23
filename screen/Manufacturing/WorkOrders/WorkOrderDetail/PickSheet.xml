@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     the run owner's available stock at the line and its plant, oldest receipt first, by lot and location), with what stays
     short. A print (html-print) opened from WorkOrderDetail's More menu. Picking moves nothing; the issue posts on
     MaterialIssueReceipt. -->
+<!-- hemp: mr-boss:outline/WorkOrderMaterials -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pick sheet" default-menu-include="false">
     <parameter name="workEffortId"/>
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="Pick sheet: work order ${workEffortId}" type="h5"/>
                 <label text="${order?.run?.workEffortName || ''} · ${order?.run?.facilityName || ''}" type="p" condition="order?.run"/>
+                <!-- hemp: mr-boss:outline/WorkOrderMaterials#e91jm -->
                 <form-list name="PickLines" list="pickRows" skip-form="true" paginate="false">
                     <field name="pseudoId"><default-field title="Product"><display/></default-field></field>
                     <field name="productName"><default-field title="Name"><display/></default-field></field>

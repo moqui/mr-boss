@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     EvaluateSuppliers (a SUPPLIER_SCORECARD_EDIT holder) evaluates the suppliers chosen, or every supplier with a receipt in
     the period, through mantle.party.SupplierServices.evaluate#SupplierScorecard, a result per supplier: Insufficient data is
     never a zero score, and a recalculation is a new evaluation beside the earlier one. -->
+<!-- hemp: mr-boss:outline/SupplierScorecards -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Scorecards" default-menu-index="1">
     <parameter name="organizationPartyId"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="scoreBelow"/>
     <parameter name="view"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/SupplierScorecards#edv05 -->
     <transition name="evaluateSuppliers">
         <actions>
             <if condition="evaluateSupplierPartyId">
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierScorecards#edv05 -->
     <transition name="exportCsv" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.purchasing.ReportServices.find#SupplierScorecards" out-map="exported"
@@ -85,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="EvaluateSuppliersDialog" button-text="Evaluate suppliers" icon="sym_o_calculate" type="primary"
                         width="640" title="Evaluate suppliers" disable-condition="!answer?.canEvaluate"
                         disable-message="Needs supplier scorecard editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/SupplierScorecards#edv05 -->
                     <form-single name="EvaluateSuppliers" transition="evaluateSuppliers" map="evaluateValue">
                         <field name="operationKey"><default-field><hidden/></default-field></field>
                         <field name="evaluateOrganizationPartyId">
@@ -127,6 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/SupplierScorecards#edv05 -->
         <form-single name="ScorecardFind" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization" tooltip="Every organization of yours when empty">
@@ -185,6 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="No supplier has been evaluated yet. Evaluate suppliers scores them over a period." type="p"
                         style="q-pa-md m-muted" condition="!scorecardRows.length"/>
+                <!-- hemp: mr-boss:outline/SupplierScorecards#edv05 -->
                 <form-list name="ScorecardList" list="scorecardRows" skip-form="true" paginate="true" select-columns="true">
                     <field name="supplierName">
                         <default-field title="Supplier">

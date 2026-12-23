@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Budgets (design-accounting §12; AC-14): the organization's budgets with their revisions, and the controls that hold
     spending against them (policies, exceptions and commitments). The Budget variance report is in Reports. -->
+<!-- hemp: mr-boss:outline/BudgetRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Budgets"
         menu-image="sym_o_pie_chart"

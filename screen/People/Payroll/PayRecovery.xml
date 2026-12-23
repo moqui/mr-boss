@@ -19,9 +19,11 @@ along with this software (see the LICENSE.md file). If not, see
     13, 2026: the percentage of the last net, at most the amount, and the amount before a first net). A configuration holder (PAYROLL_EDIT and
     PAYROLL_CONFIGURE, which Mantle checks) changes them at the revision read (store#RecoverySettings; audited). Beside Pay groups,
     payroll's area. -->
+<!-- hemp: mr-boss:outline/PayGroups -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overpayment recovery" default-menu-index="9">
     <parameter name="organizationPartyId"/>
+    <!-- hemp: mr-boss:outline/PayGroups#ebzjc -->
     <transition name="storeSettings">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#RecoverySettings"
@@ -62,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="EmployersSection" condition="employerRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayGroups#ebzjc -->
                                 <form-list name="Employers" list="employerRows" skip-form="true" paginate="false">
                                     <field name="organizationName">
                                         <default-field title="Employer">
@@ -89,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="Recovery deduction: ${opened.componentText || 'Not set'}. Most a period: ${opened.capText}."/>
                                 <section name="EditSettingsSection" condition="canEdit">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayGroups#ebzjc -->
                                         <form-single name="EditSettings" transition="storeSettings" map="settingsValues">
                                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>

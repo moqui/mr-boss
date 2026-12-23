@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     InviteStaff. When the instance cannot send mail, an invitation or a resend comes back here with revealInvitationId, and
     reveal#InvitationLink makes and shows the acceptance link this once, as text with a copy button, not a link; the showing is
     audited and the link is never stored or shown again (impl-admin §4). Bulk invite is Data import's (P15). -->
+<!-- hemp: mr-boss:outline/StaffInvitations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Invitations" menu-image="sym_o_forward_to_inbox" menu-image-type="icon">
     <parameter name="text"/>
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffInvitations#egcfn -->
     <transition name="resendInvitation">
         <actions>
             <script>try { baseUrl = ec.web.getWebappRootUrl() || null } catch (err) { baseUrl = null }</script>
@@ -51,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffInvitations#egcfn -->
     <transition name="revokeInvitation">
         <actions>
             <service-call name="mantle.party.IdentityServices.revoke#Invitation" out-map="revoked"
@@ -118,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
         <label type="p" style="text-warning" condition="revealRefused" text="${revealRefused}"/>
 
+        <!-- hemp: mr-boss:outline/StaffInvitations#emkbv -->
         <form-single name="InvitationFind" transition="." map="findValues">
             <field name="text"><default-field title="Address or name"><text-find size="20" hide-options="true"/></default-field></field>
             <field name="organizationPartyId">
@@ -148,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StaffInvitations#emkbv -->
                 <form-list name="InvitationList" list="invitations" skip-form="true" paginate="true">
                     <field name="personName">
                         <default-field title="Person">

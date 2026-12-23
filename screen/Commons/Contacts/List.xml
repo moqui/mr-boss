@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     keeps the list as it was. The rows come from ironstone.commons.ContactServices.find#ContactRows (Mantle's find#Party and the book
     services, with the personal-contact condition): another user's personal contact is never one of them. Print opens the
     list as found with renderMode=html-print, a contact sheet (name, organization, email, phone) of up to 200 rows. -->
+<!-- hemp: mr-boss:outline/ContactList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Contacts" default-menu-include="false">
 
@@ -64,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="consentListSet" location="component://mr-boss/template/ConsentRecord.xml"/>
 
     <!-- ========== bulk actions on the selected rows (selectedPartyIds, a comma list) ========== -->
+    <!-- hemp: mr-boss:outline/ContactList#e8u65 -->
     <transition name="bulkAddToGroup">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
@@ -75,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactList#e8u65 -->
     <transition name="bulkAddToBook">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
@@ -86,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactList#e8u65 -->
     <transition name="bulkRemoveFromBook">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
@@ -96,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- a vCard or CSV file of the selected contacts, as a download -->
+    <!-- hemp: mr-boss:outline/ContactList#ewmcp -->
     <transition name="bulkExport">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
@@ -106,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- exactly two: on to the compare -->
+    <!-- hemp: mr-boss:outline/ContactList#ez5xg -->
     <transition name="bulkMerge">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
@@ -116,6 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../Compare"><parameter name="partyId" from="comparePartyId"/><parameter name="otherPartyId" from="compareOtherPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactList#eadkk -->
     <transition name="bulkDelete">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
@@ -230,6 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-split id="ContactsSplit" side-width="320" min-main="480" select-parameter="partyId" back-text="Contacts">
                 <split-side>
                     <!-- the search line and the scope -->
+                    <!-- hemp: mr-boss:outline/ContactList#esdq0 -->
                     <form-single name="ContactFind" transition=".">
                         <field name="find" from="'Y'"><default-field><hidden/></default-field></field>
                         <field name="text" from="findText"><default-field title="Search"><text-line size="20"/></default-field></field>
@@ -260,9 +268,11 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets></section-iterate>
                     </container>
 
+                    <!-- hemp: mr-boss:outline/ContactList#eg44b -->
                     <form-list name="ContactRows" list="contactRows" multi="true" transition="bulkAddToBook" paginate="false">
                         <row-selection id-field="partyId" parameter="selectedPartyIds" list-mode="true">
                             <action><dialog button-text="Add to group" button-icon="sym_o_label" title="Add the selected contacts to a group"/>
+                                <!-- hemp: mr-boss:outline/ContactList#e8u65 -->
                                 <form-single name="BulkAddToGroup" transition="bulkAddToGroup">
                                     <field name="partyId" from="partyId"><default-field><hidden/></default-field></field>
                                     <field name="contactBookGroupId"><default-field title="Group">
@@ -270,30 +280,31 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="submitButton"><default-field title="Add to group"><submit/></default-field></field>
                                 </form-single></action>
                             <action><dialog button-text="Add to book" button-icon="sym_o_bookmark_add" title="Add the selected contacts to a book"/>
+                                <!-- hemp: mr-boss:outline/ContactList#e8u65 -->
                                 <form-single name="BulkAddToBook" transition="bulkAddToBook">
                                     <field name="partyId" from="partyId"><default-field><hidden/></default-field></field>
                                     <field name="contactBookId"><default-field title="Book">
                                         <drop-down><list-options list="bookChoices" key="${key}" text="${text}"/></drop-down></default-field></field>
                                     <field name="submitButton"><default-field title="Add to book"><submit/></default-field></field>
                                 </form-single></action>
-                            <action><form-single name="BulkRemoveFromBook" transition="bulkRemoveFromBook">
+                            <action><!-- hemp: mr-boss:outline/ContactList#e8u65 --><form-single name="BulkRemoveFromBook" transition="bulkRemoveFromBook">
                                 <field name="partyId" from="partyId"><default-field><hidden/></default-field></field>
                                 <field name="contactBookId" from="book?.contactBookId"><default-field><hidden/></default-field></field>
                                 <field name="submitButton"><conditional-field condition="bookScopeEditable" title="Remove from this book"><submit type="danger"/></conditional-field>
                                     <default-field><ignored/></default-field></field>
                             </form-single></action>
-                            <action><form-single name="BulkExportVcard" transition="bulkExport">
+                            <action><!-- hemp: mr-boss:outline/ContactList#ewmcp --><form-single name="BulkExportVcard" transition="bulkExport">
                                 <field name="format" from="'vcard'"><default-field><hidden/></default-field></field>
                                 <field name="submitButton"><default-field title="Export vCard"><submit/></default-field></field>
                             </form-single></action>
-                            <action><form-single name="BulkExportCsv" transition="bulkExport">
+                            <action><!-- hemp: mr-boss:outline/ContactList#ewmcp --><form-single name="BulkExportCsv" transition="bulkExport">
                                 <field name="format" from="'csv'"><default-field><hidden/></default-field></field>
                                 <field name="submitButton"><default-field title="Export CSV"><submit/></default-field></field>
                             </form-single></action>
-                            <action><form-single name="BulkMerge" transition="bulkMerge">
+                            <action><!-- hemp: mr-boss:outline/ContactList#ez5xg --><form-single name="BulkMerge" transition="bulkMerge">
                                 <field name="submitButton"><default-field title="Merge two"><submit/></default-field></field>
                             </form-single></action>
-                            <action><form-single name="BulkDelete" transition="bulkDelete">
+                            <action><!-- hemp: mr-boss:outline/ContactList#eadkk --><form-single name="BulkDelete" transition="bulkDelete">
                                 <field name="partyId" from="partyId"><default-field><hidden/></default-field></field>
                                 <field name="submitButton"><default-field title="Delete"><submit type="danger" confirmation="Delete the selected contacts?"/></default-field></field>
                             </form-single></action>

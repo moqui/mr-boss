@@ -123,6 +123,9 @@ Read mr-moqui's [AGENTS.md](https://github.com/moqui/mr-moqui/blob/master/AGENTS
 - [docs/security/Attack-Surface-Apps-BOSS.md](docs/security/Attack-Surface-Apps-BOSS.md) is the security map of the
   apps and the Mantle services staff reach, part of mr-moqui's
   [attack surface](https://github.com/moqui/mr-moqui/blob/master/docs/security/Attack-Surface.md).
+- `hemp/` has the designs of the screens as built, as a [HEMP set](https://github.com/moqui/mr-moqui/blob/master/docs/tools/Dev-AIDE.md), linked to the
+  business stories in mr-mantle's `hemp/`; check it with `moqui check --hemp runtime/components/addon/mr-boss`, and find
+  the designs of a file with `moqui refs <file> --hemp`.
 - `screen/<App>/`, `service/`, `entity/` and `data/` are the apps; `skill/` has the Assist skills and `report/` the
   datasets, dashboards, reports and alerts Insights loads.
 - Tests are in two suites, described in [test/README.md](test/README.md):

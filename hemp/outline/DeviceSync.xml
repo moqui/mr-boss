@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Sync" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Calendars, tasks, contacts and files in the apps that phones and computers have already.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Settings/Sync.xml"/>
+    <section id="sirp9" title="Sync">
+        <element id="e08vb" kind="form" label="New app password">
+            <interaction>the device it is for, and what it may read and change</interaction>
+            <response>the password is shown once</response>
+            <link type="designs" ref="framework:story/SignIn#a3ehx"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Sync.xml#NewAppPassword"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Sync.xml#createAppPassword:any"/>
+        </element>
+        <element id="ete2v" kind="table" label="Devices">
+            <shows>each device with when it last came for something</shows>
+            <interaction>its password revoked, if the device is lost</interaction>
+            <link type="designs" ref="framework:story/SignIn#a3ehx"/>
+            <link type="designs" ref="framework:story/SignIn#anb06"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Sync.xml#Devices"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Sync.xml#revokeAppPassword:any"/>
+        </element>
+        <element id="efmzb" kind="table" label="Addresses, What syncs">
+            <link type="designs" ref="framework:story/FilesAndPages#avosv"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Sync.xml#Addresses"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Sync.xml#SyncCollections"/>
+        </element>
+        <element id="eft8p" kind="label" label="Set up a device">
+            <shows>for each kind of phone and computer, the steps with the user's own name and address filled in</shows>
+            <link type="designs" ref="framework:story/FilesAndPages#avosv"/>
+        </element>
+    </section>
+</screen-outline>

@@ -22,9 +22,11 @@ along with this software (see the LICENSE.md file). If not, see
     staff-editable draft. A missing cart and one outside the scope are "not available". Shop P8 (impl-commerce F108): a stuck
     placement's ResolvePlacement for a user with COMMERCE_PLACEMENT_RESOLVE (place again, or refund the kept payment and cancel
     the cart; ShopOperationsServices.resolve#StuckPlacement with an operation key and a reason). -->
+<!-- hemp: mr-boss:outline/StoreCarts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Cart" default-menu-include="false">
     <parameter name="orderId" required="true"/>
+    <!-- hemp: mr-boss:outline/StoreCarts#eeije -->
     <transition name="sendRecovery">
         <actions>
             <service-call name="mantle.order.StoreOperationsServices.send#CartRecovery" out-map="sent"
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Shop P8 (impl-commerce F108): a stuck placement retried, or its kept payment released or refunded and the cart cancelled
         (resolve#StuckPlacement: COMMERCE_PLACEMENT_RESOLVE, the store's scope, an operation key and a reason) -->
+    <!-- hemp: mr-boss:outline/StoreCarts#enu7k -->
     <transition name="resolvePlacement">
         <actions>
             <service-call name="mantle.order.ShopOperationsServices.resolve#StuckPlacement" out-map="resolvedOut"
@@ -106,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="ResolvePlacement" button-text="Resolve placement" icon="sym_o_build" width="560"
                                         title="Resolve the placement of cart ${orderId}" condition="commerce.capabilities?.placementResolve">
                                     <label type="p" text="Place again: the placement is tried once more as it was paid (an order changed after the payment is refused again). Refund: the payment is released, or refunded when it was captured, and the cart is cancelled; nothing changes unless the provider confirms."/>
+                                    <!-- hemp: mr-boss:outline/StoreCarts#enu7k -->
                                     <form-single name="ResolvePlacementForm" transition="resolvePlacement"
                                             map="{orderId:orderId, resolveAction:'retry', operationKey:'resolve-' + ec.user.randomString(24)}">
                                         <field name="orderId"><default-field><hidden/></default-field></field>
@@ -135,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Cart summary · ${lines.length}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StoreCarts#e5de3 -->
                         <form-list name="CartSummary" list="lines" skip-form="true" paginate="false">
                             <field name="orderItemSeqId"><default-field title="#"><display/></default-field></field>
                             <field name="description">
@@ -183,6 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label type="p" style="text-negative" text="${rec?.preview?.problem}" condition="rec?.preview?.problem"/>
                                     <label type="p" style="text-caption m-muted"
                                             text="The link in the message is made when it is sent and works once, for the customer's own signed-in account. Nothing in the cart changes."/>
+                                    <!-- hemp: mr-boss:outline/StoreCarts#eeije -->
                                     <form-single name="RecoverCartForm" transition="sendRecovery"
                                             map="{orderId:orderId, orderRevision:rec?.orderRevision, operationKey:'recover-' + ec.user.randomString(24)}">
                                         <field name="orderId"><default-field><hidden/></default-field></field>
@@ -201,6 +207,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" style="m-muted q-mb-none" condition="rec &amp;&amp; !sends.length" text="No recovery sent."/>
                             </box-body>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/StoreCarts#eeije -->
                                 <form-list name="RecoveryHistory" list="sends" skip-form="true" paginate="false">
                                     <field name="createdText"><default-field title="Queued"><display/></default-field></field>
                                     <field name="toText"><default-field title="To"><display/></default-field></field>

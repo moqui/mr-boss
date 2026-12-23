@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     find#PartyCommunicationEvents with the customer audience, else those on the cases the user sees. LogCall
     (template/CustomerServiceCallLog.xml, mantle.request.SupportCaseServices.log#CaseCall after the case's check). A
     recording plays only through Comms, for its owner; linking a case makes none public. -->
+<!-- hemp: mr-boss:outline/ChannelSessions -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Channel sessions" default-menu-index="3">
     <parameter name="customerPartyId"/>
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <transition-include name="caseChoices" location="component://mr-boss/template/CustomerServiceCaseDetail.xml"/>
     <transition-include name="logCaseCall" location="component://mr-boss/template/CustomerServiceCallLog.xml"/>
+    <!-- hemp: mr-boss:outline/ChannelSessions#e1vq0 -->
     <transition name="findSessions">
         <default-response url=".">
             <parameter name="customerPartyId"/>
@@ -84,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body>
+                <!-- hemp: mr-boss:outline/ChannelSessions#e1vq0 -->
                 <form-single name="SessionFind" transition="findSessions"
                         map="{customerPartyId:customerPartyId, channel:channel, agentPartyId:agentPartyId, sessionDate_period:sessionDate_period,
                             sessionDate_poffset:sessionDate_poffset, sessionDate_pdate:sessionDate_pdate, sessionDate_from:sessionDate_from,
@@ -127,6 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" text="${findError}" condition="findError"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/ChannelSessions#e1vq0 -->
                 <form-list name="SessionList" list="sessions" skip-form="true" paginate="false">
                     <field name="timeText">
                         <default-field title="When">

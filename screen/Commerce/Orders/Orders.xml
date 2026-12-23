@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     placed date, status, total, computed payment state, fulfillment and its badges (a hold, a Payment hold, a cancellation
     request). A row opens the shared OrderDetail; a stuck Shop placement (Attention: placement waiting, impl-shop F85) is still
     an open order with its payment kept and opens CartDetail. -->
+<!-- hemp: mr-boss:outline/StoreOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Orders" default-menu-index="1">
     <parameter name="productStoreId"/>
@@ -53,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col"><label text="Orders" type="h5"/></container>
         </container>
+        <!-- hemp: mr-boss:outline/StoreOrders#eizfg -->
         <form-single name="OrderFind" transition="." map="findValues">
             <field name="customerPartyId"><default-field><hidden/></default-field></field>
             <field name="productStoreId">
@@ -110,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                 text="Only the newest matching orders are shown: narrow the store or the dates to see the rest."/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StoreOrders#eizfg -->
                 <form-list name="OrderList" list="orders" skip-form="true">
                     <field name="orderId">
                         <default-field title="Order">

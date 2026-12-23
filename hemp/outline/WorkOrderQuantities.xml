@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Work order quantities" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What was made and what was lost. Everything planned must be accounted for before the order can be
+        completed.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/OutputLabels.xml"/>
+    <section id="snnlt" title="Work order quantities">
+        <element id="e3dwz" kind="table" label="Output plan">
+            <shows>planned, good, held, lost, scrapped, reworked and remaining; what was used of each material; and
+                each record behind it</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ab4bj"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#OutputPlan"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#MaterialQuantities"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#QuantityEvents"/>
+        </element>
+        <element id="er6jq" kind="form" label="Record quantities">
+            <interaction>how much is good, waits for inspection, was lost, scrapped or needs rework, with a reason
+                for the losses</interaction>
+            <response>good output is in stock at once, unless it must be inspected; that, and what is recorded as
+                waiting, is in quarantine until it is decided on; more than the order allows waits for a supervisor; for
+                operators, who also need the right to issue stock to bring output in</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ab4bj"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#alshp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#Reconcile"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#recordQuantity:any"/>
+        </element>
+        <element id="ekkul" kind="form" label="Record loss">
+            <interaction>a component spoiled, output spoiled, a loss of the process or units for rework, with its
+                reason</interaction>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ab4bj"/>
+            <link type="target" ref="outline/ProductionLosses"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#RecordLoss"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#RunLosses"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#recordLoss:any"/>
+        </element>
+        <element id="efacw" kind="form" label="Change quantity">
+            <response>never below what is made and lost already; the materials change with it, but not below what
+                was issued; for planners</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#av2p0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#ChangeQuantity"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#changeQuantity:any"/>
+        </element>
+        <element id="eu4j4" kind="table" label="Waiting for your approval">
+            <shows>losses above the limit of their reason, and more output than planned</shows>
+            <response>decided by a supervisor other than who reported it, unless the settings allow their own</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#abg8l"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#Decisions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#decide:any"/>
+        </element>
+        <element id="e7ude" kind="form" label="Complete">
+            <shows>what is not accounted for yet</shows>
+            <interaction>the rest written off as a loss, a difference in material accepted, or operations nobody
+                reported closed; each only if ticked</interaction>
+            <response>refused while stock is held, a loss waits for approval, an inspection is open or an operation
+                runs; for supervisors</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#adu0s"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#Complete"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Quantities.xml#completeRun:any"/>
+        </element>
+        <element id="eaafl" kind="link" label="Backorder remainder">
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq"/>
+            <link type="target" ref="outline/SplitWorkOrder"/>
+        </element>
+        <element id="e676e" kind="link" label="Labels">
+            <shows>labels with a barcode for what was made; what is held says so</shows>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+        </element>
+    </section>
+</screen-outline>

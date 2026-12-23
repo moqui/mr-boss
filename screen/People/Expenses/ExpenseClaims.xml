@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     they work on, the day and the purpose, made by mantle.account.InvoiceServices.create#ProjectExpenseInvoice with expenseClaim; a
     holder of PEOPLE_EXPENSE_MANAGE (HR) chooses an employer and an employee to claim for. The claim opens to add its expenses. Every People user's and a
     self-service employee's (the expenses area's own grant, BOSS_PPL_EXPENSES); what each reads and may make is Mantle's check. -->
+<!-- hemp: mr-boss:outline/ExpenseClaims -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Expense claims" default-menu-index="1" menu-image="sym_o_receipt_long" menu-image-type="icon">
     <parameter name="show"/>
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="newClaim"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the claim made: the claimant's own (their employment), or one for an employee under PEOPLE_EXPENSE_MANAGE; Mantle checks who and where -->
+    <!-- hemp: mr-boss:outline/ExpenseClaims#e0qu1 -->
     <transition name="createClaim">
         <actions>
             <script><![CDATA[
@@ -104,6 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="New claim"/>
                     <box-toolbar><link url="." text="Close" icon="sym_o_close" link-type="anchor"/></box-toolbar>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ExpenseClaims#e0qu1 -->
                         <form-single name="NewClaim" transition="createClaim" map="newValues">
                             <field name="ncOrganizationPartyId" hide="!hrEditor">
                                 <default-field title="Employer" tooltip="HR: the employer of the employee you claim for">
@@ -155,6 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
 
+        <!-- hemp: mr-boss:outline/ExpenseClaims#e0qu1 -->
         <form-single name="FindClaims" transition="." map="findValues">
             <field name="show">
                 <default-field title="Show">
@@ -194,6 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="ClaimListSection" condition="claims.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ExpenseClaims#e0qu1 -->
                         <form-list name="ClaimList" list="claims" skip-form="true" paginate="true">
                             <field name="invoiceId">
                                 <default-field title="Claim">

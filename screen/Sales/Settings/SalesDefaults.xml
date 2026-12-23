@@ -25,11 +25,13 @@ along with this software (see the LICENSE.md file). If not, see
     quote's or order's part ships from (a warehouse, store or plant of the organization; changeable on the order); the approval
     setting and the net-terms option join this form with the phase that reads them.
     SALES_CONFIGURE, which Mantle checks with the organization. -->
+<!-- hemp: mr-boss:outline/SalesSetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Defaults" default-menu-index="7"
         default-menu-include="ec.user.hasPermission('SALES_CONFIGURE')">
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
+    <!-- hemp: mr-boss:outline/SalesSetup#eagdf -->
     <transition name="publishDefaults">
         <actions>
             <!-- P13: one currency's acceptance threshold replaced (empty: removed), the policy's other currencies' kept -->
@@ -61,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."><parameter name="organizationPartyId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/SalesSetup#euqcs -->
     <transition name="setCommercialRevision">
         <actions>
             <service-call name="mantle.order.SalesApprovalServices.store#SalesCommercialRevision"
@@ -118,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="row items-center q-gutter-xs m-record-actions">
                 <container-dialog id="PublishDefaultsDialog" button-text="Publish new defaults" icon="sym_o_publish" type="primary" width="640"
                         title="Publish new Sales defaults" condition="policyFound">
+                    <!-- hemp: mr-boss:outline/SalesSetup#eagdf -->
                     <form-single name="PublishDefaults" transition="publishDefaults" map="publishValues">
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="revision"><default-field><hidden/></default-field></field>
@@ -201,6 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/SalesSetup#emnud -->
         <form-single name="DefaultsFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -221,6 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="In effect"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SalesSetup#emnud -->
                                 <form-list name="DefaultsInEffect" list="policyRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="label"><default-field><label text="${label}" type="span" style="m-muted text-no-wrap"/></default-field></field>
                                     <field name="value"><default-field><display/></default-field></field>
@@ -236,6 +242,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="CommercialRevisionDialog" button-text="${found?.commercialRevisionOnly ? 'Turn off' : 'Turn on'}"
                                         icon="sym_o_toggle_on" type="default" width="520" title="Change the commercial revision">
+                                    <!-- hemp: mr-boss:outline/SalesSetup#euqcs -->
                                     <form-single name="CommercialRevision" transition="setCommercialRevision" map="revisionValues">
                                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                         <field name="commercialRevisionOnly"><default-field><hidden/></default-field></field>
@@ -258,6 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box condition="policyFound &amp;&amp; versionRows.length">
             <box-header title="Scheduled and earlier · ${versionRows.length}"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SalesSetup#emnud -->
                 <form-list name="DefaultsVersions" list="versionRows" skip-form="true" paginate="false">
                     <field name="fromText"><default-field title="From"><display/></default-field></field>
                     <field name="thruText"><default-field title="Until"><display/></default-field></field>

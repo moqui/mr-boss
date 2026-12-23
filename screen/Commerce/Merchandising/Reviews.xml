@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     public reply (Reply: reply#Review, or its withdrawal). The store is checked by ironstone.commerce.ContextServices.check#Record,
     and each service checks the permission and the store's organization again. A review's text is the customer's: no editor
     changes it. -->
+<!-- hemp: mr-boss:outline/ProductReviews -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Reviews" default-menu-index="5">
     <parameter name="productStoreId"/>
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <transition-include name="catalogChoices" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- the selected rows (productReviewId@revision) or one review, approved or deleted: a message per review -->
+    <!-- hemp: mr-boss:outline/ProductReviews#epbl0 -->
     <transition name="moderate">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.moderate#Review" out-map="decided"
@@ -51,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductReviews#ew22i -->
     <transition name="reply">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.reply#Review"
@@ -64,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a review's photo for staff, in any state of the review -->
+    <!-- hemp: mr-boss:outline/ProductReviews#e28d3 -->
     <transition name="reviewImage" read-only="true">
         <parameter name="productReviewId"/>
         <parameter name="imageSeqId"/>
@@ -115,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col"><label text="Reviews" type="h5"/></container>
         </container>
+        <!-- hemp: mr-boss:outline/ProductReviews#e28d3 -->
         <form-single name="ReviewFind" transition="." map="findValues">
             <field name="productStoreId">
                 <default-field title="Store">
@@ -174,10 +179,12 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProductReviews#e28d3 -->
                         <form-list name="Reviews" list="reviews" skip-form="true" select-columns="true">
                             <row-selection id-field="selectionKey" parameter="selectionKeys" list-mode="true" condition="can.merchandise">
                                 <action>
                                     <dialog button-text="Approve or delete" title="Decide the selected reviews"/>
+                                    <!-- hemp: mr-boss:outline/ProductReviews#epbl0 -->
                                     <form-single name="SelectedDecision" transition="moderate">
                                         <field name="decision">
                                             <default-field title="Decision">

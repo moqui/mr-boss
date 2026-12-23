@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductCosts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Standard costs" default-menu-include="false">
     <parameter name="appRoot"/>
     <parameter name="productId"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
+    <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
     <transition name="store">
         <actions>
             <service-call name="ironstone.products.CostServices.store#StandardCost" in-map="Object.assign({},context,{productStandardCostId:null})" out-map="saved"/>
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
     <transition name="component">
         <actions>
             <service-call name="ironstone.products.CostServices.store#CostComponent" in-map="context" out-map="saved"/>
@@ -55,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
     <transition name="clone">
         <actions>
             <service-call name="ironstone.products.CostServices.clone#StandardCost" in-map="context" out-map="saved"/>
@@ -67,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductCosts#eyxl4 -->
     <transition name="approve">
         <actions>
             <service-call name="ironstone.products.CostServices.approve#StandardCost" in-map="context" out-map="saved"/>
@@ -78,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductCosts#eyxl4 -->
     <transition name="approvedPdf" read-only="true">
         <actions>
             <service-call name="mantle.product.CostServices.get#ProductStandardCost" in-map="{productStandardCostId:productStandardCostId}" out-map="pdfCost"/>
@@ -85,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductCosts#eyxl4 -->
     <transition name="estimatePrint" read-only="true">
         <actions>
             <service-call name="ironstone.products.CostServices.get#CostPrint" in-map="context" out-map="printed"/>
@@ -103,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="${costMessage || &quot;&quot;}" type="p"/>
         <section name="CostAccess" condition="costAccess.read">
             <widgets>
+                <!-- hemp: mr-boss:outline/ProductCosts#eyda8 -->
                 <form-single name="StandardCostFind" transition=".">
                     <field name="productId" from="productId || null">
                         <default-field title="Product ID">
@@ -151,6 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="${sharedLinks['Prices/CostRollup']}" text="Roll up estimate" link-type="anchor-button" condition="costAccess.edit" parameter-map="{productId:productId,organizationPartyId:organizationPartyId,facilityId:facilityId}"/>
                 <link url="${sharedLinks['Prices/CostHistory']}" text="Cost history" link-type="anchor-button" parameter-map="{productId:productId,organizationPartyId:organizationPartyId,facilityId:facilityId}"/>
                 <container-dialog id="NewStandardCostDialog" button-text="New draft" title="New standard estimate" condition="costAccess.edit" width="640">
+                    <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
                     <form-single name="NewStandardCost" transition="store" map="costDraft">
                         <field name="productId" from="productId || null">
                             <default-field title="Product ID">
@@ -200,6 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </field>
                     </form-single>
                 </container-dialog>
+                <!-- hemp: mr-boss:outline/ProductCosts#eyda8 -->
                 <form-list name="StandardCosts" list="standardCostRows" skip-form="true" paginate="false" show-csv-button="true">
                     <field name="productId">
                         <default-field title="Product">
@@ -280,6 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <widgets>
                         <label text="Estimate ${standardCost.productStandardCostId} · ${standardCost.statusId == 'PscApproved' ? 'Approved' : 'Draft'}" type="h6"/>
                         <label text="${standardCost.changeReason || &quot;&quot;}" type="p"/>
+                        <!-- hemp: mr-boss:outline/ProductCosts#eyda8 -->
                         <form-list name="StandardCostComponents" list="componentRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="componentTypeText">
                                 <default-field title="Type">
@@ -347,6 +358,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </columns>
                         </form-list>
                         <container-dialog id="ComponentDialog" button-text="Add or edit component" title="Manual estimate component" condition="costAccess.edit &amp;&amp; standardCost.statusId === 'PscDraft' &amp;&amp; !standardCost.calculationId" width="640">
+                            <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
                             <form-single name="StandardCostComponent" transition="component" map="componentDraft">
                                 <field name="productStandardCostId" from="standardCost.productStandardCostId">
                                     <default-field>
@@ -406,6 +418,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="ApproveCostDialog" button-text="Approve estimate" title="Approve standard estimate" condition="costAccess.approve &amp;&amp; standardCost.statusId === 'PscDraft'" width="640">
                             <label text="Approval freezes this estimate and stores its PDF. Stock values and the ledger remain unchanged." type="p"/>
+                            <!-- hemp: mr-boss:outline/ProductCosts#eyxl4 -->
                             <form-single name="ApproveStandardCost" transition="approve">
                                 <field name="productStandardCostId" from="standardCost.productStandardCostId">
                                     <default-field>
@@ -440,6 +453,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container-dialog>
                         <container-dialog id="CloneCostDialog" button-text="Clone estimate" title="Clone as a new draft" condition="costAccess.edit" width="640">
+                            <!-- hemp: mr-boss:outline/ProductCosts#eetde -->
                             <form-single name="CloneStandardCost" transition="clone">
                                 <field name="productStandardCostId" from="standardCost.productStandardCostId">
                                     <default-field>
@@ -468,6 +482,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="${sharedLinks['InventoryValuation']}" text="Request revaluation" link-type="anchor-button" condition="costAccess.glPost &amp;&amp; standardCost.statusId === 'PscApproved'" parameter-map="{productStandardCostId:standardCost.productStandardCostId,productId:standardCost.productId,organizationPartyId:standardCost.organizationPartyId,facilityId:standardCost.facilityId}"/>
                         <section name="StandardCostFindingsAvailable" condition="(findings).length &gt; 0">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ProductCosts#eyda8 -->
                                 <form-list name="StandardCostFindings" list="findings" skip-form="true" paginate="false" show-csv-button="true">
                                     <field name="recordId">
                                         <default-field title="Input">

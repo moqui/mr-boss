@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Containers" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Pallets, totes and boxes that keep stock together. Creating, filling, emptying and moving them is
+        for people who may move stock.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/Containers.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml"/>
+    <section id="s9yk8" title="Containers">
+        <element id="es29z" kind="table" label="Containers">
+            <shows>each with its type, where it is and how many assets are in it</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ali56"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Containers.xml#ContainerList"/>
+        </element>
+        <element id="ej3aq" kind="form" label="New container">
+            <interaction>a facility and location, a type and a number</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ali56"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Containers.xml#NewContainer"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Containers.xml#createContainer:any"/>
+        </element>
+        <element id="e6rea" kind="link" label="Container labels">
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6"/>
+            <link type="target" ref="outline/WarehouseFacilities"/>
+        </element>
+        <element id="e183q" kind="form" label="Put stock in">
+            <interaction>stock scanned, all of it or a part</interaction>
+            <response>only stock at the same location goes in; it is not moved by that</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ali56"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#AddOrRemoveAsset"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#attachAsset:any"/>
+        </element>
+        <element id="e08fr" kind="table" label="Contents">
+            <shows>what is in it, with lot, owner and status</shows>
+            <interaction>one of them taken out</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ali56"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#ContainerContents"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#detachAsset:any"/>
+        </element>
+        <element id="evgdn" kind="form" label="Move container">
+            <response>all that is in it moves with it, or nothing does</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#MoveContainer"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/ContainerDetail.xml#moveContainer:any"/>
+        </element>
+    </section>
+</screen-outline>

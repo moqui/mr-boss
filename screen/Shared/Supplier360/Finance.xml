@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.party.SupplierServices.get#SupplierFinance for a finance reader (PAYABLE_VIEW or ACCOUNTING_VIEW), read only:
     the payment methods masked (treasury's), the identifications and the tax registrations, each only as Mantle answers them
     for the user. Finance edits them in Accounting's Supplier360. -->
+<!-- hemp: mr-boss:outline/SupplierRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Payment details" default-menu-index="7">
     <condition>
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Payment methods"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierRecord#ep22q -->
                         <form-list name="SupplierPaymentMethods" list="paymentMethods" skip-form="true" paginate="false">
                             <field name="description">
                                 <default-field title="Method">
@@ -60,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Identifications and tax registrations"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierRecord#ep22q -->
                         <form-list name="SupplierIdentifications" list="identifications" skip-form="true" paginate="false">
                             <field name="partyIdTypeEnumId">
                                 <default-field title="Type">
@@ -76,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <column><field-ref name="valueText"/></column>
                             </columns>
                         </form-list>
+                        <!-- hemp: mr-boss:outline/SupplierRecord#ep22q -->
                         <form-list name="SupplierTaxRegistrations" list="taxRegistrations" skip-form="true" paginate="false">
                             <field name="taxAuthorityId">
                                 <default-field title="Tax authority">

@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     billed by currency). New order for a holder of SALES_ORDER_EDIT (create#SalesOrder checks the organization, customer, opportunity
     and store); OrderBatch on the rows' selection approves or closes remainders, each order on its own through Mantle's guarded verbs
     (apply#SalesOrderBatch: approve#Order's credit check runs for each). -->
+<!-- hemp: mr-boss:outline/SalesOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Orders" default-menu-index="1">
     <parameter name="text"/>
@@ -83,10 +84,12 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <label text="Pre-approval warnings tell the person approving; they do not refuse the approval. Each order is approved on its own, with its credit check."
                         type="p" style="text-caption m-muted" condition="showAwaitingNote"/>
+                <!-- hemp: mr-boss:outline/SalesOrders#ej4r2 -->
                 <form-list name="OrderList" list="orderList" skip-form="true" paginate="true" header-dialog="true" saved-finds="true" select-columns="true">
                     <!-- OrderBatch (design §6): each order on its own; one refused (changed, not yours, on hold) is named -->
                     <row-selection id-field="selectionKey" parameter="selectedKeys" list-mode="true" condition="approver || can.orderEdit">
                         <action>
+                            <!-- hemp: mr-boss:outline/SalesOrders#e1za6 -->
                             <form-single name="OrderBatchApprove" transition="applyOrderBatch">
                                 <field name="batch" from="'approve'"><default-field><hidden/></default-field></field>
                                 <field name="submitButton">
@@ -98,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </action>
                         <action>
+                            <!-- hemp: mr-boss:outline/SalesOrders#e1za6 -->
                             <form-single name="OrderBatchClose" transition="applyOrderBatch">
                                 <field name="batch" from="'close'"><default-field><hidden/></default-field></field>
                                 <field name="submitButton">

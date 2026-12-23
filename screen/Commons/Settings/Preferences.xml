@@ -23,10 +23,12 @@ along with this software (see the LICENSE.md file). If not, see
     pictures in mail show at once, threads or messages, the default account, where the signature goes and the two phone
     swipe actions (org.moqui.comms.MailSettingsServices.set#MailDefaults, the preferences the Inbox and Compose read). Sound
     defaults come later. -->
+<!-- hemp: mr-boss:outline/Preferences -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Preferences" default-menu-index="2" server-static="qvt" menu-image="sym_o_tune" menu-image-type="icon">
 
     <!-- the page loads again, so the shell takes dark mode and the menu -->
+    <!-- hemp: mr-boss:outline/Preferences#e8se1 -->
     <transition name="saveAppearance">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.CommonsServices.set#Appearance').parameters({darkMode: darkMode, leftOpen: leftOpen,
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <conditional-response condition="!appearanceJson" url="."/>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Preferences#eezo8 -->
     <transition name="saveCalendarDefaults">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.set#CalendarDefaults" out-map="calendarOut" in-map="{view:view, weekStart:weekStart, workStart:workStart,
@@ -56,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Preferences#eqgk5 -->
     <transition name="saveMailDefaults">
         <service-call name="org.moqui.comms.MailSettingsServices.set#MailDefaults" in-map="{readingPane:readingPane, archiveOpensNext:(archiveOpensNext == 'Y' ? 'Y' : 'N'),
                 markReadSeconds:markReadSeconds, undoSeconds:undoSeconds, remoteImages:(remoteImages == 'always' ? 'always' : 'ask'),
@@ -65,11 +69,13 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Preferences#eaide -->
     <transition name="setKey">
         <service-call name="ironstone.commons.CommonsServices.set#KeymapOverride" in-map="{scope:scope, id:id, keys:keys, defaultKeys:defaultKeys}"/>
         <actions><message type="success">Saved; the keys apply when the next page loads</message></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Preferences#eaide -->
     <transition name="resetKey">
         <service-call name="ironstone.commons.CommonsServices.set#KeymapOverride" in-map="{scope:scope, id:id, keys:''}"/>
         <default-response url="."/>
@@ -117,6 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-row>
             <row-col lg="5" md="6">
                 <container-box><box-header title="Appearance"/><box-body>
+                    <!-- hemp: mr-boss:outline/Preferences#e8se1 -->
                     <form-single name="Appearance" transition="saveAppearance" map="appearance">
                         <field name="appearanceUiPrefix"><default-field><hidden/></default-field></field>
                         <field name="darkMode"><default-field title="Theme"><check><option key="Y" text="Dark mode"/></check></default-field></field>
@@ -130,6 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label type="p" text="Dark mode, the menu and density apply when saved; the app to start in applies the next time you open the apps. For the color scheme, fonts, text sizes and the rest, open Appearance in the account menu." style="text-caption m-muted q-mb-none"/>
                 </box-body></container-box>
                 <container-box><box-header title="Calendar"/><box-body>
+                    <!-- hemp: mr-boss:outline/Preferences#eezo8 -->
                     <form-single name="CalendarDefaults" transition="saveCalendarDefaults" map="calendarDefaults">
                         <field name="view"><default-field title="Opens in"><drop-down>
                             <option key="day" text="Day"/><option key="workweek" text="Work week"/><option key="week" text="Week"/><option key="month" text="Month"/>
@@ -172,6 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label type="p" text="Your time zone is on your Account; the calendar shows every time in it, and an event that is local to another zone (its room's, its organizer's) its time there too." style="text-caption m-muted q-mb-none q-mt-sm"/>
                 </box-body></container-box>
                 <container-box><box-header title="Mail"/><box-body>
+                    <!-- hemp: mr-boss:outline/Preferences#eqgk5 -->
                     <form-single name="MailDefaults" transition="saveMailDefaults" map="mailDefaultsOut.mailDefaults">
                         <field name="readingPane"><default-field title="Reading pane"><radio>
                             <option key="right" text="On the right"/><option key="bottom" text="Below the list"/><option key="off" text="Off: open a message on its own"/></radio></default-field></field>
@@ -212,6 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
             <row-col lg="7" md="6">
                 <container-box><box-header title="Keyboard shortcuts"/><box-body-nopad>
                     <label type="p" text="Keys like Mod+K (Ctrl, or Cmd on a Mac), Ctrl+Shift+A, ? or a chord such as g c. A changed key applies when the next page loads; ? shows the keys on now." style="text-caption m-muted q-pa-sm q-mb-none"/>
+                    <!-- hemp: mr-boss:outline/Preferences#eaide -->
                     <form-list name="Keymap" list="keyRows" transition="setKey" paginate="false">
                         <field name="scope"><default-field><hidden/></default-field></field>
                         <field name="id"><default-field><hidden/></default-field></field>

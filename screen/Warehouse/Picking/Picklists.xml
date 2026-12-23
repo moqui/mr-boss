@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     (ironstone.warehouse.PickingServices.get#Picklists); NewPicklist, a manual load for the pick supervisor
     (mantle.work.ShipmentWorkServices.store#ShipmentLoad), and Create picklists, the wave of CreatePicklists. Selecting a
     wave reserves nothing; the board and calendar read. -->
+<!-- hemp: mr-boss:outline/Picklists -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Picklists" default-menu-index="1">
     <parameter name="facilityId"/>
@@ -48,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-dialog id="NewPicklistDialog" disable-condition="!warehouse.capabilities.loadEdit"
                     disable-message="Needs shipping and picking access, which an administrator can grant." button-text="New picklist"
                     icon="sym_o_add" title="New manual picklist" width="560">
+                <!-- hemp: mr-boss:outline/Picklists#e5fol -->
                 <form-single name="NewPicklist" transition="storeLoad"
                         map="{loadFacilityId:newLoadFacilityId, estimatedStartDate:ec.user.nowTimestamp}">
                     <field name="loadFacilityId">
@@ -91,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Picklists"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/Picklists#ei5zu -->
                 <form-list name="PicklistList" list="picklistRows" skip-form="true" paginate="true" header-dialog="true"
                         select-columns="true">
                     <field name="text">

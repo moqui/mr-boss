@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Returns to suppliers" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What goes back to a supplier. The warehouse ships it, and Accounting settles the credit.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Returns.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Returns/SupplierReturns.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Returns/ReturnAuthorization.xml"/>
+    <link type="code" file="template/PurchasingReturnDetail.xml"/>
+    <section id="s2gj8" title="Returns">
+        <element id="emfgh" kind="table" label="Supplier returns">
+            <shows>each return with its supplier, orders, what was sent and what was credited or replaced</shows>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Returns/SupplierReturns.xml#SupplierReturnList"/>
+        </element>
+        <element id="e4ttv" kind="form" label="New supplier return">
+            <interaction>the receipt and lot, the quantity, the reason, and whether a credit or a replacement is
+                asked for</interaction>
+            <response>no more than was accepted, is not sent back yet and is still there</response>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a3c16"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Returns/SupplierReturns.xml#NewSupplierReturn"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Returns/SupplierReturns.xml#newSupplierReturn:any"/>
+        </element>
+    </section>
+    <section id="s6269" title="Return">
+        <element id="efgxt" kind="table" label="Eligible receipts, Items">
+            <shows>each item with what was authorized, sent, credited and replaced</shows>
+            <interaction>another receipt of the supplier added</interaction>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a3c16"/>
+            <link type="target" ref="outline/ReturnRecord"/>
+        </element>
+        <element id="emm6h" kind="form" label="Authorize, Record RMA">
+            <interaction>the supplier's return number, now or later; or the return cancelled</interaction>
+            <response>a shipment for the warehouse is made</response>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#afhmo"/>
+        </element>
+        <element id="ecr53" kind="form" label="Replace">
+            <response>an order without a price is made for the replacement, with the receipt it is expected
+                on</response>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a95p9"/>
+        </element>
+        <element id="e2rrt" kind="table" label="Print authorization">
+            <shows>the paper for the supplier, with both return numbers, the items, lots and reasons</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#afhmo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Returns/ReturnAuthorization.xml#AuthorizationLines"/>
+        </element>
+        <element id="ea8et" kind="label" label="Credit">
+            <shows>what Accounting credited for it; amounts only for who may see them</shows>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a7w4x"/>
+        </element>
+    </section>
+</screen-outline>

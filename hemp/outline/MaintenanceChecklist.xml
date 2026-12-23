@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Procedure of a work order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The steps the work took over from its procedure. On a phone the next step comes first. Steps are
+        done while the work is in progress.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Procedure.xml"/>
+    <link type="code" file="template/MaintenanceChecklistParts.xml"/>
+    <section id="sq556" title="Procedure of a work order">
+        <element id="ekfm5" kind="form" label="Next">
+            <shows>the instruction of the step, what it asks for, and the limits of a reading</shows>
+            <interaction>done, passed or failed, or a reading; with a note, a picture or file, or a voice
+                note</interaction>
+            <response>a result outside the limits, or without the evidence it needs, is recorded and the step stays
+                open. A voice note is written down too, if the organization wants that. For the assigned technician and
+                supervisors</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4cd"/>
+            <link type="designs" ref="story/DispatchMaintenance#ae79y"/>
+            <field id="fxv55" label="Evidence required">
+                <link type="maps" artifact="field:mantle.work.effort.WorkEffortStepPolicy.evidenceRequired"/>
+            </field>
+        </element>
+        <element id="esvi0" kind="table" label="Checklist">
+            <shows>each step with its state, what it waits for, its result and who recorded it; and every check,
+                also those that failed</shows>
+            <interaction>a result corrected, with the reason</interaction>
+            <response>the earlier result is kept</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4cd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Procedure.xml#CheckRows"/>
+        </element>
+        <element id="enj97" kind="form" label="Skip">
+            <interaction>the reason</interaction>
+            <response>only a step that is not required</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4cd"/>
+        </element>
+        <element id="eh193" kind="form" label="Waive">
+            <interaction>the reason</interaction>
+            <response>only a supervisor, and only a step whose procedure allows it; a check that failed stays on
+                record</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#a7alp"/>
+            <field id="f0i1w" label="A supervisor may waive it">
+                <link type="maps" artifact="field:mantle.work.effort.WorkEffortStepPolicy.waiverAllowed"/>
+            </field>
+        </element>
+        <element id="eawwn" kind="form" label="Amend">
+            <shows>before that, which finished steps would be open again</shows>
+            <interaction>a step changed or added, or one that was not started removed, with the reason</interaction>
+            <response>only a supervisor; the procedure itself stays as it is</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#a7alp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Procedure.xml#AmendExecutionForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Procedure.xml#AmendConfirmForm"/>
+        </element>
+        <element id="e67th" kind="link" label="Print checklist">
+            <shows>the finished checklist with its exceptions; once the work is closed, as it was then</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+        </element>
+    </section>
+</screen-outline>

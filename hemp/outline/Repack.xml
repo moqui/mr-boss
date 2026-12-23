@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Repack stock" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Opening a pack into its single pieces, or packing pieces into whole packs. The packs a product
+        comes in are set with the product.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Transfers/Repack.xml"/>
+    <section id="soncb" title="Repack stock">
+        <element id="eqfmz" kind="form" label="Choose the stock">
+            <shows>the stock of the product, and how much of each is free</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#amt00"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#ScanSelect"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RepackSelect"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RepackSources"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#selectScan:any"/>
+        </element>
+        <element id="euygr" kind="form" label="Into, Quantity">
+            <interaction>what it becomes, and how much of it</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#amt00"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RepackTarget"/>
+        </element>
+        <element id="eeeci" kind="form" label="Before and after">
+            <shows>what leaves stock and what comes in, or why it cannot be done</shows>
+            <response>the new stock keeps the lot, the expiration date and the owner, and takes over the cost; both
+                happen or neither; for people who may move stock</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#amt00"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RepackConfirm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#repackStock:any"/>
+        </element>
+        <element id="efqhc" kind="table" label="Your recent repacks">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Repack.xml#RecentRepacks"/>
+        </element>
+    </section>
+</screen-outline>

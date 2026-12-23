@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     theirs or shared with their groups), each with its organization, what it was copied from and its version. A flow editor
     copies a map for one of their organizations (CopyMap; copy#Map records the source and its version), edits and retires
     their own; anyone makes a map the one Business flows opens for them. A template is never changed. -->
+<!-- hemp: mr-boss:outline/FlowMaps -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Maps" default-menu-index="2">
 
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="kind"/>
     <parameter name="text"/>
 
+    <!-- hemp: mr-boss:outline/FlowMaps#emez2 -->
     <transition name="copyMap" method="post">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.copy#Map" out-map="copied"
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <conditional-response url="../FlowMapEditor" condition="copied?.applied"><parameter name="definitionId"/></conditional-response>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FlowMaps#e7778 -->
     <transition name="setDefault" method="post">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.store#DefaultMap" in-map="{definitionId:defaultDefinitionId}" out-map="stored"/>
@@ -45,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FlowMaps#emez2 -->
     <transition name="deleteMap" method="post">
         <actions>
             <service-call name="ironstone.insights.FlowMapServices.delete#Map" out-map="deleted"
@@ -75,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="m-muted" text="A flow map explains a business flow step by step and links each step to its work. The suite's maps are templates${found?.canCopy ? '; copy one for your organization to make it yours' : ''}."/>
         <label text="Flow maps are shown to Insights readers." type="p" style="m-muted" condition="!insights.capabilities.view"/>
 
+        <!-- hemp: mr-boss:outline/FlowMaps#e95k7 -->
         <form-single name="MapFind" transition="." map="findValues">
             <field name="organizationPartyId"><default-field title="Organization">
                 <drop-down allow-empty="true"><list-options list="scopeOptions" key="${value}" text="${label}"/></drop-down>
@@ -91,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="No flow map matches." type="p" style="m-muted" condition="insights.capabilities.view &amp;&amp; !mapRows.length"/>
         <section name="MapListSection" condition="mapRows.length">
             <widgets>
+                <!-- hemp: mr-boss:outline/FlowMaps#e95k7 -->
                 <form-list name="MapList" list="mapRows" skip-form="true" paginate="false">
                     <field name="title"><default-field title="Map">
                         <link url="../FlowMap" text="${title}" link-type="anchor" parameter-map="{definitionId:definitionId}"/>
@@ -107,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="../FlowMapEditor" text="Edit" link-type="anchor" condition="canEdit" parameter-map="{definitionId:definitionId}"/>
                         <container-dialog id="CopyMap_${definitionId}" button-text="Copy" title="Copy ${title} for an organization" condition="canCopy">
                             <label type="p" style="m-muted" text="Your copy is yours to change. It records what it was copied from; a later change of this map leaves your copy as it is."/>
+                            <!-- hemp: mr-boss:outline/FlowMaps#emez2 -->
                             <form-single name="CopyMapForm" transition="copyMap">
                                 <field name="sourceDefinitionId"><default-field><hidden default-value="${definitionId}"/></default-field></field>
                                 <field name="sourceVersion"><default-field><hidden default-value="${version}"/></default-field></field>

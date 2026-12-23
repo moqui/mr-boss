@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Tracking links" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Addresses and codes that tell where visitors of a campaign came from. They lead only to a page of
+        the organization or to a site it has allowed.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Content/TrackingLinks.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Content/TrackingLinkDetail.xml"/>
+    <link type="code" file="template/MarketingTracking.xml"/>
+    <section id="sr2ca" title="Tracking links">
+        <element id="elg1g" kind="table" label="Links">
+            <shows>each link with its campaign, where it leads and whether it is in use</shows>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/TrackingLinks.xml#LinkFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/TrackingLinks.xml#LinkList"/>
+        </element>
+        <element id="egrqk" kind="form" label="New tracking link, Edit link">
+            <interaction>a landing page or an address, where the link is shown, from when until when, and where it
+                leads after that</interaction>
+            <response>only for a campaign that is open; after its end the link leads to the other address, or to a
+                page that says it is not available</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr"/>
+        </element>
+        <element id="e5zte" kind="label" label="Share">
+            <shows>the address and a QR code to download</shows>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr"/>
+        </element>
+        <element id="e5plj" kind="label" label="Observations">
+            <shows>for who reads the reports or writes campaigns: clicks, visits and visitors of the last 30 days,
+                with those of programs counted apart; no person is named</shows>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+        </element>
+    </section>
+</screen-outline>

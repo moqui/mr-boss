@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CustomerMoney -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Invoices and payments"
@@ -48,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Receivables aging"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/CustomerMoney#ehv0f -->
                                 <form-list name="CustomerAgingSummary"
                                         list="customerDetail.summaryRows"
                                         skip-form="true"
@@ -108,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Invoices"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/CustomerMoney#ehv0f -->
                         <form-list name="CustomerInvoices" list="customerDetail.invoices" skip-form="true" paginate="false">
                             <field name="invoiceId">
                                 <header-field title="Invoice"/>
@@ -161,6 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Payments"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/CustomerMoney#ehv0f -->
                         <form-list name="CustomerReceipts" list="customerDetail.payments" skip-form="true" paginate="false">
                             <field name="paymentId">
                                 <header-field title="Payment"/>

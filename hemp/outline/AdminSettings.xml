@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Settings of the suite" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The index of settings is open to everyone who uses BOSS, and lists for each only what they may
+        open. The settings of the instance are for those who look after settings.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Settings/SettingsHome.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Settings/InstanceSettings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Settings/Localization.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Settings/ReferenceData.xml"/>
+    <section id="szh60" title="Settings of the suite">
+        <element id="ejj0j" kind="link" label="Settings index">
+            <shows>where the settings of each app are</shows>
+            <link type="designs" ref="tools:story/ConfigureInstance#aypsx"/>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="target" ref="tools:outline/InstanceSettings"/>
+        </element>
+        <element id="ee436" kind="form" label="Instance">
+            <link type="designs" ref="tools:story/ConfigureInstance#aybed"/>
+            <link type="target" ref="tools:outline/InstanceSettings"/>
+        </element>
+        <element id="e5zb0" kind="form" label="Localization">
+            <shows>messages and labels; the texts of products are translated in Products</shows>
+            <link type="designs" ref="tools:story/ConfigureInstance#aai5g"/>
+            <link type="target" ref="tools:outline/InstanceSettings"/>
+        </element>
+        <element id="e1zr1" kind="table" label="Reference data">
+            <shows>for units, currencies, taxes, payment terms, types and statuses the app that looks after them and
+                who changes them there</shows>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/ReferenceData.xml#ReferenceFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/ReferenceData.xml#ReferenceOwners"/>
+        </element>
+    </section>
+</screen-outline>

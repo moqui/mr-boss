@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Quote" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The order's page as Sales shows it for a quote. The common parts are in the outline
+        Order.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Orders/QuoteSend.xml"/>
+    <link type="code" file="template/SalesOrderDetail.xml"/>
+    <link type="code" file="template/SalesQuotes.xml"/>
+    <section id="slycj" title="Write">
+        <element id="e8gh1" kind="table" label="Items">
+            <shows>each line with its price, where the price comes from, the calculated one beside another that was
+                entered, and the tax</shows>
+            <interaction>product and quantity; another price only with a reason; a charge for freight</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#a1gmc"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="target" ref="outline/PriceExplanation"/>
+        </element>
+        <element id="e48m3" kind="form" label="Terms">
+            <interaction>how long it holds, where it ships from and to, and the customer's reference</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+        </element>
+    </section>
+    <section id="sat1d" title="Approve">
+        <element id="eb1y6" kind="table" label="Approval">
+            <shows>each rule the quote meets, by what, who may decide, and what was decided</shows>
+            <interaction>Ask for approval; approved, or refused with a reason, by who the rule names, who did not
+                write the quote</interaction>
+            <response>an approval holds until lines or terms change</response>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#agw4g"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="target" ref="outline/QuoteApprovalRules"/>
+        </element>
+    </section>
+    <section id="sfcjm" title="Send">
+        <element id="esafc" kind="form" label="Send">
+            <shows>who it goes to, with their address</shows>
+            <interaction>from the organization's mail, or by the owner of the quote from their own, with a
+                message</interaction>
+            <response>this version of the quote is issued, and its document is kept as it was sent; sent again, it
+                goes only to those it did not reach</response>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#a6onj"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#alme6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/QuoteSend.xml#QuoteSendForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/QuoteSend.xml#QuoteSendRecipients"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Orders/QuoteSend.xml#sendQuote:any"/>
+        </element>
+        <element id="e0dz7" kind="table" label="Issues and responses">
+            <shows>every version that was issued, to whom it was sent, whether that failed, and what the customer
+                answered</shows>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#alme6"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+        </element>
+    </section>
+    <section id="svowx" title="Answer">
+        <element id="el01c" kind="form" label="Record acceptance, Record decline">
+            <interaction>who answered and when, their order number, and the mail or paper that shows it; or their
+                reason</interaction>
+            <response>accepted, it is placed as an order, by the same rules of credit and approval as any other;
+                declined, the quote is ended. One answer is recorded for a version, and only while it holds</response>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#ai66l"/>
+        </element>
+        <element id="eazj3" kind="form" label="Revise, Withdraw, Copy as a new quote">
+            <response>a revised quote can be changed again and needs its approvals again, and what was sent before
+                no longer stands; a withdrawn one is ended, with the reason; a copy is a draft of its own</response>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#a25gx"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#a353a"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#amfx4"/>
+        </element>
+        <element id="ea5yq" kind="table" label="History">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+        </element>
+    </section>
+</screen-outline>

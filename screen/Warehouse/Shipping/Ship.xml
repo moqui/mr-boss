@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     everything posted and offers Reprint); ManualCarrier records the tracking code and cost of a method with no gateway
     (record#ManualTracking); ShipConfirm names what blocks dispatch and ships (ship#OutgoingShipment). Requesting a label
     ships nothing. -->
+<!-- hemp: mr-boss:outline/ShipPackages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Ship" default-menu-index="3">
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="printLabels" location="component://mr-boss/template/WarehouseShipParts.xml"/>
     <transition-include name="reprintLabel" location="component://mr-boss/template/WarehouseShipParts.xml"/>
     <!-- a package's label PDF, for its preview: a read, which its View links open -->
+    <!-- hemp: mr-boss:outline/ShipPackages#eb0v0 -->
     <transition name="labelPdf" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.ShippingServices.get#LabelDocument" out-map="document"
@@ -92,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <label text="No packed shipment is waiting to ship here." type="p" style="q-pa-md m-muted"
                                         condition="!shipmentRows.length"/>
+                                <!-- hemp: mr-boss:outline/ShipPackages#evzyx -->
                                 <form-list name="ShipmentsToShip" list="shipmentRows" skip-form="true" paginate="false">
                                     <field name="shipmentId">
                                         <default-field title="Shipment">
@@ -137,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                             title="Ship shipment ${ship.shipment.shipmentId}" width="520" condition="ship.canShip">
                         <label type="p" text="${packageRows.length} package${packageRows.length == 1 ? '' : 's'} leave now with
                                 ${ship.segment?.carrierName || 'the carrier'}; the shipment cannot be changed after it ships."/>
+                        <!-- hemp: mr-boss:outline/ShipPackages#e8tch -->
                         <form-single name="ShipConfirm" transition="shipShipment"
                                 map="{shipmentId:ship.shipment.shipmentId, operationKey:'ship-' + pageKey}">
                             <field name="shipmentId">
@@ -182,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <section name="ValidateAddressShown" condition="ship.destination &amp;&amp; ship.gateway?.validates">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ShipPackages#evwyh -->
                                 <form-single name="ValidateAddress" transition="validateAddress"
                                         map="{shipmentId:ship.shipment.shipmentId, contactMechId:ship.destination?.contactMechId,
                                             shippingGatewayConfigId:ship.gateway?.shippingGatewayConfigId}">
@@ -227,6 +232,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="q-pa-md text-warning" condition="providerErrors.length"
                                 text="Not rated by ${providerErrors.map(row =&gt; row.provider + ' (' + row.reasonCode + ')')
                                     .join(', ')}"/>
+                        <!-- hemp: mr-boss:outline/ShipPackages#exwxl -->
                         <form-list name="RateOptions" list="rateRows" skip-form="true" paginate="false">
                             <field name="carrierName">
                                 <default-field title="Carrier">
@@ -258,6 +264,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <display text="${chosen ? 'Chosen' : ''}"/>
                                 </conditional-field>
                                 <default-field title="">
+                                    <!-- hemp: mr-boss:outline/ShipPackages#exwxl -->
                                     <form-single name="BuyRate" transition="requestLabels"
                                             map="{shipmentId:ship.shipment.shipmentId,
                                                 carrierAndMethod:carrierPartyId + ':' + shipmentMethodEnumId,
@@ -312,6 +319,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <section name="RequestAllLabelsShown" condition="ship.packed &amp;&amp; ship.labelsByGateway">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ShipPackages#eb0v0 -->
                                 <form-single name="RequestAllLabels" transition="requestLabels"
                                         map="{shipmentId:ship.shipment.shipmentId, operationKey:'labels-' + pageKey}">
                                     <field name="shipmentId">
@@ -335,6 +343,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="RequestReturnLabelsShown"
                                 condition="(ship.packed || ship.shipped) &amp;&amp; ship.labelsByGateway">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ShipPackages#eb0v0 -->
                                 <form-single name="RequestReturnLabels" transition="requestLabels"
                                         map="{shipmentId:ship.shipment.shipmentId, returnLabels:'Y',
                                             operationKey:'returns-' + pageKey}">
@@ -363,6 +372,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="PrintAllLabelsShown" condition="ship.labelCount &gt; 0">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ShipPackages#epv71 -->
                                 <form-single name="PrintAllLabels" transition="printLabels"
                                         map="{shipmentId:ship.shipment.shipmentId}">
                                     <field name="shipmentId">
@@ -381,6 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ManualCarrierDialog" button-text="Record tracking" icon="sym_o_edit_note"
                                 title="Record the carrier's tracking code and cost" width="560"
                                 condition="ship.packed &amp;&amp; !ship.labelsByGateway">
+                            <!-- hemp: mr-boss:outline/ShipPackages#e3sy3 -->
                             <form-single name="ManualCarrier" transition="recordManualTracking"
                                     map="{shipmentId:ship.shipment.shipmentId, carrierAndMethod:currentMethod,
                                         operationKey:'manual-' + pageKey}">
@@ -428,6 +439,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ShipPackages#eb0v0 -->
                         <form-list name="Labels" list="packageRows" skip-form="true" paginate="false">
                             <field name="shipmentPackageSeqId">
                                 <default-field title="Package">
@@ -479,6 +491,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     shipmentPackageSeqId:shipmentPackageSeqId}"/>
                                         <section name="ReprintLabelShown" condition="lastPrint?.failed">
                                             <widgets>
+                                                <!-- hemp: mr-boss:outline/ShipPackages#epv71 -->
                                                 <form-single name="ReprintLabel" transition="reprintLabel"
                                                         map="{shipmentId:ship.shipment.shipmentId,
                                                             printJobId:lastPrint?.printJobId}">
@@ -502,6 +515,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </section>
                                         <section name="SendAgainShown" condition="sendAgain &amp;&amp; ship.packed">
                                             <widgets>
+                                                <!-- hemp: mr-boss:outline/ShipPackages#eb0v0 -->
                                                 <form-single name="SendAgain" transition="requestLabels"
                                                         map="{shipmentId:ship.shipment.shipmentId,
                                                             shipmentPackageSeqId:shipmentPackageSeqId, sendAgain:'Y',
@@ -539,6 +553,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </section>
                                         <section name="RefundLabelShown" condition="hasLabel &amp;&amp; ship.gateway?.refunds">
                                             <widgets>
+                                                <!-- hemp: mr-boss:outline/ShipPackages#ecx8z -->
                                                 <form-single name="RefundLabel" transition="refundLabels"
                                                         map="{shipmentId:ship.shipment.shipmentId,
                                                             shipmentPackageSeqId:shipmentPackageSeqId,
@@ -589,6 +604,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Earlier labels"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ShipPackages#eb0v0 -->
                                 <form-list name="EarlierLabels" list="earlierLabelRows" skip-form="true" paginate="false">
                                     <field name="trackingCode">
                                         <default-field title="Tracking code">

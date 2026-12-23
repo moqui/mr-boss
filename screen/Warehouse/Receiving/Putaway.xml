@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     destination than the suggestion needs a reason, quarantined stock moves only within quarantine, a receiving hold is
     released in storage, and with no destination the stock stays where it is with the reason named. The putaway sheet
     prints the queue (PutawaySheet). -->
+<!-- hemp: mr-boss:outline/Putaway -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Putaway" default-menu-index="3">
     <parameter name="facilityId"/>
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
     <!-- a scanned asset chooses the stock to put away -->
+    <!-- hemp: mr-boss:outline/Putaway#em0tp -->
     <transition name="selectScan">
         <actions>
             <set field="assetId" from="stockScan || null"/>
@@ -42,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Putaway#eckmv -->
     <transition name="putawayStock">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -107,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="HandheldPutaway" condition="handheld &amp;&amp; putawayFound &amp;&amp; putaway.canMove">
             <widgets>
                 <label text="${putaway.facilityName} · ${queueRowsCount} waiting" type="p" style="text-caption m-muted"/>
+                <!-- hemp: mr-boss:outline/Putaway#em0tp -->
                 <form-single name="HandheldSelect" transition="selectScan">
                     <field name="facilityId" from="putawayFacilityId">
                         <default-field>
@@ -130,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="destination?.locationSeqId"/>
                         <label text="${destination?.reasonText}; it stays where it is." type="p" style="text-negative"
                                 condition="!destination?.locationSeqId"/>
+                        <!-- hemp: mr-boss:outline/Putaway#em0tp -->
                         <form-single name="HandheldPutawayForm" transition="putawayStock"
                                 map="{assetId:selectedAsset.assetId, facilityId:putawayFacilityId}">
                             <field name="assetId">
@@ -176,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="queueRowsCount &gt; 0" parameter-map="{facilityId: putawayFacilityId, renderMode: 'html-print'}"/>
                     </box-toolbar>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/Putaway#efbdr -->
                         <form-single name="QueueFind" transition="." map="queueParams">
                             <field name="facilityId">
                                 <default-field title="Facility">
@@ -224,6 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="Nothing is waiting to be put away here." type="p" style="q-pa-sm"
                                 condition="!queueRows.length"/>
+                        <!-- hemp: mr-boss:outline/Putaway#efbdr -->
                         <form-list name="PutawayQueue" list="queueRows" skip-form="true" paginate="true">
                             <field name="assetId">
                                 <default-field title="Stock">
@@ -305,6 +312,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="text-caption text-negative" condition="selectedAsset.held"/>
                         <section name="PutawayConfirm" condition="putaway.canMove">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/Putaway#eckmv -->
                                 <form-single name="PutawayConfirm" transition="putawayStock"
                                         map="Object.assign({}, queueParams, {assetId:selectedAsset.assetId,
                                             operationKey:putawayOperationKey, quantity:selectedAsset.quantityOnHand,
@@ -376,6 +384,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Locations tried"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Putaway#ebt47 -->
                         <form-list name="Candidates" list="candidateRows" skip-form="true" paginate="false">
                             <field name="locationText">
                                 <default-field title="Location">

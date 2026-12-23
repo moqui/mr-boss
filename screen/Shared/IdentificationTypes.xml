@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/IdentificationTypes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Identification types" default-menu-include="false">
     <parameter name="appRoot"/>
     <always-actions>
@@ -21,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
+    <!-- hemp: mr-boss:outline/IdentificationTypes#exdrf -->
     <transition name="storePolicy">
         <actions>
             <script>if(!sharedMountContext.capabilities.catalogAdmin)throw new Error(ec.l10n.localize('Catalog administrator access is required'))</script>
@@ -39,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Identification types" type="h5" />
+        <!-- hemp: mr-boss:outline/IdentificationTypes#enns9 -->
         <form-single name="IdentifierPolicyFind" transition=".">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -66,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field>
         </form-single>
         <container style="scroll full-width">
+            <!-- hemp: mr-boss:outline/IdentificationTypes#enns9 -->
             <form-list name="IdentificationTypes" list="identifierPolicyRows" skip-form="true" paginate="false">
                 <field name="productIdTypeEnumId">
                     <default-field title="Type">
@@ -110,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <section name="IdentifierPolicyEditor" condition="toolAccess.catalogAdmin">
             <widgets>
+                <!-- hemp: mr-boss:outline/IdentificationTypes#exdrf -->
                 <form-single name="IdentifierPolicy" transition="storePolicy" map="identifierPolicyForm">
                     <field name="organizationPartyId">
                         <default-field>
@@ -190,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <label text="Policy effective dates and audit reasons" type="h6" />
         <container style="scroll full-width">
+            <!-- hemp: mr-boss:outline/IdentificationTypes#enns9 -->
             <form-list name="IdentifierPolicyHistory" list="identifierPolicyHistory" skip-form="true" paginate="false">
                 <field name="productIdTypeEnumId">
                     <default-field title="Type">
@@ -228,6 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
             </form-list>
         </container>
         <label text="Test an identifier" type="h6" />
+        <!-- hemp: mr-boss:outline/IdentificationTypes#e1bmy -->
         <form-single name="IdentifierTest" transition=".">
             <field name="organizationPartyId">
                 <default-field>

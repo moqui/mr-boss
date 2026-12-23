@@ -23,12 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
     batch done shows its outcome and what it made. The rows, all or the problems, with their CSV. Amounts are opted out of AI. Admin's
     Imports lists the imports (the target payrollExchange, owner route peoplePayrollExchange, payrollExchangeBatchId). Payroll's area;
     Mantle checks PAYROLL_VIEW, PAYROLL_EDIT and, to import, PEOPLE_IMPORT, with the employer. -->
+<!-- hemp: mr-boss:outline/PayrollExchange -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Payroll exchange" default-menu-index="10" menu-image="sym_o_sync_alt" menu-image-type="icon">
     <parameter name="payrollExchangeBatchId"/>
     <parameter name="exchangeKind"/>
     <parameter name="outcome"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
+    <!-- hemp: mr-boss:outline/PayrollExchange#eeznh -->
     <transition name="previewBatch">
         <actions>
             <service-call name="mantle.humanres.PayrollExchangeServices.preview#Batch" out-map="previewed"
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="payrollExchangeBatchId"/></default-response>
         <error-response url="."><parameter name="exchangeKind"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/PayrollExchange#ezduz -->
     <transition name="reconcileBatch">
         <actions>
             <service-call name="mantle.humanres.PayrollExchangeServices.reconcile#Batch"
@@ -53,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="payrollExchangeBatchId"/></default-response>
         <error-response url="."><parameter name="payrollExchangeBatchId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/PayrollExchange#eg927 -->
     <transition name="executeBatch">
         <actions>
             <service-call name="mantle.humanres.PayrollExchangeServices.execute#Batch" out-map="executed"
@@ -65,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollExchangeBatchId"/></error-response>
     </transition>
     <!-- an export's stored file or manifest, never made again -->
+    <!-- hemp: mr-boss:outline/PayrollExchange#eg927 -->
     <transition name="exchangeFile" read-only="true">
         <parameter name="part"/>
         <actions>
@@ -170,6 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 text="Pay records of a former system before the day People's pay starts: each becomes a historical pay record, shown as recorded and never recalculated. No invoice is made; a day People paid is refused. Include worker, payDate (yyyy-MM-dd), gross and net. Currency and externalRecordId are optional. For multiple payments on the same day, include a distinct externalRecordId for each payment."/>
                         <label type="p" style="text-caption m-muted" condition="kind == 'results'"
                                 text="A processor's signed-off results of a pay group in external processing: one line per employee and pay component (columns worker, component, amount). They become the period's pay run, which is approved and finalized as any run. An employee with a line that cannot be read is left out whole."/>
+                        <!-- hemp: mr-boss:outline/PayrollExchange#eeznh -->
                         <form-single name="ExchangeScope" transition="previewBatch" map="exchangeValues">
                             <field name="exchangeKind"><default-field><hidden/></default-field></field>
                             <field name="organizationPartyId">
@@ -271,6 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="RecentExchangesSection" condition="recentRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayrollExchange#eeznh -->
                                 <form-list name="RecentExchanges" list="recentRows" skip-form="true" paginate="false">
                                     <field name="kindText">
                                         <default-field title="Exchange">
@@ -341,6 +348,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 width="520" title="Reconcile this exchange" condition="batch.canReconcile"
                                 type="${batch.statusId == 'PxbPreviewed' ? 'primary' : 'default'}">
                             <label type="p" text="Each row is checked again, and the totals compared with what the sender signed off. Nothing is made."/>
+                            <!-- hemp: mr-boss:outline/PayrollExchange#ezduz -->
                             <form-single name="Reconcile" transition="reconcileBatch" map="reconcileValues">
                                 <field name="payrollExchangeBatchId"><default-field><hidden/></default-field></field>
                                 <field name="expectedCount">
@@ -370,6 +378,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="${batch.exchangeKindEnumId == 'PxkExport' ? 'The inputs are as previewed.' : 'No difference from what was signed off.'}"/>
                                 <section name="DifferencesSection" condition="differenceRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayrollExchange#ezduz -->
                                         <form-list name="Differences" list="differenceRows" skip-form="true" paginate="false">
                                             <field name="what"><default-field title="Difference"><display/></default-field></field>
                                             <field name="foundText" ai-opt-out="true"><default-field title="In the file"><display/></default-field></field>
@@ -383,6 +392,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="LiveReasonsSection" condition="liveRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayrollExchange#ezduz -->
                                         <form-list name="LiveReasons" list="liveRows" skip-form="true" paginate="false">
                                             <field name="message"><default-field title="Why the results wait"><display/></default-field></field>
                                             <field name="reasonCode"><default-field title="Code"><display/></default-field></field>
@@ -395,6 +405,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="TotalsSection" condition="totalRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayrollExchange#ezduz -->
                                         <form-list name="Totals" list="totalRows" skip-form="true" paginate="false">
                                             <field name="what"><default-field title="Total"><display/></default-field></field>
                                             <field name="valueText" ai-opt-out="true" align="right"><default-field title="Of the ready rows"><display/></default-field></field>
@@ -407,6 +418,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="EmployeesSection" condition="employeeRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayrollExchange#ezduz -->
                                         <form-list name="Employees" list="employeeRows" skip-form="true" paginate="false">
                                             <field name="personName"><default-field title="Employee"><display/></default-field></field>
                                             <field name="periodText"><default-field title="Year"><display/></default-field></field>
@@ -433,6 +445,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 text="Reconciled with no difference and a ready row, the exchange is done here."/>
                         <section name="CommitSection" condition="!done &amp;&amp; batch.canExecute">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayrollExchange#eg927 -->
                                 <form-single name="Commit" transition="executeBatch" map="{payrollExchangeBatchId:batch.payrollExchangeBatchId}">
                                     <field name="payrollExchangeBatchId"><default-field><hidden/></default-field></field>
                                     <field name="submitButton">
@@ -461,6 +474,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="ExchangeRowsSection" condition="resultRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayrollExchange#e87x8 -->
                                 <form-list name="ExchangeRows" list="resultRows" skip-form="true" paginate="false" show-csv-button="true">
                                     <field name="lineNumber" align="right"><default-field title="Line"><display/></default-field></field>
                                     <field name="workerText"><default-field title="Worker"><display text="${personName || workerText}"/></default-field></field>

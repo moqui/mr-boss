@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     at the same method date). Confirm: split#ProductionOrder at the reviewed preview, its operation key made at the first step,
     so a second submit answers the same work orders, then the new work order opens. For planners (PRODUCTION_PLAN); a
     completing backorder also needs PRODUCTION_SUPERVISE. -->
+<!-- hemp: mr-boss:outline/SplitWorkOrder -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Split" default-menu-include="false">
     <parameter name="workEffortId"/>
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="complete"/>
     <parameter name="acceptMaterialVariance"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
+    <!-- hemp: mr-boss:outline/SplitWorkOrder#e9u1w -->
     <transition name="toStep">
         <actions>
             <set field="step" from="nextStep || 'allocation'"/>
@@ -41,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SplitWorkOrder#ea14c -->
     <transition name="confirmSplit">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
@@ -118,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Allocate what is left of work order ${workEffortId}"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/SplitWorkOrder#e9u1w -->
                                 <form-single name="Allocation" transition="toStep" map="carried">
                                     <field name="nextStep" from="'disposition'"><default-field><hidden/></default-field></field>
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -198,6 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${findingText}" type="p" style="text-caption text-warning" condition="findingText"/>
                             </box-body>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SplitWorkOrder#ejkc0 -->
                                 <form-list name="SplitLines" list="split.lineRows" skip-form="true" paginate="false">
                                     <field name="productName"><default-field title="Line"><display/></default-field></field>
                                     <field name="role"><default-field title="Kind"><display/></default-field></field>
@@ -209,6 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <column><field-ref name="moved"/><field-ref name="keep"/></column>
                                     </columns>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/SplitWorkOrder#ejkc0 -->
                                 <form-list name="SplitOperations" list="split.operationRows" skip-form="true" paginate="false">
                                     <field name="workEffortName"><default-field title="Operation"><display/></default-field></field>
                                     <field name="statusText"><default-field title="Status"><display/></default-field></field>
@@ -218,6 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <column><field-ref name="disposition"/></column>
                                     </columns>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/SplitWorkOrder#ejkc0 -->
                                 <form-list name="SplitDemand" list="split.supplyRows" skip-form="true" paginate="false">
                                     <field name="requirementId"><default-field title="Demand"><display/></default-field></field>
                                     <field name="current" align="right"><default-field title="Covered now"><display/></default-field></field>
@@ -241,6 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="p"/>
                                 <label text="${completeText}" type="p" style="text-caption" condition="completeText"/>
                                 <label text="${findingText}" type="p" style="text-caption text-warning" condition="findingText"/>
+                                <!-- hemp: mr-boss:outline/SplitWorkOrder#ea14c -->
                                 <form-single name="ConfirmSplit" transition="confirmSplit"
                                         map="Object.assign({}, carried, {expectedRevision:split.revision, previewKey:split.previewKey})">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>

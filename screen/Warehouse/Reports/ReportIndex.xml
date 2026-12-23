@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     basis, linking to its screen. The quantity reports are complete for every Warehouse user; valuation opens Accounting's
     InventoryValuation with the Warehouse context and shows values only with financial read; count variance is for count
     reviewers and adjusters. -->
+<!-- hemp: mr-boss:outline/WarehouseReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="All reports" default-menu-index="1">
     <actions>
@@ -44,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Reports" type="h5"/>
+        <!-- hemp: mr-boss:outline/WarehouseReports#ep1au -->
         <form-list name="ReportIndex" list="reportRows" skip-form="true" paginate="false">
             <field name="title">
                 <default-field title="Report">

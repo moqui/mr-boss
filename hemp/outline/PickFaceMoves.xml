@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Pick-face moves" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Bringing stock from bulk storage to the locations it is picked from. Pickers and pick supervisors
+        see what is needed; moving is for people who may move stock.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Picking/PickLocationMoves.xml"/>
+    <link type="code" file="template/WarehousePickParts.xml"/>
+    <section id="s7zku" title="Pick-face moves">
+        <element id="eg1a0" kind="table" label="Below minimum">
+            <shows>the pick locations with less than the least to keep there, and the bulk stock to fill each from,
+                the one that expires first on top</shows>
+            <interaction>"Replenish" for the suggested quantity</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#afofr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PickLocationMoves.xml#BelowMinimum"/>
+        </element>
+        <element id="e025a" kind="table" label="Reserved outside pick locations">
+            <shows>the orders whose stock is reserved somewhere else, and the pick location it belongs in</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#afofr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PickLocationMoves.xml#PickFaceNeeds"/>
+        </element>
+        <element id="ezm0h" kind="form" label="Quick move to a pick face">
+            <interaction>the stock and the pick location scanned</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#afofr"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PickLocationMoves.xml#QuickPickMove"/>
+        </element>
+    </section>
+</screen-outline>

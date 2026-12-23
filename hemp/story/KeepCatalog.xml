@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Product manager keeps the catalog complete and consistent"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Recording a product, its prices and its costs is told in Mantle's stories. This is the care of the
+        catalog as a whole.</description>
+    <activity id="ai0yb" actors="mr-mantle:ProductManager">
+        <action>has the catalog checked for what is missing or contradicts itself</action>
+    </activity>
+    <activity id="ancms" actors="mr-mantle:ProductManager">
+        <condition>If something was found</condition>
+        <action>corrects it as suggested, and has it checked again</action>
+    </activity>
+    <activity id="a0lra" actors="mr-mantle:ProductManager">
+        <condition>If many products change in the same way</condition>
+        <action>gives them all a category, a feature or a new price at once</action>
+    </activity>
+    <break/>
+    <activity id="a5c77" actors="mr-mantle:ProductManager">
+        <condition>If the catalog is offered in several languages</condition>
+        <action>finds what is not translated, translates it and marks it as reviewed</action>
+    </activity>
+    <activity id="azp72" actors="mr-mantle:ProductManager">
+        <condition>If a product has no description yet</condition>
+        <action>has one drafted from its record, corrects it and keeps it</action>
+    </activity>
+    <activity id="aocd5" actors="mr-mantle:ProductManager">
+        <condition>If a document was changed by mistake</condition>
+        <action>compares its versions and brings an earlier one back</action>
+    </activity>
+    <activity id="anqmy" actors="mr-mantle:ProductManager">
+        <condition>When someone asks for the facts of a product</condition>
+        <action>gives them its datasheet</action>
+    </activity>
+    <break/>
+    <activity id="aegi9" actors="mr-mantle:ProductManager mr-mantle:Stocker">
+        <condition>When products need a label</condition>
+        <action>print one with the number they are known by</action>
+    </activity>
+    <activity id="akrp1" actors="mr-mantle:ProductManager">
+        <action>decides which numbers products may be given, and in what form</action>
+    </activity>
+    <activity id="al4o2" actors="framework:Administrator">
+        <condition>If a unit is missing, or a conversion changes from a date</condition>
+        <action>records it</action>
+    </activity>
+</process-story>

@@ -49,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     when they have any, each opening MyPayslip beside this screen (none in this build outside a live payroll: pay groups are in preview
     mode, design §5 Q3); the net is opted out of AI. P26 review (the user's call of Nov 12, 2026): their own legacy pay history in the
     same list, labelled historical, opening the record read only by its key (MyPayslip with legacyKey). -->
+<!-- hemp: mr-boss:outline/PeopleSelfService -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Self-service" default-menu-include="false" menu-image="sym_o_person" menu-image-type="icon">
 
@@ -56,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P13: the clock (record#Punch, the user's own) -->
     <transition-include name="clock" location="component://mr-boss/template/PeopleClock.xml"/>
     <!-- P17 review: one of the user's own issued letters, as it was stored (Mantle admits the caller's own alone) -->
+    <!-- hemp: mr-boss:outline/PeopleSelfService#erbrw -->
     <transition name="myLetter" read-only="true">
         <parameter name="employmentLetterId"/>
         <actions>
@@ -73,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- P30 review: the user's own badge PIN, set or changed (Mantle admits the caller's own badge alone and asks the PIN they have);
         both fields are named with "password", which the framework never echoes or keeps after an error -->
+    <!-- hemp: mr-boss:outline/PeopleSelfService#elsen -->
     <transition name="setMyPin">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.set#MyKioskPin"
@@ -263,6 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="MyEmploymentsSection" condition="employmentRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PeopleSelfService#erbrw -->
                                 <form-list name="MyEmployments" list="employmentRows" skip-form="true" paginate="false">
                                     <field name="organizationName"><default-field title="Employer"><display/></default-field></field>
                                     <field name="jobTitle"><default-field title="Job title"><display/></default-field></field>
@@ -293,6 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="My interviews"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PeopleSelfService#e2nn0 -->
                                 <form-list name="MyInterviews" list="interviewRows" skip-form="true" paginate="false">
                                     <field name="whenText">
                                         <default-field title="When">
@@ -321,6 +326,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="MyTasksSection" condition="taskRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PeopleSelfService#e2nn0 -->
                                 <form-list name="MyTasks" list="taskRows" skip-form="true" paginate="false">
                                     <field name="title">
                                         <default-field title="Task">
@@ -350,6 +356,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="MyRequestsSection" condition="requestRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PeopleSelfService#e2w4c -->
                                 <form-list name="MyRequests" list="requestRows" skip-form="true" paginate="false">
                                     <field name="summary"><default-field title="Request"><display/></default-field></field>
                                     <field name="kindText"><default-field title="Kind"><display/></default-field></field>
@@ -380,6 +387,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="MyLeaveBalancesSection" condition="leaveRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PeopleSelfService#e3e7z -->
                                 <form-list name="MyLeaveBalances" list="leaveRows" skip-form="true" paginate="false">
                                     <field name="leaveTypeText"><default-field title="Leave"><display/></default-field></field>
                                     <field name="organizationName" hide="leaveEmployers &lt; 2"><default-field title="Employer"><display/></default-field></field>
@@ -413,6 +421,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="MyLeaveRequestsSection" condition="leaveRequestRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PeopleSelfService#e3e7z -->
                                 <form-list name="MyLeaveRequests" list="leaveRequestRows" skip-form="true" paginate="false">
                                     <field name="datesText">
                                         <conditional-field condition="links?.leaveRequestsUrl" title="Days">
@@ -450,6 +459,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="links?.teamCalendarUrl"/>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PeopleSelfService#e3e7z -->
                                 <form-list name="MyShifts" list="shiftRows" skip-form="true" paginate="false">
                                     <field name="whenText"><default-field title="When"><display/></default-field></field>
                                     <field name="hoursText" align="right"><default-field title="Hours"><display/></default-field></field>
@@ -471,6 +481,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="My letters"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PeopleSelfService#erbrw -->
                                 <form-list name="MyLetters" list="letterRows" skip-form="true" paginate="false">
                                     <field name="title">
                                         <default-field title="Letter">
@@ -496,6 +507,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="My payslips"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PeopleSelfService#erbrw -->
                                 <form-list name="MyPayslips" list="payslipRows" skip-form="true" paginate="false">
                                     <field name="payDateText">
                                         <default-field title="Pay date">
@@ -529,6 +541,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="SetMyPinDialog" button-text="${badgeNeedsPin ? 'Set my PIN' : 'Change my PIN'}" icon="sym_o_password"
                                         width="480" title="My clocking badge PIN">
                                     <label type="p" text="Your PIN is yours alone: 4 to 8 digits you type with your badge at a clocking kiosk. HR never sees it."/>
+                                    <!-- hemp: mr-boss:outline/PeopleSelfService#elsen -->
                                     <form-single name="SetMyPin" transition="setMyPin" map="pinValues">
                                         <field name="kioskBadgeId">
                                             <conditional-field condition="badgeRows.length &gt; 1" title="Badge">
@@ -548,6 +561,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PeopleSelfService#elsen -->
                                 <form-list name="MyBadges" list="badgeRows" skip-form="true" paginate="false">
                                     <field name="organizationName" hide="badgeEmployers &lt; 2"><default-field title="Employer"><display/></default-field></field>
                                     <field name="stateText"><default-field title="State"><display/></default-field></field>

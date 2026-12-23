@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Operation templates" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Operations that come back in many routings, described once. For those who may edit
+        methods.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml"/>
+    <section id="sg87a" title="Operation templates">
+        <element id="ehcz1" kind="table" label="Templates">
+            <shows>each with its work center, the instruction in use and its inspection</shows>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a78kc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#TemplateList"/>
+        </element>
+        <element id="e69cn" kind="form" label="New template, Edit template">
+            <interaction>times for setup and run of people and machine, the quantity of a batch, the work center,
+                the evidence a worker records and the inspection</interaction>
+            <response>routings that copied it before keep what they have</response>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a78kc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#NewTemplate"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#EditTemplate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#storeTemplate:any"/>
+        </element>
+        <element id="eq1bc" kind="form" label="Archive">
+            <response>it is no longer offered for copying</response>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a78kc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#ArchiveTemplate"/>
+        </element>
+        <element id="e81a2" kind="form" label="Publish instruction">
+            <interaction>a file or the steps written here, and from when it counts</interaction>
+            <response>it takes the place of the one before from that time; what was published is never
+                changed</response>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#at0kb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#PublishInstruction"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#publishInstruction:any"/>
+        </element>
+        <element id="e46rm" kind="table" label="Instructions">
+            <shows>every version with its dates and file</shows>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#at0kb"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#InstructionList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Routings/OperationTemplates.xml#instructionFile:any"/>
+        </element>
+        <element id="en4fc" kind="table" label="Notes and files">
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     ResourceRows (resource, type and location, capacity and features, the policy in words, the longest booking, the approvers,
     what blocks it now or next, the requests waiting); Bookability (a resource administrator's: bookable or not, booked at once or by
     its approvers, from when, why; or no longer managed), and the policy record, ResourcePolicyDetail. Mantle checks again. -->
+<!-- hemp: mr-boss:outline/BookableResources -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Resources" default-menu-index="1">
     <parameter name="resourceType"/>
@@ -51,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Resources are not available to you." type="p" condition="!resourcesAvailable"/>
         <section name="ResourceSection" condition="resourcesAvailable">
             <widgets>
+                <!-- hemp: mr-boss:outline/BookableResources#edusy -->
                 <form-single name="ResourceFind" transition="." map="{resourceType:resourceType, text:text, facilityId:facilityId, managed:managed}">
                     <field name="resourceType">
                         <default-field title="Kind">
@@ -78,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field-ref name="submitButton"/>
                     </field-layout>
                 </form-single>
+                <!-- hemp: mr-boss:outline/BookableResources#edusy -->
                 <form-list name="ResourceRows" list="resourceList" skip-form="true" paginate="true">
                     <field name="resourceName">
                         <default-field title="Resource">
@@ -110,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_toggle_on" title="Booking of ${resourceName}" width="560">
                                 <label text="A change applies to new and changed bookings; those already made are kept, and the ones it no longer allows are counted for review. Approval by its approvers with none named refuses every booking."
                                         type="p" style="text-caption"/>
+                                <!-- hemp: mr-boss:outline/BookableResources#e24k0 -->
                                 <form-single name="Bookability" transition="storePolicy"
                                         map="{assetId:assetId, facilityId:(assetId ? null : facilityId), expectedRevision:policyRevision, bookable:bookable,
                                             approvalModeEnumId:(approvalModeEnumId || 'RbamAutomatic'), bookingHorizonDays:bookingHorizonDays,

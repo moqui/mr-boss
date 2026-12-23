@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Parts and purchasing of a work order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What the work takes from stock, and what is bought for it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml"/>
+    <link type="code" file="template/MaintenancePurchaseParts.xml"/>
+    <section id="s7fkx" title="Parts">
+        <element id="e91os" kind="table" label="Planned parts">
+            <shows>each part with the step it is for, when it is needed, from where, and how much was issued and
+                used</shows>
+            <interaction>a part added, changed or removed, or the spare parts of the equipment's model added at
+                once; by planners and supervisors</interaction>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp"/>
+            <link type="target" ref="outline/ProductStock"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#PlannedParts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#AddPartForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#AddSuggestedForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#EditPartForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#RemovePartForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#storeMaterial:any"/>
+        </element>
+        <element id="e08ot" kind="link" label="Issue and return">
+            <response>for the assigned technician or a supervisor, if they may take stock</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp"/>
+            <link type="target" ref="outline/MaterialWork"/>
+        </element>
+        <element id="e8kkv" kind="table" label="Parts used">
+            <shows>each part issued and returned, and what was used in the end; its value only for those who may
+                read costs</shows>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#PartsUsedTotals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#PartsUsed"/>
+        </element>
+    </section>
+    <section id="soetc" title="Purchasing">
+        <element id="elw4x" kind="form" label="Request a purchase">
+            <interaction>what is needed, a part or the service of a supplier, how much and by when</interaction>
+            <response>Purchasing approves and orders it; nothing is ordered here. For planners and
+                supervisors</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ahjw3"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml#RequestPurchaseForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml#PurchaseRequestLines"/>
+        </element>
+        <element id="eu5in" kind="table" label="Purchase order lines">
+            <shows>what was ordered for the work, from whom, and how much of it was accepted; prices only for those
+                who may read them</shows>
+            <interaction>a line of an order that is there already linked, by a planner or supervisor who may also
+                change purchase orders</interaction>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#aww92"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/OrderRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml#PurchaseOrderLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml#LinkOrderLineForm"/>
+        </element>
+        <element id="emhie" kind="form" label="Accept outside service">
+            <interaction>how much of the service was done, and a file that shows it</interaction>
+            <response>for the assigned technician or a supervisor, if they may also receive for Purchasing</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#aww92"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#awzbs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Purchasing.xml#AcceptServiceForm"/>
+        </element>
+    </section>
+</screen-outline>

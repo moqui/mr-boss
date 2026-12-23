@@ -21,9 +21,11 @@ along with this software (see the LICENSE.md file). If not, see
     (ironstone.commons.CalendarServices.get#CalendarSettings reads the shares only of the calendars the user manages: IronStone R21).
     CalDavInfo: the CalDAV address of the user's calendars and of each one (org.moqui.resource.DavServices.get#SyncAddresses), for a
     phone or a desktop app logged in with an app password (Settings, Sync). Google and Microsoft 365 accounts come later. -->
+<!-- hemp: mr-boss:outline/CalendarSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Calendars" default-menu-index="5" menu-image="sym_o_calendar_month" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/CalendarSettings#er86b -->
     <transition name="createCalendar">
         <service-call name="mantle.work.CalendarServices.create#Calendar" in-map="{calendarName:calendarName, color:(color || null), description:(description || null),
                 isDefault:(isDefault == 'Y' ? 'Y' : null)}" out-map="createOut"/>
@@ -31,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CalendarSettings#es12l -->
     <transition name="updateCalendar">
         <service-call name="mantle.work.CalendarServices.update#Calendar" in-map="{calendarId:calendarId, calendarName:calendarName, color:(color || ''),
                 description:(description || ''), isDefault:(isDefault == 'Y' ? 'Y' : null)}"/>
@@ -38,12 +41,14 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CalendarSettings#es12l -->
     <transition name="deleteCalendar">
         <service-call name="mantle.work.CalendarServices.delete#Calendar" in-map="{calendarId:calendarId}" out-map="deleteOut"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Calendar deleted; its events stay for the people on them</message></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CalendarSettings#eohm7 -->
     <transition name="shareCalendar">
         <actions><script><![CDATA[
             if (!shareUserId) { ec.message.addValidationError(null, 'shareUserId', null, ec.l10n.localize('Choose a user'), null); return }
@@ -54,12 +59,14 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CalendarSettings#eohm7 -->
     <transition name="unshareCalendar">
         <service-call name="mantle.work.CalendarServices.unshare#Calendar" in-map="{calendarId:calendarId, calendarShareId:calendarShareId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">No longer shared</message></if></actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CalendarSettings#ey0e3 -->
     <transition name="subscribe">
         <service-call name="mantle.work.CalendarServices.subscribe#Calendar" in-map="{url:url, calendarName:(calendarName || null), color:(color || null),
                 refreshMinutes:(refreshMinutes || 60), fetchNow:(fetchNow == 'Y')}" out-map="subscribeOut"/>
@@ -67,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CalendarSettings#ey0e3 -->
     <transition name="fetchNow">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.fetch#SubscriptionNow" in-map="{calendarId:calendarId}" out-map="fetchOut"/>
@@ -75,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CalendarSettings#ejc3d -->
     <transition name="importIcs">
         <actions>
             <service-call name="mantle.work.CalendarServices.import#Calendar" in-map="{calendarId:calendarId, calendarFile:calendarFile}" out-map="importOut"/>
@@ -88,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a calendar as an .ics download -->
+    <!-- hemp: mr-boss:outline/CalendarSettings#es12l -->
     <transition name="exportCalendar" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.export#CalendarFile').parameters({calendarId: calendarId || ''}).call()
@@ -147,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="Calendars" style="q-my-none q-mr-sm"/>
             <container style="col"/>
             <container-dialog id="NewCalendarDialog" button-text="New calendar" icon="add" width="520" title="New calendar">
+                <!-- hemp: mr-boss:outline/CalendarSettings#er86b -->
                 <form-single name="NewCalendar" transition="createCalendar" focus-field="calendarName">
                     <field name="calendarName"><default-field title="Name"><text-line size="30"/></default-field></field>
                     <field name="color"><default-field title="Color">
@@ -158,6 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container-dialog>
             <container-dialog id="SubscribeDialog" button-text="Subscribe" icon="sym_o_rss_feed" width="560" title="Subscribe to a calendar">
                 <label type="p" text="The address of a calendar feed (.ics, or webcal://) from another calendar app, a school, a sports team or a holiday list. It is read again on its schedule; you cannot change its events here." style="m-muted"/>
+                <!-- hemp: mr-boss:outline/CalendarSettings#ey0e3 -->
                 <form-single name="Subscribe" transition="subscribe" focus-field="url">
                     <field name="url"><default-field title="Address (https:// or webcal://)"><text-line size="50"/></default-field></field>
                     <field name="calendarName"><default-field title="Name (default the site's)"><text-line size="30"/></default-field></field>
@@ -174,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container-dialog>
             <container-dialog id="ImportDialog" button-text="Import .ics" icon="sym_o_upload_file" width="520" title="Import events from an .ics file" condition="importOptions.length">
                 <label type="p" text="Events of the file go in the calendar you choose; an event imported before (the same UID) is updated." style="m-muted"/>
+                <!-- hemp: mr-boss:outline/CalendarSettings#ejc3d -->
                 <form-single name="ImportIcs" transition="importIcs">
                     <field name="calendarId" from="importCalendarId"><default-field title="Into">
                         <drop-down><list-options list="importOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -185,6 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- Calendars: mine and shared with me -->
         <container-box><box-header title="My calendars and calendars shared with me"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/CalendarSettings#es12l -->
             <form-list name="Calendars" list="calendarList" skip-form="true" paginate="false">
                 <field name="nameHtml"><default-field title="Calendar"><render-mode><text type="qvt"><![CDATA[${nameHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(nameHtml ?? "").replace(/<[^>]*>/g, " ").replace(/&#123;/g, "{").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim()})}]]></text></render-mode></default-field></field>
                 <field name="kindLine"><default-field title="Kind"><display/></default-field></field>
@@ -206,6 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="col-12 col-md-6"><container-box><box-header title="${calendar.calendarName}"/>
                     <box-toolbar>
                         <container-dialog id="EditCalendarDialog" button-text="" icon="sym_o_edit" width="520" title="${ec.l10n.localize('Edit')} ${calendar.calendarName}" tooltip="Edit">
+                            <!-- hemp: mr-boss:outline/CalendarSettings#es12l -->
                             <form-single name="EditCalendar" transition="updateCalendar" map="calendar">
                                 <field name="calendarId"><default-field><hidden/></default-field></field>
                                 <field name="calendarName"><default-field title="Name"><text-line size="30"/></default-field></field>
@@ -219,6 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container-dialog>
                         <container-dialog id="ShareCalendarDialog" button-text="" icon="sym_o_share" width="560" title="Share ${calendar.calendarName}" tooltip="Share">
+                            <!-- hemp: mr-boss:outline/CalendarSettings#eohm7 -->
                             <form-single name="ShareCalendar" transition="shareCalendar">
                                 <field name="calendarId" from="calendar.calendarId"><default-field><hidden/></default-field></field>
                                 <field name="shareUserId"><default-field title="With">
@@ -237,6 +253,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" text="${calendar.description}" style="text-body2" condition="calendar.description"/>
                         <section name="CalendarShares" condition="calendar.shareRows.length"><widgets>
                             <label type="div" text="Shared with" style="text-subtitle2 q-mb-xs"/>
+                            <!-- hemp: mr-boss:outline/CalendarSettings#eohm7 -->
                             <form-list name="CalendarShareList" list="calendar.shareRows" skip-form="true" paginate="false" skip-header="true">
                                 <field name="who"><default-field title="Who"><display/></default-field></field>
                                 <field name="permissionText"><default-field title="May"><display style="text-caption"/></default-field></field>
@@ -255,6 +272,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- Subscriptions: the feeds, their fetch -->
         <container-box><box-header title="Subscriptions"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/CalendarSettings#ey0e3 -->
             <form-list name="Subscriptions" list="subscriptionList" skip-form="true" paginate="false">
                 <field name="nameHtml"><default-field title="Calendar"><render-mode><text type="qvt"><![CDATA[${nameHtml}]]></text><text type="tui"><![CDATA[${JSON.stringify({t: "text", text: String(nameHtml ?? "").replace(/<[^>]*>/g, " ").replace(/&#123;/g, "{").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim()})}]]></text></render-mode></default-field></field>
                 <field name="url"><default-field title="Address"><display style="text-caption"/></default-field></field>
@@ -281,6 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="CalDavInfo" condition="syncAddresses.calendarsUrl"><widgets>
             <container-box><box-header title="Phones and desktop apps (CalDAV)"/><box-body-nopad>
                 <label type="p" text="A phone or a calendar app logged in with your username ${syncAddresses.username} and an app password (Settings, Sync) finds all of these from ${syncAddresses.davUrl}, with your tasks as a Tasks list. An app that asks for one calendar takes its address." style="m-muted q-pa-sm q-mb-none"/>
+                <!-- hemp: mr-boss:outline/CalendarSettings#eygab -->
                 <form-list name="CalDavCalendars" list="davCalendarRows" skip-form="true" paginate="false">
                     <field name="calendarName"><default-field title="Calendar"><display/></default-field></field>
                     <field name="davAddress"><default-field title="CalDAV address"><display/></default-field></field>

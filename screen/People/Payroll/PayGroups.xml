@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     area (the P22 review's call of Nov 12, 2026). P28: Calculated, here or by an external processor (externalProcessing): such a group
     is never calculated here, its inputs exported and its results imported in Payroll exchange, and it may be live with no
     localization once Accounting's payroll-origin projection is in place; changed only while none of its runs is open. -->
+<!-- hemp: mr-boss:outline/PayGroups -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pay groups" default-menu-index="8">
     <parameter name="payrollGroupId"/>
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new group, a group's policy changed with a reason, or its end: Mantle checks the configuration holder and every policy -->
+    <!-- hemp: mr-boss:outline/PayGroups#er96v -->
     <transition name="storeGroup">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#Group" out-map="stored"
@@ -51,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollGroupId"/></error-response>
     </transition>
     <!-- the group's next periods prepared once -->
+    <!-- hemp: mr-boss:outline/PayGroups#ed868 -->
     <transition name="preparePeriods">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.prepare#Periods" out-map="prepared"
@@ -129,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New pay group" disable-condition="!canEdit"
                         disable-message="Needs payroll editing access, which an administrator can grant.">
                     <label type="p" text="A pay group is paid together: one employer, one currency, one calendar. Nothing is assumed, so each policy is chosen here."/>
+                    <!-- hemp: mr-boss:outline/PayGroups#er96v -->
                     <form-single name="NewGroup" transition="storeGroup">
                         <field name="groupName"><default-field title="Name"><text-line size="30"/></default-field></field>
                         <field name="organizationPartyId">
@@ -228,6 +232,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="GroupsSection" condition="groupRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayGroups#er96v -->
                                 <form-list name="Groups" list="groupRows" skip-form="true" paginate="true">
                                     <field name="groupName">
                                         <default-field title="Pay group">
@@ -265,6 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditGroupDialog" button-text="Edit policy" icon="sym_o_edit" width="760"
                                         title="Edit ${group.groupName}" condition="group.canEdit">
                                     <label type="p" text="Each change is recorded with its reason. Once periods are prepared the currency, frequency and first period stay."/>
+                                    <!-- hemp: mr-boss:outline/PayGroups#er96v -->
                                     <form-single name="EditGroup" transition="storeGroup" map="groupValues">
                                         <field name="payrollGroupId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -349,6 +355,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="EndGroupDialog" button-text="End group" icon="sym_o_block" width="520"
                                         title="End ${group.groupName}" condition="group.canEdit">
+                                    <!-- hemp: mr-boss:outline/PayGroups#er96v -->
                                     <form-single name="EndGroup" transition="storeGroup"
                                             map="{payrollGroupId:group.payrollGroupId, expectedRevision:group.revision, end:'true'}">
                                         <field name="payrollGroupId"><default-field><hidden/></default-field></field>
@@ -364,6 +371,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <link url="." text="Close" icon="sym_o_close" link-type="anchor-button" btn-type="default" parameter-map="{payrollGroupId:''}"/>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PayGroups#er96v -->
                                 <form-list name="GroupTerms" list="groupFacts" skip-form="true" paginate="false">
                                     <field name="term"><default-field title="Policy"><display/></default-field></field>
                                     <field name="value"><default-field title="Value"><display/></default-field></field>
@@ -382,6 +390,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="PreparePeriodsDialog" button-text="Prepare periods" icon="sym_o_event_available" width="480"
                                         title="Prepare periods of ${group.groupName}" condition="group.canEdit">
                                     <label type="p" text="The next periods after the last one prepared, each with its pay date. A period is prepared once."/>
+                                    <!-- hemp: mr-boss:outline/PayGroups#ed868 -->
                                     <form-single name="PreparePeriods" transition="preparePeriods" map="{payrollGroupId:group.payrollGroupId, periodCount:3}">
                                         <field name="payrollGroupId"><default-field><hidden/></default-field></field>
                                         <field name="periodCount"><default-field title="How many" tooltip="1 to 24"><text-line size="4" input-type="number"/></default-field></field>
@@ -394,6 +403,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="PeriodsSection" condition="periods.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayGroups#ed868 -->
                                         <form-list name="Periods" list="periods" skip-form="true" paginate="false">
                                             <field name="fromDateText"><default-field title="From"><display/></default-field></field>
                                             <field name="thruDateText"><default-field title="Through"><display/></default-field></field>
@@ -411,6 +421,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="NextPeriods" condition="nextPeriods.length">
                                     <widgets>
                                         <label type="p" style="q-pa-sm text-weight-medium" text="The next periods, not yet prepared"/>
+                                        <!-- hemp: mr-boss:outline/PayGroups#ed868 -->
                                         <form-list name="NextPeriodList" list="nextPeriods" skip-form="true" paginate="false">
                                             <field name="fromDateText"><default-field title="From"><display/></default-field></field>
                                             <field name="thruDateText"><default-field title="Through"><display/></default-field></field>

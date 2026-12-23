@@ -15,11 +15,13 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- NewProject step 5, ProjectReview (design-projects.md §4 NewProject; style-guide §3.10 review step): everything chosen (the
     project, its team, modules, repository and documentation, budget and rates), each step's link to change it; Create opens the
     project, which is in planning until it is approved. -->
+<!-- hemp: mr-boss:outline/NewProject -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Review" default-menu-index="5" menu-image="sym_o_fact_check" menu-image-type="icon">
 
     <parameter name="workEffortId"/>
 
+    <!-- hemp: mr-boss:outline/NewProject#e7dcp -->
     <transition name="finish">
         <actions><if condition="draftProject"><script>ec.message.addMessage(ec.resource.expand('${name} is ready, in planning', '', {name: draftProject.workEffortName || workEffortId}), 'success')</script></if></actions>
         <default-response url="//Projects/Projects/ProjectDetail"><parameter name="workEffortId"/></default-response>
@@ -65,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
         <section name="ReviewStep" condition="draftProject"><widgets>
             <container-box><box-header title="Review"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/NewProject#e7dcp -->
                 <form-list name="ProjectReview" list="reviewList" skip-form="true" skip-header="true" paginate="false">
                     <field name="label"><default-field><label text="${label}" type="span" style="text-weight-medium"/></default-field></field>
                     <field name="value"><default-field><display/></default-field></field>

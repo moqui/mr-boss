@@ -15,9 +15,11 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- StoreDetail's Order checks tab (design-commerce §3 OrderChecks; impl-commerce P2): the checks the store runs before it
     approves an order, in sequence, dated (mantle.product.StoreAdminServices.store#StoreApproval: a registered OrderValidate
     service only, never a service name typed in; End). -->
+<!-- hemp: mr-boss:outline/StoreParts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Order checks" default-menu-index="6">
     <transition-include name="storeOptions" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/StoreParts#e5ol0 -->
     <transition name="addCheck">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreApproval"
@@ -27,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StoreParts#e5ol0 -->
     <transition name="endCheck">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreApproval"
@@ -51,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-toolbar>
                     <container-dialog id="AddOrderCheck" button-text="Add check" icon="sym_o_add" width="560" title="Add an order check"
                             condition="canEdit">
+                        <!-- hemp: mr-boss:outline/StoreParts#e5ol0 -->
                         <form-single name="AddOrderCheckForm" transition="addCheck">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="serviceRegisterId">
@@ -68,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/StoreParts#e5ol0 -->
                     <form-list name="OrderCheckList" list="approvals" skip-form="true" paginate="false">
                         <field name="checkText"><default-field title="Check"><display/></default-field></field>
                         <field name="sequenceNum"><default-field title="Order"><display/></default-field></field>

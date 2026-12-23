@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     and each item's product, source receipt and lot, quantity, reason and what is asked for (credit or replacement), as of
     the print time; no price. Printed from ReturnDetail as html-print
     (/apps/Purchasing/Returns/ReturnAuthorization?returnId=...&renderMode=html-print); printing posts nothing. -->
+<!-- hemp: mr-boss:outline/SupplierReturn -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Return authorization" default-menu-include="false">
     <parameter name="returnId" required="true"/>
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                         returnHeader.supplierRmaId ? 'your RMA ' + returnHeader.supplierRmaId : 'RMA to be given',
                         returnHeader.orderIds.length ? 'purchase order ' + returnHeader.orderIds.join(', ') : '',
                         returnHeader.statusText, 'printed ' + printedText].filter(Boolean).join(' · ')}" type="p"/>
+                <!-- hemp: mr-boss:outline/SupplierReturn#e2rrt -->
                 <form-list name="AuthorizationLines" list="itemRows" skip-form="true" paginate="false">
                     <field name="productName">
                         <default-field title="Product"><display/></default-field>

@@ -23,12 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
     decides, and why) and the decisions; an approver of the step waiting decides it here (Approve, the primary, or Refuse with a
     reason, decide#PositionApproval) as from Approvals. New terms supersede a request waiting. A position outside the reader's
     reach shows "Not available", whether or not it exists. No pay amount is part of it. -->
+<!-- hemp: mr-boss:outline/PositionRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Position" default-menu-include="false">
     <parameter name="emplPositionId"/>
     <parameter name="asOfDate"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the seat's terms: Mantle checks the editor, the department, the class, the holders' dates and the revision read -->
+    <!-- hemp: mr-boss:outline/PositionRecord#e6kqb -->
     <transition name="storePosition">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#Position"
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="emplPositionId"/></error-response>
     </transition>
     <!-- P5: a planned seat's activation asked for, at the revision read; Mantle checks the editor, the seat and its route -->
+    <!-- hemp: mr-boss:outline/PositionRecord#elves -->
     <transition name="requestApproval">
         <actions>
             <service-call name="mantle.humanres.PositionServices.request#PositionApproval" out-map="requested"
@@ -55,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="emplPositionId"/></error-response>
     </transition>
     <!-- P5: the step waiting decided by its approver; Mantle rechecks the approver and the seat's revision -->
+    <!-- hemp: mr-boss:outline/PositionRecord#eznj2 -->
     <transition name="decideApproval">
         <actions>
             <service-call name="mantle.humanres.PositionServices.decide#PositionApproval" out-map="decided"
@@ -66,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="emplPositionId"/></error-response>
     </transition>
     <!-- the seat's end: refused before a holder's last day -->
+    <!-- hemp: mr-boss:outline/PositionRecord#ez34l -->
     <transition name="endPosition">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#Position"
@@ -152,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="ApproveActivationDialog" button-text="Approve" icon="sym_o_check" type="primary" width="560"
                                     title="Approve the activation of ${position.positionName}" condition="canDecide">
                                 <label type="p" text="${approval.waitingText}. Asked by ${approval.requestedByName}: ${approval.justification}"/>
+                                <!-- hemp: mr-boss:outline/PositionRecord#eznj2 -->
                                 <form-single name="ApproveActivation" transition="decideApproval"
                                         map="{emplPositionId:position.emplPositionId, approvalId:approval.approvalId, decision:'approve'}">
                                     <field name="emplPositionId"><default-field><hidden/></default-field></field>
@@ -167,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="RequestActivationDialog" button-text="Request activation" icon="sym_o_approval" type="primary"
                                     width="600" title="Request the activation of ${position.positionName}" condition="canRequest">
                                 <label type="p" text="The request goes to the approvers of ${position.organizationName}'s rules for this department; you may not approve it yourself. A change of terms before it is decided asks again."/>
+                                <!-- hemp: mr-boss:outline/PositionRecord#elves -->
                                 <form-single name="RequestActivation" transition="requestApproval"
                                         map="{emplPositionId:position.emplPositionId, expectedRevision:position.revision}">
                                     <field name="emplPositionId"><default-field><hidden/></default-field></field>
@@ -183,6 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="EditPositionDialog" button-text="Edit terms" icon="sym_o_edit" type="${editType}" width="720"
                                     title="Edit ${position.positionName}" condition="canEdit &amp;&amp; position.state !== 'ended'">
                                 <label type="p" text="A change of department, job class or pay grade is kept in the position's history with its reason."/>
+                                <!-- hemp: mr-boss:outline/PositionRecord#e6kqb -->
                                 <form-single name="EditPosition" transition="storePosition" map="editValues">
                                     <field name="emplPositionId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -240,6 +248,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="RefuseActivationDialog" button-text="Refuse" icon="sym_o_block" type="danger" width="560"
                                         title="Refuse the activation of ${position.positionName}" condition="canDecide">
                                     <label type="p" text="The position stays planned; the reason goes to the record of the request."/>
+                                    <!-- hemp: mr-boss:outline/PositionRecord#eznj2 -->
                                     <form-single name="RefuseActivation" transition="decideApproval"
                                             map="{emplPositionId:position.emplPositionId, approvalId:approval.approvalId, decision:'refuse'}">
                                         <field name="emplPositionId"><default-field><hidden/></default-field></field>
@@ -256,6 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EndPositionDialog" button-text="End position" icon="sym_o_event_busy" type="danger" width="520"
                                         title="End ${position.positionName}" condition="canEnd">
                                     <label type="p" text="The position ends on the date given and stays on record; it cannot end before its holder's last day."/>
+                                    <!-- hemp: mr-boss:outline/PositionRecord#ez34l -->
                                     <form-single name="EndPosition" transition="endPosition"
                                             map="{emplPositionId:position.emplPositionId, expectedRevision:position.revision}">
                                         <field name="emplPositionId"><default-field><hidden/></default-field></field>
@@ -277,6 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Terms"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/PositionRecord#e6kqb -->
                         <form-list name="PositionTerms" list="termRows" skip-form="true" paginate="false">
                             <field name="label"><default-field title="Term"><display/></default-field></field>
                             <field name="value"><default-field title=""><display/></default-field></field>
@@ -299,6 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container>
                                 <section name="ApprovalFactsSection" condition="approvalFacts.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PositionRecord#eznj2 -->
                                         <form-list name="ApprovalFacts" list="approvalFacts" skip-form="true" paginate="false">
                                             <field name="label"><default-field title="Request"><display/></default-field></field>
                                             <field name="value"><default-field title=""><display/></default-field></field>
@@ -307,6 +319,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="ApprovalStepsSection" condition="approval.waiting">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PositionRecord#eznj2 -->
                                         <form-list name="ApprovalSteps" list="approvalSteps" skip-form="true" paginate="false">
                                             <field name="stepText"><default-field title="Step"><display/></default-field></field>
                                             <field name="stateText"><default-field title="State"><display/></default-field></field>
@@ -320,6 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="ApprovalDecisionsSection" condition="approvalDecisions.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PositionRecord#eznj2 -->
                                         <form-list name="ApprovalDecisions" list="approvalDecisions" skip-form="true" paginate="false">
                                             <field name="decidedByName"><default-field title="Decided by"><display/></default-field></field>
                                             <field name="stepText"><default-field title="Step"><display/></default-field></field>
@@ -343,6 +357,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="HoldersSection" condition="holders.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PositionRecord#eioyt -->
                                 <form-list name="Holders" list="holders" skip-form="true" paginate="false">
                                     <field name="personName">
                                         <default-field title="Person">

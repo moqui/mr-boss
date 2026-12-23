@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     screen that includes one adds no authority, and a second root that mounts Sales' Accounts (Marketing's, impl-marketing P3)
     includes the same ones. A screen includes each transition it uses by name (transition-include); the links go through the
     mounting root's sharedLinks. -->
+<!-- hemp: mr-boss:outline/CustomerSelling mr-boss:outline/SalesContacts mr-boss:outline/SalesQuickCreate -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new account (NewAccount, NewPerson): Customer360 of the new account -->

@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Transaction entries (design-accounting §8 TransactionEntries): the organization's journal lines, each with its entry,
     account, side and amount. -->
+<!-- hemp: mr-boss:outline/LedgerEntries -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Transaction entries"
         default-menu-index="3"
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <label text="Transaction entries" type="h5"/>
         <section-include name="FindRecords" location="component://mr-boss/template/AccountingParts.xml"/>
+        <!-- hemp: mr-boss:outline/LedgerEntries#ekyhi -->
         <form-list name="Records"
                 list="records"
                 skip-form="true"

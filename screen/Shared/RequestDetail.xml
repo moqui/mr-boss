@@ -79,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
     read only but for an internal note, with Open in Customer Service.
     The request is found under the record visibility rule (R5, R28; in Projects also its project's, impl-projects.md F1): one the
     user may not see is "not available". -->
+<!-- hemp: mr-boss:outline/RequestRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Request" default-menu-include="false">
 
@@ -147,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- a move of the status-bar: in Projects a triage move by one who may triage it (ironstone.projects.ProjectRequestServices triage#Request),
         else the requester's Submit and Cancel (Commons' set#RequestStatus) -->
+    <!-- hemp: mr-boss:outline/RequestRecord#e41zg -->
     <transition name="changeStatus">
         <actions><script><![CDATA[
             // a client contact cancels a request it raised, and makes no other move (ironstone.client.ClientServices, impl-projects.md P10b)
@@ -169,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
     <transition name="updateRequest">
         <actions>
             <service-call name="ironstone.commons.RequestServices.update#MyRequest" out-map="updateOut" in-map="{requestId:requestId, requestName:requestName,
@@ -179,6 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
     <transition name="reassign">
         <actions>
             <service-call name="ironstone.commons.RequestServices.reassign#Request" out-map="reassignOut" in-map="{requestId:requestId, assignToPartyId:assignToPartyId}"/>
@@ -187,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#ec3qh -->
     <transition name="addComment">
         <actions>
             <service-call name="ironstone.commons.RequestServices.comment#Request" out-map="commentOut" in-map="{requestId:requestId, body:(body || '')}"/>
@@ -195,6 +200,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#exqu3 -->
     <transition name="addTask">
         <actions>
             <service-call name="ironstone.commons.RequestServices.add#RequestTask" out-map="taskOut" in-map="{requestId:requestId, workEffortName:(workEffortName || ''),
@@ -204,6 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab" value="tasks"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#e4csb -->
     <transition name="linkRecord">
         <actions>
             <service-call name="ironstone.commons.RequestServices.link#RequestRecord" out-map="linkOut" in-map="{requestId:requestId, record:record,
@@ -213,6 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#e4csb -->
     <transition name="unlinkRecord">
         <actions>
             <service-call name="ironstone.commons.RequestServices.unlink#RequestRecord" out-map="unlinkOut" in-map="{requestId:requestId,
@@ -259,6 +267,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <!-- ========== Projects: triage and work ========== -->
+    <!-- hemp: mr-boss:outline/RequestRecord#eki22 -->
     <transition name="resolve">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.triage#Request" out-map="triageOut" in-map="{requestId:requestId, action:'status',
@@ -268,6 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
     <transition name="triage">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.triage#Request" out-map="triageOut" in-map="{requestId:requestId, action:triageAction, value:(value ?? '')}"/>
@@ -276,6 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
     <transition name="saveRequest">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.update#ProjectRequest" out-map="saveOut" in-map="{requestId:requestId, requestName:requestName,
@@ -286,6 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#evgi8 -->
     <transition name="makeWorkItem">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.make#WorkItemFromRequest" out-map="makeOut" in-map="{requestId:requestId,
@@ -297,6 +309,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab" value="work"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#evgi8 -->
     <transition name="linkWorkItem">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.link#RequestWorkItem" out-map="linkOut" in-map="{requestId:requestId, workEffortId:(workEffortId || '')}"/>
@@ -305,6 +318,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab" value="work"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#evgi8 -->
     <transition name="unlinkWorkItem">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.unlink#RequestWorkItem" out-map="unlinkOut" in-map="{requestId:requestId, workEffortId:workEffortId}"/>
@@ -313,6 +327,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab" value="work"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RequestRecord#eb0fy -->
     <transition name="convertToProject">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.convert#RequestToNewProject" out-map="convertOut" in-map="{requestId:requestId,
@@ -688,6 +703,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-y-xs m-record-actions m-request-actions">
                             <container-dialog id="RequestCommentDialog" button-text="Comment" icon="sym_o_add_comment" width="560" title="Comment on ${request.requestName || requestId}">
+                                <!-- hemp: mr-boss:outline/RequestRecord#ec3qh -->
                                 <form-single name="RequestComment" transition="addComment" focus-field="body">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="tab"><default-field><hidden/></default-field></field>
@@ -697,6 +713,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="RequestReassignDialog" button-text="Reassign" icon="sym_o_person_add" width="480" title="Assign ${request.requestName || requestId} to"
                                     condition="canReassign">
+                                <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
                                 <form-single name="RequestReassign" transition="reassign">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="tab"><default-field><hidden/></default-field></field>
@@ -706,6 +723,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </container-dialog>
                             <container-dialog id="RequestEditDialog" button-text="Edit" icon="sym_o_edit" width="640" title="Edit the draft" condition="canEdit">
+                                <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
                                 <form-single name="RequestEdit" transition="updateRequest" map="requestEdit" focus-field="requestName">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="tab" from="tab"><default-field><hidden/></default-field></field>
@@ -776,6 +794,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </container-dialog>
                             <container-dialog id="RequestHeaderDialog" button-text="Edit" icon="sym_o_edit" width="720" title="Edit request ${requestId}" condition="canTriage">
+                                <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
                                 <form-single name="RequestHeader" transition="saveRequest" map="requestEdit" focus-field="requestName">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="tab"><default-field><hidden/></default-field></field>
@@ -811,6 +830,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="MakeWorkItemDialog" button-text="Make work item" icon="sym_o_add_task" width="720" title="A work item from request ${requestId}"
                                     condition="canTriage &amp;&amp; isOpen &amp;&amp; projectOptions.length">
+                                <!-- hemp: mr-boss:outline/RequestRecord#evgi8 -->
                                 <form-single name="MakeWorkItem" transition="makeWorkItem" map="makeValues" focus-field="workEffortName">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="rootWorkEffortId"><default-field title="Project">
@@ -841,6 +861,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="More" icon="more_horiz" style="q-ml-xs" condition="canTriage">
                                 <container-dialog id="LinkWorkItemDialog" button-text="Link work item" icon="sym_o_add_link" width="560" title="Link a work item to request ${requestId}"
                                         condition="isOpen">
+                                    <!-- hemp: mr-boss:outline/RequestRecord#evgi8 -->
                                     <form-single name="LinkWorkItem" transition="linkWorkItem">
                                         <field name="requestId"><default-field><hidden/></default-field></field>
                                         <field name="workEffortId"><default-field title="Work item (a key or title)">
@@ -850,6 +871,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </container-dialog>
                                 <container-dialog id="AssignRequestDialog" button-text="Assign" icon="sym_o_person_add" width="480" title="Assign request ${requestId} to">
+                                    <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
                                     <form-single name="AssignRequest" transition="triage">
                                         <field name="requestId"><default-field><hidden/></default-field></field>
                                         <field name="tab" from="tab"><default-field><hidden/></default-field></field>
@@ -861,6 +883,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </container-dialog>
                                 <container-dialog id="SetProjectDialog" button-text="Set project" icon="sym_o_folder_open" width="480" title="The project of request ${requestId}">
+                                    <!-- hemp: mr-boss:outline/RequestRecord#ejyoo -->
                                     <form-single name="SetProject" transition="triage">
                                         <field name="requestId"><default-field><hidden/></default-field></field>
                                         <field name="tab" from="tab"><default-field><hidden/></default-field></field>
@@ -872,6 +895,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="ResolveRequestDialog" button-text="Resolve" icon="sym_o_task_alt" width="560" title="Complete or cancel request ${requestId}"
                                         condition="isOpen &amp;&amp; caseLocked != 'locked'">
+                                    <!-- hemp: mr-boss:outline/RequestRecord#eki22 -->
                                     <form-single name="ResolveRequest" transition="resolve">
                                         <field name="requestId"><default-field><hidden/></default-field></field>
                                         <field name="tab" from="tab"><default-field><hidden/></default-field></field>
@@ -887,6 +911,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="ConvertToProjectDialog" button-text="Convert to project" icon="sym_o_create_new_folder" width="560"
                                         title="A project from request ${requestId}" condition="canConvert">
+                                    <!-- hemp: mr-boss:outline/RequestRecord#eb0fy -->
                                     <form-single name="ConvertToProject" transition="convertToProject" map="convertValues">
                                         <field name="requestId"><default-field><hidden/></default-field></field>
                                         <field name="newProjectName"><default-field title="Project name"><text-line size="40"/></default-field></field>
@@ -917,6 +942,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-box><box-header title="Request"/><box-body>
                                         <label text="${request.description}" type="p" style="text-body2" condition="request.description"/>
                                         <label text="No description" type="p" style="m-muted" condition="!request.description"/>
+                                        <!-- hemp: mr-boss:outline/RequestRecord#e4csb -->
                                         <form-single name="RequestFacts" map="request">
                                             <field name="typeLabel"><default-field title="Type"><display/></default-field></field>
                                             <field name="statusLabel"><default-field title="Status"><display/></default-field></field>
@@ -938,6 +964,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container>
                                 <container style="col-12 col-md-5">
                                     <container-box><box-header title="People"/><box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/RequestRecord#e4csb -->
                                         <form-list name="RequestPeople" list="partyList" skip-form="true" skip-header="true" paginate="false">
                                             <field name="name"><default-field>
                                                 <link url="${url || '.'}" url-type="plain" text="${name}${isMe ? ' (' + ec.l10n.localize('you') + ')' : ''}" condition="url"/>
@@ -963,6 +990,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </widgets></section-iterate>
                                     <label type="p" text="Not on any record yet" style="m-muted text-caption q-mb-xs" condition="!linkedRecordList.length"/>
                                     <section name="RequestLinkAdd" condition="canLink"><widgets>
+                                        <!-- hemp: mr-boss:outline/RequestRecord#e4csb -->
                                         <form-single name="RequestLinkRecord" transition="linkRecord">
                                             <field name="requestId"><default-field><hidden/></default-field></field>
                                             <field name="tab" from="tab"><default-field><hidden/></default-field></field>
@@ -995,6 +1023,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box><box-header title="Request"/><box-body>
                                     <label text="${request.description}" type="p" style="text-body2" condition="request.description"/>
                                     <label text="No description" type="p" style="m-muted" condition="!request.description"/>
+                                    <!-- hemp: mr-boss:outline/RequestRecord#e4csb -->
                                     <form-single name="RequestDetails" map="request">
                                         <field name="typeLabel"><default-field title="Type"><display/></default-field></field>
                                         <field name="statusLabel"><default-field title="Status"><display/></default-field></field>
@@ -1015,6 +1044,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container>
                             <container style="col-12 col-md-5">
                                 <container-box><box-header title="People"/><box-body-nopad>
+                                    <!-- hemp: mr-boss:outline/RequestRecord#e4csb -->
                                     <form-list name="ProjectRequestPeople" list="partyList" skip-form="true" skip-header="true" paginate="false">
                                         <field name="name"><default-field>
                                             <link url="${url || '.'}" url-type="plain" text="${name}${isMe ? ' (' + ec.l10n.localize('you') + ')' : ''}" condition="url"/>
@@ -1059,6 +1089,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Tasks"/><box-body-nopad>
                     <section name="AddRequestTask" condition="canAddTask"><widgets>
                         <container style="q-px-sm q-pt-sm">
+                            <!-- hemp: mr-boss:outline/RequestRecord#exqu3 -->
                             <form-single name="NewRequestTask" transition="addTask" focus-field="workEffortName">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                 <field name="workEffortName" from="''"><default-field title="Add a task"><text-line size="36"/></default-field></field>
@@ -1068,6 +1099,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </container>
                     </widgets></section>
+                    <!-- hemp: mr-boss:outline/RequestRecord#exqu3 -->
                     <form-list name="RequestTasks" list="taskList" skip-form="true" paginate="false">
                         <field name="workEffortName"><default-field title="Task">
                             <link url="${url}" url-type="plain" text="${workEffortName}" style="${isDone ? 'm-muted' : ''}"/></default-field></field>
@@ -1087,6 +1119,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- ===== Projects: Work ===== -->
             <section name="WorkTab" condition="projects &amp;&amp; tab == 'work'"><widgets>
                 <container-box><box-header title="Work${workText ? ' · ' + workText : ''}"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/RequestRecord#evgi8 -->
                     <form-list name="RequestWork" list="workList" skip-form="true" paginate="false">
                         <field name="workEffortId"><default-field title="Key">
                             <link url="${url}" url-type="plain" text="${workEffortId}" link-type="anchor" style="text-mono text-no-wrap"/></default-field></field>
@@ -1140,6 +1173,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 icon="sym_o_verified" condition="warrantyShown" parameter-map="{requestId:requestId}"/>
                     </box-toolbar>
                     <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/RequestRecord#e5z4o -->
                     <form-list name="PurchaseRequestItems" list="itemList" skip-form="true" paginate="false">
                         <field name="requestItemSeqId"><default-field title="#"><display/></default-field></field>
                         <field name="productText"><default-field title="Product"><display/></default-field></field>
@@ -1162,6 +1196,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
             <section name="ItemsTab" condition="projects &amp;&amp; !purchaseRequestShown &amp;&amp; tab == 'items'"><widgets>
                 <container-box><box-header title="Items"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/RequestRecord#e5z4o -->
                     <form-list name="RequestItems" list="itemList" skip-form="true" paginate="false">
                         <field name="requestItemSeqId"><default-field title="#"><display/></default-field></field>
                         <field name="productId"><default-field title="Product"><display/></default-field></field>

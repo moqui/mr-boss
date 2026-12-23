@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     issued documents), its amounts, and the tabs, each of which reads the payment itself when the client loads it alone
     (ironstone.accounting.PaymentScreenServices.get#PaymentContext). A state or gateway action opens its review in the
     Review subscreen. A payment the user may not see is "not available". -->
+<!-- hemp: mr-boss:outline/PaymentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Payment"
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordId"/>
     <parameter name="paymentId"/>
     <parameter name="findJson"/>
+    <!-- hemp: mr-boss:outline/PaymentRecord#eare7 -->
     <transition name="previewPaymentState">
         <actions>
             <service-call name="ironstone.accounting.PaymentScreenServices.preview#PaymentState" in-map="context"
@@ -36,7 +38,9 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="${sharedLinks['Payments/PaymentDetail']}/Review"/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentRecord#eb7es -->
     <transition-include name="previewGatewayAction" location="component://mr-boss/template/AccountingPayments.xml"/>
+    <!-- hemp: mr-boss:outline/PaymentRecord#erp5w -->
     <transition-include name="savePaymentDraft" location="component://mr-boss/template/AccountingPayments.xml"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <subscreens default-item="Overview" always-use-full-path="true"/>

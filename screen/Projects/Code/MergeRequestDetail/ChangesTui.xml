@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     the merge request is open: Comment on a line of the file shown (comment#MergeRequest), a reply to a thread, and Resolve or
     Reopen a thread; the review itself is MergeRequestDetail's Review dialog. A client contact (impl-projects.md P10b) reads the diff
     alone: no threads and no comment. -->
+<!-- hemp: mr-boss:outline/MergeRequestRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Changes" default-menu-include="false">
 
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="changesOf"><default-response url="../Changes"/></transition>
     <!-- a comment on a line of the file shown, or (parentCommEventId) a reply to a thread; the line's text from the diff -->
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#e5y2j -->
     <transition name="comment">
         <actions><script><![CDATA[
             const side = lineSide === 'old' ? 'old' : 'new'
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../Changes"><parameter name="mergeRequestId"/><parameter name="path"/></default-response>
         <error-response url="../Changes"><parameter name="mergeRequestId"/><parameter name="path"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#e5y2j -->
     <transition name="resolveThread">
         <actions><script><![CDATA[
             // the thread must be of this merge request (as Changes.xml's resolveThread)
@@ -112,6 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <section name="ChangesTuiFound" condition="changesFound"><widgets>
             <container-box><box-header title="Files · ${summaryText}"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/MergeRequestRecord#e5y2j -->
                 <form-list name="ChangesTuiFiles" list="fileList" skip-form="true" paginate="false">
                     <field name="path"><default-field title="File">
                         <link url="changesOf" text="${path}" parameter-map="{mergeRequestId:mergeRequestId, path:path}" link-type="anchor"/></default-field></field>
@@ -124,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
             <section name="ChangesTuiDiff" condition="shownPath"><widgets>
                 <container-box><box-header title="${diffTitle}"/><box-body-nopad>
                     <label type="p" text="${diffNote}" style="m-muted q-pa-sm q-mb-none" condition="diffNote"/>
+                    <!-- hemp: mr-boss:outline/MergeRequestRecord#e5y2j -->
                     <form-list name="ChangesTuiLines" list="diffRows" skip-form="true" paginate="false">
                         <field name="oldNo"><default-field title="Old"><display/></default-field></field>
                         <field name="newNo"><default-field title="New"><display/></default-field></field>
@@ -134,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="row q-gutter-sm">
                         <container-dialog id="ChangesTuiCommentDialog" button-text="Comment on a line" icon="sym_o_add_comment" width="600"
                                 title="Comment on a line of ${shownPath}">
+                            <!-- hemp: mr-boss:outline/MergeRequestRecord#e5y2j -->
                             <form-single name="ChangesTuiCommentForm" transition="comment" map="commentValue">
                                 <field name="mergeRequestId"><default-field><hidden/></default-field></field>
                                 <field name="path"><default-field><hidden/></default-field></field>
@@ -147,6 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="ChangesTuiReplyDialog" button-text="Reply to a thread" icon="sym_o_reply" width="600" title="Reply to a review thread"
                                 condition="threadOptions.length">
+                            <!-- hemp: mr-boss:outline/MergeRequestRecord#e5y2j -->
                             <form-single name="ChangesTuiReplyForm" transition="comment" map="replyValue">
                                 <field name="mergeRequestId"><default-field><hidden/></default-field></field>
                                 <field name="path"><default-field><hidden/></default-field></field>
@@ -162,6 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
             <section name="ChangesTuiThreadsBox" condition="!clientUser"><widgets>
             <container-box><box-header title="Review threads"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/MergeRequestRecord#e5y2j -->
                 <form-list name="ChangesTuiThreads" list="threadList" skip-form="true" paginate="false">
                     <field name="where"><default-field title="Line"><display/></default-field></field>
                     <field name="stateText"><default-field title="State"><display/></default-field></field>

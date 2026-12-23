@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     screen that includes one adds no authority. A screen includes each transition it uses by name (transition-include); links go
     through the root's sharedLinks.
     - NewSegmentForm: the Segments screen's form (design §4 NewSegment). -->
+<!-- hemp: mr-boss:outline/SegmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new segment: its SegmentDetail, else the list again -->

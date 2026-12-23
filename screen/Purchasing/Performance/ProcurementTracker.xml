@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     through its requirement, RFQ, quotes and award to its purchase order lines, and each order line through receipts,
     inspections, bills, match and payment, a row per order line so split suppliers, orders and bills stay apart. Payments are
     a finance reader's, withheld (never unpaid) for anyone else. -->
+<!-- hemp: mr-boss:outline/PurchaseReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Procurement tracker" default-menu-index="4">
     <parameter name="organizationPartyId"/>
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="fromDate"/>
     <parameter name="thruDate"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PurchaseReports#e7ulg -->
     <transition name="exportCsv" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.purchasing.ReportServices.get#ProcurementTracker" out-map="exported"
@@ -73,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p" style="text-caption m-muted q-mb-none"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/PurchaseReports#e7ulg -->
         <form-single name="ProcurementTrackerOptions" transition="." map="options">
             <field name="orderId"><default-field><hidden/></default-field></field>
             <field name="organizationPartyId">
@@ -120,6 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="No purchase request or order for these choices." type="p" style="q-pa-md m-muted"
                         condition="!trackerRows.length"/>
+                <!-- hemp: mr-boss:outline/PurchaseReports#e7ulg -->
                 <form-list name="ProcurementTrackerRows" list="trackerRows" skip-form="true" paginate="true" select-columns="true">
                     <field name="requestText">
                         <default-field title="Request">

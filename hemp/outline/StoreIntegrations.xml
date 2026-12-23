@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Integrations" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Sales channels and partners whose orders come into a store. For who looks after channels.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Integrations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Integrations/Integrations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml"/>
+    <section id="stm8e" title="Integrations">
+        <element id="eexom" kind="table" label="Integrations">
+            <shows>each with its store, whether it takes orders, and how many messages failed</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aap42"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Integrations.xml#IntegrationFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Integrations.xml#IntegrationList"/>
+        </element>
+        <element id="esiny" kind="form" label="New integration">
+            <response>it takes no orders until the credentials are set in the system's settings; here they are never
+                shown</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Integrations.xml#NewBindingForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/Integrations.xml#createBinding:any"/>
+        </element>
+    </section>
+    <section id="s6mvu" title="Integration">
+        <element id="eyd68" kind="form" label="Mapping">
+            <interaction>how the fields of the channel become those of an order, and which customer and sales
+                channel its orders get</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#Binding"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#Mapping"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#saveBinding:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#saveMapping:any"/>
+        </element>
+        <element id="ei7fd" kind="table" label="Messages">
+            <shows>what came in, line by line, what was wrong with it and which orders it made</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#aap42"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#MessageFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#Messages"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#MessageLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#MessageFindings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#MessageOrders"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#MessageDocuments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#MessageErrors"/>
+        </element>
+        <element id="ep00g" kind="form" label="Retry">
+            <interaction>messages selected, and the reason</interaction>
+            <response>an order that was made already is never made twice; one that contradicts an earlier order is
+                not tried again</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#aap42"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#RetryMessages"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#retryMessages:any"/>
+        </element>
+        <element id="exqub" kind="table" label="EDI documents">
+            <shows>for a partner who sends EDI, the documents that are stuck or not acknowledged in time</shows>
+            <response>only these are dealt with here; the partner is set up by who administers EDI</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#aap42"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#atikl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#EdiDocuments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#EdiInterchanges"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#EdiOverdueDocuments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#EdiStuckDocuments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#RetryEdiDocuments"/>
+        </element>
+    </section>
+    <section id="sfsy5" title="Channel import">
+        <element id="em5kf" kind="form" label="New import">
+            <shows>for each order what would become of it, before anything is made</shows>
+            <interaction>a file with orders of the channel</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#ImportSource"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#ImportRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#prepare:any"/>
+        </element>
+        <element id="epc4q" kind="form" label="Commit">
+            <interaction>the reason</interaction>
+            <response>an order that fails does not stop the others</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
+            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#ImportCommit"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#commit:any"/>
+        </element>
+    </section>
+</screen-outline>

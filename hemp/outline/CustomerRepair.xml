@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Repair for a customer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A repair customer service asked for. It begins only once customer service has decided and the
+        customer agreed to what it costs.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/InterventionReport.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/ShareLocation.xml"/>
+    <link type="code" file="screen/Maintenance/WorkOrders/ShareLocation.qvue"/>
+    <section id="sww8y" title="Repair for a customer">
+        <element id="e7w2t" kind="table" label="Customer repair">
+            <shows>on the work order, the customer, the claim and what was decided, until when it is covered,
+                whether the customer agreed to pay but never how much, and whether the repair may go on</shows>
+            <interaction>the claim opened, if the user may read it in customer service</interaction>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Overview.xml#RepairFacts"/>
+        </element>
+        <element id="eongc" kind="form" label="Share my location with the customer">
+            <interaction>until when, at the latest the planned end; the exact place or only about where; and a
+                note</interaction>
+            <response>the customer gets a link by mail once the technician's place is really known; if the device
+                does not give it, nothing is sent. Only for the technician assigned to a repair that is open and not
+                late; it ends with the work</response>
+            <link type="designs" ref="story/DispatchMaintenance#a92ip"/>
+            <link type="designs" ref="framework:story/MapsAndLocation#an3dj"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/ShareLocation.xml#info:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/ShareLocation.xml#share:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/ShareLocation.xml#sendLink:post"/>
+        </element>
+        <element id="eaxsd" kind="button" label="Stop sharing">
+            <link type="designs" ref="framework:story/MapsAndLocation#azpsa"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/ShareLocation.xml#stop:post"/>
+        </element>
+        <element id="eg0ku" kind="label" label="Intervention report">
+            <shows>what was done, the parts and hours it took and the claim; never a price or a cost</shows>
+            <link type="designs" ref="story/DispatchMaintenance#avz0m"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/InterventionReport.xml#reportPdf:any"/>
+        </element>
+        <element id="efwiv" kind="form" label="Store for the customer">
+            <interaction>the sheet the customer signed, and who acknowledged it</interaction>
+            <response>once the work is complete, by a planner, a supervisor or the assigned technician; customer
+                service sends the report that is kept</response>
+            <link type="designs" ref="story/DispatchMaintenance#avz0m"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/InterventionReport.xml#StoreInterventionReportForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/InterventionReport.xml#storeReport:any"/>
+        </element>
+    </section>
+</screen-outline>

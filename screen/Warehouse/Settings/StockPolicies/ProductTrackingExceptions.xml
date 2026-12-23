@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     tracking policy in effect for the organization, for every facility or one, the same records Product360's Stock tab
     shows (ironstone.warehouse.PolicyServices.get#TrackingExceptions). A stock planner or manager adds or changes one by
     a dated row (mantle.facility.WarehousePolicyServices.store#TrackingPolicy with the product). -->
+<!-- hemp: mr-boss:outline/StockPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Product exceptions" default-menu-index="3">
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewException" button-text="Add exception" type="primary"
                         title="Add a product tracking exception" disable-condition="!canPlan"
                         disable-message="Needs warehouse settings access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/StockPolicies#eb0rg -->
                     <form-single name="NewExceptionForm" transition="storeTrackingPolicy" map="newException">
                         <field name="organizationPartyId">
                             <default-field>
@@ -142,6 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body>
                 <label text="No product has its own tracking policy here; every product follows the defaults." type="p"
                         condition="!exceptionRows.length"/>
+                <!-- hemp: mr-boss:outline/StockPolicies#eb0rg -->
                 <form-list name="Exceptions" list="exceptionRows" skip-form="true" paginate="false">
                     <field name="productName">
                         <default-field title="Product">

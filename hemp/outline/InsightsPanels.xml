@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Charts and analyses" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For authors and for whoever looks after datasets.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/PanelDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/ReportBuilder/Analysis.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/AddToDashboard.xml"/>
+    <section id="sj8tk" title="Charts and analyses">
+        <element id="e904r" kind="form" label="Analysis">
+            <interaction>a dataset, a measure, groups and a time chosen</interaction>
+            <response>what would mean nothing is refused with the reason, such as a sum over several currencies, an
+                average of ratios or a sum of balances of different days</response>
+            <link type="designs" ref="tools:story/AnalyseFigures#a8tee"/>
+            <link type="target" ref="tools:outline/ExploreAndAnalyse"/>
+        </element>
+        <element id="e1qot" kind="form" label="Save analysis">
+            <interaction>private, or for a group of one's own; put on a dashboard too, if wanted</interaction>
+            <link type="designs" ref="tools:story/AnalyseFigures#ac5s3"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/ReportBuilder/Analysis.xml#saveAnalysis:post"/>
+        </element>
+        <element id="elsqb" kind="form" label="Measure">
+            <shows>what it counts, on what basis and what it leaves out, or that a newer version of it exists</shows>
+            <interaction>one of the measures the apps registered</interaction>
+            <response>a chart without one is called an analysis, not a certified measure; only its owner changes
+                this</response>
+            <link type="designs" ref="story/BuildInsights#amde3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/PanelDetail.xml#BusinessMeasure"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/PanelDetail.xml#storeMeasure:post"/>
+        </element>
+        <element id="e01b4" kind="form" label="Target">
+            <interaction>a fixed value or another measure, over what time, and whether higher or lower is
+                better</interaction>
+            <response>a target in money needs a chart of one currency</response>
+            <link type="designs" ref="story/BuildInsights#aub58"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/PanelDetail.xml#TargetForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/PanelDetail.xml#storeTarget:post"/>
+        </element>
+        <element id="ehjgz" kind="form" label="Add to my dashboard">
+            <interaction>beside an answer of the agent, a name, the kind of chart and one of the user's own
+                dashboards</interaction>
+            <response>what the agent asked of the data is checked again and kept as a chart of the user's own; a
+                reader is told to ask an author</response>
+            <link type="designs" ref="story/BuildInsights#a1684"/>
+            <link type="designs" ref="story/StartTheDay#ay6ip"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/AddToDashboard.xml#AddPanelForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/AddToDashboard.xml#addPanel:post"/>
+        </element>
+    </section>
+</screen-outline>

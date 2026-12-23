@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Catalog checks" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is missing in the catalog or contradicts itself. The same checks run before a product becomes
+        active.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CatalogChecks.xml"/>
+    <section id="st2ap" title="Catalog checks">
+        <element id="e5491" kind="form" label="Catalog checks">
+            <interaction>products, a category with those under it, an organization, which checks, and a day to check
+                for</interaction>
+            <link type="designs" ref="story/KeepCatalog#ai0yb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CatalogChecks.xml#CheckSelection"/>
+        </element>
+        <element id="egcch" kind="table" label="Issues">
+            <shows>how many products were checked and how many are incomplete; for each issue the product or
+                category, how serious it is, what was found and what to do about it</shows>
+            <interaction>the record opened; the list taken out as a file</interaction>
+            <link type="designs" ref="story/KeepCatalog#ancms"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a9opv"/>
+            <link type="target" ref="outline/ProductRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CatalogChecks.xml#CatalogIssues"/>
+        </element>
+        <element id="ew0io" kind="link" label="Retry check">
+            <response>only that check runs again for that record</response>
+            <link type="designs" ref="story/KeepCatalog#ancms"/>
+        </element>
+    </section>
+</screen-outline>

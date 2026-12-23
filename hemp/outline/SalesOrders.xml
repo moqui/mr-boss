@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Orders in Sales" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A sales order from the draft to its approval. What the warehouse ships and Accounting invoices is
+        only read here. The common parts of the page are in the outline Order.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Orders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Orders/Orders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Products.xml"/>
+    <link type="code" file="template/SalesOrderDetail.xml"/>
+    <link type="code" file="template/SalesOrders.xml"/>
+    <link type="code" file="template/SalesHandoffs.xml"/>
+    <section id="snmdb" title="List">
+        <element id="ej4r2" kind="table" label="Orders">
+            <shows>orders by what they wait for: approval, a hold, shipping, invoicing; each with how much is
+                shipped and billed</shows>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="outline/OrderRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/Orders.xml#OrderList"/>
+        </element>
+        <element id="e6ulj" kind="form" label="New order">
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#a5bd1"/>
+        </element>
+        <element id="e1za6" kind="form" label="Approve, Close remainders">
+            <link type="designs" ref="story/FollowDeals#abb10"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#asi4k"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/Orders.xml#OrderBatchApprove"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Orders/Orders.xml#OrderBatchClose"/>
+        </element>
+    </section>
+    <section id="s8u2p" title="The order">
+        <element id="e3odp" kind="table" label="Items">
+            <interaction>lines added or removed while it is a draft; afterwards a change is proposed</interaction>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#a5bd1"/>
+            <link type="target" ref="outline/PriceExplanation"/>
+        </element>
+        <element id="e2gzc" kind="button" label="Place, Approve">
+            <shows>the rules it meets and who may decide; and warnings, which do not keep it from being approved</shows>
+            <interaction>placed by who wrote it; approved by who may, and where a rule applies not by who wrote or
+                placed it</interaction>
+            <response>over the customer's credit limit the order is held rather than approved; one that is paid for
+                may be approved as soon as it is placed</response>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#a285y"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#asi4k"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a5hay"/>
+        </element>
+        <element id="ey2aq" kind="form" label="Hold, Release">
+            <interaction>held with a comment, and released with one; a hold for credit or payment is released in
+                Accounting</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a2pb2"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#acpj5"/>
+        </element>
+        <element id="entmf" kind="form" label="Check address, Change ships from">
+            <shows>the address as the carrier would write it</shows>
+            <interaction>the correction confirmed</interaction>
+            <response>until the order is approved, it and its shipments not on their way yet go to the corrected
+                address; afterwards a change of the order is needed. Where it ships from changes only while nothing is
+                reserved</response>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#ahnp8"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+        </element>
+        <element id="emuky" kind="button" label="Cancel remainder, New change, Copy as a new order, Make recurring">
+            <response>what was not shipped is cancelled, and what was shipped and billed stays; a copy is a new
+                draft; a recurring order is a copy, and this one stays as it is</response>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#amfx4"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#aqhwf"/>
+            <link type="target" ref="outline/OrderChange"/>
+        </element>
+        <element id="eoesg" kind="table" label="Fulfillment, Invoices and payments, History">
+            <shows>what was shipped and where it is; for who may read finance, what was invoiced and paid</shows>
+            <interaction>on the invoice's page, by who may, the invoice sent with a link to pay</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#al05s"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="target" ref="outline/InvoiceRecord"/>
+        </element>
+    </section>
+</screen-outline>

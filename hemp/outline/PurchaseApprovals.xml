@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Purchase approvals" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Who must approve what before money is committed.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Approvals.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml"/>
+    <section id="sybwv" title="Purchase approvals">
+        <element id="ea77q" kind="link" label="Approvals">
+            <shows>the user's list of approvals, narrowed to orders, agreements, requests, awards and suppliers</shows>
+            <interaction>approved at once, or refused with a reason; or the record opened first</interaction>
+            <response>only what someone else wrote is decided, unless the organization allows that; a record that
+                was changed meanwhile is not decided, and comes again as it is now</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a4h2n"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a4jja"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a0q0m"/>
+        </element>
+        <element id="e8vr0" kind="table" label="Approval steps">
+            <shows>for each kind of record and range of amounts the steps in their order, now, later and before</shows>
+            <interaction>an approver or a group, how many of them are needed, whether they must be others than in
+                the step before, and whether one may approve one's own</interaction>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#PolicyScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#ApprovalPolicyList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#ApprovalPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#ChangeApprovalPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#EndApprovalPolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#storePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#endPolicy:any"/>
+        </element>
+        <element id="ejrdl" kind="form" label="Preview an approval">
+            <shows>the steps it would take and who may approve each; an amount no step covers cannot be approved</shows>
+            <interaction>a kind of record, an amount and a currency</interaction>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#ApprovalPreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#ApprovalPreviewSteps"/>
+        </element>
+    </section>
+</screen-outline>

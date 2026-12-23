@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     (book#ResourceSlot, cancel#MyBooking: create#Event, book#Resource, cancel#ResourceBooking), refused by the same policy and
     blocks; an event opens in Commons; a resource's name opens its policy (ResourcePolicyDetail). No maintenance interval is edited
     by dragging. The terminal shows ResourceCalendarTui, the resources and the day's intervals. -->
+<!-- hemp: mr-boss:outline/ResourceCalendar -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Resource calendar" default-menu-index="4" render-modes="vue,qvue,tui" server-static="vue,qvue">
 
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- the scope's bookable resources (a room for a facility, equipment for an asset, in the component's shape), the user's time
         zone and today -->
+    <!-- hemp: mr-boss:outline/ResourceCalendar#ee4ad -->
     <transition name="resources" method="get" read-only="true">
         <actions><script><![CDATA[
             const found = ec.resource.script('component://mr-boss/service/ironstone/maintenance/Maintenance.js').execute('calendarResources',
@@ -42,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the bookings and blocks of the resources asked (keys) that the scope holds, from start to end (days) -->
+    <!-- hemp: mr-boss:outline/ResourceCalendar#ee4ad -->
     <transition name="bookings" method="get" read-only="true">
         <actions><script><![CDATA[
             const allowed = new Set(Array.from(ec.resource.script('component://mr-boss/service/ironstone/maintenance/Maintenance.js')
@@ -54,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- booking and cancelling one's own: Commons' services, the resource's policy and blocks applying -->
+    <!-- hemp: mr-boss:outline/ResourceCalendar#ec2ti -->
     <transition name="bookSlot">
         <actions><script><![CDATA[
             const key = String(resource || '')
@@ -75,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ResourceCalendar#ec2ti -->
     <transition name="cancelBooking">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.ScheduleServices.cancel#MyBooking').parameters({workEffortId: workEffortId || '',

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Opportunity" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One deal, as a lead or as an opportunity.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml"/>
+    <link type="code" file="template/SalesOpportunities.xml"/>
+    <section id="srfst" title="Head">
+        <element id="egf35" kind="form" label="Change stage">
+            <shows>the stages of its pipeline and where the deal is; how long it has been there</shows>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#acyiz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#ChangeStage"/>
+        </element>
+        <element id="eb0td" kind="form" label="Close">
+            <interaction>won, or lost with the reason, and since which day</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#akugo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#CloseOpportunity"/>
+        </element>
+        <element id="ewx76" kind="form" label="Reopen">
+            <interaction>why, at which stage, and the new expected close</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a54po"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#ReopenOpportunity"/>
+        </element>
+        <element id="ea7ut" kind="form" label="Qualify, Disqualify">
+            <shows>only while it is a lead</shows>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a0a4h"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#aresk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#DisqualifyLead"/>
+        </element>
+    </section>
+    <section id="swpz8" title="Deal">
+        <element id="e5x5v" kind="form" label="Overview">
+            <shows>account, amount and what comes again each period, probability, expected close, source, campaign,
+                next step</shows>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#acyiz"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#Opportunity"/>
+            <field id="fxa0w" label="Amount">
+                <link type="maps" artifact="field:mantle.sales.opportunity.SalesOpportunity.estimatedAmount"/>
+            </field>
+            <field id="f7vtv" label="Probability %">
+                <description>taken from the stage, or the deal's own</description>
+                <link type="maps" artifact="field:mantle.sales.opportunity.SalesOpportunity.estimatedProbability"/>
+            </field>
+        </element>
+        <element id="e5yzf" kind="table" label="People, Competitors">
+            <shows>the contacts, the owner and the team, each with their dates; the competitors with their strengths
+                and weaknesses</shows>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#au34v"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#PartyList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#AddContactParty"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#ChangeOwnerParty"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#SetTeamParty"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#Competitors"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#CompetitorList"/>
+        </element>
+        <element id="evfwg" kind="table" label="Inquiries">
+            <shows>what the prospect sent themselves, by a form, mail or link, as they wrote it</shows>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#arkls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#IntakeList"/>
+        </element>
+    </section>
+    <section id="so54w" title="Work">
+        <element id="e3lls" kind="table" label="Activities">
+            <interaction>a call, meeting or task planned with its day and for whom</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>
+            <link type="designs" ref="story/WorkOnRecord#a3kjj"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="outline/RecordParts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#ActivityList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#AddActivity"/>
+        </element>
+        <element id="efx0e" kind="table" label="Quotes, Orders">
+            <interaction>New quote, for the account and contact of the deal</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ayire"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/QuoteInSales"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#DealQuoteList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/OpportunityDetail.xml#RelatedSalesList"/>
+        </element>
+    </section>
+</screen-outline>

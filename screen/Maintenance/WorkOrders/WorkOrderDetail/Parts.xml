@@ -19,10 +19,12 @@ along with this software (see the LICENSE.md file). If not, see
     Add suggested parts (the equipment model's spare parts not yet planned), each line's stock (InventoryAvailability), and the parts
     used: what was issued and returned once each, with values for a cost reader only. Issuing and returning are the shared
     MaterialIssueReceipt's (Issue and return), under the stock permission and the assignment. -->
+<!-- hemp: mr-boss:outline/MaintenanceMaterials -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Parts" default-menu-index="40">
     <parameter name="workEffortId"/>
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
+    <!-- hemp: mr-boss:outline/MaintenanceMaterials#e91os -->
     <transition name="storeMaterial">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -68,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddPart" button-text="Add part" icon="sym_o_add" title="Plan a part for work order ${workEffortId}"
                                 width="560" condition="parts.canPlan">
+                            <!-- hemp: mr-boss:outline/MaintenanceMaterials#e91os -->
                             <form-single name="AddPartForm" transition="storeMaterial" map="{workEffortId:workEffortId, estimatedQuantity:'1'}">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="stepWorkEffortId">
@@ -100,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <section name="AddSuggested" condition="parts.canPlan &amp;&amp; suggestedList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/MaintenanceMaterials#e91os -->
                                 <form-single name="AddSuggestedForm" transition="storeMaterial"
                                         map="{workEffortId:workEffortId, addSuggested:'Y'}">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -120,6 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No parts are planned yet." type="p" style="q-pa-md m-muted" condition="!plannedList.length"/>
                         <label text="Suggested from the equipment model: ${suggestedText}" type="p" style="q-px-md text-caption m-muted"
                                 condition="suggestedList.length"/>
+                        <!-- hemp: mr-boss:outline/MaintenanceMaterials#e91os -->
                         <form-list name="PlannedParts" list="plannedList" skip-form="true" paginate="false">
                             <field name="productName"><default-field title="Part"><display/></default-field></field>
                             <field name="stepName"><default-field title="For"><display/></default-field></field>
@@ -135,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             link-type="anchor" parameter-map="{productId:productId, facilityId:sourceFacilityId}"/>
                                     <container-dialog id="EditPart_${lineKey}" button-text="Edit" icon="sym_o_edit"
                                             title="Edit ${productName}" width="480" condition="parts.canPlan">
+                                        <!-- hemp: mr-boss:outline/MaintenanceMaterials#e91os -->
                                         <form-single name="EditPartForm" transition="storeMaterial"
                                                 map="{workEffortId:parts.workEffortId, stepWorkEffortId:workEffortId, productId:productId,
                                                     workEffortProductId:workEffortProductId, estimatedQuantity:quantity, requiredDate:requiredDate,
@@ -156,6 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </field>
                                             <field name="submitButton"><default-field title="Save"><submit type="primary"/></default-field></field>
                                         </form-single>
+                                        <!-- hemp: mr-boss:outline/MaintenanceMaterials#e91os -->
                                         <form-single name="RemovePartForm" transition="storeMaterial"
                                                 map="{workEffortId:parts.workEffortId, stepWorkEffortId:workEffortId, productId:productId,
                                                     workEffortProductId:workEffortProductId, remove:'Y'}">
@@ -184,10 +191,12 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Parts used · ${usedList.length}"/>
                     <box-body-nopad>
                         <label text="Nothing is issued to this work order yet." type="p" style="q-pa-md m-muted" condition="!movementList.length"/>
+                        <!-- hemp: mr-boss:outline/MaintenanceMaterials#e8kkv -->
                         <form-list name="PartsUsedTotals" list="usedList" skip-form="true" paginate="false">
                             <field name="productName"><default-field title="Part"><display/></default-field></field>
                             <field name="used" align="right"><default-field title="Used, net of returns"><display/></default-field></field>
                         </form-list>
+                        <!-- hemp: mr-boss:outline/MaintenanceMaterials#e8kkv -->
                         <form-list name="PartsUsed" list="movementList" skip-form="true" paginate="false">
                             <field name="kind"><default-field title="Movement"><display/></default-field></field>
                             <field name="productName"><default-field title="Part"><display/></default-field></field>

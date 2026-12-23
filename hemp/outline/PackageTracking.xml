@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Package tracking" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The packages on their way, and the paper the carrier signs.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Shipping/PackageTracking.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Shipping/Manifest.xml"/>
+    <link type="code" file="template/WarehouseShipParts.xml"/>
+    <section id="swmsx" title="Package tracking">
+        <element id="er3fx" kind="table" label="Packages">
+            <shows>those not delivered yet, those with a problem, or all, each with its last event and the day it is
+                expected</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/PackageTracking.xml#TrackingList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/PackageTracking.xml#TrackingFind"/>
+        </element>
+        <element id="etl27" kind="button" label="Refresh tracking">
+            <response>the carrier is asked for what is new; for people who may ship</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/PackageTracking.xml#RefreshTrackingForm"/>
+        </element>
+        <element id="e7a8r" kind="form" label="Record delivery">
+            <interaction>if the carrier reports nothing, the day and who took it, or what shows that it
+                arrived</interaction>
+            <response>when all its packages are delivered, the shipment is</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#auwpm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/PackageTracking.xml#RecordDeliveryForm"/>
+            <field id="fafiw" label="Latest event">
+                <link type="maps" artifact="field:mantle.shipment.ShipmentPackageRouteSeg.trackingStatusEnumId"/>
+            </field>
+        </element>
+        <element id="eq3l2" kind="link" label="Today's manifest">
+            <shows>the packages a carrier takes on a day, with lines to sign</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aquab"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Manifest.xml#ManifestLines"/>
+        </element>
+    </section>
+</screen-outline>

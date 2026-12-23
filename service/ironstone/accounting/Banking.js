@@ -1,5 +1,6 @@
 // Banking's routes and drop-downs. Mantle's bank services (mantle.account.ReconciliationServices and the deposit services
 // of PaymentServices) check the bank account's organization and the user's authority; these shape their answers.
+// hemp: mr-boss:outline/BankAccounts
 const policy = ec.resource.script("component://mr-mantle/service/mantle/ledger/AccountingPolicy.js")
 
 const linkPaths = [

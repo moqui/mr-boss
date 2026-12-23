@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Knowledge" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Pages that people write together. A project shows the pages of its own as its documentation, and
+        customer service answers with them. In a terminal they can be read.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Knowledge.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/KnowledgeTui.xml"/>
+    <section id="swkhx" title="Find">
+        <element id="efotd" kind="table" label="Pages">
+            <shows>the spaces the user may read and the pages in each, one under the other</shows>
+            <interaction>searched; a page dragged to another place</interaction>
+            <link type="designs" ref="framework:story/FilesAndPages#a9rc9"/>
+            <link type="target" ref="outline/KnowledgeSpaces"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#children:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#search:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiSpaces"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiChildren"/>
+        </element>
+        <element id="e09x7" kind="label" label="Page">
+            <shows>the text, its headings, which pages lead to it, its files and tags, and what was said about
+                it</shows>
+            <interaction>watched, to hear when it changes</interaction>
+            <link type="designs" ref="framework:story/FilesAndPages#a9rc9"/>
+            <link type="designs" ref="framework:story/FilesAndPages#aqdjx"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#page:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#followPage:any"/>
+        </element>
+    </section>
+    <section id="susik" title="Write">
+        <element id="ecn11" kind="form" label="Edit">
+            <interaction>written together with whoever else has the page open; saved as a version, with a note on
+                what changed</interaction>
+            <response>if somebody else saved meanwhile, both texts can be compared and none is lost</response>
+            <link type="designs" ref="framework:story/FilesAndPages#ahdfj"/>
+            <link type="designs" ref="framework:story/FilesAndPages#aqdjx"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#savePage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#uploadAttachment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#deleteAttachment:any"/>
+        </element>
+        <element id="eeryt" kind="form" label="New page, Rename, Move to…, Duplicate…, Delete">
+            <interaction>a page of text or a whiteboard; a page moved with those under it</interaction>
+            <response>links to an old name or place keep working; a page deleted is gone with its history, files and
+                tags, and one that has pages under it is not deleted</response>
+            <link type="designs" ref="framework:story/FilesAndPages#ahdfj"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#createPage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#createBoard:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#renamePage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#movePage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#dropPage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#duplicatePage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#deletePage:any"/>
+        </element>
+        <element id="el3n3" kind="table" label="Tags and records">
+            <link type="designs" ref="story/KeepOwnOffice#arwlh"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#setTags:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#linkRecord:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#unlinkRecord:any"/>
+        </element>
+    </section>
+    <section id="snqr5" title="Publish">
+        <element id="e32mh" kind="form" label="Request review">
+            <interaction>the reviewers, by when, and a note to them</interaction>
+            <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
+            <link type="target" ref="outline/KnowledgeReview"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#requestReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#decideReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#cancelReview:any"/>
+        </element>
+        <element id="efx04" kind="button" label="Publish">
+            <interaction>by who may edit the page, with or without a review</interaction>
+            <response>this version is the one the public or the help center reads, until another is published</response>
+            <link type="designs" ref="framework:story/FilesAndPages#adf53"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#publishVersion:any"/>
+        </element>
+        <element id="edpfy" kind="table" label="History">
+            <interaction>two versions compared, or an earlier one restored as the newest</interaction>
+            <link type="designs" ref="framework:story/FilesAndPages#acv9h"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#history:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#diff:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#restoreVersion:any"/>
+        </element>
+    </section>
+    <section id="svohv" title="In other apps">
+        <element id="eklnk" kind="button" label="Set up documentation, Link to case, Send to customer, Suggest edit">
+            <interaction>in a project, a space made for its documentation, or a page of another space linked; on a
+                case, an article linked, its published address mailed to the customer, or a change proposed to those who
+                keep it</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+            <link type="designs" ref="framework:story/FilesAndPages#ahdfj"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#setupProjectDocs:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#linkProjectPage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#linkCaseArticle:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#sendArticle:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge.xml#suggestArticleEdit:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiSetupForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/KnowledgeTui.xml#KnowledgeTuiLinkedPages"/>
+        </element>
+    </section>
+</screen-outline>

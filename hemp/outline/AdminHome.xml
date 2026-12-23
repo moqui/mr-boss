@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Admin Home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Admin is divided by task: people, access, organizations, connections, operations, data and audit
+        are each opened to those who were given that task, and the administrator of Admin has them all. System is only
+        for the administrator of the whole instance.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Home.xml"/>
+    <section id="sjuip" title="Admin Home">
+        <element id="eyswm" kind="link" label="Health, Monitoring, Users, Settings, Agents, System, Tools">
+            <shows>the areas the user may open</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+        </element>
+        <element id="e4eo6" kind="table" label="Needs attention">
+            <shows>what fails or gives a warning, the worst first, and what could not be checked; failed jobs,
+                messages that did not get through, the state of the backups and failed sign-ins</shows>
+            <interaction>on to where it is put right, if the user may open that</interaction>
+            <response>only for those who may read the state of the instance; others are told why they see
+                nothing</response>
+            <link type="designs" ref="tools:story/KeepOperating#aavvn"/>
+            <link type="designs" ref="tools:story/KeepOperating#a4cik"/>
+            <link type="target" ref="outline/AdminOperations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Home.xml#Attention"/>
+        </element>
+        <element id="e38ld" kind="table" label="Setup checks">
+            <shows>what is still missing before people can work with the suite</shows>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Home.xml#SetupChecks"/>
+        </element>
+    </section>
+</screen-outline>

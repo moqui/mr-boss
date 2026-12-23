@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Case summary" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A case on paper or as a document, for the customer or for colleagues.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Cases/CaseSummary.xml"/>
+    <section id="s0wk4" title="Case summary">
+        <element id="e1jr5" kind="link" label="Customer copy, Internal summary">
+            <shows>for the customer: the messages to and from them, the files shared with them and their orders and
+                returns; for colleagues also notes, all files, queue, priority and who has it</shows>
+            <interaction>one of the two printed</interaction>
+            <link type="designs" ref="story/AnswerCustomers#aq2uc"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+        </element>
+        <element id="esqzs" kind="form" label="Send to the customer">
+            <interaction>one of the known addresses of the customer or its people, and a note</interaction>
+            <response>only the customer's copy can be sent; it is kept with the files of the case</response>
+            <link type="designs" ref="story/AnswerCustomers#aq2uc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/CaseSummary.xml#SendCaseSummaryForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/CaseSummary.xml#sendSummary:any"/>
+        </element>
+    </section>
+</screen-outline>

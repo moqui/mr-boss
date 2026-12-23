@@ -16,9 +16,11 @@ along with this software (see the LICENSE.md file). If not, see
     typed by its kind (mantle.product.StoreAdminServices.store#StoreSetting: true or false, a number, a percentage or one line
     of text; End). Template, content and URL locations are shown and not set here, so staff choose no resource location;
     the checkout and recovery settings are CheckoutSettings' (P6, P10). -->
+<!-- hemp: mr-boss:outline/StoreParts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="8">
     <transition-include name="storeOptions" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/StoreParts#enyh5 -->
     <transition name="saveSetting">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreSetting"
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-toolbar>
                     <container-dialog id="AddStoreSetting" button-text="Set a setting" icon="sym_o_tune" width="560" title="Set a store setting"
                             condition="canEdit">
+                        <!-- hemp: mr-boss:outline/StoreParts#enyh5 -->
                         <form-single name="AddStoreSettingForm" transition="saveSetting">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="scheduleRevision" from="tabOut.store.settingsRevision"><default-field><hidden/></default-field></field>
@@ -63,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/StoreParts#enyh5 -->
                     <form-list name="StoreSettings" list="settings" skip-form="true" paginate="false">
                         <field name="settingTypeText"><default-field title="Setting"><display/></default-field></field>
                         <field name="settingValue"><default-field title="Value"><display/></default-field></field>

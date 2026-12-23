@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     needs PAYROLL_EDIT and PAYROLL_CONFIGURE as well, which Mantle checks, and opens the new component's detail, where its terms,
     examples and publishing are. A used component is
     ended, never deleted. No pay amount reaches the shell's context, a choice or the palette. -->
+<!-- hemp: mr-boss:outline/PayRules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pay components" default-menu-index="6">
     <parameter name="term"/>
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new component of an employer: Mantle checks the configuration holder, the code and the employer -->
+    <!-- hemp: mr-boss:outline/PayRules#ex4dq -->
     <transition name="storeComponent">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#Component" out-map="stored"
@@ -72,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New pay component" disable-condition="!canEdit"
                         disable-message="Needs payroll editing access, which an administrator can grant.">
                     <label type="p" text="A component's code is the name its formula and other components' formulas use for its result. Its calculation, examples and accounts are set on the component, then published."/>
+                    <!-- hemp: mr-boss:outline/PayRules#ex4dq -->
                     <form-single name="NewComponent" transition="storeComponent">
                         <field name="componentCode">
                             <default-field title="Code" tooltip="Letters, digits and underscores, starting with a letter: SALARY, OVERTIME_PAY">
@@ -116,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="The earnings, deductions, employer contributions and statistical values pay structures are composed of, each with the terms in effect."
                         type="p" style="text-caption m-muted"/>
+                <!-- hemp: mr-boss:outline/PayRules#ex4dq -->
                 <form-single name="FindComponents" transition="." map="findValues">
                     <field name="term"><default-field title="Code or name"><text-find size="20" hide-options="true"/></default-field></field>
                     <field name="componentKindEnumId">
@@ -153,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="ComponentsSection" condition="componentRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayRules#ex4dq -->
                                 <form-list name="Components" list="componentRows" skip-form="true" paginate="true">
                                     <field name="componentCode">
                                         <default-field title="Code">

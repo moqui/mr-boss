@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     it is, its quantity and the suggested destination or why none fits, in the queue's order (age, then the destination's
     pick sequence), with a column to tick. Printed from Putaway as html-print
     (/apps/Warehouse/Receiving/PutawaySheet?renderMode=html-print); printing posts nothing. -->
+<!-- hemp: mr-boss:outline/Putaway -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Putaway sheet" default-menu-include="false">
     <parameter name="facilityId" required="true"/>
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="${putaway.queueRowsCount} waiting · printed ${printedText}${putaway.queueRowsCount &gt;
                         sheetRows.length ? ' · the first ' + sheetRows.length + ' shown' : ''}" type="p"/>
                 <label text="Nothing is waiting to be put away." type="p" condition="!sheetRows.length"/>
+                <!-- hemp: mr-boss:outline/Putaway#evuqf -->
                 <form-list name="SheetRows" list="sheetRows" skip-form="true" paginate="false">
                     <field name="assetId">
                         <default-field title="Stock">

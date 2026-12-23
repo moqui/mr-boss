@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Production schedule" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Which operation runs when at which work center. The area opens for planners, schedulers,
+        supervisors and buyers; schedulers move operations.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Planning.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Planning/ProductionSchedule.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Planning/ScheduleSnapshot.xml"/>
+    <link type="code" file="template/ManufacturingSchedule.xml"/>
+    <section id="sz5ht" title="Production schedule">
+        <element id="e46iu" kind="table" label="Schedule">
+            <shows>a row for each work center with its closed times, the released operations as bars, what follows
+                what, and what conflicts</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Planning/ProductionSchedule.xml#schedule:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiLanes"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiConflictList"/>
+        </element>
+        <element id="e8aor" kind="form" label="Move">
+            <shows>first what stands against it: a closed or full work center, the wrong order of operations, a
+                machine or a skill that is missing</shows>
+            <interaction>a bar dragged, or a work center and a start given</interaction>
+            <response>nothing moves until it is applied; an operation that has started stays where it is</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Planning/ProductionSchedule.xml#moveOperation:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiMove"/>
+        </element>
+        <element id="ealac" kind="button" label="Unschedule">
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+        </element>
+        <element id="eheiz" kind="form" label="Request override">
+            <interaction>a reason, if the move is needed in spite of a conflict</interaction>
+            <response>a work center the routing does not name, or work that has started, is never moved this
+                way</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+        </element>
+        <element id="etw95" kind="form" label="Decide override">
+            <response>a supervisor approves or refuses what someone else asked for, or their own where the settings
+                allow it; the operation moves with the approval</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Planning/ProductionSchedule.xml#decideOverride:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiDecide"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ProductionScheduleTui.xml#ScheduleTuiRequestList"/>
+        </element>
+        <element id="e1gdm" kind="link" label="Snapshot">
+            <shows>the schedule as it stands, on paper or as a file</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ScheduleSnapshot.xml#SnapshotCenters"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Planning/ScheduleSnapshot.xml#SnapshotOperations"/>
+        </element>
+    </section>
+</screen-outline>

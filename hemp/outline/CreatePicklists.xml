@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Create picklists" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Turning the approved orders into picklists in three steps. The list of orders short of stock is
+        open to everyone in Picking; the steps are for the pick supervisor.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Picking/CreatePicklists.xml"/>
+    <link type="code" file="template/WarehousePickParts.xml"/>
+    <section id="sxell" title="Create picklists">
+        <element id="ewa5k" kind="table" label="Short of stock">
+            <shows>the approved orders with less in stock than was ordered, by product</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/CreatePicklists.xml#ShortOfStockList"/>
+        </element>
+        <element id="e23r1" kind="form" label="1. Choose the orders">
+            <interaction>orders named, or all approved ones of the facility, or those of one carrier; how many
+                orders a picklist takes; only those reserved at pick locations, if wanted</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/CreatePicklists.xml#LoadSelection"/>
+        </element>
+        <element id="evk28" kind="table" label="2. Preview">
+            <shows>each picklist with its orders and their bins</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/CreatePicklists.xml#PreviewGroups"/>
+        </element>
+        <element id="enrb8" kind="table" label="Excluded">
+            <shows>the orders that cannot go out now, and why: on hold, not approved, on a picklist already, nothing
+                left to ship, or not reserved at a pick location</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/CreatePicklists.xml#PreviewExcluded"/>
+        </element>
+        <element id="eyqe5" kind="form" label="3. Create">
+            <interaction>a picker</interaction>
+            <response>a shipment is made for each order, on its picklist</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/CreatePicklists.xml#LoadCreate"/>
+        </element>
+    </section>
+</screen-outline>

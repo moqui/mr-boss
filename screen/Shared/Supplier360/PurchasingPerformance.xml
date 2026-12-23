@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     response it drew), linking to its ScorecardDetail and the supplier's scorecards, and the supplier's active risks
     (ironstone.purchasing.ReportServices.get#SupplierPerformance). Evaluating and recording a risk are on ScorecardDetail and
     Scorecards. -->
+<!-- hemp: mr-boss:outline/SupplierRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Performance" default-menu-index="13">
     <condition>
@@ -41,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 link-type="anchor"/>
                         <label text="${latestScorecard.organizationName} · ${latestScorecard.eligibleText} · response: ${latestScorecard.effectText} · evaluated ${latestScorecard.evaluatedText}"
                                 type="p" style="text-caption m-muted"/>
+                        <!-- hemp: mr-boss:outline/SupplierRecord#e6q1g -->
                         <form-list name="SupplierPerformanceMeasures" list="performanceMeasureRows" skip-form="true" paginate="false">
                             <field name="metricText"><default-field title="Measure"><display/></default-field></field>
                             <field name="valueText"><default-field title="Value"><display/></default-field></field>
@@ -65,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <label text="No active risk is recorded for this supplier." type="p" style="q-pa-md m-muted"
                         condition="!performanceRiskRows.length"/>
+                <!-- hemp: mr-boss:outline/SupplierRecord#e6q1g -->
                 <form-list name="SupplierPerformanceRisks" list="performanceRiskRows" skip-form="true" paginate="false">
                     <field name="severityText"><default-field title="Severity"><display/></default-field></field>
                     <field name="categoryText"><default-field title="Category"><display/></default-field></field>

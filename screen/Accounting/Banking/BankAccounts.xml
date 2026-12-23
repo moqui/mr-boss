@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The bank accounts (style-guide §3.2 List): the organization's bank and cash accounts with their statement balances,
     cash account, open bank lines and the statement in progress (mantle.account.ReconciliationServices.find#BankAccounts),
     and Add bank account (create#BankAccount, after check#BankAccess). Account numbers are masked. -->
+<!-- hemp: mr-boss:outline/BankAccounts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Bank accounts"
@@ -23,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="text"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/BankAccounts#ecxtu -->
     <transition name="createBankAccount">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess"
@@ -68,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="primary"
                                 disable-condition="!banks.canReconcile"
                                 disable-message="Needs bank reconciliation access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/BankAccounts#ecxtu -->
                             <form-single name="AddBankAccount" transition="createBankAccount">
                                 <field name="organizationPartyId" from="organizationPartyId">
                                     <default-field>
@@ -163,6 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Bank and cash accounts"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/BankAccounts#egzzt -->
                                 <form-list name="BankAccounts" list="bankRows" skip-form="true" paginate="false">
                                     <field name="label">
                                         <default-field title="Bank account">

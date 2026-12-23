@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.party.IdentityServices.invite#User (ADMIN_IDENTITY_MANAGE, which checks the scope and the proposal). The invitation
     is mailed; when the instance cannot send mail, Invitations shows its acceptance link once (revealInvitationId). An address
     with an account is matched when its owner accepts. -->
+<!-- hemp: mr-boss:outline/StaffInvitations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Invite users" default-menu-include="false" menu-image="sym_o_person_add" menu-image-type="icon">
 
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffInvitations#e58v5 -->
     <transition name="inviteStaff">
         <actions>
             <set field="bundleIds" from="Array.from(typeof bundleGroupIdList === 'string' ? bundleGroupIdList.split(',') : (bundleGroupIdList || []))
@@ -66,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="!canInvite" text="Inviting staff needs identity management access, which an administrator can grant."/>
         <section name="InviteForm" condition="canInvite"><widgets>
             <label type="p" style="text-caption m-muted" text="The person gets a link that works once. They sign in with the account of that address, or create one, and get the organization and the access you choose. IronStone BOSS users is always included; privileged and sealed access is never offered."/>
+            <!-- hemp: mr-boss:outline/StaffInvitations#e58v5 -->
             <form-single name="InviteStaff" transition="inviteStaff" map="inviteValues" focus-field="emailAddress">
                 <field name="emailAddress"><default-field title="Email"><text-line size="40"/></default-field></field>
                 <field name="firstName"><default-field title="First name" tooltip="For a new person"><text-line size="25"/></default-field></field>

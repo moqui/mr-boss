@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Warehouse settings index (design-warehouse Settings; style-guide §3 settings): each policy section with its effective
     value at the selected facility, else the user's organization, and who changes it. Read-only users see the effective
     operational policy. -->
+<!-- hemp: mr-boss:outline/StockPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="1" server-static="qvt">
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-header title="Warehouse settings${index.scopeText ? ' at ' + index.scopeText : ''}"/>
             <box-body>
                 <label text="${index.message}" type="p" condition="index.message"/>
+                <!-- hemp: mr-boss:outline/StockPolicies#e6beo -->
                 <form-list name="SettingsIndex" list="index.indexRows" skip-form="true" paginate="false">
                     <field name="section">
                         <default-field title="Section">

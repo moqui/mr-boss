@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Inspection" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The inspection of a receipt, a return or an output. The stock is held until it is decided what
+        happens to it. The app a user comes from decides what they can do.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/QualityInspection.xml"/>
+    <link type="code" file="template/WarehouseInspectionParts.xml"/>
+    <section id="sbttf" title="Inspect">
+        <element id="efi7t" kind="table" label="Readings">
+            <shows>each characteristic with its limits and what was read</shows>
+            <interaction>a value, or pass or fail, for each sample</interaction>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#ayetb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#Characteristics"/>
+        </element>
+        <element id="e9v5p" kind="form" label="Pass, Fail, Save and next">
+            <shows>at an inspection station in Manufacturing, one reading after the other, with what is still to
+                read</shows>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#a48ne"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#OperatorPass"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#OperatorFail"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#OperatorValueForm"/>
+        </element>
+        <element id="el12v" kind="form" label="Submit result">
+            <interaction>how many are accepted and how many rejected, with the reason</interaction>
+            <response>refused while a required reading is missing; who verifies results is notified</response>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#aksxb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#SubmitResult"/>
+            <field id="f4p86" label="Accepted">
+                <link type="maps" artifact="field:mantle.product.quality.QualityInspection.quantityAccepted"/>
+            </field>
+        </element>
+    </section>
+    <section id="s1xo0" title="Decide">
+        <element id="e2nhy" kind="form" label="Verify">
+            <interaction>the result confirmed, or given back to the inspector with a comment; not by who gave the
+                result</interaction>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#arrgx"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#VerifyInspection"/>
+        </element>
+        <element id="eyqs6" kind="form" label="Dispose">
+            <interaction>once the result is verified: what was accepted released; what was rejected kept in
+                quarantine, repaired, given back, used as it is or scrapped, with the reason</interaction>
+            <response>released stock goes first to the orders that wait for it</response>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#ayvt1"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#aebwh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#DisposeInspection"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#Dispositions"/>
+        </element>
+        <element id="ekdu8" kind="button" label="Inspect again">
+            <response>a new inspection opens for what is still held</response>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#af9vj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#ReinspectInspection"/>
+        </element>
+        <element id="ep1vo" kind="form" label="Assign, Cancel inspection">
+            <interaction>an inspector and a date given; or the inspection cancelled with a reason</interaction>
+            <response>the stock of a cancelled inspection stays held and can be inspected again; one that is
+                verified is not cancelled</response>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#af9vj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#AssignInspection"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#CancelInspection"/>
+        </element>
+        <element id="e9clb" kind="table" label="History, Evidence, Conversation">
+            <shows>who did what and when; the photos and files; a certificate to print in Warehouse and
+                Manufacturing</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="target" ref="outline/RecordParts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/QualityInspection.xml#History"/>
+        </element>
+    </section>
+</screen-outline>

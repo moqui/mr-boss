@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     messages rather than a screen, and the tab reloads on the shellCounts topic their changes publish; the forms reload it
     themselves (background-reload-id). The record of the canvas's screen context reaches the panel only on the client: "Add
     activity on this record" reads $root.screenRecord; the quick-add line links to the record given as parameters. -->
+<!-- hemp: mr-boss:outline/TodayPanel -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Today" default-menu-include="false">
 
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- the quick actions: each answers JSON messages, so the page under the tray stays; the service is called in the script so
         that an error is answered too (a JSON answer with errors is a 500 the m-form shows) -->
+    <!-- hemp: mr-boss:outline/TodayPanel#ejwfb -->
     <transition name="markDone">
         <parameter name="workEffortId" required="true"/>
         <actions><script><![CDATA[
@@ -41,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/TodayPanel#eujn2 -->
     <transition name="snooze">
         <parameter name="workEffortId" required="true"/>
         <actions><script><![CDATA[
@@ -50,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/TodayPanel#eujn2 -->
     <transition name="reschedule">
         <parameter name="workEffortId" required="true"/>
         <actions><script><![CDATA[
@@ -61,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- Projects' running timer (its today-source): stopped now, its hours logged (mantle.work.TimesheetServices.stop#Timer) -->
+    <!-- hemp: mr-boss:outline/TodayPanel#eq37b -->
     <transition name="stopTimer">
         <parameter name="timeEntryId" required="true"/>
         <actions><script><![CDATA[
@@ -69,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/TodayPanel#end1f -->
     <transition name="quickAdd">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CommonsServices.add#TodayTask')
@@ -159,6 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- in the terminal a list: a row an item, its title opening it (Enter), its actions on F10 -->
                 <section name="TodayItemsTui" condition="sri.getRenderMode() === 'tui'"><widgets>
                     <label type="p" text="Nothing more due today" style="m-muted" condition="!(group.items &amp;&amp; group.items.length)"/>
+                    <!-- hemp: mr-boss:outline/TodayPanel#e4wvw -->
                     <form-list name="TodayItemList" list="group.items" skip-form="true" skip-header="true" paginate="false" row-open-field="title">
                         <field name="title"><conditional-field condition="url" title="Item"><link url="${url}" url-type="plain" link-type="anchor" text="${title}"/></conditional-field>
                             <default-field title="Item"><display/></default-field></field>
@@ -171,6 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <link url="stopTimer" link-type="hidden-form-link" text="Stop the timer" condition="canStopTimer" parameter-map="{timeEntryId:timeEntryId}"/>
                             <link url="snooze" link-type="hidden-form-link" text="Snooze to tomorrow 9:00" condition="canSnooze" parameter-map="{workEffortId:workEffortId}"/>
                             <container-dialog id="RescheduleRowDialog" button-text="Reschedule" title="Reschedule" condition="canReschedule">
+                                <!-- hemp: mr-boss:outline/TodayPanel#eujn2 -->
                                 <form-single name="RescheduleRowForm" transition="reschedule">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="estimatedCompletionDate" from="dueDateText"><default-field title="New due date">
@@ -226,6 +234,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="RescheduleDialog" button-text="" icon="sym_o_event_repeat" button-style="m-btn-flat" width="360"
                                     title="Reschedule" tooltip="Reschedule ${item.title}">
                                 <label type="p" text="${item.title}" style="text-body2"/>
+                                <!-- hemp: mr-boss:outline/TodayPanel#eujn2 -->
                                 <form-single name="RescheduleForm" transition="reschedule" background-reload-id="m-tray-today">
                                     <field name="workEffortId" from="item.workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="estimatedCompletionDate" from="item.dueDateText"><default-field title="New due date">
@@ -250,6 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="." link-type="anchor" text="remove" dynamic-load-id="m-tray-today" parameter-map="{recordEntity:'', recordId:'', recordTitle:''}"/>
                         <render-mode><text type="qvt"><![CDATA[</q-chip>]]></text><text type="tui" template="false">[]</text></render-mode>
                     </widgets></section>
+                    <!-- hemp: mr-boss:outline/TodayPanel#end1f -->
                     <form-single name="TodayQuickAdd" transition="quickAdd" background-reload-id="m-tray-today">
                         <field name="recordEntity"><default-field><hidden/></default-field></field>
                         <field name="recordId"><default-field><hidden/></default-field></field>

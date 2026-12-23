@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     (PEOPLE_HR_EDIT) starts a dated policy (New policy, the one primary: name, employer, leave type, unit, accrual frequency, start);
     its terms, accrual steps, assignments and blocked days are set on the policy. A closed policy takes no new assignment and keeps
     what was posted. HR's (BOSS_PPL_LEAVE), under Time rather than Settings, as Holidays. -->
+<!-- hemp: mr-boss:outline/LeaveRules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Leave policies" default-menu-index="10" menu-image="sym_o_policy" menu-image-type="icon">
     <parameter name="term"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new policy: Mantle checks the HR editor, the employer, the leave type, the unit and the frequency -->
+    <!-- hemp: mr-boss:outline/LeaveRules#equ8s -->
     <transition name="storePolicy">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.store#Policy" out-map="stored"
@@ -72,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-condition="!canEdit"
                         disable-message="Needs HR editing access, which an administrator can grant.">
                     <label type="p" text="A policy is an employer's rules for one kind of leave. Add how it accrues on the policy, then assign it to employees from a date."/>
+                    <!-- hemp: mr-boss:outline/LeaveRules#equ8s -->
                     <form-single name="NewPolicy" transition="storePolicy" map="newPolicy">
                         <field name="policyName"><default-field title="Name"><text-line size="40"/></default-field></field>
                         <field name="organizationPartyId">
@@ -132,6 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="PolicyRows" condition="policiesFound">
             <widgets>
+                <!-- hemp: mr-boss:outline/LeaveRules#equ8s -->
                 <form-single name="FindPolicies" transition="." map="findValues">
                     <field name="term"><default-field title="Name"><text-find size="20" hide-options="true"/></default-field></field>
                     <field name="organizationPartyId">
@@ -166,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="PolicyListSection" condition="policies.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/LeaveRules#equ8s -->
                                 <form-list name="PolicyList" list="policies" skip-form="true" paginate="true" select-columns="true">
                                     <field name="policyName">
                                         <default-field title="Policy">

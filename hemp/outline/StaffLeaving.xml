@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Lifecycle" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What was done when an account was disabled, taken from an organization or restored, and what of it
+        still waits. A hire or a separation recorded in People comes here by itself, and waits for someone who looks
+        after accounts. What a leaver looked after is handed over only once their account is disabled.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Users/LifecycleOperations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml"/>
+    <section id="sl4uj" title="Lifecycle">
+        <element id="e2308" kind="table" label="Lifecycle operations">
+            <shows>each with the account, who asked for it, when it takes effect, how far it is, and what waits for
+                a new owner</shows>
+            <link type="designs" ref="story/AdministerSuite#aozvr"/>
+            <link type="designs" ref="story/AdministerSuite#agh3h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/LifecycleOperations.xml#LifecycleFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/LifecycleOperations.xml#LifecycleList"/>
+        </element>
+        <element id="eh1mz" kind="form" label="Request">
+            <shows>what was asked, by whom, why and for when</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#LifecycleSummary"/>
+        </element>
+        <element id="ezm7i" kind="table" label="Steps">
+            <shows>each step with its result: signed out, keys revoked, schedules paused, things left to others</shows>
+            <interaction>one that failed done again, or one asked for by People carried out</interaction>
+            <response>a step that fails leaves the others as they are; access that was ended stays ended</response>
+            <link type="designs" ref="story/AdministerSuite#aozvr"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aj4wt"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#LifecycleSteps"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#retryStep:any"/>
+        </element>
+        <element id="eu0kf" kind="form" label="Transfer">
+            <interaction>what was shared or was theirs to do, each given to a colleague who can sign in: drives,
+                calendars, mailboxes and contact books; tasks, requests, project and maintenance work and the equipment
+                they hold; leads, deals, customers and campaigns; approvals, openings and cases of People; scheduled
+                reports and alerts</interaction>
+            <response>the app it belongs to checks whether the new owner may have it; nobody takes it over
+                themselves, and what is personal stays as it is</response>
+            <link type="designs" ref="story/AdministerSuite#agh3h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#TransferOwnership"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/LifecycleDetail.xml#transferOwnership:any"/>
+        </element>
+    </section>
+</screen-outline>

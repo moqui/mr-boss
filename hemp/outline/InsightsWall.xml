@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Wall display" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Dashboards one after the other, for a screen on the wall or in a meeting.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Playlists.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/WallDisplay.xml"/>
+    <section id="s08hm" title="Wall display">
+        <element id="ej8x4" kind="table" label="Wall display">
+            <shows>the playlists the user may read, and for who may read devices the screens each one runs on</shows>
+            <response>authors and those who look after datasets make them</response>
+            <link type="designs" ref="tools:story/DeliverReports#anlw9"/>
+            <link type="target" ref="tools:outline/Playlists"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Playlists.xml#Playlists"/>
+        </element>
+        <element id="eccul" kind="button" label="Share with wall displays, Stop sharing">
+            <response>by an author who owns it. Its dashboards, unless they come with the suite, have to be shared
+                with the wall displays too, or they are left out. Each is shared with one group at a time, so this can
+                take it from another one</response>
+            <link type="designs" ref="tools:story/DeliverReports#anlw9"/>
+            <link type="designs" ref="tools:story/AnalyseFigures#agiw5"/>
+        </element>
+        <element id="eycd2" kind="link" label="Register as display">
+            <response>for who may manage access</response>
+            <link type="designs" ref="story/AdministerSuite#axa4b"/>
+            <link type="target" ref="outline/AdminDevices"/>
+        </element>
+        <element id="eqjgm" kind="label" label="Play full screen">
+            <shows>on a registered screen, what the account of that screen may read, with no one signed in; for a
+                user, what they may read themselves. A dashboard that may not be read is left out</shows>
+            <link type="designs" ref="tools:story/DeliverReports#anlw9"/>
+            <link type="target" ref="tools:outline/Playlists"/>
+        </element>
+    </section>
+</screen-outline>

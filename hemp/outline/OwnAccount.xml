@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Account and settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Everything a person sets for themselves starts here; the settings of mail and calls are in
+        Comms.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Settings/Index.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Settings/Account.xml"/>
+    <section id="sigf8" title="Settings">
+        <element id="eh5z3" kind="link" label="Settings">
+            <shows>a card for each group of settings, with what is in it</shows>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/KeepOwnOffice#aihw5"/>
+            <link type="target" ref="outline/Preferences"/>
+        </element>
+    </section>
+    <section id="s7liu" title="Account">
+        <element id="epxgx" kind="form" label="Who you are, Contact information, Photo">
+            <interaction>name, email, language, time zone, phone and address, and the picture others see</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a1qye"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#Account"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#ContactInfo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#PhotoUpload"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#updateAccount:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#storeContactInfo:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#uploadPhoto:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#removePhoto:any"/>
+        </element>
+        <element id="ehlzy" kind="form" label="Password">
+            <interaction>the current and the new one, with a code if the account has a second factor</interaction>
+            <link type="designs" ref="framework:story/SignIn#aqbd3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#ChangePassword"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#changePassword:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#sendOtp:any"/>
+        </element>
+        <element id="eu85w" kind="table" label="Two-factor sign-in">
+            <interaction>an authenticator app, a code by mail or text, or codes for a single use, added, proven or
+                removed</interaction>
+            <link type="designs" ref="framework:story/SignIn#ax6sv"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#UserAuthcFactorList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#CreateUserAuthcFactorTotp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#CreateUserAuthcFactorEmail"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#CreateUserAuthcFactorSms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#CreateUserAuthcFactorSingleUse"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorTotp:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorEmail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorSms:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createUserAuthcFactorSingleUse:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#removeFactor:any"/>
+        </element>
+        <element id="eea5b" kind="table" label="Git access">
+            <response>a token is shown once and opens repositories only</response>
+            <link type="designs" ref="framework:story/SignIn#aph84"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#AccountAccessToken"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#AccountAccessTokens"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#createAccessToken:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#revokeAccessToken:any"/>
+        </element>
+        <element id="e7t9i" kind="table" label="Where you are signed in, Apps and devices">
+            <interaction>one signed out, or all of them with every key and app password</interaction>
+            <link type="designs" ref="framework:story/SignIn#anb06"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#Sessions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Account.xml#Devices"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#signOutSession:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#signOutEverywhere:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Account.xml#revokeDevice:any"/>
+        </element>
+    </section>
+</screen-outline>

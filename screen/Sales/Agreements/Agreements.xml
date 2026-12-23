@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     organizations), paged in the query, with the saved lists Open, Active, Expiring, Drafts, Ended and Templates; found by name or id,
     organization, customer and dates. Each row opens AgreementDetail with its customer, organization, dates, state and an expiry
     badge. New agreement (from terms or a template) for a holder of SALES_AGREEMENT_EDIT; create#SalesAgreement checks again. -->
+<!-- hemp: mr-boss:outline/CustomerAgreements -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Agreements" default-menu-index="1">
     <parameter name="text"/>
@@ -66,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto row q-gutter-sm">
                         <container-dialog id="NewAgreementDialog" button-text="New agreement" title="New agreement" icon="sym_o_add"
                                 width="640" type="primary" condition="can.agreementEdit">
+                            <!-- hemp: mr-boss:outline/CustomerAgreements#e91xl -->
                             <form-single name="NewAgreement" transition="createSalesAgreement" map="newAgreementDefaults">
                                 <field name="organizationPartyId">
                                     <default-field title="Selling organization">
@@ -137,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets>
                     </section-iterate>
                 </container>
+                <!-- hemp: mr-boss:outline/CustomerAgreements#etkbk -->
                 <form-list name="AgreementList" list="agreementList" skip-form="true" paginate="true" header-dialog="true" select-columns="true">
                     <field name="text">
                         <header-field title="Name or id"><text-line size="20"/></header-field>

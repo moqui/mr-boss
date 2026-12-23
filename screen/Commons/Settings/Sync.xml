@@ -20,15 +20,18 @@ along with this software (see the LICENSE.md file). If not, see
     tasks, contact books and projected collections the DAV servers list for the user, get#DavCollections)
     and SetupGuides (the steps for iOS and iPadOS, macOS, Android, Windows, Thunderbird and Linux). Services:
     org.moqui.impl.UserServices create#UserAppPassword, revoke#UserAppPassword, get#UserAppPasswords. -->
+<!-- hemp: mr-boss:outline/DeviceSync -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Sync" default-menu-index="6" menu-image="sym_o_sync" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/DeviceSync#e08vb -->
     <transition name="createAppPassword">
         <service-call name="org.moqui.impl.UserServices.create#UserAppPassword" in-map="{name:name, scope:(scope == 'ssh' ? 'ssh' : 'dav')}" out-map="passwordOut"/>
         <actions><!-- shown once, after the redirect -->
             <script>if (!ec.message.hasError()) { ec.web.sessionAttributes.newAppPassword = passwordOut.password ?? ''; ec.web.sessionAttributes.newAppPasswordName = name ?? '' }</script></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/DeviceSync#ete2v -->
     <transition name="revokeAppPassword">
         <service-call name="org.moqui.impl.UserServices.revoke#UserAppPassword" in-map="{appPasswordId:appPasswordId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Revoked: the device using it is signed out of sync</message></if></actions>
@@ -85,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col"/>
             <container-dialog id="NewAppPasswordDialog" button-text="New app password" icon="sym_o_add" width="480" title="New app password">
                 <label type="p" text="Make one for each phone, computer or app, so that losing one means revoking only its password. You see the password once, when it is made." style="m-muted"/>
+                <!-- hemp: mr-boss:outline/DeviceSync#e08vb -->
                 <form-single name="NewAppPassword" transition="createAppPassword" focus-field="name">
                     <field name="name"><default-field title="Device or app"><text-line size="40"/></default-field></field>
                     <field name="scope"><default-field title="For"><radio no-current-selected-key="dav">
@@ -105,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- Devices: the app passwords -->
         <container-box><box-header title="Devices"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/DeviceSync#ete2v -->
             <form-list name="Devices" list="deviceList" skip-form="true" paginate="false">
                 <field name="name"><default-field title="Device or app"><display/></default-field></field>
                 <field name="scopeText"><default-field title="For"><display/></default-field></field>
@@ -122,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- The addresses -->
         <container-box><box-header title="Addresses"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/DeviceSync#efmzb -->
             <form-list name="Addresses" list="addressRows" skip-form="true" paginate="false">
                 <field name="what"><default-field title=""><display/></default-field></field>
                 <field name="address"><default-field title="Address"><display style="text-weight-medium"/></default-field></field>
@@ -131,6 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- Big-Reviews1 6.7 (Joins C2-3): what a device gets -->
         <container-box><box-header title="What syncs · ${syncRows.length}"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/DeviceSync#efmzb -->
             <form-list name="SyncCollections" list="syncRows" skip-form="true" paginate="false">
                 <field name="name"><default-field title="Name"><display/></default-field></field>
                 <field name="kindText"><default-field title="Kind"><display/></default-field></field>

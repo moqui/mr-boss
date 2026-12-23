@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<requirements xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What holds across BOSS's apps.</description>
+    <requirement id="r3gzq">
+        <text>Each app can be used by someone who has no other app.</text>
+        <link type="requires" ref="story/WorkOnRecord#agb5p"/>
+    </requirement>
+    <requirement id="rb32h">
+        <text>A record looks and works the same in each app that shows it, and offers only what the person may do
+            with it.</text>
+        <link type="requires" ref="story/WorkOnRecord#aaug0"/>
+        <link type="requires" ref="story/WorkOnRecord#ax7ii"/>
+    </requirement>
+    <requirement id="romvm">
+        <text>What an agent would write waits for the person it works for.</text>
+        <link type="requires" ref="story/StartTheDay#ay6ip"/>
+    </requirement>
+    <requirement id="rp8n1">
+        <text>What is done away from a desk can be done on a phone, and plain work in a terminal.</text>
+        <link type="requires" ref="story/StartTheDay#a18ik"/>
+    </requirement>
+</requirements>

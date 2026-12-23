@@ -22,12 +22,14 @@ along with this software (see the LICENSE.md file). If not, see
     (design-people §13 Forms: its private purposes, mantle.party.FormDefinitionServices find#Forms and create#Form, a new form of a
     purpose, empty or a copy). An app with no registration sees "not available". Each form's fields are drafts until published in
     the form detail. Saves are checked in Mantle by the purpose's permission; the dialog shows only to a user who may save. -->
+<!-- hemp: mr-boss:outline/SurveyForms -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Survey forms">
     <parameter name="organizationPartyId"/>
     <transition name="chooseOrganization">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/SurveyForms#e6wxs -->
     <transition name="createForm">
         <actions>
             <set field="survey" from="ec.resource.script('component://mr-boss/service/ironstone/shared/SurveyApps.js').context(appRoot)"/>
@@ -75,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewFeedbackForm" button-text="${words.newButton}" icon="sym_o_add" type="primary" width="560"
                                 title="${words.newButton}" disable-condition="!canEdit"
                                 disable-message="Needs form editing access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/SurveyForms#e6wxs -->
                             <form-single name="NewFeedbackFormForm" transition="createForm" map="newForm">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="purposeEnumId">
@@ -105,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <section name="OrganizationPicker" condition="orgOptions.length &gt; 1">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/SurveyForms#e6wxs -->
                         <form-single name="SurveyFormsOrganization" transition="chooseOrganization" map="{organizationPartyId:orgId}">
                             <field name="organizationPartyId">
                                 <default-field title="Organization">
@@ -116,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SurveyForms#e6wxs -->
                         <form-list name="FeedbackForms" list="forms" skip-form="true" paginate="false">
                             <field name="description">
                                 <default-field title="Form">

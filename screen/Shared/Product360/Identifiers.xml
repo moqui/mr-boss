@@ -12,7 +12,9 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductFacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Identifiers" default-menu-index="4">
+    <!-- hemp: mr-boss:outline/ProductFacts#emabk -->
     <transition name="storeRow">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'identifier'})"/>
@@ -22,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductFacts#emabk -->
     <transition name="storeOther">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'otherIdentifier'})"/>
@@ -31,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductFacts#emzc5 -->
     <transition name="assignGenerated">
         <actions>
             <service-call name="ironstone.products.CatalogServices.get#SharedContext" in-map="{appRoot:appRoot}" out-map="identifierAppAccess"/>
@@ -56,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Identifiers"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ProductFacts#emabk -->
                         <form-list name="IdentifiersRows" list="detail.identifierRows" skip-form="true" paginate="false">
                             <field name="productIdTypeEnumId">
                                 <header-field title="Type"/>
@@ -72,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditIdentifiers" button-text="Edit" icon="sym_o_edit" title="Edit identifier" width="640">
+                                        <!-- hemp: mr-boss:outline/ProductFacts#emabk -->
                                         <form-single name="EditIdentifiers" transition="storeRow">
                                             <field name="productId">
                                                 <default-field>
@@ -102,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="IdentifiersEditor" condition="canEdit">
                             <widgets>
                                 <container-dialog id="AddIdentifiers" button-text="Add identifier" icon="sym_o_add" title="Add an identifier" width="640">
+                                    <!-- hemp: mr-boss:outline/ProductFacts#emabk -->
                                     <form-single name="AddIdentifiers" transition="storeRow">
                                         <field name="productId">
                                             <default-field>
@@ -132,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Scoped identifiers"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/ProductFacts#emabk -->
                                 <form-list name="OtherIdentifiers" list="detail.otherIdentifierRows" skip-form="true" paginate="false">
                                     <field name="productIdTypeEnumId">
                                         <header-field title="Type"/>
@@ -160,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="rowActions">
                                         <default-field title="">
                                             <container-dialog condition="canEdit" id="EditOther" button-text="Edit" icon="sym_o_edit" title="Scoped identifier" width="640">
+                                                <!-- hemp: mr-boss:outline/ProductFacts#emabk -->
                                                 <form-single name="OtherIdentifications" transition="storeOther">
                                                     <field name="productId">
                                                         <default-field>
@@ -210,6 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="OtherEditor" condition="canEdit">
                                     <widgets>
                                         <container-dialog id="AddOtherId" button-text="Add scoped ID" title="Scoped identifier" width="640">
+                                            <!-- hemp: mr-boss:outline/ProductFacts#emabk -->
                                             <form-single name="AddOtherIdentification" transition="storeOther">
                                                 <field name="productId">
                                                     <default-field>
@@ -261,6 +271,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="GeneratedIdentifier" condition="productFound &amp;&amp; canEdit">
             <widgets>
                 <label text="Generate an internal identifier" type="h6"/>
+                <!-- hemp: mr-boss:outline/ProductFacts#emzc5 -->
                 <form-single name="GenerateIdentifierPreview" transition=".">
                     <field name="productId">
                         <default-field>
@@ -285,6 +296,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${identifierPreview.normalizedValue}: ${identifierPreview.valid ? 'Ready to assign' : identifierPreview.issues.join('; ')}" type="p"/>
                         <section name="ConfirmGenerated" condition="identifierPreview.valid">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ProductFacts#emzc5 -->
                                 <form-single name="AssignGeneratedIdentifier" transition="assignGenerated">
                                     <field name="productId">
                                         <default-field>

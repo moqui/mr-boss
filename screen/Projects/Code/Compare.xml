@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     MergeRequestDetail. Services: ironstone.projects.CodeServices get#CompareInfo,
     create#MergeRequestFromCompare (org.moqui.git.GitServices.get#GitCompare, org.moqui.git.GitReviewServices.create#MergeRequest,
     mantle.work.GitServices.link#MergeRequestItems). -->
+<!-- hemp: mr-boss:outline/MergeRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Compare" default-menu-include="false">
 
@@ -31,7 +32,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="repositoryDetail"><default-response url="../RepositoryDetail"/></transition>
     <transition name="commitDetail"><default-response url="../CommitDetail"/></transition>
+    <!-- hemp: mr-boss:outline/MergeRequests#egpa6 -->
     <transition name="pickRefs"><default-response url="."><parameter name="repositoryId"/><parameter name="base"/><parameter name="head"/></default-response></transition>
+    <!-- hemp: mr-boss:outline/MergeRequests#ed1mb -->
     <transition name="openMergeRequest">
         <actions>
             <service-call name="ironstone.projects.CodeServices.create#MergeRequestFromCompare" out-map="openOut" in-map="{repositoryId:repositoryId, sourceRef:sourceRef,
@@ -105,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
 
             <container-box><box-header title="What to compare"/><box-body>
+                <!-- hemp: mr-boss:outline/MergeRequests#egpa6 -->
                 <form-single name="CompareRefs" transition="pickRefs" map="refsValue">
                     <field name="repositoryId"><default-field><hidden/></default-field></field>
                     <field name="base"><default-field title="Base (into)"><drop-down><list-options list="refOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -143,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <section name="NewMergeRequestBox" condition="mayOpen"><widgets>
                 <container-box><box-header title="New merge request: ${defaults.sourceRef} into ${defaults.targetRef}"/><box-body>
+                    <!-- hemp: mr-boss:outline/MergeRequests#ed1mb -->
                     <form-single name="NewMergeRequest" transition="openMergeRequest" map="mergeRequestValue">
                         <field name="repositoryId"><default-field><hidden/></default-field></field>
                         <field name="sourceRef"><default-field><hidden/></default-field></field>
@@ -162,6 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <section name="CompareCommitsBox" condition="commitList.length"><widgets>
                 <container-box><box-header title="Commits · ${commitList.length}"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/MergeRequests#egpa6 -->
                     <form-list name="CompareCommits" list="commitList" skip-form="true" skip-header="true" paginate="false">
                         <field name="summary"><default-field>
                             <link url="commitDetail" text="${summary}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}"/>
@@ -178,6 +184,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <section name="CompareFileList" condition="!allDiffs"><widgets>
                 <container-box><box-header title="${fileList.length} files changed: open one to see its diff"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/MergeRequests#egpa6 -->
                     <form-list name="CompareFiles" list="fileList" skip-form="true" skip-header="true" paginate="false">
                         <field name="path"><default-field><link url="." text="${path}" link-type="anchor" style="text-mono"
                                 parameter-map="{repositoryId:repositoryId, base:base, head:head, diffPath:path}"/></default-field></field>

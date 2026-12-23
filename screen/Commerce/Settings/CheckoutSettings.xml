@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.product.StoreAdminServices (COMMERCE_VIEW reads, COMMERCE_STORE_EDIT changes, the store's scope). The carriers,
     payment methods and tax authorities the choices come from are their owners' editors (F6): linked for a user who may open
     them (ContextServices.get#OwnerLinks), never mounted. -->
+<!-- hemp: mr-boss:outline/CheckoutSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Checkout" default-menu-index="1">
     <parameter name="productStoreId"/>
@@ -47,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CheckoutSettings#ekt1e -->
     <transition name="savePolicy">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#CheckoutPolicy" out-map="saved"
@@ -58,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CheckoutSettings#e7ee0 -->
     <transition name="saveShipOption">
         <actions>
             <set field="parts" from="String(carrierAndMethod || (carrierPartyId + ':' + shipmentMethodEnumId)).split(':')"/>
@@ -70,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CheckoutSettings#e7ee0 -->
     <transition name="saveShipGateway">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreShippingGateway"
@@ -82,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CheckoutSettings#e369s -->
     <transition name="saveRate">
         <actions>
             <set field="parts" from="carrierAndMethod ? String(carrierAndMethod).split(':') : [null, null]"/>
@@ -99,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CheckoutSettings#eglew -->
     <transition name="savePayment">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StorePaymentGateway"
@@ -109,6 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CheckoutSettings#e7ojq -->
     <transition name="saveTax">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreTax" out-map="saved"
@@ -120,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CheckoutSettings#eadn0 -->
     <transition name="saveRecovery">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#CartRecoveryPolicy" out-map="saved"
@@ -133,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
 
+    <!-- hemp: mr-boss:outline/CheckoutSettings#e2o7t -->
     <transition name="saveOffer">
         <actions>
             <service-call name="mantle.product.ShopSubscriptionServices.store#RecurringOffer" out-map="saved"
@@ -264,6 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col"><label text="Checkout settings" type="h5"/></container>
         </container>
+        <!-- hemp: mr-boss:outline/CheckoutSettings#e8wlv -->
         <form-single name="CheckoutStore" transition="." map="scopeValues">
             <field name="productStoreId">
                 <default-field title="Store">
@@ -288,6 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <status-chip id="CheckoutReadiness" text="${readinessText}" color="${readinessColor}" icon="sym_o_checklist"/>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#e8wlv -->
                     <form-list name="CheckoutReadiness" list="findings" skip-form="true" paginate="false">
                         <field name="label"><default-field title="Check"><display/></default-field></field>
                         <field name="stateText">
@@ -311,6 +322,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="ChangePolicy" button-text="Change policy" icon="sym_o_edit" width="640" title="Change the checkout policy"
                             disable-condition="!canEdit"
                             disable-message="Needs store settings access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/CheckoutSettings#ekt1e -->
                         <form-single name="CheckoutPolicyForm" transition="savePolicy" map="policyValues">
                             <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
@@ -339,6 +351,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#ekt1e -->
                     <form-single name="CheckoutPolicyView" map="policy">
                         <field name="accountModeText"><default-field title="Checkout as"><display/></default-field></field>
                         <field name="destinationsText"><default-field title="Destinations"><display/></default-field></field>
@@ -360,6 +373,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="${ownerLinks.carriers}" url-type="plain" text="Carriers in Warehouse" icon="sym_o_open_in_new" link-type="anchor"
                             condition="ownerLinks.carriers"/>
                     <container-dialog id="AddShipOption" button-text="Add option" icon="sym_o_add" width="560" title="Offer a ship option" disable-condition="!canEdit" disable-message="Needs store settings access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/CheckoutSettings#e7ee0 -->
                         <form-single name="AddShipOptionForm" transition="saveShipOption" map="newShipOptionValues">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="carrierAndMethod"><default-field title="Carrier and method">
@@ -373,6 +387,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#e7ee0 -->
                     <form-list name="ShipOptions" list="shipOptions" skip-form="true" paginate="false">
                         <field name="carrierText"><default-field title="Carrier"><display/></default-field></field>
                         <field name="methodText"><default-field title="Method"><display/></default-field></field>
@@ -409,6 +424,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-header title="Shipping gateways"/>
                 <box-toolbar>
                     <container-dialog id="AddShipGateway" button-text="Set gateway" icon="sym_o_add" width="640" title="Set a carrier's gateway" disable-condition="!canEdit" disable-message="Needs store settings access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/CheckoutSettings#e7ee0 -->
                         <form-single name="AddShipGatewayForm" transition="saveShipGateway" map="newShipGatewayValues">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="carrierPartyId"><default-field title="Carrier">
@@ -431,6 +447,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#e7ee0 -->
                     <form-list name="ShippingGateways" list="shippingGateways" skip-form="true" paginate="false">
                         <field name="carrierText"><default-field title="Carrier"><display/></default-field></field>
                         <field name="gatewayText"><default-field title="Gateway"><display/></default-field></field>
@@ -466,6 +483,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-header title="Local rates"/>
                 <box-toolbar>
                     <container-dialog id="AddRate" button-text="Add rate" icon="sym_o_add" width="720" title="Add a local rate" disable-condition="!canEdit" disable-message="Needs store settings access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/CheckoutSettings#e369s -->
                         <form-single name="AddRateForm" transition="saveRate" map="newRateValues">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="geoId"><default-field title="Zone" tooltip="A country, state or zone (a geo group)">
@@ -503,6 +521,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#e369s -->
                     <form-list name="LocalRates" list="rates" skip-form="true" paginate="false">
                         <field name="zoneText"><default-field title="Zone"><display/></default-field></field>
                         <field name="methodText"><default-field title="Method"><display/></default-field></field>
@@ -565,6 +584,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body-nopad>
                 <box-body>
                     <label text="Simulator" type="h6"/>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#efd1u -->
                     <form-single name="RateSimulator" transition="." map="simValues">
                         <field name="productStoreId"><default-field><hidden/></default-field></field>
                         <field name="simCountryGeoId"><default-field title="Country">
@@ -583,6 +603,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label type="p" style="text-negative" condition="simError" text="${simError}"/>
                 </box-body>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#efd1u -->
                     <form-list name="SimulatedQuotes" list="quotes" skip-form="true" paginate="false">
                         <field name="label"><default-field title="Option"><display/></default-field></field>
                         <field name="quoteText"><default-field title="Quote"><display/></default-field></field>
@@ -604,6 +625,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="AddPaymentGateway" button-text="Set gateway" icon="sym_o_add" width="560" title="Take an instrument's payments"
                             disable-condition="!canEdit"
                             disable-message="Needs store settings access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/CheckoutSettings#eglew -->
                         <form-single name="AddPaymentGatewayForm" transition="savePayment" map="newPaymentValues">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="paymentInstrumentEnumId"><default-field title="Instrument">
@@ -618,6 +640,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#eglew -->
                     <form-list name="PaymentGateways" list="paymentGateways" skip-form="true" paginate="false">
                         <field name="instrumentText"><default-field title="Instrument"><display/></default-field></field>
                         <field name="gatewayText"><default-field title="Gateway"><display/></default-field></field>
@@ -658,6 +681,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="${ownerLinks.taxAuthorities}" url-type="plain" text="Tax authorities in Accounting" icon="sym_o_open_in_new"
                             link-type="anchor" condition="ownerLinks.taxAuthorities"/>
                     <container-dialog id="ChangeTax" button-text="Change tax" icon="sym_o_edit" width="560" title="Change the store's tax" disable-condition="!canEdit" disable-message="Needs store settings access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/CheckoutSettings#e7ojq -->
                         <form-single name="StoreTaxForm" transition="saveTax" map="taxValues">
                             <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
@@ -678,12 +702,14 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#e7ojq -->
                     <form-single name="StoreTaxView" map="tax">
                         <field name="taxGatewayText"><default-field title="Tax gateway"><display/></default-field></field>
                         <field name="taxDisplayText"><default-field title="Prices shown"><display/></default-field></field>
                         <field name="taxOriginText"><default-field title="Origin"><display/></default-field></field>
                     </form-single>
                     <label text="Preview" type="h6"/>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#e7ojq -->
                     <form-single name="TaxPreview" transition="." map="taxPreviewValues">
                         <field name="productStoreId"><default-field><hidden/></default-field></field>
                         <field name="taxGeoId"><default-field title="Destination">
@@ -701,6 +727,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label type="p" condition="taxOut &amp;&amp; taxOut.reasonCode == 'OK'" text="${taxOut?.displayText}${taxOut?.message ? ' (' + taxOut.message + ')' : ''}"/>
                 </box-body>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#e7ojq -->
                     <form-list name="TaxPreviewRows" list="taxRows" skip-form="true" paginate="false">
                         <field name="itemText"><default-field title="Line"><display/></default-field></field>
                         <field name="authorityName"><default-field title="Authority"><display/></default-field></field>
@@ -722,6 +749,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="ChangeRecovery" button-text="Change recovery" icon="sym_o_edit" width="640"
                             title="Change the cart recovery policy" disable-condition="!canEdit"
                             disable-message="Needs store settings access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/CheckoutSettings#eadn0 -->
                         <form-single name="RecoveryPolicyForm" transition="saveRecovery" map="recoveryValues">
                             <field name="scheduleRevision"><default-field><hidden/></default-field></field>
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
@@ -753,6 +781,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#eadn0 -->
                     <form-single name="RecoveryPolicyView" map="recoveryView">
                         <field name="enabledText"><default-field title="Recovery"><display/></default-field></field>
                         <field name="delayText"><default-field title="Inactivity delay"><display/></default-field></field>
@@ -776,6 +805,7 @@ along with this software (see the LICENSE.md file). If not, see
                             condition="offerProducts.length"
                             disable-condition="!canEdit"
                             disable-message="Needs store settings access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/CheckoutSettings#e2o7t -->
                         <form-single name="NewOfferForm" transition="saveOffer" map="newOfferValues">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="productId"><default-field title="Paid-access product" tooltip="A product of the assortment that grants paid access (Product360's Paid access)">
@@ -793,6 +823,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#e2o7t -->
                     <form-single name="RecurringPolicyView" map="recurringView">
                         <field name="offSessionText"><default-field title="Renews a kept card"><display/></default-field></field>
                         <field name="retryNoticeText"><default-field title="Payment retry email" tooltip="The store's Payment Retry email, set in the store's emails"><display/></default-field></field>
@@ -801,6 +832,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-single>
                 </box-body>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/CheckoutSettings#e2o7t -->
                     <form-list name="Offers" list="offers" skip-form="true" paginate="false">
                         <field name="offerName"><default-field title="Offer"><display text="${offerName} · ${productName}"/></default-field></field>
                         <field name="priceText"><default-field title="Price"><display text="${priceText} every ${termText}"/></default-field></field>

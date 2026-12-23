@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Job classes and pay grades" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What kinds of work there are, and what is paid for them. All employers share the job
+        classes.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/JobClasses.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/JobClassDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/PayGrades.xml"/>
+    <section id="swoy1" title="Job classes">
+        <element id="ej6fw" kind="table" label="Job classes">
+            <shows>each with its description, how many skills it needs and how many positions are of it</shows>
+            <response>human resources add and change them; one that also has positions with other employers only by
+                the administrator, or by who looks after those too</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a4vf9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClasses.xml#FindJobClasses"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClasses.xml#JobClassList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClasses.xml#NewJobClass"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClasses.xml#storeJobClass:any"/>
+        </element>
+        <element id="evrdx" kind="form" label="Job profile">
+            <interaction>title, description and the kinds of work</interaction>
+            <response>one that is ended keeps its positions and takes no new one</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a4vf9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#EditJobClass"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#storeJobClass:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#endJobClass:any"/>
+        </element>
+        <element id="ebfta" kind="table" label="Requirements">
+            <interaction>a skill with the least level, whether it is required or desired, and the certificate that
+                proves it</interaction>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a4vf9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#Requirements"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#AddSkill"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#ChangeRequirement"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#storeRequirement:any"/>
+        </element>
+        <element id="eun1c" kind="link" label="Skills matrix">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/SkillsMatrix"/>
+        </element>
+    </section>
+    <section id="sxnc5" title="Pay grades">
+        <element id="edfan" kind="table" label="Pay grades">
+            <shows>the grades by name for all who read positions; the amounts only for payroll</shows>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#an8xs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#FindPayGrades"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#Grades"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#GradeBands"/>
+        </element>
+        <element id="e90xi" kind="form" label="New pay grade, New band">
+            <interaction>the least, the usual and the most pay in a currency, from a day on</interaction>
+            <response>payroll alone sets them, those that all employers share only with the administrator's access;
+                the band before ends the day the new one starts</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#an8xs"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#NewPayGrade"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#NewBand"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PayGrades.xml#storePayGrade:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     administrator starts a rate, a new version of one (which ends the one it replaces) or its end, through
     mantle.other.TaxServices.store#Rate. Simulate explains what the organization's gateway charges for a sample sale
     (simulate#SalesTax), item by item. -->
+<!-- hemp: mr-boss:outline/TaxSetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Rates"
         default-menu-index="2"
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="shippingAmount"/>
     <parameter name="taxDate"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/TaxSetup#e3tua -->
     <transition name="storeRate">
         <actions>
             <service-call name="mantle.other.TaxServices.store#Rate" in-map="context" out-map="stored"/>
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/TaxSetup#ejryr -->
     <transition name="simulateTax">
         <actions>
             <set field="simulate" value="Y"/>
@@ -71,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                         icon="sym_o_calculate"
                         title="Simulate a sale's tax"
                         width="760">
+                    <!-- hemp: mr-boss:outline/TaxSetup#ejryr -->
                     <form-single name="TaxSimulation" transition="simulateTax" map="context">
                         <field name="organizationPartyId">
                             <default-field>
@@ -155,6 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                         width="760"
                         disable-condition="!canEdit"
                         disable-message="Needs accounting administration access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/TaxSetup#e3tua -->
                     <form-single name="TaxRate" transition="storeRate" map="newRate">
                         <field name="organizationPartyId">
                             <default-field>
@@ -264,6 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${simulation.message}" type="p" condition="simulation.message"/>
                         <section name="SimulationRowsShown" condition="simulation.rows?.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/TaxSetup#eiajx -->
                                 <form-list name="SimulationRows"
                                         list="simulation.rows"
                                         skip-form="true"
@@ -331,6 +337,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
             </widgets>
         </section>
+        <!-- hemp: mr-boss:outline/TaxSetup#e3tua -->
         <form-single name="FindRates" transition="." map="context">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -376,6 +383,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </field-row>
             </field-layout>
         </form-single>
+        <!-- hemp: mr-boss:outline/TaxSetup#e3tua -->
         <form-list name="Rates"
                 list="records"
                 skip-form="true"
@@ -424,6 +432,7 @@ along with this software (see the LICENSE.md file). If not, see
                             icon="sym_o_edit"
                             title="A new version of ${authorityName} ${percentText}"
                             condition="canChange">
+                        <!-- hemp: mr-boss:outline/TaxSetup#e3tua -->
                         <form-single name="RateVersion" transition="storeRate">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>
@@ -462,6 +471,7 @@ along with this software (see the LICENSE.md file). If not, see
                             icon="sym_o_event_busy"
                             title="End ${authorityName} ${percentText}"
                             condition="canChange">
+                        <!-- hemp: mr-boss:outline/TaxSetup#e3tua -->
                         <form-single name="EndRate" transition="storeRate">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>

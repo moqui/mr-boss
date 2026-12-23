@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     Accounting's forward repost flag that is off for the kit's owner. Confirm: reverse#SupportedAssembly at that preview, with
     an explicit warning; the reversing entries are dated now and the posted history stays. For supervisors
     (PRODUCTION_SUPERVISE), after the asset's record check. -->
+<!-- hemp: mr-boss:outline/KitDisassembly -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Disassembly" default-menu-include="false">
     <parameter name="assetId"/>
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="reason"/>
     <parameter name="operationKey"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
+    <!-- hemp: mr-boss:outline/KitDisassembly#e687j -->
     <transition name="reverseKit">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -100,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Assembly"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/KitDisassembly#ehzka -->
                         <form-single name="Assembly" transition=".">
                             <field name="operationKey" from="operationKey"><default-field><hidden/></default-field></field>
                             <field name="assetId" from="assetId || null">
@@ -145,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 width="560" title="Reverse ${quantityText} of kit ${reversal.assetId}">
                             <label text="The kit leaves stock and each component issue below is cancelled, newest first. Accounting posts the reversing entries dated now; the original postings stay."
                                     type="p" style="text-caption text-warning"/>
+                            <!-- hemp: mr-boss:outline/KitDisassembly#e687j -->
                             <form-single name="ConfirmReversalForm" transition="reverseKit"
                                     map="{assetId:reversal.assetId, quantity:quantityInput, previewKey:reversal.previewKey,
                                         operationKey:operationKey, reason:reason || ''}">
@@ -168,6 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="reversal.kitValue"/>
                     </box-body>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/KitDisassembly#esqdu -->
                         <form-list name="ReversalComponents" list="componentRows" skip-form="true" paginate="false">
                             <field name="productName"><default-field title="Component"><display/></default-field></field>
                             <field name="assetIssuanceId"><default-field title="Issue"><display/></default-field></field>

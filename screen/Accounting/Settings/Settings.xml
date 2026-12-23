@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The Accounting settings index (design-accounting §15 Settings): the organization's setup readiness, each finding with
     the screen that fixes it (mantle.ledger.SetupServices.get#Preferences), and the way to Setup, the activation wizard.
     The settings themselves are the other tabs. -->
+<!-- hemp: mr-boss:outline/AccountingSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Overview"
         default-menu-index="1"
@@ -47,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box type="warning">
                             <box-header title="Setup needs attention"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/AccountingSettings#ekf1l -->
                                 <form-list name="Readiness" list="findings" skip-form="true" paginate="false">
                                     <field name="message">
                                         <default-field title="To do">

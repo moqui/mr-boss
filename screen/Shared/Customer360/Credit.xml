@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.account.CreditServices.get#CustomerCreditStatus, for CUSTOMER_CREDIT_VIEW), the orders held for credit with
     Release hold (release#CreditHold, a credit manager, with a reason) and the decisions made. A credit manager or finance
     administrator sets the customer's limit (store#Policy). -->
+<!-- hemp: mr-boss:outline/CustomerMoney -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Credit"
@@ -79,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     width="560"
                                     icon="sym_o_credit_score"
                                     condition="credit.canEditPolicy">
+                                <!-- hemp: mr-boss:outline/CustomerMoney#ewf9c -->
                                 <form-single name="CreditPolicyForm" transition="storeCreditPolicy" map="policyValue">
                                     <field name="organizationPartyId">
                                         <default-field>
@@ -144,6 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Orders held for credit · ${holdRows.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerMoney#e6rg3 -->
                                 <form-list name="CreditHolds" list="holdRows" skip-form="true" paginate="false">
                                     <field name="orderId">
                                         <default-field title="Order">
@@ -236,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Decisions"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/CustomerMoney#e6rg3 -->
                                         <form-list name="CreditDecisionList"
                                                 list="credit.decisions"
                                                 skip-form="true"
@@ -286,6 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Credit limit history"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/CustomerMoney#ewf9c -->
                                         <form-list name="CreditPolicyHistoryList"
                                                 list="credit.policyHistory"
                                                 skip-form="true"

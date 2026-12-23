@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     P22: a text message send (channel SMS) has one text and its variables, with its characters, encoding, segments and the profile's
     cost estimate (get#Send smsEstimate); no subject, body or attachment; its preview is the text as the person gets it, with the
     opt-out line, and its test goes to a number of the test list. -->
+<!-- hemp: mr-boss:outline/ComposeMessage -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Compose" default-menu-include="false">
     <parameter name="campaignSendId" required="true"/>
@@ -102,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="A test goes only to an address of the organization's test list, marked TEST, with sample values; no recipient gets it and it counts nowhere." type="p" style="m-muted"/>
                             <label text="The organization has no test addresses yet: an administrator adds them in Campaign defaults." type="p" style="text-warning"
                                     condition="!testOptions.length"/>
+                            <!-- hemp: mr-boss:outline/ComposeMessage#etn78 -->
                             <form-single name="TestSend" transition="testSend" map="testValues">
                                 <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                 <field name="toAddress">
@@ -126,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <!-- P22: a text message's one text -->
                         <section name="MessageSmsContentSection" condition="can.canEdit &amp;&amp; isSms">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ComposeMessage#emij3 -->
                                 <form-single name="MessageSmsContent" transition="storeSendContent" map="contentValues">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -144,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${smsEstimateText}" type="p" style="text-caption m-muted" condition="isSms &amp;&amp; smsEstimateText"/>
                         <section name="MessageContentSection" condition="can.canEdit &amp;&amp; !isSms">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ComposeMessage#emij3 -->
                                 <form-single name="MessageContent" transition="storeSendContent" map="contentValues">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -174,6 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AttachFileDialog" button-text="Attach a file" icon="sym_o_attach_file" title="Attach a file to ${send.sendName}"
                                 width="560" condition="can.canEdit">
                             <label text="A file of this send (its Files on the send) or of its campaign goes with the message as an attachment." type="p" style="m-muted"/>
+                            <!-- hemp: mr-boss:outline/ComposeMessage#evomf -->
                             <form-single name="MessageAssets" transition="storeSendAssets" map="assetValues">
                                 <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -195,6 +200,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No attachment." type="p" style="m-muted" condition="!assetList.length"/>
                         <section name="AssetListSection" condition="assetList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ComposeMessage#evomf -->
                                 <form-list name="AssetList" list="assetList" skip-form="true" paginate="false">
                                     <field name="assetLabel"><default-field title="File"><display/></default-field></field>
                                     <field name="usageText"><default-field title="Used as"><display/></default-field></field>
@@ -203,6 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="RemoveAsset_${campaignSendContentId}" button-text="Remove" icon="sym_o_link_off"
                                                     title="Remove ${assetLabel} from the message" width="440" condition="can.canEdit">
+                                                <!-- hemp: mr-boss:outline/ComposeMessage#evomf -->
                                                 <form-single name="RemoveAsset" transition="storeSendAssets"
                                                         map="{campaignSendId:campaignSendId, expectedRevision:send.revision, campaignSendContentId:campaignSendContentId}">
                                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
@@ -231,6 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <section name="MessagePreviewSection" condition="can.canPreviewRecipient">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ComposeMessage#eqfuo -->
                                 <form-single name="MessagePreview" transition="." map="sampleValues">
                                     <field name="campaignSendId"><default-field><hidden/></default-field></field>
                                     <field name="samplePartyId">
@@ -261,6 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Text: ${preview?.renderedText}" type="p" style="m-muted" condition="preview?.renderedText"/>
                         <section name="PreviewFindingsSection" condition="findingList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ComposeMessage#eqfuo -->
                                 <form-list name="PreviewFindings" list="findingList" skip-form="true" paginate="false">
                                     <field name="text"><default-field title="To check"><display/></default-field></field>
                                 </form-list>
@@ -272,6 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box condition="testList.length">
                     <box-header title="Tests"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ComposeMessage#etn78 -->
                         <form-list name="TestList" list="testList" skip-form="true" paginate="false">
                             <field name="createdDateText"><default-field title="When"><display/></default-field></field>
                             <field name="toAddress"><default-field title="To"><display/></default-field></field>

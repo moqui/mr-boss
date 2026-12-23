@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     is approved first, PositionDetail), and on each row Edit, Open or Close (a closed opening takes no application and keeps its
     applications). Mail intake: an opening's plus tag on the recruiting mailbox (the createApplication mail rule action). The
     assist-prompt "Draft a job description" (the people-job-description skill) is offered here. -->
+<!-- hemp: mr-boss:outline/JobOpenings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Openings" default-menu-index="4" menu-image="sym_o_campaign" menu-image-type="icon">
     <parameter name="term"/>
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new opening or a change of one: Mantle checks the recruiter, the employer, the seats, the owner, the tag and the
         revision read -->
+    <!-- hemp: mr-boss:outline/JobOpenings#eu9p0 mr-boss:outline/JobOpenings#evvww -->
     <transition name="storeOpening">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.store#Opening" out-map="stored"
@@ -77,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-condition="!canEdit"
                         disable-message="Needs recruiting access, which an administrator can grant.">
                     <label type="p" text="An opening recruits for approved, active seats of one employer: a planned seat is approved first. Applicants are never public before a careers page exists."/>
+                    <!-- hemp: mr-boss:outline/JobOpenings#evvww -->
                     <form-single name="NewOpening" transition="storeOpening" map="newOpening">
                         <field name="organizationPartyId">
                             <default-field title="Employer">
@@ -157,6 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="OpeningRows" condition="openingsFound">
             <widgets>
+                <!-- hemp: mr-boss:outline/JobOpenings#e2s5y -->
                 <form-single name="FindOpenings" transition="." map="findValues">
                     <field name="term"><default-field title="Title"><text-find size="18" hide-options="true"/></default-field></field>
                     <field name="organizationPartyId">
@@ -188,6 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/JobOpenings#e2s5y -->
                         <form-list name="OpeningList" list="openings" skip-form="true" paginate="true" select-columns="true" views="list,board"
                                 show-csv-button="true">
                             <field name="jobOpeningId"><default-field><hidden/></default-field></field>
@@ -212,6 +217,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <conditional-field title="" condition="canEdit">
                                     <container-dialog id="EditOpening_${jobOpeningId}" button-text="Edit" icon="sym_o_edit" width="760"
                                             title="Edit the opening ${title}">
+                                        <!-- hemp: mr-boss:outline/JobOpenings#evvww -->
                                         <form-single name="EditOpening" transition="storeOpening"
                                                 map="{jobOpeningId:jobOpeningId, revision:revision, title:title, description:description,
                                                     ownerPartyId:ownerPartyId, emplPositionIds:emplPositionIds, fromDate:fromDate, thruDate:thruDate,

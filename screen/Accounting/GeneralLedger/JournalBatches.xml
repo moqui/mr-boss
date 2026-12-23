@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Journal batches (design-accounting §8 JournalBatches; impl-accounting P2b): a named set of draft entries. A row's Review
     validates each of its drafts; the review then posts the ready ones, each on its own, naming each failure, and a batch
     with a failure stays open (template/AccountingParts.xml BatchReview, mantle.ledger.JournalServices.post#Batch). -->
+<!-- hemp: mr-boss:outline/LedgerEntries -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Journal batches"
         default-menu-index="4"
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="postBatch" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/LedgerEntries#etm4p -->
     <transition name="saveBatch">
         <actions>
             <service-call name="mantle.ledger.JournalServices.store#Batch"
@@ -35,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/LedgerEntries#etm4p -->
     <transition name="reviewBatch">
         <actions>
             <service-call name="mantle.ledger.JournalServices.validate#Batch"
@@ -64,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New journal batch"
                         disable-condition="!accounting.capabilities.glPost"
                         disable-message="Needs general ledger posting access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/LedgerEntries#etm4p -->
                     <form-single name="NewBatch" transition="saveBatch">
                         <field name="organizationPartyId" from="organizationPartyId">
                             <default-field title="Organization">
@@ -92,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <section-include name="FindRecords" location="component://mr-boss/template/AccountingParts.xml"/>
         <section-include name="BatchReview" location="component://mr-boss/template/AccountingParts.xml"/>
+        <!-- hemp: mr-boss:outline/LedgerEntries#etm4p -->
         <form-list name="Records"
                 list="records"
                 skip-form="true"

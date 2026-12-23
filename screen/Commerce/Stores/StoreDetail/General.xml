@@ -18,10 +18,12 @@ along with this software (see the LICENSE.md file). If not, see
     gateway, the order defaults, the email domain), saved by store#Store for a store manager with a reason for a policy
     change (audit-logged, the History tab); and the reservation group read only, Warehouse's StoreReservation being its one
     editor (F7, X16). -->
+<!-- hemp: mr-boss:outline/StoreRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="General" default-menu-index="1">
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <transition-include name="storeOptions" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/StoreRecord#ep2za -->
     <transition name="saveStore">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#Store"
@@ -61,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Readiness"/>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/StoreRecord#e4sea -->
                     <form-list name="Readiness" list="findings" skip-form="true" paginate="false">
                         <field name="label"><default-field title="Check"><display/></default-field></field>
                         <field name="stateText">
@@ -87,6 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="General"/>
                 <box-body>
+                    <!-- hemp: mr-boss:outline/StoreRecord#ep2za -->
                     <form-single name="StoreGeneral" transition="saveStore" map="generalValues">
                         <field name="productStoreId"><default-field><hidden/></default-field></field>
                         <field name="expectedLastUpdatedStamp"><default-field><hidden/></default-field></field>
@@ -215,6 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-toolbar>
                 <box-body>
                     <label type="p" style="text-caption m-muted" text="Warehouse sets how this store's orders reserve stock."/>
+                    <!-- hemp: mr-boss:outline/StoreRecord#ep2za -->
                     <form-single name="StoreReservationView" map="general">
                         <field name="inventoryFacilityText"><default-field title="Inventory facility"><display/></default-field></field>
                         <field name="reservationOrderText"><default-field title="Reservation order"><display/></default-field></field>

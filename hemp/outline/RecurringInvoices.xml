@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Recurring invoices" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Invoices and bills that come again without an order, like rent. A new draft is made for each
+        period, and never two for the same one.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml"/>
+    <section id="s05ln" title="Recurring invoices">
+        <element id="e2o8u" kind="form" label="New schedule">
+            <interaction>the invoice whose lines are copied, how often, the first and the last day, and the
+                terms</interaction>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ay2ue"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#NewScheduleForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#storeSchedule:any"/>
+        </element>
+        <element id="e0fw2" kind="table" label="Invoice schedules">
+            <shows>the next day of each, the invoice made last, and why one could not be made</shows>
+            <interaction>Make draft now, Pause, Resume or End</interaction>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ay2ue"/>
+            <link type="designs" ref="mr-mantle:story/BusinessByTheClock#a528r"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#InvoiceSchedules"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#generateInvoice:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#storeSchedule:any"/>
+        </element>
+        <element id="ekvwk" kind="table" label="Next draft">
+            <shows>the lines, the day and the party of the next draft, or the invoice if it was made already</shows>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ay2ue"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#PeriodLines"/>
+        </element>
+        <element id="egmal" kind="table" label="Recurring orders">
+            <shows>the sales orders that are placed again by themselves, with the last copy and its invoice; they
+                are changed in Sales</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/RecurringInvoices.xml#RecurringOrders"/>
+        </element>
+    </section>
+</screen-outline>

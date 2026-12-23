@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Account in Sales" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The tabs of a customer's page that Sales shows. Sales calls a customer an account.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/SalesOverview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/SalesContacts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/SalesQuotes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/SalesOrders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/SalesInvoices.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/SalesAgreements.xml"/>
+    <link type="code" file="template/SalesAccounts.xml"/>
+    <link type="code" file="template/SalesQuotes.xml"/>
+    <link type="code" file="template/SalesAgreements.xml"/>
+    <section id="sao6o" title="Account in Sales">
+        <element id="e7rq4" kind="form" label="Account managers">
+            <shows>who looks after the account and since when, how to reach it, the accounts it is part of and those
+                that are part of it, and its notes</shows>
+            <interaction>another manager given; or Take this account, if nobody has it</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesOverview.xml#ChangeManager"/>
+        </element>
+        <element id="e1yhc" kind="table" label="Contacts">
+            <shows>the people of the account with their title, address and number</shows>
+            <interaction>a new person recorded, someone known added, or their place at the account ended</interaction>
+            <response>who is ended here stays on record as a person</response>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#au34v"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#arzjs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesContacts.xml#NewAccountContact"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesContacts.xml#AddAccountPerson"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesContacts.xml#SalesAccountContacts"/>
+        </element>
+        <element id="e3o9n" kind="table" label="Quotes">
+            <shows>the account's quotes the user may see, with state, end and owner</shows>
+            <interaction>New quote</interaction>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesQuotes.xml#SalesAccountQuotes"/>
+        </element>
+        <element id="elxjn" kind="table" label="Orders, Invoices">
+            <shows>the account's orders, for who sees the whole team's, and its invoices, for who may read them</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesOrders.xml#SalesAccountOrders"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesInvoices.xml#SalesAccountInvoices"/>
+        </element>
+        <element id="e37t0" kind="table" label="Agreements">
+            <interaction>New agreement with its name and dates</interaction>
+            <response>the agreement opens for its terms</response>
+            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesAgreements.xml#SalesAccountAgreements"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/SalesAgreements.xml#AccountNewAgreement"/>
+        </element>
+    </section>
+</screen-outline>

@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     the Offline box lists the center's offline times with Take offline, whose preview names the operations the block moves and
     where to before it is recorded (mantle.work.ProductionPlanningServices.store#WorkCenterOffline; a scheduler may apply the
     moves with it), and Withdraw for a planned block. -->
+<!-- hemp: mr-boss:outline/WorkCenterRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work center"
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="offlineReason"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <!-- P12: a planned offline time, previewed first (the operations it moves), then recorded with or without the moves -->
+    <!-- hemp: mr-boss:outline/WorkCenterRecord#efpqp -->
     <transition name="previewOffline">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -42,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkCenterRecord#efpqp -->
     <transition name="applyOffline">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -58,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkCenterRecord#efpqp -->
     <transition name="withdrawOffline">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -72,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkCenterRecord#ei8b7 -->
     <transition name="storeCenter">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -86,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkCenterRecord#esaf8 -->
     <transition name="storeCapacity">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -100,6 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkCenterRecord#evq9u -->
     <transition name="storeAlternate">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -113,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkCenterRecord#e8tql -->
     <transition name="storeRate">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -192,6 +200,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="MakeCenterDialog" button-text="Make work center" icon="sym_o_factory"
                                 title="Make ${center.facilityName} a work center" width="760" type="primary"
                                 condition="center.canEdit">
+                            <!-- hemp: mr-boss:outline/WorkCenterRecord#ei8b7 -->
                             <form-single name="MakeCenter" transition="storeCenter" map="centerDefaults">
                             <field name="facilityId" from="facilityId">
                                 <default-field>
@@ -277,6 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditCenterDialog" button-text="Edit work center" icon="sym_o_edit"
                                         title="Edit work center ${center.facilityName}" width="760" type="primary"
                                         condition="center.canEdit">
+                                    <!-- hemp: mr-boss:outline/WorkCenterRecord#ei8b7 -->
                                     <form-single name="EditCenter" transition="storeCenter" map="centerDefaults">
                             <field name="facilityId" from="facilityId">
                                 <default-field>
@@ -346,6 +356,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkCenterRecord#ei8b7 -->
                         <form-list name="CenterFacts" list="centerFacts" skip-form="true" skip-header="true" paginate="false">
                             <field name="label">
                                 <default-field>
@@ -365,6 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Load from ${loadRangeText}"/>
                             <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkCenterRecord#ei8b7 -->
                         <form-list name="LoadFacts" list="loadFacts" skip-form="true" skip-header="true" paginate="false">
                             <field name="label">
                                 <default-field>
@@ -412,6 +424,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <widgets>
                                         <label text="${offlinePreview.facilityName} offline from ${offlinePreview.fromText} to ${offlinePreview.thruText}: ${offlinePreview.affectedCount} operations overlap it, ${offlinePreview.movableCount} would move."
                                                 type="p" style="text-weight-medium"/>
+                                        <!-- hemp: mr-boss:outline/WorkCenterRecord#efpqp -->
                                         <form-list name="OfflineAffected" list="offlinePreview.affectedList" skip-form="true" paginate="false">
                                             <field name="operationName"><default-field title="Operation"><display/></default-field></field>
                                             <field name="runName"><default-field title="Work order"><display/></default-field></field>
@@ -427,6 +440,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </form-list>
                                         <label text="No open operation overlaps it." type="p" style="m-muted"
                                                 condition="!offlinePreview.affectedList.length"/>
+                                        <!-- hemp: mr-boss:outline/WorkCenterRecord#efpqp -->
                                         <form-single name="ApplyOffline" transition="applyOffline" map="applyOfflineValues">
                                             <field name="facilityId"><default-field><hidden/></default-field></field>
                                             <field name="offlineFrom"><default-field><hidden/></default-field></field>
@@ -459,6 +473,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 width="560" condition="canOffline">
                             <label text="The preview names the operations the offline time overlaps and where each would move; nothing changes until you apply it."
                                     type="p" style="text-caption m-muted"/>
+                            <!-- hemp: mr-boss:outline/WorkCenterRecord#efpqp -->
                             <form-single name="TakeOffline" transition="previewOffline" map="offlineValues">
                                 <field name="facilityId"><default-field><hidden/></default-field></field>
                                 <field name="offlineFrom"><default-field title="From"><date-time/></default-field></field>
@@ -469,6 +484,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkCenterRecord#efpqp -->
                         <form-list name="OfflineTimes" list="offlineRows" skip-form="true" paginate="false">
                             <field name="kindText"><default-field title="Kind"><display/></default-field></field>
                             <field name="reasonText"><default-field title="Reason"><display/></default-field></field>
@@ -478,6 +494,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="WithdrawOffline_${withdrawKey}" condition="canWithdraw" button-text="Withdraw"
                                             icon="sym_o_undo" title="Withdraw the offline time from ${fromText}" width="480">
+                                        <!-- hemp: mr-boss:outline/WorkCenterRecord#efpqp -->
                                         <form-single name="WithdrawOffline" transition="withdrawOffline"
                                                 map="{facilityId:facilityId, resourceUnavailabilityId:sourceId, operationKey:withdrawKey}">
                                             <field name="facilityId"><default-field><hidden/></default-field></field>
@@ -505,6 +522,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddCapacityDialog" button-text="Add capacity" icon="sym_o_add"
                                 title="Add a capacity to ${center.facilityName}" width="760" condition="center.canEdit">
+                            <!-- hemp: mr-boss:outline/WorkCenterRecord#esaf8 -->
                             <form-single name="AddCapacity" transition="storeCapacity">
                             <field name="facilityId" from="facilityId">
                                 <default-field>
@@ -597,6 +615,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkCenterRecord#esaf8 -->
                         <form-list name="Capacities" list="capacityList" skip-form="true" paginate="false">
                             <field name="appliesToText">
                                 <default-field title="Applies to">
@@ -623,6 +642,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EndCapacity_${workCenterCapacityId}" button-text="End"
                                             icon="sym_o_event_busy" title="End ${capacityText} for ${appliesToText}"
                                             condition="center.canEdit">
+                                        <!-- hemp: mr-boss:outline/WorkCenterRecord#esaf8 -->
                                         <form-single name="EndCapacity" transition="storeCapacity">
                             <field name="facilityId" from="facilityId">
                                 <default-field>
@@ -676,6 +696,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="AddRateDialog" button-text="Add rate" icon="sym_o_add"
                                         title="Add an hourly rate to ${center.facilityName}" width="640"
                                         condition="center.canEditRate">
+                                    <!-- hemp: mr-boss:outline/WorkCenterRecord#e8tql -->
                                     <form-single name="AddRate" transition="storeRate">
                             <field name="facilityId" from="facilityId">
                                 <default-field>
@@ -732,6 +753,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/WorkCenterRecord#e8tql -->
                                 <form-list name="Rates" list="rateList" skip-form="true" paginate="false">
                             <field name="componentText">
                                 <default-field title="Component">
@@ -779,6 +801,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddAlternateDialog" button-text="Add alternate" icon="sym_o_add"
                                 title="Add an alternate to ${center.facilityName}" width="640" condition="center.canEdit">
+                            <!-- hemp: mr-boss:outline/WorkCenterRecord#evq9u -->
                             <form-single name="AddAlternate" transition="storeAlternate">
                             <field name="facilityId" from="facilityId">
                                 <default-field>
@@ -825,6 +848,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkCenterRecord#evq9u -->
                         <form-list name="Alternates" list="alternateList" skip-form="true" paginate="false">
                             <field name="alternateName">
                                 <default-field title="Alternate">
@@ -852,6 +876,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EndAlternate_${workCenterAlternateId}" button-text="End"
                                             icon="sym_o_event_busy" title="End ${alternateName} as an alternate"
                                             condition="center.canEdit">
+                                        <!-- hemp: mr-boss:outline/WorkCenterRecord#evq9u -->
                                         <form-single name="EndAlternate" transition="storeAlternate">
                             <field name="facilityId" from="facilityId">
                                 <default-field>

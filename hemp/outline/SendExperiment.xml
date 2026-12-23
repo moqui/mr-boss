@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Experiment" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Versions of one mail tried on a part of its audience. Nobody gets two of them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Sends/ExperimentDetail.xml"/>
+    <link type="code" file="template/MarketingSends.xml"/>
+    <section id="sgocj" title="Experiment">
+        <element id="ek075" kind="form" label="Set up">
+            <interaction>how large the part is, whether clicks or what came of them is compared, and for how many
+                hours</interaction>
+            <response>a change ends the approval of the send</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#apcpk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#SetUpExperiment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/ExperimentDetail.xml#SetUpExperiment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/ExperimentDetail.xml#EditExperiment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/ExperimentDetail.xml#RemoveExperiment"/>
+        </element>
+        <element id="eme8d" kind="table" label="Variants">
+            <interaction>subject and text of each version; a test of it to the organization's test
+                addresses</interaction>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#apcpk"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#alu3e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/ExperimentDetail.xml#Variants"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/ExperimentDetail.xml#EditVariant"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/ExperimentDetail.xml#TestVariant"/>
+        </element>
+        <element id="esk64" kind="table" label="Results">
+            <shows>for each version how many got it and how it did</shows>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#apcpk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/ExperimentDetail.xml#ExperimentResults"/>
+        </element>
+        <element id="expxb" kind="form" label="Choose the winner">
+            <interaction>the version and the reason, when the hours are over</interaction>
+            <response>only by who may release messages; nothing is chosen by itself</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#apcpk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/ExperimentDetail.xml#ChooseWinner"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/ExperimentDetail.xml#ChooseAgain"/>
+        </element>
+        <element id="estn4" kind="form" label="Send to the rest">
+            <response>once, by someone who neither wrote nor approved it, with the same exception for a one-person
+                team; everyone is looked at again before it goes out</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#apcpk"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/ExperimentDetail.xml#ReleaseWinner"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Products: home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The first page of the app for who keeps the catalog, and the frame of the app.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Home.xml"/>
+    <section id="s4l9t" title="Products: home">
+        <element id="eocoz" kind="table" label="Active SKUs, Variants, Ending soon, Incomplete">
+            <shows>how many products are active, how many are variants, how many are no longer sold within 30 days,
+                and how many miss something required</shows>
+            <response>each count opens its list</response>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/KeepCatalog#ai0yb"/>
+        </element>
+        <element id="eduae" kind="button" label="Check prices">
+            <shows>the products without a price, found when asked</shows>
+            <link type="designs" ref="story/KeepCatalog#ai0yb"/>
+        </element>
+        <element id="e3wjs" kind="table" label="Recently changed">
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="target" ref="outline/ProductRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Home.xml#RecentProducts"/>
+        </element>
+        <element id="e0dhw" kind="table" label="My catalog tasks">
+            <shows>open tasks of the user that belong to a product, a category or a feature</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Home.xml#MyActivities"/>
+        </element>
+        <element id="eam5c" kind="link" label="Shortcuts">
+            <shows>a product created or a catalog imported, and the lists of the app; in an empty catalog these two
+                come first</shows>
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/StartTheDay#aqlva"/>
+        </element>
+    </section>
+</screen-outline>

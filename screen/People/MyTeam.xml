@@ -29,9 +29,11 @@ along with this software (see the LICENSE.md file). If not, see
     LeaveRequestDetail. P20: Reviews due, the open reviews the manager gives (mantle.humanres.ReviewServices.find#Reviews' team:
     the person, the cycle, what waits and the due day, never a rating), each opening ReviewDetail (Reviews & goals is every
     People user's); a review's approval waiting opens ReviewDetail too. -->
+<!-- hemp: mr-boss:outline/MyTeam -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="My team" default-menu-index="2" menu-image="sym_o_diversity_3" menu-image-type="icon">
     <!-- P10: Remind missing time, the selected people (selectedIds, a comma list of their parties), for last week -->
+    <!-- hemp: mr-boss:outline/MyTeam#ebu61 -->
     <transition name="remindMissing">
         <actions>
             <service-call name="mantle.work.TimesheetServices.send#MissingTimeReminders" out-map="remindOut"
@@ -113,10 +115,11 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="TeamRowsSection" condition="teamRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/MyTeam#ebu61 -->
                                 <form-list name="TeamRows" list="teamRows" skip-form="true" paginate="false">
                                     <!-- P10: Remind missing time on the selected people whose week is not submitted -->
                                     <row-selection id-field="partyId" parameter="selectedIds" list-mode="true">
-                                        <action><form-single name="RemindMissing" transition="remindMissing">
+                                        <action><!-- hemp: mr-boss:outline/MyTeam#ebu61 --><form-single name="RemindMissing" transition="remindMissing">
                                             <field name="submitButton"><default-field title="Remind missing time"><submit icon="sym_o_notifications"
                                                     confirmation="Remind the selected people to submit last week's time?"/></default-field></field>
                                         </form-single></action>
@@ -170,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="OutRowsSection" condition="outRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/MyTeam#epah2 -->
                                 <form-list name="OutRows" list="outRows" skip-form="true" paginate="false">
                                     <field name="title">
                                         <conditional-field condition="leaveRequestId" title="Who">
@@ -198,6 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="ReviewRowsSection" condition="reviewRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/MyTeam#e0kei -->
                                 <form-list name="ReviewRows" list="reviewRows" skip-form="true" paginate="false">
                                     <field name="personName">
                                         <default-field title="Person">
@@ -230,6 +235,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="DecisionRowsSection" condition="decisionRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/MyTeam#er922 -->
                                 <form-list name="DecisionRows" list="decisionRows" skip-form="true" paginate="false">
                                     <field name="title">
                                         <default-field title="Decision">

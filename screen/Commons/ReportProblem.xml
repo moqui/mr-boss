@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     message's ids; Mantle's get#MaintenanceProblemSource reads the message under its owner's check and prefills What is wrong and
     Details, and report#MaintenanceProblem reads it again and files a chat message or a mail on the request. A message the user may
     not read prefills nothing and is not sent on. -->
+<!-- hemp: mr-boss:outline/ReportProblem -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Report a problem" default-menu-include="false" server-static="qvt">
     <parameter name="recordEntity"/>
@@ -46,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ReportProblem#eeg1v -->
     <transition name="reportProblem">
         <actions>
             <script><![CDATA[
@@ -88,6 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="From ${problemSource?.sourceText}" type="p" style="text-caption m-muted" condition="problemSource"/>
         <label text="The message is not available, so nothing is filled in from it." type="p" style="text-caption text-warning"
                 condition="!problemSource &amp;&amp; (chatRoomId || voicemailId || emailMessageId)"/>
+        <!-- hemp: mr-boss:outline/ReportProblem#eeg1v -->
         <form-single name="ReportProblem" transition="reportProblem" map="reportValues" focus-field="summary">
             <field name="operationKey"><default-field><hidden/></default-field></field>
             <field name="sourceChatRoomId"><default-field><hidden/></default-field></field>

@@ -17,11 +17,13 @@ along with this software (see the LICENSE.md file). If not, see
     with its source, and the dated rows set at that scope. mantle.work.ProductionServices.get#ProductionPolicy reads it
     and store#ProductionPolicy makes a dated change of one form's fields (PRODUCTION_POLICY_EDIT); a released work order
     keeps the policy of its release time. The overhead basis and co-product method are Accounting's costing policies. -->
+<!-- hemp: mr-boss:outline/ProductionSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Production settings" default-menu-index="1">
     <parameter name="organizationPartyId"/>
     <parameter name="plantId"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
+    <!-- hemp: mr-boss:outline/ProductionSettings#ejupd -->
     <transition name="storeProductionPolicy">
         <actions>
             <if condition="facilityId">
@@ -87,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <section name="Scope">
             <widgets>
+                <!-- hemp: mr-boss:outline/ProductionSettings#e2e2e -->
                 <form-single name="PolicyScope" transition="." map="{plantId:plantId,
                         organizationPartyId:organizationPartyId || policy?.organizationPartyId}">
                     <field name="plantId">
@@ -130,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ConsumptionPolicyDialog" disable-condition="!policy.canEdit"
                                 disable-message="Needs production settings access, which an administrator can grant." button-text="Change consumption"
                                 icon="sym_o_edit" width="760" title="Change consumption at ${scopeText}">
+                            <!-- hemp: mr-boss:outline/ProductionSettings#ejupd -->
                             <form-single name="ConsumptionPolicy" transition="storeProductionPolicy"
                                     map="Object.assign({}, policy.configuredPolicy, formScope, {policyGroup:'consumption'})">
                                 <field name="organizationPartyId">
@@ -286,6 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-toolbar>
                     <box-body>
                         <label text="Material and output" type="p" style="text-caption m-muted"/>
+                        <!-- hemp: mr-boss:outline/ProductionSettings#ejupd -->
                         <form-list name="ConsumptionTrace" list="groupRows.consumption" skip-form="true" paginate="false">
                             <field name="fieldLabel">
                                 <default-field title="Setting">
@@ -325,6 +330,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="TimeAndCostPolicyDialog" disable-condition="!policy.canEdit"
                                 disable-message="Needs production settings access, which an administrator can grant." button-text="Change time and cost"
                                 icon="sym_o_edit" width="760" title="Change time and cost at ${scopeText}">
+                            <!-- hemp: mr-boss:outline/ProductionSettings#elqc6 -->
                             <form-single name="TimeAndCostPolicy" transition="storeProductionPolicy"
                                     map="Object.assign({}, policy.configuredPolicy, formScope, {policyGroup:'timeAndCost'})">
                                 <field name="organizationPartyId">
@@ -470,6 +476,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 link-type="anchor" icon="sym_o_open_in_new" target-window="_blank"
                                 condition="ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('ACCOUNTING_ADMIN')"
                                 parameter-map="{organizationPartyId:policy?.organizationPartyId}"/>
+                        <!-- hemp: mr-boss:outline/ProductionSettings#elqc6 -->
                         <form-list name="TimeAndCostTrace" list="groupRows.timeAndCost" skip-form="true" paginate="false">
                             <field name="fieldLabel">
                                 <default-field title="Setting">
@@ -509,6 +516,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="PlanningPolicyDialog" disable-condition="!policy.canEdit"
                                 disable-message="Needs production settings access, which an administrator can grant." button-text="Change planning"
                                 icon="sym_o_edit" width="760" title="Change planning at ${scopeText}">
+                            <!-- hemp: mr-boss:outline/ProductionSettings#e5qbr -->
                             <form-single name="PlanningPolicy" transition="storeProductionPolicy"
                                     map="Object.assign({}, policy.configuredPolicy, formScope, {policyGroup:'planning'})">
                                 <field name="organizationPartyId">
@@ -628,6 +636,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-toolbar>
                     <box-body>
                         <label text="Scheduling and supply planning" type="p" style="text-caption m-muted"/>
+                        <!-- hemp: mr-boss:outline/ProductionSettings#e5qbr -->
                         <form-list name="PlanningTrace" list="groupRows.planning" skip-form="true" paginate="false">
                             <field name="fieldLabel">
                                 <default-field title="Setting">
@@ -667,6 +676,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Each change starts a dated policy and ends the one before it; a released work order keeps the policy of its release."
                                 type="p" style="text-caption m-muted"/>
                         <label text="Nothing is set here; every value is inherited." type="p" condition="!historyRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionSettings#e7mgc -->
                         <form-list name="PolicyHistory" list="historyRows" skip-form="true" paginate="false">
                             <field name="fromDateText">
                                 <default-field title="From">

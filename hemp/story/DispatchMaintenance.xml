@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Maintenance Manager sends technicians out well prepared, and Maintenance Technician works on the spot"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is repaired, serviced and planned is told in Mantle's story Maintain assets. This is how the
+        work is divided, and what helps the one who stands before the machine.</description>
+    <activity id="a7w4y" actors="mr-mantle:MaintenanceManager">
+        <action>gives each piece of equipment a tag with a code</action>
+    </activity>
+    <activity id="aj1u6" actors="mr-mantle:MaintenanceTechnician mr-mantle:MaintenanceManager">
+        <condition>When they stand before equipment</condition>
+        <action>scan its tag, and see what is known about it</action>
+    </activity>
+    <activity id="ap1qc" actors="mr-mantle:MaintenanceManager">
+        <action>sees how all work stands, and when it is planned</action>
+    </activity>
+    <activity id="agq20" actors="mr-mantle:MaintenanceManager">
+        <condition>Before work is assigned</condition>
+        <action>sees which technicians have the time, the skill and the certificate for it</action>
+    </activity>
+    <activity id="am37a" actors="mr-mantle:MaintenanceManager">
+        <condition>If several work orders need the same</condition>
+        <action>assigns, schedules, approves or cancels them together, and sees which could not be</action>
+    </activity>
+    <break/>
+    <activity id="adoeu" actors="mr-mantle:MaintenanceTechnician">
+        <condition>If there is no device where the work is</condition>
+        <action>takes the work order along on paper</action>
+    </activity>
+    <activity id="acgxc" actors="mr-mantle:MaintenanceTechnician mr-mantle:MaintenanceManager">
+        <condition>If someone elsewhere knows more about it</condition>
+        <action>call them in with a video call</action>
+    </activity>
+    <activity id="a92ip" actors="mr-mantle:MaintenanceTechnician">
+        <condition>On the way to a customer</condition>
+        <action>lets the customer see where they are, for as long as they agree to</action>
+    </activity>
+    <activity id="ae79y" actors="mr-mantle:MaintenanceTechnician">
+        <condition>If their hands are not free to write</condition>
+        <action>records what they found as a voice note or a picture</action>
+    </activity>
+    <activity id="avz0m" actors="mr-mantle:MaintenanceTechnician">
+        <condition>When a customer's equipment is repaired</condition>
+        <action>keeps a report for the customer, with what the customer signed</action>
+    </activity>
+</process-story>

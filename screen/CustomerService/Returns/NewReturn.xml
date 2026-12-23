@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     the policy preview: the policy row, the expiry an authorization now would have, the fee, the exceptions and who decides),
     then mantle.order.ReturnPolicyServices.submit#CustomerReturn, which opens the return in ReturnDetail. The return is
     requested here, not authorized; Save as draft keeps it created. The quick create's Request return. -->
+<!-- hemp: mr-boss:outline/ServiceReturns -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="New return" default-menu-index="2">
     <parameter name="customerPartyId"/>
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- ReturnSource: the screen again with the customer and the sale -->
+    <!-- hemp: mr-boss:outline/ServiceReturns#elta8 -->
     <transition name="identify">
         <default-response url=".">
             <parameter name="customerPartyId"/>
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
     </transition>
     <!-- ReturnableLines: the quantities asked for, kept as linesText for the preview -->
+    <!-- hemp: mr-boss:outline/ServiceReturns#eagqa -->
     <transition name="previewLines">
         <actions>
             <script><![CDATA[
@@ -60,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="linesText"/>
         </default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ServiceReturns#e8i2p -->
     <transition name="submitReturn">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -135,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label type="p" style="text-caption m-muted" condition="prepared.caseRow"
                                 text="From case ${prepared.caseRow?.requestId}: ${prepared.caseRow?.label}"/>
+                        <!-- hemp: mr-boss:outline/ServiceReturns#elta8 -->
                         <form-single name="ReturnSource" transition="identify" map="source">
                             <field name="requestId"><default-field><hidden/></default-field></field>
                             <field name="customerPartyId">
@@ -169,6 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         text="Nothing on order ${orderId} is left to return: what was shipped and invoiced is on other returns already."/>
                                 <section name="ReturnableLinesSection" condition="lineValues.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/ServiceReturns#eagqa -->
                                         <form-list name="ReturnableLines" list="lineValues" transition="previewLines" multi="true">
                                             <hidden-parameters parameter-map="{customerPartyId:source.customerPartyId, orderId:orderId,
                                                     requestId:requestId || ''}"/>
@@ -224,6 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         ec.resource.expand('authorization valid until $' + '{when}', '', {when: preview.expireText}), preview.feeText, preview.approvalText]
                                         .filter(Boolean).join(' · ')}" style="text-caption m-muted"/>
                                 <label type="p" text="${preview.instructions}" condition="preview.instructions"/>
+                                <!-- hemp: mr-boss:outline/ServiceReturns#e8i2p -->
                                 <form-list name="ReturnPreviewLines" list="previewRows" skip-form="true" paginate="false">
                                     <field name="productText"><default-field title="Product"><display/></default-field></field>
                                     <field name="requestedQuantity" align="right">
@@ -240,6 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </columns>
                                 </form-list>
                                 <section name="ReturnRequestShown" condition="preview.outcome != 'NotEligible'"><widgets>
+                                    <!-- hemp: mr-boss:outline/ServiceReturns#e8i2p -->
                                     <form-single name="ReturnRequest" transition="submitReturn" map="requestValues">
                                         <field name="customerPartyId"><default-field><hidden/></default-field></field>
                                         <field name="orderId"><default-field><hidden/></default-field></field>

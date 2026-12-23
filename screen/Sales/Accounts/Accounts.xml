@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     map the root sets), every link goes through sharedLinks and a row whose Customer360 the root does not mount shows its name
     without a link, as does, under Marketing, a row Marketing's Customer360 does not open (check#Contacts). Marketing's root adds AccountList's row selection and its bulk action "Add to list (evidenced)"
     (impl-marketing P3) around the form named AccountList. -->
+<!-- hemp: mr-boss:outline/SalesAccounts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Accounts" default-menu-index="1">
     <parameter name="text"/>
@@ -81,12 +82,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 link-type="anchor-button" condition="can.mergeAccounts &amp;&amp; sharedLinks['Accounts/MergeAccounts']"/>
                     </container>
                 </container>
+                <!-- hemp: mr-boss:outline/SalesAccounts#ehucl -->
                 <form-list name="AccountList" list="accountList" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true">
                     <!-- impl-marketing P3: Marketing's bulk action (owner contract, F65) -->
                     <row-selection id-field="partyId" parameter="selectedPartyIds" list-mode="true" condition="canRequestSubscriptions">
                         <action>
                             <dialog button-text="Add to list (evidenced)" button-icon="sym_o_playlist_add" title="Add the selected accounts' contacts to a list"/>
+                            <!-- hemp: mr-boss:outline/SalesAccounts#e9isd -->
                             <form-single name="AccountAddToList" transition="addToList">
                                 <field name="addToListId">
                                     <default-field title="List">

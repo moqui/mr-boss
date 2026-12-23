@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CatalogDocuments -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Documents">
     <parameter name="appRoot"/>
     <always-actions>
@@ -20,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
+    <!-- hemp: mr-boss:outline/CatalogDocuments#e89dl -->
     <transition name="storeContent">
         <actions>
             <script>if(!sharedMountContext.capabilities.catalogEdit)throw new Error('Catalog edit access is required')</script>
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/CatalogDocuments#e89dl -->
     <transition name="uploadContents">
         <actions>
             <script>if(!sharedMountContext.capabilities.catalogEdit)throw new Error('Catalog edit access is required')</script>
@@ -58,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Catalog documents" type="h5" />
+        <!-- hemp: mr-boss:outline/CatalogDocuments#ek4um -->
         <form-single name="DocumentFind" transition=".">
             <field name="productCategoryId">
                 <default-field>
@@ -138,6 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
         <link text="Print product datasheet" url="${sharedLinks['DocumentDetail/datasheet']}" condition="!!productId &amp;&amp; recordKind !== 'category' &amp;&amp; sharedLinks['DocumentDetail/datasheet']" target-window="_blank" parameter-map="{productId:productId}" />
         <section name="DocumentList" condition="view !== 'cards'">
             <widgets>
+                <!-- hemp: mr-boss:outline/CatalogDocuments#e21z6 -->
                 <form-list name="Documents" list="contentRows" skip-form="true" paginate="false">
                     <field name="filename">
                         <default-field title="Document">
@@ -223,6 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="NewContentEditor">
             <widgets>
                 <container-dialog id="AddCatalogText" button-text="Add document or text" title="Add typed content" width="720" disable-condition="!canEdit" disable-message="Needs document editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/CatalogDocuments#e89dl -->
                     <form-single name="AddCatalogText" transition="storeContent" map="contentDraft">
                         <field name="productCategoryId">
                             <default-field>
@@ -325,6 +331,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-single>
                 </container-dialog>
                 <container-dialog id="UploadCatalogFiles" button-text="Upload files" title="Upload catalog files" width="640" disable-condition="!canEdit" disable-message="Needs document editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/CatalogDocuments#e89dl -->
                     <form-single name="UploadCatalogFiles" transition="uploadContents">
                         <field name="productCategoryId">
                             <default-field>

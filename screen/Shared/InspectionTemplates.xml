@@ -28,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     menu entry in Settings, with the receipt templates (ironstone.purchasing.ReceiptServices.get#TemplateList and
     get#TemplateDetail): a holder of the template edit permission with Warehouse's scope edits them (Warehouse's choices),
     others read. -->
+<!-- hemp: mr-boss:outline/InspectionTemplates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Templates"
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="inspectionChoices" location="component://mr-boss/template/WarehouseInspectionParts.xml"/>
     <transition-include name="storeTemplate" location="component://mr-boss/template/WarehouseInspectionParts.xml"/>
     <!-- the characteristics as of a date: a link (no actions) back to this screen with asOfDate -->
+    <!-- hemp: mr-boss:outline/InspectionTemplates#eqe5f -->
     <transition name="showAsOf">
         <default-response url="."/>
     </transition>
@@ -115,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="NewTemplateDialog" button-text="New template" icon="sym_o_add"
                             title="New inspection template" width="760" disable-condition="!canEdit"
                             disable-message="Needs inspection template editing access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/InspectionTemplates#ezh11 -->
                         <form-single name="NewTemplate" transition="storeTemplate" map="newTemplateDefaults">
                             <field name="templateName">
                                 <default-field title="Name" required="true">
@@ -213,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-single>
                     </container-dialog>
                 </container>
+                <!-- hemp: mr-boss:outline/InspectionTemplates#ezh11 -->
                 <form-list name="Templates" list="templates" skip-form="true" header-dialog="true" paginate="true">
                     <field name="templateName">
                         <header-field title="Name">
@@ -295,6 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Publish ${template.templateName}" condition="detail.canPublish">
                             <label text="Publishing dates its characteristics from now; a later change ends a characteristic
                                     and starts a new one, and inspections keep the ones they were created with." type="p"/>
+                            <!-- hemp: mr-boss:outline/InspectionTemplates#ek4aj -->
                             <form-single name="PublishTemplate" transition="storeTemplate"
                                     map="{inspectionTemplateId:inspectionTemplateId, templateAction:'publish'}">
                                 <field name="inspectionTemplateId">
@@ -316,6 +321,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="AddItemDialog" button-text="Add characteristic" icon="sym_o_add"
                                 title="Add a characteristic" condition="detail.canEdit">
+                            <!-- hemp: mr-boss:outline/InspectionTemplates#er3es -->
                             <form-single name="AddItem" transition="storeTemplate"
                                     map="{inspectionTemplateId:inspectionTemplateId, readingTypeEnumId:'QrtNumeric',
                                         mandatory:'Y'}">
@@ -399,6 +405,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <button-menu text="More" icon="more_horiz">
                             <container-dialog id="EditTemplateDialog" button-text="Edit template" icon="sym_o_edit"
                                     title="${ec.l10n.localize('Edit')} ${template.templateName}" width="760" condition="detail.canEdit">
+                                <!-- hemp: mr-boss:outline/InspectionTemplates#eyfx8 -->
                                 <form-single name="EditTemplate" transition="storeTemplate" map="headerDefaults">
                                     <field name="inspectionTemplateId">
                                         <default-field>
@@ -565,6 +572,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="AsOfDialog" button-text="As of a date" icon="sym_o_history"
                                     title="Characteristics as of a date">
+                                <!-- hemp: mr-boss:outline/InspectionTemplates#eqe5f -->
                                 <form-single name="AsOf" transition="showAsOf" map="{inspectionTemplateId:inspectionTemplateId}">
                                     <field name="inspectionTemplateId">
                                         <default-field>
@@ -590,6 +598,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Retire ${template.templateName}" condition="detail.canRetire">
                                 <label text="A retired template applies to no new inspection; inspections made with it keep
                                         it." type="p"/>
+                                <!-- hemp: mr-boss:outline/InspectionTemplates#ek4aj -->
                                 <form-single name="RetireTemplate" transition="storeTemplate"
                                         map="{inspectionTemplateId:inspectionTemplateId, templateAction:'retire'}">
                                     <field name="inspectionTemplateId">
@@ -624,6 +633,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No characteristic yet. Add the checks inspectors make, then publish the template."
                                 type="p" style="q-pa-sm" condition="!itemRows.length"/>
+                        <!-- hemp: mr-boss:outline/InspectionTemplates#er3es -->
                         <form-list name="Characteristics" list="itemRows" skip-form="true" paginate="false">
                             <field name="characteristicName">
                                 <default-field title="Characteristic">
@@ -763,6 +773,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Revision history"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/InspectionTemplates#eqe5f -->
                         <form-list name="Revisions" list="revisionRows" skip-form="true" paginate="false">
                             <field name="characteristicName">
                                 <default-field title="Characteristic">
@@ -800,6 +811,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </column>
                             </columns>
                         </form-list>
+                        <!-- hemp: mr-boss:outline/InspectionTemplates#eqe5f -->
                         <form-list name="TemplateChanges" list="changeRows" skip-form="true" paginate="false">
                             <field name="changedDateText">
                                 <default-field title="When">

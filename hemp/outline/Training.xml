@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Training" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The courses an employer offers and the days they are given.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Development/Training.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Development/TrainingDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Development/TrainingCertificate.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Development/AssessmentForms.xml"/>
+    <section id="srpzn" title="Courses and sessions">
+        <element id="e4riq" kind="table" label="Courses">
+            <interaction>what it teaches, whether it ends with an assessment, and which qualification it gives and
+                for how long</interaction>
+            <response>only who looks after training</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#CourseList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#NewCourse"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#ChangeCourse"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Training.xml#storeTrainingClass:any"/>
+        </element>
+        <element id="eorgs" kind="table" label="Training">
+            <shows>sessions to come, one's own and those one gives, with seats left</shows>
+            <interaction>a session set up with days, trainer, room and seats</interaction>
+            <response>it is in the calendars of the trainer and those enrolled, and its room is booked</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#FindTraining"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#SessionList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#ScheduleSession"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Training.xml#storeTraining:any"/>
+        </element>
+        <element id="erfoj" kind="link" label="Assessment forms">
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi"/>
+            <link type="target" ref="outline/SurveyForms"/>
+        </element>
+    </section>
+    <section id="srxeu" title="A session">
+        <element id="evl32" kind="form" label="Ask for a place">
+            <response>the place waits for the employee's manager, unless a rule names someone else</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Training.xml#RequestPlace"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Training.xml#requestPlace:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#RequestPlace"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/TrainingDetail.xml#enroll:any"/>
+        </element>
+        <element id="e1ufm" kind="form" label="Enroll">
+            <response>whom the people who look after training enroll has the place at once</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#EnrollPerson"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/TrainingDetail.xml#enroll:any"/>
+        </element>
+        <element id="e8rzp" kind="form" label="Change, Cancel the session">
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#a3sfi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#ChangeSession"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#CancelSession"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/TrainingDetail.xml#storeTraining:any"/>
+        </element>
+        <element id="eagbk" kind="table" label="Places">
+            <interaction>a place approved or refused by who decides on it; who attended marked after the start, and
+                for how long</interaction>
+            <response>attendance is marked by the trainer or who looks after training, never one's own</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#adr0c"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#afmnd"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#EnrollmentList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#ApprovePlace"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#RefusePlace"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#MarkAttendance"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/TrainingDetail.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/TrainingDetail.xml#markAttendance:any"/>
+        </element>
+        <element id="e1azn" kind="form" label="Assess">
+            <shows>for who attended, to the trainer or who looks after training, never one's own</shows>
+            <interaction>passed or failed, with a score and the questions of the assessment answered</interaction>
+            <response>who passed gets the certificate of the course and, if it gives one, the qualification; who
+                failed can try again</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#afmnd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#AssessmentAnswer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/TrainingDetail.xml#ResultList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/TrainingDetail.xml#completeTraining:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/TrainingDetail.xml#certificatePdf:any"/>
+        </element>
+    </section>
+</screen-outline>

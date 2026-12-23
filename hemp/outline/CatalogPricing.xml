@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Products: prices" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The area of prices and costs in Products, and what became of prices.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Prices.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Prices/PriceLists.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Prices/PriceExplain.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Prices/PriceHistory.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Prices/StandardCosts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Prices/CostRollup.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Prices/CostHistory.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/SupplierPrices.xml"/>
+    <section id="suat5" title="Products: prices">
+        <element id="e0vpq" kind="link" label="Prices">
+            <link type="designs" ref="mr-mantle:story/PriceProducts#amh4g"/>
+            <link type="target" ref="outline/ProductPrices"/>
+        </element>
+        <element id="ep4to" kind="link" label="Price lists">
+            <link type="designs" ref="mr-mantle:story/PriceProducts#al9y1"/>
+            <link type="target" ref="outline/PriceLists"/>
+        </element>
+        <element id="ewlg3" kind="link" label="Explain price">
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="target" ref="outline/PriceExplanation"/>
+        </element>
+        <element id="eon3j" kind="link" label="Standard costs, Cost roll-up, Cost history">
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
+            <link type="target" ref="outline/ProductCosts"/>
+        </element>
+        <element id="euq99" kind="link" label="Supplier prices">
+            <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0"/>
+            <link type="target" ref="outline/SupplierPrices"/>
+        </element>
+        <element id="ev5in" kind="table" label="Price changes">
+            <shows>each change of a price with its value before and after, by whom, when and why; what the user may
+                not see is left out, and that is said</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Prices/PriceHistory.xml#PriceHistoryFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Prices/PriceHistory.xml#PriceChanges"/>
+        </element>
+        <element id="etdtp" kind="table" label="Transacted order prices">
+            <shows>what orders really charged or paid: quantity, lowest, highest and average price of a unit</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#ajqha"/>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Prices/PriceHistory.xml#TransactionPriceStatistics"/>
+        </element>
+    </section>
+</screen-outline>

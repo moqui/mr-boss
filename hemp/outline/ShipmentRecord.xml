@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Shipment" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One address for every shipment: each app shows its own view of it. What is done with a shipment is
+        told in the outlines of Warehouse and of Purchasing's receipts.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/ShipmentDetail.xml"/>
+    <link type="code" file="template/WarehouseReceiptDetail.xml"/>
+    <link type="code" file="template/WarehouseShipmentDetail.xml"/>
+    <link type="code" file="template/WarehouseReturnDetail.xml"/>
+    <link type="code" file="template/WarehouseTransferDetail.xml"/>
+    <link type="code" file="template/AccountingRecords.xml"/>
+    <link type="code" file="template/SalesHandoffs.xml"/>
+    <link type="code" file="template/CustomerServiceShipmentDetail.xml"/>
+    <link type="code" file="template/ManufacturingSubcontractParts.xml"/>
+    <section id="sgz09" title="Warehouse">
+        <element id="ecvel" kind="table" label="Items and sources, Packages, Routes and tracking">
+            <shows>the lines with their orders, the packages with their weight and content, and the carrier with its
+                tracking numbers</shows>
+            <interaction>a shipment marked as shipped or delivered by mistake taken one step back with a reason, by
+                who administers the warehouse</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aquab"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#arb1n"/>
+            <link type="target" ref="outline/OutgoingShipments"/>
+        </element>
+        <element id="eu2bs" kind="table" label="Receipts">
+            <shows>what was ordered, what came and what was rejected, and the inspections of it</shows>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aoanf"/>
+            <link type="target" ref="outline/WarehouseReceipts"/>
+        </element>
+        <element id="efk04" kind="table" label="Return items">
+            <shows>what is coming back from a customer, or going back to a supplier, beside what was authorized</shows>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#azpl2"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#avskd"/>
+            <link type="target" ref="outline/WarehouseReturns"/>
+        </element>
+        <element id="e882r" kind="table" label="Origin, Transit, Destination">
+            <shows>what left one facility, what is on its way and what arrived in the other</shows>
+            <interaction>picked, sent, shipped and received, each side by its own people</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ahti5"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aa5kn"/>
+            <link type="target" ref="outline/StockTransfers"/>
+        </element>
+    </section>
+    <section id="s47zz" title="Other apps">
+        <element id="exy84" kind="table" label="In Sales and Customer Service">
+            <shows>what is in it, where it is and the orders, returns and cases it belongs to; in Customer Service a
+                sentence about the delivery, to copy into an answer</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#aooo8"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+        </element>
+        <element id="e1hm7" kind="table" label="In Accounting">
+            <shows>what was accepted and what is billed of it</shows>
+            <interaction>a draft bill made for what was received and is not billed</interaction>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+        </element>
+        <element id="enavu" kind="table" label="In Manufacturing">
+            <shows>components on their way to a supplier who works on them, and whose they are</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05"/>
+            <link type="target" ref="outline/OutsideProcessing"/>
+        </element>
+    </section>
+</screen-outline>

@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
       EquipmentDetail), changeCustody, recordMeter, storeRegistration, moveEquipment (move#MaintenanceEquipment, after its
       preview), createMaintenanceFacility (FacilityServices.store#Facility, a new one opens its FacilityDetail) and storeFeature
       (store#FacilityFeature, added or ended). -->
+<!-- hemp: mr-boss:outline/EquipmentRecord mr-boss:outline/FacilityRecord mr-boss:outline/EquipmentRegister mr-boss:outline/MaintenanceFacilities -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="choices" read-only="true">

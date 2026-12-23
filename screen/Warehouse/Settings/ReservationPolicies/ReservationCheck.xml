@@ -17,12 +17,14 @@ along with this software (see the LICENSE.md file). If not, see
     through ironstone.warehouse.PolicyServices.get#ReservationCheck), and its repair (impl-warehouse P5): a warehouse manager
     repairs what the check named through mantle.shipment.WarehouseTaskServices.repair#FacilityReservations, which refuses a
     check the reservations changed since and names each reservation it could not repair. -->
+<!-- hemp: mr-boss:outline/ReservationPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Reservation check" default-menu-index="3">
     <parameter name="productId"/>
     <transition-include name="choices" location="component://mr-boss/template/WarehouseParts.xml"/>
     <transition-include name="policyChoices" location="component://mr-boss/template/WarehousePolicyParts.xml"/>
+    <!-- hemp: mr-boss:outline/ReservationPolicies#egnu9 -->
     <transition name="repairReservations">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Reservation check"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/ReservationPolicies#ejsdl -->
                 <form-single name="CheckFor" transition="." map="{facilityId:checkFacilityId, productId:productId}">
                     <field name="facilityId">
                         <default-field title="Facility">
@@ -92,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Repair the ${findingRows.length} reservations named">
                             <label text="Each reservation is checked again and the order re-reserved on available stock, or
                                     moved onto it. One that cannot be repaired is named; the others are repaired." type="p"/>
+                            <!-- hemp: mr-boss:outline/ReservationPolicies#egnu9 -->
                             <form-single name="RepairReservations" transition="repairReservations"
                                     map="{facilityId:checkFacilityId, productId:productId, operationKey:repairOperationKey,
                                         previewFingerprint:check.previewFingerprint}">
@@ -127,6 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="!findingRows.length"/>
                         <label text="Only the first ${check.checkedCount} reservations were checked." type="p"
                                 condition="check.truncated"/>
+                        <!-- hemp: mr-boss:outline/ReservationPolicies#ejsdl -->
                         <form-list name="Findings" list="findingRows" skip-form="true" paginate="false">
                             <field name="orderText">
                                 <default-field title="Order item">

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     and each currency's totals (mantle.ledger.LedgerReportServices.run#Aging, which checks the organization and reads each
     invoice's due schedule). A party opens its invoices; each invoice opens its detail. A report that could not read every
     open invoice says so beside its totals. -->
+<!-- hemp: mr-boss:outline/OpenItemReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Aging"
         default-menu-index="12"
@@ -53,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Aging" type="h5"/>
+        <!-- hemp: mr-boss:outline/OpenItemReports#e63ai -->
         <form-single name="AgingOptions" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -150,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section-iterate>
                 <label text="Nothing was open on that day." type="p" condition="!agingRows.length"/>
+                <!-- hemp: mr-boss:outline/OpenItemReports#e63ai -->
                 <form-list name="AgingRows"
                         list="agingRows"
                         skip-form="true"
@@ -228,6 +231,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Open invoices"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OpenItemReports#epps0 -->
                                 <form-list name="AgingDetailRows" list="detailRows" skip-form="true" paginate="false">
                                     <field name="invoiceId">
                                         <default-field title="Invoice">

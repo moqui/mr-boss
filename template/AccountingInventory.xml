@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
       its results in InventoryValuationResults, which Warehouse's context of InventoryValuation shows too;
     - AccountingProduct: Product360's Accounting context (InventoryReportServices.get#ProductAccounting): Summary,
       Costs and history, source movements, permitted Prices and the GL mappings pane. -->
+<!-- hemp: mr-boss:outline/AccountingRecords mr-boss:outline/ProductRecord mr-boss:outline/StockValue -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="repairCost">

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Send" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One message to an audience, from draft to delivery. Who writes it, who approves it and who releases
+        it are three people, unless the organization is set up as a one-person team and there are fewer than 500
+        recipients; that is then on record. Its conversation and files are below it, as on every record.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Sends/SendDetail.xml"/>
+    <link type="code" file="template/MarketingSends.xml"/>
+    <section id="sfivc" title="Get ready">
+        <element id="euj90" kind="form" label="Audience, Schedule">
+            <shows>how many may be written to, and why the others may not</shows>
+            <interaction>lists and segments to write to, those to leave out, the sender, and the day and time if it
+                is not to go out as soon as it is released</interaction>
+            <response>only who is subscribed to the list the message is for can get it, whatever else they are found
+                in</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b"/>
+            <link type="designs" ref="story/PlanMarketing#akkqh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#EditSend"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#EditAudience"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#SendBuckets"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#SendSchedule"/>
+        </element>
+        <element id="egvfr" kind="form" label="Prepare, Prepare again">
+            <shows>what is still missing before approval can be asked</shows>
+            <response>recipients and text are fixed as they are now; a later change of text, sender, audience or
+                time makes it a draft again and ends the approval</response>
+            <link type="designs" ref="story/PlanMarketing#aa1s8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#PrepareSend"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#PrepareAgain"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#ApprovalProblems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#ContentFindings"/>
+        </element>
+        <element id="ef4mi" kind="form" label="Duplicate">
+            <link type="designs" ref="story/PlanMarketing#am0qr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#DuplicateSend"/>
+        </element>
+        <element id="e8zu6" kind="link" label="Compose, Experiment">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#apcpk"/>
+            <link type="target" ref="outline/ComposeMessage"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#SendExperimentVariants"/>
+        </element>
+    </section>
+    <section id="seyre" title="Approve">
+        <element id="evvco" kind="form" label="Request approval">
+            <response>only for a prepared send of an approved campaign</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a06nd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#RequestSendApproval"/>
+        </element>
+        <element id="e1zrg" kind="form" label="Decide">
+            <shows>every decision on the send so far</shows>
+            <interaction>approved, or refused with a reason</interaction>
+            <response>by someone who may approve for the organization and who neither wrote it nor asked; in a
+                one-person team the author may, for fewer than 500 recipients, and that is on record</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#as90a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#SendDecision"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#SendDecisions"/>
+        </element>
+    </section>
+    <section id="sgmet" title="Send">
+        <element id="eghyg" kind="form" label="Release, Resume">
+            <response>only by who may release messages, for what was approved and within the most recipients the
+                organization allows; right before each message it is looked at again whether that person may still be
+                written to</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aet5b"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#ReleaseSend"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#ResumeSend"/>
+        </element>
+        <element id="eo9y4" kind="form" label="Pause, Cancel">
+            <interaction>the reason</interaction>
+            <response>by who may release messages; as long as it is not released, the author cancels it too. A
+                paused one goes on when it is resumed, a cancelled one never. Messages already handed over may still
+                arrive</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aja0f"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#PauseSend"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/SendDetail.xml#CancelSend"/>
+        </element>
+        <element id="e2vib" kind="link" label="Delivery">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="target" ref="outline/CampaignDelivery"/>
+        </element>
+    </section>
+</screen-outline>

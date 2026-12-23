@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     (which checks the drive's members and shares, R21, and on the records drive the records: only those the user may see,
     R5) or of service/ironstone/commons/DriveServices.xml over it. A download is sent by ec.web.sendResourceResponse under the file's
     own name (a past version by its location#version, a zip under its folder's name). -->
+<!-- hemp: mr-boss:outline/FileBrowser -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Files" default-menu-index="6" render-modes="vue,qvue,tui" server-static="vue,qvue" menu-image="sym_o_folder" menu-image-type="icon">
 
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== Reads ========== -->
 
     <!-- the rail: drives with their storage, tags, shares waiting -->
+    <!-- hemp: mr-boss:outline/FileBrowser#e7es5 -->
     <transition name="filesData" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.get#FilesData').call()
@@ -65,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- recent, favorites, shared with me, shared by me, a tag, a search, the trash of a drive -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
     <transition name="rows" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.find#FileRows').parameters({view: view || 'recent', driveId: driveId || null,
@@ -83,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#e70ya -->
     <transition name="versions" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.get#Versions').parameters({driveId: driveId || '', path: path || ''}).call()
@@ -91,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the line diff of two versions of a text file (an empty version is the current text), a moqui-diff table -->
+    <!-- hemp: mr-boss:outline/FileBrowser#e70ya -->
     <transition name="diff" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.get#VersionDiff').parameters({driveId: driveId || '',
@@ -112,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         spreadsheet's first rows of sheetName, else the first sheet, with the sheet names; a video's poster (hasImage), its
         duration and size; an audio file's duration and waveform peaks (video and audio by the media helper, none without
         it). The open is recent. -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
     <transition name="preview" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.get#Preview').parameters({driveId: driveId || '',
@@ -126,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a video or audio file a browser cannot play, as its web-video or web-audio variant once it is kept (FileServices
         get#PlaybackVariant), sent inline, else 404; with check=true its state (ready, preparing, notReady, unavailable
         with the reason). It never makes one: playPrepare starts it. The download stays the original. -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
     <transition name="play" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.get#PlaybackVariant').parameters({driveId: driveId || '',
@@ -160,6 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a file (inline only a picture, a PDF, audio or video: no script of an uploaded file runs here), a past version of it
         (its location#version), or a folder as a zip, each under its own name -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
     <transition name="download" method="get" read-only="true">
         <actions><script><![CDATA[
             const info = ec.service.sync().name('org.moqui.resource.FileServices.get#ResourceInfo').parameters({driveId: driveId || '',
@@ -175,6 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the selection as one zip -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eyesm -->
     <transition name="downloadZip" method="get" read-only="true">
         <actions><script><![CDATA[
             let paths = []
@@ -204,6 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the names of an upload that are there already -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
     <transition name="uploadCheck" read-only="true">
         <actions><script><![CDATA[
             let names = []
@@ -216,6 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Writes ========== -->
 
+    <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
     <transition name="upload">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.upload#Files').parameters({driveId: driveId || '', path: path || '',
@@ -227,6 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
     <transition name="newFolder">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.create#Folder').parameters({driveId: driveId || '',
@@ -237,6 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a new text or markdown file, or an edit of one (replace true, path the file) -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eglo7 -->
     <transition name="saveText">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.create#TextFile').parameters({driveId: driveId || '', path: path || '',
@@ -246,6 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#eci5d -->
     <transition name="rename">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.rename#Resource').parameters({driveId: driveId || '',
@@ -255,6 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- move or copy (mode) the selection into a folder of the same drive or another -->
+    <!-- hemp: mr-boss:outline/FileBrowser#eci5d -->
     <transition name="moveCopy">
         <actions><script><![CDATA[
             let paths = []
@@ -273,6 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#eccbv -->
     <transition name="trash">
         <actions><script><![CDATA[
             let paths = []
@@ -288,6 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#eccbv -->
     <transition name="restore">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.restore#Resource').parameter('trashId', trashId || '').call()
@@ -296,6 +313,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#eccbv -->
     <transition name="deleteForever">
         <actions><script><![CDATA[
             ec.service.sync().name('org.moqui.resource.FileServices.delete#TrashForever').parameter('trashId', trashId || '').call()
@@ -303,6 +321,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#eccbv -->
     <transition name="emptyTrash">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.empty#Trash').parameter('driveId', driveId || '').call()
@@ -311,6 +330,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#eci5d -->
     <transition name="favorite">
         <actions><script><![CDATA[
             ec.service.sync().name('org.moqui.resource.FileServices.set#Favorite').parameters({driveId: driveId || '', path: path || '',
@@ -319,6 +339,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#eci5d -->
     <transition name="tags">
         <actions><script><![CDATA[
             let names = []
@@ -330,6 +351,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- share with a person or a group (who is told), or make a link (its address answered once) -->
+    <!-- hemp: mr-boss:outline/FileBrowser#elze6 -->
     <transition name="share">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.DriveServices.share#Item').parameters({driveId: driveId || '', path: path || '',
@@ -341,6 +363,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#elze6 -->
     <transition name="revokeShare">
         <actions><script><![CDATA[
             ec.service.sync().name('org.moqui.resource.FileServices.revoke#Share').parameter('shareId', shareId || '').call()
@@ -348,6 +371,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#elze6 -->
     <transition name="answerShare">
         <actions><script><![CDATA[
             ec.service.sync().name(answer === 'decline' ? 'org.moqui.resource.FileServices.decline#Share' : 'org.moqui.resource.FileServices.accept#Share')
@@ -356,6 +380,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#e70ya -->
     <transition name="restoreVersion">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.restore#Version').parameters({driveId: driveId || '',
@@ -373,6 +398,7 @@ along with this software (see the LICENSE.md file). If not, see
         (it never comes to the browser) to the user's own notes space or personal drive; discardTranscript drops it, or
         stops one running. Each is service/ironstone/commons/FileTranscripts.js: a refusal or a failed job is a plain
         message by its reasonCode, the services' own text logged. -->
+    <!-- hemp: mr-boss:outline/FileBrowser#ehe31 -->
     <transition name="transcribeFile" method="post" begin-transaction="false">
         <actions><script><![CDATA[
             ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/commons/FileTranscripts.js')
@@ -380,6 +406,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#ehe31 -->
     <transition name="transcriptStatus" method="get" read-only="true">
         <actions><script><![CDATA[
             ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/commons/FileTranscripts.js')
@@ -387,6 +414,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/FileBrowser#ehe31 -->
     <transition name="discardTranscript" method="post" begin-transaction="false">
         <actions><script><![CDATA[
             ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/commons/FileTranscripts.js')
@@ -404,6 +432,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the job's transcript saved where the user picks: a page in their own Knowledge notes space or a Markdown file in
         their own personal drive, private to them -->
+    <!-- hemp: mr-boss:outline/FileBrowser#ehe31 -->
     <transition name="saveTranscript" method="post" begin-transaction="false">
         <actions><script><![CDATA[
             ec.web.sendJsonResponse(ec.resource.script('component://mr-boss/service/ironstone/commons/FileTranscripts.js')

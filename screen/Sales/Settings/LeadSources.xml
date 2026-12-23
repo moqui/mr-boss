@@ -26,11 +26,13 @@ along with this software (see the LICENSE.md file). If not, see
     Built for a second mount (impl-sales §2; impl-marketing P13 mounts it under Marketing/Settings/LeadSources): its context is
     the mounting root's `sales` (get#SharedContext by that root's appRoot), it links only to itself and names no app root.
     SALES_CONFIGURE, which Mantle checks with the organization. -->
+<!-- hemp: mr-boss:outline/LeadSources -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Sources" default-menu-index="4"
         default-menu-include="ec.user.hasPermission('SALES_CONFIGURE')">
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
+    <!-- hemp: mr-boss:outline/LeadSources#eki7x -->
     <transition name="storeSource">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#LeadSource"
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="organizationPartyId"/></error-response>
     </transition>
     <!-- P5: a UTM mapping added or ended -->
+    <!-- hemp: mr-boss:outline/LeadSources#e9nni -->
     <transition name="storeMapping">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#LeadSourceMapping"
@@ -60,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="organizationPartyId"/></error-response>
     </transition>
     <!-- P5: a team's intake address and default source -->
+    <!-- hemp: mr-boss:outline/LeadSources#eakmw -->
     <transition name="storeTeamIntake">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#TeamIntake"
@@ -122,6 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto">
                 <container-dialog id="NewSourceDialog" button-text="New source" icon="sym_o_add" type="primary" width="520"
                         title="New lead source" condition="setupFound">
+                    <!-- hemp: mr-boss:outline/LeadSources#eki7x -->
                     <form-single name="NewSource" transition="storeSource" map="newSource">
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="description"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -133,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/LeadSources#eki7x -->
         <form-single name="SourcesFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -150,6 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-caption m-muted" condition="setupFound" text="${offeredCount} offered to ${setup?.organizationName}"/>
         <container-box condition="setupFound">
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/LeadSources#eki7x -->
                 <form-list name="Sources" list="sourceList" skip-form="true" paginate="false">
                     <field name="description"><default-field title="Source"><display/></default-field></field>
                     <field name="typeText"><default-field title="Kind"><display/></default-field></field>
@@ -165,6 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     parameter-map="{organizationPartyId:organizationPartyId, dataSourceId:dataSourceId, salesLeadSourceBindingId:salesLeadSourceBindingId, offer:'N'}"/>
                             <container-dialog id="EditSource_${dataSourceId}" button-text="Rename" icon="sym_o_edit" type="default" width="520"
                                     title="Rename ${description}" condition="canRename">
+                                <!-- hemp: mr-boss:outline/LeadSources#eki7x -->
                                 <form-single name="EditSource" transition="storeSource"
                                         map="{organizationPartyId:organizationPartyId, dataSourceId:dataSourceId, expectedRevision:revision,
                                             description:description, dataSourceTypeEnumId:dataSourceTypeEnumId}">
@@ -200,6 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto">
                         <container-dialog id="NewMappingDialog" button-text="Map a source" icon="sym_o_add" type="default" width="520"
                                 title="Map a tracked link's source" condition="offeredSources.length">
+                            <!-- hemp: mr-boss:outline/LeadSources#e9nni -->
                             <form-single name="NewMapping" transition="storeMapping" map="newMapping">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <!-- impl-marketing P13: Marketing's vocabulary when there is one -->
@@ -227,6 +236,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <container-box condition="setupFound">
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/LeadSources#e9nni -->
                 <form-list name="UtmSourceMap" list="mappingList" skip-form="true" paginate="false">
                     <field name="utmSource"><default-field title="UTM source"><display/></default-field></field>
                     <field name="mediumText"><default-field title="Medium"><display/></default-field></field>
@@ -261,6 +271,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <container-box condition="setupFound">
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/LeadSources#eakmw -->
                 <form-list name="TeamIntakes" list="teamIntakeList" skip-form="true" paginate="false">
                     <field name="teamName"><default-field title="Team"><display/></default-field></field>
                     <field name="addressText"><default-field title="Intake address"><display/></default-field></field>
@@ -269,6 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field title="">
                             <container-dialog id="TeamIntake_${teamPartyId}" button-text="Set" icon="sym_o_edit" type="default" width="520"
                                     title="Intake address of ${teamName}">
+                                <!-- hemp: mr-boss:outline/LeadSources#eakmw -->
                                 <form-single name="TeamIntake" transition="storeTeamIntake"
                                         map="{organizationPartyId:organizationPartyId, teamPartyId:teamPartyId, intakePlusTag:intakePlusTag,
                                             intakeDataSourceId:intakeDataSourceId}">

@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     movement since the preview, a closed fiscal period and a double submit are refused or answered once. The Scrap dialog
     (an asset fixed, from AssetDetail, Move and the Lots expiry list) moves free stock to a morgue location when chosen and
     scraps it with a scrap reason through scrap#Asset. Every write checks the record with the adjust capability first. -->
+<!-- hemp: mr-boss:outline/StockAdjustment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Adjustments" default-menu-index="6">
     <parameter name="facilityId"/>
@@ -41,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="selectFacility" location="component://mr-boss/template/WarehouseParts.xml"/>
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
+    <!-- hemp: mr-boss:outline/StockAdjustment#eay5k -->
     <transition name="adjustStock">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -64,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StockAdjustment#eg135 -->
     <transition name="scrapAsset">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -143,6 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ScrapDialog" button-text="Scrap" icon="sym_o_delete"
                                 title="Scrap stock of ${fixedAsset.assetId}" width="640" condition="canScrap">
                             <label text="${scrapIntro}" type="p"/>
+                            <!-- hemp: mr-boss:outline/StockAdjustment#eg135 -->
                             <form-single name="ScrapForm" transition="scrapAsset"
                                     map="{assetId:fixedAsset.assetId, operationKey:scrapOperationKey,
                                         scrapQuantity:fixedAsset.free,
@@ -217,6 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="${fixedAsset ? 'Adjust this asset' : 'Choose the stock and the adjustment'}"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/StockAdjustment#eqjf7 -->
                         <form-single name="AdjustmentScope" transition="." map="scopeParams">
                             <field name="assetId">
                                 <default-field>
@@ -395,6 +400,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${adjust.valueText}" type="p" condition="adjust.valueText"/>
                         <label text="Nothing is there yet: a positive count adds a new asset." type="p" style="text-caption"
                                 condition="!previewRows.length"/>
+                        <!-- hemp: mr-boss:outline/StockAdjustment#ew6rr -->
                         <form-list name="PreviewAssets" list="previewRows" skip-form="true" paginate="false">
                             <field name="assetId">
                                 <default-field title="Asset">
@@ -433,6 +439,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </column>
                             </columns>
                         </form-list>
+                        <!-- hemp: mr-boss:outline/StockAdjustment#eay5k -->
                         <form-single name="PostAdjustment" transition="adjustStock"
                                 map="Object.assign({}, scopeParams, {operationKey:adjustOperationKey,
                                     previewFingerprint:preview.previewFingerprint})">
@@ -532,6 +539,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-header title="Your recent adjustments"/>
             <box-body-nopad>
                 <label text="You have no recent adjustments." type="p" style="q-pa-sm m-muted" condition="!recentRows.length"/>
+                <!-- hemp: mr-boss:outline/StockAdjustment#e968t -->
                 <form-list name="RecentAdjustments" list="recentRows" skip-form="true" paginate="false">
                     <field name="whenText">
                         <default-field title="When">

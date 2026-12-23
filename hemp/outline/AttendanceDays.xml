@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Attendance" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>When people came and went, day by day. An employee sees their own days, a manager those of their
+        reports, human resources those of their employers.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/Attendance.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Time/TimeImport.xml"/>
+    <section id="s7v9a" title="Days">
+        <element id="eaf0o" kind="table" label="Attendance">
+            <shows>first in, last out, hours worked and what is missing; for one day each time recorded and where it
+                came from</shows>
+            <interaction>only days with something missing, or those the user is to decide on</interaction>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a8zjm"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#FindAttendance"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#AttendanceDays"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#DayPunches"/>
+        </element>
+        <element id="e885c" kind="form" label="Correct, A missed day">
+            <interaction>the hours really worked and why</interaction>
+            <response>the employee asks, or their manager or human resources for them; what the clock recorded is
+                kept</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a42ih"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#CorrectAttendance"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#CorrectMissedDay"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#WithdrawCorrection"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#requestCorrection:any"/>
+        </element>
+        <element id="ejt11" kind="form" label="Approve, Refuse">
+            <response>the person's manager decides unless a rule says otherwise, and never who asked or whom it is
+                about; approved, the corrected hours count</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#az26j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#DayCorrections"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#ApproveCorrection"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#RefuseCorrection"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#ApproveSelected"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#decideCorrection:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#approveSelected:any"/>
+        </element>
+    </section>
+    <section id="szhny" title="Who clocks">
+        <element id="e2hft" kind="form" label="Who clocks">
+            <interaction>whether an employer's employees clock in and out, and who is an exception, each with the
+                reason</interaction>
+            <response>human resources decide it; the times recorded before are kept</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agm6m"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#EmployerClocking"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#ClockingRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#ClockingOn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#ClockingOff"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#ClockingFollow"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#storeClocking:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#storeEmployerClocking:any"/>
+        </element>
+    </section>
+    <section id="stkmt" title="Time import">
+        <element id="ek351" kind="form" label="File and columns">
+            <interaction>the file of a time clock, its time zone, how workers are named in it and which column holds
+                what</interaction>
+            <response>only who may import for human resources</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6dwz"/>
+            <link type="designs" ref="story/BringInRecords#agyn9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/TimeImport.xml#FileAndMapping"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/TimeImport.xml#previewImport:any"/>
+        </element>
+        <element id="efjbu" kind="table" label="Rows, Import">
+            <shows>each row with whether it is ready, was recorded already or has a problem</shows>
+            <response>a time that was recorded before is not taken twice</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#a6dwz"/>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/TimeImport.xml#ImportRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Time/TimeImport.xml#ImportRecords"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/TimeImport.xml#importRecords:any"/>
+        </element>
+    </section>
+</screen-outline>

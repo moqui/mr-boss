@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Log call" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Opened from a call or a voicemail in Comms.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Pipeline/LogCall.xml"/>
+    <section id="svpl0" title="Log call">
+        <element id="ei1h7" kind="form" label="Log call">
+            <shows>the number it was with; for a voicemail, its text as the summary</shows>
+            <interaction>the lead or opportunity, how long it took, what it was about, and what of the call's text
+                is kept with it</interaction>
+            <response>the call is recorded on the deal as an activity that is done</response>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/LogCall.xml#LogCall"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/LogCall.xml#logCall:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/LogCall.xml#deals:any"/>
+        </element>
+    </section>
+</screen-outline>

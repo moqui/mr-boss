@@ -17,9 +17,11 @@ along with this software (see the LICENSE.md file). If not, see
     service/ironstone/projects/BillingServices.xml get# and store#BillingSettings): the billing basis of a new project, the grouping of invoice
     lines (per entry, per worker, one line), the time detail on invoices, hours shared with clients, the payment terms of a new invoice
     and how contractors bill their time. A project's own settings (WorkEffortSetting) win over these. -->
+<!-- hemp: mr-boss:outline/ProjectsSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Billing" default-menu-index="6" server-static="qvt" menu-image="sym_o_receipt_long" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/ProjectsSettings#eocb8 -->
     <transition name="saveDefaults">
         <service-call name="ironstone.projects.BillingServices.store#BillingSettings" out-map="saveOut" in-map="{billingBasis:billingBasis, invoiceGrouping:invoiceGrouping,
                 timeDetail:(timeDetail || 'N'), shareHours:(shareHours || 'N'), settlementTermId:(settlementTermId || null), workerInvoicing:(workerInvoicing || 'Monthly')}"/>
@@ -50,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-row>
             <row-col md="7">
                 <container-box><box-header title="Billing defaults"/><box-body>
+                    <!-- hemp: mr-boss:outline/ProjectsSettings#eocb8 -->
                     <form-single name="BillingDefaults" transition="saveDefaults" map="defaultsValue">
                         <field name="billingBasis"><default-field title="Billing basis of a new project"><radio>
                             <option key="TimeAndMaterials" text="Time and materials: billable hours at the client rates, and expenses"/>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Work order operations" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The steps of the work, as the routing gave them at the release.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Operations.xml"/>
+    <link type="code" file="template/ManufacturingSchedule.xml"/>
+    <section id="su3hv" title="Work order operations">
+        <element id="eq812" kind="table" label="Operations">
+            <shows>each with its work center, what it follows, planned and actual times, its materials, and what it
+                still waits for</shows>
+            <response>a draft shows the operations it will get</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/OperationWork"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Operations.xml#RunOperations"/>
+        </element>
+        <element id="eu0jg" kind="form" label="Preview move">
+            <shows>what would conflict; for schedulers</shows>
+            <interaction>the routing's work center or an alternate, a start and an end</interaction>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Operations.xml#RescheduleOperation"/>
+        </element>
+        <element id="eoy0h" kind="form" label="Move preview">
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ac3n3"/>
+            <link type="target" ref="outline/ProductionSchedule"/>
+        </element>
+    </section>
+</screen-outline>

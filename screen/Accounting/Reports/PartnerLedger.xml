@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     balance (mantle.ledger.LedgerReportServices.run#PartnerLedger, which checks the organization and its period). Each
     line opens its invoice, bill, payment or journal entry with the report's organization. A ledger too long to read whole
     says so beside its balances, which are then unavailable. -->
+<!-- hemp: mr-boss:outline/LedgerReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Partner ledger"
         default-menu-index="4"
@@ -74,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <section-include name="ReportHeader" location="component://mr-boss/template/AccountingReportParts.xml"/>
+        <!-- hemp: mr-boss:outline/LedgerReports#er0rm -->
         <form-single name="PartnerLedgerOptions" transition="." map="reportOptions">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -143,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="PartnerResults" condition="report">
             <widgets>
                 <label text="No customer or supplier postings match these options." type="p" condition="!ledgerRows.length"/>
+                <!-- hemp: mr-boss:outline/LedgerReports#er0rm -->
                 <form-list name="PartnerLedgerRows"
                         list="ledgerRows"
                         skip-form="true"

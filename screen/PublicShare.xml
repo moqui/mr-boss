@@ -21,10 +21,12 @@ along with this software (see the LICENSE.md file). If not, see
     link that takes files, the file drop with the uploader's name. Every transition below calls the public-share service,
     which checks the token again (the route gives it as the token parameter, whatever the request says) and the grant
     open#PublicShare made after the password, before it reads anything; nothing else is read here. -->
+<!-- hemp: mr-boss:outline/SharedFilesPage -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-include="false" default-menu-title="Shared files" render-modes="vue,qvue,tui" server-static="vue,qvue">
 
     <!-- the password (when the link has one), the opening counted, the grant for the calls below -->
+    <!-- hemp: mr-boss:outline/SharedFilesPage#ep7u5 -->
     <transition name="open" method="post" require-session-token="false">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.open#PublicShare').parameters({token: token || '', password: password || null}).call()
@@ -35,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the grant comes back as grantToken: a name the request log leaves out (a "token"), as it is in each file's URL
         (SEC-BOS-143) -->
     <!-- the files of the shared folder (path below it), or the shared file -->
+    <!-- hemp: mr-boss:outline/SharedFilesPage#ejpvd -->
     <transition name="files" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.list#PublicShare').parameters({token: token || '', grant: grantToken || null,
@@ -46,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a file (inline only a picture or a PDF), or the folder (path empty) or a folder below it as a zip: download#PublicShare
         sends it itself (sendResponse) after its token and grant checks, under its own anonymous authorization, named by the
         file (a folder as name.zip); after an error it sends nothing and the answer here is the error -->
+    <!-- hemp: mr-boss:outline/SharedFilesPage#ejpvd -->
     <transition name="download" method="get" read-only="true">
         <actions><script><![CDATA[
             ec.service.sync().name('org.moqui.resource.FileServices.download#PublicShare').parameters({token: token || '', grant: grantToken || null,
@@ -55,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the file drop: files into the shared folder (or a folder below it for an edit link), the uploader's name in the version note -->
+    <!-- hemp: mr-boss:outline/SharedFilesPage#ee9kf -->
     <transition name="upload" method="post" require-session-token="false">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('org.moqui.resource.FileServices.upload#PublicShare').parameters({token: token || '', grant: grantToken || null,

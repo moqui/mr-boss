@@ -16,9 +16,11 @@ along with this software (see the LICENSE.md file). If not, see
     WcatLabel) with their color (of the theme's set) and the count of work items that have each; New label, Edit (name and color)
     and Delete (taken off its items) on a row, and Merge (MergeLabels: the items of one get the other, which stays). Service:
     ironstone.projects.ProjectServices get#Labels and change#Label over the mantle.work.TaskServices label services. -->
+<!-- hemp: mr-boss:outline/WorkItemSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Labels" default-menu-index="3" menu-image="sym_o_label" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/WorkItemSettings#efb5v -->
     <transition name="changeLabel">
         <service-call name="ironstone.projects.ProjectServices.change#Label" in-map="{action:action, workEffortCategoryId:workEffortCategoryId, description:description,
                 colorName:colorName, fromCategoryId:fromCategoryId, intoCategoryId:intoCategoryId}" out-map="labelOut"/>
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="Labels" style="q-my-none"/>
             <container style="col"/>
             <container-dialog id="MergeLabelsDialog" button-text="Merge" icon="sym_o_merge" width="480" title="Merge two labels" condition="labelList.length &gt; 1">
+                <!-- hemp: mr-boss:outline/WorkItemSettings#efb5v -->
                 <form-single name="MergeLabels" transition="changeLabel">
                     <field name="action" from="'merge'"><default-field><hidden/></default-field></field>
                     <field name="fromCategoryId"><default-field title="Merge">
@@ -50,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
             </container-dialog>
             <container-dialog id="NewLabelDialog" button-text="New label" icon="sym_o_new_label" width="440" title="A label" condition="hasOrganization">
+                <!-- hemp: mr-boss:outline/WorkItemSettings#efb5v -->
                 <form-single name="NewLabel" transition="changeLabel" focus-field="description">
                     <field name="action" from="'create'"><default-field><hidden/></default-field></field>
                     <field name="description"><default-field title="Name"><text-line size="24"/></default-field></field>
@@ -63,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container-dialog>
         </container>
         <container-box><box-header title="Work item labels · ${labelList.length}"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/WorkItemSettings#efb5v -->
             <form-list name="LabelList" list="labelList" skip-form="true" paginate="false">
                 <field name="description"><default-field title="Label">
                     <render-mode><text type="qvt"><![CDATA[<q-chip dense square class="q-ma-none m-tonal text-${colorName}" data-label="${WebUtilities.encodeHtml(workEffortCategoryId)}">${WebUtilities.encodeHtml(description ?? '')}</q-chip>]]></text>
@@ -71,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="itemCount" align="right"><default-field title="Work items"><display/></default-field></field>
                 <field name="edit"><default-field title="">
                     <container-dialog id="EditLabelDialog" button-text="Edit" icon="sym_o_edit" width="440" title="Label ${description}">
+                        <!-- hemp: mr-boss:outline/WorkItemSettings#efb5v -->
                         <form-single name="EditLabel" transition="changeLabel">
                             <field name="action" from="'update'"><default-field><hidden/></default-field></field>
                             <field name="workEffortCategoryId"><default-field><hidden/></default-field></field>

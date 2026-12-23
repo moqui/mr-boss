@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     the customers of the user's stores (mantle.order.StoreOperationsServices.find#StoreCustomers: each a party with an order
     or a signed-in cart there, never a party directory), with their stores, orders, open carts, last order and PASS account
     state. A row opens the shared Customer360 in Commerce's context. Duplicates merge only through Commons' merge#Parties. -->
+<!-- hemp: mr-boss:outline/StoreCustomers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Customers" default-menu-index="1">
     <parameter name="productStoreId"/>
@@ -44,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col"><label text="Customers" type="h5"/></container>
         </container>
+        <!-- hemp: mr-boss:outline/StoreCustomers#evip9 -->
         <form-single name="CustomerFind" transition="." map="findValues">
             <field name="productStoreId">
                 <default-field title="Store">
@@ -66,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StoreCustomers#evip9 -->
                 <form-list name="CustomerList" list="customers" skip-form="true">
                     <field name="customerName">
                         <default-field title="Customer">

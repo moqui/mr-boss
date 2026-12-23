@@ -31,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     makes a payment; only Finalize makes the draft obligations, which Accounting approves, posts and pays, and then issues each final
     slip's statement (the P27 review, the user's call of Nov 13, 2026). P26: an approved run's payslips linked from its header (preview slips in this build), a correction
     run's original slip and reason, and an off-cycle run's adjustments. -->
+<!-- hemp: mr-boss:outline/PayRun -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pay run" default-menu-include="false">
     <parameter name="payrollRunId"/>
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="partyRelationshipId"/>
     <parameter name="state"/>
     <parameter name="pageIndex"/>
+    <!-- hemp: mr-boss:outline/PayRun#ern8x -->
     <transition name="selectEmployments">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.select#Employments" out-map="selected"
@@ -48,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="payrollRunId"/><parameter name="step" value="population"/></default-response>
         <error-response url="."><parameter name="payrollRunId"/><parameter name="step" value="population"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/PayRun#ef4ny -->
     <transition name="prepareInputs">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.prepare#Inputs" out-map="prepared"
@@ -63,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="payrollRunId"/><parameter name="step" value="inputs"/></default-response>
         <error-response url="."><parameter name="payrollRunId"/><parameter name="step" value="inputs"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/PayRun#evfli -->
     <transition name="calculateRun">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.calculate#Run" out-map="calculated" in-map="{payrollRunId:payrollRunId}"/>
@@ -73,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="payrollRunId"/><parameter name="step" value="review"/></default-response>
         <error-response url="."><parameter name="payrollRunId"/><parameter name="step" value="review"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/PayRun#ea93p -->
     <transition name="submitRun">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.submit#Run" out-map="submitted"
@@ -83,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollRunId"/><parameter name="step" value="approval"/></error-response>
     </transition>
     <!-- P25 review (finding 5): a run not approved cancelled with its reason; its inputs released and the period free to run again -->
+    <!-- hemp: mr-boss:outline/PayRun#ei3w7 -->
     <transition name="cancelRun">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.cancel#Run" out-map="cancelled"
@@ -94,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P27: an approved run of a live group finalized (or a pending finalization finished): its pay obligations made and released
         to Accounting -->
+    <!-- hemp: mr-boss:outline/PayRun#eat45 -->
     <transition name="finalizeRun">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.finalize#Run" out-map="finalized" in-map="{payrollRunId:payrollRunId}"/>
@@ -105,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="payrollRunId"/><parameter name="step" value="finalize"/></default-response>
         <error-response url="."><parameter name="payrollRunId"/><parameter name="step" value="finalize"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/PayRun#ea93p -->
     <transition name="decideRun">
         <actions>
             <if condition="decision == 'return'">
@@ -241,6 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="CancelRunDialog" button-text="Cancel run" icon="sym_o_cancel" width="480"
                                     title="Cancel this pay run" condition="canCancel">
                                 <label type="p" text="The run is kept as cancelled, its inputs are released and the period may be run again. Nothing was paid or posted."/>
+                                <!-- hemp: mr-boss:outline/PayRun#ei3w7 -->
                                 <form-single name="CancelRun" transition="cancelRun" map="{payrollRunId:payrollRunId}">
                                     <field name="payrollRunId"><default-field><hidden/></default-field></field>
                                     <field name="reason"><default-field title="Why"><text-line size="40"/></default-field></field>
@@ -290,6 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="RefreshDialog" button-text="Bring in step with the group" icon="sym_o_sync" type="primary" width="520"
                                         title="Select the population again" condition="canEdit">
                                     <label type="p" text="Employees the group pays in ${runInfo.periodText} join as pending, and those it no longer pays leave. Excluded employees stay excluded. An approval no longer holds."/>
+                                    <!-- hemp: mr-boss:outline/PayRun#ern8x -->
                                     <form-single name="RefreshPopulation" transition="selectEmployments" map="{payrollRunId:payrollRunId, payDate:runInfo.payDateText}">
                                         <field name="payrollRunId"><default-field><hidden/></default-field></field>
                                         <field name="payDate"><default-field title="Pay date"><date-time type="date"/></default-field></field>
@@ -300,6 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="PopulationListSection" condition="unitRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayRun#ern8x -->
                                         <form-list name="PopulationList" list="unitRows" skip-form="true" paginate="true">
                                             <field name="personName"><default-field title="Employee"><display/></default-field></field>
                                             <field name="stateText">
@@ -312,6 +323,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <default-field title="">
                                                     <container-dialog id="Exclude_${partyRelationshipId}" button-text="Exclude" icon="sym_o_person_off" width="480"
                                                             title="Exclude ${personName} from this run" condition="canEdit &amp;&amp; state != 'excluded'">
+                                                        <!-- hemp: mr-boss:outline/PayRun#ern8x -->
                                                         <form-single name="ExcludeEmployment" transition="selectEmployments"
                                                                 map="{payrollRunId:payrollRunId, excludeIds:partyRelationshipId}">
                                                             <field name="payrollRunId"><default-field><hidden/></default-field></field>
@@ -322,6 +334,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     </container-dialog>
                                                     <container-dialog id="Include_${partyRelationshipId}" button-text="Include again" icon="sym_o_person_add" width="420"
                                                             title="Include ${personName} again" condition="canEdit &amp;&amp; state == 'excluded'">
+                                                        <!-- hemp: mr-boss:outline/PayRun#ern8x -->
                                                         <form-single name="IncludeEmployment" transition="selectEmployments"
                                                                 map="{payrollRunId:payrollRunId, includeIds:partyRelationshipId}">
                                                             <field name="payrollRunId"><default-field><hidden/></default-field></field>
@@ -353,6 +366,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="PrepareDialog" button-text="Prepare inputs" icon="sym_o_playlist_add_check" type="primary" width="520"
                                         title="Prepare the period's pay inputs" condition="canEdit">
                                     <label type="p" text="Approved hours, leave, pieces and payroll claims of ${runInfo.periodText} become pay inputs once; an employee with time to approve or attendance to resolve is left out and named."/>
+                                    <!-- hemp: mr-boss:outline/PayRun#ef4ny -->
                                     <form-single name="PrepareInputs" transition="prepareInputs"
                                             map="{payrollRunId:payrollRunId, payrollGroupId:runInfo.payrollGroupId, timePeriodId:runInfo.timePeriodId}">
                                         <field name="payrollRunId"><default-field><hidden/></default-field></field>
@@ -387,6 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="CalculateDialog" button-text="Calculate" icon="sym_o_calculate" type="primary" width="480"
                                         title="Calculate this pay run" condition="canCalculate">
                                     <label type="p" text="Each pending, failed or changed employee is calculated on its own; one in error is named and the others go on. A long run is calculated in parts: calculate again to go on. Nothing is paid or posted."/>
+                                    <!-- hemp: mr-boss:outline/PayRun#evfli -->
                                     <form-single name="CalculateRun" transition="calculateRun" map="{payrollRunId:payrollRunId}">
                                         <field name="payrollRunId"><default-field><hidden/></default-field></field>
                                         <field name="submitButton"><default-field title="Calculate"><submit/></default-field></field>
@@ -402,6 +417,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="UnitListSection" condition="unitRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayRun#evfli -->
                                         <form-list name="UnitList" list="unitRows" skip-form="true" paginate="true">
                                             <field name="personName">
                                                 <default-field title="Employee">
@@ -442,6 +458,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label text="Period: ${employment.splitText}" type="p" style="text-caption" condition="employment.splitText"/>
                                         <section name="ResultLinesSection" condition="resultRows.length">
                                             <widgets>
+                                                <!-- hemp: mr-boss:outline/PayRun#evfli -->
                                                 <form-list name="ResultLines" list="resultRows" skip-form="true" paginate="false">
                                                     <field name="resultName"><default-field title="Line"><display/></default-field></field>
                                                     <field name="kindText"><default-field title="Kind"><display/></default-field></field>
@@ -456,6 +473,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </section>
                                         <section name="TakenInputsSection" condition="takenRows.length">
                                             <widgets>
+                                                <!-- hemp: mr-boss:outline/PayRun#evfli -->
                                                 <form-list name="TakenInputs" list="takenRows" skip-form="true" paginate="false">
                                                     <field name="inputDateText"><default-field title="Day"><display/></default-field></field>
                                                     <field name="typeText"><default-field title="Input"><display/></default-field></field>
@@ -483,6 +501,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="FinalizeDialog" button-text="${runInfo.statusId == 'PrnFinalizing' ? 'Finalize again' : 'Finalize'}"
                                         icon="sym_o_lock" type="primary" width="520" title="Finalize this pay run" condition="canFinalize">
                                     <label type="p" text="Each employee's payslip becomes final and their pay obligations are made: net pay as a draft invoice from the person, the expense claims it reimburses linked as they are, the localization's amounts as one invoice from its payee. Nothing is released to Accounting until every employee is final; Accounting then approves, posts and pays."/>
+                                    <!-- hemp: mr-boss:outline/PayRun#eat45 -->
                                     <form-single name="FinalizeRun" transition="finalizeRun" map="{payrollRunId:payrollRunId}">
                                         <field name="payrollRunId"><default-field><hidden/></default-field></field>
                                         <field name="submitButton"><default-field title="Finalize"><submit confirmation="${finalizeConfirm}"/></default-field></field>
@@ -493,6 +512,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="NotLive" condition="liveReasons.length">
                                     <widgets>
                                         <label type="p" text="This pay group is not live, so its runs are previews and are not finalized:"/>
+                                        <!-- hemp: mr-boss:outline/PayRun#eat45 -->
                                         <form-list name="LiveReasons" list="liveReasons" skip-form="true" paginate="false">
                                             <field name="message"><default-field title="Why"><display/></default-field></field>
                                             <field name="reasonCode"><default-field title="Reason"><display/></default-field></field>
@@ -525,6 +545,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <container-box>
                                             <box-header title="Payment instructions"/>
                                             <box-body-nopad>
+                                                <!-- hemp: mr-boss:outline/PayRun#e0sop -->
                                                 <form-list name="SettlementPeople" list="settlementPeople" skip-form="true" paginate="false">
                                                     <field name="personName"><default-field title="Employee"><display/></default-field></field>
                                                     <field name="wageNetText" align="right"><default-field title="Wage net"><display/></default-field></field>
@@ -544,6 +565,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <container-box>
                                             <box-header title="Obligations"/>
                                             <box-body-nopad>
+                                                <!-- hemp: mr-boss:outline/PayRun#e0sop -->
                                                 <form-list name="SettlementObligations" list="obligationRows" skip-form="true" paginate="false">
                                                     <field name="invoiceId">
                                                         <default-field title="Invoice">
@@ -572,6 +594,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <container-box>
                                             <box-header title="Overpayments to recover"/>
                                             <box-body-nopad>
+                                                <!-- hemp: mr-boss:outline/PayRun#e0sop -->
                                                 <form-list name="SettlementRecoveries" list="recoveryRows" skip-form="true" paginate="false">
                                                     <field name="personName"><default-field title="Employee"><display/></default-field></field>
                                                     <field name="routeText"><default-field title="How"><display/></default-field></field>
@@ -599,6 +622,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="SubmitDialog" button-text="Ask for approval" icon="sym_o_send" type="primary" width="520"
                                         title="Ask for approval of this pay run" condition="canSubmit">
                                     <label type="p" text="A payroll approver who neither selected nor calculated it approves these ${counts.calculated} employees and their amounts as they are; any change afterwards asks again."/>
+                                    <!-- hemp: mr-boss:outline/PayRun#ea93p -->
                                     <form-single name="SubmitRun" transition="submitRun" map="{payrollRunId:payrollRunId}">
                                         <field name="payrollRunId"><default-field><hidden/></default-field></field>
                                         <field name="justification"><default-field title="Note for the approver"><text-line size="50"/></default-field></field>
@@ -607,6 +631,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="ApproveDialog" button-text="Approve" icon="sym_o_check" type="primary" width="480"
                                         title="Approve this pay run" condition="canDecide">
+                                    <!-- hemp: mr-boss:outline/PayRun#ea93p -->
                                     <form-single name="ApproveRun" transition="decideRun"
                                             map="{payrollRunId:payrollRunId, approvalId:approval?.approvalId, recordRevision:approval?.recordRevision}">
                                         <field name="payrollRunId"><default-field><hidden/></default-field></field>
@@ -618,6 +643,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="ReturnDialog" button-text="Return" icon="sym_o_undo" width="480"
                                         title="Return this pay run to review" condition="canDecide">
+                                    <!-- hemp: mr-boss:outline/PayRun#ea93p -->
                                     <form-single name="ReturnRun" transition="decideRun"
                                             map="{payrollRunId:payrollRunId, approvalId:approval?.approvalId, recordRevision:approval?.recordRevision}">
                                         <field name="payrollRunId"><default-field><hidden/></default-field></field>
@@ -640,6 +666,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" style="text-warning" text="Some results changed since they were calculated: calculate again." condition="counts.stale"/>
                                 <section name="ExcludedListSection" condition="excludedRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayRun#ea93p -->
                                         <form-list name="ExcludedList" list="excludedRows" skip-form="true" paginate="false">
                                             <field name="personName"><default-field title="Excluded"><display/></default-field></field>
                                             <field name="exclusionReason"><default-field title="Why"><display/></default-field></field>

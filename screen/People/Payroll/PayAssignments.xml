@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     SEC-BOS-82, Accounting's finance details refuse employees). Assigning a structure changes no salary: the salary is changed on Employee360's
     Compensation as a pay change. Under Payroll, payroll's area (BOSS_PPL_PAYROLL); Mantle checks every read and change. Salaries,
     pay rates, an assignment's inputs and a benefit's cost are opted out of AI (the user's call of Nov 12, 2026, PE-21). -->
+<!-- hemp: mr-boss:outline/PayGroups -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pay assignments" default-menu-index="3">
     <parameter name="organizationPartyId"/>
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- employments put on a structure and a pay group from a date (each on its own), or previewed: Mantle checks each -->
+    <!-- hemp: mr-boss:outline/PayGroups#ei6zb -->
     <transition name="assignPay">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.assign#PayStructure" out-map="assigned"
@@ -61,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="organizationPartyId"/></error-response>
     </transition>
     <!-- one assignment ended from a date, at its revision -->
+    <!-- hemp: mr-boss:outline/PayGroups#ei6zb -->
     <transition name="endAssignment">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.assign#PayStructure"
@@ -72,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="partyRelationshipId"/></error-response>
     </transition>
     <!-- the employment's tax profile from a date: the values of the localization's own fields, named by the form's slots -->
+    <!-- hemp: mr-boss:outline/PayGroups#erm42 -->
     <transition name="storeProfile">
         <actions>
             <script><![CDATA[
@@ -88,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an employee's payroll bank account added, or one of their accounts changed at its revision (an empty number keeps the
         stored one); Mantle checks the payroll editor and the employer -->
+    <!-- hemp: mr-boss:outline/PayGroups#e4dwo -->
     <transition name="storePayrollBank">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#PayrollBankAccount"
@@ -100,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="partyRelationshipId"/></error-response>
     </transition>
     <!-- a benefit added, or one ended from a date -->
+    <!-- hemp: mr-boss:outline/PayGroups#erm42 -->
     <transition name="storeBenefit">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#PayrollProfile"
@@ -167,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="Assign pay" disable-condition="!canEdit"
                         disable-message="Needs payroll editing access, which an administrator can grant.">
                     <label type="p" text="Put employees of one employer on a published pay structure and a pay group from a date. Their salaries and rates do not change. Preview first to see who would be assigned."/>
+                    <!-- hemp: mr-boss:outline/PayGroups#ei6zb -->
                     <form-single name="AssignPay" transition="assignPay" map="{organizationPartyId:organizationPartyId, isPrimary:'Y'}">
                         <field name="organizationPartyId">
                             <default-field title="Employer">
@@ -253,6 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="Assignments" condition="assignmentsFound">
             <widgets>
+                <!-- hemp: mr-boss:outline/PayGroups#erxj2 -->
                 <form-single name="FindAssignments" transition="." map="findValues">
                     <field name="organizationPartyId">
                         <default-field title="Employer">
@@ -284,6 +292,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="AssignmentListSection" condition="assignmentRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayGroups#erxj2 -->
                                 <form-list name="AssignmentList" list="assignmentRows" skip-form="true" paginate="true">
                                     <field name="personName">
                                         <default-field title="Employee">
@@ -329,6 +338,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="AssignmentHistorySection" condition="historyRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayGroups#ei6zb -->
                                         <form-list name="AssignmentHistory" list="historyRows" skip-form="true" paginate="false">
                                             <field name="structureName"><default-field title="Pay structure"><display/></default-field></field>
                                             <field name="groupName"><default-field title="Pay group"><display/></default-field></field>
@@ -342,6 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <default-field title="">
                                                     <container-dialog id="EndAssignment_${payrollAssignmentId}" button-text="End" icon="sym_o_block" width="520"
                                                             title="End the pay assignment to ${structureName}" condition="canEnd">
+                                                        <!-- hemp: mr-boss:outline/PayGroups#ei6zb -->
                                                         <form-single name="EndAssignment" transition="endAssignment"
                                                                 map="{payrollAssignmentId:payrollAssignmentId, expectedRevision:revision, partyRelationshipId:partyRelationshipId}">
                                                             <field name="payrollAssignmentId"><default-field><hidden/></default-field></field>
@@ -375,6 +386,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditProfileDialog" button-text="Edit tax profile" icon="sym_o_edit" width="620"
                                         title="Tax profile of ${employment.personName}" condition="canEdit &amp;&amp; profile &amp;&amp; profileFields.length">
                                     <label type="p" text="The fields of ${profile.localizationName}, from a date. The profile in effect ends then."/>
+                                    <!-- hemp: mr-boss:outline/PayGroups#erm42 -->
                                     <form-single name="EditProfile" transition="storeProfile" map="profileValues">
                                         <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
                                         <field name="payrollLocalizationId"><default-field><hidden/></default-field></field>
@@ -431,6 +443,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="AddBenefitDialog" button-text="Add benefit" icon="sym_o_add" width="560"
                                         title="Add a benefit for ${employment.personName}" disable-condition="!canEdit"
                                         disable-message="Needs payroll editing access, which an administrator can grant.">
+                                    <!-- hemp: mr-boss:outline/PayGroups#erm42 -->
                                     <form-single name="AddBenefit" transition="storeBenefit" map="{partyRelationshipId:partyRelationshipId, expectedRevision:benefitRevision}">
                                         <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -459,6 +472,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         width="560" title="Payroll bank account of ${employment.personName}" disable-condition="!canEdit"
                                         disable-message="Needs payroll editing access, which an administrator can grant.">
                                     <label type="p" text="Pay goes to the newest payroll bank account."/>
+                                    <!-- hemp: mr-boss:outline/PayGroups#e4dwo -->
                                     <form-single name="AddPayrollBank" transition="storePayrollBank" map="{partyRelationshipId:partyRelationshipId}">
                                         <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
                                         <field name="bankName"><default-field title="Bank"><text-line size="40"/></default-field></field>
@@ -477,6 +491,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 type="p" style="text-weight-medium"/>
                                         <section name="ProfileRowsSection" condition="profileRows.length">
                                             <widgets>
+                                                <!-- hemp: mr-boss:outline/PayGroups#erm42 -->
                                                 <form-list name="ProfileRows" list="profileRows" skip-form="true" paginate="false">
                                                     <field name="fieldLabel"><default-field title="Field"><display/></default-field></field>
                                                     <field name="valueText"><default-field title="Value"><display/></default-field></field>
@@ -492,6 +507,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="BenefitRowsSection" condition="benefitRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayGroups#erm42 -->
                                         <form-list name="BenefitRows" list="benefitRows" skip-form="true" paginate="false">
                                             <field name="benefitText"><default-field title="Benefit"><display/></default-field></field>
                                             <field name="fromDateText"><default-field title="From"><display/></default-field></field>
@@ -502,6 +518,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <default-field title="">
                                                     <container-dialog id="EndBenefit_${employmentBenefitId}" button-text="End" icon="sym_o_block" width="480"
                                                             title="End ${benefitText}" condition="canEdit &amp;&amp; state != 'ended'">
+                                                        <!-- hemp: mr-boss:outline/PayGroups#erm42 -->
                                                         <form-single name="EndBenefit" transition="storeBenefit"
                                                                 map="{partyRelationshipId:partyRelationshipId, benefitTypeId:benefitTypeId, employmentBenefitId:employmentBenefitId, endBenefit:'true', expectedRevision:benefitRevision}">
                                                             <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
@@ -527,6 +544,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="No benefit is recorded." type="p" style="m-muted" condition="!benefitRows.length"/>
                                 <section name="PaymentRowsSection" condition="paymentRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayGroups#e4dwo -->
                                         <form-list name="PaymentRows" list="paymentRows" skip-form="true" paginate="false">
                                             <field name="referenceText"><default-field title="Paid to"><display/></default-field></field>
                                             <field name="purposeText"><default-field title="Use"><display/></default-field></field>
@@ -535,6 +553,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <container-dialog id="ChangePayrollBank_${paymentMethodId}" button-text="Change" icon="sym_o_edit"
                                                             width="560" title="Change ${referenceText}" condition="canEdit &amp;&amp; payroll">
                                                         <label type="p" text="The account ends and its successor takes the pay from now. An empty number keeps the stored one."/>
+                                                        <!-- hemp: mr-boss:outline/PayGroups#e4dwo -->
                                                         <form-single name="ChangePayrollBank" transition="storePayrollBank"
                                                                 map="{partyRelationshipId:partyRelationshipId, paymentMethodId:paymentMethodId,
                                                                     lastUpdatedStamp:lastUpdatedStamp, bankName:bankName}">

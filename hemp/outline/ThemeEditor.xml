@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Theme editor" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A theme changed beside a preview of the pages, or as forms. Everything here is the draft and the
+        site does not change, but for the template of a page.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Website/ThemeEditor.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml"/>
+    <section id="smc95" title="Theme editor">
+        <element id="esl7k" kind="form" label="Sections">
+            <interaction>for each kind of page, sections added, put in another order, hidden and filled in</interaction>
+            <response>the parts a shop cannot do without, such as cart and checkout, can be neither hidden nor
+                removed</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditor.xml#editorData:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditor.xml#saveComposition:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#Template"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#Sections"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#SectionSettings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#moveSection:any"/>
+        </element>
+        <element id="eus4w" kind="form" label="Theme">
+            <interaction>colors, fonts, logo and the other settings of the theme</interaction>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditor.xml#saveSettings:post"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#ThemeSettings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#saveSetting:any"/>
+        </element>
+        <element id="e4omr" kind="form" label="Assets, Texts">
+            <interaction>pictures brought in, and the fixed texts of the pages in each language</interaction>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditor.xml#uploadAsset:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditor.xml#saveTranslations:post"/>
+        </element>
+        <element id="ezh2e" kind="form" label="Page template">
+            <interaction>one of the theme's templates given to a single page of the site</interaction>
+            <response>a page that is published shows it at once, so only a publisher can; the template must be in
+                the draft</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditor.xml#assignTemplate:post"/>
+        </element>
+        <element id="ecg6h" kind="link" label="Preview">
+            <shows>the page with the draft, as wide as a phone, a tablet or a desktop</shows>
+            <response>its address works for 20 minutes</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditor.xml#preview:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeEditorTui.xml#previewLink:any"/>
+        </element>
+    </section>
+</screen-outline>

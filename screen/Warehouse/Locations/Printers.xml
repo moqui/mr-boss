@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     takes through mantle.facility.PrintServices.get#PrinterCapabilities), with PrinterTest (a marked sample through
     dispatch#Document). Each row opens the facility's Printers tab, where the facility administrator edits the binding.
     A failed print says why and posts nothing. -->
+<!-- hemp: mr-boss:outline/PackingAndCarriers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Printers" default-menu-index="6">
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="p" style="q-pa-md m-muted" condition="!bindingRows.length"
                         text="No facility of yours binds a printer yet. A facility administrator adds one on the
                             facility's Printers tab."/>
+                        <!-- hemp: mr-boss:outline/PackingAndCarriers#epjzi -->
                         <form-list name="PrinterBindings" list="bindingRows" skip-form="true" paginate="false">
                             <field name="facilityName">
                                 <default-field title="Facility">
@@ -76,6 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container style="row q-gutter-xs no-wrap">
                                         <section name="TestPrinterShown" condition="canTest &amp;&amp; inEffect">
                                             <widgets>
+                                                <!-- hemp: mr-boss:outline/PackingAndCarriers#eu7cs -->
                                                 <form-single name="TestPrinter" transition="testPrinter"
                                                         map="{facilityId:facilityId, printerPurposeEnumId:printerPurposeEnumId}">
                                                     <field name="facilityId">

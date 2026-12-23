@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     Scheduling for a user who has it (impl-maintenance P16; design-drawers-commons §7 Schedules). Maintenance mounts the component
     as its ResourceCalendar, with transitions of its own. The component is Schedules.qvue next
     to this file; its state (view, date, type) is in the URL. -->
+<!-- hemp: mr-boss:outline/RoomsAndEquipment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Rooms and equipment" default-menu-index="1" render-modes="vue,qvue,tui" server-static="vue,qvue" menu-image="sym_o_meeting_room" menu-image-type="icon">
 
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="type"/>
 
     <!-- the resources, the user's time zone and today -->
+    <!-- hemp: mr-boss:outline/RoomsAndEquipment#eqp1x -->
     <transition name="resources" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.ScheduleServices.get#Resources').parameters({resourceType: type || 'all', text: text || null,
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the bookings of the resources (keys) from start to end (days) -->
+    <!-- hemp: mr-boss:outline/RoomsAndEquipment#eqp1x -->
     <transition name="bookings" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.ScheduleServices.get#ResourceBookings').parameters({start: start, end: end, keys: keys || ''}).call()
@@ -56,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/RoomsAndEquipment#ehsb9 -->
     <transition name="bookSlot">
         <actions><script><![CDATA[
             // a resource as type and id, or as its key (room|id); the time as start and end, or a day with from and to
@@ -71,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/RoomsAndEquipment#emdju -->
     <transition name="cancelBooking">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.ScheduleServices.cancel#MyBooking').parameters({workEffortId: workEffortId || '',

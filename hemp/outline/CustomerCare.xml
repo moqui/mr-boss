@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Customer in Customer Service" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The tabs of a customer's page that Customer Service shows. Amounts are there only for who may read
+        them, and ways to pay never.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/ServiceOverview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/ServiceCases.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/ServiceOrders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/ServiceBilling.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/ServiceActivities.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/ServiceDeliveredItems.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/ServiceReturns.xml"/>
+    <section id="sbcck" title="Customer in Customer Service">
+        <element id="ewpzp" kind="table" label="Overview">
+            <shows>how to reach the customer and its people, and its orders that are on hold</shows>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceOverview.xml#ServiceCustomerContacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceOverview.xml#ServiceCustomerPeople"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceOverview.xml#ServiceCustomerIdentifications"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceOverview.xml#ServiceCustomerTax"/>
+        </element>
+        <element id="eezfp" kind="table" label="Cases">
+            <shows>its cases the user may see, those that are open first</shows>
+            <interaction>one opened, or New case</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a5vof"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceCases.xml#ServiceCustomerCases"/>
+        </element>
+        <element id="ega56" kind="table" label="Orders and shipments, Billing">
+            <shows>orders with what was shipped and paid, invoices, and how much credit is left</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="target" ref="outline/OrderRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceOrders.xml#ServiceCustomerOrders"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceOrders.xml#ServiceCustomerShipments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceBilling.xml#ServiceCustomerInvoices"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceBilling.xml#ServiceCustomerCredit"/>
+        </element>
+        <element id="ejwoc" kind="table" label="Delivered items">
+            <shows>each serial number and lot that was delivered, on which order, and until when its warranty
+                lasts</shows>
+            <interaction>New claim, or the claim that is open for it</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceDeliveredItems.xml#DeliveredItems"/>
+        </element>
+        <element id="eloa7" kind="table" label="Returns">
+            <interaction>a return opened, or Request return</interaction>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/ReturnRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceReturns.xml#ServiceCustomerReturns"/>
+        </element>
+        <element id="ehbke" kind="table" label="Activities">
+            <shows>the messages with the customer and its people, each with its case, and what is planned</shows>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceActivities.xml#ServiceCustomerEvents"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceActivities.xml#ServiceCustomerActivities"/>
+        </element>
+        <element id="exc27" kind="table" label="Service">
+            <shows>over 30, 90 or 365 days: open cases, those answered too late, how long an answer and a solution
+                took, and how satisfied the customer was, each with of how many</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml#ServicePeriod"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml#CustomerServiceStatistics"/>
+        </element>
+        <element id="ey2rk" kind="form" label="Service agreements">
+            <interaction>an agreement with its dates, the product it covers and the terms of its warranty recorded
+                or changed</interaction>
+            <response>a customer without one has the warranty of the product</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aq1zp"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml#NewServiceAgreementForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml#ChangeAgreementForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml#ServiceAgreements"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Customer360/ServiceStatistics.xml#storeAgreement:any"/>
+        </element>
+    </section>
+</screen-outline>

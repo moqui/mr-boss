@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/VariantBuilder -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Variant combination list" default-menu-include="false">
     <parameter name="productId"/>
     <parameter name="productTypeEnumId"/>
@@ -23,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <parameter name="selectedFeatureSetsJson"/>
     <parameter name="operationKey"/>
+    <!-- hemp: mr-boss:outline/VariantBuilder#eh3qg -->
     <transition name="generate">
         <actions>
             <script>operationKey=ec.user.randomString(32)</script>
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/VariantBuilder#e8s9v -->
     <transition name="queue">
         <actions>
             <script>if(selectedKeys) selectedFeatureSetsJson=JSON.stringify(String(selectedKeys).split(',').map(k=&gt;JSON.parse(decodeURIComponent(k))))</script>
@@ -64,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/VariantBuilder#e8s9v -->
     <transition name="run">
         <actions>
             <script>if(selectedKeys) selectedFeatureSetsJson=JSON.stringify(String(selectedKeys).split(',').map(k=&gt;JSON.parse(decodeURIComponent(k))))</script>
@@ -103,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Variant setup"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/VariantBuilder#eoqrx -->
                 <form-single name="VariantSetup" transition=".">
                     <field name="productId">
                         <default-field title="Virtual product">
@@ -153,10 +158,12 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Combinations"/>
                     <box-body>
                         <label text="${totalCount} combinations · interactive limit ${batchLimit}" type="p"/>
+                        <!-- hemp: mr-boss:outline/VariantBuilder#eh3qg -->
                         <form-list name="VariantCombinations" list="rows" skip-form="true" paginate="true">
                             <row-selection id-field="selectionKey" parameter="selectedKeys" list-mode="true">
                                 <action>
                                     <dialog button-text="Generate selected" title="Generate selected combinations"/>
+                                    <!-- hemp: mr-boss:outline/VariantBuilder#eh3qg -->
                                     <form-single name="GeneratePageSelection" transition="generate">
                                         <field name="productId">
                                             <default-field>
@@ -212,6 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </action>
                                 <action>
                                     <dialog button-text="Queue selected" title="Submit durable operation"/>
+                                    <!-- hemp: mr-boss:outline/VariantBuilder#e8s9v -->
                                     <form-single name="QueuePageSelection" transition="queue">
                                         <field name="productId">
                                             <default-field>
@@ -318,6 +326,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Selected combinations"/>
                     <box-body>
                         <label text="Paste complete feature-ID arrays to generate a selection spanning pages. An empty selection creates nothing." type="p"/>
+                        <!-- hemp: mr-boss:outline/VariantBuilder#eh3qg -->
                         <form-single name="GenerateSelection" transition="generate">
                             <field name="productId">
                                 <default-field>
@@ -375,6 +384,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                         </form-single>
+                        <!-- hemp: mr-boss:outline/VariantBuilder#e8s9v -->
                         <form-single name="QueueSelection" transition="queue">
                             <field name="productId">
                                 <default-field>
@@ -444,6 +454,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Operation results"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/VariantBuilder#e8s9v -->
                 <form-single name="ResumeOperation" transition="run">
                     <field name="productId">
                         <default-field>
@@ -474,6 +485,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                 </form-single>
+                <!-- hemp: mr-boss:outline/VariantBuilder#e8s9v -->
                 <form-list name="VariantResults" list="results" skip-form="true" paginate="false">
                     <field name="featureKey">
                         <default-field title="Feature key">

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Products: catalog tools" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The other areas of the app; each opens a page that other apps share.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/CatalogChecks.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Documents.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Translations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Units.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/ProductImport.xml"/>
+    <section id="sliy9" title="Products: catalog tools">
+        <element id="empxq" kind="link" label="Catalog checks">
+            <link type="designs" ref="story/KeepCatalog#ai0yb"/>
+            <link type="target" ref="outline/CatalogChecks"/>
+        </element>
+        <element id="eulwb" kind="link" label="Documents">
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a0l1x"/>
+            <link type="target" ref="outline/CatalogDocuments"/>
+        </element>
+        <element id="ewenc" kind="link" label="Translations">
+            <link type="designs" ref="story/KeepCatalog#a5c77"/>
+            <link type="target" ref="outline/Translations"/>
+        </element>
+        <element id="eh2hp" kind="link" label="Units, Packaging">
+            <link type="designs" ref="story/KeepCatalog#al4o2"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#acdum"/>
+            <link type="target" ref="outline/UnitsAndPacks"/>
+        </element>
+        <element id="ehcez" kind="link" label="Labels">
+            <link type="designs" ref="story/KeepCatalog#aegi9"/>
+            <link type="target" ref="outline/ProductLabels"/>
+        </element>
+        <element id="e0ke6" kind="link" label="Import catalog">
+            <shows>here a file can hold products, their numbers, categories and features, sales prices, supplier
+                prices or reorder levels</shows>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aed4s"/>
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="target" ref="outline/ImportData"/>
+        </element>
+    </section>
+</screen-outline>

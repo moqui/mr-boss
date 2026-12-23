@@ -27,9 +27,11 @@ along with this software (see the LICENSE.md file). If not, see
     reimbursement), the claimant's advances outstanding, and the claim's invoice under People's Payroll for a holder of PEOPLE_EXPENSE_MANAGE who opens Payroll. Print
     and Download PDF (ExpenseClaimPrint) and the evidence bundle (the PDF and the receipts in a zip) for every reader. Every People
     user's and a self-service employee's by the expenses area's grant; decide#Claim and the other services check again. -->
+<!-- hemp: mr-boss:outline/ExpenseClaims -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Expense claim" default-menu-include="false">
     <parameter name="invoiceId"/>
+    <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
     <transition name="saveHeader">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.store#Claim"
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="invoiceId"/></default-response>
         <error-response url="."><parameter name="invoiceId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
     <transition name="saveLine">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.store#ClaimItem"
@@ -51,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="invoiceId"/></default-response>
         <error-response url="."><parameter name="invoiceId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
     <transition name="removeLine">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.store#ClaimItem"
@@ -63,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Read receipt: the proposal comes back to the line's form, nothing saved; the claimant checks it and saves the line. It is kept
         in the session for the next render of this claim (peopleReceiptProposal), read once there, so what the receipt says never
         rides in the page's address, the browser's history or the access log. -->
+    <!-- hemp: mr-boss:outline/ExpenseClaims#ez2au -->
     <transition name="readReceipt">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.read#Receipt" out-map="read"
@@ -84,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."><parameter name="invoiceId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ExpenseClaims#emk0c -->
     <transition name="submitClaim">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.submit#Claim" out-map="submitted" in-map="{invoiceId:invoiceId}"/>
@@ -94,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="invoiceId"/></error-response>
     </transition>
     <!-- a decision, return, refusal, withdrawal or cancellation: Mantle checks who decides and the revision again -->
+    <!-- hemp: mr-boss:outline/ExpenseClaims#emk0c mr-boss:outline/ExpenseClaims#er19j -->
     <transition name="decide">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.decide#Claim" out-map="decided"
@@ -105,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="invoiceId"/></error-response>
     </transition>
     <!-- a receipt, sent to a reader of the claim (get#ClaimReceipt checks) -->
+    <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
     <transition name="receipt" read-only="true">
         <actions>
             <service-call name="mantle.humanres.ExpenseServices.get#ClaimReceipt" out-map="receiptFile"
@@ -115,6 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="invoiceId"/></error-response>
     </transition>
     <!-- the evidence bundle (design §15): the claim's PDF and its receipts in a zip, for a reader of the claim -->
+    <!-- hemp: mr-boss:outline/ExpenseClaims#eue1e -->
     <transition name="evidence" read-only="true">
         <actions>
             <set field="bundle" from="ec.resource.script('component://mr-boss/service/ironstone/people/Expenses.js').evidence(invoiceId)"/>
@@ -219,6 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="ApproveDialog" button-text="Approve" icon="sym_o_check" type="primary" width="520"
                                     title="Approve ${claim.personName}'s claim" condition="canDecide">
                                 <label type="p" text="Your approval is the claim's business approval; finance then checks and approves it for payment."/>
+                                <!-- hemp: mr-boss:outline/ExpenseClaims#er19j -->
                                 <form-single name="ApproveClaim" transition="decide" map="decideValues">
                                     <field name="invoiceId"><default-field><hidden/></default-field></field>
                                     <field name="recordRevision"><default-field><hidden/></default-field></field>
@@ -228,6 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="ReturnDialog" button-text="Return" icon="sym_o_undo" width="520"
                                     title="Return the claim for correction" condition="canDecide">
+                                <!-- hemp: mr-boss:outline/ExpenseClaims#er19j -->
                                 <form-single name="ReturnClaim" transition="decide" map="decideValues">
                                     <field name="invoiceId"><default-field><hidden/></default-field></field>
                                     <field name="recordRevision"><default-field><hidden/></default-field></field>
@@ -240,6 +251,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" type="danger" width="520"
                                         title="Refuse ${claim.personName}'s claim" condition="canDecide">
                                     <label type="p" text="A refused claim is closed and its invoice cancelled; Return lets the claimant correct it."/>
+                                    <!-- hemp: mr-boss:outline/ExpenseClaims#er19j -->
                                     <form-single name="RefuseClaim" transition="decide" map="decideValues">
                                         <field name="invoiceId"><default-field><hidden/></default-field></field>
                                         <field name="recordRevision"><default-field><hidden/></default-field></field>
@@ -271,6 +283,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Claim"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
                                 <form-single name="ClaimHeader" transition="saveHeader" map="headerValues">
                                     <field name="invoiceId"><default-field><hidden/></default-field></field>
                                     <field name="revision"><default-field><hidden/></default-field></field>
@@ -302,6 +315,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ReadNewReceiptDialog" button-text="Read receipt" icon="sym_o_document_scanner" width="560"
                                 title="Read a receipt" condition="canEdit">
                             <label type="p" text="Type or paste what the receipt says: the day, the merchant, the total and the tax are proposed for a new expense, for you to check before you save it."/>
+                            <!-- hemp: mr-boss:outline/ExpenseClaims#ez2au -->
                             <form-single name="ReadNewReceipt" transition="readReceipt" map="{invoiceId:claim.invoiceId}">
                                 <field name="invoiceId"><default-field><hidden/></default-field></field>
                                 <field name="receiptText"><default-field title="Receipt text"><text-area rows="6"/></default-field></field>
@@ -310,6 +324,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="AddLineDialog" button-text="Add expense" icon="sym_o_add" width="640" title="Add an expense"
                                 condition="canEdit">
+                            <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
                             <form-single name="AddLine" transition="saveLine" map="addValues">
                                 <field name="invoiceId"><default-field><hidden/></default-field></field>
                                 <field name="itemTypeEnumId">
@@ -338,6 +353,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 text="${found.linesToReview} expenses from mail or chat wait for your review: open each, check it and save it."/>
                         <section name="ClaimLinesSection" condition="lineRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ExpenseClaims#euy5m -->
                                 <form-list name="ClaimLines" list="lineRows" skip-form="true" paginate="false">
                                     <field name="itemDateText"><default-field title="Day"><display/></default-field></field>
                                     <field name="description">
@@ -425,6 +441,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                         <section name="ClaimPaymentsSection" condition="paymentRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ExpenseClaims#ehb2i -->
                                 <form-list name="ClaimPayments" list="paymentRows" skip-form="true" paginate="false">
                                     <field name="kindText"><default-field title="Applied"><display/></default-field></field>
                                     <field name="appliedDateText"><default-field title="Day"><display/></default-field></field>
@@ -438,6 +455,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="OpenAdvancesSection" condition="advanceRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ExpenseClaims#ehb2i -->
                                 <form-list name="OpenAdvances" list="advanceRows" skip-form="true" paginate="false">
                                     <field name="employeeAdvanceId"><default-field title="Advance outstanding"><display/></default-field></field>
                                     <field name="outstandingText" align="right"><default-field title="Outstanding"><display/></default-field></field>
@@ -453,6 +471,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="q-px-md q-pt-sm" text="${approval.waitingText}" condition="approval?.waitingText"/>
                         <section name="ApprovalStepsSection" condition="stepRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ExpenseClaims#er19j -->
                                 <form-list name="ApprovalSteps" list="stepRows" skip-form="true" paginate="false">
                                     <field name="stepText"><default-field title="Step"><display/></default-field></field>
                                     <field name="explanation"><default-field title="Who decides"><display/></default-field></field>
@@ -466,6 +485,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="ApprovalDecisionsSection" condition="decisionRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ExpenseClaims#er19j -->
                                 <form-list name="ApprovalDecisions" list="decisionRows" skip-form="true" paginate="false">
                                     <field name="decisionText"><default-field title="Decision"><display/></default-field></field>
                                     <field name="decidedByName"><default-field title="By"><display/></default-field></field>

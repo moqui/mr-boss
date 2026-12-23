@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     or serial) opens the equipment (resolve#EquipmentScan, the scope checked again). New equipment for a holder of
     MAINTENANCE_RESOURCE_EDIT (store#MaintenanceEquipment); Print tags of the chosen rows opens AssetTags; Import opens EquipmentImport for a holder of MAINTENANCE_IMPORT (P18). No cost or
     book value. -->
+<!-- hemp: mr-boss:outline/EquipmentRegister -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Equipment" default-menu-index="1">
     <parameter name="text"/>
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <transition-include name="storeEquipment" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <!-- a scanned tag's equipment (the scan-input filled assetId with the one match) -->
+    <!-- hemp: mr-boss:outline/EquipmentRegister#eukic -->
     <transition name="openScanned">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -42,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the chosen rows' tags: AssetTags with their ids -->
+    <!-- hemp: mr-boss:outline/EquipmentRegister#ewiw8 -->
     <transition name="printTags">
         <actions>
             <set field="assetIds" from="(assetIds &amp;&amp; typeof assetIds === 'object' ? Array.from(assetIds) : String(assetIds || '')
@@ -73,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto row q-gutter-sm">
                         <container-dialog id="NewEquipmentDialog" button-text="New equipment" title="Register equipment"
                                 icon="sym_o_add" width="760" type="primary" condition="can.resourceEdit">
+                            <!-- hemp: mr-boss:outline/EquipmentRegister#eyzrf -->
                             <form-single name="CreateEquipment" transition="storeEquipment" map="newEquipmentDefaults">
                                 <field name="assetName">
                                     <default-field title="Name" required="true">
@@ -187,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="can.import &amp;&amp; can.resourceEdit"/>
                     </container>
                 </container>
+                <!-- hemp: mr-boss:outline/EquipmentRegister#eukic -->
                 <form-single name="ScanTag" transition="openScanned">
                     <field name="assetId">
                         <default-field title="Asset tag" tooltip="Scan a tag, or type an equipment id or serial number">
@@ -195,11 +200,13 @@ along with this software (see the LICENSE.md file). If not, see
                         </default-field>
                     </field>
                 </form-single>
+                <!-- hemp: mr-boss:outline/EquipmentRegister#ef8b7 -->
                 <form-list name="EquipmentRows" list="equipmentList" skip-form="true" paginate="true" header-dialog="true"
                         select-columns="true">
                     <row-selection id-field="assetId" parameter="assetIds" list-mode="true">
                         <action>
                             <dialog button-text="Print tags" title="Print the chosen equipment's tags"/>
+                            <!-- hemp: mr-boss:outline/EquipmentRegister#ewiw8 -->
                             <form-single name="PrintChosenTags" transition="printTags">
                                 <field name="submitButton">
                                     <default-field title="">

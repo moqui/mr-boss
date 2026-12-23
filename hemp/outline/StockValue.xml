@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Inventory valuation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What the stock is worth beside what the ledger says. Accounting can also correct a cost and
+        revalue; Warehouse shows the comparison to who may read the books.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InventoryValuation.xml"/>
+    <link type="code" file="template/AccountingInventory.xml"/>
+    <link type="code" file="template/WarehouseReportParts.xml"/>
+    <section id="s4baf" title="Value">
+        <element id="erpeh" kind="form" label="Show valuation">
+            <interaction>an organization, a facility, a product and a day</interaction>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc"/>
+        </element>
+        <element id="e7hkg" kind="table" label="Stock value and ledger">
+            <shows>the value of the stock beside the inventory accounts and the difference; each product, the
+                movements that posted nothing, and what is tied up in open production</shows>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+        </element>
+        <element id="etavi" kind="form" label="Repair product cost">
+            <interaction>by who administers the accounting: a product, the right cost and the reason</interaction>
+            <response>the cost of its stock is written anew and what was posted from it is posted again; refused if
+                a period concerned is closed</response>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#azqby"/>
+        </element>
+    </section>
+    <section id="sfk1r" title="Revaluation">
+        <element id="ery9n" kind="form" label="Preview revaluation">
+            <shows>the stock concerned with its cost now and then, the accounts, and what keeps it from being
+                posted</shows>
+            <interaction>an approved standard cost, a facility and a date</interaction>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#ValuationAdjustment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#RevaluationRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#RevaluationFindings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryValuation.xml#preview:any"/>
+        </element>
+        <element id="ef2jl" kind="form" label="Post reviewed revaluation">
+            <response>the change of value is posted to the ledger; if anything changed since the preview, it must be
+                reviewed again</response>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#PostRevaluation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#RevaluationLedgerEntries"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryValuation.xml#post:any"/>
+        </element>
+    </section>
+</screen-outline>

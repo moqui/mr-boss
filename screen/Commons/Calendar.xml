@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     change go through the JSON transitions below (service/ironstone/commons/CalendarServices.xml), as the user: each checks what the user
     may see and change, and every day and time is wall-clock text in the user's time zone; an event local to another zone (its room's,
     its calendar's, its organizer's) carries its time there too, and the grid may show a second zone's hours (the preference). -->
+<!-- hemp: mr-boss:outline/CalendarView -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Calendar" default-menu-index="3" render-modes="vue,qvue,tui" server-static="vue,qvue" menu-image="sym_o_calendar_month" menu-image-type="icon">
 
@@ -43,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the events from start to end (days): calendarIds shown, hiddenCalendarIds off, showDeclined, showTasks, and the
         projected calendars of projectionIds (each its owner's for the user, read only) -->
+    <!-- hemp: mr-boss:outline/CalendarView#eyaad -->
     <transition name="calendarEvents" method="get" read-only="true">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
@@ -54,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the event popover -->
+    <!-- hemp: mr-boss:outline/CalendarView#eyaad -->
     <transition name="eventSummary" method="get" read-only="true">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
@@ -63,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the search line -->
+    <!-- hemp: mr-boss:outline/CalendarView#eo4sv -->
     <transition name="searchEvents" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.search#CalendarEvents').parameters({text: text || '', calendarIds: calendarIds || ''}).call()
@@ -71,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the people of the attendees drop-down: [{value, label}] -->
+    <!-- hemp: mr-boss:outline/CalendarView#eox00 -->
     <transition name="searchPeople" read-only="true">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.search#Attendees" in-map="{term:term}" out-map="found"/>
@@ -79,6 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- Find a time: free slots for people and a room (mantle.work.EventServices.get#FreeBusy) -->
+    <!-- hemp: mr-boss:outline/CalendarView#e1l0d -->
     <transition name="findTime" method="get" read-only="true">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
@@ -95,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== Writes: each answers JSON messageInfos, or the errors ========== -->
 
+    <!-- hemp: mr-boss:outline/CalendarView#eox00 -->
     <transition name="createEvent">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
@@ -109,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a move or resize (mantle.work.EventServices.update#EventOccurrence): a clash with another booking of its room or
         equipment is refused and answered with bookingClash, and the calendar offers to keep the change anyway (allowConflicts Y) -->
+    <!-- hemp: mr-boss:outline/CalendarView#eyaad -->
     <transition name="moveEvent">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
@@ -121,6 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CalendarView#exqga -->
     <transition name="cancelEvent">
         <actions><script><![CDATA[
             const id = workEffortId || ''
@@ -133,6 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CalendarView#e7fiw -->
     <transition name="respond">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
@@ -142,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CalendarView#ebzt1 -->
     <transition name="saveRailState">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.commons.CalendarServices.save#CalendarRailState').parameters({hiddenCalendarIds: hiddenCalendarIds ?? null,
@@ -151,6 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a calendar as an .ics download -->
+    <!-- hemp: mr-boss:outline/CalendarView#ebzt1 -->
     <transition name="exportCalendar" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.export#CalendarFile').parameters({calendarId: calendarId || ''}).call()

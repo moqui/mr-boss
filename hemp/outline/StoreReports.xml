@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Store reports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Each report reads only the stores the user works in, as of the time it is run. Amounts of several
+        currencies are never added.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Reports.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Reports/ReportsHome.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Reports/OnlineSales.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Reports/CartRecovery.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Reports/PromotionUse.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Reports/ChannelHealth.xml"/>
+    <link type="code" file="template/CommerceReportParts.xml"/>
+    <section id="s7wx7" title="Store reports">
+        <element id="e7k2d" kind="table" label="Reports">
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/ReportsHome.xml#ReportCatalogue"/>
+        </element>
+        <element id="eeb03" kind="form" label="Show report">
+            <interaction>a store or all of them, and a period</interaction>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/OnlineSales.xml#ReportScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/CartRecovery.xml#ReportScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/PromotionUse.xml#ReportScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/ChannelHealth.xml#ReportScope"/>
+        </element>
+        <element id="ea9d1" kind="table" label="Online sales">
+            <shows>orders placed and net sales, by period, store and product; and how many visited, ordered, and
+                came by a campaign</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/OnlineSales.xml#SalesTotals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/OnlineSales.xml#SalesByStore"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/OnlineSales.xml#TopProducts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/OnlineSales.xml#StoreTraffic"/>
+        </element>
+        <element id="eib6s" kind="table" label="Cart recovery">
+            <shows>of the carts begun in the period, how many were left, reminded, taken up again and placed</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#a0qt1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/CartRecovery.xml#RecoveryFunnel"/>
+        </element>
+        <element id="eqo7a" kind="table" label="Promotion use">
+            <shows>how often each promotion was used in orders placed, and what it took off</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/PromotionUse.xml#PromotionUses"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/PromotionUse.xml#PromotionTotals"/>
+        </element>
+        <element id="eppf7" kind="table" label="Channel health">
+            <shows>what came in from each channel and what failed, and whether each feed is served</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#aap42"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/ChannelHealth.xml#ChannelMessages"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Reports/ChannelHealth.xml#ChannelFeeds"/>
+        </element>
+        <element id="evck0" kind="link" label="Export CSV">
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Reports/OnlineSales.xml#exportCsv:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Reports/CartRecovery.xml#exportCsv:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Reports/PromotionUse.xml#exportCsv:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Reports/ChannelHealth.xml#exportCsv:get"/>
+        </element>
+    </section>
+</screen-outline>

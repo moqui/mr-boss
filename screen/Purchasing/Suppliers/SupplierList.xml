@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     the existing Supplier360 before mantle.party.SupplierServices.create#Supplier makes one (owned by the organization, in
     the Supplier role, Pending where the buying policy requires approval), and the bulk buyer and category changes of the
     selected suppliers (bulk#SupplierChanges), a result per supplier. Creating and changing need SUPPLIER_PROFILE_EDIT. -->
+<!-- hemp: mr-boss:outline/SupplierList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Suppliers" default-menu-index="1">
     <parameter name="organizationPartyId"/>
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="newContactNumber"/>
     <parameter name="newClassificationId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/SupplierList#eex24 -->
     <transition name="createSupplier">
         <actions>
             <set field="duplicateRows" from="[]"/>
@@ -74,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the selected suppliers (selectedIds) and the change, a result per supplier -->
+    <!-- hemp: mr-boss:outline/SupplierList#epoby -->
     <transition name="bulkChange">
         <actions>
             <service-call name="ironstone.purchasing.SupplierServices.bulk#SupplierChanges" out-map="bulkOut"
@@ -128,6 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewSupplierOrganizationDialog" button-text="New supplier" type="primary" icon="sym_o_add"
                         title="New supplier organization" width="720" disable-condition="!canCreate"
                         disable-message="Needs supplier profile editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/SupplierList#eex24 -->
                     <form-single name="CreateSupplierOrganization" transition="createSupplier">
                         <field name="organizationName">
                             <default-field title="Organization name">
@@ -179,6 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewSupplierPersonDialog" button-text="New individual supplier" icon="sym_o_person_add"
                         title="New individual supplier" width="720" disable-condition="!canCreate"
                         disable-message="Needs supplier profile editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/SupplierList#eex24 -->
                     <form-single name="CreateSupplierPerson" transition="createSupplier">
                         <field name="firstName">
                             <default-field title="First name">
@@ -237,6 +242,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="CreateAnywayDialog" button-text="Create anyway" icon="sym_o_add"
                                 title="Create ${newSupplierName}" width="640">
+                            <!-- hemp: mr-boss:outline/SupplierList#esfnv -->
                             <form-single name="CreateAnyway" transition="createSupplier" map="newSupplier">
                                 <field name="organizationName"><default-field><hidden/></default-field></field>
                                 <field name="firstName"><default-field><hidden/></default-field></field>
@@ -255,6 +261,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierList#esfnv -->
                         <form-list name="DuplicateList" list="duplicateRows" skip-form="true" paginate="false">
                             <field name="supplierName">
                                 <default-field title="Supplier">
@@ -285,11 +292,13 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierList#es6lq -->
                 <form-list name="SupplierList" list="supplierRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true" show-csv-button="true">
                     <row-selection id-field="partyId" parameter="selectedIds" list-mode="true" condition="canCreate">
                         <action>
                             <dialog button-text="Assign buyer" button-icon="sym_o_person" title="Assign a buyer to the selected suppliers"/>
+                            <!-- hemp: mr-boss:outline/SupplierList#epoby -->
                             <form-single name="BulkBuyer" transition="bulkChange">
                                 <field name="change" from="'buyer'"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId" from="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -315,6 +324,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </action>
                         <action>
                             <dialog button-text="Set category" button-icon="sym_o_category" title="Set the category of the selected suppliers"/>
+                            <!-- hemp: mr-boss:outline/SupplierList#epoby -->
                             <form-single name="BulkCategory" transition="bulkChange">
                                 <field name="change" from="'category'"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId" from="organizationPartyId"><default-field><hidden/></default-field></field>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Products: settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The rules of the catalog for an organization. Each change counts from a date, and the earlier rules
+        can still be read.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Settings/Index.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Settings/VariantSettings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Settings/PricingSettings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Products/Settings/IdentificationTypes.xml"/>
+    <section id="s5pgu" title="Products: settings">
+        <element id="emqsv" kind="form" label="Catalog settings">
+            <interaction>the type, unit and currency of a new product, what must be filled before it can be active,
+                and whether numbers are given by themselves</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="story/KeepCatalog#ai0yb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/Index.xml#CatalogSettings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/Index.xml#CatalogPolicyDate"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/Index.xml#CatalogPolicyHistory"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Settings/Index.xml#save:any"/>
+        </element>
+        <element id="eew44" kind="form" label="Variant policy">
+            <interaction>what variants may take over from their product, and how many are made in one go</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a01yd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/VariantSettings.xml#VariantPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/VariantSettings.xml#VariantPolicyHistory"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Settings/VariantSettings.xml#save:any"/>
+        </element>
+        <element id="ea0pz" kind="form" label="Organization pricing defaults">
+            <interaction>the sales price list, currency, purpose and rounding proposed for new prices</interaction>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#amh4g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Products/Settings/PricingSettings.xml#PricingPolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Settings/PricingSettings.xml#save:any"/>
+        </element>
+        <element id="edi9j" kind="link" label="Identification types">
+            <link type="designs" ref="story/KeepCatalog#akrp1"/>
+            <link type="target" ref="outline/IdentificationTypes"/>
+        </element>
+    </section>
+</screen-outline>

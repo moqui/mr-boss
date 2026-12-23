@@ -20,9 +20,11 @@ along with this software (see the LICENSE.md file). If not, see
     holds available stock, releases a hold or quarantines it with a reason, for a user with adjust (Big-Reviews1 E:C1-1,
     template/WarehouseInventoryParts.xml changeStockStatus); quarantine is released by its inspection. Tabs: the
     ledger, reservations, the audit trail, files (AssetContent) and notes. -->
+<!-- hemp: mr-boss:outline/AssetRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Asset" default-menu-include="false">
     <parameter name="assetId" required="true"/>
+    <!-- hemp: mr-boss:outline/AssetRecord#efwp2 -->
     <transition name="storeMetadata">
         <actions>
             <service-call name="ironstone.warehouse.InventoryServices.store#AssetMetadata"
@@ -118,6 +120,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     parameter-map="{assetId:assetId, _openDialog:'ScrapDialog'}"/>
                             <container-dialog id="ChangeStatusDialog" condition="statusChanges.length" button-text="Change status"
                                     icon="sym_o_pause_circle" title="Hold, release or quarantine ${assetId}" width="560" type="default">
+                                <!-- hemp: mr-boss:outline/AssetRecord#er7fv -->
                                 <form-single name="ChangeAssetStatus" transition="changeStockStatus"
                                         map="{assetId:assetId, operationKey:statusOperationKey}">
                                     <field name="assetId">
@@ -157,6 +160,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="EditAssetDialog" condition="canEditMetadata" button-text="Edit details"
                                     icon="sym_o_edit" title="Edit the details of ${assetId}" width="640">
+                                <!-- hemp: mr-boss:outline/AssetRecord#efwp2 -->
                                 <form-single name="EditAsset" transition="storeMetadata"
                                         map="{assetId:assetId, assetName:asset.assetName, comments:asset.comments,
                                             expectedLastUpdatedStamp:asset.lastUpdatedStamp}">

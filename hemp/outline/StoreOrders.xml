@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Orders of stores" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Orders are followed here and dealt with elsewhere: payment holds in Accounting, cancellations,
+        returns and cases in Customer Service, delivery in Warehouse. The common parts of the page are in the outline
+        Order.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Orders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Orders/Orders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Orders/LogNote.xml"/>
+    <link type="code" file="template/CommerceOrderDetail.xml"/>
+    <section id="s5lbv" title="Orders">
+        <element id="eizfg" kind="table" label="Orders">
+            <shows>each order with how far it is paid and shipped, and a mark if its cancellation was asked for</shows>
+            <interaction>found by number, name or store, by how far they are paid, or those that need attention: on
+                hold, cancellation asked for, paid but not placed, or a message not delivered</interaction>
+            <link type="designs" ref="story/TendStores#acigv"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="outline/OrderRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/Orders.xml#OrderFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/Orders.xml#OrderList"/>
+        </element>
+    </section>
+    <section id="sebxq" title="The order">
+        <element id="ey71x" kind="label" label="On hold, Payment hold, Cancellation requested">
+            <shows>why it is held and since when, and what the customer asked for; to read, with a link to who
+                decides it</shows>
+            <link type="designs" ref="story/TendStores#acigv"/>
+        </element>
+        <element id="er3gj" kind="table" label="Items, Payments, Shipments, Invoices, Cases, Returns, Notices">
+            <shows>also which messages about it reached the customer and which did not</shows>
+            <link type="designs" ref="story/TendStores#acigv"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/ShipmentRecord"/>
+        </element>
+        <element id="eatb4" kind="form" label="Order again">
+            <response>a new open order with what the store still sells, at today's prices; nothing is placed or
+                charged</response>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#amfx4"/>
+        </element>
+        <element id="e9trx" kind="form" label="Log as note">
+            <interaction>what an agent answered about the order or the cart, corrected first</interaction>
+            <response>it is an internal note there</response>
+            <link type="designs" ref="story/TendStores#a3r38"/>
+            <link type="designs" ref="story/StartTheDay#ay6ip"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Orders/LogNote.xml#LogNoteForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Orders/LogNote.xml#logNote:any"/>
+        </element>
+    </section>
+</screen-outline>

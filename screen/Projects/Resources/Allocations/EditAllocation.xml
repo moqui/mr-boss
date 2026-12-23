@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     a week in the period; empty for a placeholder to staff), the project role, the skill, from, thru, the hours a week or a percent of
     capacity, the note; an approver allocates at once unless Request is ticked (service/ironstone/projects/ResourceServices.xml
     get#AllocationEdit, save#Allocation). Each change answers the list again. -->
+<!-- hemp: mr-boss:outline/TeamPlanner -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Allocation" default-menu-include="false">
 
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId"/>
     <parameter name="partyId"/>
 
+    <!-- hemp: mr-boss:outline/TeamPlanner#ecege -->
     <transition name="saveAllocation">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.save#Allocation" out-map="saveOut" in-map="{workEffortAllocationId:(workEffortAllocationId || null),
@@ -64,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" text="This allocation is not yours to change, or you manage no project to request one on." style="text-warning"/>
         </widgets></section>
         <section name="AllocationFound" condition="found"><widgets>
+            <!-- hemp: mr-boss:outline/TeamPlanner#ecege -->
             <form-single name="AllocationForm" transition="saveAllocation" map="allocValue">
                 <field name="workEffortAllocationId"><default-field><hidden/></default-field></field>
                 <field name="allocWorkEffortId"><conditional-field condition="isNew" title="Project">

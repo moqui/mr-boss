@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     with the latest reading of each, and the recent readings; Record a reading (record#MaintenanceMeter, the one meter writer) for
     a holder of MAINTENANCE_RESOURCE_EDIT: a counting meter refuses a lower reading unless it is a reset with its reason, and one
     time holds one reading. A technician's reading in work joins with P7. Renders nothing outside Maintenance. -->
+<!-- hemp: mr-boss:outline/EquipmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Meters" default-menu-index="4">
     <parameter name="assetId"/>
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="RecordReadingDialog" button-text="Record a reading" title="Record a reading of ${found.asset.assetName}"
                                 icon="sym_o_speed" width="640" type="primary" condition="found.canEdit">
+                            <!-- hemp: mr-boss:outline/EquipmentRecord#ef504 -->
                             <form-single name="RecordReading" transition="recordMeter" map="readingValues">
                                 <field name="assetId">
                                     <default-field>
@@ -86,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/EquipmentRecord#ef504 -->
                         <form-list name="EquipmentMeters" list="found.meters" skip-form="true" paginate="false">
                             <field name="meterName"><default-field title="Meter"><display/></default-field></field>
                             <field name="latestValue" align="right"><default-field title="Latest reading"><display/></default-field></field>
@@ -104,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Recent readings"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/EquipmentRecord#ef504 -->
                         <form-list name="EquipmentReadings" list="found.readings" skip-form="true" paginate="false">
                             <field name="readingDateText"><default-field title="Read"><display/></default-field></field>
                             <field name="meterText"><default-field title="Meter"><display/></default-field></field>

@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     its pay date and source cutoff, a regular run; a period whose inputs another run took, or with a regular run already, is
     refused; P26: or an off-cycle run, paying the period's approved adjustments no run took), which opens the run's PayRunDetail. Payroll's area (BOSS_PPL_PAYROLL); Mantle checks every read and write. Amounts are
     opted out of AI. Creating and calculating a run make no invoice or payment. -->
+<!-- hemp: mr-boss:outline/PayRun -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pay runs" default-menu-index="1" menu-image="sym_o_payments" menu-image-type="icon">
     <parameter name="payrollGroupId"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="show"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
+    <!-- hemp: mr-boss:outline/PayRun#e1us9 -->
     <transition name="createRun">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.create#Run" out-map="created"
@@ -67,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New pay run" disable-condition="!canCreate"
                         disable-message="Needs payroll editing access, which an administrator can grant.">
                     <label type="p" text="A run of a pay group for one of its prepared periods: the regular run pays the period; an off-cycle run pays only the period's approved adjustments no run has taken, on any pay date. Its employees are selected at once; you then check their inputs, calculate and send it for approval. A correction is made from its payslip. Nothing is paid or posted."/>
+                    <!-- hemp: mr-boss:outline/PayRun#e1us9 -->
                     <form-single name="NewRun" transition="createRun">
                         <field name="payrollGroupId">
                             <default-field title="Pay group">
@@ -110,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/PayRun#e1us9 -->
         <form-single name="FindRuns" transition="." map="findValues">
             <field name="payrollGroupId">
                 <default-field title="Pay group">
@@ -148,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="RunListSection" condition="runRows.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/PayRun#e1us9 -->
                         <form-list name="RunList" list="runRows" skip-form="true" paginate="true">
                             <field name="groupName">
                                 <default-field title="Pay group">

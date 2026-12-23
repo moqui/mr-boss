@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Survey forms" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Questions an organization asks: customer service about how it helped, human resources in
+        interviews, marketing in surveys. Each app has the forms of its own purposes here.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/SurveyForms.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/SurveyFormDetail.xml"/>
+    <link type="code" file="service/ironstone/shared/SurveyApps.js"/>
+    <section id="sso1d" title="Forms">
+        <element id="e6wxs" kind="table" label="Forms">
+            <shows>each form with its purpose, version, state and how many answered</shows>
+            <interaction>a new one made, empty or as a copy</interaction>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a3l1p"/>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyForms.xml#FeedbackForms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyForms.xml#NewFeedbackFormForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyForms.xml#SurveyFormsOrganization"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyForms.xml#createForm:any"/>
+        </element>
+    </section>
+    <section id="s95fy" title="Form">
+        <element id="e0aq3" kind="table" label="Questions">
+            <interaction>a question with its kind, help and whether it must be answered</interaction>
+            <response>a new question is a draft until the form is published. Of a published one the wording, the
+                options and whether it must be answered change at once; another kind of answer, or a change from a later
+                day, makes a new question that follows it. The answers given stay as they were</response>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#amcec"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#AddQuestionForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#EditQuestionForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#EndQuestionForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#FormFields"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#saveField:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#endPart:any"/>
+        </element>
+        <element id="epeuc" kind="table" label="Options and scores">
+            <shows>what can be chosen for a question, and what each counts</shows>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#FieldOptions"/>
+        </element>
+        <element id="ezuci" kind="table" label="Rules">
+            <interaction>a question shown or required by the answer to another</interaction>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#FormRules"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#saveCondition:any"/>
+        </element>
+        <element id="e2305" kind="form" label="Preview">
+            <shows>the form as those who answer see it, drafts included</shows>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#acqdl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#FeedbackFormPreview"/>
+        </element>
+        <element id="edlvy" kind="form" label="Publish">
+            <shows>what is to be put right before</shows>
+            <interaction>the day from which it holds</interaction>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#azk32"/>
+            <link type="designs" ref="mr-mantle:story/GatherResponses#amcec"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#PublishFeedbackFormForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#RenameFeedbackFormForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#Problems"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#publishForm:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyFormDetail.xml#renameForm:any"/>
+        </element>
+        <element id="euw4n" kind="table" label="Who may change and read it">
+            <link type="designs" ref="story/SetUpApp#a6uwj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyFormDetail.xml#FormAccess"/>
+        </element>
+    </section>
+</screen-outline>

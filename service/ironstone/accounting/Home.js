@@ -1,6 +1,7 @@
 // The Accounting landing (design-accounting §3): AccountingSummary and MoneyCards, the counts and amounts the user may read
 // for the active organization, and MyFinanceWork, the work waiting for this user. Every figure comes from a Mantle service
 // that checks the organization; one that fails is null and named in the findings, never shown as zero.
+// hemp: mr-boss:outline/AccountingHome
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const accounting = ec.resource.script("component://mr-boss/service/ironstone/accounting/Accounting.js")
 const policy = lib.policy

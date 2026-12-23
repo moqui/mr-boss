@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     too). LifecycleFind narrows by organization, kind, state and requested date; LifecycleList shows each one's account, kind,
     scope, requester, source, state, progress and what waits (failed steps, resources waiting for a new owner), and opens
     LifecycleDetail. Operations are started from UserDetail's Lifecycle box and Users' bulk disable. -->
+<!-- hemp: mr-boss:outline/StaffLeaving -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Lifecycle" menu-image="sym_o_manage_accounts" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -67,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label text="Disabled accounts, organization removals and restorations in the organizations you administer, with what still waits: a failed step to retry, or a resource waiting for a new owner. Start one from a user's Lifecycle box."
                     type="p" style="text-caption m-muted q-mb-none"/>
         </container>
+        <!-- hemp: mr-boss:outline/StaffLeaving#e2308 -->
         <form-single name="LifecycleFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -106,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StaffLeaving#e2308 -->
                 <form-list name="LifecycleList" list="operations" skip-form="true" paginate="true">
                     <field name="userName">
                         <default-field title="Account">

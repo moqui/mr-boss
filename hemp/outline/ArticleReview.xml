@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Articles from cases and their readers" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The pages themselves are those of the outline Knowledge, here with only the spaces Customer Service
+        answers from. Writing and reviewing is for the authors of articles; service managers read what readers
+        said.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Knowledge.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml"/>
+    <section id="s0mfx" title="Articles from cases and their readers">
+        <element id="exzme" kind="link" label="Knowledge">
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+            <link type="target" ref="outline/KnowledgePages"/>
+        </element>
+        <element id="extbb" kind="form" label="The answers it is made from">
+            <shows>the mails between the customer and customer service; how many internal messages were left out;
+                and the personal data found in the case</shows>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#AnswerSelection"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#chooseAnswers:any"/>
+        </element>
+        <element id="e1l0o" kind="form" label="The draft">
+            <shows>the text of the answers chosen, with names, addresses and numbers taken out</shows>
+            <interaction>the title and the text corrected</interaction>
+            <response>a draft that nobody outside sees; it is reviewed and published as any other page, and is
+                linked to the case</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#ArticleDraft"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#createArticle:any"/>
+        </element>
+        <element id="ebpwt" kind="table" label="Article feedback">
+            <shows>whether each article helped, what customers and colleagues wrote about it, on which version and
+                which case</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aaovj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#FeedbackFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#FeedbackList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#findFeedback:any"/>
+        </element>
+        <element id="eask7" kind="form" label="Review">
+            <interaction>to be improved, nothing to change, or dismissed</interaction>
+            <response>an improvement is a task for the one named, or for the team that keeps the article; the
+                article changes only when they edit it</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aaovj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#FeedbackReview"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#reviewFeedback:any"/>
+        </element>
+    </section>
+</screen-outline>

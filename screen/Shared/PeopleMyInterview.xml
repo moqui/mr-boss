@@ -21,11 +21,13 @@ along with this software (see the LICENSE.md file). If not, see
     and their own scorecard, answered once (submit#Scorecard) and then read back; never the application's stage, source, contact,
     notes or other files, nor another reviewer's scorecard. The scorecard is opted out of AI. A self-service employee opens it by its
     own grant (BOSS_PPL_INTERVIEW_SELF, non-inheritable, data/BossSetupData14PeopleAccess.xml). -->
+<!-- hemp: mr-boss:outline/PeopleMyInterview -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="My interview" default-menu-include="false" menu-image="sym_o_record_voice_over" menu-image-type="icon">
     <parameter name="workEffortId"/>
 
     <!-- the caller's own scorecard, once: the form's answers are the request's values, checked again in Mantle -->
+    <!-- hemp: mr-boss:outline/PeopleMyInterview#eqxq5 -->
     <transition name="submitScorecard">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.submit#Scorecard"
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- a file shared with the panel (get#ApplicationFile checks the panel and the sharing) -->
+    <!-- hemp: mr-boss:outline/PeopleMyInterview#e7ak3 -->
     <transition name="sharedFile" read-only="true">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.get#ApplicationFile" out-map="sharedOut"
@@ -106,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="The interview"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PeopleMyInterview#ewxw1 -->
                                 <form-list name="InterviewFacts" list="factRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="label"><default-field title=""><display style="text-weight-medium"/></default-field></field>
                                     <field name="value"><default-field title=""><display/></default-field></field>
@@ -118,6 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="SharedFilesSection" condition="fileRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PeopleMyInterview#e7ak3 -->
                                         <form-list name="SharedFiles" list="fileRows" skip-form="true" paginate="false">
                                             <field name="description">
                                                 <default-field title="File">
@@ -148,6 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-body>
                                         <label type="p" style="text-caption m-muted"
                                                 text="Only you and the opening's recruiters read your scorecard; the rest of the panel does not. You submit it once."/>
+                                        <!-- hemp: mr-boss:outline/PeopleMyInterview#eqxq5 -->
                                         <form-single name="MyScorecard" transition="submitScorecard" dynamic="true"
                                                 extends="${scorecardFormName}" map="{invitationId:card.invitationId, workEffortId:interview.workEffortId}">
                                             <field name="invitationId"><default-field><hidden/></default-field></field>
@@ -167,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <box-header title="Your scorecard"/>
                                     <box-body-nopad>
                                         <label type="p" style="text-caption m-muted q-px-md q-pt-sm" text="${card.stateText}"/>
+                                        <!-- hemp: mr-boss:outline/PeopleMyInterview#eqxq5 -->
                                         <form-list name="MyAnswers" list="answerRows" skip-form="true" paginate="false">
                                             <field name="title"><default-field title="Question"><display/></default-field></field>
                                             <field name="displayText" ai-opt-out="true"><default-field title="Your answer"><display/></default-field></field>

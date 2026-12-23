@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     the record header (the asset, its product and serial, its state and location; never cost) and Custody (the holders, current
     first in time order, each with its open return task, and End assignment for an HR editor: the receiving custodian, an employee of
     the employer, takes it through return#Equipment, which ends every other holder of the role and completes the return task). -->
+<!-- hemp: mr-boss:outline/EquipmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- InvoiceDetail's General ledger tab: the ledger transactions of the invoice, for ledger readers. It reads the invoice
     when the client loads the tab alone. -->
+<!-- hemp: mr-boss:outline/InvoiceParts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="General ledger"
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="General ledger"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/InvoiceParts#epmk3 -->
                         <form-list name="FinanceInvoiceLedger" list="receivable.ledger" skip-form="true" paginate="false">
                             <field name="acctgTransId">
                                 <header-field title="Transaction"/>

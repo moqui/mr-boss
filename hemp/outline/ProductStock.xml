@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Stock of a product" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How much of a product there is, facility by facility. Each app shows what its people need:
+        Warehouse the locations and movements, Sales and Customer Service what can be promised.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InventoryAvailability.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InventoryAvailability/Summary.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InventoryAvailability/Projection.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InventoryAvailability/Locations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InventoryAvailability/Movements.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InventoryAvailability/Reservations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml"/>
+    <link type="code" file="template/WarehouseMoveParts.xml"/>
+    <link type="code" file="template/WarehouseCountParts.xml"/>
+    <section id="sp5ms" title="Now and later">
+        <element id="else7" kind="table" label="Current inventory">
+            <shows>on hand, reserved, available to promise, held and incoming, together and for each facility, and
+                the lots with their expiration dates</shows>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#all7a"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a33ka"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability.xml#InventoryScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Summary.xml#InventorySummary"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Summary.xml#InventoryLots"/>
+        </element>
+        <element id="e0v33" kind="table" label="Inventory projection">
+            <shows>what will be available by several dates, from open orders and production; where it is not known,
+                that is said</shows>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#all7a"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Projection.xml#InventoryProjection"/>
+        </element>
+    </section>
+    <section id="smc7z" title="Places and movements">
+        <element id="ecpqd" kind="table" label="Stock by location and lot">
+            <shows>each lot in each location with its status and expiration date</shows>
+            <interaction>some of it selected and moved to another location, or a count of it asked for</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#azhw9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Locations.xml#ProductLocations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Locations.xml#RelocateStock"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Locations.xml#RequestCount"/>
+        </element>
+        <element id="e0dmk" kind="table" label="Stock movements">
+            <shows>every change of the quantity, with the paper behind it and who made it</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aewjy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Movements.xml#ProductMovements"/>
+        </element>
+        <element id="ewuhx" kind="table" label="Open reservations">
+            <shows>the orders that hold the product, what is still to be shipped, and what is missing for them</shows>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#ageeo"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apzzc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Reservations.xml#ProductReservations"/>
+        </element>
+    </section>
+    <section id="sroif" title="Policy">
+        <element id="effyr" kind="form" label="Facility stock policy">
+            <interaction>the least and the most to keep in a facility and in a location, how much to order, how it
+                is refilled; or no reordering until a day, with the reason</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a1kyc"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#anu99"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#FacilityStockPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#LocationStockPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#FacilityPolicyRead"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#LocationPolicies"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#stockPolicy:any"/>
+            <field id="fg8hl" label="Minimum stock">
+                <link type="maps" artifact="field:mantle.facility.ProductFacility.minimumStock"/>
+            </field>
+            <field id="fy74q" label="Snooze reorder until">
+                <link type="maps" artifact="field:mantle.facility.ProductFacility.snoozeThruDate"/>
+            </field>
+        </element>
+        <element id="epc8w" kind="form" label="Product tracking policy">
+            <shows>whether lots or serial numbers are required, how long the product keeps and whether expired stock
+                is blocked, and where each setting comes from</shows>
+            <interaction>an exception for the product, in one facility or in all, from a date</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#allpi"/>
+            <link type="designs" ref="mr-mantle:story/SetUpFacilities#ax2d7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#TrackingScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#ProductTrackingPolicy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#TrackingSources"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#TrackingHistory"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#trackingPolicy:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -20,10 +20,12 @@ along with this software (see the LICENSE.md file). If not, see
     reason; the files that name it confirmed). Source and schema text are never evaluated here: a <script>, an event
     handler, an executable URL or an ec name is refused by mantle.public.ThemeServices.store#ThemeFile with its line, and
     the active release never changes. Its terminal twin is TemplateEditorTui, on the framework text editor. -->
+<!-- hemp: mr-boss:outline/ThemeSource -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Template editor" default-menu-include="false" render-modes="vue,qvue,tui" server-static="vue,qvue">
     <parameter name="themeId" required="true"/>
     <parameter name="path"/>
+    <!-- hemp: mr-boss:outline/ThemeSource#es5k7 -->
     <transition name="files" method="get" read-only="true">
         <actions>
             <script><![CDATA[
@@ -36,18 +38,21 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeSource#ef1h3 -->
     <transition name="file" method="get" read-only="true">
         <actions>
             <script>ec.resource.script('component://mr-boss/screen/Commerce/Website/ThemeCalls.js').send('get#ThemeFile', {themeId, path})</script>
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeSource#en4a1 -->
     <transition name="diff" method="get" read-only="true">
         <actions>
             <script>ec.resource.script('component://mr-boss/screen/Commerce/Website/ThemeCalls.js').send('get#ThemeHistory', {themeId, path})</script>
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeSource#ef1h3 -->
     <transition name="saveFile" method="post">
         <actions>
             <script>ec.resource.script('component://mr-boss/screen/Commerce/Website/ThemeCalls.js').send('store#ThemeFile',
@@ -55,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeSource#es5k7 -->
     <transition name="fileOperation" method="post">
         <actions>
             <script>ec.resource.script('component://mr-boss/screen/Commerce/Website/ThemeCalls.js').send('change#ThemeFile',
@@ -63,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeSource#eg78x -->
     <transition name="validate" method="post">
         <actions>
             <script>ec.resource.script('component://mr-boss/screen/Commerce/Website/ThemeCalls.js').send('validate#Theme', {themeId})</script>

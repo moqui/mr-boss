@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.work.ProductionPlanningServices.schedule#ProductionOperation) with its conflicts, and the preview box applies it, asks
     a supervisor for an override or unschedules it. Execution comes with the shop floor (P10). It reads the run when the client
     loads the tab alone. -->
+<!-- hemp: mr-boss:outline/WorkOrderOperations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Operations" default-menu-index="4">
     <parameter name="workEffortId"/>
@@ -56,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section-include name="MovePreview" location="component://mr-boss/template/ManufacturingSchedule.xml"/>
                 <label text="The operations the routing will release with the work order." type="p" style="text-caption m-muted"
                         condition="draftOperations &amp;&amp; operationRows.length"/>
+                <!-- hemp: mr-boss:outline/WorkOrderOperations#eq812 -->
                 <form-list name="RunOperations" list="operationRows" skip-form="true" paginate="false">
                     <field name="sequenceNum" align="right"><default-field title="#"><display/></default-field></field>
                     <field name="workEffortName">
@@ -78,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_event_repeat" title="Reschedule ${workEffortName}" width="560">
                                 <label text="The preview shows its conflicts with the work center's calendar, offline times, slots, predecessors, equipment and skills before anything changes."
                                         type="p" style="text-caption m-muted"/>
+                                <!-- hemp: mr-boss:outline/WorkOrderOperations#eu0jg -->
                                 <form-single name="RescheduleOperation" transition="previewMove" map="rescheduleValues">
                                     <field name="moveOperationId"><default-field><hidden/></default-field></field>
                                     <field name="moveFacilityId">

@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     the links stay in the tab (../Docs); a project without a space says so, and its managers get Set up documentation (in the
     database; in a repository is the browser's). In Customer Service (CustomerService/Knowledge mounts it beside Knowledge) the
     spaces listed are those of the organization's knowledge sources (impl-customer-service P12). -->
+<!-- hemp: mr-boss:outline/KnowledgePages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Knowledge" default-menu-include="false">
 
@@ -137,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="KnowledgeTuiProject" condition="projectMode"><widgets>
             <label type="p" text="${projectNote}" style="m-muted" condition="projectNote"/>
             <section name="KnowledgeTuiSetup" condition="canSetupDocs"><widgets>
+                <!-- hemp: mr-boss:outline/KnowledgePages#eklnk -->
                 <form-single name="KnowledgeTuiSetupForm" transition="setupProjectDocs">
                     <field name="submitButton"><default-field title="Set up documentation"><submit/></default-field></field>
                 </form-single>
@@ -144,6 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
             <section name="KnowledgeTuiLinked" condition="linkedList.length"><widgets>
                 <container-box><box-header title="Linked pages"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/KnowledgePages#eklnk -->
                     <form-list name="KnowledgeTuiLinkedPages" list="linkedList" skip-form="true" paginate="false">
                         <field name="title"><default-field title="Page">
                             <link url="${knowledgeUrl}" link-type="anchor" text="${title}" parameter-map="{wikiSpaceId:linkSpaceId, pagePath:linkPath, wikiPageId:''}"/></default-field></field>
@@ -154,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
         <section name="KnowledgeTuiSpacesBox" condition="!projectMode || spaceList.length"><widgets>
         <container-box><box-header title="Spaces"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/KnowledgePages#efotd -->
             <form-list name="KnowledgeTuiSpaces" list="spaceList" skip-form="true" paginate="false">
                 <field name="description"><default-field title="Space">
                     <link url="${knowledgeUrl}" link-type="anchor" text="${description}" parameter-map="{wikiSpaceId:spaceId, pagePath:'', wikiPageId:''}"/></default-field></field>
@@ -179,6 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
             </fail-widgets></section>
             <section name="KnowledgeTuiChildPages" condition="childList &amp;&amp; childList.length &gt; 0"><widgets>
             <container-box><box-header title="Pages under it"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/KnowledgePages#efotd -->
                 <form-list name="KnowledgeTuiChildren" list="childList" skip-form="true" paginate="false">
                     <field name="name"><default-field title="Page">
                         <link url="${knowledgeUrl}" link-type="anchor" text="${name}" parameter-map="{wikiSpaceId:childSpaceId, pagePath:childPath, wikiPageId:''}"/></default-field></field>

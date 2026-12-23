@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Time entries" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Every entry the user may see: their own, those on projects they manage and those of people they
+        manage.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/TimeEntries.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/TeamTimesheet.xml"/>
+    <section id="s82hv" title="Time entries">
+        <element id="eryyd" kind="table" label="Time entries">
+            <shows>day, person, work item, hours, whether it is billable, its invoice and how far its week is; rates
+                and amounts only for those who manage money</shows>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a157c"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries.xml#TimeEntryList"/>
+        </element>
+        <element id="ebrud" kind="form" label="Move, Work type, Billable, Not billable, Delete">
+            <response>each is changed on its own; one that is invoiced, still runs or is in a week that was sent is
+                not, except whether it is billable, which who manages money can still change</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a157c"/>
+            <link type="designs" ref="story/FollowProjects#aie5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries.xml#BulkMove"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries.xml#BulkWorkType"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries.xml#BulkBillable"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries.xml#BulkNotBillable"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries.xml#BulkRates"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries.xml#BulkDelete"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries.xml#bulkAction:any"/>
+        </element>
+        <element id="e6xqg" kind="form" label="Log time, Edit">
+            <shows>why an entry can no longer be changed</shows>
+            <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a157c"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#EntryForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#saveEntry:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#deleteEntry:any"/>
+        </element>
+        <element id="egeb5" kind="form" label="Rates">
+            <interaction>a rate set by hand, or the rates looked up again</interaction>
+            <response>for those who manage money; what an employee is paid for an hour is seen only by
+                payroll</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a157c"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#al7yc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#RatesForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries/EditEntry.xml#saveRates:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimeEntries.xml#updateRates:any"/>
+        </element>
+        <element id="e5saq" kind="label" label="Time on the project">
+            <shows>in a project, its hours by person, by work item against the estimate and by kind of work</shows>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
+        </element>
+        <element id="ef0b3" kind="link" label="Print">
+            <shows>the entries found as the sheet of a team, with lines to sign</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+        </element>
+    </section>
+</screen-outline>

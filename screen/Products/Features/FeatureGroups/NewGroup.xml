@@ -12,7 +12,9 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/FeatureGroups -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="New feature group" default-menu-include="false">
+    <!-- hemp: mr-boss:outline/FeatureGroups#e1un4 -->
     <transition name="create">
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#FeatureGroup" in-map="Object.assign({},context,{createOnly:true})" out-map="created"/>
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Create feature group"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/FeatureGroups#e1un4 -->
                         <form-single name="NewFeatureGroup" transition="create" map="newMaster">
                             <field name="productFeatureGroupId">
                                 <default-field title="ID" tooltip="Leave empty to have one generated">

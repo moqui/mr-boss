@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Operations of the suite" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For those who read the state of the instance, those who look after its operations, and the
+        administrator of Admin. Who only reads finds the checks, but not the jobs; topics are also for those who look
+        after settings.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Operations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Operations/Health.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Operations/ExtendedChecks.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Operations/Monitoring.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Operations/JobDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Operations/Topics.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Operations/TopicDetail.xml"/>
+    <section id="s60wg" title="Operations of the suite">
+        <element id="ees9e" kind="table" label="Health">
+            <shows>the checks of all apps, for the whole instance or for one organization the user administers</shows>
+            <interaction>on to where it is put right; or, by who may, fresh data asked for with a reason</interaction>
+            <link type="designs" ref="tools:story/KeepOperating#a4cik"/>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="target" ref="tools:outline/SystemHome"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Operations/Health.xml#ReadinessFind"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Operations/Health.xml#requestRefresh:any"/>
+        </element>
+        <element id="e639w" kind="button" label="Run extended checks">
+            <shows>the checks that take longer</shows>
+            <link type="designs" ref="tools:story/KeepOperating#a4cik"/>
+        </element>
+        <element id="el1p2" kind="link" label="Jobs, Job runs">
+            <shows>also the jobs that belong to an app, such as making maintenance work that is due</shows>
+            <response>changed only by those who look after operations, and as far as the owner of the job
+                allows</response>
+            <link type="designs" ref="tools:story/KeepOperating#ajy1y"/>
+            <link type="designs" ref="tools:story/KeepOperating#ag5sw"/>
+            <link type="designs" ref="tools:story/KeepOperating#alela"/>
+            <link type="target" ref="tools:outline/JobsAndTopics"/>
+        </element>
+        <element id="ebddb" kind="link" label="Notification topics">
+            <response>how a topic reaches people by default is changed by those who look after settings, who is
+                subscribed by those who look after operations</response>
+            <link type="designs" ref="tools:story/KeepOperating#a7yty"/>
+            <link type="target" ref="tools:outline/JobsAndTopics"/>
+        </element>
+        <element id="eetol" kind="table" label="Monitoring">
+            <shows>the monitoring tools the user may open, what reports to them, and incidents that are open; a role
+                in Admin alone opens none of them</shows>
+            <link type="designs" ref="tools:story/WatchServers#a965w"/>
+            <link type="target" ref="tools:outline/MonitorOverview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Operations/Monitoring.xml#MonitoringDestinations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Operations/Monitoring.xml#TelemetrySources"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Operations/Monitoring.xml#OpenIncidents"/>
+        </element>
+        <element id="evxaq" kind="link" label="Support summary">
+            <link type="designs" ref="tools:story/KeepOperating#auj8z"/>
+            <link type="target" ref="tools:outline/SystemHome"/>
+        </element>
+    </section>
+</screen-outline>

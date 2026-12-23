@@ -18,12 +18,14 @@ along with this software (see the LICENSE.md file). If not, see
     default and assignee, with its dates (Mantle's find#CountSchedules). A manager adds a row, changes one (the row in effect
     ends where the change starts) or ends one, each with a reason (store#CountSchedule after check#Record of the facility
     with policyManage); Counts' Due list reads them. -->
+<!-- hemp: mr-boss:outline/StockPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Count schedule" default-menu-index="5">
     <parameter name="includeHistory"/>
     <transition-include name="countChoices" location="component://mr-boss/template/WarehouseCountParts.xml"/>
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
+    <!-- hemp: mr-boss:outline/StockPolicies#ei59c -->
     <transition name="storeCountSchedule">
         <actions>
             <if condition="facilityId">
@@ -69,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddCountScheduleDialog" disable-condition="!canManage"
                                 disable-message="Needs warehouse settings access, which an administrator can grant." type="primary"
                                 button-text="Add schedule" icon="sym_o_add" title="Add a count schedule" width="760">
+                            <!-- hemp: mr-boss:outline/StockPolicies#ei59c -->
                             <form-single name="AddCountSchedule" transition="storeCountSchedule" map="newParams">
                                 <field name="facilityId">
                                     <default-field>
@@ -215,6 +218,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No count schedule yet: locations and products come due only by request. Add one to count
                                 a location type every few days, the facility once a year, or a bin when it reaches zero."
                                 type="p" style="q-pa-sm" condition="!scheduleRows.length"/>
+                        <!-- hemp: mr-boss:outline/StockPolicies#ei59c -->
                         <form-list name="CountScheduleList" list="scheduleRows" skip-form="true" paginate="false">
                             <field name="dueText">
                                 <default-field title="Comes due">
@@ -255,6 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EndCountSchedule_${countScheduleId}" condition="canManage"
                                             button-text="End" title="End this count schedule" width="480">
+                                        <!-- hemp: mr-boss:outline/StockPolicies#ei59c -->
                                         <form-single name="EndCountSchedule" transition="storeCountSchedule"
                                                 map="{countScheduleId:countScheduleId, facilityId:facilityId,
                                                     organizationPartyId:organizationPartyId, endNow:'Y'}">

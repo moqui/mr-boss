@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     self-service; Mantle checks who rosters whom again: PEOPLE_ROSTER_EDIT beside the manager's line or HR's employer (the user's
     call, impl-people §4, Nov 12, 2026), so without it every lane is read only and Add shift, the dialog's Save and Publish are not
     offered (they follow the roster's canRoster). -->
+<!-- hemp: mr-boss:outline/ShiftRoster -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Shift roster" default-menu-index="12" menu-image="sym_o_view_timeline" menu-image-type="icon"
         render-modes="vue,qvue,qvt,html,tui" server-static="vue,qvue">
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="days"/>
 
     <!-- what is drawn (the timeline's resource contract, Timeline.qvue's header): the people as lanes, their shifts as bars -->
+    <!-- hemp: mr-boss:outline/ShiftRoster#ewn99 -->
     <transition name="schedule" method="get" read-only="true">
         <actions><script><![CDATA[
             const t = (text) => ec.l10n.localize(text)
@@ -106,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the Shift dialog: a preview (nothing written), then Save shift (a new draft or the change) or Remove shift -->
+    <!-- hemp: mr-boss:outline/ShiftRoster#ewn99 -->
     <transition name="moveShift">
         <actions><script><![CDATA[
             const value = (name) => { const found = ec.context.get(name); return found == null || found === '' ? null : String(found) }
@@ -129,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- Publish: the drafts of these days, each worker told of theirs; a shift now refused is named and left a draft -->
+    <!-- hemp: mr-boss:outline/ShiftRoster#ee5bu -->
     <transition name="publishShifts">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.humanres.ScheduleServices.publish#Shifts').requireNewTransaction(true).parameters({

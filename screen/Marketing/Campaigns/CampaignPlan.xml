@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     details only with the reader's own Accounting permission), its links and its requests and decisions made by then, with
     self-approvals marked and those a later change ended. Printed from CampaignDetail's More menu as html-print
     (renderMode=html-print); printing changes nothing. -->
+<!-- hemp: mr-boss:outline/CampaignRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Campaign plan" default-menu-include="false">
     <parameter name="marketingCampaignId" required="true"/>
@@ -48,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Budget ${costSummary.budgetText || 'not set'} · expected spend ${campaign.estimatedText || 'not set'} · actual ${costSummary.actualText || '0'}"
                         type="p"/>
                 <label text="Responsible" type="h6"/>
+                <!-- hemp: mr-boss:outline/CampaignRecord#ef0b2 -->
                 <form-list name="PlanParties" list="partyList" skip-form="true" paginate="false">
                     <field name="partyName"><default-field title="Who"><display/></default-field></field>
                     <field name="roleText"><default-field title="Role"><display/></default-field></field>
@@ -61,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="No costs recorded by then." type="p" condition="!costList.length"/>
                 <section name="PlanCostsSection" condition="costList.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/CampaignRecord#ef0b2 -->
                         <form-list name="PlanCosts" list="costList" skip-form="true" paginate="false">
                             <field name="costDateText"><default-field title="Date"><display/></default-field></field>
                             <field name="sourceText"><default-field title="Source"><display/></default-field></field>
@@ -77,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Links" type="h6" condition="associationList.length"/>
                 <section name="PlanLinksSection" condition="associationList.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/CampaignRecord#ef0b2 -->
                         <form-list name="PlanLinks" list="associationList" skip-form="true" paginate="false">
                             <field name="kindText"><default-field title="Kind"><display/></default-field></field>
                             <field name="label"><default-field title="Name"><display/></default-field></field>
@@ -92,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="No approval asked by then." type="p" condition="!decisionList.length"/>
                 <section name="PlanDecisionsSection" condition="decisionList.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/CampaignRecord#ef0b2 -->
                         <form-list name="PlanDecisions" list="decisionList" skip-form="true" paginate="false">
                             <field name="decisionDateText"><default-field title="When"><display/></default-field></field>
                             <field name="decisionText"><default-field title="Decision"><display/></default-field></field>

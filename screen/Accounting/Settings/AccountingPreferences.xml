@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     with its conflict preview (mantle.ledger.SetupServices.clone#Preferences). A change to the basis of posted history is
     refused. The controls are the organization's dated AccountingPolicy, a save publishing a successor from now (R42); the
     order confirmations and shipment invoices are Sales defaults and the kit cost Warehouse's operation policy. -->
+<!-- hemp: mr-boss:outline/AccountingSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Preferences"
         default-menu-index="2"
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="sourceOrganizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/AccountingSettings#exhd2 -->
     <transition name="save">
         <actions>
             <service-call name="mantle.ledger.SetupServices.store#Preferences"
@@ -34,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/AccountingSettings#ev48f -->
     <transition name="clone">
         <actions>
             <service-call name="mantle.ledger.SetupServices.clone#Preferences"
@@ -43,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/AccountingSettings#ev48f -->
     <transition name="applyClone">
         <actions>
             <service-call name="mantle.ledger.SetupServices.clone#Preferences"
@@ -71,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="OrganizationPicker" location="component://mr-boss/template/AccountingParts.xml"/>
         <section name="Preferences" condition="organizationPartyId">
             <widgets>
+                <!-- hemp: mr-boss:outline/AccountingSettings#exhd2 -->
                 <form-single name="Preferences" transition="save" map="settings">
                     <field name="organizationPartyId" from="organizationPartyId">
                         <default-field>
@@ -339,6 +344,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body>
                 </container-box>
                 <label text="Copy from another organization" type="h6"/>
+                <!-- hemp: mr-boss:outline/AccountingSettings#ev48f -->
                 <form-single name="ClonePreferences" transition="clone">
                     <field name="organizationPartyId" from="organizationPartyId">
                         <default-field>
@@ -374,6 +380,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="${cloneConflicts.length ? cloneConflicts.length
                                         + ' existing entries stay as they are' : 'Nothing here conflicts'}"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/AccountingSettings#ev48f -->
                                 <form-list name="CloneConflicts" list="cloneConflicts" skip-form="true" paginate="false">
                                     <field name="kind">
                                         <default-field title="Kind">
@@ -394,6 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </column>
                                     </columns>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/AccountingSettings#ev48f -->
                                 <form-single name="ApplyClone" transition="applyClone">
                                     <field name="organizationPartyId" from="organizationPartyId">
                                         <default-field>

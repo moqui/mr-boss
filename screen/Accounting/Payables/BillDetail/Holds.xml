@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- BillDetail's Holds tab (design-accounting §5 Holds): every hold of the bill, newest first, with its reason, who placed
     it and when, a release asked for and who released it and why. Release (release#InvoiceHold) is offered to an approver
     who did not place the hold; Ask for release (request#HoldRelease, which notifies the approvers) to AP. -->
+<!-- hemp: mr-boss:outline/SupplierBill -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Holds"
@@ -22,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="recordId"/>
     <parameter name="invoiceId"/>
+    <!-- hemp: mr-boss:outline/SupplierBill#ey9ye -->
     <transition name="releaseHold">
         <actions>
             <service-call name="mantle.account.InvoiceServices.release#InvoiceHold" in-map="context"/>
@@ -30,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierBill#ey9ye -->
     <transition name="requestRelease">
         <actions>
             <service-call name="mantle.account.InvoiceServices.request#HoldRelease" in-map="context"/>
@@ -54,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Holds"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierBill#ey9ye -->
                 <form-list name="BillHolds" list="holdRows" skip-form="true" paginate="false">
                     <field name="reasonText">
                         <default-field title="Hold">

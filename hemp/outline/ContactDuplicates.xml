@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Duplicate contacts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For those who look after the directory. A contact only one user sees is never compared.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts/Duplicates.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts/Compare.xml"/>
+    <section id="s0nqt" title="Duplicate contacts">
+        <element id="eywkn" kind="button" label="Run the scan">
+            <response>the directory is searched for contacts with the same email, phone, name, address or
+                number</response>
+            <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Duplicates.xml#runScan:any"/>
+        </element>
+        <element id="emq55" kind="table" label="Possible duplicates">
+            <shows>each pair with what they have in common and how much speaks for it, grouped by the reason</shows>
+            <interaction>narrowed by reason, book or score</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Duplicates.xml#DuplicateFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Duplicates.xml#DuplicatePairs"/>
+        </element>
+        <element id="e6q8i" kind="button" label="Not a duplicate">
+            <response>the pair is not proposed again</response>
+            <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Duplicates.xml#notDuplicate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Compare.xml#notDuplicate:any"/>
+        </element>
+        <element id="ewq4j" kind="table" label="Side by side">
+            <shows>both contacts field by field</shows>
+            <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Compare.xml#CompareRows"/>
+        </element>
+        <element id="e1p5c" kind="form" label="Merge">
+            <interaction>which contact is kept, and for each field both have, whose value</interaction>
+            <response>the kept contact has the addresses, relationships, tasks, requests and messages of both; the
+                other is disabled and leads to it; it is not taken apart again</response>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a3pd4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/Compare.xml#MergeForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/Compare.xml#mergeContacts:any"/>
+        </element>
+    </section>
+</screen-outline>

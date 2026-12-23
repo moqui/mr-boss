@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     approver), the user's upcoming bookings of it with Cancel, and its week in Rooms and equipment
     (service/ironstone/commons/ScheduleServices.xml get#ResourceDetail). Its record, approvers and blackout windows are Maintenance's;
     "Open in Maintenance" shows for a user who has it. Anything else is "not available". -->
+<!-- hemp: mr-boss:outline/RoomsAndEquipment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Resource" default-menu-include="false">
 
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="resourceId" required="true"/>
 
     <transition name="schedules"><default-response url=".."/></transition>
+    <!-- hemp: mr-boss:outline/RoomsAndEquipment#ehsb9 -->
     <transition name="book">
         <actions>
             <service-call name="ironstone.commons.ScheduleServices.book#ResourceSlot" out-map="bookOut" in-map="{resourceType:resourceType, resourceId:resourceId,
@@ -35,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="resourceType"/><parameter name="resourceId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RoomsAndEquipment#emdju -->
     <transition name="cancelBooking">
         <actions>
             <service-call name="ironstone.commons.ScheduleServices.cancel#MyBooking" out-map="cancelOut" in-map="{workEffortId:workEffortId, resourceType:resourceType, resourceId:resourceId, workEffortAssetAssignId:workEffortAssetAssignId}"/>
@@ -92,12 +95,14 @@ along with this software (see the LICENSE.md file). If not, see
                 <row-col md="6">
                     <container-box><box-header title="About"/><box-body>
                         <label type="p" text="${resource.description}" style="text-body2" condition="resource.description"/>
+                        <!-- hemp: mr-boss:outline/RoomsAndEquipment#ex4hl -->
                         <form-list name="ResourceFacts" list="factList" skip-form="true" skip-header="true" paginate="false">
                             <field name="label"><default-field><label text="${label}" type="span" style="m-muted"/></default-field></field>
                             <field name="value"><default-field><label text="${value}" type="span"/></default-field></field>
                         </form-list>
                     </box-body></container-box>
                     <container-box><box-header title="My bookings of it"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/RoomsAndEquipment#emdju -->
                         <form-list name="MyBookings" list="myBookingList" skip-form="true" skip-header="true" paginate="false">
                             <field name="title"><default-field><link url="${url}" url-type="plain" text="${title}"/></default-field></field>
                             <field name="whenText"><default-field><label text="${whenText}" type="span" style="text-no-wrap"/></default-field></field>
@@ -117,6 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <row-col md="6">
                     <container-box><box-header title="Book it"/><box-body>
                         <label type="p" text="${resource.policyText}" style="text-body2 ${resource.requiresApproval ? 'text-warning' : 'm-muted'}"/>
+                        <!-- hemp: mr-boss:outline/RoomsAndEquipment#ehsb9 -->
                         <form-single name="ResourceBook" transition="book" map="bookFields" focus-field="purpose">
                             <field name="resourceType"><default-field><hidden/></default-field></field>
                             <field name="resourceId"><default-field><hidden/></default-field></field>

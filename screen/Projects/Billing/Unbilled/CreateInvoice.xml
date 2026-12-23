@@ -18,11 +18,13 @@ along with this software (see the LICENSE.md file). If not, see
     open drafts of the project to add to, the grouping of the lines
     (per entry, per worker, one line; the project's own setting by default), the payment terms and the invoice date. The invoice made,
     InvoiceDetail opens on it. -->
+<!-- hemp: mr-boss:outline/UnbilledWork -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Create invoice" default-menu-include="false">
 
     <parameter name="workEffortId" required="true"/>
 
+    <!-- hemp: mr-boss:outline/UnbilledWork#e65vf -->
     <transition name="createInvoice">
         <actions>
             <service-call name="mantle.work.ProjectBillingServices.create#ProjectInvoice" out-map="createOut" in-map="{workEffortId:workEffortId, invoiceId:(addToInvoiceId || null),
@@ -66,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" text="${missingRates} entries have no client rate and cannot be invoiced: add a rate (Billing, Rates), then Update rates on the project's Time tab."
                     style="text-caption text-warning q-mb-xs" condition="missingRates"/>
             <label type="p" text="${draft.cannotReason}" style="text-warning" condition="!entryOptions.length &amp;&amp; !milestoneOptions.length"/>
+            <!-- hemp: mr-boss:outline/UnbilledWork#e65vf -->
             <form-single name="CreateProjectInvoice" transition="createInvoice" map="invoiceValue">
                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                 <field name="timeEntryIds"><conditional-field condition="entryOptions.length" title="Approved time to invoice">

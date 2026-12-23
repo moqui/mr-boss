@@ -17,9 +17,11 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.request.RequestServices.create#PurchaseRequest); it opens the draft in RequestDetail to add its lines and submit it.
     For the groups that file requests (BOSS_PUR_NEW_REQUEST: the requester, the buyer and the administrator), at the root and
     out of the menu, as NewPurchaseOrder. -->
+<!-- hemp: mr-boss:outline/PurchaseRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="New purchase request" default-menu-include="false" server-static="qvt">
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PurchaseRequests#ee3zz -->
     <transition name="createRequest">
         <actions>
             <service-call name="mantle.request.RequestServices.create#PurchaseRequest" out-map="created"
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="New purchase request" type="h5"/>
         <label text="A draft of what you need; add its lines on the request, then submit it for approval." type="p"
                 style="text-caption m-muted"/>
+        <!-- hemp: mr-boss:outline/PurchaseRequests#ee3zz -->
         <form-single name="QuickPurchaseRequest" transition="createRequest" map="draftValue">
             <field name="organizationPartyId">
                 <default-field title="Buying organization">

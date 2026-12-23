@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     line's own bin wins, F18; edit#ShipmentLoadMember sets the right one), carrier, due day, quantities and readiness, Add
     order or shipment and Take off (validated: nothing picked); LoadPeople (pickers and supervisors, WorkEffortParty) and
     LoadEquipment (carts and equipment of the facility, WorkEffortAssetAssign) through store#ShipmentLoadAssignment. -->
+<!-- hemp: mr-boss:outline/Picklists -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Picklist" default-menu-include="false">
     <parameter name="workEffortId" required="true"/>
@@ -72,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{workEffortId:workEffortId}"/>
                         <container-dialog id="EditPicklistDialog" condition="canEdit" button-text="Edit" icon="sym_o_edit"
                                 title="Edit picklist" width="560">
+                            <!-- hemp: mr-boss:outline/Picklists#evp7u -->
                             <form-single name="EditPicklist" transition="storeLoad"
                                     map="{workEffortId:workEffortId, workEffortName:load.workEffortName,
                                         estimatedStartDate:load.estimatedStartDate,
@@ -95,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     short."/>
                             <label type="p" style="text-negative" condition="outstandingText"
                                     text="Not picked yet, and taken off the picklist when it completes: ${outstandingText}"/>
+                            <!-- hemp: mr-boss:outline/Picklists#ebwcf -->
                             <form-single name="CompletePicklist" transition="finishPick"
                                     map="{workEffortId:workEffortId, operationKey:finishKey}">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -130,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddToPicklistDialog" condition="canEdit" button-text="Add" icon="sym_o_add"
                                 title="Add an order or a shipment" width="560">
+                            <!-- hemp: mr-boss:outline/Picklists#eokqp -->
                             <form-single name="AddOrderToPicklist" transition="editMember"
                                     map="{workEffortId:workEffortId, memberAction:'addOrder', orderPartSeqId:'01'}">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -141,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <default-field title="Bin"><text-line size="4" input-type="number"/></default-field></field>
                                 <field name="submit"><default-field title=""><submit text="Add order"/></default-field></field>
                             </form-single>
+                            <!-- hemp: mr-boss:outline/Picklists#eokqp -->
                             <form-single name="AddShipmentToPicklist" transition="editMember"
                                     map="{workEffortId:workEffortId, memberAction:'addShipment'}">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -154,6 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Picklists#eokqp -->
                         <form-list name="LoadShipments" list="shipmentRows" skip-form="true" paginate="false">
                             <field name="shipmentId">
                                 <default-field title="Shipment">
@@ -186,6 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="BinDialog" button-text="Bin" icon="sym_o_inventory_2"
                                             title="Staging bin of ${shipmentId}" width="420">
+                                        <!-- hemp: mr-boss:outline/Picklists#eokqp -->
                                         <form-single name="SetBin" transition="editMember"
                                                 map="{workEffortId:workEffortId, memberAction:'bin', shipmentId:shipmentId,
                                                     binLocationNumber:bin}">
@@ -224,6 +231,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="AssignPersonDialog" condition="canEdit" button-text="Assign"
                                         icon="sym_o_person_add"
                                         title="Assign a person" width="480">
+                                    <!-- hemp: mr-boss:outline/Picklists#eocjb -->
                                     <form-single name="AssignPerson" transition="storeAssignment"
                                             map="{workEffortId:workEffortId, assignmentKind:'party', roleTypeId:'Worker'}">
                                         <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -249,6 +257,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/Picklists#eocjb -->
                                 <form-list name="LoadPeople" list="peopleRows" skip-form="true" paginate="false">
                                     <field name="partyName"><default-field title="Person"><display/></default-field></field>
                                     <field name="roleText"><default-field title="Role"><display/></default-field></field>
@@ -276,6 +285,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="AssignEquipmentDialog" condition="canEdit" button-text="Assign"
                                         icon="sym_o_forklift" title="Assign equipment" width="480">
+                                    <!-- hemp: mr-boss:outline/Picklists#eocjb -->
                                     <form-single name="AssignEquipment" transition="storeAssignment"
                                             map="{workEffortId:workEffortId, assignmentKind:'equipment'}">
                                         <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -295,6 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/Picklists#eocjb -->
                                 <form-list name="LoadEquipment" list="equipmentRows" skip-form="true" paginate="false">
                                     <field name="assetName">
                                         <default-field title="Equipment">

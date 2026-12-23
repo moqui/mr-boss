@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.work.ProductionReportServices.get#ProductionMaterialReport): required, issued, returned, net, good, held and
     remaining quantity, lots, facilities and lineage (LineRows), with totals per role and unit. The export holds the
     parameters and columns. Every Manufacturing reader reads it. -->
+<!-- hemp: mr-boss:outline/ProductionReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Materials" default-menu-index="3">
     <parameter name="organizationPartyId"/>
@@ -65,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p" style="text-caption m-muted q-mb-none"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/ProductionReports#etyoq -->
         <form-single name="MaterialFind" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization" tooltip="Every organization of yours when empty">
@@ -138,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No totals." type="p" style="q-pa-md m-muted"
                                 condition="!totalRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#etyoq -->
                         <form-list name="MaterialTotals" list="totalRows" skip-form="true" paginate="false">
                             <field name="roleText">
                                 <default-field title="Role">
@@ -206,6 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No material issued or output received in this period." type="p" style="q-pa-md m-muted"
                                 condition="!lineRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#etyoq -->
                         <form-list name="LineRows" list="lineRows" skip-form="true" paginate="true"
                                 select-columns="true" show-csv-button="true" show-xlsx-button="true">
                             <field name="workEffortId">

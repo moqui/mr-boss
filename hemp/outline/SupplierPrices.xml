@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Supplier prices" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What suppliers charge an organization, side by side. Warehouse and Manufacturing do not show it,
+        and Purchasing only to who may read supplier prices.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/SupplierPrices.xml"/>
+    <section id="sm60d" title="Supplier prices">
+        <element id="e5rsu" kind="form" label="Supplier offers">
+            <interaction>buying organization, supplier, product or the supplier's number for it, and a day</interaction>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#SupplierPriceFind"/>
+        </element>
+        <element id="efle1" kind="table" label="Comparable supplier prices">
+            <shows>each offer with the supplier's number and name for the product, price, least quantity, lead time,
+                dates and how much it is preferred; packs beside single units</shows>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a1bhx"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#SupplierOffers"/>
+        </element>
+        <element id="encsq" kind="form" label="New supplier offer">
+            <interaction>product or pack, supplier, price and its dates, least quantity and steps, lead time, and
+                the supplier's own number</interaction>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#NewSupplierOffer"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#store:any"/>
+            <field id="f6a73" label="Preference">
+                <link type="maps" artifact="field:mantle.product.ProductPrice.preferredOrderEnumId"/>
+            </field>
+            <field id="fn14e" label="Supplier item code">
+                <link type="maps" artifact="field:mantle.product.ProductPrice.otherPartyItemId"/>
+            </field>
+        </element>
+        <element id="esse1" kind="form" label="Schedule, Correct, End">
+            <response>a new offer follows the present one from its date; only an offer that no order has used is
+                corrected in place</response>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#ScheduleOffer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#CorrectOffer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#EndOffer"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#replace:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#expire:any"/>
+        </element>
+        <element id="e0n78" kind="button" label="Review supplier price changes">
+            <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
+            <link type="target" ref="outline/BulkPrices"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplierPrices.xml#SupplierBulkSelection"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplierPrices.xml#bulk:any"/>
+        </element>
+    </section>
+</screen-outline>

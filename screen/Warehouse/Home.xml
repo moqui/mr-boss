@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     ironstone.warehouse.AccessServices.resolve#Scan over get#ScannedIdGeneral, then looked up through get#ScannedRecord; it
     reads only). Record links of kinds whose Warehouse screen is
     not built yet open the lookup of the record (lookupType and lookupId). -->
+<!-- hemp: mr-boss:outline/WarehouseHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
     <parameter name="scanText"/>
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/WarehouseParts.xml"/>
     <transition-include name="selectFacility" location="component://mr-boss/template/WarehouseParts.xml"/>
     <!-- a scan resolved to one of the user's records (resolve#Scan) is looked up as that kind -->
+    <!-- hemp: mr-boss:outline/WarehouseHome#eju4w -->
     <transition name="lookup">
         <actions>
             <set field="lookupId" from="scanText"/>
@@ -103,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Operation queues${warehouse.facilityName ? ' at ' + warehouse.facilityName : ''}"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/WarehouseHome#ern7o -->
                 <form-list name="QueueRows" list="queueRows" skip-form="true" paginate="false">
                     <field name="title">
                         <default-field title="Operation">
@@ -149,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-header title="Your work"/>
             <box-body>
                 <label text="Nothing is assigned to you." type="p" condition="!workRows.length"/>
+                <!-- hemp: mr-boss:outline/WarehouseHome#eo60z -->
                 <form-list name="WorkRows" list="workRows" skip-form="true" paginate="false">
                     <field name="title">
                         <default-field title="Document">
@@ -185,6 +189,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Scan or look up"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/WarehouseHome#eju4w -->
                 <form-single name="ScanOrPack" transition="lookup">
                     <field name="scanText">
                         <default-field title="Code"

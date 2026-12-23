@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     operating, investing and financing activities, from mantle.ledger.LedgerReportServices.run#CashFlowStatement, comparing
     another period of the organization when one is chosen. Each account opens the general ledger with the report's
     organization, period and currency. The rows are template/AccountingReports.xml's StatementReport. -->
+<!-- hemp: mr-boss:outline/FinancialStatements -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Cash flow"
         default-menu-index="7"

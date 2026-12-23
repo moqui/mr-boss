@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Project Manager, Worker and Customer keep sight of the work in many projects"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Planning, carrying out and billing a project are told in Mantle's story Run projects. This is the
+        view over the work, and over many projects at once.</description>
+    <activity id="ah06k" actors="mr-mantle:ProjectManager mr-mantle:Worker">
+        <action>look at the same work as a list, a board, a tree, a calendar or along the days</action>
+    </activity>
+    <activity id="aie5p" actors="mr-mantle:ProjectManager">
+        <condition>If many tasks, requests or entries need the same</condition>
+        <action>changes them together, and sees which could not be</action>
+    </activity>
+    <activity id="adot4" actors="mr-mantle:ProjectManager">
+        <condition>If a task moves to another day</condition>
+        <action>has the tasks that wait for it move with it</action>
+    </activity>
+    <activity id="ayp8w" actors="mr-mantle:ProjectManager mr-mantle:Executive">
+        <action>see which projects are at risk, and look at those first</action>
+    </activity>
+    <activity id="av9o1" actors="mr-mantle:ProjectManager mr-mantle:Manager">
+        <action>see who has more work than hours in a week, and who has time left</action>
+    </activity>
+    <activity id="ay1gr" actors="mr-mantle:ProjectManager">
+        <condition>If an amount looks wrong</condition>
+        <action>looks up which rate applies to a person's time, and why</action>
+    </activity>
+    <activity id="a23ou" actors="mr-mantle:ProjectManager">
+        <condition>If projects of the same kind come again</condition>
+        <action>keeps one as the template for the next</action>
+    </activity>
+    <break/>
+    <activity id="a4qsd" actors="mr-mantle:ProjectManager">
+        <condition>If the customer is to follow the project</condition>
+        <action>decides what of it they see</action>
+    </activity>
+    <activity id="aed3j" actors="mr-mantle:Customer">
+        <condition>If the project is shared with them</condition>
+        <action>sees how it stands, what they are asked for and what is due</action>
+    </activity>
+</process-story>

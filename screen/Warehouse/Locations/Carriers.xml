@@ -19,11 +19,13 @@ along with this software (see the LICENSE.md file). If not, see
     marked test when the gateway is. Carriers is the one editor of the methods and the bindings, through
     mantle.shipment.carrier.CarrierSetupServices (SHIPPING_CARRIER_EDIT); a method with no gateway uses the local rules and
     the manual tracking of Ship. -->
+<!-- hemp: mr-boss:outline/PackingAndCarriers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Carriers" default-menu-index="5">
     <parameter name="testShipmentId"/>
     <parameter name="testGatewayId"/>
+    <!-- hemp: mr-boss:outline/PackingAndCarriers#ej6xe -->
     <transition name="storeCarrierMethod">
         <actions>
             <service-call name="mantle.shipment.carrier.CarrierSetupServices.store#CarrierShipmentMethod" out-map="stored"
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PackingAndCarriers#ei3go -->
     <transition name="storeGatewayCarrier">
         <actions>
             <service-call name="mantle.shipment.carrier.CarrierSetupServices.store#ShippingGatewayCarrier" out-map="stored"
@@ -98,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="AddMethodDialog" button-text="Add method" icon="sym_o_add" title="Add a carrier method"
                         width="560" disable-condition="!canEdit"
                         disable-message="Needs the Warehouse administrator role, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/PackingAndCarriers#ej6xe -->
                     <form-single name="AddMethod" transition="storeCarrierMethod">
                         <field name="carrierPartyId">
                             <default-field title="Carrier">
@@ -137,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </box-toolbar>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/PackingAndCarriers#ej6xe -->
                 <form-list name="CarrierMethods" list="methodRows" skip-form="true" paginate="false">
                     <field name="carrierName">
                         <default-field title="Carrier">
@@ -166,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container style="row q-gutter-xs no-wrap">
                                 <container-dialog id="EditMethod_${carrierPartyId}_${shipmentMethodEnumId}" button-text="Edit"
                                         icon="sym_o_edit" title="Edit ${carrierName} ${methodText}" width="520">
+                                    <!-- hemp: mr-boss:outline/PackingAndCarriers#ej6xe -->
                                     <form-single name="EditMethod" transition="storeCarrierMethod"
                                             map="{carrierPartyId:carrierPartyId, shipmentMethodEnumId:shipmentMethodEnumId,
                                                 description:description, sequenceNum:sequenceNum,
@@ -203,6 +209,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                     </form-single>
                                 </container-dialog>
+                                <!-- hemp: mr-boss:outline/PackingAndCarriers#ej6xe -->
                                 <form-single name="RemoveMethod" transition="storeCarrierMethod"
                                         map="{carrierPartyId:carrierPartyId, shipmentMethodEnumId:shipmentMethodEnumId,
                                             remove:'Y'}">
@@ -247,6 +254,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Shipping gateways · ${gatewayRows.length}"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/PackingAndCarriers#ei3go -->
                 <form-list name="GatewayBindings" list="gatewayRows" skip-form="true" paginate="false">
                     <field name="description">
                         <default-field title="Gateway">
@@ -291,6 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="BindGatewayDialog" button-text="Bind a carrier" icon="sym_o_add"
                         title="Let a gateway rate and label a carrier" width="520" disable-condition="!canEdit"
                         disable-message="Needs the Warehouse administrator role, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/PackingAndCarriers#ei3go -->
                     <form-single name="BindGateway" transition="storeGatewayCarrier">
                         <field name="shippingGatewayConfigId">
                             <default-field title="Gateway">
@@ -320,6 +329,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </box-toolbar>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/PackingAndCarriers#ei3go -->
                 <form-list name="CarrierBindings" list="bindingRows" skip-form="true" paginate="false">
                     <field name="gatewayText">
                         <default-field title="Gateway">
@@ -341,6 +351,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <ignored/>
                         </conditional-field>
                         <default-field title="">
+                            <!-- hemp: mr-boss:outline/PackingAndCarriers#ei3go -->
                             <form-single name="UnbindGateway" transition="storeGatewayCarrier"
                                     map="{shippingGatewayConfigId:shippingGatewayConfigId, carrierPartyId:carrierPartyId,
                                         remove:'Y'}">
@@ -385,6 +396,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Carrier test"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/PackingAndCarriers#eaavo -->
                         <form-single name="CarrierTestForm" transition="."
                                 map="{testShipmentId:testShipmentId, testGatewayId:testGatewayId}">
                             <field name="testShipmentId">
@@ -412,6 +424,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="text-warning" condition="testErrorText" text="${testErrorText}"/>
                         <label type="p" style="m-muted" condition="testDone &amp;&amp; !testRows.length &amp;&amp; !testErrorText"
                                 text="The gateway gave no rate for this shipment."/>
+                        <!-- hemp: mr-boss:outline/PackingAndCarriers#eaavo -->
                         <form-list name="CarrierTestRates" list="testRows" skip-form="true" paginate="false">
                             <field name="carrierName">
                                 <default-field title="Carrier">

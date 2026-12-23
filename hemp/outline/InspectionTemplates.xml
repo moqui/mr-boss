@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Inspection templates" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is inspected of which products. A receipt of a product with a published template waits for its
+        inspection.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/InspectionTemplates.xml"/>
+    <link type="code" file="template/WarehouseInspectionParts.xml"/>
+    <section id="sx46t" title="Inspection templates">
+        <element id="ezh11" kind="table" label="Templates">
+            <shows>each template with where it is used, the products it is for and its state</shows>
+            <interaction>a draft created for receipts, returns, shipments or production, for a product, a category
+                or all</interaction>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#Templates"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#NewTemplate"/>
+        </element>
+        <element id="er3es" kind="table" label="Characteristics">
+            <interaction>each thing to check: pass or fail, a value with its limits, or an observation; required or
+                not</interaction>
+            <response>a change of a published template counts from now on; inspections begun keep what they started
+                with</response>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#Characteristics"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#AddItem"/>
+            <field id="f0urq" label="Lower limit">
+                <link type="maps" artifact="field:mantle.product.quality.InspectionTemplateItem.lowerLimit"/>
+            </field>
+        </element>
+        <element id="eyfx8" kind="form" label="Edit template">
+            <interaction>how many units are inspected: all, a number or a percentage; for which facility or
+                stage</interaction>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#EditTemplate"/>
+        </element>
+        <element id="ek4aj" kind="button" label="Publish, Retire">
+            <response>a published template applies to what comes from then on; a retired one to nothing new</response>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#PublishTemplate"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#RetireTemplate"/>
+        </element>
+        <element id="eqe5f" kind="table" label="Revision history, As of a date">
+            <shows>what was checked at an earlier date, and each change with its reason</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#Revisions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#TemplateChanges"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/InspectionTemplates.xml#AsOf"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InspectionTemplates.xml#showAsOf:any"/>
+        </element>
+    </section>
+</screen-outline>

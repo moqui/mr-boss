@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     find#OrderChanges, which checks the order-change permissions and the user's organizations): each proposal with its order
     and the order's revision, the kind, the requested lines, the reason, who asked and when, the decision and its approver, a
     hold or conflict and the state, opening OrderChangeDetail. A user without an order-change permission is told so. -->
+<!-- hemp: mr-boss:outline/ServiceOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Changes" default-menu-index="2">
     <parameter name="orderId"/>
@@ -80,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <container-box>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ServiceOrders#ee5jd -->
                         <form-single name="ChangeFind" transition="." map="findValues">
                             <field name="orderId"><default-field title="Order"><text-line size="16"/></default-field></field>
                             <field name="customerPartyId">
@@ -119,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-box>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ServiceOrders#ee5jd -->
                         <form-list name="ChangeList" list="changeList" skip-form="true" paginate="true" select-columns="true">
                             <field name="requestId">
                                 <default-field title="Change">

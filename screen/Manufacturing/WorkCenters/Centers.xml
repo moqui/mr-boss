@@ -19,12 +19,14 @@ along with this software (see the LICENSE.md file). If not, see
     get#WorkCenterLoad, which checks PRODUCTION_VIEW and the organization); a center opens FacilityDetail. New work center, for a resource
     administrator, makes an existing facility a work center or a new line under a plant (mantle.work.RoutingServices
     store#WorkCenter, METHOD_RESOURCES), with its parallel slots (store#WorkCenterCapacity). -->
+<!-- hemp: mr-boss:outline/WorkCenterList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Centers" default-menu-index="1">
     <parameter name="text"/>
     <parameter name="plantId"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
+    <!-- hemp: mr-boss:outline/WorkCenterList#ewnlk -->
     <transition name="createCenter">
         <actions>
             <!-- the facility, else the plant of a new line, is one of the user's -->
@@ -81,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewCenterDialog" button-text="New work center" title="New work center" icon="sym_o_add"
                         width="760" type="primary" disable-condition="!canCreate"
                         disable-message="Needs work center editing access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/WorkCenterList#ewnlk -->
                     <form-single name="NewCenter" transition="createCenter">
                         <field name="facilityId">
                             <default-field title="Facility" tooltip="An existing facility; leave it empty for a new line">
@@ -168,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/WorkCenterList#exi9w -->
         <form-list name="Centers" list="centerList" skip-form="true" paginate="true" header-dialog="true" select-columns="true">
             <field name="text">
                 <header-field title="Name or id">

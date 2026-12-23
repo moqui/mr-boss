@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Users" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The accounts of those who work for the organizations the user administers. Of someone who also
+        works for another organization, only that there is one is told, not which. The area is for those who look after
+        accounts.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Users.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Users/Users.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Users/Sessions.xml"/>
+    <section id="s5h8k" title="Users">
+        <element id="efv7e" kind="table" label="Users">
+            <shows>each with their organizations, whether the account is in use, and the last sign-in</shows>
+            <link type="designs" ref="tools:story/AdministerSignIn#a39uu"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/StaffAccount"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#UserFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#UserList"/>
+        </element>
+        <element id="epbqe" kind="button" label="Invite users">
+            <link type="designs" ref="story/AdministerSuite#a0ecp"/>
+            <link type="target" ref="outline/StaffInvitations"/>
+        </element>
+        <element id="ezuzb" kind="form" label="New staff account">
+            <interaction>name, address, organization and access, for someone who is not to be invited</interaction>
+            <response>the person gets a mail to set a password of their own; the one who creates the account never
+                knows it</response>
+            <link type="designs" ref="tools:story/AdministerSignIn#a39uu"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#NewStaffAccount"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Users.xml#createStaffAccount:any"/>
+        </element>
+        <element id="eed68" kind="form" label="New display account">
+            <interaction>what the screen is called, the organization it shows and its access</interaction>
+            <response>it stands for a screen, not a person: nobody can sign in with it</response>
+            <link type="designs" ref="story/AdministerSuite#axa4b"/>
+            <link type="target" ref="outline/AdminDevices"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#NewDisplayAccount"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Users.xml#createDisplayAccount:any"/>
+        </element>
+        <element id="et5tj" kind="form" label="Disable users">
+            <shows>before anything is done, which of them can be disabled, and why another cannot</shows>
+            <interaction>several accounts and the reason</interaction>
+            <response>each is signed out and their keys are revoked, and what they looked after waits for a new
+                owner; one that is refused is named, and the others are disabled</response>
+            <link type="designs" ref="story/AdministerSuite#ajw7o"/>
+            <link type="designs" ref="story/AdministerSuite#aozvr"/>
+            <link type="target" ref="outline/StaffLeaving"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#BulkDisablePreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#BulkDisableList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#BulkDisableConfirm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Users.xml#bulkDisable:any"/>
+        </element>
+        <element id="etbfl" kind="table" label="Sessions">
+            <shows>where the staff is signed in</shows>
+            <interaction>several signed out at once</interaction>
+            <response>someone who also works for an organization the user does not administer is signed out only by
+                who may administer accounts of all organizations</response>
+            <link type="designs" ref="tools:story/AdministerSignIn#azr0z"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#av4jy"/>
+            <link type="target" ref="tools:outline/SessionsAndVisits"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Sessions.xml#SessionFind"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Sessions.xml#revokeSessions:any"/>
+        </element>
+    </section>
+</screen-outline>

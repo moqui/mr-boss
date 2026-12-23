@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     characteristics as of the run's release, each with its limits and a blank reading per sample, to fill at the station.
     Printed from WorkOrderDetail's Quality tab as html-print (WorkOrderDetail/QualityChecklist, hidden from the menu, so the
     floor reaches it), read through ironstone.manufacturing.QualityServices.get#QualityChecklist; it posts nothing. -->
+<!-- hemp: mr-boss:outline/WorkOrderQuality -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quality checklist" default-menu-include="false">
@@ -44,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
                         ''), gate.stageText + (gate.operationName ? ' at ' + gate.operationName : ''), 'sample ' +
                         gate.sampleText, 'template as of ' + checklist.asOfText, 'printed ' + printedText].join(' · ')}"
                         type="p"/>
+                <!-- hemp: mr-boss:outline/WorkOrderQuality#e0o7j -->
                 <form-list name="ChecklistItems" list="itemRows" skip-form="true" paginate="false">
                     <field name="characteristicName">
                         <default-field title="Characteristic">

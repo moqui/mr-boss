@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Purchase order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>An order to a supplier, as Purchasing shows it on the shared page of orders. Its receipts, bills
+        and returns are in the outlines of those.</description>
+    <link type="code" file="template/PurchasingOrderDetail.xml"/>
+    <link type="code" file="template/PurchasingOrderApprovals.xml"/>
+    <link type="code" file="template/PurchasingOrderReceipts.xml"/>
+    <link type="code" file="template/PurchasingOrderBills.xml"/>
+    <link type="code" file="template/PurchasingOrderReturns.xml"/>
+    <link type="code" file="template/PurchasingOrderAgreements.xml"/>
+    <link type="code" file="template/PurchasingOrderSources.xml"/>
+    <link type="code" file="template/PurchasingOrderDropShip.xml"/>
+    <section id="s8gry" title="Order">
+        <element id="ev0y8" kind="table" label="Lines">
+            <shows>each line with what is ordered, cancelled, received and billed</shows>
+            <interaction>in a draft, lines added with the supplier's price or another; later, a service accepted as
+                done</interaction>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#awzbs"/>
+            <link type="target" ref="outline/OrderRecord"/>
+        </element>
+        <element id="euq60" kind="button" label="Place, Approve, Refuse, Send">
+            <shows>who has to approve it, who did, and for approvers the budget</shows>
+            <response>a placed order waits for its approvers, who are others than those who wrote it, unless the
+                organization allows that; a refused order is ended; when sent, the supplier gets the PDF of this
+                revision by mail and a copy is kept</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a4h2n"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#aou9d"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#a9uj6"/>
+            <field id="fho0q" label="Revision">
+                <description>an approval, a mail and a confirmation each hold for one revision</description>
+                <link type="maps" artifact="field:mantle.order.OrderHeader.orderRevision"/>
+            </field>
+        </element>
+        <element id="elxyl" kind="form" label="Hold, Release hold">
+            <interaction>held with a reason; released by an approver</interaction>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#ap1tg"/>
+        </element>
+        <element id="ejyuw" kind="form" label="Close remainder, Cancel order, Clone">
+            <response>only an order of which nothing was received or billed is cancelled; otherwise the rest is
+                closed, and the budget it held is free again</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#azqfv"/>
+        </element>
+    </section>
+    <section id="snamq" title="What follows">
+        <element id="enek1" kind="table" label="Receipts and inspection, Returns">
+            <shows>what is expected and what came of each line, how it was inspected, and what went back</shows>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#am55b"/>
+            <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
+            <link type="target" ref="outline/PurchaseReceipts"/>
+        </element>
+        <element id="ep0tf" kind="table" label="Bills and match, Money">
+            <shows>its bills and whether they agree with what was ordered and received, and its payments for who may
+                see them</shows>
+            <interaction>the supplier's bill uploaded; by accounts payable, a draft bill made for what was received,
+                or a prepayment asked for, no more than what is not paid yet</interaction>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a7it8"/>
+            <link type="target" ref="outline/SupplierBills"/>
+        </element>
+        <element id="eg0dj" kind="table" label="Sources, Agreements">
+            <shows>the requests, plans and agreements each line comes from</shows>
+            <link type="designs" ref="story/SourceSupplies#aangn"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+        </element>
+        <element id="edth0" kind="form" label="Drop-ship, Confirm delivery">
+            <shows>the customer, the address and the customer's order the products go to</shows>
+            <interaction>the delivery of all lines or of one confirmed, with the tracking number</interaction>
+            <response>the customer's order is shipped and invoiced; nothing enters the organization's own
+                stock</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5i35"/>
+        </element>
+        <element id="e9a98" kind="table" label="Documents and emails, Print as of">
+            <shows>each PDF sent and to whom; the order as it is or as it was at a date and time</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

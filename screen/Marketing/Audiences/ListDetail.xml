@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     P7: a public offer's PASS site and opening interval),
     Members (every membership state, filtered, each opening MemberDetail, addresses masked) and Templates (the dated bindings, Bind,
     End). Every change is Mantle's guarded audience service at the revision read. -->
+<!-- hemp: mr-boss:outline/MailingListRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="List" default-menu-include="false">
     <parameter name="contactListId" required="true"/>
@@ -115,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Add members to ${list.contactListName}" width="760" condition="can.canRequest">
                                 <label text="Each person is asked to confirm before anything is sent, unless you accept with evidence. A withdrawal or a suppression is never cleared here."
                                         type="p" style="m-muted"/>
+                                <!-- hemp: mr-boss:outline/MailingListRecord#e6z2i -->
                                 <form-single name="AddMembers" transition="requestSubscriptions" map="requestValues">
                                     <field name="contactListId"><default-field><hidden/></default-field></field>
                                     <field name="partyIdList">
@@ -163,6 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="canExport" link-type="anchor"/>
                                 <container-dialog id="EditListDialog" button-text="Edit list" icon="sym_o_edit" title="Edit ${list.contactListName}"
                                         width="760" condition="can.canEdit">
+                                    <!-- hemp: mr-boss:outline/MailingListRecord#ek9zz -->
                                     <form-single name="EditList" transition="storeList" map="listValues">
                                         <field name="contactListId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -192,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="ArchiveListDialog" button-text="Archive" icon="sym_o_inventory_2"
                                         title="Archive ${list.contactListName}" width="520" condition="can.canArchive">
+                                    <!-- hemp: mr-boss:outline/MailingListRecord#eqk7a -->
                                     <form-single name="ArchiveList" transition="archiveList" map="listValues">
                                         <field name="contactListId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -212,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="EditPolicyDialog" button-text="Edit" icon="sym_o_edit" title="Subscription policy of ${list.contactListName}"
                                 width="760" condition="can.canEdit">
+                            <!-- hemp: mr-boss:outline/MailingListRecord#e98rp -->
                             <form-single name="EditPolicy" transition="storePolicy" map="policyValues">
                                 <field name="contactListId"><default-field><hidden/></default-field></field>
                                 <field name="contactListPolicyId"><default-field><hidden/></default-field></field>
@@ -280,6 +285,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Members · ${memberListCount || 0}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MailingListRecord#eo1ug -->
                         <form-single name="MemberFilter" transition=".">
                             <field name="contactListId"><default-field><hidden/></default-field></field>
                             <field name="memberStatus">
@@ -294,6 +300,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                         </form-single>
+                        <!-- hemp: mr-boss:outline/MailingListRecord#eo1ug -->
                         <form-list name="Members" list="memberList" skip-form="true" paginate="true">
                             <field name="partyName">
                                 <default-field title="Contact">
@@ -326,6 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="BindTemplateDialog" button-text="Bind a template" icon="sym_o_mail" title="Bind a template to ${list.contactListName}"
                                 width="560" condition="can.canEdit">
+                            <!-- hemp: mr-boss:outline/MailingListRecord#e1j6a -->
                             <form-single name="BindTemplate" transition="storeListEmail" map="policyValues">
                                 <field name="contactListPolicyId"><default-field><hidden/></default-field></field>
                                 <field name="expectedScheduleRevision"><default-field><hidden/></default-field></field>
@@ -352,6 +360,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MailingListRecord#e1j6a -->
                         <form-list name="ListTemplates" list="templateList" skip-form="true" paginate="false">
                             <field name="emailTypeText"><default-field title="Message"><display/></default-field></field>
                             <field name="templateText"><default-field title="Template"><display/></default-field></field>
@@ -360,6 +369,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EndTemplate_${emailTypeEnumId}" button-text="End" icon="sym_o_link_off"
                                             title="End ${emailTypeText}" width="480" condition="can.canEdit">
+                                        <!-- hemp: mr-boss:outline/MailingListRecord#e1j6a -->
                                         <form-single name="EndTemplate" transition="storeListEmail"
                                                 map="{contactListId:contactListId, emailTypeEnumId:emailTypeEnumId, contactListPolicyId:contactListPolicyId, expectedScheduleRevision:detail.scheduleRevision, expectedRevision:revision, action:'end'}">
                                             <field name="contactListId"><default-field><hidden/></default-field></field>
@@ -390,6 +400,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Policy history"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/MailingListRecord#e98rp -->
                                 <form-list name="PolicyHistory" list="policyHistory" skip-form="true" paginate="false">
                                     <field name="fromText"><default-field title="From"><display/></default-field></field>
                                     <field name="thruText"><default-field title="Through"><display/></default-field></field>

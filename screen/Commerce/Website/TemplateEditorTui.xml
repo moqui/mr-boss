@@ -18,10 +18,12 @@ along with this software (see the LICENSE.md file). If not, see
     event handler or an ec name with its line); Diagnostics: the adapter's findings in it; FileOperation: add, rename or
     remove a file with a reason (change#ThemeFile; the files that name it confirmed). COMMERCE_THEME_CODE, checked by the
     services. -->
+<!-- hemp: mr-boss:outline/ThemeSource -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Source as forms" default-menu-include="false">
     <parameter name="themeId" required="true"/>
     <parameter name="path"/>
+    <!-- hemp: mr-boss:outline/ThemeSource#ef1h3 -->
     <transition name="saveFile">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#ThemeFile" out-map="saved"
@@ -32,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="themeId"/><parameter name="path"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ThemeSource#es5k7 -->
     <transition name="fileOperation">
         <actions>
             <service-call name="mantle.public.ThemeServices.change#ThemeFile" out-map="changed"
@@ -74,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label text="${draft.theme.name}: source, draft revision ${draft.theme.draftRevision}" type="h5"/>
             <label text="Editing theme source needs the theme developer's permission (COMMERCE_THEME_CODE)." type="p" style="text-negative"
                     condition="!can.themeCode"/>
+            <!-- hemp: mr-boss:outline/ThemeSource#es5k7 -->
             <form-single name="ThemeFiles" transition="." map="fileValues">
                 <field name="themeId"><default-field><hidden/></default-field></field>
                 <field name="path">
@@ -86,6 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
             </form-single>
             <section name="Source" condition="file &amp;&amp; !file.binary &amp;&amp; can.themeCode">
                 <widgets>
+                    <!-- hemp: mr-boss:outline/ThemeSource#ef1h3 -->
                     <form-single name="Source" transition="saveFile" map="sourceValues">
                         <field name="themeId"><default-field><hidden/></default-field></field>
                         <field name="path"><default-field><hidden/></default-field></field>
@@ -97,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-single>
                     <section name="Diagnostics" condition="diagnostics.length">
                         <widgets>
+                            <!-- hemp: mr-boss:outline/ThemeSource#eg78x -->
                             <form-list name="Diagnostics" list="diagnostics" skip-form="true" paginate="false">
                                 <field name="where"><default-field title="File and line"><display/></default-field></field>
                                 <field name="message"><default-field title="Finding"><display/></default-field></field>
@@ -110,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-box>
                         <box-header title="Add, rename or remove a file"/>
                         <box-body>
+                            <!-- hemp: mr-boss:outline/ThemeSource#es5k7 -->
                             <form-single name="FileOperation" transition="fileOperation" map="operationValues">
                                 <field name="themeId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>

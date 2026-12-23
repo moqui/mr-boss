@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="User" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One account. What concerns the whole account, such as its address, its keys and its sign-in, is
+        refused if the person also works for an organization the user does not administer, or has access the user could
+        not be given; an administrator of all accounts does it then.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Users/UserDetail.xml"/>
+    <section id="sh4z9" title="User">
+        <element id="ev96n" kind="form" label="Account">
+            <interaction>user name, address, language, time zone, the network addresses they may sign in from, and
+                whether they must change the password</interaction>
+            <link type="designs" ref="tools:story/AdministerSignIn#a9sne"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#Account"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#storeAccount:any"/>
+        </element>
+        <element id="ep4pl" kind="table" label="Organizations">
+            <interaction>an organization the user administers, added or ended from a day on</interaction>
+            <response>the account and its other organizations stay as they are, and what has ended stays on
+                record</response>
+            <link type="designs" ref="story/AdministerSuite#alufp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#UserOrganizations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AddRelationship"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#EndRelationship"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#addRelationship:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endRelationship:any"/>
+        </element>
+        <element id="e318s" kind="table" label="Access">
+            <interaction>a role of an app given or ended, from a day on and with the reason</interaction>
+            <response>this needs the right to manage access, which looking after accounts does not bring. A role of
+                administrators is given only by one who has it, and nobody gives themselves a role with sensitive
+                rights: another administrator does, unless they administer the whole instance</response>
+            <link type="designs" ref="story/SetUpApp#a6uwj"/>
+            <link type="designs" ref="tools:story/AdministerAccess#ahdin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#UserMemberships"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AddMembership"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#EndMembership"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#addMembership:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endMembership:any"/>
+        </element>
+        <element id="e59o8" kind="table" label="Credentials">
+            <shows>second factors, keys, app passwords and phones, with when each was used; never a secret</shows>
+            <interaction>a mail sent to set a new password, a second factor ended, one key or all of them revoked, a
+                lock after failed sign-ins released</interaction>
+            <response>the user never learns or chooses the password of another</response>
+            <link type="designs" ref="tools:story/AdministerSignIn#aa31m"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#ak8td"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#Authentication"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccessCredentials"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#resetAuthentication:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#revokeAccess:any"/>
+        </element>
+        <element id="ekls2" kind="table" label="Sessions and history">
+            <shows>where they are signed in, and what was done to the account, by whom and why</shows>
+            <interaction>signed out of one session or everywhere</interaction>
+            <link type="designs" ref="tools:story/AdministerSignIn#av4jy"/>
+            <link type="designs" ref="tools:story/AdministerSignIn#a179t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#UserSessions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccountHistory"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#revokeSession:any"/>
+        </element>
+        <element id="erpbg" kind="button" label="Login as">
+            <response>needs a right of its own that no role of Admin brings, after confirming who they are. Refused
+                for administrators and holders of protected rights the user does not have; what else that person may see
+                or do, the user then can too, and it is recorded</response>
+            <link type="designs" ref="tools:story/AdministerSignIn#az6hv"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#loginAs:any"/>
+        </element>
+        <element id="ebd41" kind="form" label="Disable, Remove from organization, Restore">
+            <shows>before it is confirmed, what ends, what the person looks after for others, and why it is refused
+                if it is</shows>
+            <interaction>from when, and the reason</interaction>
+            <response>nobody does this to their own account, and the last administrator of the instance cannot be
+                disabled. Disabled at once, the person is signed out and their keys are revoked; on a later day, signing
+                in stops. Removed from one organization, they keep the others; with the last one their roles end. A
+                restore only lets them sign in again: keys, roles, organizations and schedules that ended do not come
+                back</response>
+            <link type="designs" ref="story/AdministerSuite#ajw7o"/>
+            <link type="designs" ref="story/AdministerSuite#aozvr"/>
+            <link type="designs" ref="story/AdministerSuite#aqar8"/>
+            <link type="target" ref="outline/StaffLeaving"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#DisablePreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#RemovePreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#RestorePreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#OwnedResources"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#LifecycleConfirm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccountLifecycle"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#startLifecycle:any"/>
+        </element>
+    </section>
+</screen-outline>

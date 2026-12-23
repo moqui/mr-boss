@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     The first-use state offers the suite dashboard, Dashboards and Reports, and no sample numbers. DigestPreview (P7): the digest
     the user chose to show on Home (Management digest › Show on Home), as their own preview, two panels a section, with Open
     digest; absent until they choose one. A user with no Insights read (the root group alone) is told why Home shows nothing. -->
+<!-- hemp: mr-boss:outline/InsightsHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
 
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- Arrange: the saved organization, dashboard and panels (store#HomeLayout, the InsightsHome preference only); the panels are
         the shown dashboard's, so choosing another dashboard starts with all of its panels -->
+    <!-- hemp: mr-boss:outline/InsightsHome#eefup -->
     <transition name="storeLayout" method="post">
         <actions>
             <set field="panelIds" from="orderedPanelIds == null || orderedPanelIds === '' ? [] : (typeof orderedPanelIds === 'string'
@@ -96,6 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="can.author &amp;&amp; insights.reportLinks.definition"/>
                 <container-dialog id="ArrangeHome" button-text="Arrange" condition="home">
                     <label text="Choose the organization Home opens in, the dashboard whose panels it shows and up to six of them. This changes what Home shows you, not what anyone may read." type="p" style="m-muted"/>
+                    <!-- hemp: mr-boss:outline/InsightsHome#eefup -->
                     <form-single name="ArrangeHomeForm" transition="storeLayout" map="layoutValues">
                         <field name="currentDashboardId"><default-field><hidden/></default-field></field>
                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -115,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
 
         <!-- HomeContext: the organization in scope and the period of the panels -->
+        <!-- hemp: mr-boss:outline/InsightsHome#eanlk -->
         <form-single name="HomeContext" transition=".">
             <field name="organizationPartyId"><default-field title="Organization">
                 <drop-down allow-empty="${insights.allOrganizations || scopeOptions.length > 1}"><list-options list="scopeOptions" key="${value}" text="${label}"/></drop-down>
@@ -223,6 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-body-nopad>
                             <section name="FavoritesAndRecentsSection" condition="favorites.length">
                                 <widgets>
+                                    <!-- hemp: mr-boss:outline/InsightsHome#e69as -->
                                     <form-list name="FavoritesAndRecents" list="favorites" skip-form="true" paginate="false">
                                         <field name="title"><default-field title="Dashboard"><link url="${url}" url-type="plain" text="${title}" link-type="anchor"/></default-field></field>
                                         <field name="kind"><default-field title="Why"><display/></default-field></field>
@@ -253,6 +258,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-body-nopad>
                             <section name="PinnedReportsSection" condition="pinnedReports.length">
                                 <widgets>
+                                    <!-- hemp: mr-boss:outline/InsightsHome#e69as -->
                                     <form-list name="PinnedReports" list="pinnedReports" skip-form="true" paginate="false">
                                         <field name="title">
                                             <conditional-field condition="url" title="Report"><link url="${url}" url-type="plain" text="${title}" link-type="anchor"/></conditional-field>

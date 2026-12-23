@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.marketing.MarketingWorkspaceServices.get#CalendarItems, each item opening its record (a send SendDetail, an event
     EventDetail); Earlier, Today and Later open the calendar four weeks before, today and four weeks after. Read only; a source that
     could not be read is named. Hidden from the menu. -->
+<!-- hemp: mr-boss:outline/CampaignCalendar -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Campaign calendar" default-menu-include="false">
     <parameter name="date"/>
@@ -50,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Could not be read just now: ${failedText}. The rest is shown." type="p" style="text-warning" condition="failedText"/>
         <section name="CampaignAgendaSection" condition="agendaRows.length">
             <widgets>
+                <!-- hemp: mr-boss:outline/CampaignCalendar#e7ugp -->
                 <form-list name="CampaignAgenda" list="agendaRows" skip-form="true" paginate="false">
                     <field name="when"><default-field title="When"><display/></default-field></field>
                     <field name="title">

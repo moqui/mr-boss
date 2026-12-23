@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Queues and agent teams" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/Queues.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml"/>
+    <section id="s6pg9" title="Queues">
+        <element id="e3ovj" kind="table" label="Queues">
+            <shows>the queues under each other, each with its team, the kinds of case it takes and who sees its
+                cases</shows>
+            <interaction>one added, changed with a reason, or ended</interaction>
+            <response>a queue that new cases still go to cannot be ended</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#ar82d"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/Queues.xml#QueueList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/Queues.xml#NewQueueForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/Queues.xml#EditQueueForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/Queues.xml#saveQueue:any"/>
+        </element>
+    </section>
+    <section id="ssies" title="Agent teams">
+        <element id="eripc" kind="table" label="Agent teams">
+            <shows>the members of each team, whether each is an agent or its manager, and how many open cases they
+                have</shows>
+            <interaction>a member added or removed, by the administrator or a manager of that team</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#avx58"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#TeamMembers"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#NewTeamForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#AddMemberForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveTeam:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveMember:any"/>
+        </element>
+        <element id="examg" kind="form" label="Working hours, Holidays">
+            <interaction>days, hours and time zone, from a day on; and the holidays the team keeps</interaction>
+            <response>the time a case has to be answered in runs only in these hours</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#avx58"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#aq1zp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#TeamHoursForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#TeamHolidaysForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveHours:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveHolidays:any"/>
+        </element>
+        <element id="ejvru" kind="form" label="Takes cases">
+            <interaction>whether the rules may give someone cases, how many at most, when, and who stands in for
+                them</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpService#agtls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#ParticipationForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/AgentTeams.xml#saveParticipation:any"/>
+        </element>
+    </section>
+</screen-outline>

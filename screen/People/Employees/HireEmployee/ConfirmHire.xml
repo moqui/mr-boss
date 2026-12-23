@@ -22,9 +22,11 @@ along with this software (see the LICENSE.md file). If not, see
     be paid, the user's call). P17: a hire from an accepted offer consumes it, once (its finding says so; a second hire from it is
     refused), and takes the offer's working schedule; the offer asks for no account. P23 review: the offer's approved pay becomes the
     employment's first salary (Mantle records it; the finding names no amount). -->
+<!-- hemp: mr-boss:outline/HireEmployee -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Confirm" default-menu-index="3" menu-image="sym_o_task_alt" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/HireEmployee#ejo0u -->
     <transition name="hireEmployee">
         <actions>
             <script><![CDATA[
@@ -109,12 +111,14 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Hire ${reviewTitle}"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/HireEmployee#e8wkw -->
                         <form-list name="HireReview" list="reviewRows" skip-form="true" paginate="false">
                             <field name="label"><default-field title="Hire"><display/></default-field></field>
                             <field name="value"><default-field title=""><display/></default-field></field>
                         </form-list>
                         <section name="HireRelationshipsSection" condition="relationshipRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/HireEmployee#e8wkw -->
                                 <form-list name="HireRelationships" list="relationshipRows" skip-form="true" paginate="false">
                                     <field name="typeText"><default-field title="Relationship with the employer"><display/></default-field></field>
                                     <field name="fromDateText"><default-field title="From"><display/></default-field></field>
@@ -129,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="HireFindingsSection" condition="findingRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/HireEmployee#e8wkw -->
                                 <form-list name="HireFindings" list="findingRows" skip-form="true" paginate="false">
                                     <field name="severityText">
                                         <default-field title="">
@@ -143,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-list>
                             </widgets>
                         </section>
+                        <!-- hemp: mr-boss:outline/HireEmployee#ejo0u -->
                         <form-single name="ConfirmHireForm" transition="hireEmployee">
                             <field name="reason">
                                 <default-field title="Note" tooltip="Kept on the hire's record"><text-line size="50"/></default-field>

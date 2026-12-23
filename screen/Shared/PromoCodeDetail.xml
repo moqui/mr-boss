@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     never deleted, so its usage stays readable. Read and saved through mantle.product.StorePromotionServices (get#PromoCode,
     store#PromoCode, store#PromoCodeParty, expire#PromoCode, find#PromotionUses). The context is the mounting app's registration (service/ironstone/shared/PromotionApps.js; impl-marketing
     P19, F22): Commerce's and Marketing's. -->
+<!-- hemp: mr-boss:outline/PromoCodes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Promotion code" default-menu-include="false">
     <parameter name="promoCodeId" required="true"/>
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <transition name="codes"><default-response url="${sharedLinks['Promotions/PromoCodes']}"/></transition>
+    <!-- hemp: mr-boss:outline/PromoCodes#ecrq8 -->
     <transition name="saveCode">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#PromoCode"
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="promoCodeId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PromoCodes#ecrq8 -->
     <transition name="expireCode">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.expire#PromoCode"
@@ -58,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="promoCodeId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PromoCodes#e68v3 -->
     <transition name="addParty">
         <actions>
             <!-- a customer the user may work with (the mounting app's customer scope: Commerce's, Marketing's), then Mantle's save -->
@@ -74,6 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="promoCodeId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PromoCodes#e68v3 -->
     <transition name="removeParty">
         <actions>
             <service-call name="mantle.product.StorePromotionServices.store#PromoCodeParty"
@@ -157,6 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Code"/>
                 <box-body>
+                    <!-- hemp: mr-boss:outline/PromoCodes#ecrq8 -->
                     <form-single name="CodeForm" transition="saveCode" map="codeValues">
                         <field name="promoCodeId"><default-field><hidden/></default-field></field>
                         <field name="expectedLastUpdatedStamp"><default-field><hidden/></default-field></field>
@@ -206,6 +212,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-toolbar>
                     <container-dialog id="AddCodeParty" button-text="Add customer" icon="sym_o_person_add" width="560" title="Limit the code to a customer"
                             condition="canEdit">
+                        <!-- hemp: mr-boss:outline/PromoCodes#e68v3 -->
                         <form-single name="AddCodePartyForm" transition="addParty">
                             <field name="promoCodeId"><default-field><hidden/></default-field></field>
                             <field name="partyId">
@@ -221,6 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/PromoCodes#e68v3 -->
                     <form-list name="CodeParties" list="parties" skip-form="true" paginate="false">
                         <field name="partyName"><default-field title="Customer"><display/></default-field></field>
                         <field name="actions">
@@ -241,6 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Usage"/>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/PromoCodes#e4fbo -->
                     <form-list name="CodeUses" list="uses" skip-form="true">
                         <!-- P8 (F70): the order opens Commerce's OrderDetail for a user of the Orders area -->
                         <field name="orderName">

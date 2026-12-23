@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Sales reports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Each report says what its figures rest on. Amounts in different currencies are never added, and
+        costs show only to those who may read them. Sales analysis is also among Accounting's reports.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Reports.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Reports/Catalogue.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Reports/SalesSummary.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Reports/SalesAnalysis.xml"/>
+    <section id="szly5" title="Sales reports">
+        <element id="ejys5" kind="table" label="Reports">
+            <shows>each report with what it shows and how it can be narrowed</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/Catalogue.xml#SalesReportCatalogue"/>
+        </element>
+        <element id="eyrma" kind="form" label="Summary Options">
+            <interaction>by day, week, month, quarter or year; stores, kinds of customers, customers and
+                products</interaction>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/SalesSummary.xml#SummaryOptions"/>
+        </element>
+        <element id="e0plz" kind="table" label="Orders and invoices by period">
+            <shows>for each period the orders, new customers, sales, discounts and cost; and the invoices with what
+                was paid</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/SalesSummary.xml#SalesOrderSummaryList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/SalesSummary.xml#SalesInvoiceSummaryList"/>
+        </element>
+        <element id="empz6" kind="table" label="Top products, Customer classes">
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/SalesSummary.xml#TopProductList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/SalesSummary.xml#TopCustomerClassList"/>
+        </element>
+        <element id="e1ri3" kind="table" label="Sales analysis">
+            <shows>what was ordered, shipped, invoiced and returned in a period, with cost and margin</shows>
+            <interaction>grouped by product, customer or another of the groups offered; a line opened</interaction>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/SalesAnalysis.xml#SalesAnalysisOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/SalesAnalysis.xml#SalesAnalysisRows"/>
+        </element>
+    </section>
+</screen-outline>

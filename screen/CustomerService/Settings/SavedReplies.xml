@@ -23,11 +23,13 @@ along with this software (see the LICENSE.md file). If not, see
     Comms' TextBlocks keeps listing the same blocks with the user's other ones. The agent opens this page too, the one page of
     Settings they do (BossSetupData05PurchasingAndCustomerService.xml BOSS_CS_SAVED_REPLIES, F-P5-2; CaseDetail's Saved reply links it), for their own replies:
     sharing with a team is its manager's, with every service agent of the organization a service manager's. -->
+<!-- hemp: mr-boss:outline/SavedReplies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Saved replies" default-menu-index="9">
     <parameter name="emailTextBlockId"/>
     <parameter name="text"/>
     <parameter name="previewRequestId"/>
+    <!-- hemp: mr-boss:outline/SavedReplies#exehp -->
     <transition name="findReplies">
         <default-response url="."><parameter name="text"/></default-response>
     </transition>
@@ -42,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/SavedReplies#e89ks -->
     <transition name="saveReply">
         <actions>
             <service-call name="ironstone.customerservice.ReplyServices.save#SavedReplyAction" out-map="saved"
@@ -55,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- an action row added, changed or removed -->
+    <!-- hemp: mr-boss:outline/SavedReplies#e8eb3 -->
     <transition name="saveAction">
         <actions>
             <service-call name="ironstone.customerservice.ReplyServices.save#SavedReplyAction"
@@ -67,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="emailTextBlockId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SavedReplies#e9k9c -->
     <transition name="previewReply">
         <default-response url="."><parameter name="emailTextBlockId"/><parameter name="previewRequestId"/></default-response>
     </transition>
@@ -103,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto">
                 <container-dialog id="NewReply" button-text="New reply" icon="sym_o_add_comment" type="primary" width="760"
                         title="New saved reply" condition="can.caseEdit">
+                    <!-- hemp: mr-boss:outline/SavedReplies#exehp -->
                     <form-single name="NewReplyForm" transition="saveReply" map="newValues">
                         <field name="title"><default-field title="Title"><text-line size="40"/></default-field></field>
                         <field name="shortcut"><default-field title="Shortcut" tooltip="One word: type /word in the composer"><text-line size="16"/></default-field></field>
@@ -140,6 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Replies you may use"/>
             <box-toolbar>
+                <!-- hemp: mr-boss:outline/SavedReplies#exehp -->
                 <form-single name="FindReplies" transition="findReplies" map="{text:text}">
                     <field name="text"><default-field title="Find"><text-line size="24"/></default-field></field>
                     <field name="submitButton"><default-field title="Find"><submit/></default-field></field>
@@ -147,6 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
             </box-toolbar>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SavedReplies#exehp -->
                 <form-list name="ReplyList" list="replies" skip-form="true" paginate="false">
                     <field name="title">
                         <default-field title="Reply">
@@ -180,6 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label type="p" style="text-caption m-muted" condition="!reply.isOwner"
                                 text="Only its owner changes this reply; you may use it on your cases."/>
+                        <!-- hemp: mr-boss:outline/SavedReplies#e89ks -->
                         <form-single name="ReplyEditForm" transition="saveReply" map="replyValues">
                             <field name="emailTextBlockId"><default-field><hidden/></default-field></field>
                             <field name="title"><default-field title="Title"><text-line size="40"/></default-field></field>
@@ -220,6 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AddAction" button-text="Add action" icon="sym_o_add" width="560"
                                 title="Add an action to ${reply.title}" condition="reply.isOwner">
+                            <!-- hemp: mr-boss:outline/SavedReplies#e8eb3 -->
                             <form-single name="AddActionForm" transition="saveAction"
                                     map="{emailTextBlockId:reply.emailTextBlockId, actionAction:'add', actionEnumId:'SraAddTag'}">
                                 <field name="emailTextBlockId"><default-field><hidden/></default-field></field>
@@ -281,6 +291,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SavedReplies#e8eb3 -->
                         <form-list name="ReplyActions" list="reply.actions" skip-form="true" paginate="false">
                             <field name="sequenceNum" align="right"><default-field title="#"><display/></default-field></field>
                             <field name="text"><default-field title="Action"><display/></default-field></field>
@@ -305,6 +316,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Preview on a case"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/SavedReplies#e9k9c -->
                         <form-single name="ReplyPreviewForm" transition="previewReply"
                                 map="{emailTextBlockId:reply.emailTextBlockId, previewRequestId:previewRequestId}">
                             <field name="emailTextBlockId"><default-field><hidden/></default-field></field>

@@ -33,10 +33,12 @@ along with this software (see the LICENSE.md file). If not, see
     editors, Nov 12, 2026): a recruiter changes its time, length, place or note (change#Interview) and cancels it (cancel#Interview)
     on its row here, and Commons' EventDetail shows it read-only. Its invitations go once the change commits (People follow-up 1,
     F358); a failed send shows on its row to its recruiters, with Send again (send#InterviewInvitations; follow-up 1 review). -->
+<!-- hemp: mr-boss:outline/ApplicantRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Applicant" default-menu-include="false">
     <parameter name="employmentApplicationId"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
+    <!-- hemp: mr-boss:outline/ApplicantRecord#et6vi -->
     <transition name="storeApplication">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.store#Application"
@@ -48,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="employmentApplicationId"/></default-response>
         <error-response url="."><parameter name="employmentApplicationId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ApplicantRecord#e6z1j -->
     <transition name="moveStage">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.change#ApplicationStage" out-map="moved"
@@ -61,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a private interview: the event, its call link and invitations and the panel's scorecards (Mantle checks the recruiter, the
         panel, the scorecard and the stage) -->
+    <!-- hemp: mr-boss:outline/ApplicantRecord#eaf0v -->
     <transition name="scheduleInterview">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.schedule#Interview"
@@ -78,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an interview changed or cancelled here, the only place its event changes (Mantle checks the recruiter and the times; the
         attendees are told once it commits) -->
+    <!-- hemp: mr-boss:outline/ApplicantRecord#es6yv -->
     <transition name="changeInterview">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.change#Interview"
@@ -90,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="employmentApplicationId"/></default-response>
         <error-response url="."><parameter name="employmentApplicationId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ApplicantRecord#es6yv -->
     <transition name="cancelInterview">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.cancel#Interview"
@@ -103,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- People follow-up 1 review: an interview's invitations sent again after a failed send (Mantle checks the recruiter; who was
         told already is not told again) -->
+    <!-- hemp: mr-boss:outline/ApplicantRecord#es6yv -->
     <transition name="sendInterviewInvitations">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.send#InterviewInvitations" out-map="sent"
@@ -115,6 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="employmentApplicationId"/></error-response>
     </transition>
     <!-- P17: an offer of the application, drafted (Mantle checks the recruiter, the stage, the seat and the dates), then opened -->
+    <!-- hemp: mr-boss:outline/ApplicantRecord#eb3p6 -->
     <transition name="createOffer">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.store#Offer" out-map="drafted"
@@ -127,6 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="employmentApplicationId"/></error-response>
     </transition>
     <!-- the panel member's own scorecard, once: the form's answers are the request's values, checked again in Mantle -->
+    <!-- hemp: mr-boss:outline/ApplicantRecord#etqxs -->
     <transition name="submitScorecard">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.submit#Scorecard"
@@ -137,6 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="employmentApplicationId"/></error-response>
     </transition>
     <!-- P16 review: a file of the application (a recruiter's any, a panel member's one shared with the panel; get#ApplicationFile checks) -->
+    <!-- hemp: mr-boss:outline/ApplicantRecord#e5x32 -->
     <transition name="applicationFile" read-only="true">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.get#ApplicationFile" out-map="fileOut"
@@ -148,6 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P16 review: the files shared with the interview panels, the ones checked (share#ApplicationContent per file, Mantle checks the
         recruiter) -->
+    <!-- hemp: mr-boss:outline/ApplicantRecord#e5x32 -->
     <transition name="sharePanelFiles">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.get#Application" out-map="current"
@@ -266,6 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="canOffer">
                                 <label type="p" style="text-caption m-muted"
                                         text="A draft: its terms are checked as a hire checks them; payroll sets the pay, and it is submitted for approval before it is issued."/>
+                                <!-- hemp: mr-boss:outline/ApplicantRecord#eb3p6 -->
                                 <form-single name="CreateOffer" transition="createOffer" map="offerValue">
                                     <field name="employmentApplicationId"><default-field><hidden/></default-field></field>
                                     <field name="emplPositionId">
@@ -294,6 +306,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="ScheduleInterviewDialog" button-text="Schedule interview" icon="sym_o_event"
                                     type="${offerPrimary ? 'default' : 'primary'}"
                                     width="720" title="Schedule an interview with ${app.applicantName}" condition="canSchedule">
+                                <!-- hemp: mr-boss:outline/ApplicantRecord#eaf0v -->
                                 <form-single name="ScheduleInterview" transition="scheduleInterview" map="interviewValue">
                                     <field name="employmentApplicationId"><default-field><hidden/></default-field></field>
                                     <field name="startDate"><default-field title="Starts"><date-time/></default-field></field>
@@ -345,6 +358,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="More" icon="more_horiz" condition="canEdit">
                                 <container-dialog id="MoveStageDialog" button-text="Move to stage" icon="sym_o_move_item" width="520"
                                         title="Move the application of ${app.applicantName}" condition="canMove">
+                                    <!-- hemp: mr-boss:outline/ApplicantRecord#e6z1j -->
                                     <form-single name="MoveStage" transition="moveStage" map="moveValue">
                                         <field name="employmentApplicationId"><default-field><hidden/></default-field></field>
                                         <field name="revision"><default-field><hidden/></default-field></field>
@@ -361,6 +375,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="EditApplicationDialog" button-text="Edit application" icon="sym_o_edit" width="620"
                                         title="Edit the application of ${app.applicantName}">
+                                    <!-- hemp: mr-boss:outline/ApplicantRecord#et6vi -->
                                     <form-single name="EditApplication" transition="storeApplication" map="editValue">
                                         <field name="employmentApplicationId"><default-field><hidden/></default-field></field>
                                         <field name="revision"><default-field><hidden/></default-field></field>
@@ -408,6 +423,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Application"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/ApplicantRecord#et6vi -->
                                         <form-list name="Facts" list="factRows" skip-form="true" skip-header="true" paginate="false">
                                             <field name="label"><default-field title=""><display style="text-weight-medium"/></default-field></field>
                                             <field name="value"><default-field title=""><display/></default-field></field>
@@ -436,6 +452,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="SharePanelFilesDialog" button-text="Choose what the panel reads" icon="sym_o_share" width="560"
                                         title="Files shared with the interview panel" condition="canEdit &amp;&amp; shareOptions.length">
+                                    <!-- hemp: mr-boss:outline/ApplicantRecord#e5x32 -->
                                     <form-single name="SharePanelFiles" transition="sharePanelFiles" map="shareValue">
                                         <field name="employmentApplicationId"><default-field><hidden/></default-field></field>
                                         <field name="sharedContentIds">
@@ -450,6 +467,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="PanelFilesSection" condition="sharedRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/ApplicantRecord#e5x32 -->
                                         <form-list name="PanelFiles" list="sharedRows" skip-form="true" paginate="false">
                                             <field name="description">
                                                 <default-field title="File">
@@ -478,6 +496,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Offers"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/ApplicantRecord#eb3p6 -->
                                         <form-list name="Offers" list="offerRows" skip-form="true" paginate="false">
                                             <field name="positionName">
                                                 <default-field title="Offer">
@@ -503,6 +522,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Interviews"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/ApplicantRecord#es6yv -->
                                 <form-list name="Interviews" list="interviewRows" skip-form="true" paginate="false">
                                     <field name="whenText">
                                         <default-field title="When">
@@ -522,6 +542,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     confirmation="Send the invitations of the interview of ${whenText} again? Who was told already is not told again."/>
                                             <container-dialog id="ChangeInterview_${workEffortId}" button-text="Change" icon="sym_o_edit_calendar" type="default"
                                                     width="560" title="Change the interview of ${whenText}" condition="canChange">
+                                                <!-- hemp: mr-boss:outline/ApplicantRecord#es6yv -->
                                                 <form-single name="ChangeInterview" transition="changeInterview"
                                                         map="{workEffortId:workEffortId, startDate:startText, durationMinutes:durationMinutes, hasCall:hasCall,
                                                             facilityId:facilityId, location:(hasCall == 'Y' || facilityId ? '' : location)}">
@@ -550,6 +571,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container-dialog>
                                             <container-dialog id="CancelInterview_${workEffortId}" button-text="Cancel" icon="sym_o_event_busy" type="danger"
                                                     width="480" title="Cancel the interview of ${whenText}" condition="canChange">
+                                                <!-- hemp: mr-boss:outline/ApplicantRecord#es6yv -->
                                                 <form-single name="CancelInterview" transition="cancelInterview" map="{workEffortId:workEffortId}">
                                                     <field name="employmentApplicationId"><default-field><hidden/></default-field></field>
                                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -599,6 +621,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="${recruiter ? 'Scorecards' : 'Your scorecard'}"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/ApplicantRecord#etqxs -->
                                         <form-list name="ScorecardList" list="scorecardRows" skip-form="true" paginate="false">
                                             <field name="reviewerName"><default-field title="Reviewer"><display/></default-field></field>
                                             <field name="interviewText"><default-field title="Interview"><display/></default-field></field>

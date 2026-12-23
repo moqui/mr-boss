@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Purchase requests" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What people need the organization to buy. Who asks sees their own requests; buyers and approvers
+        those of their organizations.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Requests.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/NewPurchaseRequest.xml"/>
+    <link type="code" file="template/PurchasingRequestDetail.xml"/>
+    <section id="sagh7" title="Requests">
+        <element id="eix9l" kind="table" label="Purchase requests">
+            <shows>each request with who asked, when it is wanted, its approval and what is still to be sourced; the
+                user's own, those to source and those due in lists of their own</shows>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27"/>
+            <link type="designs" ref="story/SourceSupplies#aw7z4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#PurchaseRequestList"/>
+        </element>
+        <element id="ee3zz" kind="form" label="New purchase request">
+            <interaction>what it is for, where it goes and by when</interaction>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#CreatePurchaseRequest"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#createRequest:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/NewPurchaseRequest.xml#QuickPurchaseRequest"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/NewPurchaseRequest.xml#createRequest:any"/>
+        </element>
+        <element id="ei1ua" kind="button" label="Source">
+            <interaction>requests selected to be bought together</interaction>
+            <link type="designs" ref="story/SourceSupplies#aw7z4"/>
+            <link type="target" ref="outline/SourceRequests"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#SourceRequests"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml#sourceRequests:any"/>
+        </element>
+    </section>
+    <section id="s33dh" title="Request">
+        <element id="e4ddk" kind="table" label="Lines">
+            <shows>each line with what was approved, ordered and received, and the orders made from it</shows>
+            <interaction>a product or a description, a quantity, a date, a supplier if known and the most it may
+                cost</interaction>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27"/>
+            <field id="fn7cq" label="Most to pay">
+                <description>what the approval and the budget count</description>
+                <link type="maps" artifact="field:mantle.request.RequestItem.maximumAmount"/>
+            </field>
+        </element>
+        <element id="egfbw" kind="form" label="Submit for approval, Approve, Refuse">
+            <interaction>by an approver who did not write the request: approved, or refused with a reason; beyond
+                the budget only by who may do that, with the reason</interaction>
+            <response>a request refused can be changed, and one changed after it was submitted is decided
+                again</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a5b27"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a4jja"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg"/>
+        </element>
+        <element id="e5dtx" kind="form" label="Complete request, Cancel request">
+            <interaction>completed when at least a part was ordered, cancelled otherwise; the reason unless
+                everything was received</interaction>
+            <response>what was not ordered is no longer needed; orders already made stay</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#azqfv"/>
+        </element>
+        <element id="ed7zz" kind="table" label="History, Conversation, Files">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

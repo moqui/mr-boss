@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Customers in Customer Service" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Customers are looked up, never listed: nothing shows before something is searched for.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Customers.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Customers/Customers.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Customers/ContactDetail.xml"/>
+    <link type="code" file="template/CustomerServiceSupportInvite.xml"/>
+    <link type="code" file="template/CustomerServiceCustomer360.xml"/>
+    <section id="snxp3" title="Customers in Customer Service">
+        <element id="eq75v" kind="table" label="Customers">
+            <shows>each customer with how to reach them, their open cases, their latest order and why it is on
+                hold</shows>
+            <interaction>a name, number, email address or phone number</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aqt15"/>
+            <link type="target" ref="outline/CustomerCare"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Customers/Customers.xml#CustomerFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Customers/Customers.xml#CustomerList"/>
+        </element>
+        <element id="edt6p" kind="label" label="Contact">
+            <shows>the contact record of Commons, for people of the customers the user serves</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a1qye"/>
+            <link type="target" ref="outline/ContactRecord"/>
+        </element>
+        <element id="e2vg6" kind="form" label="Invite to support">
+            <interaction>one of the addresses of the contact, and whether they see all cases of the customer or only
+                their own</interaction>
+            <response>only a service manager or the administrator can, and only where the organization has support
+                pages on a site; a link is shown once, to send to the contact, who then reads and writes their cases
+                there</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apl19"/>
+        </element>
+    </section>
+</screen-outline>

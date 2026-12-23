@@ -34,11 +34,13 @@ along with this software (see the LICENSE.md file). If not, see
       or cost), opens WorkOrderDetail for a user Maintenance admits to the work order, is moved in Maintenance rather than by
       Update repair, and gains Send intervention report once Maintenance has stored the report: send#InterventionReport mails it
       to an address of the customer or its contacts through Customer Service's own mail draft and files it on the case. -->
+<!-- hemp: mr-boss:outline/WarrantyClaim -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Warranty claim" default-menu-include="false">
     <parameter name="requestId"/>
 
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/WarrantyClaim#efq6l -->
     <transition name="saveEvidence">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -54,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WarrantyClaim#ee6o2 -->
     <transition name="decideClaim">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -71,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WarrantyClaim#eqn1h -->
     <transition name="decideException">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -83,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WarrantyClaim#ezvej -->
     <transition name="linkWork">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -97,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- impl-maintenance P12: the stored intervention report of a managed repair, mailed to the customer -->
+    <!-- hemp: mr-boss:outline/WarrantyClaim#ezvej -->
     <transition name="sendReport">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -110,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."><parameter name="requestId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/WarrantyClaim#ezvej -->
     <transition name="updateWork">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -231,6 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ClaimEvidence" button-text="Record evidence" icon="sym_o_fact_check"
                                 type="${primary == 'evidence' ? 'primary' : 'default'}" title="Evidence of claim ${requestId}" width="640"
                                 condition="can.save">
+                            <!-- hemp: mr-boss:outline/WarrantyClaim#efq6l -->
                             <form-single name="WarrantyEvidence" transition="saveEvidence" map="evidenceValue">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                 <field name="claimRevision"><default-field><hidden/></default-field></field>
@@ -293,6 +301,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ClaimDecide" button-text="Decide" icon="sym_o_approval"
                                 type="${primary == 'decide' ? 'primary' : 'default'}" title="Decide claim ${requestId}" width="640"
                                 condition="can.decide">
+                            <!-- hemp: mr-boss:outline/WarrantyClaim#ee6o2 -->
                             <form-single name="WarrantyDecision" transition="decideClaim" map="decideValue">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                 <field name="claimRevision"><default-field><hidden/></default-field></field>
@@ -361,6 +370,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ClaimException" button-text="Decide exception" icon="sym_o_verified"
                                 type="${primary == 'exception' ? 'primary' : 'default'}" title="Exception of claim ${requestId}" width="560"
                                 condition="can.decideException">
+                            <!-- hemp: mr-boss:outline/WarrantyClaim#eqn1h -->
                             <form-single name="WarrantyException" transition="decideException" map="exceptionValue">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                 <field name="claimRevision"><default-field><hidden/></default-field></field>
@@ -383,6 +393,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ClaimRepair" button-text="Add repair" icon="sym_o_build"
                                 type="${primary == 'repair' ? 'primary' : 'default'}" title="Repair for claim ${requestId}" width="560"
                                 condition="can.linkWork">
+                            <!-- hemp: mr-boss:outline/WarrantyClaim#ezvej -->
                             <form-single name="RepairLink" transition="linkWork" map="repairValue">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                 <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -406,6 +417,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <button-menu text="More" icon="more_horiz">
                             <container-dialog id="ClaimConsent" button-text="Record consent" icon="sym_o_thumb_up"
                                     title="The customer's consent to ${current.chargeText}" width="480" condition="needsConsent &amp;&amp; can.decide">
+                                <!-- hemp: mr-boss:outline/WarrantyClaim#ee6o2 -->
                                 <form-single name="ClaimConsentForm" transition="decideClaim" map="consentValue">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="claimRevision"><default-field><hidden/></default-field></field>
@@ -463,6 +475,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label type="p" condition="coverage.coverageEndText"
                                                 text="Coverage until ${coverage.coverageEndText}: ${coverage.coverageEndSourceText}"/>
                                         <label type="p" style="text-caption m-muted" text="As of the claim's date, ${coverage.asOfText}."/>
+                                        <!-- hemp: mr-boss:outline/WarrantyClaim#ejj9y -->
                                         <form-list name="CoverageTrace" list="traceList" skip-form="true" paginate="false">
                                             <field name="text"><default-field title="How it was read"><display/></default-field></field>
                                             <columns type="mobile"><column><field-ref name="text"/></column></columns>
@@ -476,6 +489,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Decisions · ${decisionList.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/WarrantyClaim#ee6o2 -->
                                 <form-list name="ClaimDecisions" list="decisionList" skip-form="true" paginate="false">
                                     <field name="decisionText">
                                         <default-field title="Decision"><display/></default-field>
@@ -506,6 +520,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-box>
                                 <box-header title="Sales quotes · ${salesQuoteList.length}"/>
                                 <box-body-nopad>
+                                    <!-- hemp: mr-boss:outline/WarrantyClaim#eniyo -->
                                     <form-list name="ClaimSalesQuoteList" list="salesQuoteList" skip-form="true" paginate="false">
                                         <field name="orderId"><default-field title="Quote"><display/></default-field></field>
                                         <field name="statusText"><default-field title="State"><display/></default-field></field>

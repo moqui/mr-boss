@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The report catalogue of IronStone Commerce (design-commerce §3; impl-commerce P11): the reports Commerce owns
     (ironstone.commerce.ReportingServices get#ReportCatalogue, the entries it registers for Insights' catalog later): each with
     what it shows, the filters it takes and its export, opening the report. Nothing is run or exported from here. -->
+<!-- hemp: mr-boss:outline/StoreReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Reports" default-menu-index="1">
     <actions>
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Each report reads your stores only, as of the time it is run, with amounts per currency; its export holds the same rows."
                 type="p" style="m-muted"/>
         <label text="No reports are available to you." type="p" condition="!reportRows.length"/>
+        <!-- hemp: mr-boss:outline/StoreReports#e7k2d -->
         <form-list name="ReportCatalogue" list="reportRows" skip-form="true" paginate="false">
             <field name="title">
                 <default-field title="Report">

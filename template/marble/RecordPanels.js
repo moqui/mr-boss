@@ -12,6 +12,7 @@
 // CC0 plus patent grant.
 
 // The user's own grant of Commons' root: an inherited grant of the screen asking (Marble's root) does not count
+// hemp: mr-boss:outline/RecordParts
 function opens() {
     return (
         !!ec.user.userId &&

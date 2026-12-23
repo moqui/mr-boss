@@ -34,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.work.TimeServices.resetAndGet#ProjectTimeEntryRates) for a manager of the project who manages money. A transition's
     project falls back to workEffortId when projectTabId is not set (impl-projects.md F43). Log team time (design §8 TeamTime) is
     impl-projects.md §7. -->
+<!-- hemp: mr-boss:outline/TimeEntries -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Time entries" default-menu-index="3" menu-image="sym_o_edit_note" menu-image-type="icon">
 
@@ -55,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="entryDate_thru"/>
 
     <!-- the bulk changes: selectedIds (a comma list), the change and its value; keep is the list's state -->
+    <!-- hemp: mr-boss:outline/TimeEntries#ebrud -->
     <transition name="bulkAction">
         <actions>
             <service-call name="ironstone.projects.TimeServices.bulk#TimeEntries" out-map="bulkOut" in-map="{action:bulk, selectedIds:(selectedIds || ''), value:(value ?? null)}"/>
@@ -74,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- ProjectTime's Update rates, for a manager of the project who manages money -->
+    <!-- hemp: mr-boss:outline/TimeEntries#egeb5 -->
     <transition name="updateRates">
         <actions>
             <service-call name="ironstone.projects.TimeServices.update#ProjectRates" out-map="ratesOut"
@@ -295,10 +298,12 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <container-box><box-header title="${listLabel} · ${entryRowsCount} ${entryRowsCount == 1 ? 'entry' : 'entries'}"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/TimeEntries#eryyd -->
             <form-list name="TimeEntryList" list="entryRows" skip-form="true" paginate="true" show-page-size="false" header-dialog="true" saved-finds="true"
                     select-columns="true" show-csv-button="true" show-xlsx-button="true">
                 <row-selection id-field="timeEntryId" parameter="selectedIds" list-mode="true">
                     <action><dialog button-text="Move" button-icon="sym_o_drive_file_move" title="Move the selected entries to a work item"/>
+                        <!-- hemp: mr-boss:outline/TimeEntries#ebrud -->
                         <form-single name="BulkMove" transition="bulkAction">
                             <field name="bulk" from="'move'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -307,6 +312,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Work type" button-icon="sym_o_category" title="Work type of the selected entries"/>
+                        <!-- hemp: mr-boss:outline/TimeEntries#ebrud -->
                         <form-single name="BulkWorkType" transition="bulkAction">
                             <field name="bulk" from="'workType'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -314,26 +320,26 @@ along with this software (see the LICENSE.md file). If not, see
                                 <drop-down allow-empty="true"><list-options list="offeredTypeOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Set work type"><submit/></default-field></field>
                         </form-single></action>
-                    <action><form-single name="BulkBillable" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/TimeEntries#ebrud --><form-single name="BulkBillable" transition="bulkAction">
                         <field name="bulk" from="'billable'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="value" from="'Y'"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Billable"><submit icon="sym_o_paid"/></default-field></field>
                     </form-single></action>
-                    <action><form-single name="BulkNotBillable" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/TimeEntries#ebrud --><form-single name="BulkNotBillable" transition="bulkAction">
                         <field name="bulk" from="'billable'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="value" from="'N'"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Not billable"><submit icon="sym_o_money_off"/></default-field></field>
                     </form-single></action>
-                    <action><form-single name="BulkRates" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/TimeEntries#ebrud --><form-single name="BulkRates" transition="bulkAction">
                         <field name="bulk" from="'rates'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><conditional-field condition="isMoneyManager" title="Update rates"><submit icon="sym_o_currency_exchange"
                                 confirmation="Find the rates of the selected entries again (those not invoiced)?"/></conditional-field>
                             <default-field><hidden/></default-field></field>
                     </form-single></action>
-                    <action><form-single name="BulkDelete" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/TimeEntries#ebrud --><form-single name="BulkDelete" transition="bulkAction">
                         <field name="bulk" from="'delete'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Delete"><submit icon="sym_o_delete" confirmation="Remove the selected entries? Invoiced ones and those of submitted weeks stay."/></default-field></field>

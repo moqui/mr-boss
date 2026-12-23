@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     (Time/TimeEntries) is refused a client. Mounted as the tab ClientHours ("Hours") by a moqui.screen.SubscreensItem row of
     data/BossSetupData02Projects.xml limited to BOSS_PROJECT_CLIENT, which replaces this file's own item, so no internal user opens or lists
     it; the project is the parent's workEffortId (ProjectDetail checks the client sees it). -->
+<!-- hemp: mr-boss:outline/ProjectRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Hours" default-menu-index="11" default-menu-include="false">
 
@@ -46,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="row q-col-gutter-sm">
                 <container style="col-12 col-md-7">
                     <container-box><box-header title="By week"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProjectRecord#e3mo8 -->
                         <form-list name="ClientHoursByWeek" list="weekRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="weekText"><default-field title="Week"><label text="${weekText}" type="span" style="text-no-wrap"/></default-field></field>
                             <field name="itemText"><default-field title="Work item"><link url="${url}" url-type="plain" text="${itemText}" link-type="anchor"/></default-field></field>
@@ -60,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <container style="col-12 col-md-5">
                     <container-box><box-header title="By work item"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ProjectRecord#e3mo8 -->
                         <form-list name="ClientHoursByItem" list="itemRows" skip-form="true" paginate="false">
                             <field name="itemText"><default-field title="Work item"><link url="${url}" url-type="plain" text="${itemText}" link-type="anchor"/></default-field></field>
                             <field name="hoursText" align="right"><default-field title="Hours"><display/></default-field></field>

@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     absence CalDAV collection, a worker's own shifts My shifts (read only, CX-SYNC). The terminal: an agenda of the next two weeks
     (TeamCalendarTui). Every People user's and a self-service employee's (the time
     area's own grant). -->
+<!-- hemp: mr-boss:outline/LeaveRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Team calendar" default-menu-index="6" menu-image="sym_o_calendar_month" menu-image-type="icon"
         render-modes="vue,qvue,tui" server-static="vue,qvue">
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="view"/>
     <parameter name="date"/>
 
+    <!-- hemp: mr-boss:outline/LeaveRequests#e7d3b -->
     <transition name="calendarSetup" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarSetup').call() || {}
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/LeaveRequests#e7d3b -->
     <transition name="calendarEvents" method="get" read-only="true">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
@@ -48,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- no item here is an event with a popover; an answer keeps the component from failing on a stray click -->
+    <!-- hemp: mr-boss:outline/LeaveRequests#e7d3b -->
     <transition name="eventSummary" method="get" read-only="true">
         <actions><script>ec.web.sendJsonResponse({visible: false})</script></actions>
         <default-response type="none"/>

@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     Identity and channels are maintained under the record's own party checks (ContactServices.check#ContactAccess and the shared
     party-write and file permissions); the record's Consent tab links a holder of MARKETING_CONSENT_EDIT to Marketing's Consent mount
     (P3, template/ContactRecord.xml). -->
+<!-- hemp: mr-boss:outline/ListMember -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Contact" default-menu-include="false">
     <parameter name="partyId" required="true"/>
@@ -47,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="consentListSet" location="component://mr-boss/template/ConsentRecord.xml"/>
     <!-- Add to list: one evidenced subscription request (P3's filing), and the lists the caller may file to -->
     <transition-include name="audienceListChoices" location="component://mr-boss/template/MarketingAudiences.xml"/>
+    <!-- hemp: mr-boss:outline/ListMember#e0lb7 -->
     <transition name="addContactToList">
         <actions>
             <service-call name="mantle.marketing.AudienceServices.request#Subscriptions" out-map="filed"
@@ -91,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-auto">
                         <container-dialog id="AddContactToListDialog" button-text="Add to list" icon="sym_o_playlist_add" width="560"
                                 title="Add ${marketingContact.label} to a list" condition="canAddToList === true">
+                            <!-- hemp: mr-boss:outline/ListMember#e0lb7 -->
                             <form-single name="AddContactToList" transition="addContactToList" map="{partyId:partyId, sourceEnumId:'PcsStaff'}">
                                 <field name="partyId"><default-field><hidden/></default-field></field>
                                 <field name="addToListId">

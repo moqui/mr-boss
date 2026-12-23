@@ -15,11 +15,13 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The review queue (design-forum.md ReviewQueue, §13.4): pick a site or bound category you moderate, see its open items
     oldest first with what each concerns, open one, or decide several at once (the forum answers per item). Anyone who
     moderates nothing sees a short note; every transition is checked again by the forum. -->
+<!-- hemp: mr-boss:outline/ForumModeration -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Moderation" default-menu-include="false">
 
     <parameter name="scope"/>
 
+    <!-- hemp: mr-boss:outline/ForumModeration#e8h4l -->
     <transition name="decideReviews">
         <actions><script><![CDATA[
             const ids = String(selectedReviewIds || '').split(',').map((id) => id.trim()).filter((id) => id)
@@ -57,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="ModerationQueue" condition="scopeList.length"><widgets>
             <label type="h5" text="Moderation"/>
             <label type="p" text="Posts and members waiting for a decision, oldest first. A decision here is the forum's decision: it is audited and the member is told." style="m-muted"/>
+            <!-- hemp: mr-boss:outline/ForumModeration#e3k7o -->
             <form-single name="ScopeFind" transition=".">
                 <field name="scope"><default-field title="Site or category">
                     <drop-down allow-empty="false"><list-options list="scopeList" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -66,9 +69,11 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box><box-header title="Waiting · ${reviewList.length}${reviewsCapped ? '+' : ''}"/><box-body-nopad>
                 <label text="Showing the oldest ${reviewLimit}; decide them to see the rest." type="p" style="text-warning q-pa-sm q-mb-none"
                         condition="reviewsCapped"/>
+                <!-- hemp: mr-boss:outline/ForumModeration#e3k7o -->
                 <form-list name="Reviews" list="reviewList" multi="true" transition="decideReviews">
                     <row-selection id-field="reviewId" parameter="selectedReviewIds" list-mode="true">
                         <action><dialog button-text="Decide selected" button-icon="sym_o_gavel" title="Decide the selected items"/>
+                            <!-- hemp: mr-boss:outline/ForumModeration#e8h4l -->
                             <form-single name="BulkDecide" transition="decideReviews">
                                 <field name="scope"><default-field><hidden default-value="${scope}"/></default-field></field>
                                 <field name="decision"><default-field title="Decision">

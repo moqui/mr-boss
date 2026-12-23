@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     cleared by this statement or not, with Match, Not reconciled, Clear and Unclear, and Clear selected for several.
     mantle.account.ReconciliationServices checks the bank account's organization and BANK_RECONCILE, clears a line in one
     statement only and finishes only at zero difference. -->
+<!-- hemp: mr-boss:outline/BankReconciliation -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Statement"
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="lineState"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
     <transition name="clearLines">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.store#Reconciliation"
@@ -35,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
     <transition name="unclearLine">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.store#Reconciliation"
@@ -43,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
     <transition name="matchLine">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.reconcile#BankLine"
@@ -53,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
     <transition name="excludeLine">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.check#BankAccess"
@@ -65,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankReconciliation#eou2c -->
     <transition name="storeStatement">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.store#Reconciliation"
@@ -74,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BankReconciliation#emkqu -->
     <transition name="finishStatement">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.finish#Reconciliation"
@@ -180,6 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="p"
                                         style="text-warning"
                                         condition="!balanced || figures.unclearedCount &gt; 0"/>
+                                <!-- hemp: mr-boss:outline/BankReconciliation#emkqu -->
                                 <form-single name="FinishStatement" transition="finishStatement">
                                     <field name="bankReconciliationId">
                                         <default-field>
@@ -203,6 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Edit statement ${statement.statementReference || bankReconciliationId}"
                                         width="640"
                                         type="default">
+                                    <!-- hemp: mr-boss:outline/BankReconciliation#eou2c -->
                                     <form-single name="EditStatement" transition="storeStatement" map="statement">
                                         <field name="bankReconciliationId">
                                             <default-field>
@@ -263,6 +272,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Bank lines of the period"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
                         <form-list name="StatementLines"
                                 list="lineRows"
                                 skip-form="true"
@@ -271,6 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <row-selection id-field="fitId" parameter="clearFitIdList" list-mode="true" condition="canEdit">
                                 <action>
                                     <dialog button-text="Clear selected" title="Clear the selected bank lines"/>
+                                    <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
                                     <form-single name="ClearSelected" transition="clearLines">
                                         <field name="bankReconciliationId" from="bankReconciliationId">
                                             <default-field>
@@ -339,6 +350,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             type="default"
                                             condition="canEdit &amp;&amp; state == 'open'">
                                         <label text="${description} · ${transAmount}" type="p" style="m-muted"/>
+                                        <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
                                         <form-single name="MatchLine" transition="matchLine">
                                             <field name="bankReconciliationId" from="statement.bankReconciliationId">
                                                 <default-field>
@@ -381,6 +393,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             width="640"
                                             type="default"
                                             condition="canEdit &amp;&amp; state == 'open'">
+                                        <!-- hemp: mr-boss:outline/BankReconciliation#eymlx -->
                                         <form-single name="ExcludeLine" transition="excludeLine">
                                             <field name="bankReconciliationId" from="statement.bankReconciliationId">
                                                 <default-field>

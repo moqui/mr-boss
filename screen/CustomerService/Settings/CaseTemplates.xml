@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     with its drafts as NewCase renders it (desktop and phone in qvt, the terminal in tui), the customer's fields, and a check of
     sample values for both audiences (validate#CaseTemplate). Every save checks SUPPORT_POLICY_EDIT in Mantle; its forms show
     only to a user who may save. A template changes by dated rows, so a case keeps its values with the form as it was. -->
+<!-- hemp: mr-boss:outline/CaseTemplates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Case templates" default-menu-index="8">
     <parameter name="organizationPartyId"/>
@@ -39,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTemplates#eiryj -->
     <transition name="createTemplate">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplate" out-map="saved"
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="formId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTemplates#eiryj -->
     <transition name="saveTemplate">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplate"
@@ -58,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="formId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTemplates#eeleh -->
     <transition name="publishTemplate">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplate" out-map="published"
@@ -67,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="formId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTemplates#eeleh -->
     <transition name="useForQueue">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplate"
@@ -76,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="formId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTemplates#ex3gg -->
     <transition name="saveField">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplateField" out-map="savedField"
@@ -87,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="formId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTemplates#ex3gg -->
     <transition name="endField">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.end#CaseTemplatePart"
@@ -96,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="formId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTemplates#e372w -->
     <transition name="saveCondition">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTemplateCondition"
@@ -106,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="formId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTemplates#e372w -->
     <transition name="endCondition">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.end#CaseTemplatePart"
@@ -116,6 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- TemplatePreview's check: the sample values back on the page, which checks them for both audiences -->
+    <!-- hemp: mr-boss:outline/CaseTemplates#e6uqs -->
     <transition name="checkPreview">
         <actions>
             <set field="previewParameters" from="Object.fromEntries(Object.entries(Object.assign({}, ec.web.parameters))
@@ -187,6 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container style="col-auto">
                                 <container-dialog id="NewTemplate" button-text="New template" icon="sym_o_add" type="primary" width="560"
                                         title="New case template" condition="can.policyEdit">
+                                    <!-- hemp: mr-boss:outline/CaseTemplates#eiryj -->
                                     <form-single name="NewTemplateForm" transition="createTemplate" map="{organizationPartyId:orgId}">
                                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                         <field name="description">
@@ -213,6 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <container-box>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CaseTemplates#eiryj -->
                                 <form-list name="Templates" list="templates" skip-form="true" paginate="false">
                                     <field name="description">
                                         <default-field title="Template">
@@ -268,6 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container style="m-record-actions">
                                 <container-dialog id="PublishTemplate" button-text="Publish" icon="sym_o_publish" type="primary" width="520"
                                         title="Publish ${tpl.description}" condition="can.policyEdit &amp;&amp; tpl.hasDrafts">
+                                    <!-- hemp: mr-boss:outline/CaseTemplates#eeleh -->
                                     <form-single name="PublishTemplateForm" transition="publishTemplate" map="{formId:formId, organizationPartyId:orgId}">
                                         <field name="formId"><default-field><hidden/></default-field></field>
                                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -286,6 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <button-menu text="More" icon="more_horiz">
                                     <container-dialog id="UseForQueue" button-text="Use for a queue" icon="sym_o_inbox" width="520"
                                             title="The queue that uses ${tpl.description}" condition="can.policyEdit">
+                                        <!-- hemp: mr-boss:outline/CaseTemplates#eeleh -->
                                         <form-single name="UseForQueueForm" transition="useForQueue" map="{formId:formId, organizationPartyId:orgId, useForQueue:'Y'}">
                                             <field name="formId"><default-field><hidden/></default-field></field>
                                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -304,6 +318,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <container-dialog id="RenameTemplate" button-text="Rename" icon="sym_o_edit" width="520"
                                             title="Rename ${tpl.description}" condition="can.policyEdit">
+                                        <!-- hemp: mr-boss:outline/CaseTemplates#eiryj -->
                                         <form-single name="RenameTemplateForm" transition="saveTemplate"
                                                 map="{formId:formId, organizationPartyId:orgId, description:tpl.description, comments:tpl.comments}">
                                             <field name="formId"><default-field><hidden/></default-field></field>
@@ -322,6 +337,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box type="warning">
                                     <box-header title="To fix before publishing"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/CaseTemplates#eeleh -->
                                         <form-list name="Problems" list="tplProblems" skip-form="true" paginate="false" skip-header="true">
                                             <field name="message"><default-field title="Problem"><display/></default-field></field>
                                             <columns type="mobile"><column><field-ref name="message"/></column></columns>
@@ -336,6 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="AddField" button-text="Add field" icon="sym_o_add" width="640" title="Add a field"
                                         condition="can.policyEdit">
+                                    <!-- hemp: mr-boss:outline/CaseTemplates#ex3gg -->
                                     <form-single name="AddFieldForm" transition="saveField" map="newField">
                                         <field name="formId"><default-field><hidden/></default-field></field>
                                         <field name="organizationPartyId" from="orgId"><default-field><hidden/></default-field></field>
@@ -385,6 +402,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CaseTemplates#ex3gg -->
                                 <form-list name="TemplateFields" list="tplFields" skip-form="true" paginate="false">
                                     <field name="title">
                                         <default-field title="Field">
@@ -403,6 +421,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="EditField_${fieldName}" button-text="Edit" icon="sym_o_edit" width="640"
                                                     title="Edit the field ${title}" condition="can.policyEdit">
+                                                <!-- hemp: mr-boss:outline/CaseTemplates#ex3gg -->
                                                 <form-single name="EditFieldForm" transition="saveField" extends="AddFieldForm"
                                                         map="{formId:formId, organizationPartyId:orgId, fieldName:fieldName, title:title, tooltip:tooltip,
                                                             fieldTypeEnumId:fieldTypeEnumId, audienceEnumId:audienceEnumId, isRequired:isRequired,
@@ -427,6 +446,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container-dialog>
                                             <container-dialog id="EndField_${fieldName}" button-text="End" icon="sym_o_block" width="480"
                                                     title="End the field ${title}" condition="can.policyEdit">
+                                                <!-- hemp: mr-boss:outline/CaseTemplates#ex3gg -->
                                                 <form-single name="EndFieldForm" transition="endField" map="{formId:formId, organizationPartyId:orgId, fieldName:fieldName}">
                                                     <field name="formId"><default-field><hidden/></default-field></field>
                                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -458,6 +478,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Conditions"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CaseTemplates#e372w -->
                                 <form-list name="TemplateConditions" list="conditionRows" transition="saveCondition" paginate="false">
                                     <field name="formId"><default-field><hidden/></default-field></field>
                                     <field name="organizationPartyId" from="orgId"><default-field><hidden/></default-field></field>
@@ -523,6 +544,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Preview: the agent's form"/>
                                     <box-body>
+                                        <!-- hemp: mr-boss:outline/CaseTemplates#e6uqs -->
                                         <form-single name="TemplatePreview" transition="checkPreview" dynamic="true" db-form-include-drafts="editing"
                                                 extends="${previewFormId ? 'DbForm#' + previewFormId : 'TemplatePreviewNone'}" map="previewValues">
                                             <field name="formId" from="formId"><default-field><hidden/></default-field></field>
@@ -536,6 +558,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Preview: the customer's form"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/CaseTemplates#e6uqs -->
                                         <form-list name="CustomerFields" list="customerFields" skip-form="true" paginate="false">
                                             <field name="title"><default-field title="Customer-visible field"><display/></default-field></field>
                                             <field name="typeText"><default-field title="Kind"><display/></default-field></field>
@@ -553,6 +576,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <container-box>
                                             <box-header title="Check of these values"/>
                                             <box-body-nopad>
+                                                <!-- hemp: mr-boss:outline/CaseTemplates#e6uqs -->
                                                 <form-list name="PreviewResults" list="checkRows" skip-form="true" paginate="false">
                                                     <field name="who"><default-field title="For"><display/></default-field></field>
                                                     <field name="shownText"><default-field title="Shown"><display/></default-field></field>

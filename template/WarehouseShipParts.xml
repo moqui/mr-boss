@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     Carriers and Printers): each checks the record with its capability (ironstone.warehouse.AccessServices.check#Record),
     then calls the Mantle service with the form's operation key (a render token), so a double submit answers the first.
     A print never undoes what was posted: its failure answers a warning, and the package keeps its Reprint. -->
+<!-- hemp: mr-boss:outline/FacilitySetup mr-boss:outline/ShipmentRecord mr-boss:outline/OutgoingShipments mr-boss:outline/PackageTracking mr-boss:outline/PackingAndCarriers mr-boss:outline/ShipPackages -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- ShipmentAddress: the address checked by the shipment's gateway -->

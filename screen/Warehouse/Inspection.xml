@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     Warehouse root (Warehouse/QualityInspection), open to every Warehouse user (role app; P1 review F60, F195). The services
     are Mantle's mantle.product.QualityServices, through ironstone.warehouse.InspectionServices' reads and the transitions of
     template/WarehouseInspectionParts.xml. -->
+<!-- hemp: mr-boss:outline/WarehouseInspections -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Inspection" default-menu-index="3" menu-image="sym_o_fact_check" menu-image-type="icon">

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Chart of accounts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The accounts an organization posts to. Several organizations can use the same account, each with
+        rules of its own for it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/GeneralLedger.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml"/>
+    <section id="sqa89" title="Chart of accounts">
+        <element id="e2nj2" kind="table" label="Chart of accounts">
+            <shows>the accounts of the organization and of those above it, as a list or as a tree</shows>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#ar854"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#afb1d"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml#Records"/>
+        </element>
+        <element id="ew89f" kind="form" label="New account, Assign existing account">
+            <interaction>a new account with code, name, class, type and the account above it; or one of the common
+                chart taken over, with the dates it is used</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#afb1d"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml#NewAccount"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml#AssignExistingAccount"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml#create:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/ChartOfAccounts.xml#assign:any"/>
+        </element>
+        <element id="eb0oc" kind="table" label="Account">
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#ar854"/>
+            <link type="target" ref="outline/LedgerReports"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#AccountFacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#AccountCategories"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#AccountGroups"/>
+        </element>
+        <element id="e1p1q" kind="form" label="Edit account">
+            <interaction>its facts, and whether anything can be posted to it, with the reason for the
+                change</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#afb1d"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#AccountHeader"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#save:any"/>
+        </element>
+        <element id="e4eig" kind="form" label="Assignment and dimensions">
+            <interaction>from when to when the organization uses it, and whether an entry has to name a facility or
+                a cost center</interaction>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#afb1d"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#RequiredDimensions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#assignment:any"/>
+        </element>
+        <element id="eozrs" kind="form" label="Add category or report group">
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#afb1d"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#AccountClassification"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/AccountDetail.xml#classification:any"/>
+        </element>
+    </section>
+</screen-outline>

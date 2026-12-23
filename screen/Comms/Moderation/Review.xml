@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- One review item (design-forum.md ReviewDetail, §13.4): the post as its author wrote it (sanitized), the reports and staff
     notes, and claim, decide and note forms. The revision guards each change: a decision on a stale view is refused by the
     forum and the page shows the current state again. -->
+<!-- hemp: mr-boss:outline/ForumModeration -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Review" default-menu-include="false">
 
@@ -22,10 +23,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="reviewId"/>
     <parameter name="scope"/>
 
+    <!-- hemp: mr-boss:outline/ForumModeration#ej3kc -->
     <transition name="claimReview">
         <service-call name="ironstone.comms.ModerationServices.claim#Review" in-map="context"/>
         <default-response url="." parameter-map="{siteId:siteId, reviewId:reviewId, scope:scope}"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ForumModeration#e25bl -->
     <transition name="decideReview">
         <actions>
             <service-call name="ironstone.comms.ModerationServices.decide#Review" in-map="context"/>
@@ -34,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <conditional-response url="../Queue" parameter-map="{scope:scope}"><condition><expression>!ec.message.hasError()</expression></condition></conditional-response>
         <default-response url="." parameter-map="{siteId:siteId, reviewId:reviewId, scope:scope}"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ForumModeration#e027t -->
     <transition name="addReviewNote">
         <service-call name="ironstone.comms.ModerationServices.add#ReviewNote" in-map="context"/>
         <default-response url="." parameter-map="{siteId:siteId, reviewId:reviewId, scope:scope}"/>
@@ -79,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body></container-box>
             </widgets></section>
             <container-box><box-header title="Reports · ${reportList.length}"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/ForumModeration#etqjs -->
                 <form-list name="Reports" list="reportList" skip-form="false">
                     <field name="reason"><header-field title="Reason"/><default-field><display/></default-field></field>
                     <field name="evidence"><header-field title="Evidence"/><default-field><display/></default-field></field>
@@ -86,12 +91,14 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-list>
             </box-body-nopad></container-box>
             <container-box><box-header title="Staff notes · ${noteList.length}"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/ForumModeration#e027t -->
                 <form-list name="Notes" list="noteList" skip-form="false">
                     <field name="noteText"><header-field title="Note"/><default-field><display/></default-field></field>
                     <field name="createdAtText"><header-field title="When"/><default-field><display/></default-field></field>
                 </form-list>
             </box-body-nopad></container-box>
             <container style="row q-gutter-sm q-mt-sm">
+                <!-- hemp: mr-boss:outline/ForumModeration#ej3kc -->
                 <form-single name="ClaimReview" transition="claimReview">
                     <field name="siteId"><default-field><hidden/></default-field></field>
                     <field name="reviewId"><default-field><hidden/></default-field></field>
@@ -100,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="submitButton"><default-field title="Claim"><submit/></default-field></field>
                 </form-single>
             </container>
+            <!-- hemp: mr-boss:outline/ForumModeration#e25bl -->
             <form-single name="DecideReview" transition="decideReview">
                 <field name="siteId"><default-field><hidden/></default-field></field>
                 <field name="reviewId"><default-field><hidden/></default-field></field>
@@ -111,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="submitButton"><default-field title="Decide"><submit/></default-field></field>
                 <field-layout><field-row-big><field-ref name="decision"/><field-ref name="reason"/><field-ref name="submitButton"/></field-row-big></field-layout>
             </form-single>
+            <!-- hemp: mr-boss:outline/ForumModeration#e027t -->
             <form-single name="AddReviewNote" transition="addReviewNote">
                 <field name="siteId"><default-field><hidden/></default-field></field>
                 <field name="reviewId"><default-field><hidden/></default-field></field>

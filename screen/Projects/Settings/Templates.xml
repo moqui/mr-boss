@@ -16,10 +16,13 @@ along with this software (see the LICENSE.md file). If not, see
     their key, work items, milestones, members and the projects made from them (mantle.work.ProjectServices.get#ProjectTemplates);
     a template opens as a project with the template banner, where it is changed; NewTemplate makes one from scratch or as a copy of
     a project (ironstone.projects.ProjectServices.save#ProjectAsTemplate). -->
+<!-- hemp: mr-boss:outline/WorkItemSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Templates" default-menu-index="4" menu-image="sym_o_style" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/WorkItemSettings#eb12l -->
     <transition name="projectDetail"><default-response url="//Projects/Projects/ProjectDetail"/></transition>
+    <!-- hemp: mr-boss:outline/WorkItemSettings#eb12l -->
     <transition name="createTemplate">
         <service-call name="ironstone.projects.ProjectServices.save#ProjectAsTemplate" in-map="{baseWorkEffortId:baseWorkEffortId, workEffortId:workEffortId,
                 workEffortName:workEffortName}" out-map="templateOut"/>
@@ -41,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="h5" text="Project templates" style="q-my-none"/>
             <container style="col"/>
             <container-dialog id="NewTemplateDialog" button-text="New template" icon="sym_o_content_paste" width="520" title="A project template">
+                <!-- hemp: mr-boss:outline/WorkItemSettings#eb12l -->
                 <form-single name="NewTemplate" transition="createTemplate" focus-field="workEffortName">
                     <field name="baseWorkEffortId"><default-field title="From (empty: a blank template)">
                         <drop-down allow-empty="true"><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -53,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <label type="p" text="New projects start from a template in New project; a template is changed as any project, with its banner." style="m-muted"/>
         <container-box><box-header title="Templates · ${templateList.length}"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/WorkItemSettings#eb12l -->
             <form-list name="TemplateList" list="templateList" skip-form="true" paginate="false">
                 <field name="workEffortName"><default-field title="Template">
                     <link url="projectDetail" text="${workEffortName}" parameter-map="{workEffortId:workEffortId}"/>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Store: sites, warehouses, staff, emails and checks" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The other tabs of a store. A store manager changes them, from a date; what is replaced or ended
+        stays in the list.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/StoreDetail/Sites.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/StoreDetail/Facilities.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/StoreDetail/Staff.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/StoreDetail/Emails.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/StoreDetail/OrderChecks.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/StoreDetail/Settings.xml"/>
+    <section id="s1jz6" title="Store: sites, warehouses, staff, emails and checks">
+        <element id="e2g8d" kind="table" label="Sites, Facilities">
+            <shows>the sites that sell from the store, to read, as whoever runs a site puts the shop on it; and the
+                warehouses that ship its orders, in their order</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#assg5"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#au89t"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Sites.xml#SiteBindings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Facilities.xml#StoreFacilities"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Facilities.xml#AddStoreFacilityForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Facilities.xml#saveFacility:any"/>
+        </element>
+        <element id="e0e91" kind="table" label="Staff">
+            <response>whoever is recorded here works only in the stores they are recorded for, and gets no more
+                rights by it; everyone else who uses Commerce for the organization still works in all of them</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#a3jtf"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Staff.xml#StoreStaff"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Staff.xml#AddStoreStaffForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Staff.xml#saveStaff:any"/>
+        </element>
+        <element id="eudy7" kind="table" label="Emails">
+            <interaction>for each occasion the template, the header image, the page it links to and who gets a
+                copy</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#akubj"/>
+            <link type="target" ref="outline/MessageTemplates"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Emails.xml#StoreEmails"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Emails.xml#AddStoreEmailForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Emails.xml#saveEmail:any"/>
+        </element>
+        <element id="e5ol0" kind="table" label="Order checks">
+            <interaction>a check chosen from those there are, its place in the order and from when</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#al8dk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/OrderChecks.xml#OrderCheckList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/OrderChecks.xml#AddOrderCheckForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/OrderChecks.xml#addCheck:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/OrderChecks.xml#endCheck:any"/>
+        </element>
+        <element id="enyh5" kind="table" label="Search and content, Settings">
+            <interaction>what its search finds, which wiki spaces its pages come from, never a private one, and its
+                other settings from a date</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml#SearchDocuments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml#SetSearchDocumentForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml#ContentSpaces"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml#AddContentSpaceForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Settings.xml#StoreSettings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Settings.xml#AddStoreSettingForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml#saveDocument:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml#saveSpace:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Settings.xml#saveSetting:any"/>
+        </element>
+    </section>
+</screen-outline>

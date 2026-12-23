@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Move stock" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Moving stock within one facility, at the desk or with a handheld. To another facility it goes by a
+        transfer.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Transfers/Move.xml"/>
+    <section id="swrq1" title="Move stock">
+        <element id="erk4n" kind="form" label="Choose the stock">
+            <interaction>an asset, location, container or product scanned, or a location and a product
+                chosen</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#ScanSelect"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#MoveSelect"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Move.xml#selectScan:any"/>
+        </element>
+        <element id="e1l2q" kind="table" label="Stock">
+            <shows>what is there, how much of it is reserved and free, whose it is and when it expires</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#MoveContents"/>
+        </element>
+        <element id="e0o1a" kind="form" label="Move">
+            <interaction>a quantity and the location</interaction>
+            <response>reservations move with the stock; stock in quarantine only moves where it stays in quarantine;
+                for people who may move stock</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#MoveConfirm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Transfers/Move.xml#moveStock:any"/>
+        </element>
+        <element id="et26y" kind="label" label="Staging for production">
+            <shows>when opened from a work order, the order the stock is brought for</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+        </element>
+        <element id="eowzw" kind="form" label="To bin or container">
+            <interaction>on a handheld, the stock scanned, then the bin or the container</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ali56"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#HandheldMoveForm"/>
+        </element>
+        <element id="ebfzf" kind="table" label="Your recent moves">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Transfers/Move.xml#RecentMoves"/>
+        </element>
+    </section>
+</screen-outline>

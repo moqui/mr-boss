@@ -62,11 +62,13 @@ along with this software (see the LICENSE.md file). If not, see
     then Accounting's mantle.account.InvoiceServices.get#InvoiceFinanceDetail), read only: the overview, the lines and the
     payments; Send with the PASS Billing pay link (Accounting's send#Invoice, which issues the link on the organization's Billing
     site) for a receivables editor. Its widgets and transition are template/SalesHandoffs.xml's. -->
+<!-- hemp: mr-boss:outline/InvoiceRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Invoice" default-menu-include="false">
 
     <parameter name="invoiceId" required="true"/>
 
+    <!-- hemp: mr-boss:outline/InvoiceRecord#e2bk6 -->
     <transition name="changeStatus">
         <actions>
             <service-call name="ironstone.projects.BillingServices.update#InvoiceStatus" out-map="statusOut" in-map="{invoiceId:invoiceId, action:action}"/>
@@ -75,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="invoiceId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/InvoiceRecord#e0w9b -->
     <transition name="updateHeader">
         <actions>
             <service-call name="ironstone.projects.BillingServices.update#InvoiceHeader" out-map="headerOut" in-map="{invoiceId:invoiceId, invoiceDate:(invoiceDate || null),
@@ -84,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="invoiceId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/InvoiceRecord#e0w9b -->
     <transition name="removeLine">
         <actions>
             <service-call name="ironstone.projects.BillingServices.remove#InvoiceLine" out-map="removeOut" in-map="{invoiceId:invoiceId, invoiceItemSeqId:invoiceItemSeqId}"/>
@@ -92,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="invoiceId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/InvoiceRecord#e2bk6 -->
     <transition name="sendInvoice">
         <actions>
             <service-call name="ironstone.projects.BillingServices.send#Invoice" out-map="sendOut" in-map="{invoiceId:invoiceId, toAddresses:(toAddresses || ''), note:(note || null)}"/>
@@ -263,6 +268,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="changeStatus" link-type="hidden-form" btn-type="primary" text="Approve" icon="sym_o_task_alt" parameter-map="{invoiceId:invoiceId, action:'approve'}"
                                 condition="inv.canApprove" confirmation="Approve invoice ${invoiceId} for ${inv.totalText}? It is posted and no longer changed."/>
                         <container-dialog id="InvoiceSendDialog" button-text="${inv.sendAgain ? 'Send again' : 'Send'}" icon="sym_o_send" width="560" title="Send invoice ${invoiceId}" condition="inv.canSend">
+                            <!-- hemp: mr-boss:outline/InvoiceRecord#e2bk6 -->
                             <form-single name="SendInvoice" transition="sendInvoice" map="sendValue" focus-field="toAddresses">
                                 <field name="invoiceId"><default-field><hidden/></default-field></field>
                                 <field name="toAddresses"><default-field title="To (commas between addresses)"><text-line size="50"/></default-field></field>
@@ -277,6 +283,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <button-menu text="More" icon="more_horiz" style="q-ml-xs">
                             <link url="${inv.pdfUrl}" url-type="plain" text="Download PDF" icon="sym_o_picture_as_pdf" target-window="_blank"/>
                             <container-dialog id="InvoiceEditDialog" button-text="Edit" icon="sym_o_edit" width="560" title="Edit invoice ${invoiceId}" condition="inv.canEdit">
+                                <!-- hemp: mr-boss:outline/InvoiceRecord#e0w9b -->
                                 <form-single name="EditInvoiceHeader" transition="updateHeader" map="headerValue">
                                     <field name="invoiceId"><default-field><hidden/></default-field></field>
                                     <field name="invoiceDate"><default-field title="Invoice date"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
@@ -315,6 +322,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-row>
                         <row-col md="6">
                             <container-box><box-header title="Details"/><box-body-nopad>
+                                <!-- hemp: mr-boss:outline/InvoiceRecord#ebtzv -->
                                 <form-list name="InvoiceDetails" list="detailRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="label"><default-field><label text="${label}" type="span" style="m-muted text-no-wrap"/></default-field></field>
                                     <field name="value"><default-field><display/></default-field></field>
@@ -323,11 +331,13 @@ along with this software (see the LICENSE.md file). If not, see
                         </row-col>
                         <row-col md="6">
                             <container-box><box-header title="Projects"/><box-body-nopad>
+                                <!-- hemp: mr-boss:outline/InvoiceRecord#ebtzv -->
                                 <form-list name="InvoiceProjects" list="projectRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="name"><default-field><link url="${url}" url-type="plain" text="${name}" link-type="anchor"/></default-field></field>
                                 </form-list>
                             </box-body-nopad></container-box>
                             <container-box><box-header title="Payments"/><box-body-nopad>
+                                <!-- hemp: mr-boss:outline/InvoiceRecord#exuks -->
                                 <form-list name="InvoicePayments" list="paymentRows" skip-form="true" paginate="false">
                                     <field name="paymentId"><default-field title="Payment"><display/></default-field></field>
                                     <field name="dateText"><default-field title="Applied"><display/></default-field></field>
@@ -339,6 +349,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-row>
 
                     <container-box><box-header title="Lines · ${itemRows.length}"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/InvoiceRecord#exuks -->
                         <form-list name="InvoiceLines" list="itemRows" skip-form="true" paginate="false">
                             <field name="invoiceItemSeqId"><default-field title="#"><display/></default-field></field>
                             <field name="description"><default-field title="Description">
@@ -365,6 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                     <section name="InvoiceMilestones" condition="milestoneRows.length"><widgets>
                         <container-box><box-header title="Milestones · ${milestoneRows.length}"/><box-body-nopad>
+                            <!-- hemp: mr-boss:outline/InvoiceRecord#ed5lo -->
                             <form-list name="InvoiceMilestoneLines" list="milestoneRows" skip-form="true" paginate="false">
                                 <field name="invoiceItemSeqId"><default-field title="Line"><display/></default-field></field>
                                 <field name="milestoneName"><default-field title="Milestone">
@@ -384,6 +396,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <!-- a client's time: the lines' hours when the project shares them, no one's name, rate or amount -->
                     <section name="ClientTimeBox" condition="clientView &amp;&amp; entryRows.length"><widgets>
                     <container-box><box-header title="Time · ${inv.hoursText} h"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/InvoiceRecord#ed5lo -->
                         <form-list name="InvoiceClientTime" list="entryRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="invoiceItemSeqId"><default-field title="Line"><display/></default-field></field>
                             <field name="dayText"><default-field title="Day"><label text="${dayText}" type="span" style="text-no-wrap"/></default-field></field>
@@ -400,6 +413,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets></section>
                     <section name="InvoiceTimeBox" condition="!clientView &amp;&amp; (entryRows.length || !milestoneRows.length)"><widgets>
                     <container-box><box-header title="Time · ${entryRows.length} entries, ${inv.hoursText} h"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/InvoiceRecord#ed5lo -->
                         <form-list name="InvoiceTime" list="entryRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="invoiceItemSeqId"><default-field title="Line"><display/></default-field></field>
                             <field name="dayText"><default-field title="Day"><label text="${dayText}" type="span" style="text-no-wrap"/></default-field></field>

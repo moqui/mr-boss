@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Supplier" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The page of one supplier, for one buying organization. Purchasing keeps it; Warehouse shows what it
+        delivers, Manufacturing what it does outside, Products its prices.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/Buying.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/Finance.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/Documents.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/Conversation.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/PurchasingPerformance.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml"/>
+    <link type="code" file="template/PurchasingSupplierApproval.xml"/>
+    <link type="code" file="template/PurchasingSupplierPortal.xml"/>
+    <section id="su6bf" title="Head">
+        <element id="e6n33" kind="label" label="Supplier">
+            <shows>its name, contacts, addresses and roles, and why nothing may be bought from it if that is so</shows>
+            <interaction>its contacts changed where the organization keeps its contacts</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Overview.xml#SupplierContacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Overview.xml#SupplierAddresses"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Overview.xml#SupplierRoles"/>
+        </element>
+        <element id="exu89" kind="form" label="Approval">
+            <interaction>a buyer puts the supplier up for approval, or suspends it from a day with the reason; a
+                purchase approver other than who put it up approves or refuses it</interaction>
+            <response>a suspended supplier gets no new orders, and is approved again after it. One that is not
+                approved yet is warned about or stopped, as the organization's rule says</response>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a0q0m"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#alyny"/>
+        </element>
+        <element id="e37pn" kind="form" label="Invite to the Supplier app">
+            <interaction>the mail address of a contact</interaction>
+            <response>the contact can sign in and sees this supplier's quotes, orders and bills with the
+                organization, and nothing else</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apl19"/>
+        </element>
+    </section>
+    <section id="snhav" title="Buying from it">
+        <element id="ehs7y" kind="form" label="Buying profile">
+            <shows>each earlier profile with its dates and who changed it</shows>
+            <interaction>currency and terms of delivery from a date, and, by who may approve purchases, whether it
+                is approved; or buying blocked for some time, with the reason</interaction>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#alyny"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#SupplierProfile"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#ProfileFacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#ProfileHistory"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/Buying.xml#storeProfile:any"/>
+        </element>
+        <element id="e6un9" kind="form" label="Buyer, Category">
+            <interaction>the person who buys from it from a date, and the kind of supplier it is</interaction>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#ahih2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#SupplierBuyer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#BuyerHistory"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Buying.xml#SupplierCategory"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/Buying.xml#storeBuyer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/Buying.xml#storeCategory:any"/>
+        </element>
+        <element id="e34i4" kind="table" label="Drop-ship facilities">
+            <interaction>by who sets the purchasing rules: a place the supplier ships to customers from, and how
+                orders reach it</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#DropShipFacilityList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#NewDropShipFacilityForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#EditDropShipFacilityForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Supplier360/PurchasingDropShip.xml#storeDropShipFacility:any"/>
+        </element>
+        <element id="ep22q" kind="table" label="Payment details">
+            <shows>for who may read finance, its accounts with only their last digits, and its tax numbers</shows>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Finance.xml#SupplierPaymentMethods"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Finance.xml#SupplierIdentifications"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/Finance.xml#SupplierTaxRegistrations"/>
+        </element>
+        <element id="e6q1g" kind="table" label="Latest evaluation, Active risks">
+            <shows>its last score with each measure, and the risks recorded for it</shows>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#as924"/>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#awffo"/>
+            <link type="target" ref="outline/SupplierScorecards"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingPerformance.xml#SupplierPerformanceMeasures"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Supplier360/PurchasingPerformance.xml#SupplierPerformanceRisks"/>
+        </element>
+        <element id="e5rtw" kind="table" label="Documents, Conversation">
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

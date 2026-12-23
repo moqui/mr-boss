@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     PRODUCTION_SUPERVISE to report and PRODUCTION_SUPERVISE to approve and correct. OperationExecution's Pause (P10) opens it
     with workEffortId and operationWorkEffortId (and facilityId, assetId) and _openDialog=ReportStopDialog, so the report
     carries the run and operation. -->
+<!-- hemp: mr-boss:outline/Downtime -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Downtime" default-menu-index="4">
     <parameter name="facilityId"/>
@@ -103,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Correction history of stop ${productionDowntimeId}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Downtime#ekdto -->
                         <form-list name="StopHistoryList" list="historyRows" skip-form="true" paginate="false">
                             <field name="productionDowntimeId">
                                 <default-field title="Stop">
@@ -161,6 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="Stops" condition="downtimeAvailable">
             <widgets>
+                <!-- hemp: mr-boss:outline/Downtime#esdz7 -->
                 <form-list name="DowntimeList" list="downtimeList" skip-form="true" paginate="true" header-dialog="true"
                         select-columns="true">
                     <field name="facilityId">
@@ -266,6 +269,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_play_circle" title="End stop ${productionDowntimeId} at ${facilityName}" width="520">
                                 <label text="Ending the stop changes nothing else: its maintenance and the equipment's outage stay open until maintenance restores it."
                                         type="p" style="text-caption" condition="assetMaintenanceId || outageOpen"/>
+                                <!-- hemp: mr-boss:outline/Downtime#ejt0e -->
                                 <form-single name="EndStop" transition="closeStop"
                                         map="{productionDowntimeId:productionDowntimeId, expectedRevision:revision,
                                             operationKey:'dtclose-' + productionDowntimeId + '-' + revision}">
@@ -300,6 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     icon="sym_o_task_alt" title="Approve stop ${productionDowntimeId} at ${facilityName}" width="520">
                                 <label text="${reasonName} for ${durationText}, longer than the reason's approval threshold; reported by ${reportedByName}."
                                         type="p" style="text-caption"/>
+                                <!-- hemp: mr-boss:outline/Downtime#ex65k -->
                                 <form-single name="ApproveStop" transition="approveStop"
                                         map="{productionDowntimeId:productionDowntimeId, expectedRevision:revision,
                                             operationKey:'dtapprove-' + productionDowntimeId + '-' + revision}">
@@ -328,6 +333,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="StopMaintenance_${productionDowntimeId}" condition="suggestMaintenance"
                                     button-text="Request maintenance" icon="sym_o_build"
                                     title="Request maintenance of ${assetName}" width="620">
+                                <!-- hemp: mr-boss:outline/Downtime#ed1wj -->
                                 <form-single name="StopMaintenance" transition="requestMaintenance"
                                         map="{productionDowntimeId:productionDowntimeId, priority:'2', createRequest:'Y',
                                             problem:description, operationKey:'dtmaint-' + productionDowntimeId}">
@@ -376,6 +382,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     width="720">
                                 <label text="The stop as reported is kept, with who reported it; the correction becomes the stop in force."
                                         type="p" style="text-caption"/>
+                                <!-- hemp: mr-boss:outline/Downtime#ekdto -->
                                 <form-single name="CorrectStop" transition="correctStop"
                                         map="{productionDowntimeId:productionDowntimeId, expectedRevision:revision,
                                             operationKey:'dtcorrect-' + productionDowntimeId + '-' + revision,

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     template, audit-logged); InstructionVersion (store#OperationInstruction: a dated instruction stored once with its
     checksum, ending the one before); Archive, which blocks new copies only; and the template's conversation and files.
     A routing copies templates from RoutingDetail's Copy operations. -->
+<!-- hemp: mr-boss:outline/OperationTemplates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Operation templates" default-menu-include="false">
     <parameter name="organizationPartyId"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
+    <!-- hemp: mr-boss:outline/OperationTemplates#e69cn -->
     <transition name="storeTemplate">
         <actions>
             <if condition="workEffortId">
@@ -41,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/OperationTemplates#e81a2 -->
     <transition name="publishInstruction">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -58,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         </error-response>
     </transition>
     <!-- an instruction's file, for a user who may read its template -->
+    <!-- hemp: mr-boss:outline/OperationTemplates#e46rm -->
     <transition name="instructionFile" read-only="true">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -89,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewTemplateDialog" disable-condition="!canEdit"
                         disable-message="Needs manufacturing method editing access, which an administrator can grant." button-text="New template" icon="sym_o_add"
                         title="New operation template" width="800">
+                    <!-- hemp: mr-boss:outline/OperationTemplates#e69cn -->
                     <form-single name="NewTemplate" transition="storeTemplate" map="newTemplate">
                         <field name="organizationPartyId">
                             <default-field>
@@ -224,6 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     button-text="Publish instruction" icon="sym_o_publish" title="Publish an instruction for ${selectedTemplate.workEffortName}" width="720">
                                 <label text="The instruction takes effect at its start and ends the one in effect then. Its file is kept as published."
                                         type="p"/>
+                                <!-- hemp: mr-boss:outline/OperationTemplates#e81a2 -->
                                 <form-single name="PublishInstruction" transition="publishInstruction"
                                         map="{workEffortId:selectedTemplate.workEffortId, expectedRevision:selectedTemplate.expectedRevision}">
                                     <field name="workEffortId">
@@ -271,6 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="More" icon="more_horiz" condition="canEdit">
                                 <container-dialog id="EditTemplateDialog" button-text="Edit template" icon="sym_o_edit"
                                         title="${ec.resource.expand('Edit $' + '{name}', '', {name: selectedTemplate.workEffortName})}" width="800">
+                                    <!-- hemp: mr-boss:outline/OperationTemplates#e69cn -->
                                     <form-single name="EditTemplate" transition="storeTemplate" extends="NewTemplate" map="selectedTemplate">
                                         <field name="workEffortId">
                                             <default-field>
@@ -293,6 +300,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         icon="sym_o_archive" title="Archive ${selectedTemplate.workEffortName}" width="560">
                                     <label text="An archived template is not copied into routings any more. Routings that copied it keep their
                                             operations." type="p"/>
+                                    <!-- hemp: mr-boss:outline/OperationTemplates#eq1bc -->
                                     <form-single name="ArchiveTemplate" transition="storeTemplate"
                                             map="{workEffortId:selectedTemplate.workEffortId, expectedRevision:selectedTemplate.expectedRevision, methodArchived:'Y'}">
                                         <field name="workEffortId">
@@ -331,6 +339,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No instruction is published for this template yet." type="p" style="m-muted q-pa-md"
                                 condition="!instructionRows.length"/>
+                        <!-- hemp: mr-boss:outline/OperationTemplates#e46rm -->
                         <form-list name="InstructionList" list="instructionRows" skip-form="true" paginate="false">
                             <field name="description">
                                 <default-field title="Instruction">
@@ -384,6 +393,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Templates"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/OperationTemplates#ehcz1 -->
                 <form-list name="TemplateList" list="templateRows" skip-form="true" paginate="true" header-dialog="true"
                         show-csv-button="true">
                     <field name="text">

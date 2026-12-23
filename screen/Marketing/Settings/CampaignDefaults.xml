@@ -17,11 +17,13 @@ along with this software (see the LICENSE.md file). If not, see
     change starts a policy from now and ends the one in effect, named as read (mantle.marketing.CampaignServices.store#MarketingPolicy);
     Preview shows what it would change first (preview#MarketingPolicy). The one-person-team flag is off by default: with it on an author
     approves their own campaign and their own send to fewer than 500 recipients, recorded as a self-approval. The history below. -->
+<!-- hemp: mr-boss:outline/MarketingSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Campaign defaults" default-menu-index="3">
     <parameter name="organizationPartyId"/>
     <parameter name="previewing"/>
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
+    <!-- hemp: mr-boss:outline/MarketingSettings#e2ggb -->
     <transition name="storePolicy">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.store#MarketingPolicy" in-map="context"/>
@@ -51,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Campaign defaults" type="h5"/>
+        <!-- hemp: mr-boss:outline/MarketingSettings#e2ggb -->
         <form-single name="PolicyScope" transition="." map="{organizationPartyId:organizationPartyId}">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -71,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Policy"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/MarketingSettings#e2ggb -->
                         <form-single name="MarketingPolicy" transition="storePolicy" map="policyValues">
                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                             <field name="expectedPolicyId"><default-field><hidden/></default-field></field>
@@ -130,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="What a change would do"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/MarketingSettings#esnkz -->
                         <form-single name="PolicyPreviewChoice" transition="." map="Object.assign({}, policyValues, ec.context.previewing == 'Y' ? {
                                 selfApprovalAllowed: ec.context.selfApprovalAllowed, managerRequired: ec.context.managerRequired,
                                 currencyUomId: ec.context.currencyUomId} : {})">
@@ -164,6 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Nothing else changes." type="p" style="m-muted" condition="!findingList.length"/>
                         <section name="PolicyPreviewSection" condition="findingList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/MarketingSettings#esnkz -->
                                 <form-list name="PolicyPreview" list="findingList" skip-form="true" paginate="false">
                                     <field name="text"><default-field title="Finding"><display/></default-field></field>
                                     <columns type="mobile"><column><field-ref name="text"/></column></columns>
@@ -175,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box condition="historyList.length">
                     <box-header title="History"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/MarketingSettings#e5a3s -->
                         <form-list name="PolicyHistory" list="historyList" skip-form="true" paginate="false">
                             <field name="fromDateText"><default-field title="From"><display/></default-field></field>
                             <field name="thruDateText"><default-field title="Through"><display/></default-field></field>

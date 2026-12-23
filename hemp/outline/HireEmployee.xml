@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Hire an employee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Three steps, for human resources. The steps are kept as they are filled, so a hire can be left and
+        gone on with.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/HireEmployee.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/HireEmployee/EmploymentTerms.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml"/>
+    <section id="si4ji" title="Who">
+        <element id="endwh" kind="table" label="Accepted offers to hire from">
+            <interaction>Start from the offer, which fills in the person and the terms</interaction>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a8e57"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#AcceptedOfferRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#startFromOffer:any"/>
+        </element>
+        <element id="e4xhc" kind="form" label="Who is hired">
+            <interaction>someone already known found by name, like a contractor or a former employee, or a new
+                person with work email and phone</interaction>
+            <response>when someone known may be the same person, that has to be answered before a new person is
+                made</response>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#HireIdentity"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#saveIdentity:any"/>
+        </element>
+        <element id="e3jfd" kind="button" label="Resumed, Discard it">
+            <shows>since when the hire was left unfinished</shows>
+            <link type="designs" ref="story/HelpYourself#ah7c4"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee.xml#discardDraft:any"/>
+        </element>
+    </section>
+    <section id="sohmt" title="Terms">
+        <element id="emryb" kind="form" label="Employment terms">
+            <shows>vacant positions first</shows>
+            <interaction>first day and, if there is one, last day; department, position, manager and work
+                location</interaction>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/EmploymentTerms.xml#HireTerms"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/EmploymentTerms.xml#saveTerms:any"/>
+        </element>
+    </section>
+    <section id="scdx6" title="Confirm">
+        <element id="e8wkw" kind="table" label="Hire">
+            <shows>the terms in words, other dealings the person has with the employer, and what stands in the way
+                or should be known</shows>
+            <link type="designs" ref="story/HelpYourself#ani52"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#HireReview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#HireRelationships"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#HireFindings"/>
+        </element>
+        <element id="ejo0u" kind="button" label="Hire">
+            <interaction>a note, and whether an account is asked for</interaction>
+            <response>the employment is recorded and its checklist started; the administrator gives the account; the
+                pay approved with an offer becomes the first salary, otherwise payroll records the pay. An offer can be
+                hired from once</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#a8e57"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aj4wt"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#ConfirmHireForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#hireEmployee:any"/>
+        </element>
+    </section>
+</screen-outline>

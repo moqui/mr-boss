@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Administrators and managers bring in records kept elsewhere"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Products and their prices, employees, equipment, opportunities and other records, from a
+        spreadsheet or a file of another program.</description>
+    <activity id="abxhe" actors="framework:Administrator mr-mantle:ProductManager mr-mantle:SalesManager mr-mantle:MaintenanceManager mr-mantle:HumanResourcesManager">
+        <action>choose what to bring in, and fill the sample file or make one of their own</action>
+    </activity>
+    <activity id="agyn9" actors="framework:Administrator mr-mantle:ProductManager mr-mantle:SalesManager mr-mantle:MaintenanceManager mr-mantle:HumanResourcesManager">
+        <action>tell which column holds what, and what an empty cell means</action>
+    </activity>
+    <activity id="a825n" actors="framework:Administrator mr-mantle:ProductManager mr-mantle:SalesManager mr-mantle:MaintenanceManager mr-mantle:HumanResourcesManager">
+        <action>have every row checked, and review what each would change</action>
+    </activity>
+    <activity id="a0m0h" actors="framework:Administrator mr-mantle:ProductManager mr-mantle:SalesManager mr-mantle:MaintenanceManager mr-mantle:HumanResourcesManager">
+        <condition>If a row has an error</condition>
+        <action>correct it, and have the rows checked again</action>
+    </activity>
+    <activity id="aczdm" actors="framework:Administrator mr-mantle:ProductManager mr-mantle:SalesManager mr-mantle:MaintenanceManager mr-mantle:HumanResourcesManager">
+        <condition>When the changes are right</condition>
+        <action>have all rows recorded, or only the ones they choose</action>
+    </activity>
+    <break/>
+    <activity id="aay5z" actors="framework:Administrator mr-mantle:ProductManager mr-mantle:SalesManager mr-mantle:MaintenanceManager mr-mantle:HumanResourcesManager">
+        <condition>If rows failed or the work was left</condition>
+        <action>go on with the same import, and only the rows not yet recorded are taken</action>
+    </activity>
+    <activity id="awzi6" actors="framework:Administrator mr-mantle:ProductManager mr-mantle:SalesManager mr-mantle:MaintenanceManager mr-mantle:HumanResourcesManager">
+        <action>take out the result of each row as a file</action>
+    </activity>
+</process-story>

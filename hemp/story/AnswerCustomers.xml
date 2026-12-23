@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Customer Service Representative has everything at hand to answer a customer"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How a case is taken, answered and settled is told in Mantle's story Handle requests, what an agent
+        beside the page may write in Start the day.</description>
+    <activity id="amckn" actors="mr-mantle:CustomerServiceRepresentative">
+        <condition>Before a new case is opened</condition>
+        <action>looks whether the customer has one about it already</action>
+    </activity>
+    <activity id="ae1v9" actors="mr-mantle:CustomerServiceRepresentative">
+        <condition>If the customer asks about an order or a product</condition>
+        <action>finds out where the order is, or whether the product is in stock</action>
+    </activity>
+    <activity id="amuas" actors="mr-mantle:CustomerServiceRepresentative">
+        <condition>If they talked on the phone</condition>
+        <action>records what was said, and whether the customer may read it</action>
+    </activity>
+    <activity id="ak6qk" actors="mr-mantle:CustomerServiceRepresentative">
+        <condition>After using an article</condition>
+        <action>says whether it helped, and what is missing in it</action>
+    </activity>
+    <break/>
+    <activity id="a3pzd" actors="mr-mantle:CustomerServiceRepresentative">
+        <condition>If the customer has no account</condition>
+        <action>gives them a link to follow the case</action>
+    </activity>
+    <activity id="aq2uc" actors="mr-mantle:CustomerServiceRepresentative">
+        <condition>If the customer wants the case in writing</condition>
+        <action>sends them a summary without anything that is internal</action>
+    </activity>
+    <activity id="a6j1h" actors="mr-mantle:CustomerServiceRepresentative mr-mantle:ServiceManager">
+        <condition>If many cases need the same</condition>
+        <action>assign, tag, move or answer them together, and see what became of each</action>
+    </activity>
+</process-story>

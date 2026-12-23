@@ -20,12 +20,14 @@ along with this software (see the LICENSE.md file). If not, see
     is rootWorkEffortId, else the first the user is on. Every read and change is a JSON transition below over
     service/ironstone/projects/PlanningServices.xml (the project's access: who sees it reads, its team plans, its managers turn sprints on).
     The terminal: BacklogTui beside this file, with Move and the sprint dialogs (impl-projects.md P11); dragging is the browser's. -->
+<!-- hemp: mr-boss:outline/Backlog -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Backlog" default-menu-index="1" render-modes="vue,qvue,tui,html,qvt" server-static="vue,qvue" menu-image="sym_o_view_list" menu-image-type="icon">
 
     <parameter name="rootWorkEffortId"/>
 
     <!-- the backlog and sprints of the project, with the filters -->
+    <!-- hemp: mr-boss:outline/Backlog#eb3hh -->
     <transition name="backlog" method="get" read-only="true">
         <actions><script><![CDATA[
             const fixed = ec.context.get('projectTabId') || null
@@ -47,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a drag: the items to a sprint (or the backlog) after or before an item there -->
+    <!-- hemp: mr-boss:outline/Backlog#eb3hh -->
     <transition name="rank">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.rank#BacklogItems').parameters({rootWorkEffortId: ec.context.get('projectTabId') || rootWorkEffortId || workEffortId || '',
@@ -57,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- quick add: a work item at the top of the backlog, or in a sprint -->
+    <!-- hemp: mr-boss:outline/Backlog#eb3hh -->
     <transition name="quickAdd">
         <actions><script><![CDATA[
             const project = ec.context.get('projectTabId') || rootWorkEffortId || workEffortId || ''
@@ -69,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- SprintForm, StartSprint, CompleteSprint and Plan in sprints -->
+    <!-- hemp: mr-boss:outline/Backlog#e7skt -->
     <transition name="saveSprint">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.save#Sprint').parameters({rootWorkEffortId: ec.context.get('projectTabId') || rootWorkEffortId || workEffortId || null,
@@ -78,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Backlog#ei25z -->
     <transition name="startSprint">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.start#Sprint').parameters({workEffortId: sprintWorkEffortId || '', description: description ?? null,
@@ -86,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Backlog#ei25z -->
     <transition name="completeSprint">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.complete#Sprint').parameters({workEffortId: sprintWorkEffortId || '', carryTo: carryTo || 'next',
@@ -94,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Backlog#ewuf5 -->
     <transition name="turnOnSprints">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.turnOn#Sprints').parameters({rootWorkEffortId: ec.context.get('projectTabId') || rootWorkEffortId || workEffortId || ''}).call() || {}
@@ -102,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- what a sprint's Complete dialog shows: its done and open counts, the sprints its open items may go to -->
+    <!-- hemp: mr-boss:outline/Backlog#e7skt -->
     <transition name="sprintSummary" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.get#SprintDetail').parameters({workEffortId: sprintWorkEffortId || ''}).call() || {}

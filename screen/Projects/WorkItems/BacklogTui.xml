@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     items carried to the next sprint, a new one or the backlog), and for a manager Plan in sprints. Each dialog reloads this
     container (background-reload-id), so it works in WorkItems' Backlog and in ProjectDetail's Backlog tab alike. Dragging stays the
     browser's; an item opens WorkItemDetail. -->
+<!-- hemp: mr-boss:outline/Backlog -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Backlog" default-menu-include="false">
 
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="workItemDetail"><default-response url="../WorkItemDetail"/></transition>
     <transition name="sprintDetail"><default-response url="../SprintDetail"/></transition>
     <!-- Move: the items to the backlog (no sprint) or a sprint, at the top, the bottom or after an item of that list -->
+    <!-- hemp: mr-boss:outline/Backlog#eb3hh -->
     <transition name="move">
         <actions><script><![CDATA[
             const ids = (workEffortIds == null ? [] : typeof workEffortIds === 'string' ? workEffortIds.split(',') : Array.from(workEffortIds)).map((id) => String(id).trim()).filter((id) => id)
@@ -48,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../Backlog"><parameter name="rootWorkEffortId"/></default-response>
         <error-response url="../Backlog"><parameter name="rootWorkEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/Backlog#e7skt -->
     <transition name="saveSprint">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.save#Sprint').parameters({rootWorkEffortId: rootWorkEffortId || null,
@@ -58,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../Backlog"><parameter name="rootWorkEffortId"/></default-response>
         <error-response url="../Backlog"><parameter name="rootWorkEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/Backlog#ei25z -->
     <transition name="startSprint">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.start#Sprint').parameters({workEffortId: sprintWorkEffortId || '',
@@ -67,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../Backlog"><parameter name="rootWorkEffortId"/></default-response>
         <error-response url="../Backlog"><parameter name="rootWorkEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/Backlog#ei25z -->
     <transition name="completeSprint">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.complete#Sprint').parameters({workEffortId: sprintWorkEffortId || '',
@@ -76,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../Backlog"><parameter name="rootWorkEffortId"/></default-response>
         <error-response url="../Backlog"><parameter name="rootWorkEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/Backlog#ewuf5 -->
     <transition name="turnOnSprints">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.turnOn#Sprints').parameters({rootWorkEffortId: rootWorkEffortId || ''}).call() || {}
@@ -134,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row q-gutter-sm">
                     <container-dialog id="BacklogTuiMoveDialog" button-text="Move" icon="sym_o_low_priority" width="640" title="Move a work item"
                             condition="moveItemOptions.length">
+                        <!-- hemp: mr-boss:outline/Backlog#eb3hh -->
                         <form-single name="BacklogTuiMove" transition="move" map="projectParam" background-reload-id="BacklogTui" background-hide-id="BacklogTuiMoveDialog">
                             <field name="rootWorkEffortId"><default-field><hidden/></default-field></field>
                             <field name="workEffortIds"><default-field title="Work item">
@@ -151,6 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="BacklogTuiSprintActions" condition="sprintsOn"><widgets>
                         <container style="row q-gutter-sm">
                             <container-dialog id="BacklogTuiNewSprintDialog" button-text="New sprint" icon="sym_o_add" width="560" title="New sprint">
+                                <!-- hemp: mr-boss:outline/Backlog#e7skt -->
                                 <form-single name="BacklogTuiNewSprint" transition="saveSprint" map="newSprintValue" background-reload-id="BacklogTui"
                                         background-hide-id="BacklogTuiNewSprintDialog">
                                     <field name="rootWorkEffortId"><default-field><hidden/></default-field></field>
@@ -164,6 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="BacklogTuiStartDialog" button-text="Start sprint" icon="sym_o_play_arrow" width="560" title="Start a sprint"
                                     condition="plannedOptions.length">
+                                <!-- hemp: mr-boss:outline/Backlog#ei25z -->
                                 <form-single name="BacklogTuiStart" transition="startSprint" map="startValue" background-reload-id="BacklogTui"
                                         background-hide-id="BacklogTuiStartDialog">
                                     <field name="rootWorkEffortId"><default-field><hidden/></default-field></field>
@@ -177,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="BacklogTuiCompleteDialog" button-text="Complete sprint" icon="sym_o_flag" width="560" title="Complete a sprint"
                                     condition="activeOptions.length">
+                                <!-- hemp: mr-boss:outline/Backlog#ei25z -->
                                 <form-single name="BacklogTuiComplete" transition="completeSprint" map="completeValue" background-reload-id="BacklogTui"
                                         background-hide-id="BacklogTuiCompleteDialog">
                                     <field name="rootWorkEffortId"><default-field><hidden/></default-field></field>
@@ -192,6 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                     </widgets></section>
                     <section name="BacklogTuiTurnOn" condition="canTurnOn"><widgets>
+                        <!-- hemp: mr-boss:outline/Backlog#ewuf5 -->
                         <form-single name="BacklogTuiTurnOnForm" transition="turnOnSprints" map="projectParam" background-reload-id="BacklogTui">
                             <field name="rootWorkEffortId"><default-field><hidden/></default-field></field>
                             <field name="submitButton"><default-field title="Plan in sprints"><submit/></default-field></field>
@@ -203,6 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="${sprint.title}"/><box-body-nopad>
                     <label type="p" text="${sprint.goal}" style="m-muted q-pa-sm q-mb-none" condition="sprint.goal"/>
                     <link url="sprintDetail" text="Open the sprint" parameter-map="{workEffortId:sprint.workEffortId}" link-type="anchor"/>
+                    <!-- hemp: mr-boss:outline/Backlog#e7skt -->
                     <form-list name="BacklogTuiSprintItems" list="sprint.rows" skip-form="true" paginate="false">
                         <field name="workEffortId"><default-field title="Key"><link url="workItemDetail" text="${workEffortId}" parameter-map="{workEffortId:workEffortId}" link-type="anchor"/></default-field></field>
                         <field name="workEffortName"><default-field title="Title"><display/></default-field></field>
@@ -213,6 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body-nopad></container-box>
             </widgets></section-iterate>
             <container-box><box-header title="${backlogTitle}"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/Backlog#eb3hh -->
                 <form-list name="BacklogTuiItems" list="backlogRows" skip-form="true" paginate="false">
                     <field name="workEffortId"><default-field title="Key"><link url="workItemDetail" text="${workEffortId}" parameter-map="{workEffortId:workEffortId}" link-type="anchor"/></default-field></field>
                     <field name="workEffortName"><default-field title="Title"><display/></default-field></field>

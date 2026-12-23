@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     names its place, resolved here from its route key (fixRoute, the keys Admin.js mountRoutes gives Admin too); a ready check
     needs none. The organization chosen, or each of the administrator's organizations that uses Sales. P9 adds the defaults and the
     commercial revision, P13 the public app, P19 the scheduled jobs, the mail templates and the approval rules (impl-sales P19). -->
+<!-- hemp: mr-boss:outline/SalesSetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Readiness" default-menu-index="1"
         default-menu-include="ec.user.hasPermission('SALES_CONFIGURE')">
@@ -55,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Setup readiness" type="h5"/>
+        <!-- hemp: mr-boss:outline/SalesSetup#e1xhv -->
         <form-single name="ReadinessFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -75,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                 text="No organization of yours uses Sales yet: choose one to check it."/>
         <container-box condition="checkRows.length">
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SalesSetup#e1xhv -->
                 <form-list name="ReadinessRows" list="checkRows" skip-form="true" paginate="false">
                     <field name="title"><default-field title="Check"><display/></default-field></field>
                     <field name="subject"><default-field title="Organization"><display/></default-field></field>

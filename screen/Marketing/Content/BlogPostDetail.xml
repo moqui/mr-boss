@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     published version is what a public blog shows), Categories (add and remove, each checking the space's write right before the
     write; the legacy sent date shown, never this app's record of a send) and Campaign use (its links to campaigns, each with its
     sends; a link's ContentDetail drafts a newsletter). A campaign send never sets the publish date or the page's published version. -->
+<!-- hemp: mr-boss:outline/BlogPosts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Blog post" default-menu-include="false">
     <parameter name="wikiBlogId" required="true"/>
@@ -95,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Post"/>
                 <box-body>
+                    <!-- hemp: mr-boss:outline/BlogPosts#e04i0 -->
                     <form-single name="BlogPost" transition="storeBlogPost" map="postValues">
                         <field name="wikiBlogId"><default-field><hidden/></default-field></field>
                         <field name="expectedLastUpdatedStamp"><default-field><hidden/></default-field></field>
@@ -155,6 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-toolbar>
                     <container-dialog id="AddCategory" button-text="Add to category" icon="sym_o_add" width="480" title="Put ${post.title} in a category"
                             condition="canEdit">
+                        <!-- hemp: mr-boss:outline/BlogPosts#e9aee -->
                         <form-single name="AddCategoryForm" transition="addBlogCategory" map="{wikiBlogId:wikiBlogId}">
                             <field name="wikiBlogId"><default-field><hidden/></default-field></field>
                             <field name="wikiPageCategoryId">
@@ -173,6 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label text="In no category. A newsletter takes the approved posts of a category." type="p" style="m-muted" condition="!categories.length"/>
                     <section name="CategoriesSection" condition="categories.length">
                         <widgets>
+                            <!-- hemp: mr-boss:outline/BlogPosts#e9aee -->
                             <form-list name="Categories" list="categories" skip-form="true" paginate="false">
                                 <field name="categoryName"><default-field title="Category"><display/></default-field></field>
                                 <field name="sentDateText"><default-field title="Sent (legacy)" tooltip="The baseline's mark; a campaign send's recipients are its record"><display/></default-field></field>
@@ -200,6 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <label text="No campaign uses this post." type="p" style="m-muted" condition="!campaignUses.length"/>
                     <section name="CampaignUseSection" condition="campaignUses.length">
                         <widgets>
+                            <!-- hemp: mr-boss:outline/BlogPosts#ey13l -->
                             <form-list name="CampaignUse" list="campaignUses" skip-form="true" paginate="false">
                                 <field name="campaignName">
                                     <default-field title="Campaign">

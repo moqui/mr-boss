@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="People approvals" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Everything in People that waits for the user's decision, in one list.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Approvals.xml"/>
+    <section id="szilv" title="People approvals">
+        <element id="e1xig" kind="link" label="Approvals">
+            <shows>positions, changes of employment and of pay, leave, corrections of attendance, expense claims,
+                advances, offers, places in training, reviews, pay adjustments, pay rules and pay runs</shows>
+            <interaction>approved or refused in the list, or the record opened first</interaction>
+            <response>nobody decides what they asked for themselves or what is about them</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="target" ref="outline/NotificationCenter"/>
+        </element>
+    </section>
+</screen-outline>

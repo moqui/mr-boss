@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Sales agreement" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Prices and terms agreed with a customer for a period, in Sales. Agreements with suppliers have an
+        outline of their own.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/AgreementDetail.xml"/>
+    <link type="code" file="template/SalesAgreements.xml"/>
+    <section id="se7cb" title="Terms">
+        <element id="ewv9o" kind="table" label="Overview">
+            <shows>the customer, currency and dates, and what is still missing before it can be activated</shows>
+            <interaction>changed while it is a draft; afterwards only with a reason</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementOverview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementEditForm"/>
+        </element>
+        <element id="eec4e" kind="table" label="Items and prices">
+            <interaction>a product with its agreed price from a quantity, or a section of text</interaction>
+            <response>quotes and orders of the customer take the price while the agreement is active</response>
+            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#amh4g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementAddItemForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementItemPriceForm"/>
+        </element>
+        <element id="ey7j1" kind="table" label="Parties, Terms, Documents">
+            <interaction>who signs it, the terms, and the signed paper</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementParties"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementAddPartyForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementTerms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementAddTermForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementDocuments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementAddDocumentForm"/>
+        </element>
+    </section>
+    <section id="sml4w" title="Course">
+        <element id="empr0" kind="form" label="Activate">
+            <interaction>the day it starts and how the customer accepted it; or, from a template, a new agreement
+                begun</interaction>
+            <response>it holds from that day, once someone signed for the customer and its prices or terms are
+                complete; two active agreements never price the same product at the same time</response>
+            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementActivateForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementFromTemplateForm"/>
+        </element>
+        <element id="eadc5" kind="button" label="Renew, End agreement">
+            <response>a renewal is a new draft that follows this one, which ends when the new one is activated. An
+                ended agreement gives no prices to new quotes; orders made before keep theirs</response>
+            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementEndForm"/>
+        </element>
+        <element id="eion0" kind="table" label="Linked quotes and orders">
+            <shows>the quotes and orders priced from it</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/OrderRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementConnections"/>
+        </element>
+        <element id="exwl3" kind="table" label="History, Conversation, Files">
+            <shows>each change with its reason; the agreement as a PDF</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="target" ref="outline/RecordParts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/AgreementDetail.xml#AgreementHistory"/>
+        </element>
+    </section>
+</screen-outline>

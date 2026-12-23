@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Scheduled reports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Dashboards, digests and saved lists that are sent by themselves. Every reader finds here what was
+        sent to them and can have reports sent to themselves; to send them to others needs the right to
+        distribute.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/ScheduledReports.xml"/>
+    <link type="code" file="template/InsightsReportEmail.xml"/>
+    <section id="sk7gp" title="Scheduled reports">
+        <element id="ejdbo" kind="table" label="Schedules">
+            <shows>what the user has sent, how it went last and when it goes next</shows>
+            <link type="designs" ref="story/ReadReports#amjf0"/>
+            <link type="designs" ref="tools:story/DeliverReports#aovif"/>
+            <link type="designs" ref="tools:story/DeliverReports#ao4nb"/>
+            <link type="target" ref="tools:outline/ReportDelivery"/>
+        </element>
+        <element id="edupy" kind="form" label="New schedule">
+            <interaction>a dashboard or digest, the times and the format; for oneself, or for others by who may
+                distribute</interaction>
+            <link type="designs" ref="story/ReadReports#amjf0"/>
+            <link type="designs" ref="tools:story/DeliverReports#an35h"/>
+            <link type="target" ref="tools:outline/ReportDelivery"/>
+        </element>
+        <element id="exooq" kind="form" label="Recipients">
+            <response>only readers of Insights, and groups the sender is in, no more than the organization allows;
+                who may not read the same as the sender is refused. That is looked at again each time it is sent, and
+                who has come to read more or less is left out</response>
+            <link type="designs" ref="tools:story/DeliverReports#ald41"/>
+            <link type="target" ref="tools:outline/ReportDelivery"/>
+        </element>
+        <element id="e69jw" kind="table" label="Received">
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="tools:story/DeliverReports#aftm3"/>
+            <link type="target" ref="tools:outline/ReportDelivery"/>
+        </element>
+    </section>
+</screen-outline>

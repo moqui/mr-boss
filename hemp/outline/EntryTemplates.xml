@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Journal templates" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Entries that are made again and again. A published template stays as it is; a change is a new
+        version from a day on.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml"/>
+    <section id="sywy6" title="Journal templates">
+        <element id="efgw8" kind="table" label="Journal templates">
+            <interaction>a new one with name, currency, type and the day it holds from</interaction>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#aus40"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#Records"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#TemplateHeader"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#saveTemplate:any"/>
+        </element>
+        <element id="e5mw0" kind="table" label="Lines">
+            <interaction>an account and side, with a fixed amount or the name of one that is given each
+                time</interaction>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#aus40"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#TemplateLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#AddTemplateLine"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#EditTemplateLine"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#line:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#removeTemplateLine:any"/>
+        </element>
+        <element id="ey9n0" kind="button" label="Validate and publish, New version">
+            <link type="designs" ref="mr-mantle:story/PostToLedger#aus40"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#NewTemplateVersion"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#publish:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#saveTemplate:any"/>
+        </element>
+        <element id="eqcv5" kind="form" label="Make a draft entry">
+            <interaction>the amounts</interaction>
+            <response>a draft entry opens</response>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#aus40"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#aobnm"/>
+            <link type="target" ref="outline/LedgerEntry"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#TemplateAmounts"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#fromTemplate:any"/>
+        </element>
+    </section>
+</screen-outline>

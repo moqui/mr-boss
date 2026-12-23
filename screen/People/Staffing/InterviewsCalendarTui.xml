@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     next two weeks from date (today by default) of mantle.humanres.RecruitingServices.find#Interviews, each interview's time and
     "{applicant} · {opening}", opening its application; Earlier, Today and Later open the calendar two weeks before, today and two
     weeks after. Read only. -->
+<!-- hemp: mr-boss:outline/ApplicantRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Interviews" default-menu-include="false">
     <parameter name="date"/>
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link url="../InterviewsCalendar" link-type="anchor" text="Today"/>
             <link url="../InterviewsCalendar" link-type="anchor" text="Later" parameter-map="{date:laterDay}"/>
         </container>
+        <!-- hemp: mr-boss:outline/ApplicantRecord#ei7ww -->
         <form-list name="InterviewAgenda" list="agendaRows" skip-form="true" paginate="false">
             <field name="when"><default-field title="When"><display/></default-field></field>
             <field name="title">

@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     the chosen line's quantities to its selectable offers (a substitute accepted explicitly); the award so far shows each
     line's demanded, selected and remaining quantity, and Review the award opens Award with the allocations. Print and CSV
     give the comparison with the original and normalized basis. Prices are a buyer's or an approver's (Mantle's permission). -->
+<!-- hemp: mr-boss:outline/QuoteComparison -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Compare quotes" default-menu-include="false">
     <parameter name="requestId" required="true"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="allocationsText"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- CompareBasis: the page again on the basis chosen -->
+    <!-- hemp: mr-boss:outline/QuoteComparison#eoxim -->
     <transition name="basis">
         <default-response url=".">
             <parameter name="requestId"/>
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
     </transition>
     <!-- SelectOffer: the chosen line's allocations (the rows posted) in place of its earlier ones, the others kept -->
+    <!-- hemp: mr-boss:outline/QuoteComparison#e5jnq -->
     <transition name="addAllocation">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -76,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/QuoteComparison#erf1w -->
     <transition name="comparisonCsv" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -87,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/QuoteComparison#erf1w -->
     <transition name="comparisonPrint" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -215,6 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Basis"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/QuoteComparison#eoxim -->
                         <form-single name="CompareBasis" transition="basis" map="basisFormValue">
                             <field name="requestId"><default-field><hidden/></default-field></field>
                             <field name="requestItemSeqId"><default-field><hidden/></default-field></field>
@@ -251,6 +257,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Demand · ${demandRows.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/QuoteComparison#erf1w -->
                                 <form-list name="DemandLines" list="demandRows" skip-form="true" paginate="false">
                                     <field name="productText">
                                         <default-field title="Item">
@@ -283,6 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Offers for ${chosenDemand ? chosenDemand.requestItemSeqId + ' · ' + chosenDemand.productText
                                     + ' · ' + (quantity || chosenDemand.comparedText) + ' ' + chosenDemand.uomText : 'no item'}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/QuoteComparison#erf1w -->
                                 <form-list name="OfferComparison" list="offerRows" skip-form="true" paginate="false">
                                     <field name="rankText"><default-field title="Rank"><display/></default-field></field>
                                     <field name="supplierName">
@@ -340,6 +348,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Allocate ${chosenDemand.requestItemSeqId} · ${chosenDemand.remainingText} ${chosenDemand.uomText} left"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/QuoteComparison#e5jnq -->
                                 <form-list name="SelectOffer" list="selectRows" transition="addAllocation" multi="true">
                                     <hidden-parameters parameter-map="{requestId:requestId, requestItemSeqId:chosenSeqId,
                                             displayCurrencyUomId:basisValue.displayCurrencyUomId, fxDate:basisValue.fxDay,
@@ -382,6 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             sourceRevision:basisValue.sourceRevision, quoteRevisions:quoteRevisions}"/>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/QuoteComparison#e5jnq -->
                                 <form-list name="AwardDemand" list="awardDemandRows" skip-form="true" paginate="false">
                                     <field name="productText"><default-field title="Item"><display/></default-field></field>
                                     <field name="demandedText" align="right"><default-field title="Left to award"><display/></default-field></field>
@@ -392,6 +402,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <column><field-ref name="selectedText"/><field-ref name="remainingText"/></column>
                                     </columns>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/QuoteComparison#e5jnq -->
                                 <form-list name="AwardAllocations" list="allocationRows" skip-form="true" paginate="false">
                                     <field name="requestItemSeqId"><default-field title="Item"><display/></default-field></field>
                                     <field name="supplierName">

@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     prices), with saved finds; NewSupplierQuote (New supplier quote: an email, phone or unsolicited quote entered on the
     supplier's behalf with how it came and its evidence, mantle.order.SourcingServices.store#SupplierQuote; for an RFQ's
     supplier it answers the RFQ's items; it opens QuoteDetail to enter the prices). -->
+<!-- hemp: mr-boss:outline/SupplierQuote -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quotes" default-menu-index="2">
     <parameter name="view"/>
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/SupplierQuote#e0ch1 -->
     <transition name="createQuote">
         <actions>
             <if condition="requestId">
@@ -81,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row items-center q-gutter-xs">
                 <container-dialog id="NewSupplierQuoteDialog" button-text="New supplier quote" type="primary" icon="sym_o_add"
                         title="Enter a supplier's quote" width="720" condition="can.buy">
+                    <!-- hemp: mr-boss:outline/SupplierQuote#e0ch1 -->
                     <form-single name="NewSupplierQuote" transition="createQuote" map="newQuote">
                         <field name="organizationPartyId">
                             <default-field title="Buying organization">
@@ -152,6 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierQuote#eh7k7 -->
                 <form-list name="QuoteList" list="quoteRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true">
                     <field name="orderId">

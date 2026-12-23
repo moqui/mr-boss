@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Work order changes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Taking a new method into an order that is already released, and ending one that has
+        started.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml"/>
+    <section id="so70m" title="Work order changes">
+        <element id="e9v65" kind="table" label="Amendment to the method">
+            <shows>each line and operation as it is now and as it would be; only what is not begun changes</shows>
+            <interaction>the day of the method to take over</interaction>
+            <response>not possible where the settings say that a released order is never changed</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#anlwt"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#AmendmentDate"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#AmendmentRemap"/>
+        </element>
+        <element id="edu4f" kind="form" label="Request amendment">
+            <interaction>a reason, and the change notice if there is one</interaction>
+            <response>for planners and those who write methods</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#anlwt"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#RequestAmendmentForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#amendOrder:any"/>
+        </element>
+        <element id="el5fe" kind="table" label="Amendments">
+            <response>a method approver decides first, then a supervisor; who asked decides neither, unless the
+                settings allow it; the order changes when both have approved; someone who is both decides both at
+                once</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a8y0m"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#AmendmentRequests"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#RefuseAmendment"/>
+        </element>
+        <element id="e613u" kind="form" label="Reverse and cancel, Close out">
+            <shows>what will be done step by step</shows>
+            <response>either everything issued goes back and the order is cancelled, or what is left is written off
+                and the order completed; nothing recorded is deleted; for supervisors</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ah2gt"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#CloseOutForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#closeOut:any"/>
+        </element>
+    </section>
+</screen-outline>

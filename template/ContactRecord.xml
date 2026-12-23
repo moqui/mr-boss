@@ -32,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     also for whom check#ContactAccess gives canEditIdentity alone (a Sales account editor of the contact, impl-sales P4, F98). Chat
     (a direct chat with a contact who has an account here, in Comms Chat, which also calls them) is beside Email, and Print
     (the record in a print view) is in More. -->
+<!-- hemp: mr-boss:outline/ContactRecord mr-boss:outline/ListMember -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-include="false">
 

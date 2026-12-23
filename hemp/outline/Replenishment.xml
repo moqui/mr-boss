@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Replenishment" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What to keep in stock and when to plan. The plan itself is shared with Manufacturing.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Replenishment.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/Rules.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml"/>
+    <link type="code" file="template/PurchasingReplenishmentParts.xml"/>
+    <section id="ssjhu" title="Replenishment">
+        <element id="e40o1" kind="link" label="Supply planning">
+            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#awhzz"/>
+            <link type="target" ref="outline/SupplyPlan"/>
+        </element>
+        <element id="ecfur" kind="table" label="Reorder rules">
+            <shows>for each product and facility the least and the most to keep, how it is ordered, and what is
+                available</shows>
+            <interaction>found by supplier or by what is below its least; a rule added, changed or put off until a
+                day</interaction>
+            <response>a rule put off orders nothing by itself until that day; the plan still says what is
+                short</response>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a1kyc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/Rules.xml#ReorderFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/Rules.xml#ReorderRuleList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/Rules.xml#NewReorderRuleForm"/>
+        </element>
+        <element id="enqa3" kind="table" label="Suggest levels">
+            <shows>the levels now beside those the demand and the supplier's lead time suggest</shows>
+            <interaction>how many days of past demand count, and for how many days to keep stock</interaction>
+            <response>only the ones selected are changed, with the reason</response>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a33ka"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#LevelOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#SuggestedLevels"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#ApplyLevels"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/SuggestLevels.xml#applyLevels:any"/>
+        </element>
+        <element id="eto1p" kind="form" label="Plan schedule">
+            <shows>the last run and what went wrong in it</shows>
+            <interaction>how often the plan runs and for how many days ahead, for all facilities or for one on its
+                own; tried once before</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a24ue"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#ScheduleScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#PlanScheduleForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#storeSchedule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#removeSchedule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Replenishment/ReorderRules/PlanSchedule.xml#previewRun:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -29,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     assessments the user reads, the assessor's answers and evidence the trainer's and development's alone, opted out of AI
     (ai-opt-out, PE-21); the person reads their own outcome, score, date and assessor. Every People user's and a self-service
     employee's by the area's grant. -->
+<!-- hemp: mr-boss:outline/Training -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Training session" default-menu-include="false">
     <parameter name="workEffortId"/>
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="assessId"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the session changed or cancelled by a development editor, at the revision read -->
+    <!-- hemp: mr-boss:outline/Training#e8rzp -->
     <transition name="storeTraining">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.store#Training"
@@ -50,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- a place: the user's own asked for (it waits for approval), or a person enrolled by a development editor -->
+    <!-- hemp: mr-boss:outline/Training#e1ufm mr-boss:outline/Training#evl32 -->
     <transition name="enroll">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.enroll#Training" out-map="enrolled"
@@ -61,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- a place approved, refused or withdrawn: Mantle checks the approver, the revision and the seats -->
+    <!-- hemp: mr-boss:outline/Training#eagbk -->
     <transition name="decide">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.decide#Enrollment" out-map="decided"
@@ -73,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- attended (with the hours) or absent, by the trainer or a development editor once the session started -->
+    <!-- hemp: mr-boss:outline/Training#eagbk -->
     <transition name="markAttendance">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.mark#TrainingAttendance"
@@ -84,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- an assessment: the form's answers are the request's values, checked again in Mantle; a pass completes the place once -->
+    <!-- hemp: mr-boss:outline/Training#e1azn -->
     <transition name="completeTraining">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.complete#Training" out-map="completed"
@@ -96,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/><parameter name="assessId" from="personTrainingId"/></error-response>
     </transition>
     <!-- the stored PDF of a completed place's certificate, as issued (get#TrainingCertificate checks the reader) -->
+    <!-- hemp: mr-boss:outline/Training#e1azn -->
     <transition name="certificatePdf" read-only="true">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.get#TrainingCertificate" out-map="certificate"
@@ -169,6 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="RequestPlaceDialog" button-text="Ask for a place" icon="sym_o_how_to_reg" type="primary" width="520"
                                     title="Ask for a place in ${training.title}" condition="primaryRequest">
                                 <label type="p" text="Your place waits for your manager's approval."/>
+                                <!-- hemp: mr-boss:outline/Training#evl32 -->
                                 <form-single name="RequestPlace" transition="enroll" map="{workEffortId:training.workEffortId}">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="reason"><default-field title="Why" tooltip="Your approver reads it"><text-area rows="2"/></default-field></field>
@@ -178,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="EnrollDialog" button-text="Enroll a person" icon="sym_o_person_add" type="primary" width="560"
                                     title="Enroll a person in ${training.title}" condition="primaryEnroll">
                                 <label type="p" text="A person you enroll holds the place at once; it is in their calendar, with a reminder a day before."/>
+                                <!-- hemp: mr-boss:outline/Training#e1ufm -->
                                 <form-single name="EnrollPerson" transition="enroll" map="{workEffortId:training.workEffortId}">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="partyId">
@@ -195,6 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="More" icon="more_horiz" condition="found.canChange">
                                 <container-dialog id="ChangeSessionDialog" button-text="Change session" icon="sym_o_edit" width="760"
                                         title="Change the session of ${training.title}">
+                                    <!-- hemp: mr-boss:outline/Training#e8rzp -->
                                     <form-single name="ChangeSession" transition="storeTraining" map="sessionValues">
                                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -242,6 +252,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="CancelSessionDialog" button-text="Cancel session" icon="sym_o_event_busy" width="520"
                                         title="Cancel the session of ${training.title}">
                                     <label type="p" text="Every place in it is cancelled and a place waiting for approval is withdrawn from its approver."/>
+                                    <!-- hemp: mr-boss:outline/Training#e8rzp -->
                                     <form-single name="CancelSession" transition="storeTraining"
                                             map="{workEffortId:training.workEffortId, expectedRevision:training.revision, cancel:'true'}">
                                         <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -275,6 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="EnrollmentListSection" condition="enrollmentRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/Training#eagbk -->
                                 <form-list name="EnrollmentList" list="enrollmentRows" skip-form="true" paginate="false">
                                     <field name="personName"><default-field title="Person"><display/></default-field></field>
                                     <field name="statusText">
@@ -296,6 +308,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="Approve_${personTrainingId}" button-text="Approve" icon="sym_o_check" width="480"
                                                     title="Approve ${personName}'s place" condition="canDecide">
+                                                <!-- hemp: mr-boss:outline/Training#eagbk -->
                                                 <form-single name="ApprovePlace" transition="decide"
                                                         map="{workEffortId:training.workEffortId, personTrainingId:personTrainingId, approvalId:approvalId, recordRevision:recordRevision}">
                                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -308,6 +321,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container-dialog>
                                             <container-dialog id="Refuse_${personTrainingId}" button-text="Refuse" icon="sym_o_block" width="480"
                                                     title="Refuse ${personName}'s place" condition="canDecide">
+                                                <!-- hemp: mr-boss:outline/Training#eagbk -->
                                                 <form-single name="RefusePlace" transition="decide"
                                                         map="{workEffortId:training.workEffortId, personTrainingId:personTrainingId, approvalId:approvalId, recordRevision:recordRevision}">
                                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -321,6 +335,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container-dialog>
                                             <container-dialog id="Attendance_${personTrainingId}" button-text="Attendance" icon="sym_o_fact_check" width="480"
                                                     title="${personName}'s attendance" condition="canMarkAttendance">
+                                                <!-- hemp: mr-boss:outline/Training#eagbk -->
                                                 <form-single name="MarkAttendance" transition="markAttendance"
                                                         map="{workEffortId:training.workEffortId, personTrainingId:personTrainingId, expectedRevision:revision,
                                                             attended:(attended || 'Y'), attendedHours:attendedHours}">
@@ -368,6 +383,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body>
                                 <label type="p" style="text-caption m-muted"
                                         text="A failed result is kept and another attempt may follow. A pass completes the training${training.qualificationText ? ' and grants ' + training.qualificationText : ''}, once."/>
+                                <!-- hemp: mr-boss:outline/Training#e1azn -->
                                 <form-single name="AssessmentAnswer" transition="completeTraining" dynamic="true" extends="${assessFormName}"
                                         map="{workEffortId:training.workEffortId, personTrainingId:assessing.personTrainingId, outcome:'pass'}">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -394,6 +410,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Results"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/Training#e1azn -->
                                 <form-list name="ResultList" list="resultRows" skip-form="true" paginate="false">
                                     <field name="personName"><default-field title="Person"><display/></default-field></field>
                                     <field name="resultText"><default-field title="Outcome"><display/></default-field></field>

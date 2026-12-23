@@ -15,9 +15,11 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- StoreDetail's Search and content tab (design-commerce §3 SearchContent; impl-commerce P2): the store's search documents
     by type and its wiki spaces by content type and locale (mantle.product.StoreAdminServices.store#StoreContentBinding: a
     registered search document of the type, set or removed; a wiki space from a date, never a private one; End). -->
+<!-- hemp: mr-boss:outline/StoreParts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Search and content" default-menu-index="7">
     <transition-include name="storeOptions" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/StoreParts#enyh5 -->
     <transition name="saveDocument">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreContentBinding"
@@ -27,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StoreParts#enyh5 -->
     <transition name="saveSpace">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreContentBinding"
@@ -54,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-toolbar>
                     <container-dialog id="SetSearchDocument" button-text="Set search document" icon="sym_o_search" width="560"
                             title="Set a search document" condition="canEdit">
+                        <!-- hemp: mr-boss:outline/StoreParts#enyh5 -->
                         <form-single name="SetSearchDocumentForm" transition="saveDocument">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="typeEnumId">
@@ -83,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/StoreParts#enyh5 -->
                     <form-list name="SearchDocuments" list="documents" skip-form="true" paginate="false">
                         <field name="typeText"><default-field title="Searches"><display/></default-field></field>
                         <field name="documentText"><default-field title="Document"><display/></default-field></field>
@@ -106,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-toolbar>
                     <container-dialog id="AddContentSpace" button-text="Add content space" icon="sym_o_add" width="560"
                             title="Add a content space" condition="canEdit">
+                        <!-- hemp: mr-boss:outline/StoreParts#enyh5 -->
                         <form-single name="AddContentSpaceForm" transition="saveSpace">
                             <field name="productStoreId"><default-field><hidden/></default-field></field>
                             <field name="spaceTypeEnumId">
@@ -141,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/StoreParts#enyh5 -->
                     <form-list name="ContentSpaces" list="spaces" skip-form="true" paginate="false">
                         <field name="spaceTypeText"><default-field title="Content"><display/></default-field></field>
                         <field name="spaceText"><default-field title="Wiki space"><display/></default-field></field>

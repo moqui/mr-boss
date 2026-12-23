@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Create in Sales" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What Sales adds to the + of every page, and to its own lists.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/QuickCreate.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/QuickCreate/NewLead.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/QuickCreate/NewOpportunity.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/QuickCreate/NewAccount.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/QuickCreate/NewContact.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/QuickCreate/NewActivity.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/QuickCreate/NewQuote.xml"/>
+    <link type="code" file="template/SalesParts.xml"/>
+    <link type="code" file="template/SalesOpportunityForms.xml"/>
+    <link type="code" file="template/SalesOpportunities.xml"/>
+    <link type="code" file="template/SalesAccountForms.xml"/>
+    <link type="code" file="template/SalesAccounts.xml"/>
+    <link type="code" file="template/SalesQuoteForms.xml"/>
+    <link type="code" file="template/SalesQuotes.xml"/>
+    <section id="soan2" title="Create in Sales">
+        <element id="edlnx" kind="form" label="New lead">
+            <interaction>what they are interested in, who they are if known already, where the lead came from, and
+                who takes it</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#aen43"/>
+            <link type="target" ref="outline/OpportunityRecord"/>
+        </element>
+        <element id="eicct" kind="form" label="New opportunity">
+            <interaction>the account, pipeline and stage, who owns it, amount and expected close</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a0a4h"/>
+            <link type="target" ref="outline/OpportunityRecord"/>
+        </element>
+        <element id="egn7h" kind="form" label="New account, New person">
+            <interaction>prospect or customer, of which of the user's organizations, its parent account and its
+                manager</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7"/>
+            <link type="target" ref="outline/CustomerRecord"/>
+        </element>
+        <element id="ezsv4" kind="form" label="New contact">
+            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#arzjs"/>
+            <link type="target" ref="outline/SalesContacts"/>
+        </element>
+        <element id="e47u5" kind="form" label="New activity">
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/QuickCreate/NewActivity.xml#NewActivity"/>
+        </element>
+        <element id="e8k7y" kind="form" label="New quote">
+            <interaction>customer, contact and opportunity, a template if there is one for it, and how long it
+                holds</interaction>
+            <response>the quote opens for its lines; from a template it has them already, at the prices of
+                today</response>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+            <link type="target" ref="outline/QuoteInSales"/>
+        </element>
+    </section>
+</screen-outline>

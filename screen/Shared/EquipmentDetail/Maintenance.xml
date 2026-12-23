@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     state, for a maintenance reader; New plan opens Plans for a planner or supervisor. Its requirements (Mantle's find#WorkRequirements:
     the tests and work it must have, as a periodic test to a standard, each with the work orders that meet it; template/WorkRequirementParts.xml),
     with Add requirement and Withdraw for a planner or supervisor. Renders nothing outside Maintenance. -->
+<!-- hemp: mr-boss:outline/EquipmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Maintenance" default-menu-index="6">
     <parameter name="assetId"/>
@@ -71,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-toolbar>
                     <box-body-nopad>
                         <label text="No work order is open to you for this equipment." type="p" style="m-muted q-pa-sm" condition="!equipmentWorkOrders.length"/>
+                        <!-- hemp: mr-boss:outline/EquipmentRecord#ea8fg -->
                         <form-list name="EquipmentWorkOrders" list="equipmentWorkOrders" skip-form="true" paginate="false">
                             <field name="workEffortId">
                                 <default-field title="Work order">
@@ -99,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </box-toolbar>
                             <box-body-nopad>
                                 <label text="No preventive plan covers this equipment." type="p" style="m-muted q-pa-sm" condition="!equipmentPlans.length"/>
+                                <!-- hemp: mr-boss:outline/EquipmentRecord#ea8fg -->
                                 <form-list name="EquipmentPlanList" list="equipmentPlans" skip-form="true" paginate="false">
                                     <field name="maintenanceScheduleId">
                                         <default-field title="Plan">
@@ -125,6 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Maintenance records"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/EquipmentRecord#ea8fg -->
                                 <form-list name="EquipmentMaintenanceRecords" list="recordRows" skip-form="true" paginate="false">
                                     <field name="maintenanceDateText"><default-field title="Date"><display/></default-field></field>
                                     <field name="typeText"><default-field title="Type"><display/></default-field></field>

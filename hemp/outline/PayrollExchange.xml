@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Payroll exchange" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Hours out to a payroll provider, its results in, or the pay records of an earlier program. For
+        payroll only; taking a file in needs the right to import.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Payroll/PayrollExchange.xml"/>
+    <section id="sg48y" title="Payroll exchange">
+        <element id="eeznh" kind="form" label="Exchange">
+            <interaction>which of the three, the group and period or the day People's own pay starts, the file, and
+                the totals the sender signed off</interaction>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aklw2"/>
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#ExchangeScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#RecentExchanges"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#previewBatch:any"/>
+        </element>
+        <element id="e87x8" kind="table" label="Rows">
+            <shows>each row with what becomes of it, or why it does not go</shows>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#ExchangeRows"/>
+        </element>
+        <element id="ezduz" kind="form" label="Reconcile">
+            <shows>where the totals differ from those signed off</shows>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aklw2"/>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#Reconcile"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#Differences"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#LiveReasons"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#Totals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#Employees"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#reconcileBatch:any"/>
+        </element>
+        <element id="eg927" kind="button" label="Export, Import">
+            <response>only when nothing differs. The results of a provider become a pay run, if the group is live
+                and the run of the period is not approved yet; it is approved and finalized like any other; earlier pay
+                records are kept as they were</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#aklw2"/>
+            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="designs" ref="story/BringInRecords#awzi6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#Commit"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#executeBatch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayrollExchange.xml#exchangeFile:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Subscription of a customer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A subscription that was bought in a store and renews. The list of all is in the outline
+        Subscriptions.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml"/>
+    <section id="s02it" title="Subscription of a customer">
+        <element id="evuob" kind="form" label="Contract">
+            <shows>the terms the customer agreed to, the price, the next renewal, and what the subscription gives
+                until when</shows>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/SubscriptionList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#Contract"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#Access"/>
+        </element>
+        <element id="eak6d" kind="table" label="Renewals">
+            <shows>each renewal with its order and payment, and why one failed</shows>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#Renewals"/>
+        </element>
+        <element id="ea5dt" kind="form" label="Retry renewal">
+            <response>the same renewal is charged once more, to the card the customer agreed to; refused while a
+                payment is under way</response>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#RetryRenewalForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#retryRenewal:any"/>
+        </element>
+        <element id="eipv9" kind="form" label="Cancel renewal">
+            <interaction>the reason</interaction>
+            <response>what is paid lasts until its end, and nothing is paid back. Only who looks after subscriptions
+                can retry or cancel</response>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#CancelRenewalForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Customers/SubscriptionDetail.xml#cancelRenewal:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Billing queue" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Approved time and expenses that are on no invoice yet: to be billed to a customer, or owed to the
+        one who did the work.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/BillingQueue.xml"/>
+    <section id="sn5ps" title="Billing queue">
+        <element id="ekglq" kind="form" label="Find unbilled work">
+            <interaction>to bill or to pay, the customer, the project and the last day</interaction>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/BillingQueue.xml#BillingQueueFind"/>
+        </element>
+        <element id="eefe9" kind="table" label="Approved unbilled work">
+            <shows>by project and person, the approved hours, their amount and expenses, and whether they can be
+                billed or why not</shows>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8"/>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#ah9og"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/BillingQueue.xml#ApprovedUnbilledWork"/>
+        </element>
+        <element id="eopjh" kind="form" label="Create draft">
+            <interaction>the last day, a line for each time entry or for each work item, a new draft or one that is
+                there, and the terms</interaction>
+            <response>the draft opens; what is on it does not come up here again</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#auro8"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aidhj"/>
+            <link type="target" ref="outline/CustomerInvoice"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/BillingQueue.xml#CreateApprovedTimeInvoice"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/BillingQueue.xml#createTimeInvoice:any"/>
+        </element>
+    </section>
+</screen-outline>

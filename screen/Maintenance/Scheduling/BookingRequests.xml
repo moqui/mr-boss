@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     approved or denied alike, decide#ResourceBookings, each named when it fails). The same decision is Commons' approvals inbox card
     (the ResourceBooking topic). A phone shows the resource, the time and the consequence. Mantle checks every decision again: a
     current approver of the resource holding RESOURCE_BOOKING_APPROVE. -->
+<!-- hemp: mr-boss:outline/BookingRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Booking requests" default-menu-index="2">
     <parameter name="facilityId"/>
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="bookingDate_thru"/>
     <parameter name="pageIndex"/>
 
+    <!-- hemp: mr-boss:outline/BookingRequests#ed77n -->
     <transition name="decideBooking">
         <actions>
             <if condition="!maintenance?.capabilities?.bookingApprove">
@@ -51,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/BookingRequests#ez2d9 -->
     <transition name="decideBookings">
         <actions>
             <if condition="!maintenance?.capabilities?.bookingApprove">
@@ -96,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Booking requests are not available to you." type="p" condition="!requestsAvailable"/>
         <section name="RequestSection" condition="requestsAvailable">
             <widgets>
+                <!-- hemp: mr-boss:outline/BookingRequests#ekay2 -->
                 <form-single name="BookingFind" transition="." map="{text:text, status:status}">
                     <field name="text"><default-field title="Room or equipment"><text-find hide-options="true"/></default-field></field>
                     <field name="status">
@@ -113,10 +117,12 @@ along with this software (see the LICENSE.md file). If not, see
                         <field-ref name="submitButton"/>
                     </field-layout>
                 </form-single>
+                <!-- hemp: mr-boss:outline/BookingRequests#ekay2 -->
                 <form-list name="BookingRows" list="requestList" transition="decideBookings" multi="true" paginate="true"
                         show-csv-button="true">
                     <row-selection id-field="key" parameter="bookingKeys" list-mode="true" condition="decidable">
                         <action>
+                            <!-- hemp: mr-boss:outline/BookingRequests#ez2d9 -->
                             <form-single name="BulkBookingDecision" transition="decideBookings">
                                 <field name="decision">
                                     <default-field title="Decision">
@@ -166,6 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <container-dialog id="DenyBooking_${workEffortId}_${facilityId || assetId}" button-text="Deny" icon="sym_o_block"
                                                 type="danger" width="440" title="Deny the booking of ${resourceName}">
                                             <label text="${whenText} · ${requesterName}" type="p" style="text-body2"/>
+                                            <!-- hemp: mr-boss:outline/BookingRequests#ed77n -->
                                             <form-single name="BookingDecision" transition="decideBooking"
                                                     map="{workEffortId:workEffortId, bookingFacilityId:facilityId, bookingAssetId:assetId, workEffortAssetAssignId:workEffortAssetAssignId, decision:'deny',
                                                         expectedStatusId:expectedStatusId, expectedFromDate:expectedFromDate, expectedThruDate:expectedThruDate}">

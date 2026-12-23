@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Promotions" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Offers of a store, in Commerce and in Marketing. An offer follows one of the rules the store knows;
+        its values, products and limits are set here.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Promotions.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/PromotionDetail.xml"/>
+    <link type="code" file="service/ironstone/shared/PromotionApps.js"/>
+    <link type="code" file="template/CommerceParts.xml"/>
+    <section id="syf1f" title="Promotions">
+        <element id="eaivm" kind="table" label="Promotions">
+            <shows>each with its store, rule, dates, limits, how often it was used and whether it holds now</shows>
+            <interaction>a new one started for a store, with its rule and dates</interaction>
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Promotions.xml#PromotionFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Promotions.xml#PromotionList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Promotions.xml#NewPromotionForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Promotions.xml#createPromotion:any"/>
+        </element>
+    </section>
+    <section id="s3t48" title="Promotion">
+        <element id="e1f2i" kind="form" label="Promotion">
+            <interaction>dates, whether a code is needed, and how often it may be used by an order, by a customer
+                and in all, with the reason of a change</interaction>
+            <response>the limits are counted once more when an order is placed</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#PromotionForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromotionDetail.xml#savePromotion:any"/>
+        </element>
+        <element id="eypwp" kind="table" label="Rule values, Products">
+            <interaction>the values the rule asks for, and the products it is for or leaves out</interaction>
+            <response>without a product it is for all of them</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#ajgx7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#PromotionParameters"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#PromotionProducts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#AddPromotionProductForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromotionDetail.xml#saveParameter:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromotionDetail.xml#addProducts:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromotionDetail.xml#removeProduct:any"/>
+        </element>
+        <element id="e4y0g" kind="form" label="Campaigns">
+            <interaction>in Marketing, the campaign it belongs to linked, with its purpose</interaction>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#LinkCampaignForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#PromotionCampaignLinks"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromotionDetail.xml#linkCampaign:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PromotionDetail.xml#endCampaignLink:any"/>
+        </element>
+        <element id="ev2iu" kind="table" label="Redemptions">
+            <shows>each placed order that used it, with its code and discount</shows>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="target" ref="outline/OrderRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/PromotionDetail.xml#PromotionUses"/>
+        </element>
+    </section>
+</screen-outline>

@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     Mantle's guarded AudienceServices (MARKETING_AUDIENCE_IMPORT beside MARKETING_AUDIENCE_EDIT and the organization; reading
     MARKETING_AUDIENCE_VIEW); no raw file or address is shell context. Hidden from the Audiences tabs; opened from Lists and
     ListDetail. -->
+<!-- hemp: mr-boss:outline/AudienceImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Import" default-menu-include="false">
     <parameter name="audienceImportId"/>
@@ -96,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label text="Choosing a list is not consent: give the evidence of what the people did or said, or the column that gives each row's. Each request waits for the person's confirmation unless a consent editor accepts with the evidence; a withdrawal or a suppression is never cleared."
                                 type="p" style="m-muted"/>
+                        <!-- hemp: mr-boss:outline/AudienceImport#ex4bd -->
                         <form-single name="ImportFile" transition="previewImport" map="fileValues">
                             <field name="contactListId">
                                 <default-field title="List">
@@ -154,6 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Recent imports"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/AudienceImport#egbcj -->
                         <form-list name="RecentImports" list="runList" skip-form="true">
                             <field name="runId">
                                 <default-field title="Import"><link url="." text="${runId}" link-type="anchor" parameter-map="{audienceImportId:runId}"/></default-field>
@@ -219,6 +222,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Apply import ${audienceImportId}" width="560" condition="importCan.canApply">
                                 <label text="Each row not yet applied files one subscription request, ${imported.acceptEvidence == 'Y' ? 'accepted with the evidence' : 'pending until the person confirms'}. A withdrawal after the evidence is refused; a suppressed address stays suppressed. A row that fails does not stop the others."
                                         type="p"/>
+                                <!-- hemp: mr-boss:outline/AudienceImport#eurgx -->
                                 <form-single name="ApplyImport" transition="applyImport" map="applyValues">
                                     <field name="audienceImportId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -226,6 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </container-dialog>
                             <section name="RetryImportAction" condition="importCan.canRetry"><widgets>
+                            <!-- hemp: mr-boss:outline/AudienceImport#es8z9 -->
                             <form-single name="RetryImport" transition="applyImport" map="applyValues">
                                 <field name="audienceImportId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -244,6 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="2. Columns and evidence"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/AudienceImport#ey8c1 -->
                         <form-single name="ImportMapping" transition="previewImport" map="mappingValues">
                             <field name="audienceImportId"><default-field><hidden/></default-field></field>
                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -298,6 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="." text="Excluded" link-type="anchor" parameter-map="{audienceImportId:audienceImportId, outcome:'excluded'}"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/AudienceImport#ey8c1 -->
                         <form-list name="ImportRows" list="itemList" skip-form="true" paginate="true">
                             <field name="rowNumber" align="right"><default-field title="Row"><display/></default-field></field>
                             <field name="contactName"><default-field title="Name"><display/></default-field></field>

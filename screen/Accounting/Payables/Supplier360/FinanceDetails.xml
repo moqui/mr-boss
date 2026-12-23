@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     identifications for AP and tax registrations for tax (template/AccountingFinanceDetails.xml, shared with
     Customer360), through Mantle's finance writers with side supplier. It reads the supplier when the client loads the
     tab alone. -->
+<!-- hemp: mr-boss:outline/SupplierMoney -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Finance details"

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Product in use" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Tabs that only some apps show: what equipment of this model needs, what was bought of it, how it is
+        refilled, and what a digital product opens.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Product360/Equipment.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Product360/SpareParts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Product360/Replenishment.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Product360/PurchaseHistory.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Product360/PaidAccess.xml"/>
+    <link type="code" file="template/PurchasingReportParts.xml"/>
+    <section id="slq60" title="Equipment of this model">
+        <element id="eji7n" kind="table" label="Equipment templates, Maintenance defaults">
+            <shows>the meters equipment of this model has, and the maintenance it needs, by time or by meter</shows>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ax5zg"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Equipment.xml#EquipmentRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Equipment.xml#AddEquipment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Equipment.xml#EditEquipment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Equipment.xml#MaintenanceRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Equipment.xml#AddMaintenance"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Equipment.xml#EditMaintenance"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Equipment.xml#storeRow:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/Equipment.xml#storeMaintenance:any"/>
+        </element>
+        <element id="egtpm" kind="table" label="Spare parts">
+            <shows>the parts this model takes, with their quantity</shows>
+            <interaction>a part added, or one ended</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#az2f2"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ax0gp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/SpareParts.xml#SparePartRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/SpareParts.xml#AddSparePart"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/SpareParts.xml#storeSparePart:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/SpareParts.xml#endSparePart:any"/>
+        </element>
+    </section>
+    <section id="sg7vz" title="Supply">
+        <element id="ef2hw" kind="table" label="Facility levels, Pick locations">
+            <shows>in Warehouse, for each facility what is available beside the least and the most to keep, and the
+                same for the locations it is picked from</shows>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a33ka"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#afofr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Replenishment.xml#ReplenishmentLevels"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/Replenishment.xml#ReplenishmentLocations"/>
+        </element>
+        <element id="emiin" kind="table" label="Purchase history">
+            <shows>in Purchasing, what was bought of it in the last year, from whom and at what price</shows>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="target" ref="outline/PurchaseReports"/>
+        </element>
+    </section>
+    <section id="sa64k" title="Paid access">
+        <element id="e71ft" kind="table" label="Paid access">
+            <shows>what a purchase of a digital product opens, for how long and how often; elsewhere than in
+                Commerce it can only be read</shows>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#ab1t1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/PaidAccess.xml#PaidAccess"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/PaidAccess.xml#AddPaidAccessForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Product360/PaidAccess.xml#savePaidAccess:any"/>
+            <field id="fijn2" label="Resource">
+                <link type="maps" artifact="field:mantle.product.subscription.ProductSubscriptionResource.subscriptionResourceId"/>
+            </field>
+        </element>
+        <element id="eyymv" kind="table" label="Who holds access from this product">
+            <shows>in Commerce, each subscriber with the store and until when it is paid</shows>
+            <link type="designs" ref="mr-mantle:story/SellSubscriptions#akedp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Product360/PaidAccess.xml#ResourceUse"/>
+        </element>
+    </section>
+</screen-outline>

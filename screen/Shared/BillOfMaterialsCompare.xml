@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/BillOfMaterials -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Compare method dates" default-menu-include="false">
     <parameter name="appRoot" />
     <parameter name="productId" />
@@ -47,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
                         parameter-map="{productId:productId,productBomId:productBomId,leftReleaseId:leftReleaseId || '',rightReleaseId:rightReleaseId || '',renderMode:'html-print'}"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/BillOfMaterials#e0i68 -->
         <form-single name="BillOfMaterialsCompareParameters" transition=".">
             <field name="productId" from="productId || null">
                 <default-field>
@@ -98,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field-layout>
         </form-single>
         <label text="${reportMessage || &quot;&quot;}" type="p" />
+        <!-- hemp: mr-boss:outline/BillOfMaterials#e0i68 -->
         <form-list name="BillOfMaterialsCompareFindings" list="findings || []" skip-form="true" paginate="false" show-csv-button="true">
             <field name="recordId">
                 <default-field title="Record">
@@ -110,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </default-field>
             </field>
         </form-list>
+        <!-- hemp: mr-boss:outline/BillOfMaterials#e0i68 -->
         <form-list name="BillOfMaterialsCompareRows" list="comparisonRows || []" skip-form="true" paginate="false" show-csv-button="true">
             <field name="lineageId">
                 <default-field title="Line lineage">
@@ -151,6 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <column><field-ref name="changeType"/></column>
             </columns>
         </form-list>
+        <!-- hemp: mr-boss:outline/BillOfMaterials#e0i68 -->
         <form-list name="BomHeaderChanges" list="headerChanges || []" skip-form="true" paginate="false" show-csv-button="true">
             <field name="field">
                 <default-field title="Header field">
@@ -172,6 +177,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <column><field-ref name="left"/></column>
             </columns>
         </form-list>
+        <!-- hemp: mr-boss:outline/BillOfMaterials#e0i68 -->
         <form-list name="BomOperationChanges" list="operationChanges || []" skip-form="true" paginate="false" show-csv-button="true">
             <field name="workEffortId">
                 <default-field title="Changed operation">
@@ -205,6 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No released work order makes this product; a new release reaches only new work orders."
                                 type="p" style="q-pa-md m-muted" condition="!amendRunRows.length"/>
+                        <!-- hemp: mr-boss:outline/BillOfMaterials#e0i68 -->
                         <form-list name="AmendableRuns" list="amendRunRows" skip-form="true" paginate="false">
                             <field name="workEffortId">
                                 <default-field title="Work order"><display text="${workEffortId} · ${workEffortName || ''}"/></default-field>

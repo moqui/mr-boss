@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- InvoiceDetail's Orders tab: the order lines the invoice bills. It reads the invoice when the client loads the tab
     alone. -->
+<!-- hemp: mr-boss:outline/InvoiceParts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Orders"
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Orders"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/InvoiceParts#ea2aq -->
                         <form-list name="FinanceInvoiceOrders" list="receivable.orders" skip-form="true" paginate="false">
                             <field name="orderId">
                                 <header-field title="Order"/>

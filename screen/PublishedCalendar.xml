@@ -21,11 +21,13 @@ along with this software (see the LICENSE.md file). If not, see
     get#PublishedCalendar with the token the route gives (the token parameter, whatever the request says), which checks it
     again before it reads anything; a missing password answers needsPassword and no events, and a wrong one is its own
     error. Nothing else is read here. No CalDAV. -->
+<!-- hemp: mr-boss:outline/PublishedCalendarPage -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-include="false" default-menu-title="Calendar" render-modes="vue,qvue,tui" server-static="vue,qvue">
 
     <!-- a POST (SEC-BOS-05): the link's password goes in the body, never in the address, where access and proxy logs and
         the browser's history would keep it; a read, so like PublicShare's open it takes no session token -->
+    <!-- hemp: mr-boss:outline/PublishedCalendarPage#ec33f -->
     <transition name="events" method="post" read-only="true" require-session-token="false">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#PublishedCalendar').parameters({token: token || '',

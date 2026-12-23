@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     the query), active ones by default, each with how it is defined, its parent, its rules in words and its explicit members. New
     segment is the primary action (MARKETING_AUDIENCE_EDIT). No match count is listed: an evaluation is the reader's own, under the
     sources they read, on SegmentDetail. -->
+<!-- hemp: mr-boss:outline/SegmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Segments" default-menu-index="2">
     <parameter name="text"/>
@@ -70,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SegmentRecord#ejczn -->
                         <form-list name="SegmentList" list="segmentList" skip-form="true" paginate="true" header-dialog="true"
                                 select-columns="true" show-csv-button="true">
                             <field name="marketSegmentId"><default-field><hidden/></default-field></field>

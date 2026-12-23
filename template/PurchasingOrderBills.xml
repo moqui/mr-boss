@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.order.PurchaseServices.request#SupplierPrepayment over add#OrderPartPayment, R-PUR-36, PAYABLE_EDIT). Each write
     checks the order with AccessServices.check#Record, then calls the Mantle service, which checks its permission and the
     organization again. -->
+<!-- hemp: mr-boss:outline/PurchaseOrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="orderDraftBill">

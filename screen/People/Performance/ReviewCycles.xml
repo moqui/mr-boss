@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     reason). The Templates box: the employers' review templates (New template, Change while no started cycle uses one, End:
     store#ReviewTemplate; the steps, the review forms and the release policy). The review administrator's and the People
     administrator's (BOSS_PPL_REVIEW_ADMIN); Mantle checks PEOPLE_DEVELOP_VIEW and PEOPLE_DEVELOP_EDIT and the employer again. -->
+<!-- hemp: mr-boss:outline/ReviewCycles -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Review cycles" default-menu-index="3" menu-image="sym_o_event_repeat" menu-image-type="icon">
     <parameter name="show"/>
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a draft cycle added or changed, or a started one closed: Mantle checks the editor, the template, the dates and the reviews -->
+    <!-- hemp: mr-boss:outline/ReviewCycles#e7yyo mr-boss:outline/ReviewCycles#ewwj7 -->
     <transition name="storeCycle">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#Cycle" out-map="stored"
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the cycle's reviews started, one per person; the people left out are named -->
+    <!-- hemp: mr-boss:outline/ReviewCycles#edusy -->
     <transition name="startCycle">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.start#Cycle" out-map="started"
@@ -57,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="previewCycleId" from="reviewCycleId"/></error-response>
     </transition>
     <!-- a template added, changed or ended by a development editor of its employer -->
+    <!-- hemp: mr-boss:outline/ReviewCycles#eu262 -->
     <transition name="storeTemplate">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#ReviewTemplate"
@@ -117,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="templateOptions.length"
                         disable-condition="!canSetUp"
                         disable-message="Needs performance review setup access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/ReviewCycles#ewwj7 -->
                     <form-single name="NewCycle" transition="storeCycle" map="newCycle">
                         <field name="organizationPartyId">
                             <default-field title="Employer">
@@ -156,6 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
 
+        <!-- hemp: mr-boss:outline/ReviewCycles#ewwj7 -->
         <form-single name="FindCycles" transition="." map="findValues">
             <field name="show">
                 <default-field title="Show">
@@ -184,6 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="ParticipantListSection" condition="participants.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ReviewCycles#edusy -->
                                 <form-list name="ParticipantList" list="participants" skip-form="true" paginate="false">
                                     <field name="personName"><default-field title="Person"><display/></default-field></field>
                                     <field name="managerName"><default-field title="Reviewer"><display/></default-field></field>
@@ -206,6 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="CycleListSection" condition="cycles.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ReviewCycles#ewwj7 -->
                         <form-list name="CycleList" list="cycles" skip-form="true" paginate="true">
                             <field name="cycleName">
                                 <default-field title="Cycle">
@@ -229,6 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             parameter-map="{previewCycleId:reviewCycleId}"/>
                                     <container-dialog id="ChangeCycle_${reviewCycleId}" button-text="Change" icon="sym_o_edit" width="720" title="Change ${cycleName}"
                                             condition="canChange">
+                                        <!-- hemp: mr-boss:outline/ReviewCycles#ewwj7 -->
                                         <form-single name="ChangeCycle" transition="storeCycle"
                                                 map="{reviewCycleId:reviewCycleId, expectedRevision:revision, cycleName:cycleName, reviewTemplateId:reviewTemplateId,
                                                     periodFromDate:periodFromDate, periodThruDate:periodThruDate, selfDueDate:selfDueDate, managerDueDate:managerDueDate}">
@@ -248,6 +257,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="CloseCycle_${reviewCycleId}" button-text="Close" icon="sym_o_lock" width="560" title="Close ${cycleName}"
                                             condition="canClose">
                                         <label type="p" text="${openCount ? openCount + ' reviews are not released yet; closing excludes them, with your reason.' : 'Every review is released or excluded.'}"/>
+                                        <!-- hemp: mr-boss:outline/ReviewCycles#e7yyo -->
                                         <form-single name="CloseCycle" transition="storeCycle" map="{reviewCycleId:reviewCycleId, expectedRevision:revision, close:'true'}">
                                             <field name="reviewCycleId"><default-field><hidden/></default-field></field>
                                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -281,6 +291,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewTemplateDialog" button-text="New template" icon="sym_o_add" width="760" title="Add a review template"
                         disable-condition="!canSetUp"
                         disable-message="Needs performance review setup access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/ReviewCycles#eu262 -->
                     <form-single name="NewTemplate" transition="storeTemplate" map="newTemplate">
                         <field name="organizationPartyId">
                             <default-field title="Employer">
@@ -345,6 +356,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="TemplateListSection" condition="templates.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ReviewCycles#eu262 -->
                         <form-list name="TemplateList" list="templates" skip-form="true" paginate="false">
                             <field name="templateName"><default-field title="Template"><display/></default-field></field>
                             <field name="organizationName"><default-field title="Employer"><display/></default-field></field>
@@ -356,6 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="ChangeTemplate_${reviewTemplateId}" button-text="Change" icon="sym_o_edit" width="560"
                                             title="Change ${templateName}" condition="canSetUp">
                                         <label type="p" text="A template a started cycle uses is not changed: end it and add another."/>
+                                        <!-- hemp: mr-boss:outline/ReviewCycles#eu262 -->
                                         <form-single name="ChangeTemplate" transition="storeTemplate"
                                                 map="{reviewTemplateId:reviewTemplateId, expectedRevision:revision, templateName:templateName, description:description,
                                                     selfAssessment:(selfAssessment ? 'Y' : 'N'), feedbackAllowed:(feedbackAllowed ? 'Y' : 'N'),

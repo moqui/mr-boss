@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Receipts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is to arrive from suppliers, from customers and from other facilities, and the page of one
+        receipt in Warehouse.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Receiving.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Receiving/Receipts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Receiving/NewReceipt.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Receiving/ReceiptDocument.xml"/>
+    <link type="code" file="template/WarehouseReceiptParts.xml"/>
+    <link type="code" file="template/WarehouseReceiptDetail.xml"/>
+    <section id="str25" title="Receipts">
+        <element id="euebq" kind="table" label="Receipts">
+            <shows>what is on its way, with its source and orders, the day it is expected, and how much was
+                expected, received, rejected and is still due; as a list, a board by status or a calendar</shows>
+            <interaction>narrowed by facility, supplier, source, status or to what is overdue</interaction>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#am55b"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Receipts.xml#ReceiptList"/>
+        </element>
+        <element id="ewgbg" kind="form" label="New receipt">
+            <interaction>an approved purchase order or an authorized customer return chosen</interaction>
+            <response>the open receipt of that order opens, or a new one if there is none; for people who may
+                receive</response>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
+        </element>
+    </section>
+    <section id="safwt" title="Receipt">
+        <element id="erzoj" kind="link" label="Receipt">
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/ShipmentRecord"/>
+        </element>
+        <element id="exh46" kind="table" label="Items and sources">
+            <shows>each line with what was expected, accepted and rejected and what is due</shows>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
+        </element>
+        <element id="et9e0" kind="table" label="Receipts">
+            <shows>each quantity received with its stock, lot or serial number, location, status, reason and who
+                took it in; and the inspections it led to</shows>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+        </element>
+        <element id="eyl6p" kind="form" label="Finish receipt">
+            <interaction>what did not arrive is kept open on another receipt, or closed on the order, with a
+                reason</interaction>
+            <response>only what came stays on the receipt, which is then delivered; for people who may
+                receive</response>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aoanf"/>
+        </element>
+        <element id="ezd8t" kind="form" label="Receive all as expected">
+            <interaction>confirmed that everything still due has come</interaction>
+            <response>refused while a line is tracked by lot or serial number, as each of those is received by
+                itself</response>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#achmk"/>
+        </element>
+        <element id="eqmth" kind="link" label="Print receipt, Print rejected goods">
+            <shows>the receipt with what was accepted and rejected; or only the rejected goods, for the supplier</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/ReceiptDocument.xml#DocumentRows"/>
+        </element>
+    </section>
+</screen-outline>

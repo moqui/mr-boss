@@ -18,12 +18,14 @@ along with this software (see the LICENSE.md file). If not, see
     resolves it; the period's reports; and the close history. close#Period and reopen#Period check FISCAL_CLOSE and
     FISCAL_REOPEN and run the checklist again under the period's lock. An open fiscal year has Close year (close#Year, each
     open period in it through close#Period). -->
+<!-- hemp: mr-boss:outline/FiscalPeriods -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Close period"
         default-menu-include="false">
     <parameter name="organizationPartyId"/>
     <parameter name="timePeriodId"/>
+    <!-- hemp: mr-boss:outline/FiscalPeriods#eh4xn -->
     <transition name="closePeriod" begin-transaction="false">
         <actions>
             <service-call name="mantle.ledger.CloseServices.close#Period"
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Big-Reviews1 6.5 (Joins C1-4): a fiscal year closed in one action, mantle close#Year: each open month and quarter in
         it in order, then the year, each through close#Period (FISCAL_CLOSE, its checklist, its close run) with the one reason;
         it stops at the first refusal, which it reports as a warning, and the periods closed before it stay closed -->
+    <!-- hemp: mr-boss:outline/FiscalPeriods#eafqq -->
     <transition name="closeYear" begin-transaction="false">
         <actions>
             <service-call name="mantle.ledger.CloseServices.close#Year" out-map="closedYear"
@@ -48,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FiscalPeriods#evssl -->
     <transition name="reopenPeriod">
         <actions>
             <service-call name="mantle.ledger.CloseServices.reopen#Period"
@@ -149,6 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Closing posts no more entries into ${periodTitle}, stores its account summaries
                                     and, for a fiscal year, posts its closing entries."
                                         type="p"/>
+                                <!-- hemp: mr-boss:outline/FiscalPeriods#eh4xn -->
                                 <form-single name="ClosePeriod" transition="closePeriod">
                                     <field name="organizationPartyId" from="organizationPartyId">
                                         <default-field>
@@ -190,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     entries, each with its own checklist. A period that does not pass its checklist stops the close
                                     there; the periods closed before it stay closed."
                                         type="p"/>
+                                <!-- hemp: mr-boss:outline/FiscalPeriods#eafqq -->
                                 <form-single name="CloseYear" transition="closeYear">
                                     <field name="organizationPartyId" from="organizationPartyId">
                                         <default-field>
@@ -235,6 +241,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label text="Reopening lets entries post into the period again. Its close stays in the
                                         history, marked reopened."
                                             type="p"/>
+                                    <!-- hemp: mr-boss:outline/FiscalPeriods#evssl -->
                                     <form-single name="ReopenPeriod" transition="reopenPeriod">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field>
@@ -344,6 +351,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Close history"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/FiscalPeriods#eyu9q -->
                                 <form-list name="CloseRuns" list="closeRuns" skip-form="true" paginate="false">
                                     <field name="closedDateText">
                                         <default-field title="Closed">

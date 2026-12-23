@@ -18,10 +18,12 @@ along with this software (see the LICENSE.md file). If not, see
     Customer Service checks it (check#Record), then the note is filed as the case's Conversation files one (ChatterServices
     log#Note, which asks again that the user sees the case), internal, seen by those who may see the case. Nothing is filed
     until the user submits. -->
+<!-- hemp: mr-boss:outline/CaseAnswers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Log as note" default-menu-include="false">
     <parameter name="entityName"/>
     <parameter name="recordId"/>
+    <!-- hemp: mr-boss:outline/CaseAnswers#ew11a -->
     <transition name="logNote">
         <actions>
             <if condition="entityName != 'mantle.request.Request'"><return error="true" message="Open a case to log a note on it"/></if>
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets><label type="p" style="m-muted" text="Open a case to log a note on it."/></widgets>
         </section>
         <section name="LogNoteFormShown" condition="noteRecord"><widgets>
+            <!-- hemp: mr-boss:outline/CaseAnswers#ew11a -->
             <form-single name="LogNoteForm" transition="logNote" map="noteValues">
                 <field name="entityName"><default-field><hidden/></default-field></field>
                 <field name="recordId"><default-field title="Case"><display/></default-field></field>

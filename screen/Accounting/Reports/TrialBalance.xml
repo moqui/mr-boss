@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Trial balance (design-accounting §13): each account's beginning, debits, credits and ending by currency, from closed
     periods' summaries and open periods' posted entries (impl-accounting §4, F16), with an optional comparison. An account
     opens its detail with the report's options, and comes back to the report. -->
+<!-- hemp: mr-boss:outline/LedgerReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Trial balance"
         default-menu-index="2"
@@ -82,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="Results" condition="organizationPartyId">
             <widgets>
                 <label text="No posted entries match these options." type="p" condition="!reportRows.length"/>
+                <!-- hemp: mr-boss:outline/LedgerReports#esd0j -->
                 <form-list name="ReportRows"
                         list="reportRows"
                         skip-form="true"

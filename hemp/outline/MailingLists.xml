@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Lists" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Lists for news and offers of the organizations the user does marketing for.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Audiences.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Audiences/Lists.xml"/>
+    <section id="sahhk" title="Lists">
+        <element id="er1i2" kind="table" label="Lists">
+            <shows>each list with its organization, kind, channel, how many are subscribed and how many have not
+                confirmed yet</shows>
+            <interaction>archived ones too, if asked for</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az64u"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/MailingListRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/Lists.xml#ContactLists"/>
+        </element>
+        <element id="ei5tq" kind="button" label="New list">
+            <link type="designs" ref="mr-mantle:story/KeepLists#az64u"/>
+            <link type="target" ref="outline/MarketingQuickCreate"/>
+        </element>
+        <element id="ezmuh" kind="link" label="Import">
+            <link type="designs" ref="mr-mantle:story/KeepLists#aunlp"/>
+            <link type="target" ref="outline/AudienceImport"/>
+        </element>
+        <element id="eazle" kind="link" label="Merge">
+            <link type="designs" ref="mr-mantle:story/KeepLists#a41wp"/>
+            <link type="target" ref="outline/ListMerge"/>
+        </element>
+        <element id="e1cy4" kind="link" label="Segments">
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="target" ref="outline/SegmentRecord"/>
+        </element>
+        <element id="e6rss" kind="link" label="Audience preview">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh"/>
+            <link type="target" ref="outline/AudiencePreview"/>
+        </element>
+        <element id="eovmq" kind="link" label="Consent">
+            <link type="designs" ref="mr-mantle:story/KeepLists#a5iq2"/>
+            <link type="target" ref="outline/ConsentRecord"/>
+        </element>
+        <element id="ews3a" kind="link" label="Suppressions">
+            <link type="designs" ref="mr-mantle:story/KeepLists#axjbu"/>
+            <link type="target" ref="outline/Suppressions"/>
+        </element>
+    </section>
+</screen-outline>

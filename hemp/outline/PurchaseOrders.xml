@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Purchase orders" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The list of purchase orders.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Orders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/NewPurchaseOrder.xml"/>
+    <link type="code" file="template/PurchasingAgreementRelease.xml"/>
+    <section id="stspx" title="Purchase orders">
+        <element id="e9eiz" kind="table" label="Purchase orders">
+            <shows>each order with its supplier, status and due date, and what is ordered, received and billed;
+                lists for drafts, to approve, not sent, open, late, on hold, received but not billed, drop-ship and
+                closed</shows>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a4h2n"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#aldh6"/>
+            <link type="target" ref="outline/PurchaseOrderRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#PurchaseOrderList"/>
+        </element>
+        <element id="e280c" kind="form" label="New purchase order">
+            <interaction>buying organization, supplier and where it is received</interaction>
+            <response>a draft opens for its lines</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#CreatePurchaseOrder"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#createOrder:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/NewPurchaseOrder.xml#QuickPurchaseOrder"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/NewPurchaseOrder.xml#createOrder:any"/>
+        </element>
+        <element id="exe55" kind="form" label="Release from agreement">
+            <interaction>an item of an agreement, a quantity and a date</interaction>
+            <response>a draft at the agreed price; more than the agreement has left is refused</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#apxjb"/>
+        </element>
+        <element id="e7paz" kind="form" label="Approve, Close remainder">
+            <response>each selected order is decided on its own, and one that fails is named</response>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#a4h2n"/>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#azqfv"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#BulkApprove"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#BulkClose"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#bulkAction:any"/>
+        </element>
+    </section>
+</screen-outline>

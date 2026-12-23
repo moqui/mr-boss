@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="User works on a record together with others"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A customer, an order, an invoice, a task: whatever the record is, this is the same in every app.
+        What is done with it for the business is told in Mantle's stories.</description>
+    <activity id="aaug0" actors="framework:User">
+        <action>reads what they may see of a record, in the app they work in</action>
+    </activity>
+    <activity id="ax7ii" actors="framework:User">
+        <condition>If something of it is wrong or missing</condition>
+        <action>puts it right, as far as they may change it</action>
+    </activity>
+    <activity id="agb5p" actors="framework:User">
+        <action>goes on to the records it belongs with</action>
+    </activity>
+    <break/>
+    <activity id="akod1" actors="framework:User">
+        <condition>If something has to be said about it</condition>
+        <action>writes to others about it, or leaves a note with it</action>
+    </activity>
+    <activity id="ajskw" actors="framework:User">
+        <condition>If they want to know what becomes of it</condition>
+        <action>follows it</action>
+    </activity>
+    <activity id="a3kjj" actors="framework:User">
+        <condition>If something has to be done about it later</condition>
+        <action>plans it, for themselves or for someone else</action>
+    </activity>
+    <activity id="a252s" actors="framework:User">
+        <condition>If a file belongs to it</condition>
+        <action>keeps the file with it, and each newer version of the file</action>
+    </activity>
+    <activity id="aql4n" actors="framework:User">
+        <condition>If someone asks how it came to be as it is</condition>
+        <action>sees who changed what, and when</action>
+    </activity>
+    <activity id="akxu7" actors="framework:User">
+        <condition>If it is needed on paper or by someone outside</condition>
+        <action>takes it out as a document</action>
+    </activity>
+</process-story>

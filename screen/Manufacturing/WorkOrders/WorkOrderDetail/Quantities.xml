@@ -23,9 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
     (transition#ProductionOrder complete, the supervisor, with Finish remainder and the material variance) and the supervisor's
     decisions on a loss or an overproduction waiting for approval (approve#ProductionException); and the output labels. Each
     form carries its own operation key, so a resubmit answers the first. -->
+<!-- hemp: mr-boss:outline/WorkOrderQuantities -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quantities" default-menu-index="5">
     <parameter name="workEffortId"/>
+    <!-- hemp: mr-boss:outline/WorkOrderQuantities#er6jq -->
     <transition name="recordQuantity">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkOrderQuantities#ekkul -->
     <transition name="recordLoss">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
@@ -67,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkOrderQuantities#efacw -->
     <transition name="changeQuantity">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
@@ -96,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkOrderQuantities#e7ude -->
     <transition name="completeRun">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
@@ -111,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkOrderQuantities#eu4j4 -->
     <transition name="decide">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
@@ -184,6 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                             icon="sym_o_add_task" width="680" title="Record quantities of ${runInfo.productName || workEffortId}">
                         <label text="Good and pending output is received with it; pending goes into quarantine until its disposition. Planned ${primary.target}, accounted ${primary.good} good, ${primary.held} held; ${primary.remaining} remaining, ${primary.receivable} may still be received."
                                 type="p" style="text-caption"/>
+                        <!-- hemp: mr-boss:outline/WorkOrderQuantities#er6jq -->
                         <form-single name="Reconcile" transition="recordQuantity" map="reconcileForm">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -221,6 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                             width="640" title="Record a loss on work order ${workEffortId}">
                         <label text="An issued component scrapped in work in process writes a scrap cost event and moves no stock; an output asset of this work order scrapped is issued back to it, so the loss reaches production variance. Free stock is scrapped in Warehouse."
                                 type="p" style="text-caption"/>
+                        <!-- hemp: mr-boss:outline/WorkOrderQuantities#ekkul -->
                         <form-single name="RecordLoss" transition="recordLoss" map="lossForm">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -255,6 +263,7 @@ along with this software (see the LICENSE.md file). If not, see
                             width="560" title="Change the target of work order ${workEffortId}">
                         <label text="A new target is recorded as a change from ${primary.target}; it cannot go below the ${primary.good} good, ${primary.held} held and the losses already recorded. The materials scale with it, never below what was issued."
                                 type="p" style="text-caption"/>
+                        <!-- hemp: mr-boss:outline/WorkOrderQuantities#efacw -->
                         <form-single name="ChangeQuantity" transition="changeQuantity" map="changeForm">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -267,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                     <container-dialog id="AddOutputDialog" condition="can.storeOutput" button-text="Add output" icon="sym_o_add"
                             width="560" title="Add an output to the draft work order ${workEffortId}">
+                        <!-- hemp: mr-boss:outline/WorkOrderByProducts#eqhul -->
                         <form-single name="AddOutput" transition="storeOutput" map="outputForm">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -289,6 +299,7 @@ along with this software (see the LICENSE.md file). If not, see
                             width="600" title="Complete work order ${workEffortId}">
                         <label text="${reconciliation.reconciled ? 'The quantities reconcile.' : reconciliation.message}" type="p"
                                 style="text-caption"/>
+                        <!-- hemp: mr-boss:outline/WorkOrderQuantities#e7ude -->
                         <form-single name="Complete" transition="completeRun" map="completeForm">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -317,6 +328,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Output plan"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkOrderQuantities#e3dwz -->
                         <form-list name="OutputPlan" list="outputRows" skip-form="true" paginate="false">
                             <field name="productName">
                                 <default-field title="Product"><display text="${productName} · ${roleText}"/></default-field>
@@ -345,6 +357,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Waiting for your approval"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/WorkOrderQuantities#eu4j4 -->
                                 <form-list name="Decisions" list="decideRows" transition="decide">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -369,6 +382,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="Required material against what was issued less unused returns; scrap in work in process does not lower what is required."
                                 type="p" style="text-caption m-muted q-pa-md"/>
+                        <!-- hemp: mr-boss:outline/WorkOrderQuantities#e3dwz -->
                         <form-list name="MaterialQuantities" list="materialRows" skip-form="true" paginate="false">
                             <field name="productName"><default-field title="Component"><display/></default-field></field>
                             <field name="required" align="right"><default-field title="Required"><display/></default-field></field>
@@ -391,6 +405,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No loss recorded." type="p" style="q-pa-md" condition="!lossRows.length"/>
                         <section name="LossRows" condition="lossRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/WorkOrderQuantities#ekkul -->
                                 <form-list name="RunLosses" list="lossRows" skip-form="true" paginate="false">
                                     <field name="lossTypeText"><default-field title="Loss"><display text="${lossTypeText} · ${lossDateText}"/></default-field></field>
                                     <field name="productName"><default-field title="Product"><display text="${productName}${assetId ? ' · ' + assetId : ''}"/></default-field></field>
@@ -415,6 +430,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No quantity recorded yet." type="p" style="q-pa-md" condition="!eventRows.length"/>
                         <section name="EventRows" condition="eventRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/WorkOrderQuantities#e3dwz -->
                                 <form-list name="QuantityEvents" list="eventRows" skip-form="true" paginate="false">
                                     <field name="eventTypeText"><default-field title="Event"><display text="${eventTypeText} · ${eventDateText}"/></default-field></field>
                                     <field name="quantity" align="right">

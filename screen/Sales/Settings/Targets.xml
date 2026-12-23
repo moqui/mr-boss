@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     and Change (store#Target) for a holder of SALES_TEAM_MANAGE on a key they see; a duplicate key and a hierarchy cycle are refused,
     a past target keeps its audit history and a change never touches measured actuals. Add this year's sales periods
     (ensure#SalesPeriods) when the organization has none. The sales manager's and the Sales administrator's; Mantle checks again. -->
+<!-- hemp: mr-boss:outline/SalesTeamsAndTargets -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Targets" default-menu-index="5"
         default-menu-include="ec.user.hasPermission('SALES_TEAM_MANAGE')">
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="timePeriodId"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
+    <!-- hemp: mr-boss:outline/SalesTeamsAndTargets#em4c8 -->
     <transition name="storeTarget">
         <actions>
             <service-call name="mantle.sales.ForecastServices.store#Target"
@@ -39,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/><parameter name="timePeriodId"/></default-response>
         <error-response url="."><parameter name="organizationPartyId"/><parameter name="timePeriodId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/SalesTeamsAndTargets#epe7b -->
     <transition name="ensurePeriods">
         <actions>
             <service-call name="mantle.sales.ForecastServices.ensure#SalesPeriods" out-map="ensured"
@@ -79,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="AddPeriodsDialog" button-text="Add sales periods" icon="sym_o_calendar_month" type="default" width="480"
                         title="Add a year's sales periods" condition="organizationPartyId">
                     <label type="p" text="The year, its four quarters and twelve months, those the organization does not have yet."/>
+                    <!-- hemp: mr-boss:outline/SalesTeamsAndTargets#epe7b -->
                     <form-single name="AddPeriods" transition="ensurePeriods" map="{organizationPartyId: organizationPartyId, year: thisYear}">
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="year"><default-field title="Year"><text-line size="6" input-type="number"/></default-field></field>
@@ -87,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
                 <container-dialog id="NewTargetDialog" button-text="New target" icon="sym_o_add" type="primary" width="640" title="New target"
                         condition="organizationPartyId &amp;&amp; periodsFound">
+                    <!-- hemp: mr-boss:outline/SalesTeamsAndTargets#em4c8 -->
                     <form-single name="NewTarget" transition="storeTarget" map="newTarget">
                         <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                         <field name="internalPartyId">
@@ -139,6 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/SalesTeamsAndTargets#em4c8 -->
         <form-single name="TargetsFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -162,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
         </form-single>
         <label text="This organization has no sales periods yet: add this year's first." type="p" style="m-muted"
                 condition="organizationPartyId &amp;&amp; !periodsFound"/>
+        <!-- hemp: mr-boss:outline/SalesTeamsAndTargets#em4c8 -->
         <form-list name="SalesTargets" list="targetList" skip-form="true" paginate="true" show-csv-button="true">
             <field name="subjectName">
                 <conditional-field title="For" condition="forecastPath">
@@ -179,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <default-field title="">
                     <container-dialog id="EditTarget_${salesForecastId}" button-text="Change" icon="sym_o_edit" type="default" width="600"
                             title="Change the target of ${subjectName}, ${periodName}" condition="canManage">
+                        <!-- hemp: mr-boss:outline/SalesTeamsAndTargets#em4c8 -->
                         <form-single name="EditTarget" transition="storeTarget"
                                 map="{salesForecastId:salesForecastId, organizationPartyId:organizationPartyId, timePeriodId:timePeriodId,
                                     expectedRevision:revision, quotaAmount:quotaAmount, basisEnumId:basisEnumId, parentSalesForecastId:parentSalesForecastId}">

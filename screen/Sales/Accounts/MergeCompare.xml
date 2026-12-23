@@ -19,10 +19,12 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.sales.SalesWorkspaceServices.get#AccountDocumentCounts; quotes count with P7), the one to keep, then Merge through
     Commons' merge#Contacts and Mantle's merge#Parties, whose guards decide again; or Not a duplicate. Opened in a dialog from
     MergeAccounts, for the same managers and administrators (BOSS_SAL_MERGE). -->
+<!-- hemp: mr-boss:outline/MergeAccounts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Compare" default-menu-include="false">
     <parameter name="partyId" required="true"/>
     <parameter name="otherPartyId" required="true"/>
+    <!-- hemp: mr-boss:outline/MergeAccounts#e83zs -->
     <transition name="mergeAccounts">
         <actions>
             <script><![CDATA[
@@ -34,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../MergeAccounts"/>
         <error-response url="../MergeAccounts"/>
     </transition>
+    <!-- hemp: mr-boss:outline/MergeAccounts#e14hm -->
     <transition name="notDuplicate">
         <actions>
             <service-call name="ironstone.commons.ContactServices.mark#NotDuplicate" in-map="{partyId:partyId, otherPartyId:otherPartyId}"/>
@@ -93,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Side by side"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MergeAccounts#egd9e -->
                         <form-list name="MergeCompareRows" list="compareRows" skip-form="true" paginate="false">
                             <field name="label">
                                 <default-field title="">
@@ -121,6 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Merge"/>
                             <box-body>
                                 <label type="p" style="m-muted" text="The one kept gets the other's contact details, contacts, relationships, opportunities, orders, agreements, files and history; the other is disabled. The one kept keeps its own name."/>
+                                <!-- hemp: mr-boss:outline/MergeAccounts#e83zs -->
                                 <form-single name="MergeAccountsForm" transition="mergeAccounts">
                                     <field name="partyId"><default-field><hidden/></default-field></field>
                                     <field name="otherPartyId"><default-field><hidden/></default-field></field>

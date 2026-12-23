@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     credit memo, reverse a draft, resume, cancel, PDF), its totals, and the tabs, each of which reads the invoice itself
     when the client loads it alone (ironstone.accounting.ReceivableServices.get#InvoiceContext). An invoice the user may
     not see is "not available". -->
+<!-- hemp: mr-boss:outline/CustomerInvoice -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Invoice"
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="recordId"/>
     <parameter name="invoiceId"/>
+    <!-- hemp: mr-boss:outline/CustomerInvoice#e6hs5 mr-boss:outline/CustomerInvoice#ehsew -->
     <transition name="financeChangeStatus">
         <actions>
             <service-call name="mantle.account.InvoiceServices.change#InvoiceState" in-map="context" out-map="financeResult"/>
@@ -31,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CustomerInvoice#er4sk -->
     <transition name="financeSaveHeader">
         <actions>
             <service-call name="mantle.account.InvoiceServices.store#InvoiceDraft" in-map="context" out-map="financeResult"/>
@@ -38,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CustomerInvoice#ealms -->
     <transition name="financeSendInvoice">
         <actions>
             <!-- each chosen supporting file is invoiceContentId~version, the version the sender saw -->
@@ -65,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CustomerInvoice#e972g -->
     <transition name="financeCreditInvoice">
         <actions>
             <service-call name="ironstone.accounting.ReceivableServices.create#InvoiceCredit"
@@ -80,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CustomerInvoice#er4sk -->
     <transition name="financeReverseInvoice">
         <actions>
             <service-call name="mantle.account.InvoiceServices.reverse#DraftInvoice" in-map="context" out-map="financeResult"/>
@@ -188,6 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="receivable.canSend"
                                     button-text="${receivable.isDraft ? 'Finalize and send' : 'Send invoice'}"
                                     title="${receivable.isDraft ? 'Finalize and send' : 'Send'} invoice ${invoiceId}">
+                                <!-- hemp: mr-boss:outline/CustomerInvoice#ealms -->
                                 <form-single name="FinanceSendInvoice" transition="financeSendInvoice" map="invoiceSendValue">
                                     <field name="sourceVersion" from="receivable.sourceVersion">
                                         <default-field>
@@ -283,6 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Edit invoice ${invoiceId}"
                                         width="720"
                                         condition="receivable.canEdit">
+                                    <!-- hemp: mr-boss:outline/CustomerInvoice#er4sk -->
                                     <form-single name="FinanceInvoiceHeader"
                                             transition="financeSaveHeader"
                                             map="invoiceHeaderValue">
@@ -366,6 +374,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Credit invoice ${invoiceId}"
                                         width="720"
                                         condition="receivable.canCredit">
+                                    <!-- hemp: mr-boss:outline/CustomerInvoice#e972g -->
                                     <form-single name="FinanceCreditMemo" transition="financeCreditInvoice">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field title="">
@@ -409,6 +418,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Reverse draft ${invoiceId}"
                                         width="720"
                                         condition="receivable.canEdit">
+                                    <!-- hemp: mr-boss:outline/CustomerInvoice#er4sk -->
                                     <form-single name="FinanceReverseDraft" transition="financeReverseInvoice">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field title="">
@@ -442,6 +452,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         button-text="Resume changes"
                                         title="Resume changes ${invoiceId}"
                                         condition="receivable.canResume">
+                                    <!-- hemp: mr-boss:outline/CustomerInvoice#e6hs5 -->
                                     <form-single name="InvoiceStateResume" transition="financeChangeStatus">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field>
@@ -485,6 +496,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Cancel invoice ${invoiceId}"
                                         condition="receivable.canCancel"
                                         type="danger">
+                                    <!-- hemp: mr-boss:outline/CustomerInvoice#e6hs5 -->
                                     <form-single name="InvoiceStateCancel" transition="financeChangeStatus">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field>

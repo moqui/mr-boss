@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Pipelines and stages" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Settings/Stages.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml"/>
+    <section id="sgsyu" title="Pipelines and stages">
+        <element id="e4nez" kind="table" label="Pipelines">
+            <interaction>a pipeline for the organization or one team; ended once no open deal is on it</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a731h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#StagesFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#PipelineDefinition"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#NewPipeline"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#EditPipeline"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#EndPipeline"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/Stages.xml#storePipeline:any"/>
+        </element>
+        <element id="e2k93" kind="table" label="Stages">
+            <shows>each stage with its usual probability and how many deals are open in it</shows>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a731h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#PipelineStages"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#NewStage"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#EditStage"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/Stages.xml#storeStage:any"/>
+        </element>
+        <element id="erpjm" kind="form" label="Retire stage">
+            <interaction>the stage its open deals move to</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a731h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/Stages.xml#RetireStage"/>
+        </element>
+        <element id="ebngg" kind="table" label="Types, Lost reasons">
+            <response>a reason no longer offered stays on the deals that have it. The reasons are the same for all
+                organizations; only who sets up Sales for all of them changes them</response>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a731h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml#SalesTypes"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml#ReasonsFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml#LossReasons"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml#NewReason"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml#EditReason"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/TypesAndReasons.xml#storeReason:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     screen's part for the instance administrator (a remote's record changed directly) is not here. Reading needs
     ADMIN_CONNECTION_VIEW and a change or a test ADMIN_CONNECTION_MANAGE: the services check them, and every refusal comes
     back as a reason shown here. -->
+<!-- hemp: mr-boss:outline/AdminConnections -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Connection" default-menu-include="false">
     <parameter name="adapterKey" required="true"/>
@@ -41,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="testConnection" location="component://tools/template/ConnectionParts.xml"/>
     <transition-include name="setEnabled" location="component://tools/template/ConnectionParts.xml"/>
     <!-- a payment gateway's use by an organization: permit, change the dates, enable or disable, or end it (remove) -->
+    <!-- hemp: mr-boss:outline/AdminConnections#eaqzu -->
     <transition name="storeAvailability">
         <actions>
             <service-call name="mantle.account.GatewayConnectionServices.store#PaymentGatewayOrganization" out-map="stored"
@@ -84,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <container-dialog id="PermitOrganization" button-text="Permit an organization" icon="sym_o_add" title="Permit ${connection.name} for an organization">
                                     <label type="p" style="m-muted" text="The organization's finance and store administrators may then choose this gateway. They cannot change its credentials."/>
+                                    <!-- hemp: mr-boss:outline/AdminConnections#eaqzu -->
                                     <form-single name="PermitOrganization" transition="storeAvailability" map="permitValues">
                                         <field name="adapterKey"><default-field><hidden/></default-field></field>
                                         <field name="connectionKey"><default-field><hidden/></default-field></field>
@@ -107,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 text="No organization you administer may use this gateway yet. Until one is permitted, Accounting and Commerce do not offer it."/>
                         <label type="p" style="text-caption m-muted" condition="connection.otherOrganizationCount"
                                 text="${connection.otherOrganizationCount} more ${connection.otherOrganizationCount === 1 ? 'organization that you do not administer has' : 'organizations that you do not administer have'} a binding."/>
+                        <!-- hemp: mr-boss:outline/AdminConnections#eaqzu -->
                         <form-list name="OrganizationAvailability" list="availabilityRows" skip-form="true" paginate="false">
                             <field name="organizationName"><default-field title="Organization"><display/></default-field></field>
                             <field name="fromText"><default-field title="From"><display/></default-field></field>

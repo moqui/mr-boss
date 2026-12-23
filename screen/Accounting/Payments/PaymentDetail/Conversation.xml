@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     invoice's Conversation tab has them. The panel finds the payment under the user's filters, and an internal note on a payment
     between two of our organizations is its writer's organization's (Big-Reviews1 2.6). It reads the payment when the client
     loads the tab alone. -->
+<!-- hemp: mr-boss:outline/PaymentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Conversation"

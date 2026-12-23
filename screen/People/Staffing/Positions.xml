@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     dates, state and vacancy (filled or vacant from its holders at the date, never stored) and its holder, as a list or a board by
     status; each opens PositionDetail. An HR editor (PEOPLE_HR_EDIT) plans a seat (New position, the one primary): it starts
     planned, and its activation is an approval (P5). A grade is its name: no pay amount is part of this screen. -->
+<!-- hemp: mr-boss:outline/PositionRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Positions" default-menu-index="1" menu-image="sym_o_event_seat" menu-image-type="icon">
     <parameter name="term"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new planned seat: Mantle checks the editor, the employer, the class, the department and the dates -->
+    <!-- hemp: mr-boss:outline/PositionRecord#e0up5 -->
     <transition name="storePosition">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#Position" out-map="stored"
@@ -82,6 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-condition="!canEdit"
                         disable-message="Needs HR editing access, which an administrator can grant.">
                     <label type="p" text="A position is a seat of its employer, in one of the employer's departments. It starts planned; it is filled by hiring into it."/>
+                    <!-- hemp: mr-boss:outline/PositionRecord#e0up5 -->
                     <form-single name="NewPosition" transition="storePosition" map="newPosition">
                         <field name="organizationPartyId">
                             <default-field title="Employer">
@@ -148,6 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="The seats of the employers you read, as of a date: a seat is vacant while no one holds it. ${vacantCount} vacant of ${positionsCount}."
                         type="p" style="text-caption m-muted"/>
+                <!-- hemp: mr-boss:outline/PositionRecord#e9wek -->
                 <form-single name="FindPositions" transition="." map="findValues">
                     <field name="term"><default-field title="Name"><text-find size="18" hide-options="true"/></default-field></field>
                     <field name="organizationPartyId">
@@ -211,6 +215,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PositionRecord#e9wek -->
                         <form-list name="PositionList" list="positions" skip-form="true" paginate="true" select-columns="true"
                                 views="list,board" show-csv-button="true">
                             <field name="emplPositionId"><default-field><hidden/></default-field></field>

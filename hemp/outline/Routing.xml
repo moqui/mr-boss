@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Routing" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The operations a product goes through, in their order. Written and released in the same way as the
+        list of components.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/RoutingDetail.xml"/>
+    <section id="sod4e" title="Routing">
+        <element id="eb8md" kind="form" label="New routing, Edit routing draft">
+            <interaction>a name, a description and the reason of a change</interaction>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#NewRouting"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#RoutingHeader"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveRouting:any"/>
+        </element>
+        <element id="ean2q" kind="table" label="Released operations">
+            <shows>each operation with its work center, what it follows, its equipment and skills, and its times for
+                who may see them</shows>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#ReleasedRoutingOperations"/>
+        </element>
+        <element id="e4s40" kind="table" label="Draft operations">
+            <interaction>an operation with its instruction, times for setup and run, quantity of a batch, work
+                center and what it follows; the equipment, skills and people it needs</interaction>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#at0kb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#DraftRoutingOperations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#RoutingOperation"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#RoutingResource"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveOperation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveResource:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#operationChoices:any"/>
+        </element>
+        <element id="edl9r" kind="form" label="Copy operations">
+            <interaction>operations of other routings or common ones chosen</interaction>
+            <response>they are added as drafts; the ones copied stay as they are</response>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a78kc"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#CopyOperations"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#copyOperations:any"/>
+        </element>
+        <element id="eyuig" kind="form" label="Validate routing, Request release, Approve routing">
+            <response>as for a method: checked, asked for, approved by someone else unless the organization allows
+                it, and in use from its date for new work orders</response>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a4lyq"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#azr2r"/>
+            <link type="designs" ref="mr-mantle:story/DefineProduction#a6216"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#RoutingRequest"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#RoutingRelease"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#validateRouting:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#requestRoutingRelease:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#releaseRouting:any"/>
+        </element>
+        <element id="euhgz" kind="form" label="Configure work center, Add hourly rate">
+            <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
+            <link type="target" ref="outline/WorkCenterRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#WorkCenter"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#WorkCenterRate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveCenter:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveRate:any"/>
+        </element>
+        <element id="eff4x" kind="table" label="Notes and files">
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

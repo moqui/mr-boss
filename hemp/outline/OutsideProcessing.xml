@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Outside processing" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>An operation done by a supplier. The components stay the organization's own while they are there.
+        The area opens for planners, supervisors and buyers.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Subcontracting.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractOperations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractInstructions.xml"/>
+    <link type="code" file="template/ManufacturingSubcontractParts.xml"/>
+    <section id="srp5r" title="List">
+        <element id="eqxsg" kind="table" label="Outside processing">
+            <shows>each operation with its supplier, service, purchase order, what was sent, received and accepted,
+                and what is wrong; the price only for buyers and those who may read prices</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractOperations.xml#SubcontractList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractOperations.xml#SubcontractListUnpriced"/>
+        </element>
+        <element id="eb6vb" kind="form" label="Request outside processing">
+            <interaction>an operation of a released work order, the service, the quantity, the supplier, where the
+                components go and by when</interaction>
+            <response>a buyer finds it in supply planning and makes the purchase order of it; for planners</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractOperations.xml#RequestService"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractDetail.xml#RequestService"/>
+        </element>
+    </section>
+    <section id="szii6" title="One operation">
+        <element id="eub1l" kind="form" label="Agreement">
+            <interaction>supplier, quantity, day and place changed</interaction>
+            <response>once it is on a purchase order, supplier, quantity and day are the buyer's to change; what the
+                price is based on is written by who may read prices</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractDetail.xml#AgreementDetails"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractDetail.xml#SubcontractAgreement"/>
+        </element>
+        <element id="e0e57" kind="table" label="Materials">
+            <shows>what was sent, is at the supplier, was used and came back</shows>
+            <response>sending and bringing back is done in Warehouse</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractDetail.xml#SubcontractMaterials"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractDetail.xml#SubcontractShipments"/>
+        </element>
+        <element id="e8t5l" kind="link" label="Shipment">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/ShipmentRecord"/>
+        </element>
+        <element id="eb2pc" kind="table" label="Acceptance">
+            <shows>what of the service was accepted and billed, what was made, and what it cost for those who may
+                read it</shows>
+            <link type="designs" ref="mr-mantle:story/BuyProducts#awzbs"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2l05"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractDetail.xml#SubcontractServiceLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractDetail.xml#SubcontractOutput"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractDetail.xml#SubcontractCostEvents"/>
+        </element>
+        <element id="euqic" kind="link" label="Print dispatch instructions, Print return instructions">
+            <shows>what goes to the supplier or comes back, without any price</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Subcontracting/SubcontractInstructions.xml#InstructionLines"/>
+        </element>
+        <element id="eu2d2" kind="link" label="Purchase order, Supplier">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/OrderRecord"/>
+        </element>
+    </section>
+</screen-outline>

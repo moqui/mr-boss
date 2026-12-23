@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     shared identity's session needs ADMIN_IDENTITY_GLOBAL); a refused one is counted, the others end. A revoked session's
     next request goes to the sign-in page and its notification socket closes at its next check. The System screen's part
     for the instance administrator (the visits by user) is not here. -->
+<!-- hemp: mr-boss:outline/StaffList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Sessions" menu-image="sym_o_devices" menu-image-type="icon">
     <parameter name="text"/>
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffList#etbfl -->
     <transition name="revokeSessions">
         <actions><script><![CDATA[
             const keys = Array.from(typeof sessionKeys === 'string' ? sessionKeys.split(',') : (sessionKeys || []))
@@ -98,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label text="Where the staff of your organizations are signed in. Signing a session out sends its next request to the sign-in page; an identity shared with another organization needs identity-global authority."
                     type="p" style="text-caption m-muted q-mb-none"/>
         </container>
+        <!-- hemp: mr-boss:outline/StaffList#etbfl -->
         <form-single name="SessionFind" extends="component://tools/screen/System/Security/Sessions.xml#SessionFind" transition="." map="findValues">
             <field name="organizationPartyId">
                 <default-field title="Organization">

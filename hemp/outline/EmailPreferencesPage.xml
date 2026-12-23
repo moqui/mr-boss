@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Email preferences" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The link at the end of every marketing mail. Opening it changes nothing.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Unsubscribe.xml"/>
+    <section id="sojmh" title="Email preferences">
+        <element id="e5rtt" kind="form" label="Email preferences">
+            <shows>the lists the address is on</shows>
+            <interaction>those to stay on</interaction>
+            <link type="designs" ref="story/OpenByLink#a2z1h"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aspzt"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Unsubscribe.xml#state:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Unsubscribe.xml#preferences:post"/>
+        </element>
+        <element id="e6e6k" kind="button" label="Unsubscribe">
+            <interaction>from this list or from all marketing mail, with a reason if they like; or by the button of
+                their mail program</interaction>
+            <response>no more of it is sent; a list that asks for it sends a mail to confirm first</response>
+            <link type="designs" ref="story/OpenByLink#a2z1h"/>
+            <link type="designs" ref="mr-mantle:story/KeepLists#addnu"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Unsubscribe.xml#unsubscribe:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Unsubscribe.xml#oneClick:post"/>
+        </element>
+        <element id="eaygn" kind="button" label="Resubscribe">
+            <response>they are on the list again, if they left by mistake</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aboxp"/>
+        </element>
+    </section>
+</screen-outline>

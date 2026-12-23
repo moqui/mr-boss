@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/AccountingReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" default-menu-title="Reports" menu-image="sym_o_table_chart" menu-image-type="icon" default-menu-index="12" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <subscreens default-item="Reports" always-use-full-path="true">
         <!-- Sales analysis is Sales' report (design-sales §8, Z10; impl-sales P19): this is a mount of its one definition, which takes

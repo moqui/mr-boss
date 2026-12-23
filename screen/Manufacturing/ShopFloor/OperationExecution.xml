@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.work.ProductionServices start#, pause#, complete#ProductionOperation, record#MachineRuntime,
     override#ProductionOperationStart; TimesheetServices.stop#Timer), which checks again; a refusal names the blocked
     predecessor, check or line and the form keeps what was entered. The terminal renders every field and action as forms. -->
+<!-- hemp: mr-boss:outline/OperationWork -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Operation" default-menu-include="false" density="handheld">
     <parameter name="operationWorkEffortId" required="true"/>
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
 
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
+    <!-- hemp: mr-boss:outline/OperationWork#e5qco -->
     <transition name="openScanned">
         <actions>
             <if condition="!scannedOperationId">
@@ -48,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="operationWorkEffortId"/></default-response>
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/OperationWork#eq9bd -->
     <transition name="startOperation">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -62,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="operationWorkEffortId"/></default-response>
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/OperationWork#eq9bd -->
     <transition name="stopTimer">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -72,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="operationWorkEffortId"/></default-response>
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/OperationWork#e5h3m -->
     <transition name="overrideStart">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -84,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="operationWorkEffortId"/></default-response>
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/OperationWork#ejrju -->
     <transition name="pauseOperation">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -105,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="operationWorkEffortId"/></default-response>
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/OperationWork#ei0dw -->
     <transition name="completeOperation">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -135,6 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="operationWorkEffortId"/></default-response>
         <error-response url="."><parameter name="operationWorkEffortId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/OperationWork#et5uy -->
     <transition name="machineRuntime">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -203,6 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
                 facilityId:op.workCenterFacilityId, _openDialog:'ReportStopDialog'}"/>
     </actions>
     <widgets>
+        <!-- hemp: mr-boss:outline/OperationWork#e5qco -->
         <form-single name="OperationScan" transition="openScanned">
             <field name="scannedOperationId">
                 <default-field title="Scan">
@@ -253,6 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Start ${op.operationName}" width="520">
                                     <label text="Your timer runs on ${timer?.workEffortName || 'other work'} since ${timer?.fromText}: starting this operation stops it."
                                             type="p" style="text-warning" condition="timerElsewhere"/>
+                                    <!-- hemp: mr-boss:outline/OperationWork#eq9bd -->
                                     <form-single name="StartForm" transition="startOperation" map="startValues">
                                         <field name="operationKey"><default-field><hidden/></default-field></field>
                                         <field name="operationWorkEffortId"><default-field><hidden/></default-field></field>
@@ -284,6 +294,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             type="p" style="text-caption" condition="op.outputOperation"/>
                                     <label text="Receiving the output needs the stock issue permission: complete it with a stock handler, or record only the loss."
                                             type="p" style="text-warning" condition="op.outputOperation &amp;&amp; !can.receiveOutput"/>
+                                    <!-- hemp: mr-boss:outline/OperationWork#ei0dw -->
                                     <form-single name="CompleteForm" transition="completeOperation" map="completeValues">
                                         <field name="operationKey"><default-field><hidden/></default-field></field>
                                         <field name="operationWorkEffortId"><default-field><hidden/></default-field></field>
@@ -330,6 +341,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <widgets>
                                 <container-dialog id="PauseDialog" type="default" button-text="Pause" icon="sym_o_pause"
                                         title="Pause ${op.operationName}" width="560">
+                                    <!-- hemp: mr-boss:outline/OperationWork#ejrju -->
                                     <form-single name="PauseForm" transition="pauseOperation" map="pauseValues">
                                         <field name="operationKey"><default-field><hidden/></default-field></field>
                                         <field name="operationWorkEffortId"><default-field><hidden/></default-field></field>
@@ -367,6 +379,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Override the start checks of ${op.operationName}" width="560">
                                 <label text="The operation may start without the required skills; with the acknowledgment waived, without the instructions read. The reason and who asked for it are recorded."
                                         type="p" style="text-caption"/>
+                                <!-- hemp: mr-boss:outline/OperationWork#e5h3m -->
                                 <form-single name="OverrideForm" transition="overrideStart" map="overrideValues">
                                     <field name="operationKey"><default-field><hidden/></default-field></field>
                                     <field name="operationWorkEffortId"><default-field><hidden/></default-field></field>
@@ -390,6 +403,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Start checks"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/OperationWork#enuo5 -->
                         <form-list name="StartChecks" list="checkRows" skip-form="true" paginate="false">
                             <field name="label"><default-field title="Check"><display/></default-field></field>
                             <field name="stateText">
@@ -413,6 +427,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <section name="StopTimer" condition="timerHere">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/OperationWork#eq9bd -->
                                 <form-single name="StopTimerForm" transition="stopTimer" map="stopValues">
                                     <field name="operationWorkEffortId"><default-field><hidden/></default-field></field>
                                     <field name="timeEntryId"><default-field><hidden/></default-field></field>
@@ -433,6 +448,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <section name="MachineActions" condition="can.machine">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/OperationWork#et5uy -->
                                 <form-single name="MachineForm" transition="machineRuntime" map="machineValues">
                                     <field name="operationKey"><default-field><hidden/></default-field></field>
                                     <field name="operationWorkEffortId"><default-field><hidden/></default-field></field>
@@ -443,6 +459,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                                 <container-dialog id="MachineIntervalDialog" type="default" button-text="Record runtime"
                                         icon="sym_o_more_time" title="Record machine runtime of ${op.operationName}" width="560">
+                                    <!-- hemp: mr-boss:outline/OperationWork#et5uy -->
                                     <form-single name="MachineIntervalForm" transition="machineRuntime" map="intervalValues">
                                         <field name="operationKey"><default-field><hidden/></default-field></field>
                                         <field name="operationWorkEffortId"><default-field><hidden/></default-field></field>
@@ -475,6 +492,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="!runtimeRows.length"/>
                     </box-body>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/OperationWork#et5uy -->
                         <form-list name="MachineRuntimeList" list="runtimeRows" skip-form="true" paginate="false">
                             <field name="assetName"><default-field title="Equipment"><display/></default-field></field>
                             <field name="modeText"><default-field title="Mode"><display/></default-field></field>
@@ -495,6 +513,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Material of this operation"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/OperationWork#ec9m1 -->
                                 <form-list name="OperationMaterial" list="materialRows" skip-form="true" paginate="false">
                                     <field name="productName"><default-field title="Component"><display/></default-field></field>
                                     <field name="quantity" align="right"><default-field title="Quantity"><display/></default-field></field>

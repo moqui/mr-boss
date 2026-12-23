@@ -17,9 +17,11 @@ along with this software (see the LICENSE.md file). If not, see
     Knowledge and feedback and Returns as their phases build them), each with its readiness for the organization
     (ironstone.customerservice.ConfigurationServices.get#ServiceSettings): no request becomes a case until the service
     defaults are set. -->
+<!-- hemp: mr-boss:outline/ServiceSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="1">
     <parameter name="organizationPartyId"/>
+    <!-- hemp: mr-boss:outline/ServiceSettings#emisx -->
     <transition name="chooseOrganization">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Customer Service settings" type="h5"/>
         <section name="OrganizationPicker" condition="cfgOrganizations.length &gt; 1">
             <widgets>
+                <!-- hemp: mr-boss:outline/ServiceSettings#emisx -->
                 <form-single name="SettingsOrganization" transition="chooseOrganization" map="{organizationPartyId:cfgOrganizationPartyId}">
                     <field name="organizationPartyId">
                         <default-field title="Organization">
@@ -55,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Work routing"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ServiceSettings#emisx -->
                         <form-list name="SettingLinks" list="linkRows" skip-form="true" paginate="false">
                             <field name="label">
                                 <default-field title="Setting">

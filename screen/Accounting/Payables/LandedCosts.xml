@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     split into the stock still on hand (its new unit cost) and what was already issued (to cost of goods sold or
     production variance), and post#LandedCost (ACCOUNTING_GL_POST) posts the reviewed version once. Opened from
     BillDetail's More menu. -->
+<!-- hemp: mr-boss:outline/LandedCosts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Landed costs"
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="accountingDate"/>
     <parameter name="assetReceiptIds"/>
     <parameter name="receiptText"/>
+    <!-- hemp: mr-boss:outline/LandedCosts#ezpaa -->
     <transition name="postLandedCost">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.post#LandedCost" in-map="context" out-map="posted"/>
@@ -127,6 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Charge lines"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/LandedCosts#ev85k -->
                         <form-list name="ChargeLines" list="chargeRows" skip-form="true" paginate="false">
                             <field name="invoiceItemSeqId">
                                 <default-field title="Line">
@@ -172,6 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Allocate a charge"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/LandedCosts#emaqh -->
                                 <form-single name="AllocationOptions" transition="." map="selection">
                                     <field name="invoiceId">
                                         <default-field>
@@ -262,6 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         The stock on hand takes its share in its cost from ${preview.accountingDate}, and the
                                         share already
                                         issued goes to cost of goods sold."/>
+                                    <!-- hemp: mr-boss:outline/LandedCosts#ezpaa -->
                                     <form-single name="PostLandedCostForm" transition="postLandedCost" map="postValue">
                                         <field name="invoiceId">
                                             <default-field>
@@ -317,6 +322,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/LandedCosts#eww6m -->
                                 <form-list name="AllocationPreview"
                                         list="preview.allocationRows"
                                         skip-form="true"
@@ -373,6 +379,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-list>
                                 <section name="AllocationFindingsShown" condition="preview.findings.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/LandedCosts#eww6m -->
                                         <form-list name="AllocationFindings"
                                                 list="preview.findings"
                                                 skip-form="true"
@@ -401,6 +408,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Allocated"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/LandedCosts#emmii -->
                                 <form-list name="Allocations" list="allocationRows" skip-form="true" paginate="false">
                                     <field name="invoiceItemSeqId">
                                         <default-field title="Line">

@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductLabels -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Labels" default-menu-include="false">
     <parameter name="appRoot"/>
     <always-actions>
@@ -21,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
+    <!-- hemp: mr-boss:outline/ProductLabels#e7sbm -->
     <transition name="prepareLabels">
         <actions>
             <service-call name="mantle.product.LabelServices.prepare#ProductLabels" in-map="Object.assign({},context,{productIds:String(productIds || productId || &quot;&quot;).split(/[\s,]+/).filter(Boolean)})" out-map="result" />
@@ -34,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/ProductLabels#exxrh -->
     <transition name="renderLabels">
         <actions>
             <service-call name="mantle.product.LabelServices.render#ProductLabels" in-map="context" out-map="result" />
@@ -48,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/ProductLabels#exxrh -->
     <transition name="printLabels">
         <actions>
             <service-call name="mantle.product.LabelServices.print#ProductLabels" in-map="context" out-map="result" />
@@ -62,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/ProductLabels#exxrh -->
     <transition name="download" read-only="true" method="get">
         <actions><script><![CDATA[
             const result = ec.service.sync().name('mantle.product.LabelServices.get#ProductLabelResource')
@@ -71,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none" />
     </transition>
+    <!-- hemp: mr-boss:outline/ProductLabels#exxrh -->
     <transition name="printable" read-only="true" method="get">
         <actions><script><![CDATA[
             const result = ec.service.sync().name('mantle.product.LabelServices.get#ProductLabelPrint')
@@ -86,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <label text="Product labels" type="h5" />
         <label text="Labels encode existing product or pack identifiers. Prepare a selection, review the decoded result, then render or print it." type="p" />
+        <!-- hemp: mr-boss:outline/ProductLabels#e7sbm -->
         <form-single name="LabelSelection" transition="prepareLabels" map="labelDraft">
             <field name="productIds">
                 <default-field title="Product IDs" tooltip="Separate several with commas">
@@ -151,6 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="${lastError || &quot;&quot;}" type="p" condition="!!lastError" />
                 <label text="Inputs changed. Prepare a new selection before rendering or printing." type="p" condition="stale" />
                 <container style="scroll full-width">
+                    <!-- hemp: mr-boss:outline/ProductLabels#e1a32 -->
                     <form-list name="LabelPreview" list="labelRows" skip-form="true" paginate="false" show-csv-button="true">
                         <field name="productId">
                             <default-field title="Product">
@@ -227,6 +235,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="LabelActions" condition="!stale &amp;&amp; labelRows.length &gt; 0">
                     <widgets>
                         <link text="Open print layout" url="printable" parameter-map="{operationKey:operationKey,inputHash:inputHash}" target-window="_blank" />
+                        <!-- hemp: mr-boss:outline/ProductLabels#exxrh -->
                         <form-single name="RenderLabels" transition="renderLabels">
                             <field name="operationKey">
                                 <default-field>
@@ -249,6 +258,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="LabelArtifact" condition="artifactAvailable">
                     <widgets>
                         <link text="Download rendered PDF" url="download" parameter-map="{operationKey:operationKey}" target-window="_blank" />
+                        <!-- hemp: mr-boss:outline/ProductLabels#exxrh -->
                         <form-single name="PrintLabels" transition="printLabels">
                             <field name="operationKey">
                                 <default-field>
@@ -280,6 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
                 <container style="scroll full-width">
+                    <!-- hemp: mr-boss:outline/ProductLabels#e1a32 -->
                     <form-list name="LabelFindings" list="findings" skip-form="true" paginate="false">
                         <field name="productId">
                             <default-field title="Product">

@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     user's filters (ChatterServices get#RecordInfo): a record the user may not see shows nothing of it; the files are
     RecordFilesServices get#RecordFiles. Uploads, versions, removing, the records drive folder and the previews of texts and
     sheets are the browser's. -->
+<!-- hemp: mr-boss:outline/RecordParts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Files" default-menu-include="false">
 
@@ -71,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
     <widgets>
         <section name="RecordFilesTuiRecord" condition="visible"><widgets>
             <label type="h6" text="${recordTitle}" style="q-my-none" condition="recordTitle"/>
+            <!-- hemp: mr-boss:outline/RecordParts#ew29g -->
             <form-list name="RecordFilesTuiList" list="fileList" skip-form="true" paginate="false">
                 <field name="fileName"><conditional-field condition="hasFile" title="File">
                     <link url="../download" link-type="anchor" text="${fileName}"

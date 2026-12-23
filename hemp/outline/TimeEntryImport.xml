@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Import time" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Hours kept in another program, taken over from a file.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/Import.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/Import/Source.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/Import/Preview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/Import/Result.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Time/ImportProgress.xml"/>
+    <section id="saq9d" title="Import time">
+        <element id="efxsb" kind="form" label="Source">
+            <interaction>the file, and whose time it is where a row names no one: one's own, or of someone whose
+                weeks one approves</interaction>
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Source.xml#TimeImportSource"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Source.xml#saveSource:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Source.xml#template:any"/>
+        </element>
+        <element id="eh81e" kind="table" label="Preview">
+            <shows>which columns are read and which are not, and what becomes of each of the first fifty rows</shows>
+            <link type="designs" ref="story/BringInRecords#agyn9"/>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="story/BringInRecords#a0m0h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Preview.xml#TimeImportPreviewRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Preview.xml#TimeImportPreviewConfirm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Preview.xml#confirmPreview:any"/>
+        </element>
+        <element id="e3uml" kind="table" label="Result">
+            <response>hours that are there already are left out</response>
+            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="designs" ref="story/BringInRecords#awzi6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Result.xml#TimeImportRun"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Result.xml#TimeImportCounts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Result.xml#TimeImportFailures"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Import/Result.xml#TimeImportWarnings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Result.xml#runImport:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Import/Result.xml#failuresCsv:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Fixed assets (design-accounting §10; AC-07): the organization's asset books, its asset class versions and depreciation
     by fiscal month, and EquipmentDetail, the shared equipment screen with the Accounting context. -->
+<!-- hemp: mr-boss:outline/FixedAssets -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Fixed assets"
         menu-image="sym_o_domain"

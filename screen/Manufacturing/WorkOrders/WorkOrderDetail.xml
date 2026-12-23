@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     files (10) and Changes (11, P9: amendments and the cancellation of a run with
     postings). P9 adds to More: Split or backorder (SplitWorkOrder, under the header) and Clone (a new draft through
     clone#ProductionOrder, which opens). A run outside the user's organizations is "not available". -->
+<!-- hemp: mr-boss:outline/WorkOrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work order" default-menu-include="false">
     <parameter name="workEffortId" required="true"/>
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <transition-include name="lifecycleAction" location="component://mr-boss/template/ManufacturingWorkOrderParts.xml"/>
     <!-- P9: a new draft like this one -->
+    <!-- hemp: mr-boss:outline/WorkOrderRecord#eo4sx -->
     <transition name="cloneOrder">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>

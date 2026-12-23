@@ -20,9 +20,11 @@ along with this software (see the LICENSE.md file). If not, see
     Mirror (its source and Fetch now), Storage (gc#GitRepositories with a dry run first, fsck#GitRepository) and Export and
     import, and Archive or Unarchive. An archived repository shows only Archive and, for administrators, Export. Deleting a
     repository is the tools Git Repositories screen's, after an export. -->
+<!-- hemp: mr-boss:outline/RepositorySettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="7" menu-image="sym_o_settings" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/RepositorySettings#eyouw -->
     <transition name="saveGeneral">
         <actions>
             <service-call name="org.moqui.git.GitServices.update#GitRepository" in-map="{repositoryId:repositoryId, description:(description ?? ''),
@@ -32,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#eyouw -->
     <transition name="linkProject">
         <actions>
             <service-call name="ironstone.projects.CodeServices.link#Repository" out-map="linkOut" in-map="{repositoryId:repositoryId, workEffortId:workEffortId}"/>
@@ -40,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#eyouw -->
     <transition name="unlinkProject">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#Repository" out-map="linkOut" in-map="{workEffortGitRepositoryId:workEffortGitRepositoryId, repositoryId:repositoryId, workEffortId:workEffortId}"/>
@@ -48,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#e7rdu -->
     <transition name="storeRule">
         <actions>
             <service-call name="org.moqui.git.GitServices.store#GitBranchRule" in-map="{branchRuleId:(branchRuleId || null), repositoryId:repositoryId, refPattern:refPattern,
@@ -60,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#e7rdu -->
     <transition name="deleteRule">
         <actions>
             <service-call name="org.moqui.git.GitServices.delete#GitBranchRule" in-map="{branchRuleId:branchRuleId}"/>
@@ -68,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#etjpp -->
     <transition name="storeWebhook">
         <actions>
             <service-call name="org.moqui.git.GitServices.store#GitWebhook" in-map="{webhookId:(webhookId || null), repositoryId:repositoryId, url:url,
@@ -78,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#etjpp -->
     <transition name="deleteWebhook">
         <actions>
             <service-call name="org.moqui.git.GitServices.delete#GitWebhook" in-map="{webhookId:webhookId}"/>
@@ -86,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#etjpp -->
     <transition name="testWebhook">
         <actions>
             <service-call name="org.moqui.git.GitServices.test#GitWebhook" out-map="testOut" in-map="{webhookId:webhookId}"/>
@@ -95,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
     <transition name="setupLfs">
         <actions>
             <service-call name="org.moqui.git.GitServices.setup#GitLfs" out-map="lfsOut" in-map="{repositoryId:repositoryId,
@@ -104,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
     <transition name="saveMirror">
         <actions><script><![CDATA[
             if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) { ec.message.addError(ec.l10n.localize('Only administrators change a mirror')); return }
@@ -125,6 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
     <transition name="fetchNow">
         <actions>
             <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators fetch a mirror'))</script>
@@ -135,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
     <transition name="collect">
         <actions>
             <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators collect a repository'))</script>
@@ -148,6 +161,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
     <transition name="checkStorage">
         <actions>
             <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators check a repository'))</script>
@@ -160,6 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
     <transition name="exportRepository">
         <actions>
             <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators export a repository'))</script>
@@ -171,6 +186,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
     <transition name="importRepository">
         <actions>
             <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators import into a repository'))</script>
@@ -182,6 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#ezz3f -->
     <transition name="archive">
         <actions>
             <service-call name="org.moqui.git.GitServices.archive#GitRepository" out-map="archiveOut" in-map="{repositoryId:repositoryId}"/>
@@ -190,6 +207,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="repositoryId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/RepositorySettings#ezz3f -->
     <transition name="unarchive">
         <actions>
             <service-call name="org.moqui.git.GitServices.unarchive#GitRepository" in-map="{repositoryId:repositoryId}"/>
@@ -246,6 +264,7 @@ along with this software (see the LICENSE.md file). If not, see
             <row-col md="6">
                 <section name="LiveSettings" condition="!isArchived"><widgets>
                 <container-box><box-header title="General"/><box-body>
+                    <!-- hemp: mr-boss:outline/RepositorySettings#eyouw -->
                     <form-single name="RepositoryGeneral" transition="saveGeneral" map="generalValue">
                         <field name="repositoryId"><default-field><hidden/></default-field></field>
                         <field name="description"><default-field title="Description"><text-line size="50"/></default-field></field>
@@ -259,6 +278,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Projects"/>
                     <box-toolbar>
                         <container-dialog id="LinkProjectDialog" button-text="Add" icon="sym_o_add" width="480" title="Link ${repositoryId} to a project">
+                            <!-- hemp: mr-boss:outline/RepositorySettings#eyouw -->
                             <form-single name="LinkProject" transition="linkProject">
                                 <field name="repositoryId"><default-field><hidden/></default-field></field>
                                 <field name="workEffortId"><default-field title="Project"><drop-down><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -267,6 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/RepositorySettings#eyouw -->
                         <form-list name="RepositoryProjects" list="projectList" skip-form="true" skip-header="true" paginate="false">
                             <field name="workEffortId"><default-field>
                                 <link url="../../../Projects/ProjectDetail" text="${workEffortId}" link-type="anchor" parameter-map="{workEffortId:workEffortId}" style="text-mono"/>
@@ -284,6 +305,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <container-box><box-header title="Large files"/><box-body>
                     <label type="p" text="Files matching these patterns are kept in Git LFS: images, video, audio, PDFs and archives when left empty." style="text-caption m-muted"/>
+                    <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
                     <form-single name="LargeFiles" transition="setupLfs">
                         <field name="repositoryId"><default-field><hidden/></default-field></field>
                         <field name="patterns"><default-field title="Patterns (*.psd, media/**)"><text-area rows="2" cols="50"/></default-field></field>
@@ -295,6 +317,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="MirrorBox" condition="isAdmin &amp;&amp; isRemote &amp;&amp; !isArchived"><widgets>
                     <container-box><box-header title="Mirror"/><box-body>
                         <label type="p" text="${lastFetchText}" style="text-caption m-muted"/>
+                        <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
                         <form-single name="MirrorSource" transition="saveMirror" map="mirrorValue">
                             <field name="repositoryId"><default-field><hidden/></default-field></field>
                             <field name="remoteUrl"><default-field title="Remote URL"><text-line size="50"/></default-field></field>
@@ -326,6 +349,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Branch rules"/>
                     <box-toolbar>
                         <container-dialog id="NewRuleDialog" button-text="New rule" icon="sym_o_add" width="600" title="A branch rule of ${repositoryId}">
+                            <!-- hemp: mr-boss:outline/RepositorySettings#e7rdu -->
                             <form-single name="NewRule" transition="storeRule">
                                 <field name="repositoryId"><default-field><hidden/></default-field></field>
                                 <field name="refPattern" from="repo.branch"><default-field title="Branch or pattern (release/*, refs/tags/v*)"><text-line size="30"/></default-field></field>
@@ -344,6 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/RepositorySettings#e7rdu -->
                         <form-list name="BranchRules" list="ruleList" skip-form="true" paginate="false">
                             <field name="refPattern"><default-field title="Branch"><label text="${refPattern}" type="span" style="text-mono text-weight-medium"/></default-field></field>
                             <field name="summary"><default-field title="Protection">
@@ -351,6 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </default-field></field>
                             <field name="actions"><default-field title="">
                                 <container-dialog id="EditRuleDialog" button-text="Edit" icon="sym_o_edit" width="600" title="The branch rule ${refPattern}">
+                                    <!-- hemp: mr-boss:outline/RepositorySettings#e7rdu -->
                                     <form-single name="EditRule" transition="storeRule">
                                         <field name="repositoryId" from="repositoryId"><default-field><hidden/></default-field></field>
                                         <field name="branchRuleId"><default-field><hidden/></default-field></field>
@@ -379,6 +405,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Webhooks"/>
                     <box-toolbar>
                         <container-dialog id="NewWebhookDialog" button-text="New webhook" icon="sym_o_add" width="600" title="A webhook of ${repositoryId}">
+                            <!-- hemp: mr-boss:outline/RepositorySettings#etjpp -->
                             <form-single name="NewWebhook" transition="storeWebhook">
                                 <field name="repositoryId"><default-field><hidden/></default-field></field>
                                 <field name="url"><default-field title="URL (https://ci.example.com/hook)"><text-line size="50"/></default-field></field>
@@ -392,6 +419,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/RepositorySettings#etjpp -->
                         <form-list name="Webhooks" list="webhookList" skip-form="true" paginate="false">
                             <field name="url"><default-field title="URL">
                                 <label text="${url}" type="div" style="text-mono text-caption ellipsis"/>
@@ -401,6 +429,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="actions"><default-field title="">
                                 <link url="testWebhook" link-type="hidden-form-link" text="Test" icon="sym_o_send" parameter-map="{repositoryId:repositoryId, webhookId:webhookId}"/>
                                 <container-dialog id="WebhookDeliveriesDialog" button-text="Deliveries" icon="sym_o_list" width="760" title="Deliveries to ${url}">
+                                    <!-- hemp: mr-boss:outline/RepositorySettings#etjpp -->
                                     <form-list name="WebhookDeliveries" list="deliveryList" skip-form="true" paginate="false">
                                         <field name="whenText"><default-field title="When"><display/></default-field></field>
                                         <field name="event"><default-field title="Event"><display/></default-field></field>
@@ -409,6 +438,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-list>
                                 </container-dialog>
                                 <container-dialog id="EditWebhookDialog" button-text="Edit" icon="sym_o_edit" width="600" title="The webhook to ${url}">
+                                    <!-- hemp: mr-boss:outline/RepositorySettings#etjpp -->
                                     <form-single name="EditWebhook" transition="storeWebhook">
                                         <field name="repositoryId" from="repositoryId"><default-field><hidden/></default-field></field>
                                         <field name="webhookId"><default-field><hidden/></default-field></field>
@@ -434,6 +464,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <section name="ExportBox" condition="isAdmin &amp;&amp; isDb"><widgets>
                     <container-box><box-header title="Export and import"/><box-body>
+                        <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
                         <form-single name="ExportRepository" transition="exportRepository">
                             <field name="repositoryId"><default-field><hidden/></default-field></field>
                             <field name="targetPath"><default-field title="Export to a bare repository at runtime/git-export/ (empty: runtime/git/${repositoryId})"
@@ -441,6 +472,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Export"><submit/></default-field></field>
                         </form-single>
                         <section name="ImportLive" condition="!isArchived"><widgets>
+                        <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
                         <form-single name="ImportRepository" transition="importRepository">
                             <field name="repositoryId"><default-field><hidden/></default-field></field>
                             <field name="source"><default-field title="Import a branch from a URL (replaces the branch ${repo.branch})"><text-line size="40"/></default-field></field>

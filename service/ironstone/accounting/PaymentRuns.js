@@ -1,6 +1,7 @@
 // Screen context for payment runs: the runs list with its totals and progress, and a run's detail shaped for
 // PaymentRunDetail. Mantle's PaymentRunServices own every run read and change and their authorization (get#Run masks the
 // bank accounts); this adds the screen's labels, colors, links and the operation key of the execute form.
+// hemp: mr-boss:outline/PaymentRun
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")

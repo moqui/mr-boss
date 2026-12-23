@@ -12,7 +12,9 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductUse -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Equipment templates" default-menu-include="false" default-menu-index="12">
+    <!-- hemp: mr-boss:outline/ProductUse#eji7n -->
     <transition name="storeRow">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'meter'})"/>
@@ -22,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductUse#eji7n -->
     <transition name="storeMaintenance">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'maintenance'})"/>
@@ -38,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Equipment templates"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ProductUse#eji7n -->
                         <form-list name="EquipmentRows" list="detail.meterRows" skip-form="true" paginate="false">
                             <field name="productMeterTypeId">
                                 <header-field title="Meter type"/>
@@ -60,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditEquipment" button-text="Edit" icon="sym_o_edit" title="Edit equipment template" width="640">
+                                        <!-- hemp: mr-boss:outline/ProductUse#eji7n -->
                                         <form-single name="EditEquipment" transition="storeRow">
                                             <field name="productId">
                                                 <default-field>
@@ -107,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="EquipmentEditor" condition="canEdit">
                             <widgets>
                                 <container-dialog id="AddEquipment" button-text="Add meter" icon="sym_o_add" title="Add a meter" width="640">
+                                    <!-- hemp: mr-boss:outline/ProductUse#eji7n -->
                                     <form-single name="AddEquipment" transition="storeRow">
                                         <field name="productId">
                                             <default-field>
@@ -149,6 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Maintenance defaults"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/ProductUse#eji7n -->
                                 <form-list name="MaintenanceRows" list="detail.maintenanceRows" skip-form="true" paginate="false">
                                     <field name="maintenanceTypeEnumId">
                                         <header-field title="Maintenance type"/>
@@ -201,6 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="rowActions">
                                         <default-field title="">
                                             <container-dialog condition="canEdit" id="EditMaintenance" button-text="Edit" icon="sym_o_edit" title="Maintenance" width="640">
+                                                <!-- hemp: mr-boss:outline/ProductUse#eji7n -->
                                                 <form-single name="EditMaintenance" transition="storeMaintenance">
                                                     <field name="productId">
                                                         <default-field>
@@ -273,6 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="MaintenanceEditor" condition="canEdit">
                                     <widgets>
                                         <container-dialog id="AddMaintenance" button-text="Add maintenance" title="Maintenance" width="640">
+                                            <!-- hemp: mr-boss:outline/ProductUse#eji7n -->
                                             <form-single name="AddMaintenance" transition="storeMaintenance">
                                                 <field name="productId">
                                                     <default-field>

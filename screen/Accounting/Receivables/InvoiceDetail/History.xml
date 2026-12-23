@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- InvoiceDetail's History tab: the changes made to the invoice. It reads the invoice when the client loads the tab
     alone. -->
+<!-- hemp: mr-boss:outline/CustomerInvoice -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="History"
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="History"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/CustomerInvoice#en9en -->
                         <form-list name="FinanceInvoiceHistory" list="receivable.history" skip-form="true" paginate="false">
                             <field name="changedDate">
                                 <header-field title="When"/>

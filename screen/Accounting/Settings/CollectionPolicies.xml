@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     disputed invoices are left out; mantle.account.CollectionServices.store#Level) and its default credit policy for
     customers without their own (mantle.account.CreditServices.store#Defaults), both as dated rows. Customer limits are set
     on the customer (Customer360's Credit tab). A new policy changes no order or document already approved. -->
+<!-- hemp: mr-boss:outline/AccountingPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Collection policies"
         default-menu-index="9"
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/AccountingPolicies#etobj -->
     <transition name="storeLevel">
         <actions>
             <service-call name="mantle.account.CollectionServices.store#Level" in-map="context"/>
@@ -32,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/AccountingPolicies#eal0i -->
     <transition name="storeDefaults">
         <actions>
             <service-call name="mantle.account.CreditServices.store#Defaults" in-map="context" out-map="stored"/>
@@ -62,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 width="560"
                                 type="primary"
                                 icon="sym_o_add">
+                            <!-- hemp: mr-boss:outline/AccountingPolicies#etobj -->
                             <form-single name="NewDunningLevelForm" transition="storeLevel">
                                 <field name="organizationPartyId" from="organizationPartyId">
                                     <default-field>
@@ -123,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/AccountingPolicies#etobj -->
                         <form-list name="DunningLevels" list="levels" skip-form="true" paginate="false">
                             <field name="sequenceNum">
                                 <default-field title="Level">
@@ -258,6 +263,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="m-muted"
                                 text="For customers without a credit limit of their own. An order over it is held or warned
                                     about when it is approved."/>
+                        <!-- hemp: mr-boss:outline/AccountingPolicies#eal0i -->
                         <form-single name="CreditDefaults" transition="storeDefaults" map="creditDefaults">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>

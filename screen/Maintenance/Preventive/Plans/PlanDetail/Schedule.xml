@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     the baseline, the last accepted reading, the increment and the next threshold, or a reading too old to know), the terms in effect
     with where each value comes from (this plan or the model default), Edit terms for a planner or supervisor (a draft's in place; an
     active plan's from an effective time, with a reason), and the history of the terms. Reads the plan itself when rendered alone. -->
+<!-- hemp: mr-boss:outline/PreventivePlan -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Schedule" default-menu-index="1">
     <parameter name="maintenanceScheduleId"/>
@@ -65,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <status-chip text="${due.stateText || ''}" color="${due.stateColor}"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PreventivePlan#e233d -->
                         <form-list name="DueExplanation" list="explanationRows" skip-form="true" paginate="false">
                             <field name="line"><default-field title="Why"><display/></default-field></field>
                         </form-list>
@@ -78,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="Fields left empty take the model default's value." type="p" style="text-caption m-muted" condition="plan.productMaintenanceId"/>
                             <label text="The terms in effect end at the effective time and stay in the history, with the work done under them."
                                     type="p" style="text-caption m-muted" condition="!isDraft"/>
+                            <!-- hemp: mr-boss:outline/PreventivePlan#efk73 -->
                             <form-single name="EditTerms" transition="storePlan" map="editTerm">
                                 <field name="maintenanceScheduleTermId"><default-field><hidden/></default-field></field>
                                 <field name="termRevision"><default-field><hidden/></default-field></field>
@@ -193,6 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PreventivePlan#efk73 -->
                         <form-list name="ScheduleTerms" list="termRows" skip-form="true" paginate="false">
                             <field name="label"><default-field title="Term"><display/></default-field></field>
                             <field name="value"><default-field title="Value"><display/></default-field></field>
@@ -209,6 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Earlier terms"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PreventivePlan#efk73 -->
                                 <form-list name="TermHistoryList" list="termHistory" skip-form="true" paginate="false">
                                     <field name="fromText"><default-field title="From"><display/></default-field></field>
                                     <field name="thruText"><default-field title="Through"><display/></default-field></field>

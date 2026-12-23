@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Marketing home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What runs, what comes next and what needs someone, for the organizations the user does marketing
+        for.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Home.xml"/>
+    <link type="code" file="service/ironstone/marketing/Marketing.js"/>
+    <section id="svsn5" title="Marketing home">
+        <element id="ev0vt" kind="form" label="Organization">
+            <interaction>one organization, or all of the user's</interaction>
+            <response>every list of the page is for that choice</response>
+            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Home.xml#HomeScope"/>
+        </element>
+        <element id="egjbd" kind="table" label="Marketing at a glance">
+            <shows>campaigns that run, approvals that wait, sends that are due, deliveries that failed or are
+                uncertain, places taken at events, and how the lists changed; a figure that cannot be read says so and
+                is never shown as zero</shows>
+            <interaction>a figure whose list the user may read</interaction>
+            <response>that list opens</response>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Home.xml#MarketingCards"/>
+        </element>
+        <element id="el1rq" kind="table" label="Upcoming">
+            <shows>campaigns, sends, publications and events of the next 60 days, by date</shows>
+            <link type="designs" ref="story/PlanMarketing#a2wf7"/>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Home.xml#Upcoming"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Home.xml#UpcomingSources"/>
+        </element>
+        <element id="ea4m3" kind="table" label="Attention">
+            <shows>what has to be put right, with the reason and for how long: approvals for who may approve,
+                deliveries for who releases messages, records without an organization for the administrator of
+                Marketing</shows>
+            <interaction>the place where it is put right</interaction>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Home.xml#Attention"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Home.xml#AttentionSources"/>
+        </element>
+        <element id="e18ig" kind="link" label="Calendar">
+            <link type="designs" ref="story/PlanMarketing#a2wf7"/>
+            <link type="target" ref="outline/CampaignCalendar"/>
+        </element>
+        <element id="esdgk" kind="button" label="New campaign">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="target" ref="outline/MarketingQuickCreate"/>
+        </element>
+    </section>
+</screen-outline>

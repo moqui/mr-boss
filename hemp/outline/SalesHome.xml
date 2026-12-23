@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Sales home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Sales sees the deals assigned to the user or their team; those who may see the whole team's work
+        see all of the organization's.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Home.xml"/>
+    <section id="s3pvv" title="Sales home">
+        <element id="eogxw" kind="form" label="Organization">
+            <interaction>one of the organizations the user sells for</interaction>
+            <response>every figure and list of the page is for that one</response>
+            <link type="designs" ref="story/StartTheDay#aqlva"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Home.xml#HomeFilters"/>
+        </element>
+        <element id="ephwq" kind="link" label="Sales work">
+            <shows>leads to work, open opportunities and those past their day, requests for quotes to answer, quotes
+                to send or about to end, and orders that are blocked</shows>
+            <interaction>a figure chosen</interaction>
+            <response>the list it counts opens</response>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+        </element>
+        <element id="e9q3r" kind="table" label="Assigned to me, My pipeline">
+            <shows>the user's leads and opportunities, the soonest to close first, with their next activity</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#acyiz"/>
+            <link type="target" ref="outline/OpportunityRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Home.xml#AssignedWork"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Home.xml#MyPipeline"/>
+        </element>
+        <element id="e3rzx" kind="table" label="Pipeline by stage">
+            <link type="designs" ref="story/FollowDeals#axyrt"/>
+            <link type="target" ref="outline/Opportunities"/>
+        </element>
+        <element id="e7l3s" kind="button" label="New opportunity, New lead, Schedule activity, Import">
+            <link type="designs" ref="story/StartTheDay#ai3fj"/>
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="target" ref="outline/SalesQuickCreate"/>
+        </element>
+        <element id="e9yp7" kind="link" label="Sales summary">
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="target" ref="outline/SalesReports"/>
+        </element>
+    </section>
+</screen-outline>

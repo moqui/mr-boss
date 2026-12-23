@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     - applyRegistrations: RegistrationBatch (change#Registrations), cancel or notify the selected registrations;
     - confirmRegistration, cancelRegistration, correctRegistration: RegistrationDetail's RegistrationChange; reissueRegistrationCode
       its new entry code (follow-up 1). -->
+<!-- hemp: mr-boss:outline/EventRegistrations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="enterRegistration">

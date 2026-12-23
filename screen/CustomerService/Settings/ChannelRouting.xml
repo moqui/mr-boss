@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     (SUPPORT_POLICY_EDIT); Turn on or rotate and Turn off the public form over create#IntakeToken and remove#IntakeToken; the
     review's Accept and Dismiss over review#HeldRequest (SUPPORT_CASE_EDIT). RouteTest: a dry run of a message to a queue over
     preview#ServiceRoute, writing nothing. No credentials here: accounts are Comms'. -->
+<!-- hemp: mr-boss:outline/ChannelRouting -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Channel routing" default-menu-index="9">
     <parameter name="organizationPartyId"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/ChannelRouting#en7fk -->
     <transition name="saveRoute">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceRoute"
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ChannelRouting#en7fk -->
     <transition name="endRoute">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceRoute"
@@ -56,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the public form's token is shown once, when it is made -->
+    <!-- hemp: mr-boss:outline/ChannelRouting#eiyjq -->
     <transition name="issueToken">
         <actions>
             <service-call name="mantle.request.RequestServices.create#IntakeToken" out-map="issued" in-map="{requestCategoryId:requestCategoryId}"/>
@@ -67,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ChannelRouting#eiyjq -->
     <transition name="removeToken">
         <actions>
             <service-call name="mantle.request.RequestServices.remove#IntakeToken" in-map="{requestCategoryId:requestCategoryId}"/>
@@ -75,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ChannelRouting#ezg8w -->
     <transition name="reviewHeld">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.review#HeldRequest" out-map="reviewed"
@@ -87,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- RouteTest: the page again with the sample message -->
+    <!-- hemp: mr-boss:outline/ChannelRouting#e13nx -->
     <transition name="testRoute">
         <default-response url=".">
             <parameter name="organizationPartyId"/>
@@ -137,6 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Add a route" condition="queueOptions.length"
                                 disable-condition="!routing.canEdit"
                                 disable-message="Needs service settings access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/ChannelRouting#en7fk -->
                             <form-single name="AddRouteForm" transition="saveRoute" map="newRoute">
                                 <field name="requestCategoryId">
                                     <default-field title="Queue">
@@ -235,6 +243,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Routes"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ChannelRouting#en7fk -->
                         <form-list name="IntakeRoutes" list="routeRows" skip-form="true" paginate="false">
                             <field name="queueText">
                                 <default-field title="Queue">
@@ -261,6 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EditRoute_${serviceRouteId}" button-text="Edit" icon="sym_o_edit" width="720"
                                             title="Edit the route of ${queueText}" condition="routing.canEdit">
+                                        <!-- hemp: mr-boss:outline/ChannelRouting#en7fk -->
                                         <form-single name="EditRouteForm" transition="saveRoute" extends="AddRouteForm"
                                                 map="{serviceRouteId:serviceRouteId, requestCategoryId:requestCategoryId, channelEnumId:channelEnumId,
                                                     emailAccountId:emailAccountId, siteId:siteId, forumContactListId:forumContactListId,
@@ -292,6 +302,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <container-dialog id="EndRoute_${serviceRouteId}" button-text="End" icon="sym_o_block" width="480"
                                             title="End the route of ${queueText}" condition="routing.canEdit">
+                                        <!-- hemp: mr-boss:outline/ChannelRouting#en7fk -->
                                         <form-single name="EndRouteForm" transition="endRoute">
                                             <field name="serviceRouteId"><default-field><hidden/></default-field></field>
                                             <field name="changeReason"><default-field title="Why"><text-line size="40"/></default-field></field>
@@ -317,6 +328,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Mail rules"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ChannelRouting#elue4 -->
                         <form-list name="IntakeMailRules" list="routing.rules" skip-form="true" paginate="false">
                             <field name="ruleName"><default-field title="Rule"><display/></default-field></field>
                             <field name="accountText"><default-field title="Account"><display/></default-field></field>
@@ -340,6 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Public form"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ChannelRouting#eiyjq -->
                         <form-list name="IntakeTokens" list="routing.tokens" skip-form="true" paginate="false">
                             <field name="queueText"><default-field title="Queue"><display/></default-field></field>
                             <field name="stateText"><default-field title="Form"><display/></default-field></field>
@@ -366,6 +379,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Held for review"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ChannelRouting#ezg8w -->
                         <form-list name="HeldRequests" list="routing.held" skip-form="true" paginate="false">
                             <field name="requestName">
                                 <default-field title="Request">
@@ -380,6 +394,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="AcceptHeld_${requestId}" button-text="Accept" icon="sym_o_check" width="480"
                                             title="Make request ${requestId} a case" condition="routing.canReview">
+                                        <!-- hemp: mr-boss:outline/ChannelRouting#ezg8w -->
                                         <form-single name="AcceptHeldForm" transition="reviewHeld" map="{requestId:requestId, decision:'accept', organizationPartyId:orgId}">
                                             <field name="requestId"><default-field><hidden/></default-field></field>
                                             <field name="decision"><default-field><hidden/></default-field></field>
@@ -396,6 +411,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <container-dialog id="DismissHeld_${requestId}" button-text="Dismiss" icon="sym_o_close" width="480"
                                             title="Dismiss request ${requestId}" condition="routing.canReview">
+                                        <!-- hemp: mr-boss:outline/ChannelRouting#ezg8w -->
                                         <form-single name="DismissHeldForm" transition="reviewHeld" map="{requestId:requestId, decision:'dismiss', organizationPartyId:orgId}">
                                             <field name="requestId"><default-field><hidden/></default-field></field>
                                             <field name="decision"><default-field><hidden/></default-field></field>
@@ -424,6 +440,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Test a message"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ChannelRouting#e13nx -->
                         <form-single name="RouteTest" transition="testRoute"
                                 map="{organizationPartyId:orgId, testCategoryId:(testCategoryId || queueOptions[0]?.value || ''), testFromAddress:testFromAddress,
                                     testSubject:testSubject, testInReplyTo:testInReplyTo, testHeaders:testHeaders}">

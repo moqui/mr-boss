@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     what was asked, its bill, delivered, applied and is outstanding. An approved advance is paid as its bill (Expense posting's
     queue, then a payment run), never from here; Apply applies a paid advance to one of the employee's claims approved for payment
     (apply#Advance, through ExpensePosting's transition), which needs PAYMENT_EDIT in the organization, which Mantle checks. -->
+<!-- hemp: mr-boss:outline/ExpensePosting -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

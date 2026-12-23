@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Lots" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The lots in stock, and those recorded before their stock came.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inventory/Lots.xml"/>
+    <section id="se3fa" title="Lots">
+        <element id="ej1om" kind="table" label="Lots">
+            <shows>each with its maker, its quantity and whether it expires soon or has expired</shows>
+            <interaction>narrowed by number and by expiry</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3gl0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#LotList"/>
+        </element>
+        <element id="e9jd0" kind="form" label="New lot">
+            <interaction>number, maker and dates</interaction>
+            <response>for people who may receive</response>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#azyi2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#NewLot"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#createLot:any"/>
+        </element>
+        <element id="eus1h" kind="table" label="Stock of the lot">
+            <shows>where it is and in which status</shows>
+            <interaction>on to scrapping it, or to its trace and movements</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3gl0"/>
+            <link type="designs" ref="mr-mantle:story/KeepStock#auoo0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#LotStockList"/>
+        </element>
+        <element id="ee9z8" kind="form" label="Correct">
+            <interaction>number, maker or dates put right, with a reason</interaction>
+            <response>for people who may adjust stock; only a quality manager may let a lot last longer; refused if
+                another organization holds stock of the lot</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#arbqe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#CorrectLot"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#correctLot:any"/>
+            <field id="fgck0" label="Lot number">
+                <link type="maps" artifact="field:mantle.product.asset.Lot.lotNumber"/>
+            </field>
+            <field id="fqb7a" label="Expires">
+                <link type="maps" artifact="field:mantle.product.asset.Lot.expirationDate"/>
+            </field>
+        </element>
+        <element id="e5s1a" kind="table" label="Corrections">
+            <shows>what was there before and after, why and by whom</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Lots.xml#LotCorrections"/>
+        </element>
+        <element id="efdvi" kind="link" label="Lot label">
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aqge6"/>
+            <link type="target" ref="outline/WarehouseFacilities"/>
+        </element>
+    </section>
+</screen-outline>

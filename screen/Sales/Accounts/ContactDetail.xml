@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     are maintained under the record's own party checks (ContactServices.check#ContactAccess); consent is read only there, with the
     link to Comms' Consent (template/ConsentRecord.xml), as Commons §16 gives Sales. Invite to Sales (P13, template/SalesInvite.xml)
     for a person who is a contact of a customer account; New lead or opportunity (P4) joins with its phase. -->
+<!-- hemp: mr-boss:outline/SalesContacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Contact" default-menu-include="false">
     <parameter name="partyId" required="true"/>
@@ -96,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="AddToAccountDialog" button-text="Add to an account" icon="sym_o_add_link"
                                         title="Add ${salesContact.label} to an account" condition="can.accountEdit">
+                                    <!-- hemp: mr-boss:outline/SalesContacts#edpa5 -->
                                     <form-single name="AddToAccount" transition="addContact">
                                         <field name="partyId"><default-field><hidden/></default-field></field>
                                         <field name="accountPartyId">
@@ -120,6 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SalesContacts#edpa5 -->
                                 <form-list name="ContactAccounts" list="contactAccounts" skip-form="true" paginate="false">
                                     <field name="accountName">
                                         <default-field title="Account">

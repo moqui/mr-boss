@@ -18,11 +18,13 @@ along with this software (see the LICENSE.md file). If not, see
     they may change, a mail draft in their Drafts to the case's contact, else its customer), and the page then offers to open it
     in Compose with the case as its record, where the agent edits and sends it. Nothing is sent from here; the answer's text
     never goes in a URL. -->
+<!-- hemp: mr-boss:outline/CaseAnswers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Use as reply" default-menu-include="false">
     <parameter name="entityName"/>
     <parameter name="recordId"/>
     <parameter name="emailMessageId"/>
+    <!-- hemp: mr-boss:outline/CaseAnswers#e8eo0 -->
     <transition name="draftReply">
         <actions>
             <if condition="entityName != 'mantle.request.Request'"><return error="true" message="Open a case to draft a reply on it"/></if>
@@ -54,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
         <section name="UseAsReplyFormShown" condition="replyRecord &amp;&amp; !composeUrl"><widgets>
+            <!-- hemp: mr-boss:outline/CaseAnswers#e8eo0 -->
             <form-single name="UseAsReplyForm" transition="draftReply" map="replyValues">
                 <field name="entityName"><default-field><hidden/></default-field></field>
                 <field name="recordId"><default-field title="Case"><display/></default-field></field>

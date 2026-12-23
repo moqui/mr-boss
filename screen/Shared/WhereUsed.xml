@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/BillOfMaterials -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Where used" default-menu-include="false">
     <parameter name="appRoot" />
     <parameter name="productId" />
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Where used" type="h5"/>
+        <!-- hemp: mr-boss:outline/BillOfMaterials#e2b61 -->
         <form-single name="WhereUsedParameters" transition=".">
             <field name="productId" from="productId || null">
                 <default-field>
@@ -68,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             </field-layout>
         </form-single>
         <label text="${reportMessage || &quot;&quot;}" type="p" />
+        <!-- hemp: mr-boss:outline/BillOfMaterials#e2b61 -->
         <form-list name="WhereUsedFindings" list="findings || []" skip-form="true" paginate="false" show-csv-button="true">
             <field name="recordId">
                 <default-field title="Record">
@@ -80,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </default-field>
             </field>
         </form-list>
+        <!-- hemp: mr-boss:outline/BillOfMaterials#e2b61 -->
         <form-list name="WhereUsedRows" list="whereUsedRows || []" skip-form="true" paginate="false" show-csv-button="true" views="tree,list">
             <view-tree parent-field="parentPath" key-fields="path" />
             <field name="productId">

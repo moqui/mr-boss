@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     confirmation, confirm#SalesOrderAddress, puts it on the order and its unshipped shipments).
     NewSalesOrderForm is the dialog's form,
     reading newOrderDefaults. A screen includes each transition and section it uses by name. -->
+<!-- hemp: mr-boss:outline/SalesOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="createSalesOrder">
         <actions>

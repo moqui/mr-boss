@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     receipts (open by default, or all; by status, supplier and order), each opening the shared QualityInspection under
     Receiving, where the holders of the inspect, verify and dispose permissions act and others read. The list records no
     reading. The receipt templates are Settings' Inspection templates. -->
+<!-- hemp: mr-boss:outline/PurchaseReceipts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Inspections" default-menu-index="2">
     <parameter name="view"/>
@@ -65,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/PurchaseReceipts#ez1fr -->
                 <form-list name="InspectionList" list="inspectionRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true">
                     <field name="qualityInspectionId">

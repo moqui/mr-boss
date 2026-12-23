@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     and for a GL user the account editor, the dimensions its postings require (AC-22) and, for a finance admin, its
     categories and report groups. Opened from a report (reportReturn), it links back with the report's options;
     glAccountId is the report's account filter, not this account (recordId). -->
+<!-- hemp: mr-boss:outline/ChartOfAccounts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Account"
         default-menu-index="1"
@@ -42,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="compareDate_thru"/>
     <parameter name="glAccountId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/ChartOfAccounts#e1p1q -->
     <transition name="save">
         <actions>
             <service-call name="mantle.ledger.AccountServices.store#Account"
@@ -51,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ChartOfAccounts#e4eig -->
     <transition name="assignment">
         <actions>
             <service-call name="mantle.ledger.AccountServices.store#Assignment"
@@ -60,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ChartOfAccounts#eozrs -->
     <transition name="classification">
         <actions>
             <service-call name="mantle.ledger.AccountServices.store#Classification"
@@ -141,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         button-text="Edit account"
                                         icon="sym_o_edit"
                                         title="${ec.l10n.localize('Edit')} ${accountName}">
+                                    <!-- hemp: mr-boss:outline/ChartOfAccounts#e1p1q -->
                                     <form-single name="AccountHeader" transition="save" map="record">
                                         <field name="recordId" from="recordId">
                                             <default-field>
@@ -227,6 +232,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         button-text="Assignment and dimensions"
                                         icon="sym_o_tune"
                                         title="${accountName} in this organization">
+                                    <!-- hemp: mr-boss:outline/ChartOfAccounts#e4eig -->
                                     <form-single name="RequiredDimensions" transition="assignment" map="record">
                                         <field name="recordId" from="recordId">
                                             <default-field>
@@ -286,6 +292,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         icon="sym_o_category"
                                         title="Classify ${accountName}"
                                         condition="accounting.capabilities.admin">
+                                    <!-- hemp: mr-boss:outline/ChartOfAccounts#eozrs -->
                                     <form-single name="AccountClassification" transition="classification">
                                         <field name="recordId" from="recordId">
                                             <default-field>
@@ -342,6 +349,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                     </container>
                 </container>
+                <!-- hemp: mr-boss:outline/ChartOfAccounts#eb0oc -->
                 <form-single name="AccountFacts" map="record">
                     <field name="parentGlAccountId">
                         <default-field title="Parent account">
@@ -399,6 +407,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="Classifications" condition="categoryRows.length || groupRows.length">
                     <widgets>
                         <label text="Categories and report groups" type="h6"/>
+                        <!-- hemp: mr-boss:outline/ChartOfAccounts#eb0oc -->
                         <form-list name="AccountCategories" list="categoryRows" skip-form="true" paginate="false">
                             <field name="glAccountCategoryId">
                                 <default-field title="Category">
@@ -425,6 +434,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </column>
                             </columns>
                         </form-list>
+                        <!-- hemp: mr-boss:outline/ChartOfAccounts#eb0oc -->
                         <form-list name="AccountGroups" list="groupRows" skip-form="true" paginate="false">
                             <field name="glAccountGroupId">
                                 <default-field title="Report group">

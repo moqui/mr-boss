@@ -34,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     Book (only for a user Accounting's get#AssetBook admits, read only; the Book actions stay Accounting's), Files (with the old
     maintenance records' files listed) and Conversation; the other apps' contexts render no tab. Other apps add their contexts
     when they are built. -->
+<!-- hemp: mr-boss:outline/EquipmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Equipment"
@@ -49,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="requestMaintenance" location="component://mr-boss/template/ManufacturingDowntime.xml"/>
     <!-- People (impl-people P7): a holding ended by its return to the receiving custodian; Mantle checks the HR editor, the holder's
         employer and the custodian -->
+    <!-- hemp: mr-boss:outline/EquipmentRecord#e190h -->
     <transition name="returnEquipment">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.return#Equipment" out-map="returned"
@@ -66,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/EquipmentBook#ekhub -->
     <transition name="capitalizeAsset">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.capitalize#Asset" in-map="context"/>
@@ -73,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EquipmentBook#ez9i0 -->
     <transition name="adjustBook">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.adjust#AssetBook" in-map="context"/>
@@ -80,6 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EquipmentBook#e9y4l -->
     <transition name="disposeAsset">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.dispose#Asset" in-map="context"/>
@@ -87,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EquipmentBook#e2yu5 -->
     <transition name="reverseBookEvent">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.reverse#AssetBookEvent" in-map="context"/>
@@ -94,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/EquipmentBook#e4unj -->
     <transition name="repairCost">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.repair#AcquireCost" in-map="context"/>
@@ -289,6 +296,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="book.canCapitalize">
                                 <label text="Its class's defaults are filled in; change them before it goes on the books."
                                         type="p"/>
+                                <!-- hemp: mr-boss:outline/EquipmentBook#ekhub -->
                                 <form-single name="Capitalize" transition="capitalizeAsset" map="capitalizeDefaults">
                                         <field name="assetId" from="assetId">
                                             <default-field>
@@ -443,6 +451,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Net book value now ${ec.l10n.formatCurrency(asset.netBook, asset.currencyUomId)}.
                                     The change applies from its day; later depreciation uses it."
                                         type="p"/>
+                                <!-- hemp: mr-boss:outline/EquipmentBook#ez9i0 -->
                                 <form-single name="AdjustBook" transition="adjustBook">
                                         <field name="assetId" from="assetId">
                                             <default-field>
@@ -513,6 +522,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label text="Net book value ${ec.l10n.formatCurrency(asset.netBook, asset.currencyUomId)}:
                                         proceeds above it post a gain, below it a loss. The asset is kept, ended on the day."
                                             type="p"/>
+                                    <!-- hemp: mr-boss:outline/EquipmentBook#e9y4l -->
                                     <form-single name="Dispose" transition="disposeAsset">
                                             <field name="assetId" from="assetId">
                                                 <default-field>
@@ -582,6 +592,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label text="Data repair: this rewrites the posted receipt, issuance and count transactions of
                                         the asset at the new cost. Use Adjust book for an ordinary change."
                                             type="p"/>
+                                    <!-- hemp: mr-boss:outline/EquipmentBook#e4unj -->
                                     <form-single name="RepairCost" transition="repairCost">
                                             <field name="assetId" from="assetId">
                                                 <default-field>
@@ -626,6 +637,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Equipment"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/EquipmentBook#euewn -->
                                 <form-list name="Identity" list="identityRows" skip-form="true" paginate="false">
                                     <field name="label">
                                         <default-field title="">
@@ -648,6 +660,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="Not on the books yet: capitalize it to put it in service and depreciate it."
                                         type="p"
                                         condition="!asset.capitalized &amp;&amp; !asset.disposed"/>
+                                <!-- hemp: mr-boss:outline/EquipmentBook#euewn -->
                                 <form-list name="BookFacts" list="bookRows" skip-form="true" paginate="false">
                                     <field name="label">
                                         <default-field title="">
@@ -660,6 +673,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                 </form-list>
+                                <!-- hemp: mr-boss:outline/EquipmentBook#euewn -->
                                 <form-list name="BookAmounts" list="amountRows" skip-form="true" paginate="false">
                                     <field name="label">
                                         <default-field title="">
@@ -679,6 +693,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Accounts"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/EquipmentBook#euewn -->
                         <form-list name="BookAccounts" list="book.accounts" skip-form="true" paginate="false">
                             <field name="label">
                                 <default-field title="Use">
@@ -712,6 +727,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No depreciation is posted for this asset." type="p" style="q-pa-md"
                                 condition="!book.depreciations.length"/>
+                        <!-- hemp: mr-boss:outline/EquipmentBook#euewn -->
                         <form-list name="Depreciations" list="book.depreciations" skip-form="true" paginate="false">
                             <field name="periodText">
                                 <default-field title="Month">
@@ -753,6 +769,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Book events"/>
                     <box-body-nopad>
                         <label text="No book events yet." type="p" style="q-pa-md" condition="!eventRows.length"/>
+                        <!-- hemp: mr-boss:outline/EquipmentBook#e2yu5 -->
                         <form-list name="BookEvents" list="eventRows" skip-form="true" paginate="false">
                             <field name="typeText">
                                 <default-field title="Event">
@@ -802,6 +819,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             condition="canReverse">
                                         <label text="A dated reversal of its posting, and the book as it was before it."
                                                 type="p"/>
+                                        <!-- hemp: mr-boss:outline/EquipmentBook#e2yu5 -->
                                         <form-single name="ReverseEvent" transition="reverseBookEvent">
                                 <field name="assetId" from="assetId">
                                     <default-field>
@@ -865,6 +883,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="p"
                                 style="q-pa-md"
                                 condition="!book.receipts.length"/>
+                        <!-- hemp: mr-boss:outline/EquipmentBook#euewn -->
                         <form-list name="Receipts" list="book.receipts" skip-form="true" paginate="false">
                             <field name="receivedDateText">
                                 <default-field title="Received">

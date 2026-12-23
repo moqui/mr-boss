@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     Shared/PriceLists and Shared/PriceListDetail in Products' Sales context, for a price reader (PRICE_VIEW); list edits need
     PRICE_EDIT, checked again in Mantle (Commerce's pattern). A list naming an agreement applies only while the agreement is active
     and dated (the price resolver's guard). -->
+<!-- hemp: mr-boss:outline/CustomerAgreements -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Price lists" default-menu-index="3">
     <subscreens default-item="List">

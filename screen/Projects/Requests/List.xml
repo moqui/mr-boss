@@ -28,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     off, the triage assignee and the default type, each edited in the project's Settings (ProjectRequestServices get#ProjectIntake).
     A transition's project falls back to workEffortId when projectTabId is not set (impl-projects.md F43), so one who cannot see
     the project gets "not available". The list's state is in the URL; each change answers this screen again with it (keep). -->
+<!-- hemp: mr-boss:outline/ProjectRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Requests" default-menu-include="false">
 
@@ -48,8 +49,10 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="requestDate_from"/>
     <parameter name="requestDate_thru"/>
 
+    <!-- hemp: mr-boss:outline/ProjectRequests#ei609 -->
     <transition name="requestDetail"><default-response url="//Projects/Requests/RequestDetail"/></transition>
 
+    <!-- hemp: mr-boss:outline/ProjectRequests#eo617 -->
     <transition name="createRequest">
         <actions>
             <script><![CDATA[
@@ -68,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a client contact's new request in one of its projects, with a file (ironstone.client.ClientServices.raise#ClientRequest,
         impl-projects.md P10b) -->
+    <!-- hemp: mr-boss:outline/ProjectRequests#eo617 -->
     <transition name="raiseClientRequest">
         <actions>
             <script><![CDATA[
@@ -83,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the bulk changes: selectedIds (a comma list), the change and its value -->
+    <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
     <transition name="bulkAction">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.bulk#Requests" out-map="bulkOut" in-map="{action:bulk, requestIds:(selectedIds || ''), value:(value || null)}"/>
@@ -102,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a card moved to another column of the board: a triage move to its status -->
+    <!-- hemp: mr-boss:outline/ProjectRequests#ei609 -->
     <transition name="moveCard">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.ProjectRequestServices.triage#Request').parameters({requestId: requestId, action: 'status',
@@ -111,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the Intake box: the public form's link rotated or turned off, for one who manages the project -->
+    <!-- hemp: mr-boss:outline/ProjectRequests#e67j7 -->
     <transition name="changeForm">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.change#IntakeForm" out-map="formOut"
@@ -127,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
     <transition name="workItemSearch" read-only="true">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.search#WorkItemOptions" in-map="{term:term, rootWorkEffortId:(ec.context.get('projectTabId') || null)}" out-map="found"/>
@@ -135,6 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the customer drop-down: parties the user may see, by name or id; another user's personal contact is never found -->
+    <!-- hemp: mr-boss:outline/ProjectRequests#eo617 -->
     <transition name="customerSearch" read-only="true">
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
@@ -261,6 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
             <!-- a client contact's request: its project, what it needs, a file (impl-projects.md P10b) -->
             <container-dialog id="NewClientRequestContainer" button-text="New request" icon="sym_o_support" width="640" title="New request" type="primary"
                     condition="clientView &amp;&amp; addProjectOptions.length">
+                <!-- hemp: mr-boss:outline/ProjectRequests#eo617 -->
                 <form-single name="NewClientRequest" transition="raiseClientRequest" focus-field="requestName">
                     <field name="newProjectId" from="newProjectDefault"><conditional-field condition="projectFixed"><hidden/></conditional-field>
                         <default-field title="Project"><drop-down><list-options list="addProjectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -276,6 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container-dialog>
             <container-dialog id="NewProjectRequestContainer" button-text="New request" icon="sym_o_support" width="640" title="New request" type="primary"
                     condition="!clientView">
+                <!-- hemp: mr-boss:outline/ProjectRequests#eo617 -->
                 <form-single name="NewProjectRequest" transition="createRequest" focus-field="requestName">
                     <field name="newProjectId" from="newProjectDefault"><conditional-field condition="projectFixed"><hidden/></conditional-field>
                         <default-field title="Project (empty: none yet, for triage)">
@@ -360,10 +371,12 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <container-box><box-header title="${listLabel} · ${requestRowsCount}"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/ProjectRequests#ei609 -->
             <form-list name="ProjectRequestList" list="requestRows" skip-form="true" paginate="true" show-page-size="false" views="list,board"
                     header-dialog="true" saved-finds="true" select-columns="true" show-csv-button="true">
                 <row-selection id-field="requestId" parameter="selectedIds" list-mode="true" condition="!clientUser">
                     <action><dialog button-text="Assign" button-icon="sym_o_person_add" title="Assign the selected requests to"/>
+                        <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
                         <form-single name="BulkAssign" transition="bulkAction">
                             <field name="bulk" from="'assign'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -372,6 +385,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Assign"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Set project" button-icon="sym_o_folder_open" title="The project of the selected requests"/>
+                        <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
                         <form-single name="BulkProject" transition="bulkAction">
                             <field name="bulk" from="'project'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -380,6 +394,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="submitButton"><default-field title="Set project"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Priority" button-icon="sym_o_priority_high" title="Priority of the selected requests"/>
+                        <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
                         <form-single name="BulkPriority" transition="bulkAction">
                             <field name="bulk" from="'priority'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -389,17 +404,18 @@ along with this software (see the LICENSE.md file). If not, see
                                     <option key="9" text="9 (lowest)"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Set priority"><submit/></default-field></field>
                         </form-single></action>
-                    <action><form-single name="BulkAccept" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/ProjectRequests#eujri --><form-single name="BulkAccept" transition="bulkAction">
                         <field name="bulk" from="'accept'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Accept"><submit icon="sym_o_thumb_up"/></default-field></field>
                     </form-single></action>
-                    <action><form-single name="BulkStart" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/ProjectRequests#eujri --><form-single name="BulkStart" transition="bulkAction">
                         <field name="bulk" from="'start'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Start"><submit icon="sym_o_play_arrow"/></default-field></field>
                     </form-single></action>
                     <action><dialog button-text="Cancel" button-icon="sym_o_cancel" title="Cancel the selected requests"/>
+                        <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
                         <form-single name="BulkCancel" transition="bulkAction">
                             <field name="bulk" from="'cancel'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -407,12 +423,13 @@ along with this software (see the LICENSE.md file). If not, see
                                 <radio><option key="RrRejected" text="Rejected"/><option key="RrDuplicate" text="Duplicate"/><option key="RrWontFix" text="Won't do"/></radio></default-field></field>
                             <field name="submitButton"><default-field title="Cancel them"><submit confirmation="Cancel the selected requests?"/></default-field></field>
                         </form-single></action>
-                    <action><form-single name="BulkMakeWork" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/ProjectRequests#eujri --><form-single name="BulkMakeWork" transition="bulkAction">
                         <field name="bulk" from="'makeWork'"><default-field><hidden/></default-field></field>
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Make work items"><submit icon="sym_o_add_task" confirmation="Make a work item from each selected request, in its project?"/></default-field></field>
                     </form-single></action>
                     <action><dialog button-text="Link work item" button-icon="sym_o_add_link" title="Link the selected requests to a work item"/>
+                        <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
                         <form-single name="BulkLinkWork" transition="bulkAction">
                             <field name="bulk" from="'linkWork'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>

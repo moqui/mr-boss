@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     employer (New pay grade, the one primary; shared with no employer, for a holder of people administrator access) and sets a new
     band from a date (New band, on a grade they change), which ends the band before it and changes no salary.
     The amounts are opted out of AI (the user's call of Nov 12, 2026, PE-21). -->
+<!-- hemp: mr-boss:outline/JobClassRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pay grades" default-menu-index="3" menu-image="sym_o_stairs" menu-image-type="icon">
     <parameter name="term"/>
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new grade, or a grade's new band: Mantle checks the payroll editor, the band's order, currency and frequency and the
         revision read -->
+    <!-- hemp: mr-boss:outline/JobClassRecord#e90xi -->
     <transition name="storePayGrade">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#PayGrade" out-map="stored"
@@ -87,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New pay grade" disable-condition="!canEdit"
                         disable-message="Needs HR editing access, which an administrator can grant.">
                     <label type="p" text="A grade's band is its minimum, reference and maximum pay in a currency and a pay frequency, from a date."/>
+                    <!-- hemp: mr-boss:outline/JobClassRecord#e90xi -->
                     <form-single name="NewPayGrade" transition="storePayGrade">
                         <field name="gradeName"><default-field title="Name"><text-line size="30"/></default-field></field>
                         <field name="comments"><default-field title="Comments"><text-line size="50"/></default-field></field>
@@ -148,6 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="The grades positions name, each with its band in effect." type="p" style="text-caption m-muted" condition="amountsShown"/>
                 <label text="The grades positions name. Their amounts are shown to payroll only." type="p" style="text-caption m-muted"
                         condition="!amountsShown"/>
+                <!-- hemp: mr-boss:outline/JobClassRecord#edfan -->
                 <form-single name="FindPayGrades" transition="." map="findValues">
                     <field name="term"><default-field title="Name"><text-find size="20" hide-options="true"/></default-field></field>
                     <field name="asOfDate">
@@ -167,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="GradesSection" condition="gradeRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/JobClassRecord#edfan -->
                                 <form-list name="Grades" list="gradeRows" skip-form="true" paginate="true">
                                     <field name="gradeName">
                                         <conditional-field condition="amountsShown" title="Pay grade">
@@ -192,6 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="NewBand_${payGradeId}" button-text="New band" icon="sym_o_add" type="default" width="640"
                                                     title="New band of ${gradeName}">
                                                 <label type="p" text="The band starts on the date given and ends the band before it; no employee's salary changes."/>
+                                                <!-- hemp: mr-boss:outline/JobClassRecord#e90xi -->
                                                 <form-single name="NewBand" transition="storePayGrade"
                                                         map="{payGradeId:payGradeId, expectedRevision:revision, currencyUomId:currencyUomId,
                                                             timePeriodTypeId:timePeriodTypeId, minAmount:minAmount, amount:amount, maxAmount:maxAmount}">
@@ -262,6 +268,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="GradeBandsSection" condition="openedBands.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/JobClassRecord#edfan -->
                                         <form-list name="GradeBands" list="openedBands" skip-form="true" paginate="false">
                                             <field name="fromDateText"><default-field title="From"><display/></default-field></field>
                                             <field name="thruDateText"><default-field title="Through"><display/></default-field></field>

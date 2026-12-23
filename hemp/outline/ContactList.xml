@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Contacts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The list on the left, the contact on the right.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts/List.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts/VaultContacts.xml"/>
+    <section id="sn1ne" title="Find">
+        <element id="esdq0" kind="form" label="Search, Show">
+            <interaction>by name, email, phone or organization; among all, the user's own, the directory of the
+                organization, one contact book, those contacted recently, or those in no group</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#ContactFind"/>
+        </element>
+        <element id="eg44b" kind="table" label="Contacts">
+            <shows>the contacts by name, with a jump to a letter</shows>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="target" ref="outline/ContactRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#ContactRows"/>
+        </element>
+        <element id="ecm4j" kind="table" label="Private, in your vault">
+            <shows>the private contacts kept in the vaults that are open; the server cannot read them</shows>
+            <link type="designs" ref="framework:story/Secrets#ams7r"/>
+            <link type="target" ref="outline/Vault"/>
+        </element>
+    </section>
+    <section id="s8xo9" title="Several contacts">
+        <element id="e8u65" kind="form" label="Add to group, Add to book, Remove from this book">
+            <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkAddToGroup"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkAddToBook"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkRemoveFromBook"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkAddToGroup:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkAddToBook:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkRemoveFromBook:any"/>
+        </element>
+        <element id="ewmcp" kind="button" label="Export vCard, Export CSV, Print">
+            <link type="designs" ref="framework:story/PrintAndConvert#al4ug"/>
+            <link type="designs" ref="framework:story/PrintAndConvert#a83io"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkExportVcard"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkExportCsv"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkExport:any"/>
+        </element>
+        <element id="ez5xg" kind="button" label="Merge two">
+            <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
+            <link type="target" ref="outline/ContactDuplicates"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkMerge"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkMerge:any"/>
+        </element>
+        <element id="eadkk" kind="button" label="Delete">
+            <interaction>the user's own contacts; those of the directory by who looks after it</interaction>
+            <response>a contact that nothing refers to is removed; any other is disabled</response>
+            <link type="designs" ref="mr-mantle:story/ManageParties#ah32n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Contacts/List.xml#BulkDelete"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Contacts/List.xml#bulkDelete:any"/>
+        </element>
+        <element id="ei5ph" kind="link" label="Import">
+            <link type="designs" ref="mr-mantle:story/ManageParties#asxgo"/>
+            <link type="target" ref="outline/ContactImport"/>
+        </element>
+    </section>
+</screen-outline>

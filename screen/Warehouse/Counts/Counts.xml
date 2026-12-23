@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     (view=due): what the count schedule and the ad hoc requests make due (Mantle's find#DueCounts), each with Count now,
     which plans a count of that location or product. NewCount plans a scoped count (createCount). A link opens
     CountVariance under Reports. -->
+<!-- hemp: mr-boss:outline/StockCounts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Counts" default-menu-index="1">
     <parameter name="facilityId"/>
@@ -33,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="createCount" location="component://mr-boss/template/WarehouseCountParts.xml"/>
     <!-- Count now on selected due rows: a planned count of each row's location or product, with its schedule's mode, blind
         flag and assignee (the rows of the page posted back by key and checked again by create#Count) -->
+    <!-- hemp: mr-boss:outline/StockCounts#e4dwq -->
     <transition name="countDue">
         <actions>
             <service-call name="ironstone.warehouse.CountServices.get#CountList" out-map="due"
@@ -103,10 +105,12 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="Nothing is due. The count schedule under Settings, Stock policies says when locations and
                                 products come due." type="p" style="q-pa-sm" condition="!dueRows.length"/>
+                        <!-- hemp: mr-boss:outline/StockCounts#e4dwq -->
                         <form-list name="DueList" list="dueRows" skip-form="true">
                             <row-selection id-field="rowKey" parameter="dueKeyList" list-mode="true" condition="canCreate">
                                 <action>
                                     <dialog button-text="Count now" title="Plan counts of the selected"/>
+                                    <!-- hemp: mr-boss:outline/StockCounts#e4dwq -->
                                     <form-single name="CountDue" transition="countDue" map="{facilityId:listFacilityId}">
                                         <field name="facilityId">
                                             <default-field>
@@ -180,6 +184,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <section name="CountListSection" condition="!dueView">
             <widgets>
+                <!-- hemp: mr-boss:outline/StockCounts#e8onu -->
                 <form-list name="CountList" list="counts" skip-form="true" header-dialog="true" select-columns="true"
                         show-csv-button="true">
                     <field name="physicalInventoryId">

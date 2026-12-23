@@ -18,11 +18,13 @@ along with this software (see the LICENSE.md file). If not, see
     goes back to the preset's mapping. The step form has a field per column, col_0 to col_99 (a step's form is one form-single,
     and its fields are fixed in the screen): a file with more columns keeps the preset's mapping for the rest. saveMapping
     keeps the mapping in the import's draft. -->
+<!-- hemp: mr-boss:outline/ContactImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Mapping" default-menu-index="2" server-static="qvt" menu-image="sym_o_merge_type" menu-image-type="icon">
 
     <parameter name="importId"/>
 
+    <!-- hemp: mr-boss:outline/ContactImport#ey2t7 -->
     <transition name="saveMapping">
         <actions><script><![CDATA[
             const current = ec.service.sync().name('ironstone.commons.ContactServices.get#ImportDraft').parameters({importId: importId}).call()
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- back to the preset's mapping -->
+    <!-- hemp: mr-boss:outline/ContactImport#ey2t7 -->
     <transition name="autoMap">
         <actions><script><![CDATA[
             const current = ec.service.sync().name('ironstone.commons.ContactServices.get#ImportDraft').parameters({importId: importId}).call()
@@ -101,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-toolbar>
                 <box-body>
                 <label type="p" text="${draft.fileName}: ${presetLabel}, ${columnCount} columns, ${mappedCount} mapped. Choose what each column is; an empty one is left out." style="m-muted"/>
+                <!-- hemp: mr-boss:outline/ContactImport#ey2t7 -->
                 <form-single name="ImportMapping" transition="saveMapping">
                     <field name="importId"><default-field><hidden/></default-field></field>
                 <field name="col_0" from="mapRows[0]?.targetField || ''"><conditional-field condition="mapRows.length &gt; 0" title="${mapRows[0].label}">

@@ -16,12 +16,14 @@ along with this software (see the LICENSE.md file). If not, see
     (ironstone.manufacturing.MethodServices.get#RoutingList over Mantle's find#Routings), NewRouting (store#Routing) and
     the CSV import with its preview (import#RoutingCsv: each routing atomic, a bad one named). A routing opens in the shared
     RoutingDetail, where its operations are edited, copied from templates and released. -->
+<!-- hemp: mr-boss:outline/MethodList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Routings" default-menu-include="false">
     <parameter name="organizationPartyId"/>
     <parameter name="text"/>
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
+    <!-- hemp: mr-boss:outline/MethodList#ewx0v -->
     <transition name="createRouting">
         <actions>
             <service-call name="mantle.work.RoutingServices.store#Routing"
@@ -35,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MethodList#e5eu6 -->
     <transition name="importCsv">
         <actions>
             <service-call name="mantle.work.RoutingServices.import#RoutingCsv"
@@ -75,6 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewRoutingDialog" disable-condition="!canEdit"
                         disable-message="Needs manufacturing method editing access, which an administrator can grant." type="primary" button-text="New routing" icon="sym_o_add"
                         title="New routing" width="640">
+                    <!-- hemp: mr-boss:outline/MethodList#ewx0v -->
                     <form-single name="NewRouting" transition="createRouting" map="{organizationPartyId:organizationPartyId}">
                         <field name="organizationPartyId">
                             <default-field title="Organization">
@@ -111,6 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Columns: routingName, operationName, quantityUomId; optional sequenceNum, setupTime, runTime,
                                 machineSetupTime, machineRunTime, timeUomId, batchQuantity and workCenterId. Each routing imports whole or
                                 not at all, as draft operations; a routing of the same name takes them. Preview checks without saving." type="p"/>
+                        <!-- hemp: mr-boss:outline/MethodList#e5eu6 -->
                         <form-single name="ImportRoutingCsv" transition="importCsv" map="{organizationPartyId:organizationPartyId, preview:'true'}">
                             <field name="organizationPartyId">
                                 <default-field>
@@ -158,6 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Routings"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/MethodList#e2f6j -->
                 <form-list name="RoutingList" list="routingRows" skip-form="true" paginate="true" header-dialog="true"
                         show-csv-button="true">
                     <field name="text">

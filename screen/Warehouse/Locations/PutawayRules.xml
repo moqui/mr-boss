@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     resolves a product and quantity from a source as of a date (mantle.facility.PutawayServices.resolve#Destination) and
     explains every destination it tried. A product's default location (its location policy on FacilityDetail's Products tab)
     is tried before the rules. Every Warehouse user reads; facility admins change. -->
+<!-- hemp: mr-boss:outline/PutawayRules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Putaway rules" default-menu-index="2">
     <parameter name="facilityId"/>
@@ -41,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/PutawayRules#e95n5 -->
     <transition name="storeRule">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -89,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="Rules" condition="rulesFound">
             <widgets>
+                <!-- hemp: mr-boss:outline/PutawayRules#eqgkv -->
                 <form-single name="RuleFacility" transition="." map="facilityParams">
                     <field name="facilityId">
                         <default-field title="Facility">
@@ -124,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewRuleDialog" disable-condition="!canEdit"
                                 disable-message="Needs facility editing access, which an administrator can grant." type="primary" button-text="New rule"
                                 icon="sym_o_add" title="New putaway rule" width="760">
+                            <!-- hemp: mr-boss:outline/PutawayRules#e95n5 -->
                             <form-single name="NewRule" transition="storeRule" map="newRuleParams">
                                 <field name="facilityId">
                                     <default-field>
@@ -270,6 +274,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No putaway rules here yet: stock goes only to its product's default location. Add a rule
                                 to send a product, a category or a storage type from receiving to a location or a kind of
                                 location." type="p" style="q-pa-sm" condition="!ruleRows.length"/>
+                        <!-- hemp: mr-boss:outline/PutawayRules#e8yks -->
                         <form-list name="RuleList" list="ruleRows" skip-form="true" paginate="false">
                             <field name="putawayRuleId">
                                 <default-field title="Rule">
@@ -313,6 +318,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="ChangeRule_${putawayRuleId}" button-text="Change"
                                             title="Change putaway rule ${putawayRuleId}" width="560">
+                                        <!-- hemp: mr-boss:outline/PutawayRules#e95n5 -->
                                         <form-single name="ChangeRule" transition="storeRule"
                                                 map="{putawayRuleId:putawayRuleId, facilityId:facilityId,
                                                     description:description, priority:priority, capacity:capacity,
@@ -389,6 +395,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <container-dialog id="EndRule_${putawayRuleId}" button-text="End"
                                             title="End putaway rule ${putawayRuleId}" width="480">
+                                        <!-- hemp: mr-boss:outline/PutawayRules#e95n5 -->
                                         <form-single name="EndRule" transition="storeRule"
                                                 map="{putawayRuleId:putawayRuleId, facilityId:facilityId, endNow:'Y'}">
                                             <field name="putawayRuleId">
@@ -437,6 +444,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Test the rules"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/PutawayRules#ei04c -->
                         <form-single name="RuleTest" transition="." map="testParams">
                             <field name="facilityId">
                                 <default-field>
@@ -492,6 +500,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 'text-negative'}" condition="test"/>
                     </box-body>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PutawayRules#ei04c -->
                         <form-list name="RuleTestCandidates" list="testRows" skip-form="true" paginate="false">
                             <field name="locationText">
                                 <default-field title="Location">

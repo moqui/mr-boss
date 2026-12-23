@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     impl-purchasing P5): the supplier's purchase order lines of the user's organizations with expected, received, accepted,
     rejected and held apart, the late ones first, and the inspections of its receipts with their outcome (the quality
     evidence), over ironstone.purchasing.ReceiptServices find#ExpectedReceipts and find#PurchaseInspections. -->
+<!-- hemp: mr-boss:outline/SupplierDealings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Receipts &amp; quality" default-menu-index="8">
     <condition>
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Receipts"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierDealings#enny5 -->
                 <form-list name="SupplierPurchaseReceipts" list="supplierReceiptRows" skip-form="true" paginate="false">
                     <field name="lineText">
                         <default-field title="Order line">
@@ -79,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Quality"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/SupplierDealings#enny5 -->
                 <form-list name="SupplierPurchaseInspections" list="supplierInspectionRows" skip-form="true" paginate="false">
                     <field name="qualityInspectionId">
                         <default-field title="Inspection">

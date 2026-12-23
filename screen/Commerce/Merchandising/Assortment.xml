@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     proposal (propose#StorePublication), never published until approved. The store is checked by
     ironstone.commerce.ContextServices.check#Record, and each service checks the permission and the store's organization
     again. -->
+<!-- hemp: mr-boss:outline/StoreAssortment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Assortment" default-menu-index="1">
     <parameter name="productStoreId"/>
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="publicationState"/>
     <parameter name="productTypeEnumId"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/StoreAssortment#e1znh -->
     <transition name="storeProduct">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.store#StoreProduct"
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the selected rows (or the proposal's products) to PublishProducts' preview, with the action -->
+    <!-- hemp: mr-boss:outline/StoreAssortment#ew219 -->
     <transition name="reviewPublication" read-only="true">
         <actions>
             <set field="productIds" from="(Array.isArray(productIds) ? productIds : String(productIds || '').split(',')).filter(Boolean).join(',')"/>
@@ -91,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col"><label text="Assortment" type="h5"/></container>
         </container>
+        <!-- hemp: mr-boss:outline/StoreAssortment#enwuy -->
         <form-single name="AssortmentFind" transition="." map="findValues">
             <field name="productStoreId">
                 <default-field title="Store">
@@ -166,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-toolbar>
                     <box-body>
                         <label text="The store's categories hold these sellable products. Nothing is public until a publisher reviews and publishes them." type="p"/>
+                        <!-- hemp: mr-boss:outline/StoreAssortment#etqzl -->
                         <form-list name="ProposalList" list="proposals" skip-form="true" paginate="false">
                             <field name="productName"><default-field title="Product"><display/></default-field></field>
                             <field name="productId"><default-field title="ID"><display/></default-field></field>
@@ -183,10 +188,12 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StoreAssortment#enwuy -->
                         <form-list name="Assortment" list="products" skip-form="true" select-columns="true">
                             <row-selection id-field="productId" parameter="productIds" list-mode="true" condition="can.publish">
                                 <action>
                                     <dialog button-text="Publish or withdraw" title="Review the selected products"/>
+                                    <!-- hemp: mr-boss:outline/StoreAssortment#ew219 -->
                                     <form-single name="SelectedPublication" transition="reviewPublication">
                                         <field name="productStoreId" from="productStoreId"><default-field><hidden/></default-field></field>
                                         <field name="publishAction">

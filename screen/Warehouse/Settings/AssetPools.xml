@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Asset pools (design-warehouse AssetPools): stock set aside for the parties and stores that may consume it, the list
     and a pool's detail. -->
+<!-- hemp: mr-boss:outline/AssetPools -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Asset pools" default-menu-index="4">

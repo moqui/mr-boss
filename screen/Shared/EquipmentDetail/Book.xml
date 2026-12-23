@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     service, method, cost, depreciation and net book value) for a user Accounting's get#AssetBook admits (Accounting read authority
     in its owner organization), read only; the Book actions stay Accounting's dialogs, in Accounting's mount. No book value is read
     for anyone else. Renders nothing outside Maintenance. -->
+<!-- hemp: mr-boss:outline/EquipmentBook -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Book" default-menu-index="6">
     <parameter name="assetId"/>
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Book · ${found.book.stateText}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/EquipmentBook#euewn -->
                                 <form-list name="EquipmentBook" list="found.book.rows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="label"><default-field><display style="m-muted"/></default-field></field>
                                     <field name="value"><default-field><display/></default-field></field>

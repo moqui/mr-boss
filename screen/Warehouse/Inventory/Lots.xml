@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     expiry permission and releases no quarantine; whoever may only extend the expiry sees the other fields read-only, with
     why), and the lot's corrections are listed with their old and new values
     (ironstone.warehouse.AdjustmentServices.get#LotCorrections). An expired or near-expiry lot's stock offers Scrap (P6). -->
+<!-- hemp: mr-boss:outline/Lots -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Lots" default-menu-index="3">
     <parameter name="lotId"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="expiry"/>
     <parameter name="pageIndex"/>
     <transition-include name="inventoryChoices" location="component://mr-boss/template/WarehouseInventoryParts.xml"/>
+    <!-- hemp: mr-boss:outline/Lots#e9jd0 -->
     <transition name="createLot">
         <actions>
             <service-call name="ironstone.warehouse.InventoryServices.create#Lot"
@@ -40,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Lots#ee9z8 -->
     <transition name="correctLot">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record" in-map="{recordType:'lot', recordId:lotId}"/>
@@ -91,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-dialog id="NewLotDialog" disable-condition="!warehouse.capabilities.receive"
                     disable-message="Needs receiving access, which an administrator can grant." type="primary" button-text="New lot"
                     icon="sym_o_add" title="New lot" width="640">
+                <!-- hemp: mr-boss:outline/Lots#e9jd0 -->
                 <form-single name="NewLot" transition="createLot">
                     <field name="lotNumber">
                         <default-field title="Lot number">
@@ -139,6 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Lots"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Lots#ej1om -->
                         <form-list name="LotList" list="lotList" skip-form="true" paginate="true" header-dialog="true"
                                 show-csv-button="true">
                             <field name="text">
@@ -223,6 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label text="${correctHint}" type="p" style="text-caption"/>
                                     <label text="${correctAllMessage}" type="p" style="text-caption text-warning"
                                             condition="!canCorrectAll"/>
+                                    <!-- hemp: mr-boss:outline/Lots#ee9z8 -->
                                     <form-single name="CorrectLot" transition="correctLot"
                                             map="{lotId:lotId, operationKey:correctOperationKey}">
                                         <field name="lotId">
@@ -322,6 +328,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section-iterate>
                                 <label text="This lot has no stock in your facilities." type="p"
                                         condition="!lotStockRows.length"/>
+                                <!-- hemp: mr-boss:outline/Lots#eus1h -->
                                 <form-list name="LotStockList" list="lotStockRows" skip-form="true" paginate="false">
                                     <field name="assetId">
                                         <default-field title="Asset">
@@ -369,6 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </columns>
                                 </form-list>
                                 <label text="Corrections" type="h6" condition="correctionRows.length"/>
+                                <!-- hemp: mr-boss:outline/Lots#e5s1a -->
                                 <form-list name="LotCorrections" list="correctionRows" skip-form="true" paginate="false">
                                     <field name="changedDateText">
                                         <default-field title="When">

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     ReservationPolicies, template/WarehousePolicyParts.xml). It takes facilityId and appRoot and reads through
     ironstone.warehouse.PolicyServices.get#PolicyContext, which checks the facility is in the user's scope, so it renders
     on its own as well as under FacilityDetail. -->
+<!-- hemp: mr-boss:outline/FacilitySetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Policies" default-menu-index="7">

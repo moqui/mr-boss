@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     calendar shortcut (design §1.2), opening the campaign calendar; its review: Upcoming's events and publication dates (the calendar's
     sources), each opening EventDetail or ContentDetail. Follow-up 9: a send (SendDetail, CampaignDelivery) and the Sends cards linked only
     for a user who may open them (sharedLinks and capabilities sendLink, sends); the events manager sees them unlinked. -->
+<!-- hemp: mr-boss:outline/MarketingHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -101,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="ReaderHome" condition="can.anyRead">
             <widgets>
+                <!-- hemp: mr-boss:outline/MarketingHome#ev0vt -->
                 <form-single name="HomeScope" transition="." map="scope">
                     <field name="organizationPartyId">
                         <default-field title="Organization">
@@ -125,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="The cards open their lists as campaigns, sends, audiences and events are set up; until then each is not available, and none is shown as zero."
                                 type="p" style="text-caption m-muted"/>
                         <label text="Home could not be read just now." type="p" style="text-negative" condition="!homeFound?.cards"/>
+                        <!-- hemp: mr-boss:outline/MarketingHome#egjbd -->
                         <form-list name="MarketingCards" list="cardRows" skip-form="true" paginate="false">
                             <field name="title">
                                 <conditional-field title="Card" condition="cardUrl">
@@ -148,6 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Nothing planned yet." type="p" style="m-muted" condition="upcomingFound?.sources &amp;&amp; !upcomingRows.length"/>
                         <section name="UpcomingSection" condition="upcomingRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/MarketingHome#el1rq -->
                                 <form-list name="Upcoming" list="upcomingRows" skip-form="true" paginate="false">
                                     <field name="kind"><default-field title="Kind"><display/></default-field></field>
                                     <field name="title">
@@ -165,6 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="UpcomingSourcesSection" condition="upcomingSources.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/MarketingHome#el1rq -->
                                 <form-list name="UpcomingSources" list="upcomingSources" skip-form="true" paginate="false">
                                     <field name="title"><default-field title="Source"><display/></default-field></field>
                                     <field name="shown"><default-field title="State"><display/></default-field></field>
@@ -184,6 +189,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Nothing needs attention." type="p" style="m-muted" condition="attentionFound?.sources &amp;&amp; !attentionRows.length"/>
                         <section name="AttentionSection" condition="attentionRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/MarketingHome#ea4m3 -->
                                 <form-list name="Attention" list="attentionRows" skip-form="true" paginate="false">
                                     <field name="record"><default-field title="Record"><display/></default-field></field>
                                     <field name="reason"><default-field title="Reason"><display/></default-field></field>
@@ -201,6 +207,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="AttentionSourcesSection" condition="attentionSources.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/MarketingHome#ea4m3 -->
                                 <form-list name="AttentionSources" list="attentionSources" skip-form="true" paginate="false">
                                     <field name="title"><default-field title="Source"><display/></default-field></field>
                                     <field name="shown"><default-field title="State"><display/></default-field></field>

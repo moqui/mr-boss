@@ -15,11 +15,13 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The asset pools of the user's organizations (design-warehouse AssetPools PoolList), searched by ID or description,
     with owner and members (ironstone.warehouse.PolicyServices.get#Pools); a manager creates one
     (mantle.product.AssetPoolServices.store#AssetPool). -->
+<!-- hemp: mr-boss:outline/AssetPools -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pools" default-menu-index="1" default-menu-include="false">
     <parameter name="term"/>
     <transition-include name="policyChoices" location="component://mr-boss/template/WarehousePolicyParts.xml"/>
+    <!-- hemp: mr-boss:outline/AssetPools#en7m8 -->
     <transition name="createPool">
         <actions>
             <service-call name="mantle.product.AssetPoolServices.store#AssetPool"
@@ -46,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewPool" button-text="New pool" type="primary" title="Set aside stock in a new pool"
                         disable-condition="!found?.canManage"
                         disable-message="Needs warehouse settings access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/AssetPools#en7m8 -->
                     <form-single name="NewPoolForm" transition="createPool" map="newPool">
                         <field name="ownerPartyId">
                             <default-field title="Organization">
@@ -79,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </box-toolbar>
             <box-body>
+                <!-- hemp: mr-boss:outline/AssetPools#ekctk -->
                 <form-single name="FindPools" transition="." map="{term:term}">
                     <field name="term">
                         <default-field title="Find">
@@ -100,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="No stock is set aside in a pool. A pool keeps stock for the parties and stores you name."
                         type="p" condition="!poolRows.length"/>
                 <label text="Only the first 100 pools are shown; narrow the search." type="p" condition="found?.truncated"/>
+                <!-- hemp: mr-boss:outline/AssetPools#ekctk -->
                 <form-list name="PoolList" list="poolRows" skip-form="true" paginate="false">
                     <field name="pseudoId">
                         <default-field title="Pool">

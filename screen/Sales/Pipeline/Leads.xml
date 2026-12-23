@@ -28,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     imports; under Marketing's mount, whose sharedLinks hold no import, Import is not shown. impl-marketing P13 (owner contract): the
     campaign filter offers Marketing's campaigns to a user who reads Marketing (one campaign and one source a find), and the campaign
     column shows the campaign's name. -->
+<!-- hemp: mr-boss:outline/Leads -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Leads" default-menu-index="2">
     <parameter name="text"/>
@@ -102,11 +103,13 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Leads#emxjs -->
                         <form-list name="LeadList" list="leadList" skip-form="true" paginate="true" header-dialog="true"
                                 saved-finds="true" select-columns="true" show-csv-button="true" show-xlsx-button="true"
                                 peek-url="//Sales/Pipeline/OpportunityDetail">
                             <row-selection id-field="selectionKey" parameter="selectedKeys" list-mode="true" condition="canEdit || canRequestSubscriptions">
                                 <action condition="canEdit">
+                                    <!-- hemp: mr-boss:outline/Leads#euq4c -->
                                     <form-single name="LeadAssign" transition="applyBatch">
                                         <field name="batch" from="'assign'"><default-field><hidden/></default-field></field>
                                         <field name="listFilters"><default-field><hidden/></default-field></field>
@@ -126,6 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </action>
                                 <action condition="canEdit">
+                                    <!-- hemp: mr-boss:outline/Leads#e1ko3 -->
                                     <form-single name="LeadDisqualify" transition="applyBatch">
                                         <field name="batch" from="'lose'"><default-field><hidden/></default-field></field>
                                         <field name="listFilters"><default-field><hidden/></default-field></field>
@@ -148,6 +152,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <!-- impl-marketing P3: Marketing's bulk action (owner contract, F65) -->
                                 <action condition="canRequestSubscriptions">
                                     <dialog button-text="Add to list (evidenced)" button-icon="sym_o_playlist_add" title="Add the selected leads' contacts to a list"/>
+                                    <!-- hemp: mr-boss:outline/Leads#edtg6 -->
                                     <form-single name="LeadAddToList" transition="addToList">
                                         <field name="addToListId">
                                             <default-field title="List">

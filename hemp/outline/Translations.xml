@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Catalog translations" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The texts of the catalog in one language beside another.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Translations.xml"/>
+    <section id="sz506" title="Catalog translations">
+        <element id="ezwi3" kind="form" label="Find translations">
+            <interaction>products or categories, the two languages, and only what is missing if wanted</interaction>
+            <link type="designs" ref="story/KeepCatalog#a5c77"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Translations.xml#TranslationFind"/>
+        </element>
+        <element id="ep1pa" kind="table" label="Translations">
+            <shows>each text in both languages, and whether it is missing, still to be reviewed or reviewed</shows>
+            <interaction>the translation written, and marked as reviewed</interaction>
+            <link type="designs" ref="story/KeepCatalog#a5c77"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Translations.xml#TranslationRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Translations.xml#saveTranslation:any"/>
+        </element>
+        <element id="etg2l" kind="table" label="Direct field localizations">
+            <shows>names translated in the record itself, to read</shows>
+            <link type="designs" ref="story/KeepCatalog#a5c77"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Translations.xml#DirectLocalizations"/>
+        </element>
+    </section>
+</screen-outline>

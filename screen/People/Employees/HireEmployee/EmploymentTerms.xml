@@ -18,10 +18,12 @@ along with this software (see the LICENSE.md file). If not, see
     of the employer). Next checks the whole hire (mantle.humanres.PeopleServices.preview#Hire: an overlapping employment, a seat
     held then, a department or manager not of the employer) and keeps the draft (the user's draft record). A hire from an accepted
     offer (P17) starts with the offer's terms, which HR may change here. -->
+<!-- hemp: mr-boss:outline/HireEmployee -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Employment terms" default-menu-index="2" menu-image="sym_o_work" menu-image-type="icon">
 
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
+    <!-- hemp: mr-boss:outline/HireEmployee#emryb -->
     <transition name="saveTerms">
         <actions>
             <script><![CDATA[
@@ -63,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-header title="Employment terms"/>
             <box-body>
                 <label type="p" style="m-muted" text="The employment${employerName ? ' at ' + employerName : ''} from its start, and where the person works: department, position, manager and work location. Pay is set by payroll."/>
+                <!-- hemp: mr-boss:outline/HireEmployee#emryb -->
                 <form-single name="HireTerms" transition="saveTerms" map="terms" focus-field="fromDate">
                     <field name="fromDate"><default-field title="Starts"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
                     <field name="thruDate">

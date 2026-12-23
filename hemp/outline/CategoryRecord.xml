@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Category" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One product category with its place among the others. In Commerce, its place and its products are
+        changed with the categories of the store instead.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CategoryDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CategoryDetail/Summary.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CategoryDetail/Products.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CategoryDetail/FeatureDefaults.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CategoryDetail/Content.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/CategoryContent.xml"/>
+    <section id="s0uu7" title="Category">
+        <element id="esomk" kind="form" label="Category">
+            <shows>its name, type, description and owner; in Commerce also the stores that show it</shows>
+            <interaction>changed; or deleted, if nothing uses it</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Summary.xml#Category"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail.xml#save:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail.xml#delete:any"/>
+        </element>
+        <element id="elvb3" kind="table" label="Parents, Children">
+            <shows>the categories it is under, and those under it, each with its dates</shows>
+            <interaction>a parent or child added, one place moved or ended</interaction>
+            <response>only that place changes; a category can be under several others at the same time</response>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#ParentsList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#AddParents"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#EditParents"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#MoveCategoryParent"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#ChildrenList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#AddChildren"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#EditChildren"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#storeParents:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#storeChildren:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#moveParent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Parents.xml#endParent:any"/>
+        </element>
+        <element id="etnzc" kind="table" label="Products">
+            <interaction>a product put in the category with its dates and its place in the order</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
+            <link type="target" ref="outline/ProductRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Products.xml#ProductsRowsList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Products.xml#AddProductsRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Products.xml#EditProductsRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Products.xml#storeProductsRows:any"/>
+        </element>
+    </section>
+    <section id="sqwr5" title="More">
+        <element id="er4d4" kind="table" label="Feature defaults">
+            <shows>the groups of features meant for the products of the category; the variant builder offers
+                them</shows>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/FeatureDefaults.xml#FeatureDefaultsRowsList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/FeatureDefaults.xml#AddFeatureDefaultsRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/FeatureDefaults.xml#EditFeatureDefaultsRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/FeatureDefaults.xml#storeFeatureDefaultsRows:any"/>
+        </element>
+        <element id="ennat" kind="table" label="Identifiers">
+            <shows>the part of a web address the category has in a store</shows>
+            <interaction>one suggested from its name, or typed</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#IdentifiersRowsList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#AddIdentifiersRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#EditIdentifiersRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#GenerateCategoryIdentifier"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#storeIdentifiersRows:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/CategoryDetail/Identifiers.xml#previewSlug:any"/>
+        </element>
+        <element id="edwuf" kind="table" label="Content">
+            <link type="designs" ref="mr-mantle:story/ManageProducts#a0l1x"/>
+            <link type="target" ref="outline/CatalogDocuments"/>
+        </element>
+    </section>
+</screen-outline>

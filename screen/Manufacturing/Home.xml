@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     due work and shortages, and the lookup of a record (lookupType and lookupId, through
     ironstone.manufacturing.AccessServices.check#Record): record links of kinds whose Manufacturing screen is not built yet
     open it here. -->
+<!-- hemp: mr-boss:outline/ManufacturingHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
     <parameter name="lookupType"/>
@@ -125,6 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="No work is due and nothing is short." type="p" condition="!queueRows.length"/>
                 <section name="QueueList" condition="queueRows.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ManufacturingHome#edht7 -->
                         <form-list name="QueueRows" list="queueRows" skip-form="true" paginate="false">
                             <field name="title">
                                 <default-field title="Work order">

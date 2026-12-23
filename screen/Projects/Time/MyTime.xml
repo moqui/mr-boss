@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     returned or reopened. The terminal: MyTimeTui beside this file, the week by day with the timer, Log time, an entry's Edit and
     Delete, and Submit, Approve, Return and Reopen (impl-projects.md P11). Mounted under People too (People/Time/MyTime, impl-people
     P10): the links and the terminal's container follow the mount (appRoot). -->
+<!-- hemp: mr-boss:outline/MyTime -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="My time" default-menu-index="1" render-modes="vue,qvue,qvt,html,tui" server-static="vue,qvue" menu-image="sym_o_work_history" menu-image-type="icon">
 
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="weekDate"/>
 
     <!-- the week -->
+    <!-- hemp: mr-boss:outline/MyTime#evpav -->
     <transition name="week" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.get#MyWeek').parameters({partyId: partyId || null, weekDate: weekDate || null, appRoot: appRoot || null}).call() || {}
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a cell of the grid: the hours of an item on a day -->
+    <!-- hemp: mr-boss:outline/MyTime#evpav -->
     <transition name="saveCell">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.save#WeekCell').parameters({partyId: partyId || null, workEffortId: workEffortId || null,
@@ -45,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- one entry in full (EntryForm) -->
+    <!-- hemp: mr-boss:outline/MyTime#evpav -->
     <transition name="saveEntry">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.save#TimeEntry').parameters({timeEntryId: timeEntryId || null, partyId: partyId || null,
@@ -54,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/MyTime#evpav -->
     <transition name="deleteEntry">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.delete#WeekEntry').parameters({timeEntryId: timeEntryId || ''}).call() || {}
@@ -62,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- Add row, a row's Remove, Copy last week's rows -->
+    <!-- hemp: mr-boss:outline/MyTime#evpav -->
     <transition name="rows">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.change#WeekRows').parameters({change: change || '', weekDate: weekDate || null,
@@ -71,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the work items to log on: mine and recent, or by key or name -->
+    <!-- hemp: mr-boss:outline/MyTime#evpav -->
     <transition name="itemOptions" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.search#TimeItems').parameters({term: term || null}).call() || {}
@@ -79,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the timer -->
+    <!-- hemp: mr-boss:outline/MyTime#ecgeb -->
     <transition name="startTimer">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.start#Timer').parameters({workEffortId: workEffortId || '', comments: comments || null}).call() || {}
@@ -86,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/MyTime#ecgeb -->
     <transition name="stopTimer">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.work.TimesheetServices.stop#Timer').parameters({timeEntryId: timeEntryId || null}).call() || {}
@@ -93,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/MyTime#ecgeb -->
     <transition name="updateTimer">
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.work.TimesheetServices.update#Timer').parameters({timeEntryId: timeEntryId || null, comments: comments ?? ''}).call()
@@ -101,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- submit, approve, return, reopen -->
+    <!-- hemp: mr-boss:outline/MyTime#ea67u mr-boss:outline/MyTime#eqtk7 -->
     <transition name="decide">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.decide#Week').parameters({action: action || '', timesheetId: timesheetId || null,

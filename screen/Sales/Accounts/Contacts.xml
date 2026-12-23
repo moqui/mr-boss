@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     each, and reading one account's contact gives nothing of the other's. Each row opens ContactDetail (the Commons contact record)
     and its account's Customer360. New contact (create#Contact) and End (delete#Contact: the relationship ends, the person is
     kept) for a holder of SALES_ACCOUNT_EDIT. -->
+<!-- hemp: mr-boss:outline/SalesContacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Contacts" default-menu-index="2">
     <parameter name="text"/>
@@ -55,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </container>
                 </container>
+                <!-- hemp: mr-boss:outline/SalesContacts#eh2s7 -->
                 <form-list name="ContactList" list="contactList" skip-form="true" paginate="true" header-dialog="true"
                         select-columns="true">
                     <field name="text">

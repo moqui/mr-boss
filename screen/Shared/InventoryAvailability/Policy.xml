@@ -12,10 +12,12 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductStock -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Policy" default-menu-index="5">
     <parameter name="trackingScope"/>
     
 
+    <!-- hemp: mr-boss:outline/ProductStock#effyr -->
     <transition name="stockPolicy">
         <actions>
             <service-call name="ironstone.products.InventoryServices.store#FacilityPolicy" in-map="context"/>
@@ -27,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductStock#epc8w -->
     <transition name="trackingPolicy">
         <actions>
             <service-call name="ironstone.products.InventoryServices.store#TrackingPolicy" in-map="context"/>
@@ -52,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body>
                 <section name="StockPlanner" condition="canPlan &amp;&amp; stockable &amp;&amp; facilityId">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ProductStock#effyr -->
                         <form-single name="FacilityStockPolicy" transition="stockPolicy" map="facilityPolicy">
                             <field name="productId">
                                 <default-field title="">
@@ -126,6 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                         </form-single>
                         <container-dialog id="LocationPolicyDialog" button-text="Set location levels" title="Location stock policy">
+                            <!-- hemp: mr-boss:outline/ProductStock#effyr -->
                             <form-single name="LocationStockPolicy" transition="stockPolicy">
                                 <field name="productId">
                                     <default-field title="">
@@ -168,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </widgets>
                 </section>
+                <!-- hemp: mr-boss:outline/ProductStock#effyr -->
                 <form-list name="FacilityPolicyRead" list="facilityPolicy ? [facilityPolicy] : []" skip-form="true" paginate="false">
                     <field name="minimumStock">
                         <default-field title="Minimum">
@@ -204,6 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <column><field-ref name="maximumStock"/></column>
                     </columns>
                 </form-list>
+                <!-- hemp: mr-boss:outline/ProductStock#effyr -->
                 <form-list name="LocationPolicies" list="locationPolicies" skip-form="true" paginate="false">
                     <field name="locationSeqId">
                         <default-field title="Location">
@@ -230,6 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Product tracking policy"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/ProductStock#epc8w -->
                 <form-single name="TrackingScope" transition=".">
                     <field name="productId">
                         <default-field title="">
@@ -257,6 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
                 <section name="TrackingPlanner" condition="canPlan &amp;&amp; stockable &amp;&amp; facilityId">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ProductStock#epc8w -->
                         <form-single name="ProductTrackingPolicy" transition="trackingPolicy" map="trackingSettings">
                             <field name="productId">
                                 <default-field title="">
@@ -357,6 +366,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
                 <label text="Effective sources at this facility" type="h6"/>
+                <!-- hemp: mr-boss:outline/ProductStock#epc8w -->
                 <form-list name="TrackingSources" list="trackingSources" skip-form="true" paginate="false">
                     <field name="fieldLabel">
                         <default-field title="Setting">
@@ -384,6 +394,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </columns>
                 </form-list>
                 <label text="History of the selected exception scope" type="h6"/>
+                <!-- hemp: mr-boss:outline/ProductStock#epc8w -->
                 <form-list name="TrackingHistory" list="trackingHistory" skip-form="true" paginate="false">
                     <field name="fromDateText">
                         <default-field title="From">

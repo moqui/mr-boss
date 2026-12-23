@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     permission, the organization, every party and record it is given and the revision read), so a screen that includes one adds no
     authority. A screen includes each transition it uses by name (transition-include); links go through the root's sharedLinks.
     - NewCampaignForm: the Campaigns list's and QuickCampaign's form (design §3 NewCampaign, §14.3 QuickCampaign). -->
+<!-- hemp: mr-boss:outline/CampaignRecord mr-boss:outline/CampaignWork mr-boss:outline/MarketingQuickCreate -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new campaign: its CampaignDetail, else the list again -->

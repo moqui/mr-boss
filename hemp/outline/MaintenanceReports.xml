@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Maintenance reports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For those who may read all maintenance work. Each report is printed or taken out as a
+        file.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Reports.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Reports/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Reports/WorkStatusReport.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Reports/PreventiveComplianceReport.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Reports/MaintenanceCostReport.xml"/>
+    <section id="s03wk" title="Maintenance reports">
+        <element id="egonv" kind="table" label="Reports">
+            <shows>the work open now, how much preventive work was done on time, and what is out of service; and
+                charts of the dashboard Maintenance operations, for those who may read its data</shows>
+            <interaction>a time, an organization and a facility</interaction>
+            <response>the reports open with the same choice</response>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/Overview.xml#ReportOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/Overview.xml#ReportLinks"/>
+        </element>
+        <element id="e6xk9" kind="table" label="Work status">
+            <shows>how many work orders were opened, completed and cancelled in a time, and what was open, overdue
+                and unassigned at its end; by team, state, equipment, source or kind</shows>
+            <interaction>a count opens the work orders in it</interaction>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/WorkStatusReport.xml#StatusOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/WorkStatusReport.xml#StatusMeasures"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/WorkStatusReport.xml#StatusTotals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/WorkStatusReport.xml#StatusRows"/>
+        </element>
+        <element id="ebn3m" kind="table" label="PM compliance">
+            <shows>of all due dates in a time how many were met, late, skipped or are still open; a date that was
+                skipped or made up for later does not count as met</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/PreventiveComplianceReport.xml#ComplianceOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/PreventiveComplianceReport.xml#ComplianceSummary"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/PreventiveComplianceReport.xml#ComplianceRows"/>
+        </element>
+        <element id="eh2a0" kind="table" label="Cost report">
+            <shows>parts, labor and outside service by currency and by project, with each part, time entry and bill
+                once; what was ordered and not accepted yet, and hours without a rate, are told apart</shows>
+            <response>only for those who may read maintenance costs</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#a8xsa"/>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/MaintenanceCostReport.xml#CostOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/MaintenanceCostReport.xml#CostTotals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/MaintenanceCostReport.xml#CostProjects"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Reports/MaintenanceCostReport.xml#CostSources"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Reports/MaintenanceCostReport.xml#exportCsv:get"/>
+        </element>
+    </section>
+</screen-outline>

@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     (PURCHASE_POLICY_EDIT; an overlapping band, a second row for one step and a step no eligible approver can take are
     refused); and ApprovalPreview, the steps an amount would take with who may approve each
     (preview#PurchaseApproval). With no row for a source type one purchase approver decides. -->
+<!-- hemp: mr-boss:outline/PurchaseApprovals -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Approval policies" default-menu-index="3">
     <parameter name="organizationPartyId"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="previewSourceTypeEnumId"/>
     <parameter name="previewCurrencyUomId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PurchaseApprovals#e8vr0 -->
     <transition name="storePolicy">
         <actions>
             <service-call name="mantle.order.PurchaseServices.store#PurchaseApprovalPolicy"
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PurchaseApprovals#e8vr0 -->
     <transition name="endPolicy">
         <actions>
             <service-call name="mantle.order.PurchaseServices.store#PurchaseApprovalPolicy"
@@ -76,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="previewStepRows" from="preview?.stepRows || []"/>
     </actions>
     <widgets>
+        <!-- hemp: mr-boss:outline/PurchaseApprovals#e8vr0 -->
         <form-single name="PolicyScope" transition="." map="scopeValue">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -113,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewApprovalStep" disable-condition="!found.canEdit"
                                 disable-message="Needs purchasing settings access, which an administrator can grant." button-text="New step" icon="sym_o_add"
                                 type="primary" width="760" title="New approval step of ${found.organizationName}">
+                            <!-- hemp: mr-boss:outline/PurchaseApprovals#e8vr0 -->
                             <form-single name="ApprovalPolicy" transition="storePolicy" map="newStepValue">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="sourceTypeEnumId">
@@ -245,6 +250,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PurchaseApprovals#e8vr0 -->
                         <form-list name="ApprovalPolicyList" list="policyRows" skip-form="true" paginate="false">
                             <field name="sourceText">
                                 <default-field title="Approves"><display/></default-field>
@@ -276,6 +282,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="ChangeApprovalStep_${approvalPolicyId}" button-text="Change"
                                             icon="sym_o_edit" width="640" title="Change approval step ${stepText}, ${bandText}"
                                             condition="canChange">
+                                        <!-- hemp: mr-boss:outline/PurchaseApprovals#e8vr0 -->
                                         <form-single name="ChangeApprovalPolicy" transition="storePolicy">
                                             <field name="approvalPolicyId" from="approvalPolicyId">
                                                 <default-field><hidden/></default-field></field>
@@ -340,6 +347,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EndApprovalStep_${approvalPolicyId}" button-text="End"
                                             icon="sym_o_event_busy" width="480" title="End approval step ${stepText}, ${bandText}"
                                             condition="canChange">
+                                        <!-- hemp: mr-boss:outline/PurchaseApprovals#e8vr0 -->
                                         <form-single name="EndApprovalPolicy" transition="endPolicy">
                                             <field name="approvalPolicyId" from="approvalPolicyId">
                                                 <default-field><hidden/></default-field></field>
@@ -370,6 +378,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Preview an approval"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/PurchaseApprovals#ejrdl -->
                         <form-single name="ApprovalPreview" transition="." map="previewValue">
                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                             <field name="previewSourceTypeEnumId">
@@ -416,6 +425,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="PreviewSteps" condition="previewStepRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PurchaseApprovals#ejrdl -->
                                 <form-list name="ApprovalPreviewSteps" list="previewStepRows" skip-form="true" paginate="false">
                                     <field name="stepText"><default-field title="Step"><display/></default-field></field>
                                     <field name="approverText"><default-field title="Approver"><display/></default-field></field>

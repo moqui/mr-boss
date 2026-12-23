@@ -18,12 +18,14 @@ along with this software (see the LICENSE.md file). If not, see
     migration clearing account, so aging, dunning and payment runs work on it at once; a refused row is named with its
     reason and the others are kept, and a row imported before is not made again. The last import's counts and refused rows
     are kept on the setup run; the imported items are listed with links to their detail. -->
+<!-- hemp: mr-boss:outline/AccountingSetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Open items"
         default-menu-index="3"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <parameter name="organizationPartyId"/>
     <parameter name="pageIndex"/>
+    <!-- hemp: mr-boss:outline/AccountingSetup#euoac -->
     <transition name="importItems">
         <actions>
             <service-call name="mantle.ledger.SetupServices.import#OpenItems"
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the open items CSV's columns, as a file to fill in -->
+    <!-- hemp: mr-boss:outline/AccountingSetup#euoac -->
     <transition name="template" read-only="true">
         <actions>
             <script><![CDATA[
@@ -110,6 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="${lastImportText}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/AccountingSetup#euoac -->
                                 <form-list name="RefusedOpenItems" list="failedRows" skip-form="true" paginate="false">
                                     <field name="rowNumber" align="right">
                                         <default-field title="Row">
@@ -163,6 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     type="p"
                                     style="m-muted"/>
                             <link url="template" text="Download the template" icon="sym_o_download" link-type="anchor"/>
+                            <!-- hemp: mr-boss:outline/AccountingSetup#euoac -->
                             <form-single name="ImportOpenItemsForm" transition="importItems">
                                 <field name="organizationPartyId" from="organizationPartyId">
                                     <default-field>
@@ -197,6 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-toolbar>
                     <box-body-nopad>
                         <label text="${sideText}" type="p" style="q-pa-md"/>
+                        <!-- hemp: mr-boss:outline/AccountingSetup#euoac -->
                         <form-list name="OpeningItems" list="openItemRows" skip-form="true">
                             <field name="referenceNumber">
                                 <default-field title="Document">

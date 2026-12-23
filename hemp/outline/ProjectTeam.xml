@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Project team" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Who works on the project, and whom it is for.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml"/>
+    <section id="s7l4k" title="Project team">
+        <element id="evpub" kind="table" label="Members, Teams">
+            <interaction>a person with their role, or a whole team, added or ended</interaction>
+            <response>only by who manages the project</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#TeamMembers"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#AddMember"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#TeamGroups"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#AddTeam"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#addMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#endMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#peopleSearch:any"/>
+        </element>
+        <element id="evmqd" kind="table" label="Client contacts">
+            <shows>the people of the customer with their role and whether they can sign in</shows>
+            <interaction>a contact of the customer added or ended, by who manages the project</interaction>
+            <link type="designs" ref="story/FollowProjects#a4qsd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#ClientContacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#AddClientContact"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#partySearch:any"/>
+        </element>
+        <element id="em0tb" kind="table" label="Allocations">
+            <interaction>a person, or only a role still to be filled, with days and hours a week</interaction>
+            <response>someone else than who asked approves it, unless a rule of the organization lets them decide on
+                their own requests</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#ProjectAllocations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#RequestAllocation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#requestAllocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#decideAllocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#allocationPeople:any"/>
+        </element>
+        <element id="eazr4" kind="link" label="Team planner">
+            <link type="designs" ref="story/FollowProjects#av9o1"/>
+            <link type="target" ref="outline/TeamPlanner"/>
+        </element>
+    </section>
+</screen-outline>

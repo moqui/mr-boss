@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Registrations" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Who comes to an event. Only for who manages events of its organization.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Events/Registrations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml"/>
+    <link type="code" file="template/MarketingRegistrations.xml"/>
+    <section id="swm4n" title="Attendees">
+        <element id="eg7e6" kind="table" label="Attendees">
+            <shows>each attendee with their ticket and state: held, paid, confirmed, on the waiting list, to be
+                reviewed, run out or cancelled</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#Attendees"/>
+        </element>
+        <element id="exzgr" kind="form" label="New registration">
+            <interaction>ticket, who buys it, who comes, and that the terms were accepted</interaction>
+            <response>a free place is confirmed; one with a price is held for a time until it is paid. With no place
+                left they go on the waiting list, if there is one with room, or are refused</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#StaffRegistration"/>
+        </element>
+        <element id="ea99w" kind="button" label="Cancel, Send again">
+            <interaction>several attendees selected, all of them if the event does not take place</interaction>
+            <response>each is dealt with on its own: cancelled, with a refund of what the terms allow on that day,
+                which can be nothing, or sent their ticket or state once more. If the organizer calls the event off and
+                wants to pay back more, each one is cancelled by itself, with the part and the reason</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#asp3s"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationBatchCancel"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/Registrations.xml#RegistrationBatchNotify"/>
+        </element>
+    </section>
+    <section id="szf2m" title="Registration">
+        <element id="ezam6" kind="form" label="Confirm">
+            <shows>for a free place that is held, or one that was paid for after it was given away</shows>
+            <response>the first is confirmed; the second only if there are places enough for all that were paid with
+                it. A place that is not paid yet is confirmed only by its payment</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a8ccu"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#ConfirmRegistration"/>
+        </element>
+        <element id="et8rn" kind="form" label="Change the attendee">
+            <interaction>a name put right, or someone else who comes instead</interaction>
+            <response>in both cases a new ticket is sent, and the old one lets nobody in any more</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#aghbj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#CorrectRegistration"/>
+        </element>
+        <element id="ev2en" kind="button" label="Send again, New entry code">
+            <interaction>the ticket sent once more; or a new code, with the reason, if the old one was lost or
+                passed on</interaction>
+            <response>a new code is sent, and the one before lets nobody in any more</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#NotifyRegistration"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#ReissueRegistrationCode"/>
+        </element>
+        <element id="e7ft0" kind="form" label="Cancel">
+            <response>the place is free again, and the attendee gets back what the terms they accepted say; another
+                part only with a reason</response>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a6f1e"/>
+            <link type="designs" ref="mr-mantle:story/HoldEvents#a8ccu"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#CancelRegistration"/>
+        </element>
+        <element id="eo3yg" kind="table" label="History">
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Events/RegistrationDetail.xml#RegistrationHistory"/>
+        </element>
+    </section>
+</screen-outline>

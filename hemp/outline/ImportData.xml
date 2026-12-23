@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Import" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Records from a file, checked before anything is changed. Each app has it for its own records:
+        products and prices, employees, equipment, opportunities; the administrator's app for any, some of them by a
+        link to the app they belong to.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/DataImport.xml"/>
+    <section id="sepc7" title="File">
+        <element id="e5cxo" kind="form" label="Upload a file">
+            <shows>the fields that can be filled, and how large a file may be</shows>
+            <interaction>a spreadsheet or a file of comma-separated values given, or its text pasted</interaction>
+            <response>the rows are read and nothing is changed; the same file again opens the import already begun;
+                a file with passwords is refused</response>
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportUpload"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportSheet"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#stage:any"/>
+        </element>
+        <element id="erjkg" kind="button" label="Download sample CSV">
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportSample"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#sample:get"/>
+        </element>
+    </section>
+    <section id="sscif" title="Columns">
+        <element id="ekpnm" kind="table" label="Map columns and values">
+            <interaction>a field for each column, a value where a cell is empty, and what the file's own words stand
+                for</interaction>
+            <link type="designs" ref="story/BringInRecords#agyn9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportColumnMapping"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportDefault"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportValueMapping"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportDefaults"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportValueMappings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#mapping:any"/>
+        </element>
+        <element id="esrne" kind="form" label="Formats and clearing, Options of the whole import">
+            <interaction>only new records, only changes or both; how dates and numbers are written; the fields an
+                empty cell clears</interaction>
+            <link type="designs" ref="story/BringInRecords#agyn9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportFormats"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportOptions"/>
+        </element>
+    </section>
+    <section id="sfcwv" title="Check and apply">
+        <element id="exdtx" kind="button" label="Validate mapped rows">
+            <response>each row is checked and tells what it would change; nothing is changed</response>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="story/BringInRecords#a0m0h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportPreview"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#validate:any"/>
+        </element>
+        <element id="e01nj" kind="form" label="Apply reviewed valid rows">
+            <interaction>all rows that are right, or only some of them</interaction>
+            <response>each row is recorded on its own; one that fails is named, and the others are kept; a row
+                already recorded is not taken twice</response>
+            <link type="designs" ref="story/BringInRecords#aczdm"/>
+            <link type="designs" ref="story/BringInRecords#aay5z"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportApply"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#apply:any"/>
+        </element>
+        <element id="ed6tz" kind="table" label="Rows and results">
+            <shows>each row with the values it brings, what it changes, warnings, its error or the record it
+                became</shows>
+            <interaction>all results, or only the errors, taken out as a file</interaction>
+            <link type="designs" ref="story/BringInRecords#a825n"/>
+            <link type="designs" ref="story/BringInRecords#a0m0h"/>
+            <link type="designs" ref="story/BringInRecords#awzi6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/DataImport.xml#ImportRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/DataImport.xml#results:get"/>
+        </element>
+    </section>
+</screen-outline>

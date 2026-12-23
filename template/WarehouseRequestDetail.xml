@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     received, remaining, the requirements and each movement) with Allocate for the move group (a transfer from another
     facility, or a guarded move within this one); Conversation and Files. Its transitions are
     template/WarehouseTransferParts.xml's, included by Shared/RequestDetail. -->
+<!-- hemp: mr-boss:outline/RequestRecord mr-boss:outline/StockRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

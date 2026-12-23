@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Operation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One operation for the person who does it, on a device at the machine.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml"/>
+    <section id="shr63" title="Operation">
+        <element id="e5qco" kind="form" label="Scan">
+            <link type="designs" ref="story/RunShopFloor#azku2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#OperationScan"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#openScanned:any"/>
+        </element>
+        <element id="enuo5" kind="table" label="Start checks">
+            <shows>whether the work order runs, the operation before it is far enough, quality is passed, material
+                and machine are there, and the worker is assigned, has the skills and read the instructions</shows>
+            <link type="designs" ref="story/RunShopFloor#a8wu5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#StartChecks"/>
+        </element>
+        <element id="eq9bd" kind="form" label="Start">
+            <response>refused while a check fails; the worker's time runs from then on, on one piece of work at a
+                time; for operators</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#au3uy"/>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#StartForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#StopTimerForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#startOperation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#stopTimer:any"/>
+        </element>
+        <element id="e5h3m" kind="form" label="Override start checks">
+            <interaction>a reason, who asked for it, and whether the instructions may be left unread</interaction>
+            <response>only missing skills and unread instructions can be passed over; by a supervisor, and not for
+                their own work unless the settings allow it</response>
+            <link type="designs" ref="story/RunShopFloor#adzdc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#OverrideForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#overrideStart:any"/>
+        </element>
+        <element id="ejrju" kind="form" label="Pause">
+            <interaction>a reason, and whether the timer stops</interaction>
+            <response>if the whole line stopped, the stop is reported next</response>
+            <link type="designs" ref="story/RunShopFloor#a4ii1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#PauseForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#pauseOperation:any"/>
+        </element>
+        <element id="ei0dw" kind="form" label="Complete">
+            <interaction>good, waiting for inspection, lost, scrapped and rework, with the reason; for the last
+                operation where the output goes and its lot</interaction>
+            <response>refused while required evidence is missing or the machine still runs; bringing the output in
+                needs the right to issue stock; more than allowed waits for a supervisor and the operation stays
+                open</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ab4bj"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#alshp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#CompleteForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#completeOperation:any"/>
+        </element>
+        <element id="et5uy" kind="table" label="Machine runtime">
+            <shows>the hours of the machine, apart from those of people</shows>
+            <interaction>started and stopped, or recorded afterwards from when to when</interaction>
+            <link type="designs" ref="story/RunShopFloor#anwsf"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#MachineForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#MachineIntervalForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#MachineRuntimeList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#machineRuntime:any"/>
+        </element>
+        <element id="ec9m1" kind="table" label="Material of this operation">
+            <link type="designs" ref="mr-mantle:story/MakeProducts#axy6b"/>
+            <link type="target" ref="outline/MaterialWork"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/OperationExecution.xml#OperationMaterial"/>
+        </element>
+        <element id="enk5c" kind="link" label="Report stop">
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ak9cv"/>
+            <link type="target" ref="outline/Downtime"/>
+        </element>
+    </section>
+</screen-outline>

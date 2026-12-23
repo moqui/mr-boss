@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Procedure" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What one procedure says. Only those who write procedures change it. A change of an approved one
+        makes it a draft again; work that was made from it keeps what it took over.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Steps.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Resources.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Instructions.xml"/>
+    <link type="code" file="template/MaintenanceProcedureParts.xml"/>
+    <section id="sa4nw" title="Procedure">
+        <element id="etj8d" kind="form" label="Definition">
+            <shows>what it applies to, the hours it takes, who approved it and who changed it last; and what must be
+                resolved before it can be approved</shows>
+            <interaction>corrected, or copied as a new draft</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Overview.xml#ProcessHeaderEdit"/>
+        </element>
+        <element id="e57jp" kind="table" label="Steps">
+            <interaction>steps and groups of steps, moved up and down; for each whether it is required, whether it
+                is checked off, passed or read from a gauge with its limits, whether it needs evidence or a comment, and
+                whether a supervisor may let it go; and which steps it waits for</interaction>
+            <response>steps that would wait for each other are refused</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Steps.xml#AddStepForm"/>
+            <field id="fr6qq" label="Response">
+                <link type="maps" artifact="field:mantle.work.effort.WorkEffortStepPolicy.responseKindEnumId"/>
+            </field>
+        </element>
+        <element id="e5r6p" kind="table" label="Resources and materials">
+            <interaction>the parts, the equipment and the skills it needs, with the least level and the certificate
+                that proves it</interaction>
+            <response>work made from it plans the same parts, and asks its technicians for the certificate</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Resources.xml#RequirementList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Resources.xml#AddRequirementForm"/>
+        </element>
+        <element id="ete1t" kind="table" label="Instructions">
+            <interaction>the instruction of the whole and of each step written</interaction>
+            <response>what is written is a draft until the procedure is approved again</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+        </element>
+        <element id="eo2u3" kind="link" label="Request approval, Approve">
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="target" ref="outline/ProcedureApproval"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail.xml#RequestApproval"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail.xml#ApproveProcedure"/>
+        </element>
+        <element id="eh1au" kind="link" label="Approved definition">
+            <shows>the procedure as it was approved</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail.xml#publishedPdf:any"/>
+        </element>
+    </section>
+</screen-outline>

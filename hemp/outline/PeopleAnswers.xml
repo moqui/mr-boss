@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Answers of an agent in People" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What an agent answered on a page of People, kept or sent. Nothing leaves before the user has read
+        it and sent it off.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/LogNote.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/SendMessage.xml"/>
+    <section id="sv4ow" title="Answers of an agent in People">
+        <element id="eeqda" kind="form" label="Log as note">
+            <interaction>the text corrected, and logged on an application</interaction>
+            <response>only recruiters of the employer can do so and read it; no other record of People takes such a
+                note</response>
+            <link type="designs" ref="story/StartTheDay#ay6ip"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/LogNote.xml#LogNoteForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/LogNote.xml#logNote:any"/>
+        </element>
+        <element id="erp2d" kind="form" label="Send as message">
+            <interaction>the people, a subject and the text</interaction>
+            <link type="designs" ref="story/StartTheDay#ay6ip"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/SendMessage.xml#SendMessageForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/SendMessage.xml#sendMessage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/SendMessage.xml#recipients:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     nothing), Link an order line (a buyer, equipment work), and Accept outside service (the assigned technician or a supervisor with
     Purchasing's receiving permission: accept#MaintenanceService with a file of the work as evidence; CompleteWork offers the same line).
     Prices only for a buyer or price reader. -->
+<!-- hemp: mr-boss:outline/MaintenanceMaterials -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Purchasing" default-menu-index="50">
     <parameter name="workEffortId"/>
@@ -59,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="RequestPurchase" button-text="Request a purchase" icon="sym_o_add_shopping_cart"
                                 title="Request parts or outside service for ${workEffortId}" width="640" condition="purchases.canRequest">
+                            <!-- hemp: mr-boss:outline/MaintenanceMaterials#elw4x -->
                             <form-single name="RequestPurchaseForm" transition="requestPurchase" map="requestValues">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -80,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MaintenanceMaterials#elw4x -->
                         <form-list name="PurchaseRequestLines" list="requestLines" skip-form="true" paginate="false">
                             <field name="requestId"><default-field title="Request"><display text="${requestId} · ${requestName}"/></default-field></field>
                             <field name="description"><default-field title="Line"><display/></default-field></field>
@@ -99,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AcceptService" button-text="Accept outside service" icon="sym_o_task_alt"
                                 title="Accept outside service on ${workEffortId}" width="640" condition="acceptLines.length">
+                            <!-- hemp: mr-boss:outline/MaintenanceMaterials#emhie -->
                             <form-single name="AcceptServiceForm" transition="acceptService" map="acceptValues">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -113,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                         <container-dialog id="LinkOrderLine" button-text="Link an order line" icon="sym_o_link"
                                 title="Link a purchase order line to ${workEffortId}" width="560" condition="purchases.canLink">
+                            <!-- hemp: mr-boss:outline/MaintenanceMaterials#eu5in -->
                             <form-single name="LinkOrderLineForm" transition="linkPurchase" map="{workEffortId:workEffortId}">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="orderId"><default-field title="Purchase order" required="true"><text-line size="20"/></default-field></field>
@@ -122,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MaintenanceMaterials#eu5in -->
                         <form-list name="PurchaseOrderLines" list="orderLines" skip-form="true" paginate="false">
                             <field name="orderId"><default-field title="Order line">
                                 <link url="${sharedLinks['WorkOrders/OrderDetail']}" text="${orderId}:${orderItemSeqId}" link-type="anchor"

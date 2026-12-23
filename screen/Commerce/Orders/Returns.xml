@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     Requested first: the RMA, customer, source order, requested and received quantities and settlement. A store-filtered
     view of Customer Service's returns (X7): Customer Service authorizes, Accounting settles, Commerce takes no return action.
     A row opens the shared ReturnDetail in Commerce's context. -->
+<!-- hemp: mr-boss:outline/StoreCustomers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Returns" default-menu-index="3">
     <parameter name="productStoreId"/>
@@ -48,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col"><label text="Returns" type="h5"/></container>
         </container>
+        <!-- hemp: mr-boss:outline/StoreCustomers#e1es5 -->
         <form-single name="ReturnFind" transition="." map="findValues">
             <field name="customerPartyId"><default-field><hidden/></default-field></field>
             <field name="productStoreId">
@@ -81,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StoreCustomers#e1es5 -->
                 <form-list name="ReturnList" list="returns" skip-form="true">
                     <field name="returnId">
                         <default-field title="Return">

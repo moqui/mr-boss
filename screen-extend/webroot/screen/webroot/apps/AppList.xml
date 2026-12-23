@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The IronStone apps on the App List as one suite, grouped as in plan/initial-design.md: the shared suites used from every
     app first, as tiles, then the department apps in four columns. An app of this component that no group names shows in a
     trailing More group. -->
+<!-- hemp: mr-boss:outline/SuiteAppList -->
 <screen-extend>
     <actions-extend when="append">
         <script><![CDATA[

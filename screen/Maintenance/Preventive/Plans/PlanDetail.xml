@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     confirmation. Each write is Mantle's (store#MaintenanceSchedule, generate#MaintenanceWorkOrders, reconcile#MaintenanceSchedule)
     after the record check. P19: More's Add next due to calendar (.ics of an active calendar plan's next due, Mantle's
     get#MaintenanceCalendarFile); DueMaintenance's rows take the same transition. -->
+<!-- hemp: mr-boss:outline/PreventivePlan -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Plan" default-menu-include="false">
     <parameter name="maintenanceScheduleId" required="true"/>
@@ -107,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EndPlanDialog" button-text="End plan" icon="sym_o_stop_circle" title="End ${plan.scheduleName}"
                                         width="520" condition="planDetail.canEnd">
                                     <label text="No due date is projected after the end; the plan and its history stay." type="p" style="text-caption m-muted"/>
+                                    <!-- hemp: mr-boss:outline/PreventivePlan#eo5b7 -->
                                     <form-single name="EndPlan" transition="planAction">
                                         <field name="maintenanceScheduleTermId" from="planDetail.storedTerm.maintenanceScheduleTermId"><default-field><hidden/></default-field></field>
                                         <field name="termRevision" from="planDetail.storedTerm.termRevision"><default-field><hidden/></default-field></field>

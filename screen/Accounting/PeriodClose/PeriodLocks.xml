@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Posting locks (design-accounting §12 PeriodLocks; AC-06): the organization's lock-through dates by scope. A hard lock
     never moves back and takes no exception; a soft lock takes named, expiring exceptions for a user or group, optionally
     one entry. The guard is mantle.ledger.LedgerServices.post#AcctgTrans; the writers check ACCOUNTING_ADMIN. -->
+<!-- hemp: mr-boss:outline/FiscalPeriods -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Posting locks"
         default-menu-index="2"
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/FiscalPeriods#ej3h9 mr-boss:outline/FiscalPeriods#epe3c -->
     <transition name="lock">
         <actions>
             <service-call name="mantle.ledger.CloseServices.store#Lock" in-map="context" out-map="result"/>
@@ -31,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FiscalPeriods#expv1 -->
     <transition name="exception">
         <actions>
             <service-call name="mantle.ledger.CloseServices.grant#Exception" in-map="context" out-map="result"/>
@@ -64,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="Add a posting lock"
                         disable-condition="!isAdmin"
                         disable-message="Needs accounting administration access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/FiscalPeriods#epe3c -->
                     <form-single name="PostingLock" transition="lock" map="newLock">
                         <field name="organizationPartyId">
                             <default-field title="Organization">
@@ -115,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
         <section-include name="FindRecords" location="component://mr-boss/template/AccountingParts.xml"/>
+        <!-- hemp: mr-boss:outline/FiscalPeriods#ej3h9 -->
         <form-list name="Records"
                 list="records"
                 skip-form="true"
@@ -149,6 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
                             icon="sym_o_edit"
                             title="Edit the ${scopeLabels[lockScope] || lockScope} lock"
                             condition="isAdmin">
+                        <!-- hemp: mr-boss:outline/FiscalPeriods#ej3h9 -->
                         <form-single name="EditLock" transition="lock" extends="PostingLock">
                             <field name="accountingLockId" from="accountingLockId">
                                 <default-field>
@@ -177,6 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
                             icon="sym_o_key"
                             title="An exception to the ${scopeLabels[lockScope] || lockScope} lock through ${lockThroughDateText}"
                             condition="isAdmin &amp;&amp; isHard != 'Y'">
+                        <!-- hemp: mr-boss:outline/FiscalPeriods#expv1 -->
                         <form-single name="LockException" transition="exception">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>
@@ -255,6 +262,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="Exceptions" condition="exceptions.length">
             <widgets>
                 <label text="Exceptions to soft locks" type="h6"/>
+                <!-- hemp: mr-boss:outline/FiscalPeriods#expv1 -->
                 <form-list name="LockExceptions"
                         list="exceptions"
                         skip-form="true"

@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/Routing -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Routing" default-menu-include="false">
     <parameter name="appRoot" />
     <parameter name="productId" />
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="appRoot" from="sharedMountContext.appRoot"/>
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
+    <!-- hemp: mr-boss:outline/Routing#eb8md -->
     <transition name="saveRouting">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#Routing" in-map="context" out-map="saved" />
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/Routing#e4s40 -->
     <transition name="saveOperation">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#RoutingOperation" in-map="context" />
@@ -58,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/Routing#e4s40 -->
     <transition name="saveResource">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#RoutingResource" in-map="context" />
@@ -71,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/Routing#eyuig -->
     <transition name="releaseRouting">
         <actions>
             <service-call name="ironstone.products.MethodServices.release#RoutingDraft" in-map="context" />
@@ -84,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/Routing#euhgz -->
     <transition name="saveCenter">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#WorkCenter" in-map="context" />
@@ -97,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/Routing#euhgz -->
     <transition name="saveRate">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#WorkCenterRate" in-map="context" />
@@ -110,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/Routing#eyuig -->
     <transition name="validateRouting">
         <actions>
             <service-call name="ironstone.products.MethodServices.validate#RoutingDraft" in-map="context" out-map="checked" />
@@ -125,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Manufacturing P2: draft copies of operation templates or another routing's operations, and the engineer's request
         that the approvers release the draft -->
+    <!-- hemp: mr-boss:outline/Routing#edl9r -->
     <transition name="copyOperations">
         <actions>
             <service-call name="ironstone.products.MethodServices.copy#RoutingOperations" in-map="context" />
@@ -138,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/Routing#eyuig -->
     <transition name="requestRoutingRelease">
         <actions>
             <service-call name="ironstone.products.MethodServices.request#RoutingRelease" in-map="context" out-map="requested" />
@@ -152,6 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="." />
     </transition>
+    <!-- hemp: mr-boss:outline/Routing#e4s40 -->
     <transition name="operationChoices" read-only="true">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.get#Choices" in-map="{choice:'operationSources', term:term, selected:selected, workEffortId:workEffortId}" out-map="found"/>
@@ -178,6 +189,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="ApproveRouting" condition="!!workEffortId &amp;&amp; methodAccess.approve">
                     <widgets>
                         <container-dialog id="RoutingReleaseDialog" button-text="Approve routing" type="primary" icon="sym_o_verified" title="Approve routing" width="720">
+                            <!-- hemp: mr-boss:outline/Routing#eyuig -->
                             <form-single name="RoutingRelease" transition="releaseRouting">
                                 <field name="productId" from="productId || null">
                                     <default-field>
@@ -227,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <widgets>
                         <container-dialog id="RoutingRequestDialog" button-text="Request release" type="primary" icon="sym_o_send" title="Request release of this routing" width="720">
                             <label text="The draft's checks run first. The method approvers are notified and release it on this routing." type="p"/>
+                            <!-- hemp: mr-boss:outline/Routing#eyuig -->
                             <form-single name="RoutingRequest" transition="requestRoutingRelease">
                                 <field name="productId" from="productId || null">
                                     <default-field>
@@ -260,6 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="NewRouting" condition="!workEffortId &amp;&amp; methodAccess.edit">
                     <widgets>
                         <container-dialog id="NewRoutingDialog" button-text="New routing" type="primary" icon="sym_o_add" title="New routing" width="720">
+                            <!-- hemp: mr-boss:outline/Routing#eb8md -->
                             <form-single name="NewRouting" transition="saveRouting" map="routing">
                                 <field name="productId" from="productId || null">
                                     <default-field>
@@ -317,6 +331,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <widgets>
                             <container-dialog id="CopyOperationsDialog" button-text="Copy operations" icon="sym_o_content_copy" title="Copy operations into this routing" width="720">
                                 <label text="Copies become draft operations of this routing, after its operations. The templates and the other routings stay as they are." type="p"/>
+                                <!-- hemp: mr-boss:outline/Routing#edl9r -->
                                 <form-single name="CopyOperations" transition="copyOperations">
                                     <field name="productId" from="productId || null">
                                         <default-field>
@@ -372,6 +387,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="EditRouting" condition="!!workEffortId &amp;&amp; methodAccess.edit">
                         <widgets>
                             <container-dialog id="RoutingHeaderDialog" button-text="Edit routing draft" icon="sym_o_edit" title="Routing draft" width="720">
+                                <!-- hemp: mr-boss:outline/Routing#eb8md -->
                                 <form-single name="RoutingHeader" transition="saveRouting" map="routing">
                                     <field name="productId" from="productId || null">
                                         <default-field>
@@ -425,6 +441,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section name="ResourceAdministration" condition="methodAccess.resources">
                         <widgets>
                             <container-dialog id="WorkCenterDialog" button-text="Configure work center" icon="sym_o_precision_manufacturing" title="Work center" width="720">
+                                <!-- hemp: mr-boss:outline/Routing#euhgz -->
                                 <form-single name="WorkCenter" transition="saveCenter">
                                     <field name="productId" from="productId || null">
                                         <default-field>
@@ -478,6 +495,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <section name="FinancialRate" condition="methodAccess.costWrite">
                                 <widgets>
                                     <container-dialog id="WorkCenterRateDialog" button-text="Add hourly rate" icon="sym_o_payments" title="Hourly rate" width="720">
+                                        <!-- hemp: mr-boss:outline/Routing#euhgz -->
                                         <form-single name="WorkCenterRate" transition="saveRate" map="rateSettings">
                                             <field name="productId" from="productId || null">
                                                 <default-field>
@@ -563,6 +581,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Released operations" />
                     <box-body>
+                        <!-- hemp: mr-boss:outline/Routing#ean2q -->
                         <form-list name="ReleasedRoutingOperations" list="releasedOperationRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="workEffortId">
                                 <default-field title="Operation">
@@ -642,6 +661,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="EditStandards" condition="methodAccess.edit">
                             <widgets>
                                 <container-dialog id="RoutingOperationDialog" button-text="Add operation" icon="sym_o_add" title="Operation draft" width="720">
+                                    <!-- hemp: mr-boss:outline/Routing#e4s40 -->
                                     <form-single name="RoutingOperation" transition="saveOperation" map="operationEdit">
                                         <field name="productId" from="productId || null">
                                             <default-field>
@@ -761,6 +781,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </container-dialog>
                                 <container-dialog id="RoutingResourceDialog" button-text="Add requirement" icon="sym_o_handyman" title="Resource requirement" width="720">
+                                    <!-- hemp: mr-boss:outline/Routing#e4s40 -->
                                     <form-single name="RoutingResource" transition="saveResource">
                                         <field name="productId" from="productId || null">
                                             <default-field>
@@ -835,6 +856,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                     </box-toolbar>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/Routing#e4s40 -->
                         <form-list name="DraftRoutingOperations" list="operationRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="workEffortId">
                                 <default-field title="Operation">

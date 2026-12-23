@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     ConnectionFind and ConnectionList extended here), and createConnection is taken in from it. Mail relays are Mail and
     protocols' (MailRelays). Reading needs ADMIN_CONNECTION_VIEW and starting one ADMIN_CONNECTION_MANAGE, checked by the
     services. No secret is shown or listed. -->
+<!-- hemp: mr-boss:outline/AdminConnections -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Connections" menu-image="sym_o_hub" menu-image-type="icon">
     <parameter name="text"/>
@@ -50,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="ConnectionsHeader" location="component://tools/screen/System/Integrations/Connections.xml"/>
         <section name="ConnectionSection" condition="available">
             <widgets>
+                <!-- hemp: mr-boss:outline/AdminConnections#eiqh6 -->
                 <form-single name="ConnectionFind" extends="component://tools/screen/System/Integrations/Connections.xml#ConnectionFind"
                         transition="." map="findValues">
                     <field name="organizationPartyId">
@@ -65,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </form-single>
                 <label type="p" style="m-muted" condition="!connections.length &amp;&amp; !filtered" text="No connection yet. Start one with New connection."/>
                 <label type="p" style="m-muted" condition="!connections.length &amp;&amp; filtered" text="No connection matches."/>
+                <!-- hemp: mr-boss:outline/AdminConnections#eiqh6 -->
                 <form-list name="ConnectionList" extends="component://tools/screen/System/Integrations/Connections.xml#ConnectionList"
                         list="connections" skip-form="true" paginate="true">
                     <field name="organizationText"><default-field title="Organizations"><display/></default-field></field>

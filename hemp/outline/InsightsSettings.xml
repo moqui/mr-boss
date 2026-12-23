@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Insights settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What holds for an organization can be read by every reader; what its people start with is set by
+        the administrator of Insights.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Settings/AnalyticsSettings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Settings/DataReadiness.xml"/>
+    <section id="s0j0j" title="Settings">
+        <element id="e2y7j" kind="table" label="In effect">
+            <shows>the fiscal calendar, time zone and week, who may send reports and to how many, how long things
+                are kept, and where each of these is set</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Settings/AnalyticsSettings.xml#SettingsOrganization"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Settings/AnalyticsSettings.xml#ScopeAndDelivery"/>
+        </element>
+        <element id="eszqw" kind="form" label="Defaults">
+            <interaction>the dashboard, flow map and digest people see until they choose their own, the time zone
+                and first day of the week figures are grouped by, after how long a source counts as stale, and how many
+                recipients a report may have</interaction>
+            <response>more recipients than Admin allows for all organizations are refused, and a report or alert
+                that exists already keeps the limit it was saved with until it is saved again; a default is shown only
+                to who may read it</response>
+            <link type="designs" ref="story/BuildInsights#awqyr"/>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Settings/AnalyticsSettings.xml#AnalyticsDefaults"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Settings/AnalyticsSettings.xml#storeSettings:post"/>
+        </element>
+        <element id="eoqzf" kind="table" label="Source owners">
+            <shows>for who may see the settings, the app each source comes from and who looks after it</shows>
+            <link type="designs" ref="story/BuildInsights#amxmd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Settings/AnalyticsSettings.xml#SourceOwners"/>
+        </element>
+    </section>
+    <section id="s9j7h" title="Data readiness">
+        <element id="e91or" kind="table" label="Data readiness">
+            <shows>for each source the user may read when it was last built, how far it is behind, how complete it
+                is, and whether it is ready, stale, waiting for review or failed</shows>
+            <link type="designs" ref="story/BuildInsights#amxmd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Settings/DataReadiness.xml#ReadinessFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Settings/DataReadiness.xml#SourceReadiness"/>
+        </element>
+        <element id="eoa4l" kind="form" label="Request refresh">
+            <interaction>the reason</interaction>
+            <response>offered only to who may run it for that source</response>
+            <link type="designs" ref="story/BuildInsights#amxmd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Settings/DataReadiness.xml#RefreshRequestForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Settings/DataReadiness.xml#requestRefresh:post"/>
+        </element>
+    </section>
+</screen-outline>

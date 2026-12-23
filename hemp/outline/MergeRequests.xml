@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Merge requests" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Changes waiting to be reviewed and merged, in all repositories the user may see.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/MergeRequests.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Code/Compare.xml"/>
+    <section id="szy3g" title="Merge requests">
+        <element id="e8xt3" kind="table" label="Merge requests">
+            <shows>first those that wait for the user's review; each with its checks, comments, work items and
+                whether it conflicts</shows>
+            <link type="designs" ref="framework:story/GitHosting#ai69z"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="outline/MergeRequestRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequests.xml#MergeRequestList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequests.xml#mergeRequestDetail:any"/>
+        </element>
+        <element id="egpa6" kind="form" label="Compare">
+            <shows>the commits and files in which they differ, and whether they can be merged</shows>
+            <interaction>two branches</interaction>
+            <link type="designs" ref="framework:story/GitHosting#ah6ro"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#CompareRefs"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#CompareCommits"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#CompareFiles"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Compare.xml#pickRefs:any"/>
+        </element>
+        <element id="ed1mb" kind="form" label="New merge request">
+            <interaction>title, description and who reviews it; a draft if it is not ready</interaction>
+            <response>a work item named in it is linked, and completed when it is merged if that is said</response>
+            <link type="designs" ref="framework:story/GitHosting#ah6ro"/>
+            <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#NewMergeRequest"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Compare.xml#openMergeRequest:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequests.xml#NewMergeRequestPick"/>
+        </element>
+    </section>
+</screen-outline>

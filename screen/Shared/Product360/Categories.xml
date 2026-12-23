@@ -12,7 +12,9 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductFacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Categories" default-menu-index="3">
+    <!-- hemp: mr-boss:outline/ProductFacts#e90hp -->
     <transition name="storeRow">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'category'})"/>
@@ -29,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Categories"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ProductFacts#e90hp -->
                         <form-list name="CategoriesRows" list="detail.categoryRows" skip-form="true" paginate="false">
                             <field name="productCategoryId">
                                 <header-field title="Category"/>
@@ -63,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditCategories" button-text="Edit" icon="sym_o_edit" title="Edit category membership" width="640">
+                                        <!-- hemp: mr-boss:outline/ProductFacts#e90hp -->
                                         <form-single name="EditCategories" transition="storeRow">
                                             <field name="productId">
                                                 <default-field>
@@ -111,6 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="CategoriesEditor" condition="canEdit">
                             <widgets>
                                 <container-dialog id="AddCategories" button-text="Add to category" icon="sym_o_add" title="Add the product to a category" width="640">
+                                    <!-- hemp: mr-boss:outline/ProductFacts#e90hp -->
                                     <form-single name="AddCategories" transition="storeRow">
                                         <field name="productId">
                                             <default-field>

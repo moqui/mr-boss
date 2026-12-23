@@ -24,10 +24,12 @@ along with this software (see the LICENSE.md file). If not, see
     waiting; Withdraw, while it waits, for the person or who asked; Ask to cancel approved leave, for the person (approved as a request
     is); Cancel at once with a reason, for an HR editor. Each names the revision read. Every People user's and a self-service
     employee's by the time area's grant. -->
+<!-- hemp: mr-boss:outline/LeaveRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Leave request" default-menu-include="false">
     <parameter name="leaveRequestId"/>
     <!-- a decision, withdrawal or cancellation: Mantle checks who decides, the revision and the balance again -->
+    <!-- hemp: mr-boss:outline/LeaveRequests#e4vly mr-boss:outline/LeaveRequests#ey151 -->
     <transition name="decide">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.decide#Request" out-map="decided"
@@ -106,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="ApproveDialog" button-text="Approve" icon="sym_o_check" type="primary" width="520"
                                     title="Approve ${leave.personName}'s leave" condition="found.canDecide">
                                 <label type="p" text="${leave.statusId == 'LrsCancelRequested' ? 'Approving gives back what was taken and frees the days.' : 'The days are counted again and the balance checked with the other requests waiting; the leave is then taken.'}"/>
+                                <!-- hemp: mr-boss:outline/LeaveRequests#ey151 -->
                                 <form-single name="ApproveLeave" transition="decide" map="decideValues">
                                     <field name="leaveRequestId"><default-field><hidden/></default-field></field>
                                     <field name="recordRevision"><default-field><hidden/></default-field></field>
@@ -115,6 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" width="520"
                                     title="Refuse ${leave.personName}'s leave" condition="found.canDecide">
+                                <!-- hemp: mr-boss:outline/LeaveRequests#ey151 -->
                                 <form-single name="RefuseLeave" transition="decide" map="decideValues">
                                     <field name="leaveRequestId"><default-field><hidden/></default-field></field>
                                     <field name="recordRevision"><default-field><hidden/></default-field></field>
@@ -125,6 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="WithdrawDialog" button-text="Withdraw" icon="sym_o_undo" width="480"
                                     title="Withdraw this request" condition="found.canWithdraw">
+                                <!-- hemp: mr-boss:outline/LeaveRequests#e4vly -->
                                 <form-single name="WithdrawLeave" transition="decide" map="revisionValues">
                                     <field name="leaveRequestId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -135,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="AskCancelDialog" button-text="Ask to cancel" icon="sym_o_event_available" width="480"
                                     title="Ask to cancel this leave" condition="found.canAskCancel">
                                 <label type="p" text="Your approver decides the cancellation; the days are given back once it is approved."/>
+                                <!-- hemp: mr-boss:outline/LeaveRequests#e4vly -->
                                 <form-single name="AskCancelLeave" transition="decide" map="revisionValues">
                                     <field name="leaveRequestId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -145,6 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="CancelDialog" button-text="Cancel leave" icon="sym_o_event_busy" width="520"
                                     title="Cancel this leave" condition="found.canCancel">
                                 <label type="p" text="Cancelled at once: what was taken is given back and the days are freed. The person is told."/>
+                                <!-- hemp: mr-boss:outline/LeaveRequests#e4vly -->
                                 <form-single name="CancelLeave" transition="decide" map="revisionValues">
                                     <field name="leaveRequestId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -173,11 +180,13 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Request and balance"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/LeaveRequests#er9gc -->
                         <form-list name="BalanceStatement" list="statementRows" skip-form="true" paginate="false">
                             <field name="term"><default-field title=""><display/></default-field></field>
                             <field name="value" align="right"><default-field title=""><display/></default-field></field>
                         </form-list>
                         <label type="p" style="text-caption m-muted" condition="leave.policyName" text="Under ${leave.policyName}."/>
+                        <!-- hemp: mr-boss:outline/LeaveRequests#er9gc -->
                         <form-list name="RequestDays" list="dayRows" skip-form="true" paginate="false">
                             <field name="day"><default-field title="Day"><display/></default-field></field>
                             <field name="weekdayText"><default-field title=""><display/></default-field></field>
@@ -192,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                         <section name="BlockedDaysSection" condition="blockRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/LeaveRequests#er9gc -->
                                 <form-list name="BlockedDays" list="blockRows" skip-form="true" paginate="false">
                                     <field name="fromDay"><default-field title="Blocked from"><display/></default-field></field>
                                     <field name="thruDay"><default-field title="Through"><display/></default-field></field>
@@ -212,6 +222,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Reason"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/LeaveRequests#er9gc -->
                                 <form-single name="RequestReason" map="reasonValues">
                                     <field name="reason" ai-opt-out="true">
                                         <default-field title="Reason"><display text="${leave.reason || 'No reason given'}"/></default-field>
@@ -228,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="q-px-md q-pt-sm" text="${approval.waitingText}" condition="approval?.waitingText"/>
                         <section name="ApprovalStepsSection" condition="stepRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/LeaveRequests#er9gc -->
                                 <form-list name="ApprovalSteps" list="stepRows" skip-form="true" paginate="false">
                                     <field name="stepText"><default-field title="Step"><display/></default-field></field>
                                     <field name="explanation"><default-field title="Who decides"><display/></default-field></field>
@@ -241,6 +253,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="ApprovalDecisionsSection" condition="decisionRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/LeaveRequests#er9gc -->
                                 <form-list name="ApprovalDecisions" list="decisionRows" skip-form="true" paginate="false">
                                     <field name="decisionText"><default-field title="Decision"><display/></default-field></field>
                                     <field name="decidedByName"><default-field title="By"><display/></default-field></field>

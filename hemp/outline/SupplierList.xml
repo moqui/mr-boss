@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Suppliers" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The suppliers of an organization, and those shared by several.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Suppliers.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml"/>
+    <section id="s8614" title="Suppliers">
+        <element id="es6lq" kind="table" label="Suppliers">
+            <shows>each supplier with its buyer, category, approval, block and currency; those that wait for
+                approval or are blocked in lists of their own</shows>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8"/>
+            <link type="target" ref="outline/SupplierRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#SupplierList"/>
+        </element>
+        <element id="eex24" kind="form" label="New supplier, New individual supplier">
+            <interaction>name, number, mail address and phone</interaction>
+            <response>where the organization approves its suppliers, the new one waits for that</response>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#anxl8"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#CreateSupplierOrganization"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#CreateSupplierPerson"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#createSupplier:any"/>
+        </element>
+        <element id="esfnv" kind="table" label="Is it one of these suppliers?">
+            <shows>suppliers that may be the same one, before a new record is made</shows>
+            <interaction>one of them opened, or the new one created anyway</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#DuplicateList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#CreateAnyway"/>
+        </element>
+        <element id="epoby" kind="form" label="Assign buyer, Set category">
+            <interaction>suppliers selected, and a buyer from a date or a category given to all</interaction>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#ahih2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#BulkBuyer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#BulkCategory"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Suppliers/SupplierList.xml#bulkChange:any"/>
+        </element>
+        <element id="ef22g" kind="link" label="Supplier prices, Explain price">
+            <link type="designs" ref="mr-mantle:story/PriceProducts#aadn0"/>
+            <link type="designs" ref="mr-mantle:story/PriceProducts#anv1u"/>
+            <link type="target" ref="outline/SupplierPrices"/>
+        </element>
+    </section>
+</screen-outline>

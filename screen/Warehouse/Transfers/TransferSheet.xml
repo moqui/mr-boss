@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     and boxes to sign at the origin and the destination; a subcontract dispatch adds its custodian, production work and
     service order item. Printed from TransferShipmentDetail as html-print
     (/apps/Warehouse/Transfers/TransferSheet?renderMode=html-print&amp;shipmentId=); printing posts nothing. No cost. -->
+<!-- hemp: mr-boss:outline/StockTransfers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Transfer sheet" default-menu-include="false">
     <parameter name="shipmentId" required="true"/>
@@ -41,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Held by ${sheet.transfer.custodianName} · run ${sheet.transfer.runText} · service order item
                         ${sheet.transfer.serviceText}" type="p" condition="sheet.transfer.subcontract"/>
                 <label text="Reference: ${sheet.transfer.reference}" type="p" condition="sheet.transfer.reference"/>
+                <!-- hemp: mr-boss:outline/StockTransfers#e9k4e -->
                 <form-list name="SheetLines" list="sheet.lineRows" skip-form="true" paginate="false">
                     <field name="productName"><default-field title="Product"><display/></default-field></field>
                     <field name="quantity" align="right">
@@ -58,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="checked"><default-field title="Checked"><display text="[  ]"/></default-field></field>
                 </form-list>
                 <label text="Stock sent" type="h6" condition="sheet.issueRows.length"/>
+                <!-- hemp: mr-boss:outline/StockTransfers#e9k4e -->
                 <form-list name="SheetIssues" list="sheet.issueRows" skip-form="true" paginate="false">
                     <field name="assetId"><default-field title="Stock"><display/></default-field></field>
                     <field name="productName"><default-field title="Product"><display/></default-field></field>

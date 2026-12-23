@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     Retry (retry#LifecycleStep, named confirmation) and each resource waiting for a new owner with TransferOwnership
     (ironstone.admin.LifecycleServices.transfer#OwnedResource: a staff identity of the user's organizations who can sign in, the
     owner's service checking whether they may own it). A failed step never undoes the others: the access revoked stays revoked. -->
+<!-- hemp: mr-boss:outline/StaffLeaving -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Lifecycle operation" default-menu-include="false">
     <parameter name="operationId" required="true"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffLeaving#ezm7i -->
     <transition name="retryStep">
         <actions>
             <service-call name="mantle.party.IdentityServices.retry#LifecycleStep" out-map="retried"
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="operationId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffLeaving#eu0kf -->
     <transition name="transferOwnership">
         <actions>
             <service-call name="ironstone.admin.LifecycleServices.transfer#OwnedResource" out-map="moved"
@@ -99,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Request"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/StaffLeaving#eh1mz -->
                         <form-single name="LifecycleSummary" map="summary">
                             <field name="userName">
                                 <default-field title="Account">
@@ -121,6 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label type="p" style="q-px-md q-pt-md text-caption m-muted"
                                 text="Each step stands on its own: one that failed leaves the others, and the access revoked, in place. Retry it, or hand a waiting resource to a new owner."/>
+                        <!-- hemp: mr-boss:outline/StaffLeaving#ezm7i -->
                         <form-list name="LifecycleSteps" list="steps" skip-form="true" paginate="false">
                             <field name="ownerText"><default-field title="Owner"><display/></default-field></field>
                             <field name="stepText"><default-field title="Step"><display/></default-field></field>
@@ -136,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="TransferOwnership_${stepSeqId}" button-text="Transfer" icon="sym_o_move_up" width="560"
                                             title="New owner of ${stepText}" condition="canTransfer">
                                         <label type="p" text="${operation.userName} no longer works here. Choose who takes this over: someone of your organizations who can sign in. ${ownerText} checks that they may own it."/>
+                                        <!-- hemp: mr-boss:outline/StaffLeaving#eu0kf -->
                                         <form-single name="TransferOwnership" transition="transferOwnership"
                                                 map="{operationId:operationId, stepSeqId:stepSeqId}">
                                             <field name="operationId"><default-field><hidden/></default-field></field>

@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     yet sent (send#Dunning, once under the form's operation key); a notice that fails keeps its reason and sending again
     sends only it. A notice left sending (its email's outcome unknown) is settled as sent or failed with a note
     (resolve#DunningNotice). Dunning runs are the only scheduled reminders: Mantle's past-due email job stays paused. -->
+<!-- hemp: mr-boss:outline/PaymentReminders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Dunning"
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PaymentReminders#edawm -->
     <transition name="previewDunning">
         <actions>
             <service-call name="mantle.account.CollectionServices.preview#Dunning" in-map="context" out-map="previewed"/>
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentReminders#e7d7m -->
     <transition name="sendDunning">
         <actions>
             <service-call name="mantle.account.CollectionServices.send#Dunning" in-map="context" out-map="sent"/>
@@ -57,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PaymentReminders#e82zk -->
     <transition name="resolveNotice">
         <actions>
             <service-call name="mantle.account.CollectionServices.resolve#DunningNotice" in-map="context" out-map="resolved"/>
@@ -106,6 +110,7 @@ along with this software (see the LICENSE.md file). If not, see
                             condition="hasLevels"
                             disable-condition="!dunningCapabilities.canSend"
                             disable-message="Needs accounts receivable access, which an administrator can grant.">
+                        <!-- hemp: mr-boss:outline/PaymentReminders#edawm -->
                         <form-single name="NewDunningRunForm" transition="previewDunning">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>
@@ -157,6 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="runDetail.canSend &amp;&amp; waitingCount &gt; 0">
                                     <label type="p" text="Send the ${waitingCount} reminders not yet sent? A reminder that
                                         fails keeps its reason; sending again sends only those."/>
+                                    <!-- hemp: mr-boss:outline/PaymentReminders#e7d7m -->
                                     <form-single name="SendDunningForm" transition="sendDunning">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field>
@@ -182,6 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                             </box-toolbar>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/PaymentReminders#eirgk -->
                                 <form-list name="DunningNotices" list="notices" skip-form="true" paginate="false">
                                     <field name="customerName">
                                         <default-field title="Customer">
@@ -297,6 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Left out · ${leftOut.length}"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/PaymentReminders#ebu9p -->
                                         <form-list name="DunningLeftOutList" list="leftOut" skip-form="true" paginate="false">
                                             <field name="customerName">
                                                 <default-field title="Customer">
@@ -338,6 +346,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Reminder runs"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PaymentReminders#e0k5c -->
                         <form-list name="DunningRunList" list="runs" skip-form="true" paginate="true">
                             <field name="dunningRunId">
                                 <default-field title="Run">

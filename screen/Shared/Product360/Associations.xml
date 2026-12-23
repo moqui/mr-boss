@@ -12,7 +12,9 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/ProductFacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Associations" default-menu-index="7">
+    <!-- hemp: mr-boss:outline/ProductFacts#e8dih -->
     <transition name="storeRow">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'association'})"/>
@@ -22,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductFacts#e8dih -->
     <transition name="updateAssociation">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{operation:'update',kind:'association'})"/>
@@ -38,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Associations"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ProductFacts#e8dih -->
                         <form-list name="AssociationsRows" list="detail.associationRows" skip-form="true" paginate="false">
                             <field name="toProductId">
                                 <header-field title="Substitute product"/>
@@ -78,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="rowActions">
                                 <default-field title="">
                                     <container-dialog condition="canEdit" id="EditAssociations" button-text="Edit" icon="sym_o_edit" title="Edit substitute" width="640">
+                                        <!-- hemp: mr-boss:outline/ProductFacts#e8dih -->
                                         <form-single name="EditAssociations" transition="updateAssociation">
                                             <field name="productId">
                                                 <default-field>
@@ -132,6 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <section name="AssociationsEditor" condition="canEdit">
                             <widgets>
                                 <container-dialog id="AddAssociations" button-text="Add substitute" icon="sym_o_add" title="Add a substitute" width="640">
+                                    <!-- hemp: mr-boss:outline/ProductFacts#e8dih -->
                                     <form-single name="AddAssociations" transition="storeRow">
                                         <field name="productId">
                                             <default-field>
@@ -185,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Incoming substitutes"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/ProductFacts#e8dih -->
                                 <form-list name="Incoming" list="detail.incomingRows" skip-form="true" paginate="false">
                                     <field name="productId">
                                         <header-field title="Source product"/>

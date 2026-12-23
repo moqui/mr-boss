@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     each included by name: startRevision (mantle.order.OrderServices.start#PurchaseRevision), recordAcknowledgement and
     linePromise (record#Acknowledgement) and sendReminders (send#PurchaseReminder, a result per order). Each checks the
     order with AccessServices.check#Record first; the Mantle service checks its permission and the organization again. -->
+<!-- hemp: mr-boss:outline/Acknowledgements mr-boss:outline/PurchaseOrderChange -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="startRevision">

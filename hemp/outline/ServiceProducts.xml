@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Availability" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Whether a product can be had, as Customer Service may tell it: without costs or what suppliers
+        charge, and only for warehouses that serve customers.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Availability.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Availability/Products.xml"/>
+    <link type="code" file="template/CustomerServiceAvailability.xml"/>
+    <section id="sdgpq" title="Availability">
+        <element id="e5wgq" kind="form" label="Product availability">
+            <interaction>a product by number, name or code</interaction>
+            <link type="designs" ref="story/AnswerCustomers#ae1v9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Availability/Products.xml#ServiceProductFind"/>
+        </element>
+        <element id="emgjo" kind="link" label="Availability">
+            <shows>what is in stock and what is expected; if that is not known it says so, and is never a zero</shows>
+            <link type="designs" ref="story/AnswerCustomers#ae1v9"/>
+            <link type="target" ref="outline/ProductStock"/>
+        </element>
+        <element id="e75f4" kind="link" label="Product record, Explain price">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/AnswerCustomers#ae1v9"/>
+            <link type="target" ref="outline/ProductRecord"/>
+        </element>
+        <element id="ep25x" kind="form" label="Stock at a past date">
+            <link type="designs" ref="story/AnswerCustomers#ae1v9"/>
+            <link type="target" ref="outline/StockAtDate"/>
+        </element>
+    </section>
+</screen-outline>

@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     output of the same products, the loss rate and, with financial read only, the loss's cost (LossRows); the totals
     per unit, the cost per currency and the trend by week. The export holds the parameters and columns, the cost only
     for a financial reader. Every Manufacturing reader reads it. -->
+<!-- hemp: mr-boss:outline/ProductionReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Loss" default-menu-index="5">
     <parameter name="organizationPartyId"/>
@@ -69,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p" style="text-caption m-muted q-mb-none"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/ProductionReports#ejg8v -->
         <form-single name="LossFind" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization" tooltip="Every organization of yours when empty">
@@ -151,6 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No output or loss in this period." type="p" style="q-pa-md m-muted"
                                 condition="!totalRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#ejg8v -->
                         <form-list name="LossTotals" list="totalRows" skip-form="true" paginate="false">
                             <field name="unitText">
                                 <default-field title="Unit">
@@ -211,6 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="!lossRows.length"/>
                         <section name="LossRowsMoney" condition="financialRead">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ProductionReports#ejg8v -->
                                 <form-list name="LossRows" list="lossRows" skip-form="true" paginate="true"
                                         select-columns="true" show-csv-button="true" show-xlsx-button="true">
                                     <field name="productName">
@@ -273,6 +277,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section>
                         <section name="LossRowsQuantities" condition="!financialRead">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/ProductionReports#ejg8v -->
                                 <form-list name="LossRowsQuantities" list="lossRows" skip-form="true" paginate="true"
                                         select-columns="true" show-csv-button="true" show-xlsx-button="true">
                                     <field name="productName">
@@ -339,6 +344,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No loss cost in this period." type="p" style="q-pa-md m-muted"
                                 condition="!costTotals.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#ejg8v -->
                         <form-list name="LossCostTotals" list="costTotals" skip-form="true" paginate="false">
                             <field name="currencyUomId">
                                 <default-field title="Currency">
@@ -370,6 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No output or loss in this period." type="p" style="q-pa-md m-muted"
                                 condition="!trendRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#ejg8v -->
                         <form-list name="LossTrend" list="trendRows" skip-form="true" paginate="false">
                             <field name="weekText">
                                 <default-field title="Week of">

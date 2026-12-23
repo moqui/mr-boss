@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     submitted) and More (Edit a planned count, Submit, the count sheets, Cancel); CountProgress, its lines with their counted
     state and result, the expected quantity only where Mantle gives it (never to a counter of a blind count); and
     PostedAdjustments, what the count posted. The writes are template/WarehouseCountParts.xml's transitions. -->
+<!-- hemp: mr-boss:outline/StockCounts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Count" default-menu-include="false">
     <parameter name="physicalInventoryId" required="true"/>
@@ -71,6 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <button-menu text="More" icon="more_horiz">
                         <container-dialog id="EditCountDialog" condition="actions.canEdit" button-text="Edit count"
                                 title="Edit count ${physicalInventoryId}" width="760">
+                            <!-- hemp: mr-boss:outline/StockCounts#er1di -->
                             <form-single name="EditCount" transition="updateCount" map="editParams">
                                 <field name="physicalInventoryId">
                                     <default-field>
@@ -211,6 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="This count has no lines yet: they are made when it starts, from its scope." type="p"
                                 style="q-pa-sm" condition="!lines.length"/>
+                        <!-- hemp: mr-boss:outline/StockCounts#ejak1 -->
                         <form-list name="CountProgress" list="lines" skip-form="true">
                             <field name="locationSeqId">
                                 <default-field title="Location">
@@ -270,6 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Posted adjustments"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/StockCounts#eufr7 -->
                                 <form-list name="PostedAdjustments" list="postedRows" skip-form="true" paginate="false">
                                     <field name="physicalInventoryCountId">
                                         <default-field title="Line">

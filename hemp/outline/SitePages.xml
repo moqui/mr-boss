@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Pages" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The pages of the sites: a store's own and its policies in Commerce, landing pages in
+        Marketing.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Pages.xml"/>
+    <section id="sl6rr" title="Pages">
+        <element id="ee894" kind="table" label="Pages">
+            <shows>each page with its site, address, language and policy, and which version is published, from when
+                until when</shows>
+            <interaction>found by site, title, language, policy or whether it is published</interaction>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
+            <link type="target" ref="outline/SitePageRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Pages.xml#PageFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Pages.xml#PageList"/>
+        </element>
+        <element id="ehlo6" kind="form" label="New page">
+            <interaction>site, title, address and language</interaction>
+            <response>a page nobody outside sees yet</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Pages.xml#NewPageForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Pages.xml#createPage:any"/>
+        </element>
+    </section>
+</screen-outline>

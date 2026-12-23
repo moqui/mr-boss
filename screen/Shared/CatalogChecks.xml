@@ -12,6 +12,7 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/CatalogChecks -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Catalog checks" default-menu-include="false">
     <parameter name="severity"/>
     <parameter name="appRoot"/>
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-header title="Catalog checks"/>
             <box-body>
                 <label text="Readiness issues include evidence and a suggested correction. Each record is checked independently." type="p"/>
+                <!-- hemp: mr-boss:outline/CatalogChecks#e5491 -->
                 <form-single name="CheckSelection" transition="." map="checkForm">
                     <field name="runChecks">
                         <default-field title="">
@@ -97,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Issues"/>
                     <box-body-nopad>
                         <label text="${checkedCount} products checked · ${issueCount} issues · ${incompleteCount} incomplete products" type="p" style="q-px-md q-pt-sm m-muted"/>
+                        <!-- hemp: mr-boss:outline/CatalogChecks#egcch -->
                         <form-list name="CatalogIssues" list="issueRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="productId">
                                 <default-field title="Product">

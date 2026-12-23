@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     template values as submitted with the form as it was at their time (labels and option texts then), each marked
     customer-visible or internal (mantle.request.SupportCaseServices.get#CaseTemplateValues; CaseDetail checked the case
     first). -->
+<!-- hemp: mr-boss:outline/CaseWork -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

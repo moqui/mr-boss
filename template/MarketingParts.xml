@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     - choices: the app's drop-downs (ironstone.marketing.ContextServices.get#Choices: organizations; P2 campaigns, people, currencies,
       lists and segments; later phases add theirs),
       after the root's Marketing check. -->
+<!-- hemp: mr-boss:outline/MarketingQuickCreate -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="choices" read-only="true">

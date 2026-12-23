@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     create#PurchaseOrder, for a buyer; it opens the draft in OrderDetail); and the selected orders' ApprovePurchaseOrders (a
     purchase approver's decide#PurchaseApproval) and ClosePurchaseOrders (a buyer's close#PurchaseRemainders with a reason),
     each with a result per order (bulk#PurchaseOrderActions). -->
+<!-- hemp: mr-boss:outline/PurchaseOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Purchase orders" default-menu-index="1">
     <parameter name="view"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- P13: CreatePurchaseOrder's agreement release (template/PurchasingAgreementRelease.xml) -->
     <transition-include name="releaseAgreement" location="component://mr-boss/template/PurchasingAgreementRelease.xml"/>
+    <!-- hemp: mr-boss:outline/PurchaseOrders#e280c -->
     <transition name="createOrder">
         <actions>
             <service-call name="mantle.order.PurchaseServices.create#PurchaseOrder" out-map="created"
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the selected orders (selectedIds) and the action, a result per order -->
+    <!-- hemp: mr-boss:outline/PurchaseOrders#e7paz -->
     <transition name="bulkAction">
         <actions>
             <service-call name="ironstone.purchasing.OrderServices.bulk#PurchaseOrderActions" out-map="bulkOut"
@@ -96,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row items-center q-gutter-xs">
                 <container-dialog id="NewPurchaseOrderDialog" button-text="New purchase order" type="primary" icon="sym_o_add"
                         title="New purchase order" width="720" condition="can.buy">
+                    <!-- hemp: mr-boss:outline/PurchaseOrders#e280c -->
                     <form-single name="CreatePurchaseOrder" transition="createOrder" map="newOrder">
                         <field name="organizationPartyId">
                             <default-field title="Buying organization">
@@ -160,12 +164,14 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/PurchaseOrders#e9eiz -->
                 <form-list name="PurchaseOrderList" list="orderRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true" show-csv-button="true">
                     <row-selection id-field="orderId" parameter="selectedIds" list-mode="true" condition="canBulkApprove || can.buy">
                         <action>
                             <dialog button-text="Approve" button-icon="sym_o_approval"
                                     title="Approve the selected purchase orders"/>
+                            <!-- hemp: mr-boss:outline/PurchaseOrders#e7paz -->
                             <form-single name="BulkApprove" transition="bulkAction">
                                 <field name="action" from="'approve'"><default-field><hidden/></default-field></field>
                                 <!-- the revision of each order shown, so an order changed since is refused naming its
@@ -187,6 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <action>
                             <dialog button-text="Close remainder" button-icon="sym_o_block"
                                     title="Close what is left of the selected purchase orders"/>
+                            <!-- hemp: mr-boss:outline/PurchaseOrders#e7paz -->
                             <form-single name="BulkClose" transition="bulkAction">
                                 <field name="action" from="'close'"><default-field><hidden/></default-field></field>
                                 <field name="reason">

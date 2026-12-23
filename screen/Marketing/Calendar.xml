@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     "Campaign calendar" projected CalDAV collection on phones (CalendarProjection MarketingCampaigns, read only). The terminal: an agenda
     of the next four weeks (CalendarTui). Every Marketing reader's; the calendar shortcut of design §1.2 (Home's Calendar and the key
     g k), hidden from the menu. -->
+<!-- hemp: mr-boss:outline/CampaignCalendar -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Calendar" default-menu-include="false" menu-image="sym_o_calendar_month" menu-image-type="icon"
         render-modes="vue,qvue,tui,html,qvt" server-static="vue,qvue">
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="view"/>
     <parameter name="date"/>
 
+    <!-- hemp: mr-boss:outline/CampaignCalendar#e7ugp -->
     <transition name="calendarSetup" method="get" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.CalendarServices.get#CalendarSetup').call() || {}
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the campaign schedule as Calendar.qvue takes events: an event movable by who may change it, every other item read only with
         its record's link -->
+    <!-- hemp: mr-boss:outline/CampaignCalendar#e7ugp -->
     <transition name="calendarEvents" method="get" read-only="true">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
@@ -51,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CampaignCalendar#e7ugp -->
     <transition name="eventSummary" method="get" read-only="true">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
@@ -61,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a drag: only an event of the campaign calendar (check#CalendarEvent), as Commons Calendar moves it; a send or any other item is
         refused -->
+    <!-- hemp: mr-boss:outline/CampaignCalendar#ekgqe -->
     <transition name="moveEvent">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')
@@ -70,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CampaignCalendar#ebg3j -->
     <transition name="cancelEvent">
         <actions><script><![CDATA[
             const id = workEffortId || ''
@@ -84,6 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CampaignCalendar#ebg3j -->
     <transition name="respond">
         <actions><script><![CDATA[
             const places = ec.resource.script('component://mr-boss/service/ironstone/commons/CalendarPlaces.js')

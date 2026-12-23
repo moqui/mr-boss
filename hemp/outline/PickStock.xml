@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Pick" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The lines of a picklist or of one shipment, in the order of the locations; at the desk or with a
+        handheld. For people who may pick.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Picking/Pick.xml"/>
+    <link type="code" file="template/WarehousePickParts.xml"/>
+    <section id="s4166" title="Pick">
+        <element id="et0nr" kind="form" label="Shipment">
+            <interaction>on a handheld, the shipment scanned</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#ScanWork"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Picking/Pick.xml#selectWork:any"/>
+        </element>
+        <element id="evhdm" kind="form" label="Pick">
+            <shows>the next product with its location, quantity, lot and bin</shows>
+            <interaction>the location and the product scanned, the quantity confirmed</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#PickScan"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Picking/Pick.xml#pickCurrent:any"/>
+        </element>
+        <element id="ermr4" kind="form" label="Short">
+            <interaction>how much is missing, why, and whether it is to be counted again</interaction>
+            <response>the quantity on record does not change; the pick supervisors are told, and the recount is
+                due</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#auuaf"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#ShortPick"/>
+            <field id="fjsxn" label="Missing quantity">
+                <link type="maps" artifact="field:mantle.shipment.ShipmentPickException.quantityShort"/>
+            </field>
+        </element>
+        <element id="ewr9x" kind="table" label="Put back">
+            <shows>what was picked and is not needed any more</shows>
+            <interaction>put back where it came from, or at another location</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#annca"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#PutBackLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#PutBackLine"/>
+        </element>
+        <element id="eir11" kind="form" label="Finish">
+            <interaction>what was not picked is left for a later shipment</interaction>
+            <response>refused while something is open and not left for later, and when nothing was picked at
+                all</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apzzc"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#FinishPick"/>
+        </element>
+        <element id="e1gti" kind="table" label="Lines">
+            <shows>every line with what is to pick, picked and short</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#PickLines"/>
+        </element>
+    </section>
+</screen-outline>

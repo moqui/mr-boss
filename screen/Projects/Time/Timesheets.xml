@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     decisions on the selected rows (TimesheetBulk: Approve, Return with a reason; RemindMissing: Remind), each on its own. The
     tray's Approvals group decides the same weeks through the TimesheetApproval topic (design §8 Context passed). Mounted under People
     too (People/Time/Timesheets, impl-people P10): the rows' links follow the mount (appRoot). -->
+<!-- hemp: mr-boss:outline/Timesheets -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Timesheets" default-menu-index="2" menu-image="sym_o_assignment" menu-image-type="icon">
 
@@ -30,8 +31,10 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="weekDate"/>
     <parameter name="pageIndex"/>
 
+    <!-- hemp: mr-boss:outline/Timesheets#eacpm -->
     <transition name="timesheetDetail"><default-response url="../TimesheetDetail"/></transition>
     <!-- the bulk decisions: selectedIds (a comma list of timesheets, or P:partyId of a missing week), the action and a reason -->
+    <!-- hemp: mr-boss:outline/Timesheets#eacpm mr-boss:outline/Timesheets#ek06q -->
     <transition name="bulkAction">
         <actions>
             <service-call name="ironstone.projects.TimeServices.bulk#Timesheets" out-map="bulkOut" in-map="{action:bulk, selectedIds:(selectedIds || ''), reason:(reason || null),
@@ -107,9 +110,10 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box><box-header title="${listLabel} · ${timesheetRowsCount}${timesheetsCapped ? '+' : ''}"/><box-body-nopad>
             <label text="Only the newest ${sheetLimit} timesheets are read; narrow the find by person or week to see the rest." type="p"
                     style="text-warning q-pa-sm q-mb-none" condition="timesheetsCapped"/>
+            <!-- hemp: mr-boss:outline/Timesheets#eacpm -->
             <form-list name="TimesheetList" list="timesheetRows" skip-form="true" paginate="true" header-dialog="true" select-columns="true" show-csv-button="true">
                 <row-selection id-field="rowKey" parameter="selectedIds" list-mode="true">
-                    <action><form-single name="BulkApprove" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/Timesheets#eacpm --><form-single name="BulkApprove" transition="bulkAction">
                         <field name="bulk" from="'approve'"><default-field><hidden/></default-field></field>
                         <field name="list"><default-field><hidden/></default-field></field>
                         <field name="partyId"><default-field><hidden/></default-field></field>
@@ -117,6 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="submitButton"><default-field title="Approve"><submit icon="sym_o_task_alt"/></default-field></field>
                     </form-single></action>
                     <action><dialog button-text="Return" button-icon="sym_o_undo" title="Return the selected weeks"/>
+                        <!-- hemp: mr-boss:outline/Timesheets#eacpm -->
                         <form-single name="BulkReturn" transition="bulkAction">
                             <field name="bulk" from="'return'"><default-field><hidden/></default-field></field>
                             <field name="list"><default-field><hidden/></default-field></field>
@@ -125,7 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="reason"><default-field title="What to change"><text-area rows="3" cols="50"/></default-field></field>
                             <field name="submitButton"><default-field title="Return them"><submit/></default-field></field>
                         </form-single></action>
-                    <action><form-single name="BulkRemind" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/Timesheets#ek06q --><form-single name="BulkRemind" transition="bulkAction">
                         <field name="bulk" from="'remind'"><default-field><hidden/></default-field></field>
                         <field name="list"><default-field><hidden/></default-field></field>
                         <field name="partyId"><default-field><hidden/></default-field></field>

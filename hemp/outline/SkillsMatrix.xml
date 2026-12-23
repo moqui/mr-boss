@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Skills and qualifications" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Who can do what, and what proves it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Development.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Development/SkillsMatrix.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Development/SkillsMatrixTui.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Development/Qualifications.xml"/>
+    <section id="s7bia" title="Skills">
+        <element id="em833" kind="table" label="Skills matrix">
+            <shows>people by skill, with the level each has and whether it is what their job class needs; what
+                someone says of themselves is marked and does not count for it</shows>
+            <response>for human resources, those who look after training, and managers for their reports</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#apqex"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#aozo9"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/SkillsMatrix.xml#matrix:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/SkillsMatrixTui.xml#SkillsTuiFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/SkillsMatrixTui.xml#SkillsTuiRows"/>
+        </element>
+        <element id="e5ubb" kind="form" label="Evaluate">
+            <interaction>the level, the day and what it rests on</interaction>
+            <response>by who looks after training, or the manager; a level one gives oneself never counts as an
+                evaluation</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#aozo9"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/SkillsMatrix.xml#evaluateSkill:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/SkillsMatrixTui.xml#SkillsTuiEvaluate"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/SkillsMatrixTui.xml#evaluateSkill:any"/>
+        </element>
+        <element id="ef1im" kind="form" label="Find available">
+            <shows>who has the skill and is free, and the projects they are on</shows>
+            <interaction>a skill, some days and how many hours a week</interaction>
+            <link type="designs" ref="story/HelpYourself#aicf8"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/SkillsMatrix.xml#findAvailable:get"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/SkillsMatrixTui.xml#SkillsTuiAvailable"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/SkillsMatrixTui.xml#SkillsTuiAvailableList"/>
+        </element>
+    </section>
+    <section id="sig2w" title="Qualifications">
+        <element id="e0b2w" kind="table" label="Qualifications">
+            <shows>certificates, licences, degrees and documents, with when each ends and whether it was checked</shows>
+            <response>the number of an identity document or a work permit is read only by the person and human
+                resources; a manager sees only whether what was checked is valid</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#apqex"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#FindQualifications"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#QualificationList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#AddQualification"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#ChangeQualification"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Qualifications.xml#storeQualification:any"/>
+        </element>
+        <element id="e8tme" kind="button" label="Verify, Reject, Revoke">
+            <response>human resources check it, or who looks after training if it is no identity document or work
+                permit; never one's own</response>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#ahiv9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#RejectQualification"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#RevokeQualification"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Qualifications.xml#verifyQualification:any"/>
+        </element>
+        <element id="em29y" kind="form" label="Renew">
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#axvn9"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Development/Qualifications.xml#RenewQualification"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Development/Qualifications.xml#storeQualification:any"/>
+        </element>
+        <element id="e43ej" kind="link" label="Files">
+            <shows>for the person and human resources only</shows>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

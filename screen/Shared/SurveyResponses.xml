@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     the responses (publication, date, respondent as the service names them, how they came, score), each opening ResponseDetail; only
     responses submitted to the app's publications, never a case's. impl-marketing P23 (design-marketing §18, the survey results): the
     choices and the responses each download as CSV, the same rows and columns as shown (the respondent as the service names them). The case branch is unchanged. -->
+<!-- hemp: mr-boss:outline/SurveyResponses -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Survey responses">
     <parameter name="formId"/>
@@ -37,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="statusId"/>
     <parameter name="publicationId"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/SurveyResponses#evyne -->
     <transition name="findResponses">
         <default-response url="."><parameter name="formId"/><parameter name="periodId"/><parameter name="requestCategoryId"/>
             <parameter name="teamPartyId"/><parameter name="customerPartyId"/><parameter name="score"/>
@@ -93,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Responses" type="h5"/>
                 <container-box>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/SurveyResponses#evyne -->
                         <form-single name="ResponseFind" transition="findResponses" map="publicationFindValues">
                             <field name="formId">
                                 <default-field title="Survey or form">
@@ -116,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Counts"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/SurveyResponses#evyne -->
                                         <form-list name="ResponseCounts" list="publicationStatLines" skip-form="true" paginate="false" skip-header="true">
                                             <field name="label"><default-field title=""><display/></default-field></field>
                                             <field name="value"><default-field title=""><display/></default-field></field>
@@ -130,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Choices"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/SurveyResponses#evyne -->
                                         <form-list name="ResponseChoices" list="questionRows" skip-form="true" paginate="false" show-csv-button="true">
                                             <field name="question"><default-field title="Question"><display/></default-field></field>
                                             <field name="answer"><default-field title="Answer"><display/></default-field></field>
@@ -144,6 +149,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Responses"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SurveyResponses#eckhk -->
                                 <form-list name="PublicationResponseList" list="responseRows" skip-form="true" paginate="false" show-csv-button="true">
                                     <field name="submittedText">
                                         <default-field title="Answered">
@@ -173,6 +179,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- CsatFind -->
                 <container-box>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/SurveyResponses#evyne -->
                         <form-single name="CsatFind" transition="findResponses" map="findValues">
                             <field name="formId">
                                 <default-field title="Form">
@@ -239,6 +246,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Counts"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/SurveyResponses#evyne -->
                                         <form-list name="CsatStats" list="statLines" skip-form="true" paginate="false" skip-header="true">
                                             <field name="label"><default-field title=""><display/></default-field></field>
                                             <field name="value"><default-field title=""><display/></default-field></field>
@@ -253,6 +261,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Scores"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/SurveyResponses#evyne -->
                                         <form-list name="CsatDistribution" list="distribution" skip-form="true" paginate="false">
                                             <field name="score"><default-field title="Score"><display/></default-field></field>
                                             <field name="count"><default-field title="Answers"><display/></default-field></field>
@@ -267,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="${stats.listedText || 'Invitations'}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SurveyResponses#eckhk -->
                                 <form-list name="CsatResponseList" list="responseRows" skip-form="true" paginate="false">
                                     <field name="caseText">
                                         <default-field title="Case">

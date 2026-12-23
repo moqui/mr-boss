@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
       mantle.forum.ForumServices.preview#CaseReply, then publish#CaseReply with the matching preview hash, as the user (the
       forum checks their posting rights there); the case's private notes are never copied;
     - CaseForumReply: the section that shows it on CaseDetail's Conversation for such a case. -->
+<!-- hemp: mr-boss:outline/CaseRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="previewForumReply">

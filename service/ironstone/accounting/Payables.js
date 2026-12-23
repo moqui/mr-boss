@@ -1,6 +1,7 @@
 // Screen context for payables: the bills list and its queues, the bill exceptions, a supplier's finance, an order's and a
 // shipment's finance view. Mantle's services own every financial read and change and their
 // authorization; this adds the screen's labels, links and paging names.
+// hemp: mr-boss:outline/IncomingBills mr-boss:outline/SupplierBill
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
 const appAccess = ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")

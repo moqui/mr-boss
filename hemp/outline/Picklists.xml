@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Picklists" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The work of picking, planned by a pick supervisor. The area opens for pickers, pick supervisors and
+        those who move stock.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Picking.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Picking/Picklists.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Picking/PicklistDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Picking/PickSheet.xml"/>
+    <link type="code" file="template/WarehousePickParts.xml"/>
+    <section id="sknnb" title="Picklists">
+        <element id="ei5zu" kind="table" label="Picklists">
+            <shows>each with who picks, when it starts, its shipments and how many are picked or short; as a list, a
+                board or a calendar</shows>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Picklists.xml#PicklistList"/>
+        </element>
+        <element id="e5fol" kind="form" label="New picklist">
+            <interaction>a facility, a name, a start and a picker</interaction>
+            <response>an empty picklist; creating, changing and completing one is for the pick supervisor</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Picklists.xml#NewPicklist"/>
+        </element>
+    </section>
+    <section id="sr01f" title="Picklist">
+        <element id="evp7u" kind="form" label="Edit, Start picking">
+            <shows>its shipments, and how many are picked, short and left</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="target" ref="outline/PickStock"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PicklistDetail.xml#EditPicklist"/>
+        </element>
+        <element id="eokqp" kind="table" label="Shipments">
+            <interaction>an order or a shipment added, given its bin or taken off</interaction>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PicklistDetail.xml#LoadShipments"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PicklistDetail.xml#AddOrderToPicklist"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PicklistDetail.xml#AddShipmentToPicklist"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PicklistDetail.xml#SetBin"/>
+        </element>
+        <element id="eocjb" kind="table" label="People, Equipment">
+            <interaction>pickers, a supervisor and carts or trucks assigned</interaction>
+            <response>equipment that is on another open picklist is refused</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PicklistDetail.xml#AssignPerson"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PicklistDetail.xml#LoadPeople"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PicklistDetail.xml#AssignEquipment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PicklistDetail.xml#LoadEquipment"/>
+        </element>
+        <element id="ebwcf" kind="form" label="Complete">
+            <shows>what is picked, short and still left</shows>
+            <response>shipments not picked yet are taken off, once that is confirmed</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#apofn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PicklistDetail.xml#CompletePicklist"/>
+        </element>
+        <element id="e9o6n" kind="link" label="Pick sheet, Pick and pack sheets">
+            <shows>the lines in the order of the locations; or one sheet for each shipment, to pick and pack by</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PickSheet.xml#PickSheetLines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/PickSheet.xml#PickPackLines"/>
+        </element>
+    </section>
+</screen-outline>

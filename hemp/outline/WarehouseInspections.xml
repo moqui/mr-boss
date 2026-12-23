@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Inspections" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The inspections of goods received and returned. The stock is in quarantine until its inspection
+        decides. The area opens for inspectors, for those who verify results and for quality managers.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inspection.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inspection/Inspections.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Inspection/TemplatePrint.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/InspectionCertificate.xml"/>
+    <link type="code" file="template/WarehouseInspectionParts.xml"/>
+    <section id="sa6b6" title="Inspections">
+        <element id="e2lu8" kind="table" label="Inspections">
+            <shows>the open ones with product, source, sample, inspector and due day; as a list, a board or a
+                calendar</shows>
+            <interaction>narrowed to those assigned to the user; closed ones shown on request</interaction>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#ayetb"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inspection/Inspections.xml#InspectionList"/>
+        </element>
+        <element id="eusqv" kind="form" label="Assign">
+            <interaction>several marked and given to one inspector; or a card moved on the board</interaction>
+            <response>moving a card only assigns; a result is never given that way</response>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#af9vj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inspection/Inspections.xml#ReassignInspections"/>
+        </element>
+        <element id="e6gi6" kind="link" label="Inspection">
+            <link type="designs" ref="mr-mantle:story/AssureQuality#akiin"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#aksxb"/>
+            <link type="designs" ref="mr-mantle:story/AssureQuality#arrgx"/>
+            <link type="target" ref="outline/InspectionRecord"/>
+        </element>
+        <element id="eaylk" kind="link" label="Inspection templates">
+            <link type="designs" ref="mr-mantle:story/AssureQuality#acblp"/>
+            <link type="target" ref="outline/InspectionTemplates"/>
+        </element>
+        <element id="e36bs" kind="button" label="Print a template">
+            <shows>the characteristics and limits as they were on a day</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inspection/TemplatePrint.xml#PrintItems"/>
+        </element>
+        <element id="er8k4" kind="button" label="Print certificate">
+            <shows>what was checked, each reading, the result and what became of the stock</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/InspectionCertificate.xml#CertificateItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/InspectionCertificate.xml#CertificateReadings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/InspectionCertificate.xml#CertificateDispositions"/>
+        </element>
+    </section>
+</screen-outline>

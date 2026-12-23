@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Work of a campaign" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>On the page of the campaign: what it costs, what belongs to it and what came of it.</description>
+    <link type="code" file="template/MarketingCampaigns.xml"/>
+    <section id="s6nv2" title="Budget and costs">
+        <element id="eskkd" kind="form" label="Budget">
+            <interaction>the budget, what it is expected to cost, and the currency</interaction>
+            <response>another budget ends the approval, and it cannot be changed while the campaign runs</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#EditBudget"/>
+        </element>
+        <element id="ereaj" kind="table" label="Costs">
+            <shows>what was spent, and whether it is over the budget</shows>
+            <interaction>an amount with what it was for, or a line of a supplier's bill or of the ledger, for who
+                may read those</interaction>
+            <response>a line of a bill or the ledger counts once in a campaign; several campaigns can share it, up
+                to its amount. A wrong cost is reversed, never deleted</response>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#agve3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#AddCost"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CostEntries"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#ReverseCost"/>
+        </element>
+    </section>
+    <section id="scb4t" title="What belongs to it">
+        <element id="ekijm" kind="table" label="Links">
+            <interaction>a list or a segment the campaign is meant for, linked or ended</interaction>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#AddLink"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#RelatedWork"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#EndLink"/>
+        </element>
+        <element id="etobu" kind="table" label="Sends, Automations">
+            <shows>each message and automation of the campaign with its state</shows>
+            <interaction>a new one started for this campaign</interaction>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#appcg"/>
+            <link type="target" ref="outline/SendRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignSends"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignAutomations"/>
+        </element>
+        <element id="eybpf" kind="table" label="Content, Tracking links">
+            <link type="designs" ref="story/PlanMarketing#awofb"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#ac9kr"/>
+            <link type="target" ref="outline/CampaignContent"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignContentList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignLinkList"/>
+        </element>
+        <element id="el1pw" kind="table" label="Promotions, Events">
+            <interaction>a promotion of a store or an event linked to the campaign; a promotion only by who may also
+                change promotions in Commerce</interaction>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#an98h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#LinkPromotion"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignPromotionList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#LinkEvent"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignEventList"/>
+        </element>
+    </section>
+    <section id="sbftw" title="What came of it">
+        <element id="efh35" kind="label" label="Results">
+            <shows>for who may read the reports, what was sent, visits, leads, registrations and orders beside the
+                cost, and how many leads were handed to Sales</shows>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a7uoq"/>
+            <link type="target" ref="outline/MarketingReports"/>
+        </element>
+        <element id="e8eh8" kind="table" label="Activity, Files">
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#ajskw"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Campaigns/CampaignDetail.xml#CampaignNotes"/>
+        </element>
+    </section>
+</screen-outline>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Stores" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/Stores.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml"/>
+    <section id="sld30" title="Stores">
+        <element id="esz6f" kind="table" label="Stores">
+            <shows>each store with its organization, sales channel, language, currency and the sites it sells on</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/TendStores#a0kcb"/>
+            <link type="target" ref="outline/StoreRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/Stores.xml#StoreFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/Stores.xml#StoreList"/>
+        </element>
+        <element id="ekgba" kind="form" label="New store">
+            <interaction>name, organization, sales channel, currency, language and warehouse</interaction>
+            <response>the store opens with a list of what it still needs; it has no site, no payment and no delivery
+                yet. Only a store manager can, and not one who works in certain stores only</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#assg5"/>
+            <link type="target" ref="outline/StoreRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/Stores.xml#NewStoreForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/Stores.xml#createStore:any"/>
+        </element>
+    </section>
+    <section id="sz8iy" title="Store groups">
+        <element id="ep3fq" kind="table" label="Store groups">
+            <response>a group is for finding and reporting; its stores share no settings</response>
+            <link type="designs" ref="story/TendStores#a0kcb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#GroupList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#NewStoreGroupForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#GroupEdit"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#saveGroup:any"/>
+        </element>
+        <element id="egaem" kind="table" label="Stores and people of a group">
+            <interaction>a store or a member of staff added from a date, or ended</interaction>
+            <link type="designs" ref="story/TendStores#a0kcb"/>
+            <link type="designs" ref="mr-mantle:story/RunStore#a3jtf"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#Members"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#AddGroupStoreForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#Parties"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#AddGroupPartyForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#saveMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreGroups.xml#saveParty:any"/>
+        </element>
+    </section>
+</screen-outline>

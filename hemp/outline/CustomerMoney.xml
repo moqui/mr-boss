@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Customer in Accounting" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The tabs of a customer's page that Accounting shows.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/Contact.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/Orders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/Money.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/Credit.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/Agreements.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/Activities.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Customer360/FinanceDetails.xml"/>
+    <link type="code" file="template/AccountingCollections.xml"/>
+    <link type="code" file="template/AccountingFinanceDetails.xml"/>
+    <section id="sv72i" title="Money">
+        <element id="ehv0f" kind="table" label="Invoices and payments">
+            <shows>what is open and for how long in each currency, the invoices and the payments</shows>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ad1vf"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/CustomerInvoice"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Money.xml#CustomerAgingSummary"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Money.xml#CustomerInvoices"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Money.xml#CustomerReceipts"/>
+        </element>
+        <element id="ewf9c" kind="form" label="Set credit limit">
+            <shows>how much the customer may owe, how much of it is used by invoices and orders, and what the limit
+                was before</shows>
+            <interaction>by who may release credit holds or administers accounting: a limit, the most days a payment
+                may be late, and whether an order beyond it is held or only warned about, with the reason</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ait01"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Credit.xml#CreditPolicyForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Credit.xml#CreditPolicyHistoryList"/>
+            <field id="fmm5a" label="When over">
+                <description>an order beyond the limit is only warned about, or held</description>
+                <link type="maps" artifact="field:mantle.account.billing.CustomerCreditPolicy.actionEnumId"/>
+            </field>
+        </element>
+        <element id="e6rg3" kind="table" label="Orders held for credit">
+            <shows>the orders that wait because the customer owes too much, and what was decided before</shows>
+            <interaction>one released by someone who may and who neither entered nor placed the order, with a reason
+                and, if wanted, a day until which the decision stands</interaction>
+            <response>the order goes on once all who must approve did, unless something else holds it</response>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#amr73"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#asmd1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Credit.xml#CreditHolds"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Credit.xml#CreditDecisionList"/>
+        </element>
+    </section>
+    <section id="svytr" title="Collection">
+        <element id="e7eaj" kind="form" label="Record contact">
+            <shows>what was said before, the invoices the customer disputes and why, and what is to be done next</shows>
+            <interaction>how the customer was reached, what came of it, the invoices it was about, and the next
+                action with its day and who does it</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#aweso"/>
+            <link type="designs" ref="story/WorkOnRecord#a3kjj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Activities.xml#CollectionContacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Activities.xml#NextActions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Activities.xml#DisputedInvoices"/>
+        </element>
+        <element id="ex8jc" kind="form" label="Promise to pay">
+            <shows>each promise with what was paid since, and whether it was kept</shows>
+            <interaction>the amount, the day and the invoices it is for; an open promise cancelled</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ak2qu"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Activities.xml#Promises"/>
+        </element>
+    </section>
+    <section id="s61os" title="Facts">
+        <element id="eyotx" kind="table" label="Contact, Orders, Agreements">
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#abn9j"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Contact.xml#CustomerContacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Orders.xml#CustomerOrders"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Customer360/Agreements.xml#CustomerAgreements"/>
+        </element>
+        <element id="e4du5" kind="table" label="Payment details">
+            <shows>the party's bank accounts, with the last digits only; the same on a supplier's page</shows>
+            <interaction>by who may change payments and work with the bank: one added, given a new number or
+                ended</interaction>
+            <link type="designs" ref="mr-mantle:story/PayBills#azvg1"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#andcr"/>
+        </element>
+        <element id="e3yka" kind="table" label="Identifications, Tax registrations">
+            <interaction>a tax number with its authority and dates, and whether the party is exempt</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleTaxes#aewp5"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aae3o"/>
+        </element>
+    </section>
+</screen-outline>

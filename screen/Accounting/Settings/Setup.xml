@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     (the open customer invoices and supplier bills imported at cutover; import#OpenItems), Readiness (check#Readiness) and
     Activate (activate#Accounting, once). The setup run is the draft: each step shows what it saved. For finance
     administrators (the Settings grant); Home offers it first to an organization that is not set up. -->
+<!-- hemp: mr-boss:outline/AccountingSetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Setup"
         default-menu-index="10"

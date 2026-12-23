@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     employer's templates of their kind after they commit. HR's: an HR reader reads them, an HR editor changes them (Mantle checks
     PEOPLE_HR_VIEW, PEOPLE_HR_EDIT and the employer on every call); BOSS_PPL_HR_AREA opens it to HR (and to the People
     administrator and ADMIN through their ALWAYS on the root). -->
+<!-- hemp: mr-boss:outline/LifecycleChecklists -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Checklists" default-menu-index="5">
     <parameter name="organizationPartyId"/>
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="includeEnded"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a template new, renamed or ended: Mantle checks the HR editor, the employer and the revision -->
+    <!-- hemp: mr-boss:outline/LifecycleChecklists#eqe1u -->
     <transition name="storeChecklist">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#Checklist" out-map="stored"
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- a step new, changed or ended: Mantle checks the HR editor, the template's employer and the step's values -->
+    <!-- hemp: mr-boss:outline/LifecycleChecklists#ewf72 -->
     <transition name="storeChecklistStep">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#ChecklistStep"
@@ -103,6 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewChecklistDialog" button-text="New checklist" icon="sym_o_add" type="primary" width="560"
                                 title="New checklist" disable-condition="!canEditChecklists"
                                 disable-message="Needs HR editing access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/LifecycleChecklists#eqe1u -->
                             <form-single name="NewChecklist" transition="storeChecklist" map="newChecklist">
                                 <field name="organizationPartyId">
                                     <default-field title="Employer">
@@ -129,6 +133,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                 </container>
 
+                <!-- hemp: mr-boss:outline/LifecycleChecklists#eqe1u -->
                 <form-single name="FindChecklists" transition="." map="findValues">
                     <field name="organizationPartyId">
                         <default-field title="Employer">
@@ -150,6 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="TemplatesSection" condition="checklistRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/LifecycleChecklists#eqe1u -->
                                 <form-list name="Templates" list="checklistRows" skip-form="true" paginate="false">
                                     <field name="workEffortName">
                                         <default-field title="Checklist">
@@ -169,6 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <default-field title="">
                                             <container-dialog id="RenameChecklist_${workEffortId}" button-text="Rename" icon="sym_o_edit" width="560"
                                                     title="Rename ${workEffortName}" condition="canEditChecklists &amp;&amp; active">
+                                                <!-- hemp: mr-boss:outline/LifecycleChecklists#eqe1u -->
                                                 <form-single name="RenameChecklist" transition="storeChecklist"
                                                         map="{workEffortId:workEffortId, expectedRevision:revision, workEffortName:workEffortName,
                                                             description:description}">
@@ -182,6 +189,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="EndChecklist_${workEffortId}" button-text="End" icon="sym_o_event_busy" width="520"
                                                     title="End ${workEffortName}" condition="canEditChecklists &amp;&amp; active">
                                                 <label type="p" text="${workEffortName} starts in no new ${kindText.toLowerCase()} from now; the checklists it started stay."/>
+                                                <!-- hemp: mr-boss:outline/LifecycleChecklists#eqe1u -->
                                                 <form-single name="EndChecklist" transition="storeChecklist"
                                                         map="{workEffortId:workEffortId, expectedRevision:revision, endTemplate:'Y'}">
                                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -216,6 +224,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-toolbar>
                                 <container-dialog id="AddStepDialog" button-text="Add step" icon="sym_o_add" width="720"
                                         title="Add a step to ${selected.workEffortName}" condition="canEditChecklists &amp;&amp; selected.active">
+                                    <!-- hemp: mr-boss:outline/LifecycleChecklists#ewf72 -->
                                     <form-single name="AddStep" transition="storeChecklistStep" map="newStep">
                                         <field name="templateWorkEffortId"><default-field><hidden/></default-field></field>
                                         <field name="choiceOrganizationPartyId"><default-field><hidden/></default-field></field>
@@ -278,6 +287,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="ChecklistTasksSection" condition="stepRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/LifecycleChecklists#ewf72 -->
                                         <form-list name="ChecklistTasks" list="stepRows" skip-form="true" paginate="false">
                                             <field name="workEffortName"><default-field title="Task"><display/></default-field></field>
                                             <field name="whoText"><default-field title="Who does it"><display/></default-field></field>
@@ -287,6 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <default-field title="">
                                                     <container-dialog id="EditStep_${workEffortId}" button-text="Edit" icon="sym_o_edit" width="720"
                                                             title="Edit ${workEffortName}" condition="canEditChecklists &amp;&amp; !ended">
+                                                        <!-- hemp: mr-boss:outline/LifecycleChecklists#ewf72 -->
                                                         <form-single name="EditStep" transition="storeChecklistStep"
                                                                 map="{templateWorkEffortId:templateWorkEffortId, stepWorkEffortId:workEffortId,
                                                                     workEffortStepPolicyId, expectedRevision, scheduleRevision, workEffortName:workEffortName,
@@ -356,6 +367,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <container-dialog id="EndStep_${workEffortId}" button-text="End" icon="sym_o_event_busy" width="520"
                                                             title="End ${workEffortName}" condition="canEditChecklists &amp;&amp; !ended">
                                                         <label type="p" text="${workEffortName} is left out of new checklists from now; the tasks already made stay."/>
+                                                        <!-- hemp: mr-boss:outline/LifecycleChecklists#ewf72 -->
                                                         <form-single name="EndStep" transition="storeChecklistStep"
                                                                 map="{templateWorkEffortId:templateWorkEffortId, stepWorkEffortId:workEffortId,
                                                                     workEffortStepPolicyId, expectedRevision, scheduleRevision, endStep:'Y'}">

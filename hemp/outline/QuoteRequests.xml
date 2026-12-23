@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Requests for quotes" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Asking several suppliers for the same things.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Sourcing.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequests.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/NewQuoteRequest.xml"/>
+    <section id="sfqw2" title="Requests">
+        <element id="er5cz" kind="table" label="Requests for quotation">
+            <shows>each request with the date to answer by, how many suppliers were asked and how many answered;
+                drafts, those due and those changed since they were sent in lists of their own</shows>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#amz1r"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequests.xml#QuoteRequestList"/>
+        </element>
+        <element id="eg1bq" kind="form" label="New RFQ">
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#amz1r"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequests.xml#NewQuoteRequest"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequests.xml#createRfq:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/NewQuoteRequest.xml#QuickQuoteRequest"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/NewQuoteRequest.xml#createRfq:any"/>
+        </element>
+    </section>
+    <section id="s5x1k" title="Request">
+        <element id="e40eh" kind="table" label="Items">
+            <interaction>products or descriptions with quantity and date; where it goes, the date to answer by and
+                the specification</interaction>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#amz1r"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#QuoteRequestItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#AddQuoteRequestItem"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#EditQuoteRequestItem"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#EditQuoteRequestForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#storeRfqItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#updateRfq:any"/>
+        </element>
+        <element id="evq45" kind="table" label="Suppliers">
+            <shows>each supplier asked, when it was sent to them and what they answered</shows>
+            <interaction>a supplier invited; its answer recorded for it, or that it will not quote</interaction>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#amz1r"/>
+            <link type="designs" ref="story/SourceSupplies#agz3o"/>
+            <link type="target" ref="outline/SupplierQuote"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#QuoteRequestSuppliers"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#InviteSupplier"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#DeclineInvitation"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#inviteSupplier:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#declineInvitation:any"/>
+        </element>
+        <element id="ecrn3" kind="form" label="Send">
+            <response>each supplier gets it by mail, and its PDF is kept; a supplier that could not be reached is
+                named; a change afterwards has to be sent again</response>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#amz1r"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#SendQuoteRequestForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#QuoteRequestPublishedList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#sendRfq:any"/>
+        </element>
+        <element id="e6y2d" kind="table" label="Responses">
+            <shows>what each supplier answered, for how long it holds and what it comes to</shows>
+            <link type="designs" ref="mr-mantle:story/QualifySuppliers#a1bhx"/>
+            <link type="target" ref="outline/QuoteComparison"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#QuoteRequestResponses"/>
+        </element>
+        <element id="emlfz" kind="table" label="History, Print as of">
+            <shows>the request as it is, or as it was at a date and time</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="target" ref="outline/RecordParts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#QuoteRequestHistoryList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#QuoteRequestAsOf"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#asOf:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Sourcing/QuoteRequestDetail.xml#printRfq:get"/>
+        </element>
+    </section>
+</screen-outline>

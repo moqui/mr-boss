@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Marketing › Reports › All reports (design-marketing §11 Reports ReportCatalog; style-guide §3.1; impl-marketing P20): the Marketing
     reports the user may read, from Mantle's mantle.marketing.MarketingReportServices.get#ReportCatalog (the catalogue Insights' catalog
     reads for Marketing's entries), each with what it answers and a link that opens it for the organization. -->
+<!-- hemp: mr-boss:outline/MarketingReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="All reports" default-menu-index="0" menu-image="sym_o_list" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -39,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Marketing reports" type="h5"/>
         <label text="Open a report for your organization; each states what its figures rest on and exports the same rows." type="p" style="text-caption m-muted"/>
         <label text="No reports are available to you." type="p" condition="catalogRefused || !reportRows.length"/>
+        <!-- hemp: mr-boss:outline/MarketingReports#e7622 -->
         <form-list name="MarketingReportCatalog" list="reportRows" skip-form="true" paginate="false">
             <field name="title">
                 <conditional-field title="Report" condition="reportPath">

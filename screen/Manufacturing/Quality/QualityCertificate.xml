@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     inspection not yet verified prints as evidence, not as a certificate. A run's inspection also lists the requirements the run
     tests or delivers (Mantle's find#WorkRequirements: each standard its product must meet, with its state), so the certificate
     names the standards checked. -->
+<!-- hemp: mr-boss:outline/ProductionInspections -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quality certificate" default-menu-include="false">
@@ -60,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="${inspection.templateName ? 'Template ' + inspection.templateName + ', as of ' +
                         inspection.templateAsOfDateText : 'No template'} · ${inspection.statusText}" type="p"/>
                 <label text="Characteristics" type="h6"/>
+                <!-- hemp: mr-boss:outline/ProductionInspections#eoqyp -->
                 <form-list name="CertificateItems" list="itemRows" skip-form="true" paginate="false">
                     <field name="characteristicName">
                         <default-field title="Characteristic">
@@ -86,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </columns>
                 </form-list>
                 <label text="Readings" type="h6"/>
+                <!-- hemp: mr-boss:outline/ProductionInspections#eoqyp -->
                 <form-list name="CertificateReadings" list="readingRows" skip-form="true" paginate="false">
                     <field name="characteristicName">
                         <default-field title="Characteristic">
@@ -120,6 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="CertificateRequirements" condition="requirementRows.length">
                     <widgets>
                         <label text="Requirements" type="h6"/>
+                        <!-- hemp: mr-boss:outline/ProductionInspections#eoqyp -->
                         <form-list name="CertificateRequirementList" list="requirementRows" skip-form="true" paginate="false">
                             <field name="description">
                                 <default-field title="Requirement">
@@ -161,6 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="inspection.verifiedDate"/>
                 <label text="Disposition" type="h6"/>
                 <label text="Nothing disposed." type="p" condition="!dispositionRows.length"/>
+                <!-- hemp: mr-boss:outline/ProductionInspections#eoqyp -->
                 <form-list name="CertificateDispositions" list="dispositionRows" skip-form="true" paginate="false">
                     <field name="dispositionText">
                         <default-field title="Disposition">

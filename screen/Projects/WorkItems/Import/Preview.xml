@@ -17,11 +17,13 @@ along with this software (see the LICENSE.md file). If not, see
     row, its original key, title, type, status, assignee, parent, sprint and release, what it will do (create, update, skip, or
     fail) and its problems (a row without a title fails) and warnings (a date or number not read, a person, parent or plan item not
     found), with the counts over the whole file. confirmPreview notes the preview in the draft; the next step imports. -->
+<!-- hemp: mr-boss:outline/WorkItemImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Preview" default-menu-index="4" server-static="qvt" menu-image="sym_o_visibility" menu-image-type="icon">
 
     <parameter name="importId"/>
 
+    <!-- hemp: mr-boss:outline/WorkItemImport#evsv8 -->
     <transition name="confirmPreview">
         <actions><script><![CDATA[
             const current = ec.service.sync().name('ironstone.projects.WorkItemImportServices.get#ImportDraft').parameters({importId: importId}).call()
@@ -68,11 +70,13 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box><box-header title="What will happen"/><box-body>
                 <label type="p" text="${summaryText}." style="text-body2"/>
                 <label type="p" text="A row that fails is left out and named with its reason; the others are imported." style="text-caption m-muted"/>
+                <!-- hemp: mr-boss:outline/WorkItemImport#evsv8 -->
                 <form-single name="ImportPreviewConfirm" transition="confirmPreview">
                     <field name="importId" from="importId"><default-field><hidden/></default-field></field>
                 </form-single>
             </box-body></container-box>
             <container-box><box-header title="Rows"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/WorkItemImport#evsv8 -->
                 <form-list name="ImportPreviewRows" list="previewRows" skip-form="true" paginate="false">
                     <field name="rowNumber" align="right"><default-field title="Row"><display/></default-field></field>
                     <field name="key"><default-field title="Key"><display style="text-mono"/></default-field></field>

@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     side, the field-level choice, Merge) or is marked Not a duplicate (mark#PartyNotDuplicate). Personal contacts never
     appear: the duplicate services skip them and the pairs are directory parties only. For contact admins (the CONTACT_ADMIN
     permission: BOSS_CONTACT_ADMIN or ADMIN). -->
+<!-- hemp: mr-boss:outline/ContactDuplicates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Duplicates" default-menu-index="3" menu-image="sym_o_content_copy" menu-image-type="icon">
 
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="contactBookId"/>
     <parameter name="minScore"/>
 
+    <!-- hemp: mr-boss:outline/ContactDuplicates#eywkn -->
     <transition name="runScan">
         <actions><script><![CDATA[
             if (!ec.user.hasPermission('CONTACT_ADMIN')) {
@@ -50,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ContactDuplicates#e6q8i -->
     <transition name="notDuplicate">
         <actions>
             <service-call name="ironstone.commons.ContactServices.mark#NotDuplicate" in-map="{partyId:partyId, otherPartyId:otherPartyId}"/>
@@ -102,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <label type="p" text="Candidate pairs among the directory's people and organizations; personal contacts are never in the scan. Compare a pair to merge it, or mark it not a duplicate." style="m-muted"/>
 
+            <!-- hemp: mr-boss:outline/ContactDuplicates#emq55 -->
             <form-single name="DuplicateFind" transition=".">
                 <field name="reason"><default-field title="Reason">
                     <drop-down allow-empty="true"><option key="email" text="Same email"/><option key="phone" text="Same phone"/><option key="name" text="Same name"/>
@@ -115,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <section-iterate name="ReasonGroup" list="reasonGroups" entry="group"><widgets>
                 <container-box><box-header title="${group.title}"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/ContactDuplicates#emq55 -->
                     <form-list name="DuplicatePairs" list="group.pairList" skip-form="true" paginate="false">
                         <field name="name"><default-field title="Contact">
                             <link url="../ContactDetail" link-type="anchor" text="${name}" parameter-map="{partyId:partyId}"/></default-field></field>

@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     EDI trading partner is listed with its exceptions. NewBinding binds a store to a registered connector
     (store#StoreIntegration): the binding starts with its intake stopped until the operator has set its credentials in the
     System tools. A row opens IntegrationDetail. -->
+<!-- hemp: mr-boss:outline/StoreIntegrations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Integrations" default-menu-index="1">
     <parameter name="productStoreId"/>
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="enabled"/>
     <parameter name="health"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/StoreIntegrations#esiny -->
     <transition name="createBinding">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.store#StoreIntegration" out-map="saved"
@@ -66,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto">
                 <container-dialog id="NewBinding" button-text="New integration" icon="sym_o_add" type="primary" width="640"
                         title="New integration" condition="canBind">
+                    <!-- hemp: mr-boss:outline/StoreIntegrations#esiny -->
                     <form-single name="NewBindingForm" transition="createBinding" map="newBinding">
                         <field name="newProductStoreId">
                             <default-field title="Store">
@@ -101,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/StoreIntegrations#eexom -->
         <form-single name="IntegrationFind" transition="." map="findValues">
             <field name="productStoreId">
                 <default-field title="Store">
@@ -146,6 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StoreIntegrations#eexom -->
                 <form-list name="IntegrationList" list="integrations" skip-form="true">
                     <field name="description">
                         <default-field title="Integration">

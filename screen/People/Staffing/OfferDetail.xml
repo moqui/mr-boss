@@ -27,11 +27,13 @@ along with this software (see the LICENSE.md file). If not, see
     which address and why not, without the letter's content, and Send the letter again follows a failure. The candidate's signed
     copy of a letter holding pay is payroll's, as the letter, and downloads as a file.
     The amounts are opted out of AI (the user's call of Nov 12, 2026, PE-21). -->
+<!-- hemp: mr-boss:outline/JobOffer -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Offer" default-menu-include="false">
     <parameter name="employmentOfferId"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the terms (a recruiter's or HR's) and the pay (payroll's), each its own form: Mantle checks who changes what and the revision -->
+    <!-- hemp: mr-boss:outline/JobOffer#eii4v -->
     <transition name="storeTerms">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.store#Offer" out-map="stored"
@@ -44,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="employmentOfferId"/></default-response>
         <error-response url="."><parameter name="employmentOfferId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/JobOffer#e8sdz -->
     <transition name="storePay">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.store#Offer" out-map="stored"
@@ -55,6 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="employmentOfferId"/></error-response>
     </transition>
     <!-- submit, approve, refuse, withdraw, issue, accept or decline: Mantle checks who may, the revision and the approval again -->
+    <!-- hemp: mr-boss:outline/JobOffer#e2zwe mr-boss:outline/JobOffer#e9h3d mr-boss:outline/JobOffer#ea3ph
+         mr-boss:outline/JobOffer#em3hv mr-boss:outline/JobOffer#ep2rd -->
     <transition name="changeState">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.change#OfferState" out-map="changed"
@@ -68,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="employmentOfferId"/></error-response>
     </transition>
     <!-- the issued letter as it was stored (get#OfferLetter checks the reader, and payroll's for a letter with pay) -->
+    <!-- hemp: mr-boss:outline/JobOffer#e9h3d -->
     <transition name="letter" read-only="true">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.get#OfferLetter" out-map="letterFound"
@@ -79,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="employmentOfferId"/></error-response>
     </transition>
     <!-- P17 review: the issued letter emailed to the applicant again after a failed send (Mantle checks the editor and sends it once) -->
+    <!-- hemp: mr-boss:outline/JobOffer#e9h3d -->
     <transition name="sendLetter">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.send#OfferLetter" out-map="sent"
@@ -91,6 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="employmentOfferId"/></error-response>
     </transition>
     <!-- the candidate's signed acceptance kept with the offer, a file the user uploaded: downloaded, never shown inline (P17 review) -->
+    <!-- hemp: mr-boss:outline/JobOffer#e2zwe -->
     <transition name="evidence" read-only="true">
         <actions>
             <service-call name="mantle.humanres.RecruitingServices.get#OfferEvidence" out-map="evidenceFound"
@@ -183,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="ApproveOfferDialog" button-text="Approve" icon="sym_o_check" type="primary" width="520"
                                     title="Approve the offer to ${offer.applicantName}" condition="offer.canDecide">
                                 <label type="p" text="Once approved, the recruiter issues it: its letter is stored as it reads then."/>
+                                <!-- hemp: mr-boss:outline/JobOffer#em3hv -->
                                 <form-single name="ApproveOffer" transition="changeState" map="stateValues">
                                     <field name="employmentOfferId"><default-field><hidden/></default-field></field>
                                     <field name="recordRevision"><default-field><hidden/></default-field></field>
@@ -197,6 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="AcceptOfferDialog" button-text="Record acceptance" icon="sym_o_handshake" type="primary"
                                     width="560" title="${offer.applicantName} accepted the offer" condition="offer.canRespond">
                                 <label type="p" text="Accepted is not hired: HR hires from the accepted offer, once."/>
+                                <!-- hemp: mr-boss:outline/JobOffer#e2zwe -->
                                 <form-single name="AcceptOffer" transition="changeState" map="stateValues">
                                     <field name="employmentOfferId"><default-field><hidden/></default-field></field>
                                     <field name="revision"><default-field><hidden/></default-field></field>
@@ -215,6 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="RefuseOfferDialog" button-text="Refuse" icon="sym_o_block" type="danger" width="520"
                                         title="Refuse the offer to ${offer.applicantName}" condition="offer.canDecide">
                                     <label type="p" text="The offer goes back to its recruiter as a draft, with your reason."/>
+                                    <!-- hemp: mr-boss:outline/JobOffer#em3hv -->
                                     <form-single name="RefuseOffer" transition="changeState" map="stateValues">
                                         <field name="employmentOfferId"><default-field><hidden/></default-field></field>
                                         <field name="recordRevision"><default-field><hidden/></default-field></field>
@@ -227,6 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </container-dialog>
                                 <container-dialog id="DeclineOfferDialog" button-text="Declined by the candidate" icon="sym_o_do_not_disturb_on"
                                         type="danger" width="520" title="${offer.applicantName} declined the offer" condition="offer.canRespond">
+                                    <!-- hemp: mr-boss:outline/JobOffer#e2zwe -->
                                     <form-single name="DeclineOffer" transition="changeState" map="stateValues">
                                         <field name="employmentOfferId"><default-field><hidden/></default-field></field>
                                         <field name="revision"><default-field><hidden/></default-field></field>
@@ -242,6 +254,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="The terms of the offer to ${offer.applicantName}" condition="offer.canEdit">
                                     <label type="p" style="text-caption m-muted" condition="offer.statusId != 'OfrDraft'"
                                             text="Changed terms make the offer a draft again: it is submitted for approval again."/>
+                                    <!-- hemp: mr-boss:outline/JobOffer#eii4v -->
                                     <form-single name="OfferTerms" transition="storeTerms" map="termValues">
                                         <field name="employmentOfferId"><default-field><hidden/></default-field></field>
                                         <field name="revision"><default-field><hidden/></default-field></field>
@@ -300,6 +313,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="The pay offered to ${offer.applicantName}" condition="offer.canEditPay">
                                     <label type="p" style="text-caption m-muted"
                                             text="Only payroll reads the pay. Changed pay makes the offer a draft again: it is submitted for approval again."/>
+                                    <!-- hemp: mr-boss:outline/JobOffer#e8sdz -->
                                     <form-single name="OfferPay" transition="storePay" map="payValues">
                                         <field name="employmentOfferId"><default-field><hidden/></default-field></field>
                                         <field name="revision"><default-field><hidden/></default-field></field>
@@ -343,6 +357,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="WithdrawOfferDialog" button-text="Withdraw" icon="sym_o_cancel" type="danger" width="520"
                                         title="Withdraw the offer to ${offer.applicantName}" condition="offer.canWithdraw">
                                     <label type="p" text="A withdrawn offer is closed: it is not issued, answered or hired from."/>
+                                    <!-- hemp: mr-boss:outline/JobOffer#ea3ph -->
                                     <form-single name="WithdrawOffer" transition="changeState" map="stateValues">
                                         <field name="employmentOfferId"><default-field><hidden/></default-field></field>
                                         <field name="revision"><default-field><hidden/></default-field></field>
@@ -363,6 +378,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Terms"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/JobOffer#eii4v -->
                                 <form-list name="OfferTermRows" list="termRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="label"><default-field title=""><display style="text-weight-medium"/></default-field></field>
                                     <field name="value"><default-field title=""><display/></default-field></field>
@@ -375,6 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="The candidate's answer"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/JobOffer#e2zwe -->
                                         <form-list name="AnswerRows" list="answerRows" skip-form="true" skip-header="true" paginate="false">
                                             <field name="label"><default-field title=""><display style="text-weight-medium"/></default-field></field>
                                             <field name="value"><default-field title=""><display/></default-field></field>
@@ -401,6 +418,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <!-- P17 review: the letter's email to the applicant: whether it went, where and why not -->
                                 <section name="LetterSendRowsSection" condition="sendRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/JobOffer#e9h3d -->
                                         <form-list name="LetterSendRows" list="sendRows" skip-form="true" skip-header="true" paginate="false">
                                             <field name="label"><default-field title=""><display style="text-weight-medium"/></default-field></field>
                                             <field name="value"><default-field title=""><display/></default-field></field>
@@ -419,6 +437,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" style="q-px-md q-pt-sm" text="${approval.waitingText}" condition="approval?.waitingText"/>
                                 <section name="ApprovalStepsSection" condition="stepRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/JobOffer#em3hv -->
                                         <form-list name="ApprovalSteps" list="stepRows" skip-form="true" paginate="false">
                                             <field name="stepText"><default-field title="Step"><display/></default-field></field>
                                             <field name="explanation"><default-field title="Who decides"><display/></default-field></field>
@@ -432,6 +451,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="ApprovalDecisionsSection" condition="decisionRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/JobOffer#em3hv -->
                                         <form-list name="ApprovalDecisions" list="decisionRows" skip-form="true" paginate="false">
                                             <field name="decisionText"><default-field title="Decision"><display/></default-field></field>
                                             <field name="decidedByName"><default-field title="By"><display/></default-field></field>

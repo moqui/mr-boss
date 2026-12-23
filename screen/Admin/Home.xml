@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     card's link by Admin's mount, each only where its place opens to the reader). A provider that could not be checked is
     named; a summary that cannot be read leaves the others. No Fix all. A user without the read sees the shortcuts and why
     the summaries are not shown. -->
+<!-- hemp: mr-boss:outline/AdminHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
     <actions>
@@ -78,6 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Needs attention"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/AdminHome#e4eo6 -->
                         <form-list name="Attention" list="attention" skip-form="true" paginate="false">
                             <field name="providerTitle"><default-field title="Source"><display/></default-field></field>
                             <field name="message">
@@ -106,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Setup checks"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/AdminHome#e38ld -->
                         <form-list name="SetupChecks" list="setupChecks" skip-form="true" paginate="false">
                             <field name="groupName"><default-field title="Area"><display/></default-field></field>
                             <field name="title"><default-field title="Check"><display/></default-field></field>

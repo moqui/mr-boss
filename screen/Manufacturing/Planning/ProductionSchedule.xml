@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     contract (laneList's laneId and shadeList, barList, noticeList, conflicts by barId, and the resource block naming the wording,
     the plant filter, Snapshot and its transitions; Timeline.qvue's header) beside its own fields, and moveOperation takes the
     timeline's laneId and remove (unschedule) too. -->
+<!-- hemp: mr-boss:outline/ProductionSchedule -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Production schedule" default-menu-index="2" render-modes="vue,qvue,qvt,html,tui" server-static="vue,qvue">
 
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="scheduleChangeId"/>
 
     <!-- what is drawn: the lanes, the operations, the conflicts and requests, the plants to choose from -->
+    <!-- hemp: mr-boss:outline/ProductionSchedule#e46iu -->
     <transition name="schedule" method="get" read-only="true">
         <actions><script><![CDATA[
             const context = ec.context.get('manufacturing') || {}
@@ -114,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the Move dialog: a preview (nothing written), then a commit, an unschedule, an override request or a decision -->
+    <!-- hemp: mr-boss:outline/ProductionSchedule#e8aor -->
     <transition name="moveOperation">
         <actions><script><![CDATA[
             // the timeline's remove is unschedule here; its lane is the work center (targetFacilityId, as the terminal's form names it)
@@ -136,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProductionSchedule#etw95 -->
     <transition name="decideOverride">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.manufacturing.AccessServices.check#Record').requireNewTransaction(true).parameters({recordType: 'scheduleChange',

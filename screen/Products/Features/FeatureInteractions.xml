@@ -12,11 +12,13 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
+<!-- hemp: mr-boss:outline/Features -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Interactions" default-menu-index="3">
     <parameter name="productFeatureId"/>
     <parameter name="productId"/>
     <parameter name="productFeatureIds"/>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>
+    <!-- hemp: mr-boss:outline/Features#ed4y6 -->
     <transition name="saveInteraction">
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#FeatureInteraction" in-map="context"/>
@@ -24,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Features#e5rsy -->
     <transition name="preview">
         <default-response url=".">
             <parameter name="productId"/>
@@ -43,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Feature interactions"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/Features#ed4y6 -->
                 <form-list name="Interactions" list="rows" skip-form="true" paginate="false">
                     <field name="productFeatureId">
                         <header-field title="Feature"/>
@@ -83,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="rowActions">
                         <default-field title="">
                             <container-dialog condition="canEdit" id="EditInteraction" button-text="Edit ${productFeatureId} → ${toProductFeatureId}" title="Edit feature rule" width="640">
+                                <!-- hemp: mr-boss:outline/Features#ed4y6 -->
                                 <form-single name="EditInteraction" transition="saveInteraction">
                                     <field name="productFeatureId">
                                         <default-field>
@@ -136,6 +141,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="InteractionEditor">
                     <widgets>
                         <container-dialog id="NewInteraction" button-text="Add rule" title="One rule per feature pair" width="640" disable-condition="!(canEdit)" disable-message="Needs catalog editing access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/Features#ed4y6 -->
                             <form-single name="Interaction" transition="saveInteraction">
                                 <field name="productFeatureId">
                                     <default-field title="Feature">
@@ -189,6 +195,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Preview selection"/>
             <box-body>
+                <!-- hemp: mr-boss:outline/Features#e5rsy -->
                 <form-single name="InteractionPreview" transition="preview">
                     <field name="productId">
                         <default-field title="Product">
@@ -213,6 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="PreviewResults" condition="preview">
                     <widgets>
                         <label text="${preview.valid ? 'Selection is valid' : 'Selection has conflicts'}" type="p"/>
+                        <!-- hemp: mr-boss:outline/Features#e5rsy -->
                         <form-list name="InteractionIssues" list="preview ? preview.issues : []" skip-form="true" paginate="false">
                             <field name="rule">
                                 <header-field title="Rule"/>

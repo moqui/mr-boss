@@ -19,9 +19,11 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.work.ProductionServices.get#ProductionCosts and review#ProductionCosts). The frozen estimate shows with
     PRODUCT_COST_VIEW or ACCOUNTING_VIEW, the actual values and ledger links with ACCOUNTING_VIEW only; Mantle leaves out what
     the user may not read. WorkOrderDetail's Costs tab (its directory mounts it; impl-manufacturing F-P6-6). -->
+<!-- hemp: mr-boss:outline/WorkOrderCosts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Costs" default-menu-index="6">
     <parameter name="workEffortId"/>
+    <!-- hemp: mr-boss:outline/WorkOrderCosts#evjmu -->
     <transition name="requestReview">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
@@ -91,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="Accounting reviews the costs and posts the cost close at an open accounting date. Not valued: ${exceptions.unvaluedCount || 0}; not posted by their stock movement: ${exceptions.notPostedCount || 0}."
                                     type="p" style="text-caption"/>
                             <label text="${reviewWarnings}" type="p" style="text-warning" condition="reviewWarnings"/>
+                            <!-- hemp: mr-boss:outline/WorkOrderCosts#evjmu -->
                             <form-single name="CloseReview" transition="requestReview" map="reviewForm">
                                 <field name="workEffortId">
                                     <default-field>
@@ -140,6 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <widgets>
                                         <label text="${estimate.unitCost} ${estimate.currencyUomId || ''} a unit, ${estimate.totalCost} ${estimate.currencyUomId || ''} for ${estimate.quantity}; approved from ${estimate.fromDateText}"
                                                 type="p"/>
+                                        <!-- hemp: mr-boss:outline/WorkOrderCosts#e14ng -->
                                         <form-list name="EstimateComponents" list="estimate.components" skip-form="true"
                                                 paginate="false">
                                             <field name="componentText">
@@ -169,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="p"/>
                                 <section name="ActualComponentRows" condition="!comparisonRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/WorkOrderCosts#e0af8 -->
                                         <form-list name="ActualComponents" list="actuals.components" skip-form="true" paginate="false">
                                             <field name="componentText">
                                                 <default-field title="Component">
@@ -185,6 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="EstimateActualRows" condition="comparisonRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/WorkOrderCosts#e0af8 -->
                                         <form-list name="EstimateActual" list="comparisonRows" skip-form="true" paginate="false">
                                             <field name="componentText">
                                                 <default-field title="Component">
@@ -225,6 +231,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="p" style="q-pa-md" condition="!eventRows.length"/>
                         <section name="CostEventRows" condition="eventRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/WorkOrderCosts#esc74 -->
                                 <form-list name="CostEvents" list="eventRows" skip-form="true" paginate="false">
                                     <field name="eventTypeText">
                                         <default-field title="Event">

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     manager (a Sales manager or administrator who edits quotes) the saved lists Open, Published, Drafts, Scheduled and Ended, and New
     template (store#QuoteTemplate checks the organization). Found by text, organization and product; each row opens
     QuoteTemplateDetail with its organization, published interval, line count and state. -->
+<!-- hemp: mr-boss:outline/QuoteTemplates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quote templates" default-menu-index="3">
     <parameter name="text"/>
@@ -56,6 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewTemplateDialog" button-text="New template" title="New quote template" icon="sym_o_add"
                                 width="640" type="primary" disable-condition="!canManage"
                                 disable-message="Needs quote editing with sales team management or sales settings access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/QuoteTemplates#e27si -->
                             <form-single name="NewTemplate" transition="createQuoteTemplate" map="newTemplateDefaults">
                                 <field name="organizationPartyId">
                                     <default-field title="Selling organization">
@@ -98,6 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets>
                     </section-iterate>
                 </container>
+                <!-- hemp: mr-boss:outline/QuoteTemplates#eqdhf -->
                 <form-list name="TemplateList" list="templateList" skip-form="true" paginate="true" header-dialog="true" select-columns="true">
                     <field name="text">
                         <header-field title="Name or id"><text-line size="20"/></header-field>

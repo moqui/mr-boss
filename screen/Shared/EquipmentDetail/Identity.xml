@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     other identifier, parent, warranty and comments, with the revision read) for a holder of MAINTENANCE_RESOURCE_EDIT; Move
     (move#MaintenanceEquipment) for one who also holds STOCK_MOVE, its effect (facilities, time zones, parts, bookings, an
     organization change) shown before the move is confirmed. Renders nothing outside Maintenance. -->
+<!-- hemp: mr-boss:outline/EquipmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Identity" default-menu-index="1">
     <parameter name="assetId"/>
@@ -76,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Identity"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/EquipmentRecord#euwr3 -->
                                 <form-list name="EquipmentIdentity" list="identityRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="label"><default-field><display style="m-muted"/></default-field></field>
                                     <field name="value"><default-field><display/></default-field></field>
@@ -87,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Supplier warranty"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/EquipmentRecord#euwr3 -->
                                 <form-list name="EquipmentWarranty" list="warrantyRows" skip-form="true" skip-header="true" paginate="false">
                                     <field name="label"><default-field><display style="m-muted"/></default-field></field>
                                     <field name="value"><default-field><display/></default-field></field>
@@ -99,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="row q-gutter-sm q-mb-md">
                     <container-dialog id="EditEquipmentDialog" button-text="Edit equipment" title="Edit ${asset.assetName}"
                             icon="sym_o_edit" width="760" type="primary" condition="found.canEdit">
+                        <!-- hemp: mr-boss:outline/EquipmentRecord#euwr3 -->
                         <form-single name="EditEquipment" transition="storeEquipment" map="editValues">
                                 <field name="assetId">
                                     <default-field>
@@ -186,6 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container-dialog id="MoveEquipmentDialog" button-text="Move" title="Move ${asset.assetName}" icon="sym_o_move_down"
                             width="640" condition="found.canMove">
                         <label text="Choose where it goes; what the move changes is shown before it is made." type="p"/>
+                        <!-- hemp: mr-boss:outline/EquipmentRecord#e6yjj -->
                         <form-single name="MoveEquipmentPreview" transition=".">
                                 <field name="assetId" from="assetId">
                                     <default-field>
@@ -221,6 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${moveRefusal}" type="p" style="text-negative" condition="moveRefusal"/>
                                 <section name="MoveEffectSection" condition="moveRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/EquipmentRecord#e6yjj -->
                                         <form-list name="MoveEffect" list="moveRows" skip-form="true" skip-header="true" paginate="false">
                                             <field name="label"><default-field><display style="m-muted"/></default-field></field>
                                             <field name="value"><default-field><display/></default-field></field>
@@ -230,6 +236,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="MoveEquipmentSection"
                                         condition="moveEffect &amp;&amp; !moveEffect.organizationChanges">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/EquipmentRecord#e6yjj -->
                                         <form-single name="MoveEquipment" transition="moveEquipment" map="moveValues">
                                         <field name="assetId">
                                             <default-field>

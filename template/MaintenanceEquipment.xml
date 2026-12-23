@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     (key chip, name, type, class and model, the state, the organization, site and supplier warranty, Print tag) and the tab bar of
     Maintenance's tabs (equipmentTabItems, EquipmentDetail's: the Book tab only when Accounting's get#AssetBook admitted the user), shown when the
     Maintenance context found the equipment (maintenanceEquipment from ironstone.maintenance.EquipmentServices.get#Equipment). -->
+<!-- hemp: mr-boss:outline/EquipmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Vault" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Passwords and other secrets, opened only in the user's own browser or app; the server keeps them
+        but cannot read them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Vault.xml"/>
+    <section id="sx03r" title="Open">
+        <element id="ehgnu" kind="table" label="Vault">
+            <shows>the vaults the user is a member of; of a locked one only how many items it has</shows>
+            <interaction>unlocked with the vault key, or with the vault's own password</interaction>
+            <response>it locks again after some time without use, or with Lock</response>
+            <link type="designs" ref="framework:story/Secrets#ams7r"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Vault.xml#setup:get"/>
+        </element>
+        <element id="ez993" kind="form" label="New vault">
+            <shows>for the second kind, the warning that a lost password cannot be replaced</shows>
+            <interaction>a vault that can be shared, or one that a single password or key opens</interaction>
+            <response>a generated key is confirmed by typing its end from the copy that was kept</response>
+            <link type="designs" ref="framework:story/Secrets#aqsbi"/>
+        </element>
+        <element id="eafw2" kind="form" label="Delete the vault, Delete the item">
+            <interaction>a vault only by one who manages it, after confirming who they are</interaction>
+            <response>a vault is gone for every member, with all its items; an item with its earlier versions;
+                neither can be undone</response>
+            <link type="designs" ref="framework:story/Secrets#ams7r"/>
+        </element>
+        <element id="epclr" kind="table" label="Members">
+            <shows>each member with the words that tell their key</shows>
+            <interaction>by those who manage the vault: the words compared with the person by another way before
+                they are let in; a member removed</interaction>
+            <response>once a member is removed the vault has a new key, and its items can be encrypted again at
+                once</response>
+            <link type="designs" ref="framework:story/Secrets#a6h9s"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Vault.xml#userChoices:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Vault.xml#userNames:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Vault.xml#groupChoices:any"/>
+        </element>
+    </section>
+    <section id="s5hqm" title="Items">
+        <element id="e1oqs" kind="table" label="All items">
+            <shows>logins, cards, notes, documents and private contacts by type; a secret value only when asked
+                for</shows>
+            <interaction>found by name, website or tag; a value copied, an item changed, or an earlier version
+                looked up</interaction>
+            <response>what was copied is taken off the clipboard after a while</response>
+            <link type="designs" ref="framework:story/Secrets#ams7r"/>
+        </element>
+        <element id="ep6o9" kind="table" label="Codes">
+            <shows>the one-time codes of all open vaults, each with the seconds it still holds, and the next one</shows>
+            <interaction>a code copied; one added from a picture of its QR code, from its setup key, or many at once
+                from another authenticator</interaction>
+            <link type="designs" ref="story/KeepOwnOffice#aioe8"/>
+        </element>
+        <element id="etg67" kind="form" label="Send a copy, Sent to you">
+            <interaction>an item sent to another user; one that was sent put into a vault</interaction>
+            <link type="designs" ref="framework:story/Secrets#acx4s"/>
+        </element>
+    </section>
+    <section id="sbizo" title="In and out">
+        <element id="e9p5s" kind="form" label="Import">
+            <interaction>the export of Bitwarden or KeePass, or a vault's own export</interaction>
+            <response>the file is read in the browser and not sent to the server</response>
+            <link type="designs" ref="story/KeepOwnOffice#a8vr6"/>
+        </element>
+        <element id="e0i6c" kind="button" label="Export, encrypted">
+            <link type="designs" ref="framework:story/Secrets#ams7r"/>
+            <link type="designs" ref="framework:story/PrintAndConvert#al4ug"/>
+        </element>
+    </section>
+</screen-outline>

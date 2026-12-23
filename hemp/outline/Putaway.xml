@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Putaway" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Received stock on its way to the location it belongs in. The suggestion comes from the product's
+        own locations, then from the putaway rules.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Receiving/PutawaySheet.xml"/>
+    <section id="sor6a" title="Putaway">
+        <element id="efbdr" kind="table" label="Waiting to be put away">
+            <shows>the stock at receiving and staging locations, oldest first, with where it should go, or why no
+                location fits</shows>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#a8n7p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#PutawayQueue"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#QueueFind"/>
+        </element>
+        <element id="evuqf" kind="link" label="Print putaway sheet">
+            <shows>the same list on paper, with a column to tick</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/PutawaySheet.xml#SheetRows"/>
+        </element>
+        <element id="eckmv" kind="form" label="Confirm move">
+            <interaction>all of it or a part; another location than the suggested one with a reason</interaction>
+            <response>another location passes the same checks: open, room left, storage type, one owner; stock in
+                quarantine only moves within quarantine; stock on hold for putaway is available once it is in storage;
+                for people who may move stock</response>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#a8n7p"/>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#aobjr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#PutawayConfirm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#putawayStock:any"/>
+        </element>
+        <element id="ebt47" kind="table" label="Locations tried">
+            <shows>each location in the order it was tried, from which rule it came, and why it was taken or passed
+                over</shows>
+            <link type="designs" ref="story/RunWarehouse#adovg"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#Candidates"/>
+        </element>
+        <element id="em0tp" kind="form" label="Stock, To bin">
+            <interaction>on a handheld, the stock scanned, then the bin it was put in</interaction>
+            <link type="designs" ref="mr-mantle:story/ReceiveShipments#a8n7p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#HandheldSelect"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#HandheldPutawayForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Receiving/Putaway.xml#selectScan:any"/>
+        </element>
+    </section>
+</screen-outline>

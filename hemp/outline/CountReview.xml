@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Review a count" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Comparing what was counted with the record, and posting the difference. Count reviewers review;
+        posting is for people who may adjust stock.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Counts/CountReview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Warehouse/Reports/CountVariance.xml"/>
+    <link type="code" file="template/WarehouseCountParts.xml"/>
+    <section id="slxze" title="Review a count">
+        <element id="elvnl" kind="form" label="Review variances">
+            <interaction>a reason for the differences</interaction>
+            <response>each line is compared with the record at the start and with what moved since; a line that was
+                not counted changes nothing</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountReview.xml#ReviewCount"/>
+        </element>
+        <element id="e95t5" kind="table" label="Variances">
+            <shows>the record at the start, what was counted, what moved meanwhile, the difference and its value,
+                which only those see who may read financial figures</shows>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountReview.xml#VarianceReview"/>
+        </element>
+        <element id="enaax" kind="form" label="Resolve, Recount conflicts">
+            <shows>the lines whose stock moved while it was counted</shows>
+            <interaction>decided one by one, or counted again</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepStock#ak8k2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountReview.xml#ResolveConflict"/>
+        </element>
+        <element id="e9qia" kind="form" label="Post approved lines">
+            <interaction>as of now or an earlier day in an open period</interaction>
+            <response>each difference changes the stock once; one that cannot be posted is named, and the others
+                are</response>
+            <link type="designs" ref="mr-mantle:story/KeepStock#aj5i4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Counts/CountReview.xml#PostCount"/>
+        </element>
+        <element id="erz5m" kind="table" label="Count variance">
+            <shows>the reviewed and posted lines of a time, by facility, product and reason; for count reviewers and
+                for people who may adjust stock</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Reports/CountVariance.xml#VarianceReport"/>
+        </element>
+    </section>
+</screen-outline>

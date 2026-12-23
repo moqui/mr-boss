@@ -17,11 +17,13 @@ along with this software (see the LICENSE.md file). If not, see
     group's GroupEdit (description and type), Members (its organization's stores, dated) and Parties (staff of the
     organization, dated), each saved by store#StoreGroup. Groups select stores for reports and bulk work; they share no
     settings, carts, currency totals or promotions. -->
+<!-- hemp: mr-boss:outline/StoreList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Store groups" default-menu-index="2">
     <parameter name="productStoreGroupId"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
     <transition-include name="storeOptions" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/StoreList#ep3fq -->
     <transition name="saveGroup">
         <actions>
             <service-call name="mantle.product.StoreAdminServices.store#StoreGroup" out-map="saved"
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreGroupId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StoreList#egaem -->
     <transition name="saveMember">
         <actions>
             <if condition="end == 'Y' &amp;&amp; !productStoreGroupMemberId"><return error="true" message="Select the assignment to end"/></if>
@@ -47,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="productStoreGroupId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StoreList#egaem -->
     <transition name="saveParty">
         <actions>
             <if condition="end == 'Y' &amp;&amp; !productStoreGroupPartyId"><return error="true" message="Select the assignment to end"/></if>
@@ -80,6 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewStoreGroup" button-text="New group" icon="sym_o_add" type="primary" width="560" title="New store group"
                         disable-condition="!canStart"
                         disable-message="Needs store editing for every store access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/StoreList#ep3fq -->
                     <form-single name="NewStoreGroupForm" transition="saveGroup" map="newGroup">
                         <field name="description"><default-field title="Name"><text-line size="40"/></default-field></field>
                         <field name="organizationPartyId">
@@ -109,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StoreList#ep3fq -->
                 <form-list name="GroupList" list="groups" skip-form="true" paginate="false">
                     <field name="description">
                         <default-field title="Group">
@@ -134,6 +140,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="${group.description}"/>
                 <box-body>
+                    <!-- hemp: mr-boss:outline/StoreList#ep3fq -->
                     <form-single name="GroupEdit" transition="saveGroup" map="groupValues">
                         <field name="productStoreGroupId"><default-field><hidden/></default-field></field>
                         <field name="expectedLastUpdatedStamp"><default-field><hidden/></default-field></field>
@@ -171,6 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-toolbar>
                     <container-dialog id="AddGroupStore" button-text="Add store" icon="sym_o_add" width="560" title="Add a store to ${group.description}"
                             condition="canEdit">
+                        <!-- hemp: mr-boss:outline/StoreList#egaem -->
                         <form-single name="AddGroupStoreForm" transition="saveMember" map="{productStoreGroupId:group.productStoreGroupId}">
                             <field name="productStoreGroupId"><default-field><hidden/></default-field></field>
                             <field name="memberStoreId">
@@ -189,6 +197,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/StoreList#egaem -->
                     <form-list name="Members" list="members" skip-form="true" paginate="false">
                         <field name="storeName">
                             <default-field title="Store">
@@ -219,6 +228,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <box-toolbar>
                     <container-dialog id="AddGroupParty" button-text="Add staff member" icon="sym_o_person_add" width="560"
                             title="Add a staff member to ${group.description}" condition="canEdit">
+                        <!-- hemp: mr-boss:outline/StoreList#egaem -->
                         <form-single name="AddGroupPartyForm" transition="saveParty" map="{productStoreGroupId:group.productStoreGroupId}">
                             <field name="productStoreGroupId"><default-field><hidden/></default-field></field>
                             <field name="partyId">
@@ -235,6 +245,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </box-toolbar>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/StoreList#egaem -->
                     <form-list name="Parties" list="parties" skip-form="true" paginate="false">
                         <field name="partyName"><default-field title="Person"><display/></default-field></field>
                         <field name="roleText"><default-field title="Role"><display/></default-field></field>

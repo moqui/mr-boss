@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- StockAtDate's Places tab: each place's opening, receipts, issues, adjustments, moves and closing, with the totals of each
     unit (never across units); an unknown quantity (history before a facility's first movement) shows as Unknown -->
+<!-- hemp: mr-boss:outline/StockAtDate -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Places"
@@ -60,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
+                <!-- hemp: mr-boss:outline/StockAtDate#eykba -->
                 <form-list name="StockTotals" list="totalRows" skip-form="true" paginate="false">
                     <field name="unitText">
                         <default-field title="Unit">
@@ -110,6 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="Nothing was on hand or moved in this period." type="p" style="q-pa-md m-muted"
                                 condition="!stockRows.length"/>
+                        <!-- hemp: mr-boss:outline/StockAtDate#eykba -->
                         <form-list name="StockRows" list="stockRows" skip-form="true" paginate="true"
                                 select-columns="true" show-csv-button="true" show-xlsx-button="true">
                             <field name="productName">

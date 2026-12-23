@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     supplier's quotes with their status, validity and amount (withheld from a user who may not see prices), each opening
     Purchasing's QuoteRequestDetail or QuoteDetail, from ironstone.purchasing.SourcingServices find#QuoteRequests and
     find#SupplierQuotes. -->
+<!-- hemp: mr-boss:outline/SupplierDealings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="RFQs &amp; quotes" default-menu-index="11">
     <condition>
@@ -42,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{vendorPartyId:vendorPartyId, view:'all'}"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierDealings#emfm9 -->
                         <form-list name="SupplierRfqRows" list="supplierRfqRows" skip-form="true" paginate="false">
                             <field name="requestId">
                                 <default-field title="RFQ">
@@ -69,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{vendorPartyId:vendorPartyId}"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierDealings#emfm9 -->
                         <form-list name="SupplierQuoteRows" list="supplierQuoteRows" skip-form="true" paginate="false">
                             <field name="orderId">
                                 <default-field title="Quote">

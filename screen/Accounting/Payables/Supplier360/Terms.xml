@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     bills and self-billing), its earlier rows, and the agreements. Finance changes the profile with Change terms
     (mantle.party.SupplierServices.store#SupplierProfile, SUPPLIER_TERMS_EDIT): the row in effect ends and the next
     starts. -->
+<!-- hemp: mr-boss:outline/SupplierMoney -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Agreements and terms"
@@ -23,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="supplierPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/SupplierMoney#e6jnu -->
     <transition name="saveTerms">
         <actions>
             <service-call name="mantle.party.SupplierServices.store#SupplierProfile" in-map="context" out-map="stored"/>
@@ -57,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="default"
                                 disable-condition="!supplierDetail.capabilities.canEditTerms"
                                 disable-message="Needs supplier terms access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/SupplierMoney#e6jnu -->
                             <form-single name="SupplierTermsForm" transition="saveTerms" map="termsValue">
                                 <field name="organizationPartyId" from="organizationPartyId">
                                     <default-field title="">
@@ -113,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Terms history"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SupplierMoney#e6jnu -->
                                 <form-list name="SupplierProfileRows"
                                         list="supplierDetail.profileRows"
                                         skip-form="true"
@@ -160,6 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Agreements"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierMoney#e6jnu -->
                         <form-list name="SupplierAgreements" list="supplierDetail.agreements" skip-form="true" paginate="false">
                             <field name="agreementId">
                                 <default-field title="Agreement">

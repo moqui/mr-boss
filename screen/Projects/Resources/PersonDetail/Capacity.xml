@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- PersonDetail's Capacity (design-projects.md §9 PersonDetail): twelve weeks from this one, each with the working hours, the
     holidays and leave taken off, the capacity, the allocated (and requested) hours, the assigned work, the time logged, the load and
     the utilization of the weeks past (ironstone.projects.ResourceServices.get#PersonOverview over mantle.work.ResourceServices.get#TeamPlan). -->
+<!-- hemp: mr-boss:outline/ProjectPerson -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Capacity" default-menu-index="5" menu-image="sym_o_speed" menu-image-type="icon">
 
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <widgets>
         <container-box><box-header title="Capacity by week"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/ProjectPerson#evpkl -->
             <form-list name="PersonCapacity" list="weekList" skip-form="true" paginate="false" show-csv-button="true">
                 <field name="weekText"><default-field title="Week of"><display/></default-field></field>
                 <field name="base" align="right"><default-field title="Working h"><display format="#,##0.#"/></default-field></field>

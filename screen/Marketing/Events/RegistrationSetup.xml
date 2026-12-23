@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     product's own price; capacity, sales dates, places an order may take), its questions (a published registration form of the
     organization, whom they are for, the consent text) and its notices (trigger, template, whom, kind). Each write is Mantle's guarded
     service at the revision read; the event itself is changed in the calendar, under the calendar's own rules. -->
+<!-- hemp: mr-boss:outline/EventRegistrationSetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Registration setup" default-menu-include="false">
     <parameter name="workEffortId" required="true"/>
@@ -113,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewOfferDialog" button-text="New offer" icon="sym_o_add" type="${hasOffer ? 'default' : 'primary'}" width="760"
                                 title="New registration offer for ${event.eventName}" disable-condition="!canAddOffer"
                                 disable-message="Needs event editing access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/EventRegistrationSetup#e3gly -->
                             <form-single name="NewOffer" transition="storeOffer" map="newOfferValues">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="occurrenceStart">
@@ -129,6 +131,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="PublishDialog" button-text="Publish" icon="sym_o_publish" type="primary" width="560"
                                 title="Publish the registration for ${event.eventName}" condition="offer &amp;&amp; offer.canPublish">
                             <label type="p" text="${missingCount ? 'Before it opens: ' + checkList.filter(check =&gt; !check.ready).map(check =&gt; check.label).join('; ') : 'It is ready: its page opens on ' + offer.siteName + '.'}"/>
+                            <!-- hemp: mr-boss:outline/EventRegistrationSetup#en75l -->
                             <form-single name="PublishOffer" transition="publishOffer" map="stateValues">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
@@ -141,6 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <button-menu text="More" icon="more_horiz">
                             <container-dialog id="EditOfferDialog" button-text="Edit offer" icon="sym_o_edit" width="900"
                                     title="Edit the registration offer" condition="offer &amp;&amp; offer.canChange">
+                                <!-- hemp: mr-boss:outline/EventRegistrationSetup#e3gly -->
                                 <form-single name="EditOffer" transition="storeOffer" map="offerValues">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
@@ -197,6 +201,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="VideoCallDialog" button-text="Add video call" icon="sym_o_video_call" width="480"
                                     title="Add a video call to ${event.eventName}" condition="canAddCall">
                                 <label type="p" text="The event gets a call link: registrants receive it with their confirmation, and its page says the event is online."/>
+                                <!-- hemp: mr-boss:outline/EventRegistrationSetup#er4i7 -->
                                 <form-single name="AddVideoCall" transition="addVideoCall" map="{workEffortId:workEffortId}">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="submitButton"><default-field title=""><submit text="Add video call" confirmation="Add a video call to ${event.eventName}?"/></default-field></field>
@@ -211,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     condition="offer &amp;&amp; (offer.statusId == 'EroPublished' || offer.statusId == 'EroClosed') &amp;&amp; sharedLinks['Events/CheckIn']"/>
                             <container-dialog id="CloseOfferDialog" button-text="Close registration" icon="sym_o_block" width="480"
                                     title="Close the registration for ${offer.occurrenceText}" condition="offer &amp;&amp; offer.canClose">
+                                <!-- hemp: mr-boss:outline/EventRegistrationSetup#e63ic -->
                                 <form-single name="CloseOffer" transition="closeOffer" map="stateValues">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
@@ -253,6 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Readiness"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/EventRegistrationSetup#en75l -->
                                 <form-list name="ReadinessList" list="checkList" skip-form="true" paginate="false">
                                     <field name="label"><default-field title="Check"><display/></default-field></field>
                                     <field name="stateText">
@@ -275,6 +282,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="NewTicketDialog" button-text="New ticket type" icon="sym_o_confirmation_number" width="640"
                                 title="New ticket type" condition="offer.canChange">
+                            <!-- hemp: mr-boss:outline/EventRegistrationSetup#e12hw -->
                             <form-single name="NewTicket" transition="storeTicket" map="ticketValues">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
@@ -299,6 +307,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/EventRegistrationSetup#e12hw -->
                         <form-list name="TicketList" list="ticketList" skip-form="true" paginate="false">
                             <field name="ticketName"><default-field title="Ticket"><display/></default-field></field>
                             <field name="priceText"><default-field title="Price"><display/></default-field></field>
@@ -311,6 +320,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EditTicket_${ticketTypeId}" button-text="Edit" icon="sym_o_edit" width="560"
                                             title="Edit ${ticketName}" condition="offer.canChange">
+                                        <!-- hemp: mr-boss:outline/EventRegistrationSetup#e12hw -->
                                         <form-single name="EditTicket" transition="storeTicket"
                                                 map="{workEffortId:workEffortId, eventRegistrationOfferId:offer.eventRegistrationOfferId, ticketTypeId:ticketTypeId,
                                                     expectedRevision:revision, ticketName:ticketName, capacity:capacity, perOrderLimit:perOrderLimit,
@@ -329,6 +339,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <container-dialog id="EndTicket_${ticketTypeId}" button-text="End" icon="sym_o_block" width="480"
                                             title="End ${ticketName}" condition="offer.canChange">
+                                        <!-- hemp: mr-boss:outline/EventRegistrationSetup#e12hw -->
                                         <form-single name="EndTicket" transition="storeTicket"
                                                 map="{workEffortId:workEffortId, eventRegistrationOfferId:offer.eventRegistrationOfferId, ticketTypeId:ticketTypeId,
                                                     expectedRevision:revision, action:'end'}">
@@ -357,6 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="QuestionsDialog" button-text="Choose questions" icon="sym_o_quiz" width="640"
                                 title="Registration questions" condition="offer.canChange">
+                            <!-- hemp: mr-boss:outline/EventRegistrationSetup#eb4sk -->
                             <form-single name="Questions" transition="storeQuestions" map="questionValues">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
@@ -386,6 +398,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="NewNoticeDialog" button-text="New notice" icon="sym_o_notifications" width="640"
                                 title="New notice" condition="offer.canChange">
+                            <!-- hemp: mr-boss:outline/EventRegistrationSetup#eb9j0 -->
                             <form-single name="NewNotice" transition="storeNotice" map="noticeValues">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
@@ -418,6 +431,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/EventRegistrationSetup#eb9j0 -->
                         <form-list name="NoticeList" list="scheduleList" skip-form="true" paginate="false">
                             <field name="triggerText"><default-field title="When"><display/></default-field></field>
                             <field name="offsetText"><default-field title="Offset"><display/></default-field></field>
@@ -428,6 +442,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EndNotice_${scheduleId}" button-text="End" icon="sym_o_block" width="480"
                                             title="End notice ${triggerText}" condition="offer.canChange">
+                                        <!-- hemp: mr-boss:outline/EventRegistrationSetup#eb9j0 -->
                                         <form-single name="EndNotice" transition="storeNotice"
                                                 map="{workEffortId:workEffortId, eventRegistrationOfferId:offer.eventRegistrationOfferId, scheduleId:scheduleId,
                                                     expectedRevision:revision, action:'end'}">

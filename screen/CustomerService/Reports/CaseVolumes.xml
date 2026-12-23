@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     case's intake kept), of which split off another case, resolved, reopened, cancelled, merged (apart from the cancellations),
     assignments, and the cases open at the as-of time, where a merged case is not counted again. The export holds the same
     rows -->
+<!-- hemp: mr-boss:outline/ServiceReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Case volumes" default-menu-index="4">
     <parameter name="organizationPartyId"/>
@@ -36,6 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="requestTypeEnumId"/>
     <parameter name="salesChannelEnumId"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/ServiceReports#eqlph -->
     <transition name="exportCsv" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.customerservice.ReportingServices.get#CaseVolumes" out-map="exported"
@@ -86,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="${sharedLinks['Reports']}" text="All reports" icon="arrow_back" link-type="anchor-button"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/ServiceReports#e5rwb -->
         <form-single name="VolumeFind" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -164,6 +167,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="All cases"/>
                     <box-body-nopad>
                         <label text="No case in this period." type="p" style="q-pa-md m-muted" condition="!totalRows.length"/>
+                        <!-- hemp: mr-boss:outline/ServiceReports#euaws -->
                         <form-list name="VolumeTotal" list="totalRows" skip-form="true" paginate="false">
                         <field name="groupText"><default-field title="Scope"><display/></default-field></field>
                         <field name="receivedCount" align="right"><default-field title="Received"><display/></default-field></field>
@@ -189,6 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="By ${answer.groupLabel.toLowerCase()}"/>
                     <box-body-nopad>
                         <label text="No case in this period." type="p" style="q-pa-md m-muted" condition="!groupRows.length"/>
+                        <!-- hemp: mr-boss:outline/ServiceReports#euaws -->
                         <form-list name="VolumeResults" list="groupRows" skip-form="true" paginate="false">
                         <field name="groupText"><default-field title="${answer.groupLabel}"><display/></default-field></field>
                         <field name="receivedCount" align="right"><default-field title="Received"><display/></default-field></field>

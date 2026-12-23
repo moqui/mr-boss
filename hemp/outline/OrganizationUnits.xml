@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Organization and org chart" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The departments and teams of an employer, and who reports to whom, as of any day.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/OrgStructure.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/OrgChart.xml"/>
+    <section id="s30yt" title="Departments and teams">
+        <element id="ej27t" kind="table" label="Organization">
+            <shows>each unit with its lead, how many people it has and since when it is there</shows>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#FindUnits"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#OrganizationTree"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/OrgStructure.xml#unitChildren:any"/>
+        </element>
+        <element id="ehibf" kind="form" label="New unit">
+            <interaction>a department or a team, what it belongs to, its lead and its first day</interaction>
+            <response>only human resources change units</response>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#NewUnit"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/OrgStructure.xml#storeUnit:any"/>
+        </element>
+        <element id="eik9z" kind="form" label="Edit, Close unit">
+            <interaction>a new name, place or lead from a day on, or the last day of the unit</interaction>
+            <response>what held before is kept; a department is closed only once no unit and no position belongs to
+                it, and its people move to the one chosen</response>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#EditUnit"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#CloseUnit"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#UnitParents"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/OrgStructure.xml#closeUnit:any"/>
+        </element>
+        <element id="epy2i" kind="table" label="Members">
+            <interaction>employees and contractors added to a team, or taken out from a day on</interaction>
+            <response>this changes no employment; who is in a department follows from the hire or the
+                transfer</response>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#TeamMembers"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#AddMember"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgStructure.xml#EndMember"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/OrgStructure.xml#storeMembership:any"/>
+        </element>
+    </section>
+    <section id="s42qh" title="Reporting lines">
+        <element id="ektay" kind="table" label="Org chart">
+            <shows>first those at the top and those without a manager, then the reports of each person</shows>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgChart.xml#FindChart"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgChart.xml#ReportingTree"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/OrgChart.xml#reportChildren:any"/>
+        </element>
+        <element id="ewufu" kind="form" label="Change manager">
+            <interaction>the new manager, or none, from which day and why</interaction>
+            <response>for human resources; it holds from that day, and the earlier line is kept</response>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aei48"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/OrgChart.xml#ChangeManager"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/OrgChart.xml#changeManager:any"/>
+        </element>
+    </section>
+</screen-outline>

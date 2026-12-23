@@ -17,12 +17,14 @@ along with this software (see the LICENSE.md file). If not, see
     the moves it allows (ironstone.customerservice.ConfigurationServices.get#ServiceSettings), each edited from now over
     mantle.request.SupportCaseServices.save#CaseStatusMapping and save#CaseWorkflow. Workflows are shared settings, as
     status flows are. -->
+<!-- hemp: mr-boss:outline/CaseTypes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Status categories" default-menu-index="5" server-static="qvt">
     <parameter name="organizationPartyId"/>
     <transition name="chooseOrganization">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTypes#eyctc -->
     <transition name="saveMapping">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseStatusMapping"
@@ -33,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
     <transition name="saveMove">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseWorkflow"
@@ -77,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Statuses"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CaseTypes#eyctc -->
                         <form-list name="CaseStatusMap" list="mappings" skip-form="true" paginate="false">
                             <field name="statusText"><default-field title="Status"><display/></default-field></field>
                             <field name="agentLabel"><default-field title="Agents see"><display/></default-field></field>
@@ -87,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EditMapping_${statusId}" button-text="Edit" icon="sym_o_edit" width="560"
                                             title="The status ${statusText}" condition="can.policyEdit">
+                                        <!-- hemp: mr-boss:outline/CaseTypes#eyctc -->
                                         <form-single name="EditMappingForm" transition="saveMapping"
                                                 map="{caseWorkflowId:caseWorkflowId, statusId:statusId, agentLabel:agentLabel,
                                                     customerLabel:customerLabel, statusCategoryEnumId:statusCategoryEnumId,
@@ -131,6 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="NewMove" button-text="Add move" icon="sym_o_add" width="560" title="Add a move"
                                 condition="can.policyEdit">
+                            <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
                             <form-single name="NewMoveForm" transition="saveMove" map="{caseWorkflowId:caseWorkflowId, organizationPartyId:cfgOrganizationPartyId}">
                                 <field name="caseWorkflowId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -158,6 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
                         <form-list name="CaseTransitionPolicy" list="transitions" skip-form="true" paginate="false">
                             <field name="fromText"><default-field title="From"><display/></default-field></field>
                             <field name="toText"><default-field title="To"><display/></default-field></field>

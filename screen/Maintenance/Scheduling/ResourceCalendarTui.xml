@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     each resource's from its one availability read (mantle.work.ResourceBookingServices.get#ResourceAvailability: booked, pending
     approval, blocked and out of service kept apart, an event the user may not see named Busy), soonest first, each resource opening
     its policy. Booking is in the browser or Commons. -->
+<!-- hemp: mr-boss:outline/ResourceCalendar -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Resource calendar" default-menu-include="false">
 
@@ -54,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
     ]]></script></actions>
     <widgets>
         <container-box><box-header title="Rooms and equipment"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/ResourceCalendar#ee4ad -->
             <form-list name="ResourceCalendarTuiResources" list="resourceRows" skip-form="true" paginate="false">
                 <field name="name"><default-field title="Name">
                     <link url="${sharedLinks['Scheduling/ResourcePolicyDetail']}" link-type="anchor" text="${name}"
@@ -71,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link url="${sharedLinks['Scheduling/ResourceCalendar']}" link-type="anchor" text="Today"/>
             <link url="${sharedLinks['Scheduling/ResourceCalendar']}" link-type="anchor" text="Day after" parameter-map="{date:nextDay}"/>
         </container>
+        <!-- hemp: mr-boss:outline/ResourceCalendar#ee4ad -->
         <form-list name="ResourceCalendarTuiIntervals" list="intervalRows" skip-form="true" paginate="false">
             <field name="timeText"><default-field title="When"><display/></default-field></field>
             <field name="resourceName"><default-field title="Resource"><display/></default-field></field>

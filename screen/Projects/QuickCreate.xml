@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     day (today), the hours, billable, the work type and a comment (service/ironstone/projects/TimeServices.xml save#TimeEntry, which checks the
     item and that the week is not submitted); From and to are in MyTime's entry form, which More options opens. The project kind is the managers-only screen Projects/QuickProject (impl-projects.md F8); here it only
     points there. The transition answers JSON messages, so the shell's dialog closes and the page under it stays. -->
+<!-- hemp: mr-boss:outline/ProjectsQuickCreate -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quick create" default-menu-include="false" server-static="qvt">
     <parameter name="kind"/>
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordTitle"/>
     <parameter name="rootWorkEffortId"/>
 
+    <!-- hemp: mr-boss:outline/ProjectsQuickCreate#ewog6 -->
     <transition name="createWorkItem">
         <actions><script><![CDATA[
             const linkable = recordEntity && recordId && recordEntity !== 'mantle.work.effort.WorkEffort'
@@ -45,6 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the open sprints of the project chosen in the form -->
+    <!-- hemp: mr-boss:outline/ProjectsQuickCreate#ewog6 -->
     <transition name="sprintOptions" read-only="true">
         <actions><script><![CDATA[
             const options = ec.service.sync().name('ironstone.projects.PlanningServices.get#SprintOptions').parameters({rootWorkEffortId: rootWorkEffortId || null}).call()?.optionList || []
@@ -53,6 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- time: one entry on a work item -->
+    <!-- hemp: mr-boss:outline/ProjectsQuickCreate#eoo5z -->
     <transition name="createTime">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.save#TimeEntry').parameters({workEffortId: timeWorkEffortId || null, day: day || null,
@@ -62,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectsQuickCreate#ewog6 -->
     <transition name="searchPeople" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
@@ -125,6 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- a work item -->
         <section name="WorkItemKind" condition="kind == 'workItem'"><widgets>
             <section name="WorkItemProjects" condition="projectOptions.length"><widgets>
+                <!-- hemp: mr-boss:outline/ProjectsQuickCreate#ewog6 -->
                 <form-single name="QuickWorkItem" transition="createWorkItem" focus-field="workEffortName">
                     <field name="recordEntity"><default-field><hidden/></default-field></field>
                     <field name="recordId"><default-field><hidden/></default-field></field>
@@ -159,6 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
 
         <!-- time (impl-projects.md P6a) -->
         <section name="TimeKind" condition="kind == 'time'"><widgets>
+            <!-- hemp: mr-boss:outline/ProjectsQuickCreate#eoo5z -->
             <form-single name="QuickTime" transition="createTime" focus-field="hours">
                 <field name="timeWorkEffortId" from="defaultTimeItem"><default-field title="Work item">
                     <drop-down><list-options list="timeItemOptions" key="${value}" text="${label}"/></drop-down></default-field></field>

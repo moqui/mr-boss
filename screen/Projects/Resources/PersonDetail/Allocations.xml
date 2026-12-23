@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     requested or allocated, then the past and the decided ones (mantle.work.ResourceServices.find#Allocations by partyId through
     ironstone.projects.ResourceServices find#AllocationRows); Edit opens EditAllocation for one the viewer may change, the list opens
     Allocations on the person. -->
+<!-- hemp: mr-boss:outline/ProjectPerson -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Allocations" default-menu-index="2" menu-image="sym_o_group_work" menu-image-type="icon">
 
@@ -34,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box><box-header title="Allocations · ${allocationRows.length}"/><box-toolbar>
             <link url="../../Allocations" link-type="anchor" text="In Allocations" parameter-map="{list:'all', partyId:partyId}"/>
         </box-toolbar><box-body-nopad>
+            <!-- hemp: mr-boss:outline/ProjectPerson#evpkl -->
             <form-list name="PersonAllocations" list="allocationRows" skip-form="true" paginate="false">
                 <field name="projectName"><default-field title="Project"><link url="${projectUrl}" url-type="plain" text="${projectName}" link-type="anchor"/>
                     <label text="${roleSkillText}" type="div" style="text-caption m-muted"/></default-field></field>

@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     approves, and what blocks it), where the reason is written and the request made (submit#Request). The reason field is opted out
     of AI (ai-opt-out, PE-21): no text actions on it and nothing of it reaches an agent. Every People user's and a self-service
     employee's (the time area's own grant, BOSS_PPL_TIME); what each reads and may ask is Mantle's check. -->
+<!-- hemp: mr-boss:outline/LeaveRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Leave requests" default-menu-index="4" menu-image="sym_o_event_busy" menu-image-type="icon">
     <parameter name="show"/>
@@ -43,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="rqPartEnumId"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the request made, with its reason: Mantle assesses it again under the employment's lock and refuses it with what blocks it -->
+    <!-- hemp: mr-boss:outline/LeaveRequests#eepl2 -->
     <transition name="requestLeave">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.submit#Request" out-map="made"
@@ -148,6 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Request leave"/>
                     <box-toolbar><link url="." text="Close" icon="sym_o_close" link-type="anchor"/></box-toolbar>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/LeaveRequests#eepl2 -->
                         <form-single name="RequestTerms" transition="." map="termValues">
                             <field name="request"><default-field><hidden/></default-field></field>
                             <field name="rqOrganizationPartyId" hide="!hrEditor">
@@ -219,6 +222,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </dashboard>
                                 <label type="p" style="text-caption m-muted" condition="preview.policyName"
                                         text="Under ${preview.policyName}${preview.needsBalance ? '' : ', which keeps no balance'}."/>
+                                <!-- hemp: mr-boss:outline/LeaveRequests#eepl2 -->
                                 <form-list name="PreviewDays" list="previewDays" skip-form="true" paginate="false">
                                     <field name="day"><default-field title="Day"><display/></default-field></field>
                                     <field name="weekdayText"><default-field title=""><display/></default-field></field>
@@ -233,6 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-list>
                                 <section name="PreviewApproversSection" condition="previewSteps.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/LeaveRequests#eepl2 -->
                                         <form-list name="PreviewApprovers" list="previewSteps" skip-form="true" paginate="false">
                                             <field name="stepText"><default-field title="Approval"><display/></default-field></field>
                                             <field name="explanation"><default-field title="Who decides"><display/></default-field></field>
@@ -241,6 +246,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="PreviewProblemsSection" condition="previewProblems.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/LeaveRequests#eepl2 -->
                                         <form-list name="PreviewProblems" list="previewProblems" skip-form="true" paginate="false">
                                             <field name="message"><default-field title="Not possible"><label text="${message}" style="text-negative"/></default-field></field>
                                         </form-list>
@@ -248,6 +254,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="PreviewWarningsSection" condition="previewWarnings.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/LeaveRequests#eepl2 -->
                                         <form-list name="PreviewWarnings" list="previewWarnings" skip-form="true" paginate="false">
                                             <field name="message"><default-field title="Note"><label text="${message}" style="text-warning"/></default-field></field>
                                         </form-list>
@@ -257,6 +264,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                         <section name="RequestLeaveSection" condition="preview.canSubmit">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/LeaveRequests#eepl2 -->
                                 <form-single name="RequestLeave" transition="requestLeave" map="confirmValues">
                                     <field name="rqOrganizationPartyId"><default-field><hidden/></default-field></field>
                                     <field name="rqEmploymentId"><default-field><hidden/></default-field></field>
@@ -282,6 +290,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets>
         </section>
 
+        <!-- hemp: mr-boss:outline/LeaveRequests#edg99 -->
         <form-single name="FindRequests" transition="." map="findValues">
             <field name="show">
                 <default-field title="Show">
@@ -325,6 +334,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="RequestListSection" condition="requests.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/LeaveRequests#edg99 -->
                         <form-list name="RequestList" list="requests" skip-form="true" paginate="true">
                             <field name="personName">
                                 <default-field title="Person">

@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     next actions and promises Collections records (mantle.account.CollectionServices.get#CustomerCollections), with Record
     contact and Promise to pay for AR (template/AccountingCollections.xml), a promise's Cancel, and the customer's disputed
     invoices. -->
+<!-- hemp: mr-boss:outline/CustomerMoney -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Activities"
@@ -72,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box type="warning">
                             <box-header title="Disputed invoices · ${collections.disputedInvoices.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CustomerMoney#e7eaj -->
                                 <form-list name="DisputedInvoices"
                                         list="collections.disputedInvoices"
                                         skip-form="true"
@@ -117,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Next actions · ${nextRows.length}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CustomerMoney#e7eaj -->
                         <form-list name="NextActions" list="nextRows" skip-form="true" paginate="false">
                             <field name="workEffortName">
                                 <default-field title="Next action">
@@ -148,6 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Promises · ${promiseRows.length}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CustomerMoney#ex8jc -->
                         <form-list name="Promises" list="promiseRows" skip-form="true" paginate="false">
                             <field name="amount" align="right">
                                 <default-field title="Amount">
@@ -204,6 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Contacts · ${activityRows.length}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CustomerMoney#e7eaj -->
                         <form-list name="CollectionContacts" list="activityRows" skip-form="true" paginate="false">
                             <field name="dateText">
                                 <default-field title="When">

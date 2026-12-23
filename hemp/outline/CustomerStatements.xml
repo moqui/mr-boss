@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Customer statements" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What a customer has to pay as of a day, on one sheet for each currency.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/Statements.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Receivables/StatementPrint.xml"/>
+    <section id="s6zpq" title="Customer statements">
+        <element id="eljsa" kind="form" label="Preview statements">
+            <interaction>one customer or all, the day, the currency, and whether to include who owes
+                nothing</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#az8dz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Statements.xml#StatementOptions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Statements.xml#previewStatements:any"/>
+        </element>
+        <element id="e699q" kind="table" label="Statement preview">
+            <shows>unpaid invoices, payments not applied yet, the balance and the recipients</shows>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#az8dz"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Statements.xml#StatementInvoices"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Statements.xml#StatementReceipts"/>
+        </element>
+        <element id="ella6" kind="form" label="Send statements">
+            <interaction>another address, if they are not to go to the customers' own</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#az8dz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Statements.xml#StatementDelivery"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Statements.xml#sendStatements:any"/>
+        </element>
+        <element id="ekxrp" kind="link" label="Print statements">
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#az8dz"/>
+        </element>
+    </section>
+</screen-outline>

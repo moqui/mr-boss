@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     plan's missed due dates into one catch-up or skip its next due date, with a reason (reconcile#MaintenanceSchedule), or, for a
     resource administrator, record a meter's reading (record#MaintenanceMeter). The list says when it stops at its cap. No cost. P19: the list exports CSV
     (Admin's Exports lists it as maintenanceDueList, route maintenanceDue) and a dated row offers its next due as .ics (dueCalendarFile). -->
+<!-- hemp: mr-boss:outline/DueMaintenance -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Due maintenance" default-menu-index="2">
     <parameter name="organizationPartyId"/>
@@ -79,11 +80,13 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-message="Needs maintenance planning access, which an administrator can grant.">
                     <label text="Each plan is taken on its own: one work order for its next obligation, none while its work is open. What each would do now:"
                             type="p" style="text-caption m-muted"/>
+                    <!-- hemp: mr-boss:outline/DueMaintenance#e18lh -->
                     <form-list name="GeneratePreview" list="dueList" skip-form="true" paginate="false">
                         <field name="scheduleName"><default-field title="Plan"><display/></default-field></field>
                         <field name="targetName"><default-field title="For"><display/></default-field></field>
                         <field name="generationText"><default-field title="Generation"><display/></default-field></field>
                     </form-list>
+                    <!-- hemp: mr-boss:outline/DueMaintenance#e18lh -->
                     <form-single name="GenerateWork" transition="generateDue" map="generateForm">
                         <field name="maintenanceScheduleIds"><default-field><hidden/></default-field></field>
                         <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -112,10 +115,12 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/DueMaintenance#ex1sk -->
                 <form-list name="DueList" list="dueList" skip-form="true" paginate="true" header-dialog="true" select-columns="true" show-csv-button="true"
                         views="list,calendar">
                     <row-selection id-field="maintenanceScheduleId" parameter="maintenanceScheduleIds" list-mode="true" condition="canPlan">
                         <action>
+                            <!-- hemp: mr-boss:outline/DueMaintenance#e18lh -->
                             <form-single name="GenerateSelected" transition="generateDue">
                                 <field name="submitButton">
                                     <default-field title="Generate">
@@ -209,6 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <widgets>
                                         <label text="${reasonText || 'The next threshold counts from the readings.'}" type="p" style="text-caption"/>
                                         <label text="A resource administrator records the reading; ask one for it." type="p" style="m-muted" condition="!can.resourceEdit"/>
+                                        <!-- hemp: mr-boss:outline/DueMaintenance#epdnl -->
                                         <form-single name="RecordReading" transition="resolveDue"
                                                 map="{maintenanceScheduleId:maintenanceScheduleId, assetId:assetId, productMeterId:due.productMeterId, decision:'reading'}">
                                             <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>
@@ -224,6 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <widgets>
                                         <label text="${missedCount} due date(s) passed without a completion. Coalesce them into one catch-up (late for each), or skip the next due date ${nextText}; either keeps its reason."
                                                 type="p" style="text-caption"/>
+                                        <!-- hemp: mr-boss:outline/DueMaintenance#e8iky -->
                                         <form-single name="DecideDue" transition="resolveDue" map="{maintenanceScheduleId:maintenanceScheduleId,
                                                 decision:(missedCount &gt; 1 ? 'coalesce' : 'skip')}">
                                             <field name="maintenanceScheduleId"><default-field><hidden/></default-field></field>

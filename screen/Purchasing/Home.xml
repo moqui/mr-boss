@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     ironstone.purchasing.ReportServices.get#SpendSummary, drilling to Spend; impl-purchasing P15), and the lookup of a record (lookupType and lookupId, through
     ironstone.purchasing.AccessServices.check#Record): record links of kinds whose Purchasing screen is not built yet open
     it here. -->
+<!-- hemp: mr-boss:outline/PurchasingHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
     <parameter name="lookupType"/>
@@ -102,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Nothing is waiting for you." type="p" condition="!workRows.length"/>
                 <section name="WorkList" condition="workRows.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/PurchasingHome#eblxb -->
                         <form-list name="WorkRows" list="workRows" skip-form="true" paginate="false">
                             <field name="documentText">
                                 <default-field title="Document">
@@ -166,6 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="spendSummary?.asOfText &amp;&amp; !spendRows.length"/>
                         <section name="SpendRows" condition="spendRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PurchasingHome#e66et -->
                                 <form-list name="SpendSummaryRows" list="spendRows" skip-form="true" paginate="false">
                                     <field name="monthText"><default-field title="Month"><display/></default-field></field>
                                     <field name="currencyUomId"><default-field title="Currency"><display/></default-field></field>

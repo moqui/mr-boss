@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     the viewer, so Home declares no server-static template: impl-sales F66), a table in html and print and text bars in the
     terminal. New opportunity is the primary action; New lead, Schedule activity and Import (a manager's) beside it. A Sales user who
     reads nothing of Sales (an edit permission alone) is told what Home holds; a report reader gets the Sales summary shortcut. -->
+<!-- hemp: mr-boss:outline/SalesHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -103,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="ReaderHome" condition="can.anyRead">
             <widgets>
+                <!-- hemp: mr-boss:outline/SalesHome#eogxw -->
                 <form-single name="HomeFilters" transition="." map="scope">
                     <field name="organizationPartyId">
                         <default-field title="Organization">
@@ -146,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="p" style="m-muted" condition="!assignedUnavailable &amp;&amp; !assignedList.length"/>
                         <section name="AssignedShown" condition="assignedList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/SalesHome#e9q3r -->
                                 <form-list name="AssignedWork" list="assignedList" skip-form="true" paginate="false">
                                     <field name="opportunityName">
                                         <conditional-field title="Deal" condition="detailPath">
@@ -196,6 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="Your pipeline is unavailable right now." type="p" style="text-negative" condition="pipelineCount == null"/>
                         <section name="PipelineShown" condition="pipelineList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/SalesHome#e9q3r -->
                                 <form-list name="MyPipeline" list="pipelineList" skip-form="true" paginate="false">
                                     <field name="opportunityName">
                                         <conditional-field title="Opportunity" condition="detailPath">

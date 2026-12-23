@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Case: overview, work and service level" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is known about a case, what is being done, and how soon it was answered.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Reports/CaseAnalytics.xml"/>
+    <link type="code" file="template/CustomerServiceCaseDetail.xml"/>
+    <link type="code" file="template/CustomerServiceTemplates.xml"/>
+    <section id="sovbv" title="Overview">
+        <element id="eclk5" kind="table" label="Case, Linked records, Recent cases">
+            <shows>the description, the people, how it was resolved, the orders, returns, claims and other records
+                it is about, and the other cases of the customer</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/AnswerCustomers#amckn"/>
+        </element>
+        <element id="eyihj" kind="table" label="As submitted">
+            <shows>what was answered to the questions of the template, in their words of that day, and which of it
+                the customer sees</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+        </element>
+    </section>
+    <section id="se72l" title="Work">
+        <element id="ehopi" kind="table" label="Work">
+            <interaction>a task added with its day</interaction>
+            <response>when the work is done the case stays open until someone resolves it</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca"/>
+            <link type="target" ref="outline/WorkItemRecord"/>
+        </element>
+    </section>
+    <section id="s1q4h" title="Service level">
+        <element id="ev2tf" kind="table" label="Clocks">
+            <shows>for the first answer and for each time the case was open: when it began, was due and was done,
+                the working time that took, and how long it waited for the customer; by which policy and
+                calendar</shows>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/CaseAnalytics.xml#ClockFacts"/>
+        </element>
+        <element id="er885" kind="form" label="Correct">
+            <interaction>another due time, with the reason</interaction>
+            <response>only a service manager can; the earlier time stays in the history</response>
+            <link type="designs" ref="mr-mantle:story/SetUpService#au9n8"/>
+        </element>
+        <element id="e9nj9" kind="table" label="What happened">
+            <shows>each status, answer, reply, pause, warning and correction, with when, why and by whom</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/CaseAnalytics.xml#CaseEvents"/>
+        </element>
+    </section>
+</screen-outline>

@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     (get#Timeline, move#TimelineItem, save# and remove#TimelineDependency): who sees a project sees its timeline, its team moves
     bars and makes dependencies. The terminal: TimelineTui beside this file, with Move dates and the dependency dialogs
     (impl-projects.md P11). It is the default subscreen of the Plan tab, whose level the shell loads in qvt, so it answers qvt and html too (a line that it opens in the browser app), as Comms/Inbox/Mail does. -->
+<!-- hemp: mr-boss:outline/Timeline -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Timeline" default-menu-index="2" render-modes="vue,qvue,qvt,html,tui" server-static="vue,qvue" menu-image="sym_o_view_timeline" menu-image-type="icon">
 
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="mode"/>
 
     <!-- what is drawn: the mode's rows, dependencies, plan items, holidays, and the find's options -->
+    <!-- hemp: mr-boss:outline/Timeline#e25ey -->
     <transition name="timeline" method="get" read-only="true">
         <actions><script><![CDATA[
             const fixed = ec.context.get('projectTabId') || null
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- a drag: a bar moved or resized (a summary bar with its sub-items; auto-schedule moves the dependents) -->
+    <!-- hemp: mr-boss:outline/Timeline#e25ey -->
     <transition name="moveItem">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.move#TimelineItem').parameters({workEffortId: itemWorkEffortId || '',
@@ -62,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- DependencyForm and a drag from a bar's end: the dependent waits for the other, with a lag -->
+    <!-- hemp: mr-boss:outline/Timeline#el2nz -->
     <transition name="saveDependency">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.save#TimelineDependency').parameters({workEffortId: dependentId || '',
@@ -70,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/Timeline#el2nz -->
     <transition name="removeDependency">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.remove#TimelineDependency').parameters({workEffortId: dependentId || '',

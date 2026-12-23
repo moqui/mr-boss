@@ -19,10 +19,12 @@ along with this software (see the LICENSE.md file). If not, see
     SALES_CONFIGURE, which Mantle checks; the reasons being the instance's, they are changed only by a configurer of every
     organization (sales administrator access, get#SalesSetup canEditReasons; the user's call, impl-sales §4 Nov 13, P4), and a
     configurer of one organization reads them. -->
+<!-- hemp: mr-boss:outline/PipelineSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Types and reasons" default-menu-index="6"
         default-menu-include="ec.user.hasPermission('SALES_CONFIGURE')">
     <parameter name="includeEnded"/>
+    <!-- hemp: mr-boss:outline/PipelineSettings#ebngg -->
     <transition name="storeReason">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#LostReason"
@@ -60,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <label type="p" style="text-caption m-muted q-px-sm"
                         text="Fixed: a deal is a lead until qualified, then an opportunity; it ends Won or Lost."/>
+                <!-- hemp: mr-boss:outline/PipelineSettings#ebngg -->
                 <form-list name="SalesTypes" list="typeList" skip-form="true" paginate="false">
                     <field name="description"><default-field title="Name"><display/></default-field></field>
                     <field name="kindText"><default-field title="Kind"><display/></default-field></field>
@@ -77,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewReasonDialog" button-text="Add reason" icon="sym_o_add" type="default" width="520" title="Add a lost reason"
                         disable-condition="!canEditReasons"
                         disable-message="Needs sales settings access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/PipelineSettings#ebngg -->
                     <form-single name="NewReason" transition="storeReason" map="newReason">
                         <field name="description"><default-field title="Reason"><text-line size="40"/></default-field></field>
                         <field name="sequenceNum"><default-field title="Order" tooltip="Empty: last"><text-line size="5" input-type="number"/></default-field></field>
@@ -85,11 +89,13 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </box-toolbar>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/PipelineSettings#ebngg -->
                 <form-single name="ReasonsFind" transition="." map="findValues">
                     <field name="includeEnded"><default-field title=" "><check><option key="Y" text="Include ended reasons"/></check></default-field></field>
                     <field name="submitButton"><default-field title="Show"><submit/></default-field></field>
                     <field-layout><field-row><field-ref name="includeEnded"/><field-ref name="submitButton"/></field-row></field-layout>
                 </form-single>
+                <!-- hemp: mr-boss:outline/PipelineSettings#ebngg -->
                 <form-list name="LossReasons" list="reasonList" skip-form="true" paginate="false">
                     <field name="sequenceNum" align="right"><default-field title="Order"><display/></default-field></field>
                     <field name="description"><default-field title="Reason"><display/></default-field></field>
@@ -98,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <default-field title="">
                             <container-dialog id="EditReason_${enumId}" button-text="Edit" icon="sym_o_edit" type="default" width="520"
                                     title="Edit ${description}" condition="!ended &amp;&amp; canEditReasons">
+                                <!-- hemp: mr-boss:outline/PipelineSettings#ebngg -->
                                 <form-single name="EditReason" transition="storeReason"
                                         map="{enumId:enumId, expectedRevision:revision, description:description, sequenceNum:sequenceNum}">
                                     <field name="enumId"><default-field><hidden/></default-field></field>

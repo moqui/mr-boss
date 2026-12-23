@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Dashboards in Insights" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Every reader opens them. Authors and those who look after datasets make them, each changes only
+        their own, and only authors share them. How they are built is in the tools' outlines.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Dashboards.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Dashboard.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/DashboardEditor.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Drill.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/Records.xml"/>
+    <section id="sqvqv" title="Dashboards in Insights">
+        <element id="eag0j" kind="link" label="Dashboards">
+            <shows>those that come with the suite, the user's own and those shared with a group of theirs</shows>
+            <link type="designs" ref="tools:story/AnalyseFigures#ad2cg"/>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="target" ref="tools:outline/DashboardsAndPanels"/>
+        </element>
+        <element id="e0t2f" kind="form" label="Organization">
+            <interaction>one of the user's organizations; the time and the other choices are those of the
+                dashboard</interaction>
+            <response>a chart over data the user may not read says so, and never shows a zero</response>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Dashboard.xml#BusinessContext"/>
+        </element>
+        <element id="ew0lx" kind="table" label="What the figures mean">
+            <shows>for each chart the measure it shows, as the app it comes from defines it: what is counted, over
+                what, what is left out, and with what it may be compared</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Dashboard.xml#MeasureMeaningList"/>
+        </element>
+        <element id="eko3i" kind="button" label="Share">
+            <interaction>a group of one's own, the wall displays, or nobody</interaction>
+            <response>by the author who owns it; each member sees only the figures they may read</response>
+            <link type="designs" ref="tools:story/AnalyseFigures#agiw5"/>
+            <link type="target" ref="tools:outline/DashboardsAndPanels"/>
+        </element>
+        <element id="eq2iw" kind="button" label="New dashboard, Edit">
+            <response>only one's own; one that comes with the suite, or is another's, is copied. Who only reads
+                finds neither button</response>
+            <link type="designs" ref="tools:story/AnalyseFigures#ah2z2"/>
+            <link type="designs" ref="tools:story/AnalyseFigures#adaye"/>
+            <link type="target" ref="tools:outline/DefinitionEditor"/>
+        </element>
+        <element id="ehyrw" kind="form" label="Drill">
+            <shows>of one value, what it means, what it is made up of, and the records behind it; a user who may
+                read the total but not the records is told so</shows>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="target" ref="tools:outline/DashboardsAndPanels"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Insights/Drill.xml#Breakdown"/>
+        </element>
+        <element id="e9qe1" kind="link" label="Source records">
+            <response>an order, a customer, a product and other records open to be read only, if the user may read
+                them; of an employee only the overview</response>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/InsightsRecord"/>
+        </element>
+    </section>
+</screen-outline>

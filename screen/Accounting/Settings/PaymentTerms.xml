@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     document date, with its installment and early-payment discount lines (SettlementTermLine, effective-dated: a change
     starts new lines and an issued invoice keeps its own due schedule), saved through
     mantle.ledger.SetupServices.store#SettlementTerm. -->
+<!-- hemp: mr-boss:outline/PostingAndPaying -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Payment terms"
         default-menu-index="4"
@@ -23,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PostingAndPaying#ezc8l -->
     <transition name="save">
         <actions>
             <set field="lines" from="discountPercent ? [{portionPercent:'100', daysBasis:termValue,
@@ -32,6 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PostingAndPaying#ezc8l -->
     <transition name="saveLines">
         <actions>
             <set field="lines" from="[1, 2, 3].filter(n =&gt; context['portionPercent' + n]).map(n =&gt; ({
@@ -67,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
                         icon="sym_o_add"
                         title="New payment term"
                         condition="organizationPartyId">
+                    <!-- hemp: mr-boss:outline/PostingAndPaying#ezc8l -->
                     <form-single name="DueTerm" transition="save">
                         <field name="organizationPartyId" from="organizationPartyId">
                             <default-field>
@@ -134,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section-include name="OrganizationPicker" location="component://mr-boss/template/AccountingParts.xml"/>
         <section name="Terms" condition="organizationPartyId">
             <widgets>
+                <!-- hemp: mr-boss:outline/PostingAndPaying#ezc8l -->
                 <form-list name="SettlementTerms"
                         list="terms"
                         skip-form="true"
@@ -166,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="EditTermLines_${settlementTermId}"
                                     button-text="Edit lines"
                                     title="Portions and discounts of ${description || settlementTermId}">
+                                <!-- hemp: mr-boss:outline/PostingAndPaying#ezc8l -->
                                 <form-single name="TermLines" transition="saveLines">
                                     <field name="organizationPartyId" from="organizationPartyId">
                                         <default-field><hidden/></default-field>

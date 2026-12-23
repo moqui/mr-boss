@@ -19,11 +19,13 @@ along with this software (see the LICENSE.md file). If not, see
     submitted or not the user's to change) and warnings (hours rounded to the smallest entry, a work type not found), with the
     counts over the whole file and which column each field was read from. confirmPreview notes it in the draft; the next step
     imports. -->
+<!-- hemp: mr-boss:outline/TimeEntryImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Preview" default-menu-index="2" server-static="qvt" menu-image="sym_o_visibility" menu-image-type="icon">
 
     <parameter name="importId"/>
 
+    <!-- hemp: mr-boss:outline/TimeEntryImport#eh81e -->
     <transition name="confirmPreview">
         <actions><script><![CDATA[
             const current = ec.service.sync().name('ironstone.projects.TimeImportServices.get#ImportDraft').parameters({importId: importId}).call()
@@ -53,11 +55,13 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="p" text="Read from the columns: ${preview.mappingText}." style="text-caption m-muted"/>
                 <label type="p" text="Left out: ${preview.unusedText}." style="text-caption m-muted" condition="preview.unusedText"/>
                 <label type="p" text="A row that fails is left out and named with its reason; the others are imported." style="text-caption m-muted"/>
+                <!-- hemp: mr-boss:outline/TimeEntryImport#eh81e -->
                 <form-single name="TimeImportPreviewConfirm" transition="confirmPreview">
                     <field name="importId" from="importId"><default-field><hidden/></default-field></field>
                 </form-single>
             </box-body></container-box>
             <container-box><box-header title="Rows"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/TimeEntryImport#eh81e -->
                 <form-list name="TimeImportPreviewRows" list="previewRows" skip-form="true" paginate="false">
                     <field name="rowNumber" align="right"><default-field title="Row"><display/></default-field></field>
                     <field name="day"><default-field title="Day"><display style="text-no-wrap"/></default-field></field>

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     triaged. Below them the adoption queue: open maintenance records with no work order (Manufacturing's maintenance requests, the
     baseline's; Mantle's find#UnmanagedMaintenance), each adopted into a work order, through its request's triage when it has one.
     Report a problem (Commons' quick create) for a holder of MAINTENANCE_REQUEST. No cost. -->
+<!-- hemp: mr-boss:outline/MaintenanceRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Requests" default-menu-index="1">
     <parameter name="text"/>
@@ -61,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/MaintenanceRequests#e4fgg -->
                 <form-list name="RequestList" list="requestList" skip-form="true" paginate="true" header-dialog="true"
                         select-columns="true" show-csv-button="true">
                     <field name="text">
@@ -135,6 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Maintenance records with no work order"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MaintenanceRequests#eqz3l -->
                         <form-list name="UnmanagedMaintenance" list="maintenanceList" skip-form="true" paginate="false">
                             <field name="assetName">
                                 <header-field title="Equipment"/>

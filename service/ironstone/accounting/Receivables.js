@@ -1,5 +1,6 @@
 // Screen context for receivables. Mantle's services own every financial read and change and their authorization; this
 // adds the screen's labels, links and paging names.
+// hemp: mr-boss:outline/CustomerInvoice
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
 const plainRows = lib.rows

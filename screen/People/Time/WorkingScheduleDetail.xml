@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     a past week keeps its hours, intervals in effect together never overlap), edits its name, calendar and, until someone follows
     it, its zone, and ends it (store#Schedule, refused while someone follows it after the end). Each write names the revision read.
     No historical pay is recomputed. -->
+<!-- hemp: mr-boss:outline/WorkingSchedules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Working schedule" default-menu-include="false">
     <parameter name="workingScheduleId"/>
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="previewThruDate"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the schedule's name, calendar, zone and end: Mantle checks the HR editor, the revision read and who follows it -->
+    <!-- hemp: mr-boss:outline/WorkingSchedules#e33sc -->
     <transition name="storeSchedule">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#Schedule"
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workingScheduleId"/></error-response>
     </transition>
     <!-- working hours added, changed or ended from a date -->
+    <!-- hemp: mr-boss:outline/WorkingSchedules#emr4v -->
     <transition name="storeLine">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#ScheduleLine"
@@ -57,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workingScheduleId"/></error-response>
     </transition>
     <!-- an employment follows the schedule from a date, or no longer does (an empty schedule) -->
+    <!-- hemp: mr-boss:outline/WorkingSchedules#ewnyg -->
     <transition name="assignSchedule">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.assign#Schedule"
@@ -135,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="AssignScheduleDialog" button-text="Assign" icon="sym_o_person_add" type="primary" width="640"
                                     title="Assign ${schedule.scheduleName}" condition="canAssign">
                                 <label type="p" text="The employee follows this schedule from the date given; their capacity and timesheet hours follow it from then. A change already set for a later date comes first."/>
+                                <!-- hemp: mr-boss:outline/WorkingSchedules#ewnyg -->
                                 <form-single name="AssignSchedule" transition="assignSchedule" map="assignValues">
                                     <field name="workingScheduleId"><default-field><hidden/></default-field></field>
                                     <field name="partyRelationshipId">
@@ -167,6 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="More" icon="more_horiz" condition="canEdit">
                                 <container-dialog id="EditScheduleDialog" button-text="Edit schedule" icon="sym_o_edit" width="640"
                                         title="Edit ${schedule.scheduleName}">
+                                    <!-- hemp: mr-boss:outline/WorkingSchedules#e33sc -->
                                     <form-single name="EditSchedule" transition="storeSchedule" map="editValues">
                                         <field name="workingScheduleId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -198,6 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EndScheduleDialog" button-text="End schedule" icon="sym_o_event_busy" width="520"
                                         title="End ${schedule.scheduleName}">
                                     <label type="p" text="Nobody may follow the schedule after its end: assign them another first. Its history stays."/>
+                                    <!-- hemp: mr-boss:outline/WorkingSchedules#e33sc -->
                                     <form-single name="EndSchedule" transition="storeSchedule"
                                             map="{workingScheduleId:schedule.workingScheduleId, expectedRevision:schedule.revision, end:'true'}">
                                         <field name="workingScheduleId"><default-field><hidden/></default-field></field>
@@ -222,6 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddLineDialog" button-text="Add working hours" icon="sym_o_add" type="default" width="640"
                                 title="Add working hours to ${schedule.scheduleName}" condition="canEdit">
                             <label type="p" text="Local times in ${schedule.timeZone}. An end at or before the start ends the next day, as a night shift does; the hours count on the day it starts."/>
+                            <!-- hemp: mr-boss:outline/WorkingSchedules#emr4v -->
                             <form-single name="AddLine" transition="storeLine" map="lineValues">
                                 <field name="workingScheduleId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -245,6 +253,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="LinesSection" condition="lines.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/WorkingSchedules#emr4v -->
                                 <form-list name="Lines" list="lines" skip-form="true" paginate="false">
                                     <field name="dayText"><default-field title="Day"><display/></default-field></field>
                                     <field name="startTime"><default-field title="Start"><display/></default-field></field>
@@ -263,6 +272,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="ChangeLine_${workingScheduleLineId}" button-text="Change" icon="sym_o_edit" type="default"
                                                     width="560" title="Change ${dayText} ${startTime}–${endTime}">
                                                 <label type="p" text="From the date given; the weeks before it keep their hours."/>
+                                                <!-- hemp: mr-boss:outline/WorkingSchedules#emr4v -->
                                                 <form-single name="ChangeLine" transition="storeLine"
                                                         map="{workingScheduleId:schedule.workingScheduleId, expectedRevision:schedule.revision,
                                                             workingScheduleLineId:workingScheduleLineId, startTime:startTime, endTime:endTime, breakMinutes:breakMinutes}">
@@ -278,6 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container-dialog>
                                             <container-dialog id="EndLine_${workingScheduleLineId}" button-text="End" icon="sym_o_event_busy" type="default"
                                                     width="520" title="End ${dayText} ${startTime}–${endTime}">
+                                                <!-- hemp: mr-boss:outline/WorkingSchedules#emr4v -->
                                                 <form-single name="EndLine" transition="storeLine"
                                                         map="{workingScheduleId:schedule.workingScheduleId, expectedRevision:schedule.revision,
                                                             workingScheduleLineId:workingScheduleLineId, end:'true'}">
@@ -313,6 +324,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body-nopad>
                                 <section name="AssignmentsSection" condition="assignments.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/WorkingSchedules#ewnyg -->
                                         <form-list name="Assignments" list="assignments" skip-form="true" paginate="false">
                                             <field name="personName">
                                                 <default-field title="Employee">
@@ -333,6 +345,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <container-dialog id="Release_${employmentAssignmentId}" button-text="End for employee" icon="sym_o_event_busy"
                                                             type="default" width="520" title="End ${schedule.scheduleName} for ${personName}">
                                                         <label type="p" text="From the date given ${personName} follows no schedule: their own working hours or the timesheet policy's week apply again."/>
+                                                        <!-- hemp: mr-boss:outline/WorkingSchedules#ewnyg -->
                                                         <form-single name="ReleaseSchedule" transition="assignSchedule"
                                                                 map="{workingScheduleId:schedule.workingScheduleId, partyRelationshipId:partyRelationshipId,
                                                                     expectedRevision:revision, release:'true'}">
@@ -369,6 +382,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label type="p" style="text-caption m-muted"
                                 text="A person's days as Projects and timesheets read them: the planned hours, less holidays and leave."/>
+                        <!-- hemp: mr-boss:outline/WorkingSchedules#eug6e -->
                         <form-single name="PreviewCapacity" transition="." map="previewValues">
                             <field name="workingScheduleId"><default-field><hidden/></default-field></field>
                             <field name="previewPartyId">
@@ -398,6 +412,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="PreviewDaysSection" condition="previewDays.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/WorkingSchedules#eug6e -->
                                 <form-list name="PreviewDays" list="previewDays" skip-form="true" paginate="false">
                                     <field name="day"><default-field title="Day"><display/></default-field></field>
                                     <field name="weekdayText"><default-field title="Weekday"><display/></default-field></field>

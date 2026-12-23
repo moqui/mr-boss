@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Sales Representative and Sales Manager keep their deals moving"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How a customer is won is told in Mantle's stories Win customers and Quote prices. This is the work
+        across many deals.</description>
+    <activity id="axyrt" actors="mr-mantle:SalesRepresentative mr-mantle:SalesManager">
+        <action>see the deals side by side, by the stage each is in</action>
+    </activity>
+    <activity id="abb10" actors="mr-mantle:SalesRepresentative mr-mantle:SalesManager">
+        <condition>If several deals or quotes need the same</condition>
+        <action>change them together, and see which could not be</action>
+    </activity>
+    <activity id="ajnrz" actors="mr-mantle:SalesRepresentative">
+        <condition>If a customer's message needs an answer</condition>
+        <action>has an agent draft it, corrects it, and keeps it as a note or passes it to a colleague</action>
+    </activity>
+    <break/>
+    <activity id="acml5" actors="mr-mantle:SalesManager">
+        <action>sees how long deals stay in a stage, and how many leads become customers</action>
+    </activity>
+    <activity id="avk8n" actors="mr-mantle:SalesRepresentative mr-mantle:SalesManager">
+        <condition>If a forecast is wanted by product</condition>
+        <action>divide it over products and categories</action>
+    </activity>
+    <activity id="a470e" actors="mr-mantle:SalesManager">
+        <condition>Before two accounts are merged</condition>
+        <action>sees which deals, quotes, orders and agreements each of them has</action>
+    </activity>
+</process-story>

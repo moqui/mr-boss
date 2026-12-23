@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     useful life, residual, book and tax methods and accounts. A finance administrator adds a class, starts a new version of
     one (which ends the version it replaces) or ends one, through mantle.ledger.AssetBookServices.store#Class; key fields
     are audit-logged with the reason. Assets already capitalized keep the basis they adopted. -->
+<!-- hemp: mr-boss:outline/FixedAssets -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Asset classes"
         default-menu-index="2"
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="state"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/FixedAssets#eokot -->
     <transition name="storeClass">
         <actions>
             <service-call name="mantle.ledger.AssetBookServices.store#Class" in-map="context" out-map="stored"/>
@@ -59,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-message="Needs accounting administration access, which an administrator can grant.">
                     <label text="Capitalization fills an asset's book from the version in effect on its in-service day."
                             type="p"/>
+                    <!-- hemp: mr-boss:outline/FixedAssets#eokot -->
                     <form-single name="AssetClass" transition="storeClass" map="newClass">
                         <field name="organizationPartyId">
                             <default-field>
@@ -235,6 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/FixedAssets#eokot -->
         <form-single name="FindClasses" transition="." map="context">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -280,6 +284,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </field-row>
             </field-layout>
         </form-single>
+        <!-- hemp: mr-boss:outline/FixedAssets#eokot -->
         <form-list name="Classes"
                 list="records"
                 skip-form="true"
@@ -342,6 +347,7 @@ along with this software (see the LICENSE.md file). If not, see
                             icon="sym_o_edit"
                             title="A new version of ${className}"
                             condition="canChange">
+                        <!-- hemp: mr-boss:outline/FixedAssets#eokot -->
                         <form-single name="ClassVersion" transition="storeClass">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>
@@ -397,6 +403,7 @@ along with this software (see the LICENSE.md file). If not, see
                             icon="sym_o_event_busy"
                             title="End ${className}"
                             condition="canChange">
+                        <!-- hemp: mr-boss:outline/FixedAssets#eokot -->
                         <form-single name="EndClass" transition="storeClass">
                             <field name="organizationPartyId" from="organizationPartyId">
                                 <default-field>

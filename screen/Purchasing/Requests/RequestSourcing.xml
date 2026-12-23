@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     failed groups repeats only those under the same operation key. Nothing is placed or approved. For a buyer (the buy
     capability; Mantle checks PURCHASE_ORDER_EDIT). P11: the RFQ route, the lines asked of suppliers as a new RFQ
     (template/PurchasingSourcingRfq.xml). -->
+<!-- hemp: mr-boss:outline/SourceRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Source requests" default-menu-include="false">
     <parameter name="requestId"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P11: the RFQ route (template/PurchasingSourcingRfq.xml) -->
     <transition-include name="requestQuotes" location="component://mr-boss/template/PurchasingSourcingRfq.xml"/>
     <!-- the groups converted, each in its own transaction; a retry with the same operation key repeats only the failures -->
+    <!-- hemp: mr-boss:outline/SourceRequests#e2fc8 -->
     <transition name="convertSourcing">
         <actions>
             <set field="convertIn" from="dropShipKey ? {lines: [{requestId: dropShipKey.split(':')[0],
@@ -58,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a line's supplier chosen for sourcing (store#PurchaseRequestItem, a buyer's choice on an approved request) -->
+    <!-- hemp: mr-boss:outline/SourceRequests#e9kwc -->
     <transition name="chooseSupplier">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -139,6 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Request lines"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SourceRequests#e9kwc -->
                         <form-list name="SourceDemand" list="demandRows" skip-form="true" paginate="false">
                             <field name="requestItemKey">
                                 <default-field title="Request line">
@@ -165,6 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="SourceSupplier_${requestId}_${requestItemSeqId}" button-text="Choose supplier"
                                             icon="sym_o_storefront" width="520" title="Supplier for ${requestItemKey}"
                                             condition="state != 'EXISTING' &amp;&amp; state != 'NOT_APPROVED' &amp;&amp; state != 'ALREADY_SOURCED'">
+                                        <!-- hemp: mr-boss:outline/SourceRequests#e9kwc -->
                                         <form-single name="ChooseSourceSupplier" transition="chooseSupplier"
                                                 map="{lineKey:requestItemKey, supplierPartyId:supplierPartyId, requestIds:requestIds,
                                                     requestItemKeys:requestItemKeys, operationKey:operationKey}">
@@ -187,6 +192,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             icon="sym_o_local_shipping" width="520" title="Drop-ship ${requestItemKey} from a supplier"
                                             condition="canDropShip &amp;&amp; state != 'EXISTING' &amp;&amp; state != 'NOT_APPROVED'
                                                 &amp;&amp; state != 'ALREADY_SOURCED'">
+                                        <!-- hemp: mr-boss:outline/SourceRequests#e9kwc -->
                                         <form-single name="DropShipSource" transition="convertSourcing"
                                                 map="{dropShipKey:requestItemKey, supplierPartyId:supplierPartyId, requestIds:requestIds,
                                                     requestItemKeys:requestItemKeys, operationKey:operationKey}">
@@ -227,6 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Supplier groups"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/SourceRequests#ef6ln -->
                                 <form-list name="SourceGroups" list="groupRows" skip-form="true" paginate="false">
                                     <field name="supplierName">
                                         <default-field title="Supplier">

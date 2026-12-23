@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Equipment" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The page of a machine, a vehicle, a tool or a computer. Maintenance keeps it; Warehouse,
+        Manufacturing and People see what their work needs of it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/EquipmentDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/EquipmentDetail/Hierarchy.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/EquipmentDetail/Assignments.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/EquipmentDetail/Meters.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/EquipmentDetail/Registrations.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/EquipmentDetail/Maintenance.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/EquipmentDetail/Schedule.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/EquipmentDetail/Files.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/EquipmentDetail/Conversation.xml"/>
+    <link type="code" file="template/MaintenanceEquipment.xml"/>
+    <link type="code" file="template/MaintenanceParts.xml"/>
+    <link type="code" file="template/WarehouseEquipment.xml"/>
+    <link type="code" file="template/ManufacturingEquipment.xml"/>
+    <link type="code" file="template/PeopleEquipment.xml"/>
+    <link type="code" file="template/ManufacturingDowntime.xml"/>
+    <section id="sxcmy" title="What it is">
+        <element id="euwr3" kind="form" label="Identity">
+            <shows>its model, class, numbers, owner and place, whether it can be used, the supplier's warranty, what
+                it is part of and what is part of it</shows>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#EquipmentIdentity"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#EquipmentWarranty"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#EditEquipment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Hierarchy.xml#EquipmentParts"/>
+        </element>
+        <element id="e6yjj" kind="form" label="Move">
+            <shows>what the move changes; a move to another organization is refused</shows>
+            <interaction>another facility and location</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#MoveEquipmentPreview"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#MoveEffect"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Identity.xml#MoveEquipment"/>
+        </element>
+        <element id="e190h" kind="table" label="Who holds it">
+            <shows>who is responsible for it, now and before</shows>
+            <interaction>a new holder from a date; in People, equipment taken back from an employee</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#alrgy"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Assignments.xml#EquipmentHolders"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Assignments.xml#ChangeCustody"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#returnEquipment:any"/>
+        </element>
+        <element id="etve3" kind="table" label="Registrations">
+            <shows>its registrations and licenses with the agency and the dates</shows>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#a7p46"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Registrations.xml#EquipmentRegistrations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Registrations.xml#AddRegistration"/>
+        </element>
+    </section>
+    <section id="s358k" title="Care">
+        <element id="ef504" kind="table" label="Meters">
+            <interaction>a reading recorded with its time and why it was taken</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#aplr3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Meters.xml#EquipmentMeters"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Meters.xml#EquipmentReadings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Meters.xml#RecordReading"/>
+        </element>
+        <element id="ea8fg" kind="table" label="Maintenance">
+            <shows>the work open for it, the plans it is under with when each is due next, what is required of it,
+                and earlier maintenance</shows>
+            <interaction>new work or a new plan begun; an old record taken up as a work order</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ax5zg"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Maintenance.xml#EquipmentWorkOrders"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Maintenance.xml#EquipmentPlanList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Maintenance.xml#EquipmentMaintenanceRecords"/>
+        </element>
+        <element id="emr3e" kind="table" label="Schedule">
+            <shows>what books or blocks it in the next two weeks</shows>
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+        </element>
+    </section>
+    <section id="stspx" title="In other apps">
+        <element id="ezcv0" kind="button" label="Report stop, Request maintenance">
+            <shows>in Manufacturing, whether it may be used, its instructions, the operations it is for and its last
+                stops; in Warehouse, its state, bookings and assignments</shows>
+            <interaction>a stop reported from the floor, and maintenance asked for</interaction>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#ajc9h"/>
+        </element>
+        <element id="eud7d" kind="table" label="Files, Conversation">
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="outline/RecordParts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Files.xml#EquipmentMaintenanceFiles"/>
+        </element>
+    </section>
+</screen-outline>

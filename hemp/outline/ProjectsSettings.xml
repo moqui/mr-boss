@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Projects: settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>How the projects of an organization work unless one of them sets its own. For project
+        managers.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Index.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Time.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Billing.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Code.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Projects/Settings/Intake.xml"/>
+    <section id="semqi" title="Projects: settings">
+        <element id="ebh2c" kind="link" label="Projects settings">
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+        </element>
+        <element id="e4k70" kind="form" label="Timesheet policy">
+            <interaction>when the week starts, who approves it, whether a sent week is locked, what an entry must
+                have, and when a missing week is reminded of</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Time.xml#TimesheetPolicy"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Time.xml#savePolicy:any"/>
+        </element>
+        <element id="e7h61" kind="table" label="Work types">
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Time.xml#WorkTypeList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Time.xml#NewWorkType"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Time.xml#RenameWorkType"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Time.xml#changeType:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Time.xml#createType:any"/>
+        </element>
+        <element id="eocb8" kind="form" label="Billing defaults">
+            <interaction>how a new project is billed, how lines are kept together, terms, and how contractors bill
+                their time</interaction>
+            <response>only for those who manage money too</response>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Billing.xml#BillingDefaults"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Billing.xml#saveDefaults:any"/>
+        </element>
+        <element id="e4zk2" kind="form" label="Repository defaults, Conventions, SSH access">
+            <interaction>the main branch and its rule for new repositories, how branches are named, and which groups
+                may use SSH</interaction>
+            <response>SSH is given to the groups who work on projects, never to customers; with several
+                organizations only by the administrator</response>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="framework:story/GitHosting#a3gqi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Code.xml#RepositoryDefaults"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Code.xml#Conventions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Code.xml#SshAccess"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Code.xml#saveDefaults:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Code.xml#saveConventions:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Code.xml#setSsh:any"/>
+        </element>
+        <element id="ebn0a" kind="form" label="Request types, Public form, Email intake, Request categories">
+            <interaction>what can be asked for, who sorts it, files in the public form, and the mail address of each
+                project</interaction>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Intake.xml#IntakeTypes"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Intake.xml#PublicForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Intake.xml#IntakeAddress"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Intake.xml#IntakeAddresses"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Intake.xml#NewCategory"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Intake.xml#RequestCategories"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Intake.xml#saveTypes:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Intake.xml#saveForm:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Intake.xml#saveAddress:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Intake.xml#removeAddress:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Intake.xml#saveCategory:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Intake.xml#deleteCategory:any"/>
+        </element>
+    </section>
+</screen-outline>

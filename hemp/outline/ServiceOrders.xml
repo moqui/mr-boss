@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Orders in Customer Service" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>An order is looked up to answer the customer. Customer Service changes nothing in it here; holds
+        are released by who looks after the order, a credit hold in Accounting. Amounts show only to who may read them.
+        The common parts of the pages are in the outlines Order, Shipment and Invoice.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Orders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Orders/Orders.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Orders/OrderChanges.xml"/>
+    <link type="code" file="template/CustomerServiceOrderDetail.xml"/>
+    <link type="code" file="template/CustomerServiceShipmentDetail.xml"/>
+    <link type="code" file="template/CustomerServiceInvoiceDetail.xml"/>
+    <section id="sa87i" title="Find">
+        <element id="evvzm" kind="table" label="Orders">
+            <shows>each order with how far it is shipped and paid, and the next delivery with the carrier's link</shows>
+            <interaction>an order number, the customer's own number, a tracking number, a name, an address or a
+                phone number; or product, store, status and dates</interaction>
+            <link type="designs" ref="story/AnswerCustomers#ae1v9"/>
+            <link type="target" ref="outline/OrderRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderLookup"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/Orders.xml#OrderResults"/>
+        </element>
+        <element id="e2wl7" kind="link" label="New case, New return, Propose change">
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ail00"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
+            <link type="target" ref="outline/NewCase"/>
+        </element>
+    </section>
+    <section id="sacu9" title="The order">
+        <element id="e1ptx" kind="form" label="Link to case">
+            <interaction>one of the customer's open cases</interaction>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+        </element>
+        <element id="erzd4" kind="table" label="Items, Shipments, Invoices, Cases, Confirmations, History">
+            <shows>how much of each line was shipped, invoiced and returned, the parcels, and what the customer was
+                sent and when</shows>
+            <link type="designs" ref="story/AnswerCustomers#ae1v9"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+        </element>
+        <element id="esfgy" kind="form" label="Resend confirmation">
+            <interaction>a known address of the customer or its people, and a message</interaction>
+            <response>the customer gets the order as it was placed, not as it is now</response>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#afvi5"/>
+        </element>
+        <element id="e7xt2" kind="table" label="Shipment, Delivery update">
+            <shows>what is in it, where it is, and a sentence about that to copy into a reply</shows>
+            <link type="designs" ref="story/AnswerCustomers#ae1v9"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="target" ref="outline/ShipmentRecord"/>
+        </element>
+        <element id="e3yt0" kind="form" label="Send a copy">
+            <response>only who may send invoices can; an invoice is corrected in Accounting</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
+            <link type="target" ref="outline/InvoiceRecord"/>
+        </element>
+    </section>
+    <section id="szr2i" title="Changes">
+        <element id="ee5jd" kind="table" label="Order changes">
+            <shows>each proposal with its order, what is asked for and why, who asked, who decided, what stands
+                against it and how far it is</shows>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#atc51"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a0c8p"/>
+            <link type="target" ref="outline/OrderChange"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/OrderChanges.xml#ChangeFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Orders/OrderChanges.xml#ChangeList"/>
+        </element>
+    </section>
+</screen-outline>

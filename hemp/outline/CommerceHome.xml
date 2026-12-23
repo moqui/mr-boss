@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Commerce home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What waits in the stores of the user. Someone recorded as staff of a store works only in the stores
+        they are recorded for; everyone else works in all stores of their organizations.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Home.xml"/>
+    <section id="sf35k" title="Commerce home">
+        <element id="eyvw6" kind="form" label="Store, Period">
+            <interaction>one store or all of them, and a period</interaction>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Home.xml#HomeScope"/>
+        </element>
+        <element id="eg6b3" kind="link" label="Work to do">
+            <shows>how many orders are to be approved, held for payment, to be shipped or unpaid; carts that are
+                open, and paid ones that could not be placed; notices that were not delivered, reviews to decide and
+                errors of integrations</shows>
+            <response>each opens the list it counts</response>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="target" ref="outline/StoreOrders"/>
+        </element>
+        <element id="e6jso" kind="link" label="This period against the previous one">
+            <shows>orders, net sales, the best product and visits, for each currency apart</shows>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/ReadReports#aglrm"/>
+            <link type="target" ref="outline/StoreReports"/>
+        </element>
+        <element id="eyohw" kind="table" label="Recent orders">
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="outline/StoreOrders"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Home.xml#RecentOrders"/>
+        </element>
+        <element id="eu5z7" kind="button" label="New store">
+            <shows>to a store manager, as long as there is no store</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#assg5"/>
+            <link type="target" ref="outline/StoreList"/>
+        </element>
+    </section>
+</screen-outline>

@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     with its review threads, a .qvue). A merge request the user may not view is "not available". Without git hosting in the
     build it says so. A client contact (clientUser; impl-projects.md P10b) reads a merge request of a repository its project
     shares: no primary action and only the checkout commands in More (the services give it no right to change it). -->
+<!-- hemp: mr-boss:outline/MergeRequestRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Merge request" default-menu-include="false">
 
@@ -42,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="mergeRequests"><default-response url="../MergeRequests"/></transition>
     <transition name="repositoryDetail"><default-response url="../RepositoryDetail"/></transition>
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#ek0i0 -->
     <transition name="markReady">
         <actions>
             <service-call name="ironstone.projects.CodeServices.update#MergeRequestInfo" out-map="updateOut" in-map="{mergeRequestId:mergeRequestId, draft:(draft || 'N')}"/>
@@ -50,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="mergeRequestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#ek0i0 -->
     <transition name="editMergeRequest">
         <actions>
             <service-call name="ironstone.projects.CodeServices.update#MergeRequestInfo" out-map="updateOut" in-map="{mergeRequestId:mergeRequestId, title:title,
@@ -59,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="mergeRequestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#ek0i0 -->
     <transition name="addReviewers">
         <actions>
             <service-call name="ironstone.projects.CodeServices.set#MergeRequestReviewersBoss" out-map="reviewersOut" in-map="{mergeRequestId:mergeRequestId, addUserIds:addUserIds}"/>
@@ -67,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="mergeRequestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#e3twj -->
     <transition name="submitReview">
         <actions>
             <service-call name="ironstone.projects.CodeServices.submit#Review" out-map="reviewOut" in-map="{mergeRequestId:mergeRequestId, decision:decision, note:note}"/>
@@ -75,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="mergeRequestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#ek0i0 -->
     <transition name="closeMergeRequest">
         <actions>
             <service-call name="ironstone.projects.CodeServices.close#MergeRequestBoss" out-map="closeOut" in-map="{mergeRequestId:mergeRequestId, reopen:(reopen == 'Y')}"/>
@@ -83,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="mergeRequestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/MergeRequestRecord#el6fa -->
     <transition name="mergeMergeRequest">
         <actions>
             <service-call name="ironstone.projects.CodeServices.merge#MergeRequestBoss" out-map="mergeOut" in-map="{mergeRequestId:mergeRequestId, mergeMethodEnumId:mergeMethodEnumId,
@@ -180,6 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets></section>
                         <section name="PrimaryMerge" condition="primaryAction == 'merge'"><widgets>
                             <container-dialog id="MergeDialog" button-text="Merge" icon="sym_o_call_merge" type="primary" width="560" title="Merge ${mr.numText} into ${mr.targetRef}">
+                                <!-- hemp: mr-boss:outline/MergeRequestRecord#el6fa -->
                                 <form-single name="MergeHeader" transition="mergeMergeRequest" map="mergeValue">
                                     <field name="mergeRequestId"><default-field><hidden/></default-field></field>
                                     <field name="mergeMethodEnumId"><default-field title="Method">
@@ -195,6 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets></section>
                         <button-menu text="More" icon="more_horiz" style="q-ml-xs">
                             <container-dialog id="EditMergeRequestDialog" button-text="Edit" icon="sym_o_edit" width="720" title="${ec.l10n.localize('Edit')} ${mr.numText}" condition="detail.canEdit">
+                                <!-- hemp: mr-boss:outline/MergeRequestRecord#ek0i0 -->
                                 <form-single name="EditMergeRequest" transition="editMergeRequest" map="editValue" focus-field="title">
                                     <field name="mergeRequestId"><default-field><hidden/></default-field></field>
                                     <field name="title"><default-field title="Title"><text-line size="70"/></default-field></field>
@@ -207,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="AddReviewersDialog" button-text="Add reviewers" icon="sym_o_person_add" width="480" title="Ask for a review of ${mr.numText}"
                                     condition="detail.canEdit">
+                                <!-- hemp: mr-boss:outline/MergeRequestRecord#ek0i0 -->
                                 <form-single name="AddReviewers" transition="addReviewers">
                                     <field name="mergeRequestId"><default-field><hidden/></default-field></field>
                                     <field name="addUserIds"><default-field title="Reviewers">
@@ -215,6 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </container-dialog>
                             <container-dialog id="ReviewDialog" button-text="Review" icon="sym_o_rate_review" width="560" title="Review ${mr.numText}" condition="detail.canReview">
+                                <!-- hemp: mr-boss:outline/MergeRequestRecord#e3twj -->
                                 <form-single name="SubmitReview" transition="submitReview">
                                     <field name="mergeRequestId"><default-field><hidden/></default-field></field>
                                     <field name="decision" from="'comment'"><conditional-field condition="detail.canApprove" title="Your review">

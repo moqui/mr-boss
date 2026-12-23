@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Scrap and loss" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Everything lost in production, over all work orders.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml"/>
+    <section id="siiq8" title="Scrap and loss">
+        <element id="eeiw2" kind="table" label="Losses">
+            <shows>each with its work order, kind, quantity, reason and what it did to stock; its cost for those who
+                may read financial figures</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml#Losses"/>
+        </element>
+        <element id="eegko" kind="form" label="Record loss">
+            <interaction>a work order, the kind of loss, the component or output, a quantity and a reason</interaction>
+            <response>above the limit of its reason it waits for a supervisor; stock that belongs to no order is
+                scrapped in Warehouse</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#ab4bj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml#RecordLoss"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml#recordLoss:any"/>
+            <field id="foeze" label="Loss">
+                <link type="maps" artifact="field:mantle.work.production.ProductionLoss.lossTypeEnumId"/>
+            </field>
+        </element>
+        <element id="es5g2" kind="table" label="Waiting for your approval">
+            <interaction>approved, or refused with a reason</interaction>
+            <response>by a supervisor other than who reported it, unless the settings allow their own; only then
+                does the loss take effect</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#abg8l"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml#LossDecisions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml#decide:any"/>
+        </element>
+    </section>
+</screen-outline>

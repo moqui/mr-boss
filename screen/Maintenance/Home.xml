@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     and facilities out of service now (their open outages), opening Downtime. P14: Overdue preventive maintenance and Unknown
     meter readings (the active plans overdue, and the meter plans whose due is unknown), each opening Due maintenance filtered, for
     a reader of work (MAINTENANCE_VIEW); still not configured for anyone else. -->
+<!-- hemp: mr-boss:outline/MaintenanceHome -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -84,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <section name="ReaderHome" condition="can.anyRead">
             <widgets>
+                <!-- hemp: mr-boss:outline/MaintenanceHome#exuht -->
                 <form-single name="HomeFilters" transition="." map="scope">
                     <field name="organizationPartyId">
                         <default-field title="Organization">
@@ -117,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label text="Each count opens its list. Preventive plans and meters are counted once they are set up; until then they are not configured, never zero."
                                 type="p" style="text-caption m-muted"/>
+                        <!-- hemp: mr-boss:outline/MaintenanceHome#e1px5 -->
                         <form-list name="CounterRows" list="counterRows" skip-form="true" paginate="false">
                             <field name="counter">
                                 <default-field title="Counter">
@@ -143,6 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-toolbar>
                     <box-body>
                         <label text="No open work order is assigned to you." type="p" style="m-muted" condition="!myWorkList.length"/>
+                        <!-- hemp: mr-boss:outline/MaintenanceHome#exsr8 -->
                         <form-list name="MyWork" list="myWorkList" skip-form="true" paginate="false">
                             <field name="workEffortId">
                                 <default-field title="Work order">
@@ -167,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Team work"/>
                             <box-body>
                                 <label text="No team has open work." type="p" style="m-muted" condition="!teamWorkList.length"/>
+                                <!-- hemp: mr-boss:outline/MaintenanceHome#exrgg -->
                                 <form-list name="TeamWork" list="teamWorkList" skip-form="true" paginate="false">
                                     <field name="teamName">
                                         <default-field title="Team">

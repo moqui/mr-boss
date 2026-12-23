@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     mount whose target is the store, Shop P1), read only, with each one's state, hosts, mount and whether it is served
     (mantle.product.StoreAdminServices.get#StoreSites). Hosts and mounts are the site operator's (store#Mounts); Commerce
     shows them and binds none. -->
+<!-- hemp: mr-boss:outline/StoreParts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Sites" default-menu-index="2">
     <actions>
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Sites that sell from this store"/>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/StoreParts#e2g8d -->
                     <form-list name="SiteBindings" list="sites" skip-form="true" paginate="false">
                         <field name="siteName"><default-field title="Site"><display/></default-field></field>
                         <field name="canonicalHost"><default-field title="Address"><display/></default-field></field>

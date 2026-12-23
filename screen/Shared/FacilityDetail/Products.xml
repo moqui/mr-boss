@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     ironstone.warehouse.FacilityServices.get#FacilityProducts and written through Products'
     mantle.facility.FacilityServices.store#ProductFacilityPolicy, which checks the stock planning permissions and keeps
     each change's reason in the audit log. A location policy is removed the same way, so its location can close. -->
+<!-- hemp: mr-boss:outline/FacilitySetup -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Products"
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="text"/>
     <parameter name="pageIndex"/>
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
+    <!-- hemp: mr-boss:outline/FacilitySetup#e31x9 -->
     <transition name="storeProductPolicy">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -39,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FacilitySetup#ezjye -->
     <transition name="storeLocationPolicy">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -51,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/FacilitySetup#ezjye -->
     <transition name="removeLocationPolicy">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -89,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Add a product's policy at this facility"
                                 width="720"
                                 condition="canPlan">
+                            <!-- hemp: mr-boss:outline/FacilitySetup#e31x9 -->
                             <form-single name="NewProductPolicy" transition="storeProductPolicy">
                                 <field name="facilityId" from="facilityId">
                                     <default-field>
@@ -176,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/FacilitySetup#e31x9 -->
                         <form-list name="ProductPolicies" list="productList" skip-form="true" paginate="true"
                                 header-dialog="true">
                                 <field name="facilityId">
@@ -231,6 +237,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             title="Edit the policy of ${productText}"
                                             width="720"
                                             condition="canPlan">
+                                        <!-- hemp: mr-boss:outline/FacilitySetup#e31x9 -->
                                         <form-single name="EditProductPolicy" transition="storeProductPolicy">
                                             <field name="facilityId" from="facilityId">
                                                 <default-field>
@@ -342,6 +349,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Add a product's policy at a location"
                                 width="640"
                                 condition="canPlan">
+                            <!-- hemp: mr-boss:outline/FacilitySetup#ezjye -->
                             <form-single name="NewLocationPolicy" transition="storeLocationPolicy">
                                 <field name="facilityId" from="facilityId">
                                     <default-field>
@@ -393,6 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/FacilitySetup#ezjye -->
                         <form-list name="LocationPolicies" list="locationPolicyList" skip-form="true" paginate="false">
                                 <field name="productText">
                                     <default-field title="Product">
@@ -421,6 +430,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             icon="sym_o_edit"
                                             title="Edit the policy of ${productText} at ${locationSeqId}"
                                             condition="canPlan">
+                                        <!-- hemp: mr-boss:outline/FacilitySetup#ezjye -->
                                         <form-single name="EditLocationPolicy" transition="storeLocationPolicy">
                                             <field name="facilityId" from="facilityId">
                                                 <default-field>
@@ -470,6 +480,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             title="Remove the policy of ${productText} at ${locationSeqId}"
                                             type="danger"
                                             condition="canPlan">
+                                        <!-- hemp: mr-boss:outline/FacilitySetup#ezjye -->
                                         <form-single name="RemoveLocationPolicy" transition="removeLocationPolicy">
                                             <field name="facilityId" from="facilityId">
                                                 <default-field>

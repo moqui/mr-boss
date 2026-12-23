@@ -28,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     - Setup: the setup checks of this organization the user may read (org.moqui.admin.ReadinessServices.get#Readiness), each with
       its owner's fix link when the user opens it; Accounting's setup is Accounting's reviewed action, never run by a save here.
     Every refusal is shown as its reason. -->
+<!-- hemp: mr-boss:outline/CompanyRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Organization" default-menu-include="false">
     <parameter name="organizationPartyId" required="true"/>
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/CompanyRecord#e111u -->
     <transition name="storeProfile">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#InternalOrganization" out-map="stored"
@@ -52,6 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CompanyRecord#e111u -->
     <transition name="storeParent">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationParent" out-map="stored"
@@ -63,6 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CompanyRecord#efu2k -->
     <transition name="storeContacts">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
@@ -87,6 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CompanyRecord#eaic7 -->
     <transition name="addMember">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationMembership" out-map="stored"
@@ -99,6 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CompanyRecord#eaic7 -->
     <transition name="endMember">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationMembership" out-map="stored"
@@ -111,6 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CompanyRecord#embtg -->
     <transition name="storeDefault">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationDefault" out-map="stored"
@@ -215,6 +222,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ParentDialog" button-text="Change parent" icon="sym_o_account_tree" width="560"
                                 title="${organization.organizationName} belongs to" condition="canManage">
                             <label type="p" text="The parent changes from the date given; the earlier parent is kept as history. Both must be organizations you administer; empty makes it top level."/>
+                            <!-- hemp: mr-boss:outline/CompanyRecord#e111u -->
                             <form-single name="OrganizationParent" transition="storeParent" map="{organizationPartyId:organizationPartyId, parentPartyId:found.parentPartyId}">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="parentPartyId">
@@ -232,6 +240,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <section name="ProfileEdit" condition="canManage">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/CompanyRecord#e111u -->
                                 <form-single name="OrganizationProfile" transition="storeProfile" map="profileValues">
                                     <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -249,6 +258,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="text-caption m-muted q-mb-none" condition="childText" text="Child organizations: ${childText}"/>
                     </box-body>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CompanyRecord#e111u -->
                         <form-list name="OrganizationParents" list="parents" skip-form="true" paginate="false">
                             <field name="parentName"><default-field title="Belongs to"><display/></default-field></field>
                             <field name="stateText"><default-field title="State"><display/></default-field></field>
@@ -273,6 +283,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ContactsDialog" button-text="Edit contacts" icon="sym_o_edit" width="640"
                                 title="${organization.organizationName} contacts" condition="canManage">
                             <label type="p" text="The primary address, phone and email. Bank accounts and payment instruments stay in Accounting."/>
+                            <!-- hemp: mr-boss:outline/CompanyRecord#efu2k -->
                             <form-single name="OrganizationContacts" transition="storeContacts" map="contactValues">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="emailAddress"><default-field title="Email"><text-line size="40"/></default-field></field>
@@ -299,6 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CompanyRecord#efu2k -->
                         <form-list name="OrganizationContactList" list="contactRows" skip-form="true" paginate="false">
                             <field name="purpose"><default-field title="Contact"><display/></default-field></field>
                             <field name="value"><default-field title="Primary"><display/></default-field></field>
@@ -313,6 +325,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddMemberDialog" button-text="Add member" icon="sym_o_person_add" width="560"
                                 title="Add a member to ${organization.organizationName}" condition="canManageMembers">
                             <label type="p" text="A dated relationship of one of your staff. Another organization's staff need identity-global authority. Ending it keeps it on record."/>
+                            <!-- hemp: mr-boss:outline/CompanyRecord#eaic7 -->
                             <form-single name="AddMember" transition="addMember" map="{organizationPartyId:organizationPartyId}">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="partyId">
@@ -338,6 +351,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="MembersShown" condition="found.membersShown">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/CompanyRecord#eaic7 -->
                                 <form-list name="OrganizationMembers" list="currentMembers" skip-form="true" paginate="false">
                                     <field name="name">
                                         <conditional-field condition="userId">
@@ -377,6 +391,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="text-caption m-muted" text="Members read it in the Assist drawer under Constitution / Rules, without Admin access; agent runs of its members use it from their next run."/>
                     </box-body>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CompanyRecord#embtg -->
                         <form-list name="OrganizationDefaults" list="defaults" skip-form="true" paginate="false">
                             <field name="description"><default-field title="Default"><display/></default-field></field>
                             <field name="valueText"><default-field title="Value"><display/></default-field></field>
@@ -386,6 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="DefaultDialog" button-text="Edit" icon="sym_o_edit" width="520" title="${description}"
                                             condition="canManage &amp;&amp; editable">
+                                        <!-- hemp: mr-boss:outline/CompanyRecord#embtg -->
                                         <form-single name="OrganizationDefault" transition="storeDefault"
                                                 map="{organizationPartyId:organizationPartyId, partySettingTypeId:partySettingTypeId, expectedRevision:revision,
                                                     settingValue:(source == 'organization' ? settingValue : '')}">
@@ -418,6 +434,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="admin.capabilities.operations &amp;&amp; readiness?.hasExpensive"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CompanyRecord#evnxv -->
                         <form-list name="SetupLinks" list="setupChecks" skip-form="true" paginate="false">
                             <field name="title"><default-field title="Check"><display/></default-field></field>
                             <field name="ownerApp"><default-field title="Owner"><display/></default-field></field>

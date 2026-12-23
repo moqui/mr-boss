@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="On the map" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Opens over any record that has a place: an address, a party, a facility or a piece of
+        equipment.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/LocalMap.xml"/>
+    <section id="s2d2m" title="On the map">
+        <element id="eonn3" kind="label" label="Map">
+            <shows>where the record is, or that it has no place yet</shows>
+            <link type="designs" ref="framework:story/MapsAndLocation#adznq"/>
+            <link type="target" ref="tools:outline/RecordMap"/>
+        </element>
+        <element id="ekvi4" kind="button" label="Choose location">
+            <interaction>by those who may change the record, a point on the map</interaction>
+            <link type="designs" ref="framework:story/MapsAndLocation#aqlej"/>
+        </element>
+        <element id="e35bt" kind="link" label="Links of the record">
+            <shows>the records the place belongs to, each in the app the user has for it</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+        </element>
+    </section>
+</screen-outline>

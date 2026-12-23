@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Sends" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Sends.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Sends/Sends.xml"/>
+    <section id="szlb5" title="Sends">
+        <element id="enlwa" kind="table" label="List, Board, Calendar">
+            <shows>each send with its campaign, subject, channel, state, time and how many may get it</shows>
+            <interaction>narrowed to the user's own, to those that wait for approval, or to a state</interaction>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/SendRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Sends/Sends.xml#SendList"/>
+        </element>
+        <element id="eyl7j" kind="button" label="New send">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="target" ref="outline/MarketingQuickCreate"/>
+        </element>
+        <element id="eaayc" kind="link" label="Message templates">
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
+            <link type="target" ref="outline/MessageTemplates"/>
+        </element>
+        <element id="es2ke" kind="link" label="CSV">
+            <shows>the rows found, as a file</shows>
+            <link type="designs" ref="story/ReadReports#al13a"/>
+        </element>
+    </section>
+</screen-outline>

@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     private contact, identification or pay, which the service leaves out. The CSV export is the same projection, every row the
     search finds up to the service's cap. Each person opens Employee360. P6: Hire employee, the one primary, for an HR officer
     (the wizards' grant, BOSS_PPL_EMPLOYMENT), and each row's department (its assignment's). -->
+<!-- hemp: mr-boss:outline/EmployeeList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Employees" default-menu-index="1" menu-image="sym_o_badge" menu-image-type="icon">
     <parameter name="term"/>
@@ -58,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <label text="The people of the employers you read, by their work identity. Private contacts, identifications and pay are not part of the directory."
                 type="p" style="text-caption m-muted"/>
+        <!-- hemp: mr-boss:outline/EmployeeList#eq6dp -->
         <form-single name="FindEmployees" transition="." map="findValues">
             <field name="term"><default-field title="Name"><text-find size="20" hide-options="true"/></default-field></field>
             <field name="organizationPartyId">
@@ -105,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/EmployeeList#ebq6c -->
                         <form-list name="EmployeeList" list="employees" skip-form="true" paginate="true" select-columns="true"
                                 show-csv-button="true">
                             <field name="personName">

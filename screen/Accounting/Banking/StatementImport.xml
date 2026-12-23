@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.account.ReconciliationServices.review#StatementImport); then import the new lines
     (commit#StatementImport) and see what was imported. A line's identity is the bank's FIT id in OFX and its source row
     in BAI2 and CSV, so a file imported again adds nothing. -->
+<!-- hemp: mr-boss:outline/StatementImport -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Statement import"
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="rowStatus"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/StatementImport#eujdz -->
     <transition name="reviewStatement">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.review#StatementImport" out-map="reviewed"
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StatementImport#evurg -->
     <transition name="commitStatement">
         <actions>
             <service-call name="mantle.account.ReconciliationServices.commit#StatementImport"
@@ -82,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Statement file"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/StatementImport#eujdz -->
                                 <form-single name="StatementFile" transition="reviewStatement">
                                     <field name="organizationPartyId" from="organizationPartyId">
                                         <default-field>
@@ -306,6 +310,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Statement rows"/>
                     <box-body-nopad>
                         <label text="No rows of this kind." type="p" style="q-pa-md m-muted" condition="!importRows.length"/>
+                        <!-- hemp: mr-boss:outline/StatementImport#esygv -->
                         <form-list name="StatementRows" list="importRows" skip-form="true" paginate="false">
                             <field name="sourceRow" align="right">
                                 <default-field title="Row">

@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     root serves the panel only for an account of the user's sales scope or a contact of one (Sales.xml, check#Record contact).
     Commerce and Marketing show the customer on one page, with the panels on it (template/CommerceCustomer360.xml,
     template/MarketingCustomer360.xml). -->
+<!-- hemp: mr-boss:outline/CustomerRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Conversation" default-menu-index="7">
     <parameter name="customerPartyId"/>

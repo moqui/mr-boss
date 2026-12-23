@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- PaymentDetail's General ledger tab: the transactions the payment posted and their reversals, for a user with ledger read
     authority. It reads the payment when the client loads the tab alone. -->
+<!-- hemp: mr-boss:outline/PaymentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="General ledger"
@@ -40,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <section name="PaymentLedgerRows" condition="financePayment.canReadLedger">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PaymentRecord#ezl1b -->
                                 <form-list name="PaymentLedger"
                                         list="financePayment.ledgerRows"
                                         skip-form="true"

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Warranty claims" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A claim is a case about a product that failed. Any case can become one.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Returns/WarrantyClaims.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml"/>
+    <section id="svb55" title="Claims">
+        <element id="ewvvo" kind="table" label="Warranty claims">
+            <shows>each claim with the product, until when it is covered, what was decided, the repair or return,
+                and what is next</shows>
+            <interaction>by customer, product, serial number, order or how far the claim is</interaction>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyClaims.xml#WarrantyFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyClaims.xml#WarrantyList"/>
+        </element>
+    </section>
+    <section id="s3dg3" title="Claim">
+        <element id="efq6l" kind="form" label="Record evidence">
+            <interaction>the serial number or lot, the product, the fault, the sale and the invoice, and a service
+                agreement</interaction>
+            <response>a serial number that was not delivered to this customer is refused; evidence that changes
+                makes a new decision necessary</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#WarrantyEvidence"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#saveEvidence:any"/>
+        </element>
+        <element id="ejj9y" kind="table" label="Coverage">
+            <shows>whether the product is covered, by a service agreement or by its own warranty, until when, and
+                how that was worked out</shows>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#CoverageTrace"/>
+        </element>
+        <element id="ee6o2" kind="form" label="Decide, Record consent">
+            <interaction>covered, covered in part, rejected or goodwill, with the reason; what a repair would cost,
+                and how the customer agreed to it</interaction>
+            <response>goodwill, and cover for a warranty that has ended, wait for an approval, unless the
+                organization lets who may approve them decide their own; what has no warranty can only be
+                goodwill</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#WarrantyDecision"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#ClaimConsentForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#ClaimDecisions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#decideClaim:any"/>
+        </element>
+        <element id="eqn1h" kind="form" label="Decide exception">
+            <interaction>approved, or refused with a reason</interaction>
+            <response>by who may approve warranties, and not by the one who asked, unless the organization allows
+                that</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aifot"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#WarrantyException"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#decideException:any"/>
+        </element>
+        <element id="ezvej" kind="form" label="Add repair, Update repair, Send intervention report">
+            <interaction>what is to be done, by when and by whom; later whether it is finished, with the
+                result</interaction>
+            <response>a repair that is not covered begins only when the customer has agreed to pay. One that
+                Maintenance carries out is followed here, and its report is sent to the customer</response>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca"/>
+            <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#RepairLink"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#linkWork:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#updateWork:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#sendReport:any"/>
+        </element>
+        <element id="eniyo" kind="table" label="Sales quotes">
+            <shows>what Sales quoted the customer for a repair they pay</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#ClaimSalesQuoteList"/>
+        </element>
+        <element id="ew44v" kind="link" label="Request return">
+            <response>a replacement goes by a return</response>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a0ewa"/>
+            <link type="target" ref="outline/ServiceReturns"/>
+        </element>
+    </section>
+</screen-outline>

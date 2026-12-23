@@ -17,12 +17,14 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.request.SupportCaseServices.save#CaseTagDefinition) and Retire or Restore (retire#CaseTagDefinition). A retired tag is
     offered for no new tagging, rule or saved reply; the cases, rules and replies that have it keep it. The saves check
     SUPPORT_POLICY_EDIT in the organization themselves; the forms show to a user who may save them. -->
+<!-- hemp: mr-boss:outline/CaseTypes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Case tags" default-menu-index="4">
     <parameter name="organizationPartyId"/>
     <transition name="chooseOrganization">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTypes#ebipn -->
     <transition name="saveTag">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#CaseTagDefinition"
@@ -34,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseTypes#ebipn -->
     <transition name="retireTag">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.retire#CaseTagDefinition"
@@ -62,6 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <row-col xs="4" style="text-right">
                         <container-dialog id="AddTag" button-text="Add tag" icon="sym_o_add" type="primary" width="480" title="Add a case tag"
                                 disable-condition="!can.policyEdit" disable-message="Case tags are kept by a service administrator.">
+                            <!-- hemp: mr-boss:outline/CaseTypes#ebipn -->
                             <form-single name="AddTagForm" transition="saveTag" map="{organizationPartyId:cfgOrganizationPartyId}">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="description"><default-field title="Name"><text-line size="30"/></default-field></field>
@@ -89,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </section>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CaseTypes#ebipn -->
                         <form-list name="CaseTagList" list="tags" skip-form="true" paginate="false">
                             <field name="description"><default-field title="Tag"><display/></default-field></field>
                             <field name="stateText">
@@ -100,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="RenameTag_${recordTagDefinitionId}" button-text="Rename" icon="sym_o_edit" width="480"
                                             title="Rename the tag ${description}" condition="can.policyEdit">
+                                        <!-- hemp: mr-boss:outline/CaseTypes#ebipn -->
                                         <form-single name="RenameTagForm" transition="saveTag"
                                                 map="{organizationPartyId:cfgOrganizationPartyId, recordTagDefinitionId:recordTagDefinitionId,
                                                     description:description, sequenceNum:sequenceNum}">

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     otherwise), the automation, its source and the definition's time it follows, the state chip; Stop the one action (a dispatcher's or an
     audience editor's) while it is active. The boxes: Enrollment (next step, due time and why it waits, the goal, why it ended) and Step
     history (each step's time, outcome and reason, a wait's end in the rule's zone, a send's delivery state). -->
+<!-- hemp: mr-boss:outline/AutomationPeople -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Enrollment" default-menu-include="false">
     <parameter name="automationEnrollmentId" required="true"/>
@@ -73,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="StopEnrollmentDialog" button-text="Stop" icon="sym_o_stop_circle" type="primary"
                                     title="Stop enrollment ${automationEnrollmentId}" width="480" condition="can.canStop">
                                 <label text="Its ${enrollment.pendingStepCount} pending steps never run, and it is not made active again." type="p" style="m-muted"/>
+                                <!-- hemp: mr-boss:outline/AutomationPeople#eng8z -->
                                 <form-single name="StopEnrollment" transition="stopEnrollment" map="stopValues">
                                     <field name="automationEnrollmentId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -106,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="No step has run yet." type="p" style="m-muted" condition="!historyList.length"/>
                         <section name="StepHistorySection" condition="historyList.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/AutomationPeople#eu4i1 -->
                                 <form-list name="StepHistory" list="historyList" skip-form="true" paginate="false">
                                     <field name="sequenceNum" align="right"><default-field title="Step"><display/></default-field></field>
                                     <field name="stepText"><default-field title="What"><display/></default-field></field>

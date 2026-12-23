@@ -33,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     design-admin §3.30, design-people §4 Employee360): the account's person's employee record, a link in the header for a viewer
     People's scope admits (ironstone.people.ContextServices.get#Employee360Link); Admin mounts no Employee360 and the link adds no
     right. -->
+<!-- hemp: mr-boss:outline/StaffAccount -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="User" default-menu-include="false">
     <parameter name="userId" required="true"/>
@@ -49,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffAccount#ev96n -->
     <transition name="storeAccount">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#Account" out-map="stored"
@@ -62,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="userId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffAccount#ep4pl -->
     <transition name="addRelationship">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationMembership" out-map="stored"
@@ -74,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="userId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffAccount#ep4pl -->
     <transition name="endRelationship">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationMembership" out-map="stored"
@@ -86,6 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="userId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffAccount#e318s -->
     <transition name="addMembership">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
@@ -102,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="userId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffAccount#e318s -->
     <transition name="endMembership">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
@@ -118,6 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="userId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
     <transition name="resetAuthentication">
         <actions>
             <service-call name="mantle.party.IdentityServices.reset#Authentication" out-map="reset"
@@ -130,6 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- one credential, or all access (credentialKind empty): account-wide, so the Admin check names the shared identity first -->
+    <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
     <transition name="revokeAccess">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
@@ -147,6 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="userId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/StaffAccount#ekls2 -->
     <transition name="revokeSession">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
@@ -163,6 +172,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a lifecycle operation as reviewed (P6): Mantle's start#Lifecycle with the participants' steps, at the account's revision -->
+    <!-- hemp: mr-boss:outline/StaffAccount#ebd41 -->
     <transition name="startLifecycle">
         <actions>
             <set field="started" from="ec.resource.script('component://mr-boss/service/ironstone/admin/Lifecycle.js').startOperation({userId:userId,
@@ -181,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Login as (impl-admin F24): the framework's guarded sign-in as another user, as Tools' UserAccountDetail does it, for a holder
         of ADMIN_LOGIN_AS and an identity in scope; never as a member of a privileged group the user is not in, nor as a holder of a
         sealed permission the user lacks -->
+    <!-- hemp: mr-boss:outline/StaffAccount#erpbg -->
     <transition name="loginAs">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record" out-map="record"
@@ -346,6 +357,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <widgets><label type="p" style="q-mb-xs" text="• ${consequence}"/></widgets>
                                 </section-iterate>
                                 <section name="OwnedResourcesSection" condition="ownedParticipants.length &gt; 0"><widgets>
+                                <!-- hemp: mr-boss:outline/StaffAccount#ebd41 -->
                                 <form-list name="OwnedResources" list="ownedParticipants" skip-form="true" paginate="false">
                                     <field name="title"><default-field title="Owned"><display text="${ownerApp}: ${title}"/></default-field></field>
                                     <field name="resourcesText"><default-field title="Waits for a new owner"><display/></default-field></field>
@@ -353,6 +365,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </widgets></section>
                                 <section name="LifecycleConfirm" condition="preview?.allowed">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/StaffAccount#ebd41 -->
                                         <form-single name="LifecycleConfirm" transition="startLifecycle" map="confirmValues">
                                             <field name="userId"><default-field><hidden/></default-field></field>
                                             <field name="kind"><default-field><hidden/></default-field></field>
@@ -376,6 +389,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <section name="AccountEdit" condition="canChangeAccount">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/StaffAccount#ev96n -->
                                 <form-single name="Account" transition="storeAccount" map="accountValues">
                                     <field name="userId"><default-field><hidden/></default-field></field>
                                     <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -413,6 +427,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddRelationshipDialog" button-text="Add organization" icon="sym_o_domain_add" width="560"
                                 title="${account.userFullName} works for" condition="canManage &amp;&amp; account.partyId">
                             <label type="p" text="A dated membership of one of your organizations. Ending it keeps it on record."/>
+                            <!-- hemp: mr-boss:outline/StaffAccount#ep4pl -->
                             <form-single name="AddRelationship" transition="addRelationship" map="{userId:userId, partyId:account.partyId}">
                                 <field name="userId"><default-field><hidden/></default-field></field>
                                 <field name="partyId"><default-field><hidden/></default-field></field>
@@ -437,6 +452,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StaffAccount#ep4pl -->
                         <form-list name="UserOrganizations" list="relationships" skip-form="true" paginate="false">
                             <field name="organizationName"><default-field title="Organization"><display/></default-field></field>
                             <field name="kindText"><default-field title="Works as"><display/></default-field></field>
@@ -448,6 +464,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EndRelationship_${partyRelationshipId}" button-text="End" icon="sym_o_domain_disabled" width="520"
                                             title="End ${organizationName} membership" condition="canManage &amp;&amp; !ended">
                                         <label type="p" text="${account.userFullName} no longer works for ${organizationName} from the date given. Their account and other organizations are unchanged; the membership stays on record."/>
+                                        <!-- hemp: mr-boss:outline/StaffAccount#ep4pl -->
                                         <form-single name="EndRelationship" transition="endRelationship"
                                                 map="{userId:userId, partyRelationshipId:partyRelationshipId, expectedRevision:revision}">
                                             <field name="userId"><default-field><hidden/></default-field></field>
@@ -471,6 +488,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddMembershipDialog" button-text="Add access" icon="sym_o_add_moderator" width="560"
                                 title="Give ${account.userFullName} access" condition="canManageAccess">
                             <label type="p" text="A registered bundle you may assign, from a date. Ending a membership keeps it on record."/>
+                            <!-- hemp: mr-boss:outline/StaffAccount#e318s -->
                             <form-single name="AddMembership" transition="addMembership" map="{userId:userId}">
                                 <field name="userId"><default-field><hidden/></default-field></field>
                                 <field name="userGroupId">
@@ -488,6 +506,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StaffAccount#e318s -->
                         <form-list name="UserMemberships" list="currentMemberships" skip-form="true" paginate="false">
                             <field name="description"><default-field title="Group"><display text="${description}"/></default-field></field>
                             <field name="markerText"><default-field title="Kind"><display/></default-field></field>
@@ -499,6 +518,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="EndMembership_${userGroupMemberId}" button-text="End" icon="sym_o_person_remove" width="520"
                                             title="End ${description}" condition="canManageAccess">
                                         <label type="p" text="${account.userFullName} loses this group's permissions and app gates from the date given; the membership stays on record."/>
+                                        <!-- hemp: mr-boss:outline/StaffAccount#e318s -->
                                         <form-single name="EndMembership" transition="endMembership"
                                                 map="{userId:userId, userGroupId:userGroupId, userGroupMemberId:userGroupMemberId, expectedRevision:revision}">
                                             <field name="userId"><default-field><hidden/></default-field></field>
@@ -535,6 +555,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 parameter-map="{userId:userId}"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
                         <form-list name="Authentication" list="factors" skip-form="true" paginate="false">
                             <field name="kind"><default-field title="Factor"><display/></default-field></field>
                             <field name="verifiedText"><default-field title="State"><display/></default-field></field>
@@ -549,6 +570,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-list>
                         <label type="p" style="q-pa-md m-muted" condition="!factors.length" text="No second factor."/>
                         <label type="p" style="q-px-md m-muted" condition="found.singleUseCodeCount" text="${found.singleUseCodeCount} unused single use code(s)."/>
+                        <!-- hemp: mr-boss:outline/StaffAccount#e59o8 -->
                         <form-list name="AccessCredentials" list="credentials" skip-form="true" paginate="false">
                             <field name="kindText"><default-field title="Credential"><display/></default-field></field>
                             <field name="description"><default-field title="Name"><display text="${description}${fingerprint ? ' · ' + fingerprint : ''}"/></default-field></field>
@@ -574,6 +596,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 confirmation="Sign ${account.username} out of every session?" parameter-map="{userId:userId}"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StaffAccount#ekls2 -->
                         <form-list name="UserSessions" list="sessions" skip-form="true" paginate="false">
                             <field name="clientSummary"><default-field title="Device"><display/></default-field></field>
                             <field name="whereText"><default-field title="From"><display/></default-field></field>
@@ -592,6 +615,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </columns>
                         </form-list>
                         <label type="p" style="q-pa-md m-muted" condition="!sessions.length" text="No sessions in the last 30 days."/>
+                        <!-- hemp: mr-boss:outline/StaffAccount#ekls2 -->
                         <form-list name="AccountHistory" list="events" skip-form="true" paginate="false">
                             <field name="timeText"><default-field title="When"><display/></default-field></field>
                             <field name="event"><default-field title="Event"><display/></default-field></field>
@@ -609,6 +633,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="DisableDialog" button-text="Disable" icon="sym_o_person_off" width="560"
                                 title="Disable ${account.userFullName}" condition="canDisable">
                             <label type="p" text="At once: signed out everywhere, keys, app passwords, SSH keys and phones revoked, and the account disabled. With a date: sign-in stops then. You review what it does before it is done."/>
+                            <!-- hemp: mr-boss:outline/StaffAccount#ebd41 -->
                             <form-single name="DisablePreview" transition="." map="{userId:userId, previewKind:'disable'}">
                                 <field name="userId"><default-field><hidden/></default-field></field>
                                 <field name="previewKind"><default-field><hidden/></default-field></field>
@@ -620,6 +645,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="RemoveDialog" button-text="Remove from organization" icon="sym_o_domain_disabled" width="560"
                                 title="Remove ${account.userFullName} from an organization" condition="canRemove">
                             <label type="p" text="Ends their relationships with that organization only. Access to their other organizations stays; when no organization is left, their memberships end too. You review it first."/>
+                            <!-- hemp: mr-boss:outline/StaffAccount#ebd41 -->
                             <form-single name="RemovePreview" transition="." map="{userId:userId, previewKind:'removeOrganization'}">
                                 <field name="userId"><default-field><hidden/></default-field></field>
                                 <field name="previewKind"><default-field><hidden/></default-field></field>
@@ -636,6 +662,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="RestoreDialog" button-text="Restore" icon="sym_o_person_check" width="520"
                                 title="Restore ${account.userFullName}" condition="canRestore">
                             <label type="p" text="Enables the account and clears its end date. Nothing revoked comes back: the user makes new keys and app passwords, and ended memberships and paused schedules stay as they are."/>
+                            <!-- hemp: mr-boss:outline/StaffAccount#ebd41 -->
                             <form-single name="RestorePreview" transition="." map="{userId:userId, previewKind:'restore'}">
                                 <field name="userId"><default-field><hidden/></default-field></field>
                                 <field name="previewKind"><default-field><hidden/></default-field></field>
@@ -645,6 +672,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StaffAccount#ebd41 -->
                         <form-list name="AccountLifecycle" list="lifecycleOperations" skip-form="true" paginate="false">
                             <field name="kindText">
                                 <default-field title="Operation">

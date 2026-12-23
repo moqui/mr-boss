@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     for a holder of SALES_QUOTE_EDIT (create#Quote checks the organization, customer, opportunity and store). P10: QuoteBatch, the
     rows' selection sent or withdrawn each on its own (mantle.order.SalesQuoteIssueServices.apply#QuoteBatch). P11: To send, the proposed quotes
     with no issue standing (Home's and Insights' Quotes to send); an accepted quote, once placed, is listed with the orders. -->
+<!-- hemp: mr-boss:outline/Quotes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quotes" default-menu-index="1">
     <parameter name="text"/>
@@ -81,10 +82,12 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets>
                     </section-iterate>
                 </container>
+                <!-- hemp: mr-boss:outline/Quotes#etuvs -->
                 <form-list name="QuoteList" list="quoteList" skip-form="true" paginate="true" header-dialog="true" saved-finds="true" select-columns="true">
                     <!-- P10: QuoteBatch (design §5): each quote on its own; one refused (not proposed, changed, not yours) is named -->
                     <row-selection id-field="selectionKey" parameter="selectedKeys" list-mode="true" condition="can.quoteEdit">
                         <action>
+                            <!-- hemp: mr-boss:outline/Quotes#e26i6 -->
                             <form-single name="QuoteBatchSend" transition="applyQuoteBatch">
                                 <field name="batch" from="'send'"><default-field><hidden/></default-field></field>
                                 <field name="note"><default-field title="Message" tooltip="Shown above each quote's cover text"><text-line/></default-field></field>
@@ -96,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </form-single>
                         </action>
                         <action>
+                            <!-- hemp: mr-boss:outline/Quotes#e26i6 -->
                             <form-single name="QuoteBatchWithdraw" transition="applyQuoteBatch">
                                 <field name="batch" from="'withdraw'"><default-field><hidden/></default-field></field>
                                 <field name="reason"><default-field title="Reason"><text-line/></default-field></field>

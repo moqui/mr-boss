@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     each card opens its report with the options chosen, the period (a date-period field) as the report's own date-period field
     (empty: each report's own default); the shipped Maintenance operations dashboard's panels the viewer may read (report-embed,
     rendered as the viewer, Big-Reviews1 6.9). No custom report builder and no amount. -->
+<!-- hemp: mr-boss:outline/MaintenanceReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview" default-menu-index="1">
     <parameter name="organizationPartyId"/>
@@ -101,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="${reportError || 'No Maintenance report is open to you.'}" type="p" style="m-muted" condition="!readable.length"/>
         <section name="ReportsOpen" condition="readable.length">
             <widgets>
+                <!-- hemp: mr-boss:outline/MaintenanceReports#egonv -->
                 <form-single name="ReportOptions" transition="." map="options">
                     <field name="organizationPartyId">
                         <default-field title="Organization">
@@ -152,6 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Reports"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MaintenanceReports#egonv -->
                         <form-list name="ReportLinks" list="reportRows" skip-form="true" paginate="false">
                             <field name="title">
                                 <default-field title="Report">

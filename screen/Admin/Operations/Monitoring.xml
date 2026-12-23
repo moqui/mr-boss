@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     (org.moqui.monitor.MonitorServices.get#SourceStatus, which checks the telemetry dataset's own grant) and the open incidents
     (list#Incidents, MONITOR_INCIDENT), each opening Monitor; a summary that cannot be read is left out and the others still
     show. SYSTEM_APP (Monitor is a section of System), MONITOR_INCIDENT, MONITOR_RECOVER and MONITOR_REPLAY stay independent: an Admin grant opens none. -->
+<!-- hemp: mr-boss:outline/AdminOperations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Monitoring" menu-image="sym_o_monitoring" menu-image-type="icon">
     <actions>
@@ -54,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Monitoring tools"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/AdminOperations#eetol -->
                 <form-list name="MonitoringDestinations" list="destinations" skip-form="true" paginate="false">
                     <field name="name">
                         <default-field title="Tool">
@@ -74,6 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Telemetry sources"/>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/AdminOperations#eetol -->
                     <form-list name="TelemetrySources" list="sources" skip-form="true" paginate="false">
                         <field name="service"><default-field title="Source"><display/></default-field></field>
                         <field name="instance"><default-field title="Instance"><display/></default-field></field>
@@ -90,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-box>
                 <box-header title="Open incidents"/>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/AdminOperations#eetol -->
                     <form-list name="OpenIncidents" list="incidents" skip-form="true" paginate="false">
                         <field name="title">
                             <default-field title="Incident">

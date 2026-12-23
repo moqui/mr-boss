@@ -60,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
     lines priced by the one resolver with their provenance and entered prices, the shipping charge, X1's tax, validity, history,
     Chatter and Files; P11 adds the sales-order context (mantle.order.SalesOrderServices.get#SalesOrder, asked first: a direct order,
     a quote once placed or another sales order of the scope). -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Order" default-menu-include="false">
 
@@ -68,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Purchasing: the time a print as of was asked for -->
     <parameter name="printAsOf"/>
 
+    <!-- hemp: mr-boss:outline/OrderRecord#e1e1j -->
     <transition name="sendEstimate">
         <actions>
             <service-call name="ironstone.projects.BillingServices.send#Estimate" out-map="sendOut" in-map="{workEffortId:projectId, depth:(depth ? Number(depth) : 2), comments:comments}"/>
@@ -295,6 +297,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="col-12 row items-center q-gutter-x-xs q-gutter-y-xs m-record-actions">
                         <container-dialog id="OrderSendEstimate" button-text="Send estimate for approval" icon="sym_o_send" width="560" type="primary"
                                 title="Send the estimate of ${ord.projectName} for approval" condition="ord.canSendEstimate">
+                            <!-- hemp: mr-boss:outline/OrderRecord#e1e1j -->
                             <form-single name="OrderSendEstimateForm" transition="sendEstimate" map="sendValue">
                                 <field name="orderId"><default-field><hidden/></default-field></field>
                                 <field name="projectId"><default-field><hidden/></default-field></field>
@@ -324,6 +327,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-row>
                 <row-col md="6">
                     <container-box><box-header title="Details"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/OrderRecord#e0m0x -->
                         <form-list name="OrderDetails" list="detailRows" skip-form="true" skip-header="true" paginate="false">
                             <field name="label"><default-field><label text="${label}" type="span" style="m-muted text-no-wrap"/></default-field></field>
                             <field name="value"><default-field><display/></default-field></field>
@@ -332,11 +336,13 @@ along with this software (see the LICENSE.md file). If not, see
                 </row-col>
                 <row-col md="6">
                     <container-box><box-header title="Projects"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/OrderRecord#e1e1j -->
                         <form-list name="OrderProjects" list="projectRows" skip-form="true" skip-header="true" paginate="false">
                             <field name="name"><default-field><link url="${url}" url-type="plain" text="${name}" link-type="anchor"/></default-field></field>
                         </form-list>
                     </box-body-nopad></container-box>
                     <container-box><box-header title="Invoices · ${invoiceRows.length}"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/OrderRecord#ea9n5 -->
                         <form-list name="OrderInvoices" list="invoiceRows" skip-form="true" paginate="false">
                             <field name="invoiceId"><default-field title="Invoice"><link url="${url}" url-type="plain" text="${invoiceId}" link-type="anchor" style="text-mono"/></default-field></field>
                             <field name="dateText"><default-field title="Date"><label text="${dateText}" type="span" style="text-no-wrap"/></default-field></field>
@@ -349,6 +355,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container-row>
 
             <container-box><box-header title="Lines · ${lineRows.length}"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/OrderRecord#eweqs -->
                 <form-list name="OrderLines" list="lineRows" skip-form="true" paginate="false">
                     <field name="orderItemSeqId"><default-field title="#"><display/></default-field></field>
                     <field name="description"><default-field title="Description">
@@ -369,6 +376,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body-nopad></container-box>
 
             <container-box><box-header title="Milestone shares · ${shareRows.length}"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/OrderRecord#e1e1j -->
                 <form-list name="OrderMilestoneShares" list="shareRows" skip-form="true" paginate="false">
                     <field name="milestoneName"><default-field title="Milestone"><link url="${milestoneUrl}" url-type="plain" text="${milestoneName}" link-type="anchor"/></default-field></field>
                     <field name="orderItemSeqId"><default-field title="Line"><display/></default-field></field>

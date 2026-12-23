@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="New work order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For planners and supervisors. Everyone else is asked to report the problem instead.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/WorkOrders/NewWorkOrder.xml"/>
+    <link type="code" file="template/MaintenanceWorkOrderParts.xml"/>
+    <section id="soj3e" title="New work order">
+        <element id="escew" kind="form" label="New work order">
+            <interaction>the equipment or the room it is for, what needs doing, whether it repairs or prevents, how
+                severe and how urgent, the hours it takes, when, and which team; or an approved procedure whose steps it
+                takes over; and whether the equipment is out of service while it is worked on</interaction>
+            <response>a repair is approved at once. Work that is planned or follows a procedure is approved at once
+                only if a supervisor records it or it stays within what the organization lets a planner approve;
+                otherwise it waits for a supervisor</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#axthm"/>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/NewWorkOrder.xml#NewWork"/>
+            <field id="fm075" label="When the work starts">
+                <description>whether the equipment is out of service from then on</description>
+                <link type="maps" artifact="field:mantle.work.maintenance.MaintenanceWorkOrder.offlineIntent"/>
+            </field>
+        </element>
+    </section>
+</screen-outline>

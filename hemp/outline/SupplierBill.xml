@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Supplier bill" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A bill until it is ready to be paid. Its lines, sources and payments are shown as those of an
+        invoice.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/BillDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/BillDetail/Overview.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/BillDetail/Holds.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/BillPrint.xml"/>
+    <link type="code" file="template/AccountingDocuments.xml"/>
+    <link type="code" file="service/ironstone/accounting/Payables.js"/>
+    <section id="s3knu" title="Stages">
+        <element id="etjqx" kind="button" label="Send for approval">
+            <response>those who may approve it hear of it</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#requestApproval:any"/>
+        </element>
+        <element id="et8pj" kind="button" label="Approve bill">
+            <interaction>by a finance approver who neither recorded nor changed the bill, unless the organization
+                allows that</interaction>
+            <response>it is posted, and can be paid; not while it is on hold or over a budget that may not be
+                overrun</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#approveBill:any"/>
+        </element>
+        <element id="eshok" kind="form" label="Approve over budget">
+            <interaction>why, by who may allow it</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#BillOverBudgetForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#approveBill:any"/>
+        </element>
+        <element id="e057a" kind="form" label="Edit bill, Cancel bill">
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#BillHeader"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#BillCancelForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#financeSaveHeader:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#financeChangeStatus:any"/>
+        </element>
+    </section>
+    <section id="sbry0" title="Check">
+        <element id="eoo16" kind="table" label="Overview">
+            <shows>supplier, its reference, dates, terms, who approved it, and what is due when with which
+                discount</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/BillDetail/Overview.xml#BillOverviewFacts"/>
+        </element>
+        <element id="eikcg" kind="link" label="Match">
+            <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#a34n9"/>
+            <link type="target" ref="outline/BillMatch"/>
+        </element>
+        <element id="ey9ye" kind="table" label="Holds">
+            <shows>every hold it ever had, who placed it and why, and who released it</shows>
+            <interaction>a hold placed; its release asked for, or given with a reason by someone who did not place
+                it</interaction>
+            <link type="designs" ref="mr-mantle:story/PayBills#akkja"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#a22dh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#BillHoldForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/BillDetail/Holds.xml#BillHolds"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail.xml#holdBill:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail/Holds.xml#releaseHold:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/BillDetail/Holds.xml#requestRelease:any"/>
+        </element>
+        <element id="eipo7" kind="link" label="Items and taxes, Payments and credits, Orders, Receipts">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/InvoiceParts"/>
+        </element>
+        <element id="e91mo" kind="link" label="Allocate landed cost">
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#arskq"/>
+            <link type="target" ref="outline/LandedCosts"/>
+        </element>
+    </section>
+</screen-outline>

@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     (retry#Recipients, the selected rows or every one); an uncertain delivery is reconciled on RecipientDetail, never retried. An
     operator who manages Admin's mail queue is linked there. The mounting root adds nothing: no organization or capability is taken
     from its context. -->
+<!-- hemp: mr-boss:outline/CampaignDelivery -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Delivery" default-menu-include="false">
     <parameter name="campaignSendId" required="true"/>
@@ -93,11 +94,13 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="!unmasked"/>
                 <container-box>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CampaignDelivery#ec1x8 -->
                         <form-list name="DeliveryRows" list="recipientList" skip-form="true" paginate="true" header-dialog="true"
                                 show-csv-button="true" show-pdf-button="true" select-columns="true">
                             <row-selection id-field="campaignRecipientId" parameter="campaignRecipientId" condition="control.canRetry">
                                 <action>
                                     <dialog button-text="Retry failures" title="Retry the selected recipients' failures"/>
+                                    <!-- hemp: mr-boss:outline/CampaignDelivery#ezhbf -->
                                     <form-single name="RetrySelected" transition="retryRecipients">
                                         <field name="campaignSendId" from="campaignSendId"><default-field><hidden/></default-field></field>
                                         <field name="noteText">

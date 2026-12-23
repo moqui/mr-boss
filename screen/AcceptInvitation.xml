@@ -28,12 +28,14 @@ along with this software (see the LICENSE.md file). If not, see
     root, here the route's screen, so it would post to /createAccount (impl-admin F-P5-1). history="false" keeps the page,
     whose path carries the token, off the session's screen history (session attributes are stored, F-P5-5). The Factor step
     shows the authenticator key only to the session that accepted or the account signed in (review Nov 7 (P5)). -->
+<!-- hemp: mr-boss:outline/InvitationPage -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         require-authentication="false" default-menu-include="false" default-menu-title="Accept invitation" history="false">
     <parameter name="stage"/>
 
     <!-- each step is a POST, as the page's forms send it: a link a mail client, a bookmark or a page of this site opens is a
         GET and accepts nothing (SEC-BOS-146; SEC-WEB-04's rule refuses only a GET another site starts) -->
+    <!-- hemp: mr-boss:outline/InvitationPage#eysbe -->
     <transition name="acceptExisting" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.accept#Invitation" in-map="{token:(token || '')}" out-map="accepted"/>
@@ -42,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="${tokenRoute?.basePath ?? '.'}" url-type="plain"/>
         <error-response url="${tokenRoute?.basePath ?? '.'}" url-type="plain"/>
     </transition>
+    <!-- hemp: mr-boss:outline/InvitationPage#eujhk -->
     <transition name="createAccount" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.accept#Invitation" out-map="accepted"
@@ -52,6 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="${(tokenRoute?.basePath ?? '.') + '?stage=account'}" url-type="plain"/>
         <error-response url="${(tokenRoute?.basePath ?? '.') + '?stage=account'}" url-type="plain"/>
     </transition>
+    <!-- hemp: mr-boss:outline/InvitationPage#epoxy -->
     <transition name="confirmFactor" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.confirm#InvitationFactor" in-map="{token:(token || ''), code:code}" out-map="confirmed"/>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Booking requests" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Bookings that wait for someone's word. An approver finds those they decide on; supervisors and
+        those who look after booking rules read all of their organizations. The same requests are among the approvals in
+        Commons.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml"/>
+    <section id="sc1sq" title="Booking requests">
+        <element id="ekay2" kind="table" label="Booking requests">
+            <shows>each with the room or equipment, when, who asks and what for if the user may know that, the
+                bookings it clashes with, and how long it has waited</shows>
+            <interaction>narrowed by name, state and time; taken out as a file</interaction>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#azf2p"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#BookingFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#BookingRows"/>
+        </element>
+        <element id="ed77n" kind="form" label="Approve, Deny">
+            <interaction>approved, or denied with a reason</interaction>
+            <response>only by someone named as an approver of that room or equipment. If the meeting has moved
+                since, it is shown again; if it clashes with a booked one, the approval is refused. Who asked is
+                told</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#BookingDecision"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#decideBooking:any"/>
+        </element>
+        <element id="ez2d9" kind="form" label="Decide several">
+            <interaction>several marked and decided alike</interaction>
+            <response>each by itself; one that could not be decided is named</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#BulkBookingDecision"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#decideBookings:any"/>
+        </element>
+        <element id="ee4at" kind="link" label="Resource calendar">
+            <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>
+            <link type="target" ref="outline/ResourceCalendar"/>
+        </element>
+    </section>
+</screen-outline>

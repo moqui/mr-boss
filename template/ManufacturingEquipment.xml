@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     P11: Report stop and Request maintenance in the header for operators and supervisors (template/ManufacturingDowntime.xml,
     the maintenance for the equipment's open equipment-fault stop when there is one, else for the equipment alone), and the
     Downtime pane with its latest stops (equipmentStops, find#ProductionDowntime). -->
+<!-- hemp: mr-boss:outline/EquipmentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

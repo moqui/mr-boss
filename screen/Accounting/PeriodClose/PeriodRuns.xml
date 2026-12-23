@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     in DepreciationRunDetail, project cost and later kinds) with their state, total and failures; Start a run previews one
     without posting (mantle.ledger.PeriodRunServices.preview#Run), and a run chosen from the list shows its results, each
     source posted or failed with its reason, and posts the version shown (post#Run). Both need ACCOUNTING_GL_POST. -->
+<!-- hemp: mr-boss:outline/PeriodRuns -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Period runs"
         default-menu-index="3"
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="periodRunId"/>
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PeriodRuns#en4aw -->
     <transition name="previewRun">
         <actions>
             <service-call name="mantle.ledger.PeriodRunServices.preview#Run" out-map="previewed"
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PeriodRuns#ei5fo -->
     <transition name="postRun">
         <actions>
             <service-call name="mantle.ledger.PeriodRunServices.post#Run"
@@ -80,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-condition="!canPreview"
                         disable-message="Needs general ledger posting access, which an administrator can grant.">
                     <label text="The run calculates without posting; review its results, then post them." type="p"/>
+                    <!-- hemp: mr-boss:outline/PeriodRuns#en4aw -->
                     <form-single name="StartRun" transition="previewRun" map="newRun">
                         <field name="runKindEnumId">
                             <default-field title="Kind">
@@ -144,6 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label text="${resultRows.filter((r) =&gt; r.statusId == 'PrrReady').length} results post on ${
                                 selectedRun.effectiveDateText}; failed ones stay as they are."
                                     type="p"/>
+                            <!-- hemp: mr-boss:outline/PeriodRuns#ei5fo -->
                             <form-single name="PostRun" transition="postRun">
                                 <field name="periodRunId" from="selectedRun.periodRunId">
                                     <default-field>
@@ -176,6 +181,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="This run has no results: nothing is waiting to post." type="p" style="q-pa-md"
                                 condition="!resultRows.length"/>
+                        <!-- hemp: mr-boss:outline/PeriodRuns#exlww -->
                         <form-list name="RunResults" list="resultRows" skip-form="true" paginate="false">
                             <field name="description">
                                 <default-field title="Source">
@@ -224,6 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
         </section>
         <label text="Choose an organization in Find to see its period runs." type="p" style="m-muted"
                 condition="!organizationPartyId"/>
+        <!-- hemp: mr-boss:outline/PeriodRuns#etxr2 -->
         <form-list name="Runs"
                 list="records"
                 skip-form="true"

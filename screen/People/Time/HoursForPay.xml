@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     store#Adjustment, which a payroll approver approves, and the day's stream then pays nothing more). Payroll's (the payroll
     operator and approver) and the managers' (their reports' rows, read only), BOSS_PPL_HOURS_FOR_PAY; Mantle checks every read and
     change. Preparing changes no money. -->
+<!-- hemp: mr-boss:outline/PayrollInputs -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Hours for pay" default-menu-index="13" menu-image="sym_o_more_time" menu-image-type="icon">
     <parameter name="payrollGroupId"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the period prepared, or previewed: each employment on its own, a block named and the rest going on -->
+    <!-- hemp: mr-boss:outline/PayrollInputs#ev2r3 -->
     <transition name="prepareInputs">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.prepare#Inputs" out-map="prepared"
@@ -56,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="payrollGroupId"/><parameter name="timePeriodId"/></error-response>
     </transition>
     <!-- the hours or pieces of a day payroll resolves: an adjustment waiting for a payroll approver -->
+    <!-- hemp: mr-boss:outline/PayrollInputs#e2mdz -->
     <transition name="resolveInput">
         <actions>
             <service-call name="mantle.humanres.PayrollInputServices.store#Adjustment" out-map="stored"
@@ -111,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="PrepareInputsDialog" button-text="Prepare inputs" icon="sym_o_playlist_add_check" type="primary" width="620"
                         title="Prepare the period's pay inputs" condition="reconciled &amp;&amp; canPrepare">
                     <label type="p" text="Each employee's approved hours, leave, pieces and payroll claims for ${period.text} become pay inputs once; what changed since is prepared again. An employee with time to approve or attendance to resolve is left out and named. Preview first to see what would be made."/>
+                    <!-- hemp: mr-boss:outline/PayrollInputs#ev2r3 -->
                     <form-single name="PrepareInputs" transition="prepareInputs" map="{payrollGroupId:payrollGroupId, timePeriodId:timePeriodId}">
                         <field name="payrollGroupId"><default-field><hidden/></default-field></field>
                         <field name="timePeriodId"><default-field><hidden/></default-field></field>
@@ -139,6 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
 
+        <!-- hemp: mr-boss:outline/PayrollInputs#eebkb -->
         <form-single name="FindReconciliation" transition="." map="findValues">
             <field name="payrollGroupId">
                 <default-field title="Pay group">
@@ -200,6 +205,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="ReconciliationListSection" condition="employmentRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PayrollInputs#eebkb -->
                                 <form-list name="ReconciliationList" list="employmentRows" skip-form="true" paginate="true">
                                     <field name="personName">
                                         <default-field title="Employee">
@@ -243,6 +249,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="ResolveInputDialog" button-text="Resolve a day" icon="sym_o_edit_calendar" width="560"
                                         title="Resolve a day of ${employment.personName}" condition="canPrepare">
                                     <label type="p" text="Record the hours or pieces payroll pays for a day, with the reason and its evidence. A payroll approver approves it; the day's time is then paid by it alone, and the time records stay as they are."/>
+                                    <!-- hemp: mr-boss:outline/PayrollInputs#e2mdz -->
                                     <form-single name="ResolveInput" transition="resolveInput"
                                             map="{payrollGroupId:payrollGroupId, timePeriodId:timePeriodId, partyRelationshipId:employment.partyRelationshipId, inputTypeEnumId:'PitWorked'}">
                                         <field name="payrollGroupId"><default-field><hidden/></default-field></field>
@@ -279,6 +286,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${employmentProblems.join('; ')}" type="p" style="text-warning" condition="employmentProblems.length"/>
                                 <section name="DayRowsSection" condition="dayRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayrollInputs#eebkb -->
                                         <form-list name="DayRows" list="dayRows" skip-form="true" paginate="false">
                                             <field name="day"><default-field title="Day"><display/></default-field></field>
                                             <field name="approvedText" align="right"><default-field title="Approved time"><display/></default-field></field>
@@ -295,6 +303,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="No time, attendance or leave in this period." type="p" style="m-muted" condition="!dayRows.length"/>
                                 <section name="SheetRowsSection" condition="sheetRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayrollInputs#eebkb -->
                                         <form-list name="SheetRows" list="sheetRows" skip-form="true" paginate="false">
                                             <field name="weekText">
                                                 <default-field title="Timesheet">
@@ -309,6 +318,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </section>
                                 <section name="LeaveRowsSection" condition="leaveRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayrollInputs#eebkb -->
                                         <form-list name="LeaveRows" list="leaveRows" skip-form="true" paginate="false">
                                             <field name="text">
                                                 <default-field title="Leave">
@@ -325,6 +335,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="attendanceUrl &amp;&amp; employment.unresolvedDays?.length"/>
                                 <section name="InputRowsSection" condition="inputRows.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/PayrollInputs#eebkb -->
                                         <form-list name="InputRows" list="inputRows" skip-form="true" paginate="false">
                                             <field name="inputDateText"><default-field title="Day"><display/></default-field></field>
                                             <field name="typeText"><default-field title="Input"><display/></default-field></field>

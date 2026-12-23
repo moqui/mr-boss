@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Pipeline reports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Reports/PipelineAnalysis.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Reports/WinLoss.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Reports/TargetAttainment.xml"/>
+    <section id="syazo" title="Pipeline reports">
+        <element id="ec5pf" kind="table" label="Pipeline analysis">
+            <shows>the deals open at a day, by stage, owner, team or source, with their amounts, age, and how many
+                have a next activity</shows>
+            <link type="designs" ref="story/FollowDeals#acml5"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ac6cz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/PipelineAnalysis.xml#PipelineReportOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/PipelineAnalysis.xml#PipelineMeasures"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/PipelineAnalysis.xml#PipelineDeals"/>
+        </element>
+        <element id="erhv7" kind="table" label="Funnel of the lead cohort">
+            <shows>of the leads that came in a period, how many were qualified and how many were won</shows>
+            <link type="designs" ref="story/FollowDeals#acml5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/PipelineAnalysis.xml#PipelineFunnelSteps"/>
+        </element>
+        <element id="eotp6" kind="table" label="Time in each stage">
+            <link type="designs" ref="story/FollowDeals#acml5"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/PipelineAnalysis.xml#StageDurations"/>
+        </element>
+        <element id="etmbw" kind="table" label="Win/loss">
+            <shows>what was won and lost, the reasons for the losses, how long it took, and the deals themselves</shows>
+            <interaction>each deal counted once by how it ended, or each time it was closed</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ac6cz"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/WinLoss.xml#OutcomeOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/WinLoss.xml#OutcomeResults"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/WinLoss.xml#LossReasons"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/WinLoss.xml#OutcomeDeals"/>
+        </element>
+        <element id="eiaqj" kind="table" label="Target attainment">
+            <shows>each target beside the forecast and what was reached, by won deals, placed orders or invoices as
+                the target says; and what no sales representative can be credited with</shows>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ac6cz"/>
+            <link type="target" ref="outline/Forecast"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/TargetAttainment.xml#TargetOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/TargetAttainment.xml#TargetResults"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Reports/TargetAttainment.xml#UnassignedResults"/>
+        </element>
+    </section>
+</screen-outline>

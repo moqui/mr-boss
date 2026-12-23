@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     approval, held, approved, due (the overdue included), overdue, credits, all), Upload bill (import#Bill) as the primary action and New bill, the find
     form, and Place hold on the selected bills (hold#Invoice, each bill on its own). The Held tab lists the open holds
     (ironstone.accounting.MatchServices.find#BillExceptions). -->
+<!-- hemp: mr-boss:outline/IncomingBills -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Bills"
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/IncomingBills#eoip5 -->
     <transition name="uploadBill">
         <actions>
             <service-call name="mantle.account.InvoiceServices.import#Bill" in-map="context" out-map="imported"/>
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/IncomingBills#ewwum -->
     <transition name="holdSelected">
         <actions>
             <set field="selectedIds"
@@ -123,6 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 type="primary"
                                 icon="sym_o_upload_file"
                                 condition="billCapabilities.payableImport">
+                            <!-- hemp: mr-boss:outline/IncomingBills#eoip5 -->
                             <form-single name="BillUploadForm" transition="uploadBill">
                                 <field name="organizationPartyId" from="organizationPartyId">
                                     <default-field title="">
@@ -226,6 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Bills on hold"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/IncomingBills#e0naz -->
                                 <form-list name="BillExceptionList" list="exceptions" skip-form="true" paginate="true">
                                     <field name="invoiceId">
                                         <header-field title="Bill"/>
@@ -297,6 +302,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="${queueTitle}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/IncomingBills#e1mxu -->
                                 <form-list name="BillList"
                                         list="records"
                                         skip-form="true"
@@ -311,6 +317,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             condition="billCapabilities.holdPlace">
                                         <action>
                                             <dialog button-text="Place hold" title="Place a hold on the selected bills"/>
+                                            <!-- hemp: mr-boss:outline/IncomingBills#ewwum -->
                                             <form-single name="HoldSelectedBills" transition="holdSelected">
                                                 <field name="organizationPartyId" from="organizationPartyId">
                                                     <default-field title="">

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Pay components and structures" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What pay is made of and how it is worked out. Payroll drafts it, and someone else who may read
+        payroll approves it before it is used. Changed only by who sets up payroll.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Payroll/PayComponents.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Payroll/PayStructures.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml"/>
+    <section id="s2t0q" title="Components">
+        <element id="ex4dq" kind="table" label="Pay components">
+            <interaction>an earning, a deduction, a contribution of the employer or a figure that is only
+                shown</interaction>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#alpl0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponents.xml#FindComponents"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponents.xml#Components"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponents.xml#NewComponent"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponents.xml#storeComponent:any"/>
+        </element>
+        <element id="epm3r" kind="form" label="Terms">
+            <interaction>an amount or a formula, how it is rounded, whether the pay slip shows it, and the accounts
+                it is posted to</interaction>
+            <response>what is in use is not changed; a draft takes its place from a day on</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#alpl0"/>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#EditTerm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#StartDraft"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#TermFacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#AllTerms"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#EditComponent"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#EndComponent"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#storeTerm:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#storeComponent:any"/>
+        </element>
+        <element id="e9bes" kind="table" label="Examples, Try values">
+            <interaction>values and the amount they should give</interaction>
+            <response>publishing is refused until each example gives its amount</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#alpl0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#Examples"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#AddExample"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#EditExample"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#RemoveExample"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#TryValues"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#storeExample:any"/>
+        </element>
+    </section>
+    <section id="scrgd" title="Structures">
+        <element id="ewpr5" kind="table" label="Pay structures">
+            <interaction>a set of components in one currency, new or copied</interaction>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#alpl0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructures.xml#FindStructures"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructures.xml#Structures"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructures.xml#NewStructure"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructures.xml#storeStructure:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#EditStructure"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#CopyStructure"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#EndStructure"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#copyStructure:any"/>
+        </element>
+        <element id="elzir" kind="table" label="Composition">
+            <interaction>each component with its place on the pay slip, its values and to whom it applies</interaction>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#alpl0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#Lines"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#AddComponent"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#EditLine"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#RemoveLine"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#EndLine"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#storeLine:any"/>
+        </element>
+        <element id="e3k9g" kind="form" label="Preview gross to net">
+            <shows>every line from gross to net with how it came about; nothing is recorded</shows>
+            <interaction>sample values and a pay group</interaction>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#alpl0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#PreviewStructure"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#Results"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#LocalizationItems"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#Totals"/>
+        </element>
+    </section>
+    <section id="s4jn6" title="Publish">
+        <element id="ev5z3" kind="form" label="Publish, Approve, Refuse">
+            <interaction>from which day, and why</interaction>
+            <response>a payroll approver, or someone of human resources who may read payroll, decides, never who
+                drafted it or asked; it is checked once more and holds from its day</response>
+            <link type="designs" ref="mr-mantle:story/PayEmployees#alpl0"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#PublishComponent"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#ApprovePublication"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#RefusePublication"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#ApprovalSteps"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#ApprovalDecisions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#publishComponent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#decidePublication:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#PublishStructure"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#ApprovePublication"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#RefusePublication"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#publishStructure:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#decidePublication:any"/>
+        </element>
+    </section>
+</screen-outline>

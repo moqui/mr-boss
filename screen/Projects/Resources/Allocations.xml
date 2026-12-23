@@ -22,6 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     project and weeks. The bulk decisions on the selected rows (AllocationDecision: Approve, Reject with a reason), each on its own.
     New allocation opens EditAllocation. The tray's Approvals group decides the same requests through the AllocationRequest topic
     (design §8 Context passed). -->
+<!-- hemp: mr-boss:outline/TeamPlanner -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Allocations" default-menu-index="2" menu-image="sym_o_group_work" menu-image-type="icon">
 
@@ -39,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <subscreens-item name="Staff" location="component://mr-boss/screen/Projects/Resources/Allocations/Staff.xml" menu-include="false"/>
     </subscreens>
 
+    <!-- hemp: mr-boss:outline/TeamPlanner#ewdd2 -->
     <transition name="decide">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.decide#Allocation" out-map="decideOut" in-map="{workEffortAllocationId:workEffortAllocationId, action:action,
@@ -48,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="list"/><parameter name="rootWorkEffortId"/><parameter name="partyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/TeamPlanner#ed0lb -->
     <transition name="bulkAction">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.bulk#Allocations" out-map="bulkOut" in-map="{action:bulk, selectedIds:(selectedIds || ''), reason:(reason || null)}"/>
@@ -126,14 +129,16 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box><box-header title="${listLabel} · ${allocationRowsCount}${allocationsCapped ? '+' : ''}"/><box-body-nopad>
             <label text="Showing the first ${allocationLimit} allocations by their first day; narrow the find to see the rest." type="p"
                     style="text-warning q-pa-sm q-mb-none" condition="allocationsCapped"/>
+            <!-- hemp: mr-boss:outline/TeamPlanner#ed0lb -->
             <form-list name="AllocationList" list="allocationRows" skip-form="true" paginate="false" header-dialog="true" select-columns="true" show-csv-button="true">
                 <row-selection id-field="rowKey" parameter="selectedIds" list-mode="true">
-                    <action><form-single name="BulkApprove" transition="bulkAction">
+                    <action><!-- hemp: mr-boss:outline/TeamPlanner#ed0lb --><form-single name="BulkApprove" transition="bulkAction">
                         <field name="bulk" from="'approve'"><default-field><hidden/></default-field></field>
                         <field name="list"><default-field><hidden/></default-field></field>
                         <field name="submitButton"><default-field title="Approve"><submit icon="sym_o_task_alt"/></default-field></field>
                     </form-single></action>
                     <action><dialog button-text="Reject" button-icon="sym_o_block" title="Reject the selected allocations"/>
+                        <!-- hemp: mr-boss:outline/TeamPlanner#ed0lb -->
                         <form-single name="BulkReject" transition="bulkAction">
                             <field name="bulk" from="'reject'"><default-field><hidden/></default-field></field>
                             <field name="list"><default-field><hidden/></default-field></field>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Fixed asset" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The same equipment on the books. Accounting changes it here; Maintenance shows the figures to who
+        may read them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/EquipmentDetail/Book.xml"/>
+    <section id="sd6w8" title="Fixed asset">
+        <element id="euewn" kind="table" label="Book">
+            <shows>its cost, what is depreciated and what is left, the accounts it posts to, each month's
+                depreciation and the receipt it came with</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#Identity"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#BookFacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#BookAmounts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#BookAccounts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#Depreciations"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#Receipts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail/Book.xml#EquipmentBook"/>
+        </element>
+        <element id="ekhub" kind="form" label="Capitalize">
+            <interaction>the day it is put to use, its cost, how long it is used, what it is worth in the end, the
+                method and the accounts; its class proposes them</interaction>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#aleng"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#Capitalize"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#capitalizeAsset:any"/>
+        </element>
+        <element id="ez9i0" kind="form" label="Adjust book">
+            <interaction>a change of its cost, its life or its final value, from a day and with a reason</interaction>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#aol97"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#AdjustBook"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#adjustBook:any"/>
+        </element>
+        <element id="e9y4l" kind="form" label="Dispose">
+            <interaction>sold or scrapped, the day, what was paid for it and by whom</interaction>
+            <response>the gain or the loss is posted, once every month before is depreciated</response>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#av9gf"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#Dispose"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#disposeAsset:any"/>
+        </element>
+        <element id="e2yu5" kind="table" label="Book events">
+            <shows>each event with its amount and entry</shows>
+            <interaction>the latest one reversed from a day, with the reason, unless depreciation was posted
+                since</interaction>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#aol97"/>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#av9gf"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#BookEvents"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#ReverseEvent"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#reverseBookEvent:any"/>
+        </element>
+        <element id="e4unj" kind="form" label="Repair acquire cost">
+            <interaction>by who administers the accounting; never for an asset already put on the books with
+                Capitalize</interaction>
+            <response>what was posted for it at the wrong cost is posted anew; an ordinary change is made with
+                Adjust book</response>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#azqby"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/EquipmentDetail.xml#RepairCost"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/EquipmentDetail.xml#repairCost:any"/>
+        </element>
+    </section>
+</screen-outline>

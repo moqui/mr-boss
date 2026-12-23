@@ -16,12 +16,14 @@ along with this software (see the LICENSE.md file). If not, see
     notes, pinned first, the note open (wikiPageId) with its text, and a form for a new note. The same services as Notes.qvue
     (KnowledgeServices get#NotesList, get#PageView with the same isMyNotes check as its note transition, create#Note), over the
     user's own notes space: another user's note is not found. Editing, tags, history and moving a note are the browser's. -->
+<!-- hemp: mr-boss:outline/Notes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Notes" default-menu-include="false">
 
     <parameter name="wikiPageId"/>
 
     <!-- a new note (Notes' createNote calls the same service), then Notes on it -->
+    <!-- hemp: mr-boss:outline/Notes#ed2sr -->
     <transition name="createNote">
         <service-call name="ironstone.commons.KnowledgeServices.create#Note" in-map="{title:(title || null), pageText:(pageText || null)}" out-map="createOut"/>
         <default-response url="//Commons/Notes"><parameter name="wikiPageId" from="createOut.wikiPageId"/></default-response>
@@ -50,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <container-box><box-header title="Notes"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/Notes#ejnn2 -->
             <form-list name="NotesTuiList" list="noteList" skip-form="true" paginate="false">
                 <field name="title"><default-field title="Note">
                     <link url="//Commons/Notes" link-type="anchor" text="${title}" parameter-map="{wikiPageId:noteId}"/></default-field></field>
@@ -61,6 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-caption m-muted" condition="!noteList || noteList.length == 0" text="No notes yet."/>
 
         <container-box><box-header title="New note"/><box-body>
+            <!-- hemp: mr-boss:outline/Notes#ed2sr -->
             <form-single name="NotesTuiNew" transition="createNote">
                 <field name="title"><default-field title="Title"><text-line size="50"/></default-field></field>
                 <field name="pageText"><default-field title="Text (markdown)"><text-area rows="6" cols="60"/></default-field></field>

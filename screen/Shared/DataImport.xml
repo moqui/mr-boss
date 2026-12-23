@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     map#Import, validate#Import, apply#Import, get#ImportReport, get#ImportSample), which dispatches by the registration and
     calls the target's owner as the user. A refusal a person can act on comes back as a reason and is shown. A mount adds no
     field, option or right the target does not have. -->
+<!-- hemp: mr-boss:outline/ImportData -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Import" default-menu-include="false">
     <parameter name="appRoot"/>
     <parameter name="targetId"/>
@@ -35,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="targetId" from="importMount.targetId"/>
         <set field="urlTargetId" from="appRoot == 'Admin' ? importMount.targetId : null"/>
     </always-actions>
+    <!-- hemp: mr-boss:outline/ImportData#e5cxo -->
     <transition name="stage">
         <actions>
             <!-- the mount's own rule, besides the target's and its owner's: under Admin an import is run with ADMIN_TRANSFER_RUN -->
@@ -51,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."><parameter name="targetId" from="urlTargetId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ImportData#ekpnm -->
     <transition name="mapping">
         <actions>
             <!-- the mount's own rule, besides the target's and its owner's: under Admin an import is run with ADMIN_TRANSFER_RUN -->
@@ -64,6 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."><parameter name="operationKey" from="operationKey"/><parameter name="targetId" from="urlTargetId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ImportData#exdtx -->
     <transition name="validate">
         <actions>
             <!-- the mount's own rule, besides the target's and its owner's: under Admin an import is run with ADMIN_TRANSFER_RUN -->
@@ -78,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."><parameter name="operationKey" from="operationKey"/><parameter name="targetId" from="urlTargetId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ImportData#e01nj -->
     <transition name="apply">
         <actions>
             <!-- the mount's own rule, besides the target's and its owner's: under Admin an import is run with ADMIN_TRANSFER_RUN -->
@@ -93,6 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."><parameter name="operationKey" from="operationKey"/><parameter name="targetId" from="urlTargetId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/ImportData#erjkg -->
     <transition name="sample" read-only="true" method="get">
         <actions><script><![CDATA[
             const report = ec.service.sync().name('org.moqui.admin.DataTransferServices.get#ImportSample')
@@ -102,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ImportData#ed6tz -->
     <transition name="results" read-only="true" method="get">
         <actions><script><![CDATA[
             const report = ec.service.sync().name('org.moqui.admin.DataTransferServices.get#ImportReport')
@@ -143,6 +150,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="1. Upload a file"/>
                     <box-body>
                         <label text="Fields: ${fieldNames}. At most ${maxRows} rows and ${maxKiB} KiB. Passwords, factors and tokens are never imported: a file with such a column is refused." type="p" style="text-caption m-muted" condition="!!fieldNames"/>
+                        <!-- hemp: mr-boss:outline/ImportData#e5cxo -->
                         <form-single name="ImportUpload" transition="stage" map="uploadForm">
                             <field name="targetId" from="urlTargetId">
                                 <default-field title="">
@@ -219,6 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                         </form-single>
+                        <!-- hemp: mr-boss:outline/ImportData#erjkg -->
                         <form-single name="ImportSample" transition="sample" map="uploadForm">
                             <field name="targetId" from="urlTargetId">
                                 <default-field title="">
@@ -267,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <widgets>
                         <container-dialog id="ImportSheetDialog" button-text="Read another sheet" title="Read another sheet of the workbook" width="600">
                             <label text="Choose the workbook again: its file is not kept, only the rows read from it. The sheet is read as a new import." type="p" style="text-caption m-muted"/>
+                            <!-- hemp: mr-boss:outline/ImportData#e5cxo -->
                             <form-single name="ImportSheet" transition="stage" map="sheetForm">
                                 <field name="targetId" from="urlTargetId">
                                     <default-field title="">
@@ -314,6 +324,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="2. Map columns and values"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/ImportData#ekpnm -->
                                 <form-list name="ImportColumnMapping" list="mappingRows" transition="mapping" paginate="false">
                                     <field name="operationKey">
                                         <default-field title="">
@@ -362,6 +373,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </columns>
                                 </form-list>
                                 <container-dialog id="ImportDefaultsDialog" button-text="Column defaults" title="Column defaults" width="700">
+                                    <!-- hemp: mr-boss:outline/ImportData#ekpnm -->
                                     <form-single name="ImportDefault" transition="mapping">
                                         <field name="operationKey">
                                             <default-field title="">
@@ -411,6 +423,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </container-dialog>
                                 <container-dialog id="ImportValuesDialog" button-text="Value mappings" title="Value mappings" width="700">
+                                    <!-- hemp: mr-boss:outline/ImportData#ekpnm -->
                                     <form-single name="ImportValueMapping" transition="mapping">
                                         <field name="operationKey">
                                             <default-field title="">
@@ -465,6 +478,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-single>
                                 </container-dialog>
                                 <container style="scroll full-width">
+                                    <!-- hemp: mr-boss:outline/ImportData#ekpnm -->
                                     <form-list name="ImportDefaults" list="defaultRows" skip-form="true" paginate="false">
                                         <field name="field">
                                             <default-field title="${fieldLabel}">
@@ -479,6 +493,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-list>
                                 </container>
                                 <container style="scroll full-width">
+                                    <!-- hemp: mr-boss:outline/ImportData#ekpnm -->
                                     <form-list name="ImportValueMappings" list="valueMappingRows" skip-form="true" paginate="false">
                                         <field name="field">
                                             <default-field title="${fieldLabel}">
@@ -506,6 +521,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </form-list>
                                 </container>
                                 <container-dialog id="ImportFormatsDialog" button-text="Formats and clearing" title="Formats and clearing" width="700" condition="!!features.formats">
+                                    <!-- hemp: mr-boss:outline/ImportData#esrne -->
                                     <form-single name="ImportFormats" transition="mapping" map="formatForm">
                                         <field name="operationKey">
                                             <default-field title="">
@@ -581,6 +597,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <section name="ImportOptionsSection" condition="optionRows.length &gt; 0">
                                     <widgets>
                                         <label text="Options of the whole import" type="h6"/>
+                                        <!-- hemp: mr-boss:outline/ImportData#esrne -->
                                         <form-list name="ImportOptions" list="optionRows" transition="mapping" paginate="false">
                                             <field name="operationKey">
                                                 <default-field title="">
@@ -645,6 +662,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="3. Validate"/>
                             <box-body>
                                 <label text="${features.clearFields ? 'An empty cell preserves the existing value unless an optional field is explicitly selected for clearing. ' : ''}Validation changes nothing. Validate again after changing any mapping or option." type="p"/>
+                                <!-- hemp: mr-boss:outline/ImportData#exdtx -->
                                 <form-single name="ImportPreview" transition="validate">
                                     <field name="operationKey">
                                         <default-field title="">
@@ -676,6 +694,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="4. Review and apply"/>
                             <box-body>
+                                <!-- hemp: mr-boss:outline/ImportData#e01nj -->
                                 <form-single name="ImportApply" transition="apply">
                                     <field name="operationKey">
                                         <default-field title="">
@@ -715,6 +734,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <link url="results" target-window="_blank" text="Error CSV" link-type="anchor-button" icon="sym_o_download" parameter-map="urlTargetId ? {targetId:urlTargetId,operationKey:operationKey,errorsOnly:true} : {operationKey:operationKey,errorsOnly:true}"/>
                     </box-toolbar>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/ImportData#ed6tz -->
                         <form-list name="ImportRows" list="previewRows" skip-form="true" paginate="false">
                             <field name="itemSeqId">
                                 <default-field title="Row ID">

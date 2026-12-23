@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     - qrCode: the link's QR code as SVG (inline for the page, or a download with download=Y), read through get#TrackingLink.
     - TrackingLinkForm: TrackingLinks' and CampaignDetail's New link and TrackingLinkDetail's Edit link, over the map linkValues
       (campaignFixed keeps the campaign). -->
+<!-- hemp: mr-boss:outline/TrackingLinks -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="storeTrackingLink">

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Approval of a procedure" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A procedure is used only once it is approved.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Approval.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Usage.xml"/>
+    <link type="code" file="template/MaintenanceProcedureParts.xml"/>
+    <section id="spi0x" title="Approval of a procedure">
+        <element id="ef0zq" kind="button" label="Request approval">
+            <response>refused while something in it is not right; the organization's approvers are told, and find it
+                among their approvals too</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+        </element>
+        <element id="eqgbp" kind="form" label="Approve, Refuse">
+            <interaction>from when it holds, and a note; or the reason of a refusal</interaction>
+            <response>only someone who approves procedures, and neither who asked nor anyone who changed it since it
+                was last approved, unless the organization allows that</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Approval.xml#ApproveFromTabForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Approval.xml#RefuseFromTabForm"/>
+            <field id="fg9f3" label="A procedure's last author may approve it">
+                <link type="maps" artifact="field:mantle.work.maintenance.MaintenancePolicy.procedureSelfApproval"/>
+            </field>
+        </element>
+        <element id="et35o" kind="button" label="Retire">
+            <response>no new work is made from it; what was made is kept. For those who approve procedures</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#agng4"/>
+        </element>
+        <element id="eszwf" kind="table" label="History">
+            <shows>who asked, who decided, when and why</shows>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#as90a"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Approval.xml#ApprovalHistory"/>
+        </element>
+        <element id="ewj0y" kind="table" label="Work made of this procedure">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/MaintenanceOrder"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Procedures/ProcedureDetail/Usage.xml#ExecutionList"/>
+        </element>
+    </section>
+</screen-outline>

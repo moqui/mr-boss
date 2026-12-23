@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     ironstone.warehouse.CountServices.get#CountVariance over Mantle's find#CountVariance), each linking to its count's
     review; values with financial read only, and the export holds what the user may see. For count reviewers and adjusters:
     counts not yet submitted are left out, so no counter receives a blind count's quantities. -->
+<!-- hemp: mr-boss:outline/CountReview -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Count variance" default-menu-index="3">
     <parameter name="facilityId"/>
@@ -51,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="The count variance report is for count reviewers and adjusters." type="p" condition="!reportAvailable"/>
         <section name="VarianceReportSection" condition="reportAvailable">
             <widgets>
+                <!-- hemp: mr-boss:outline/CountReview#erz5m -->
                 <form-list name="VarianceReport" list="varianceRows" skip-form="true" header-dialog="true"
                         select-columns="true" show-csv-button="true">
                     <field name="physicalInventoryId">

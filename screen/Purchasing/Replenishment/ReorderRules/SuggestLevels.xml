@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     supplier's lead time or the one given, the safety and cover days), a product without demand history or lead time named;
     a stock planner applies the selected rows (applyLevels: apply#ReorderLevels, each row through store#ProductFacilityPolicy
     in its own transaction, each failure named and the others kept). -->
+<!-- hemp: mr-boss:outline/Replenishment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Suggest levels" default-menu-index="2">
     <parameter name="planFacilityId"/>
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="leadTimeDays"/>
     <parameter name="preview"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingReplenishmentParts.xml"/>
+    <!-- hemp: mr-boss:outline/Replenishment#enqa3 -->
     <transition name="applyLevels">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -97,6 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Suggest levels from demand"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/Replenishment#enqa3 -->
                         <form-single name="LevelOptions" transition="." map="levelForm">
                             <field name="planFacilityId">
                                 <default-field title="Facility">
@@ -169,10 +172,12 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Suggested levels"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/Replenishment#enqa3 -->
                                 <form-list name="SuggestedLevels" list="levelRows" skip-form="true" paginate="false">
                                     <row-selection id-field="productId" parameter="productIdList" list-mode="true">
                                         <action>
                                             <dialog button-text="Apply" title="Apply the suggested levels"/>
+                                            <!-- hemp: mr-boss:outline/Replenishment#enqa3 -->
                                             <form-single name="ApplyLevels" transition="applyLevels">
                                                 <field name="planFacilityId" from="planFacilityId">
                                                     <default-field title="">

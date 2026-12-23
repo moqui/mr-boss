@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="System messages and mail" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What goes to other systems and comes from them. The messages and the mail queue are also for those
+        who look after operations; types and relays only for those who manage connections.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Integrations/SystemMessages.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Integrations/SystemMessageDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Integrations/MessageTypes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Integrations/MessageTypeDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Protocols.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Protocols/Home.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Protocols/MailQueue.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Admin/Protocols/ServerConfiguration.xml"/>
+    <section id="s746i" title="System messages and mail">
+        <element id="e8bcu" kind="table" label="System messages">
+            <response>a message can be sent or handled again only as far as the app it belongs to allows that</response>
+            <link type="designs" ref="tools:story/KeepOperating#aiiql"/>
+            <link type="designs" ref="tools:story/KeepOperating#a8q30"/>
+            <link type="target" ref="tools:outline/SystemMessages"/>
+        </element>
+        <element id="ej38c" kind="table" label="Message types">
+            <link type="designs" ref="tools:story/ConnectSystems#aubc2"/>
+            <link type="target" ref="tools:outline/SystemMessages"/>
+        </element>
+        <element id="eitt3" kind="table" label="Protocols">
+            <shows>what mail, phone and other protocols are doing, and which checks of them fail</shows>
+            <link type="designs" ref="tools:story/ConnectSystems#adg05"/>
+            <link type="designs" ref="tools:story/ConnectSystems#auml6"/>
+            <link type="target" ref="tools:outline/MailAndProtocols"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Admin/Protocols/Home.xml#TransportHealth"/>
+        </element>
+        <element id="ec57a" kind="link" label="Mail accounts in Comms, Text blocks in Comms, Voice">
+            <shows>where a person's or team's mail account and the phone system are set up</shows>
+            <link type="designs" ref="tools:story/ConnectSystems#adg05"/>
+        </element>
+        <element id="e9uwf" kind="table" label="Mail queue, Mail relays">
+            <link type="designs" ref="tools:story/KeepOperating#a1b7k"/>
+            <link type="designs" ref="tools:story/ConnectSystems#ac2ac"/>
+            <link type="target" ref="tools:outline/MailAndProtocols"/>
+        </element>
+    </section>
+</screen-outline>

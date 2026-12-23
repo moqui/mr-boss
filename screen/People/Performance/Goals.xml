@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     for a development editor; agreed in a review when opened from one); a row's Update progress, Change, Close (with its outcome) and
     Cancel (danger, with the reason) for one who may change it. Every People user's and a self-service employee's (the area's own
     grant, BOSS_PPL_PERFORMANCE); what each reads and changes is Mantle's. -->
+<!-- hemp: mr-boss:outline/ReviewRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Goals" default-menu-index="2" menu-image="sym_o_flag" menu-image-type="icon">
     <parameter name="show"/>
@@ -30,6 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a goal agreed, changed, its progress recorded, closed or cancelled: Mantle checks who may, the measure and the revision -->
+    <!-- hemp: mr-boss:outline/ReviewRecord#ecvkv -->
     <transition name="storeGoal">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#Goal" out-map="stored"
@@ -95,6 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row q-gutter-sm">
                 <container-dialog id="AddGoalDialog" button-text="Add goal" icon="sym_o_add" type="primary" width="760" title="Agree a goal"
                         condition="!goalsError">
+                    <!-- hemp: mr-boss:outline/ReviewRecord#ecvkv -->
                     <form-single name="AddGoal" transition="storeGoal" map="newGoal">
                         <field name="goalPartyId" hide="!choosesPerson">
                             <default-field title="For" tooltip="Yourself, one of your reports or, for development, an employee; empty: yourself">
@@ -131,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
 
+        <!-- hemp: mr-boss:outline/ReviewRecord#ecvkv -->
         <form-single name="FindGoals" transition="." map="findValues">
             <field name="show">
                 <default-field title="Show"><radio><list-options list="showOptions" key="${key}" text="${text}"/></radio></default-field>
@@ -160,6 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <section name="GoalListSection" condition="goals.length">
                     <widgets>
+                        <!-- hemp: mr-boss:outline/ReviewRecord#ecvkv -->
                         <form-list name="GoalList" list="goals" skip-form="true" paginate="true">
                             <field name="title">
                                 <default-field title="Goal"><display text="${title}${parentTitle ? ' (part of ' + parentTitle + ')' : ''}"/></default-field>
@@ -177,6 +182,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="Progress_${workEffortId}" button-text="Update progress" icon="sym_o_trending_up" width="560"
                                             title="Progress of ${title}" condition="canChange">
+                                        <!-- hemp: mr-boss:outline/ReviewRecord#ecvkv -->
                                         <form-single name="GoalProgress" transition="storeGoal"
                                                 map="{workEffortId:workEffortId, expectedRevision:revision, actualValue:actualValue, percentComplete:percentComplete,
                                                     progressNote:progressNote}">
@@ -190,6 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     </container-dialog>
                                     <button-menu text="More" icon="more_horiz" condition="canChange">
                                         <container-dialog id="ChangeGoal_${workEffortId}" button-text="Change" icon="sym_o_edit" width="720" title="Change ${title}">
+                                            <!-- hemp: mr-boss:outline/ReviewRecord#ecvkv -->
                                             <form-single name="ChangeGoal" transition="storeGoal"
                                                     map="{workEffortId:workEffortId, expectedRevision:revision, title:title, measureText:measureText, targetValue:targetValue,
                                                         unitText:unitText, fromDate:fromDate, thruDate:thruDate, description:description}">
@@ -206,6 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </form-single>
                                         </container-dialog>
                                         <container-dialog id="CloseGoal_${workEffortId}" button-text="Close" icon="sym_o_flag_check" width="480" title="Close ${title}">
+                                            <!-- hemp: mr-boss:outline/ReviewRecord#ecvkv -->
                                             <form-single name="CloseGoal" transition="storeGoal" map="{workEffortId:workEffortId, expectedRevision:revision, close:'true'}">
                                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -217,6 +225,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </form-single>
                                         </container-dialog>
                                         <container-dialog id="CancelGoal_${workEffortId}" button-text="Cancel goal" icon="sym_o_cancel" width="480" title="Cancel ${title}">
+                                            <!-- hemp: mr-boss:outline/ReviewRecord#ecvkv -->
                                             <form-single name="CancelGoal" transition="storeGoal" map="{workEffortId:workEffortId, expectedRevision:revision, cancel:'true'}">
                                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>

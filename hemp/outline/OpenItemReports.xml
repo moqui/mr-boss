@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Aging and reconciliation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What is open with customers and suppliers, whether the ledger says the same, and what moved in
+        stock.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/Aging.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/InvoiceReconciliation.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Reports/StockTransactions.xml"/>
+    <section id="stetf" title="Aging and reconciliation">
+        <element id="e63ai" kind="table" label="Aging">
+            <shows>for each party and currency what is open and for how long, and payments not applied yet</shows>
+            <interaction>customers or suppliers, the day, how many days a column holds, and whether to count from
+                the due day or the invoice day</interaction>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#ad1vf"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/Aging.xml#AgingOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/Aging.xml#AgingRows"/>
+        </element>
+        <element id="epps0" kind="table" label="Invoices of a party">
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="target" ref="outline/CustomerInvoice"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/Aging.xml#AgingDetailRows"/>
+        </element>
+        <element id="e92tt" kind="table" label="Invoice reconciliation">
+            <shows>every invoice, payment or entry on which the documents and the ledger do not agree, with the
+                difference</shows>
+            <link type="designs" ref="mr-mantle:story/ClosePeriod#ayldf"/>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/InvoiceReconciliation.xml#ReconciliationOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/InvoiceReconciliation.xml#ReconciliationRows"/>
+        </element>
+        <element id="eymgd" kind="table" label="Stock transactions">
+            <shows>what was received, issued and corrected by a count, with its cost and whether it was posted</shows>
+            <link type="designs" ref="mr-mantle:story/AccountForAssets#awryc"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/StockTransactions.xml#StockTransactionsOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/StockTransactions.xml#StockTotals"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Reports/StockTransactions.xml#StockMovements"/>
+        </element>
+    </section>
+</screen-outline>

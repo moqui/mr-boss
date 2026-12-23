@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Employee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The page of an employee. Everyone sees the way to reach a colleague at work. What is personal or
+        about reviews is there only for the employee, their manager or human resources, each as far as it concerns them;
+        pay only for payroll.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/Employee360.xml"/>
+    <link type="code" file="template/PeopleEmergencyContacts.xml"/>
+    <section id="saihf" title="At work">
+        <element id="ehk2p" kind="table" label="Overview">
+            <shows>how to reach the person at work, and their employer, title, department and since when</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#apuoa"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#WorkIdentity"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#Employments"/>
+        </element>
+        <element id="ejxvh" kind="table" label="Assigned equipment">
+            <shows>what the person holds of the organization, and the task to give it back</shows>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aopdj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#EquipmentRows"/>
+        </element>
+        <element id="efnn5" kind="table" label="Skills and reviews">
+            <shows>skills with their level, certificates with when they end, the person's career so far and their
+                reviews</shows>
+            <interaction>a line of the resume added or removed</interaction>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#apqex"/>
+            <link type="designs" ref="mr-mantle:story/DevelopPeople#aotj7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#SkillRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#QualificationRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#AddResumeLine"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#ResumeRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#ReviewRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#storeResumeLine:any"/>
+        </element>
+    </section>
+    <section id="spt6t" title="Employment">
+        <element id="enji8" kind="table" label="Employment changes">
+            <shows>each change with its day, what changes, why and for whom it waits</shows>
+            <interaction>Transfer, Manager change, Leave of absence, Return from leave or Separation started; a
+                change approved, refused with a reason or withdrawn; the letter about it issued</interaction>
+            <response>who asked for a change, or whom it is about, does not decide on it; the last approval makes
+                it. A letter is issued once the change is made</response>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aei48"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#ah1xr"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a31yr"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a8leu"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#au4nn"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#EmploymentChangeRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#ApproveChange"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#RefuseChange"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#WithdrawChange"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#RequestAccess"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#IssueLetter"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#decideChange:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#withdrawChange:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#requestAccess:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#issueLetter:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#employmentLetter:any"/>
+        </element>
+        <element id="ekdlp" kind="form" label="Compensation">
+            <shows>for payroll only: the salary now and before, and what pay is made of</shows>
+            <interaction>a new salary with its day and reason</interaction>
+            <response>it waits for someone else in payroll to approve it, and holds from its day</response>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aso8f"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#ChangePay"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#CompensationFacts"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#PayChangesWaiting"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#SalaryHistory"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#PayAssignmentRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#changePay:any"/>
+        </element>
+        <element id="e7ytn" kind="form" label="Clocking badge">
+            <interaction>a badge issued, printed or revoked, or its PIN reset</interaction>
+            <response>the person sets a PIN of their own before it works at a clocking kiosk</response>
+            <link type="designs" ref="mr-mantle:story/RecordAttendance#abqux"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#IssueBadge"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#ResetBadgePin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#RevokeBadge"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#BadgeFacts"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#issueBadge:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#resetBadgePin:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#revokeBadge:any"/>
+        </element>
+        <element id="egs0k" kind="table" label="Employment history">
+            <shows>each employment and position held, with department, manager and place</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#EmploymentHistoryRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#AssignmentRows"/>
+        </element>
+    </section>
+    <section id="s4o9v" title="Personal">
+        <element id="el7p0" kind="form" label="Edit personal information, Emergency contacts">
+            <interaction>name, address, phone numbers and birth date; and up to five people to call, with relation
+                and number</interaction>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#ac2dg"/>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#EditPersonalInfoForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#PersonalRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/Employee360.xml#Identifications"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Employee360.xml#storePersonalInfo:any"/>
+        </element>
+        <element id="eajsg" kind="table" label="Files and activity">
+            <shows>files and notes of the employment, for human resources only</shows>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+    </section>
+</screen-outline>

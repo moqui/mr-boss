@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Records an Accounting user opens from a bill, invoice, payment or the inventory valuation: the shared order,
     shipment, return and product screens, with the Accounting context (design-accounting §14). They are reached from
     those records, not from the menu. -->
+<!-- hemp: mr-boss:outline/AccountingRecords -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Records"

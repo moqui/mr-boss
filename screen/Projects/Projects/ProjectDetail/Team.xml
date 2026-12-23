@@ -19,9 +19,11 @@ along with this software (see the LICENSE.md file). If not, see
     percent), the status chip; Request allocation for its managers and the Projects managers (allocated at once by the latter unless they
     ask for approval), Approve and Cancel on a row, and the team planner on the project. Services: ironstone.projects.ProjectServices
     get#ProjectTeam, add#ProjectMember, end#ProjectMember; ironstone.projects.ResourceServices get#ProjectAllocations, save#, decide#Allocation. -->
+<!-- hemp: mr-boss:outline/ProjectTeam -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Team" default-menu-index="10" menu-image="sym_o_groups" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/ProjectTeam#evpub -->
     <transition name="addMember">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.add#ProjectMember" out-map="addOut" in-map="{workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/>
@@ -30,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectTeam#evpub -->
     <transition name="endMember">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.end#ProjectMember" out-map="endOut" in-map="{workEffortPartyId:workEffortPartyId, workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/>
@@ -38,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectTeam#em0tb -->
     <transition name="requestAllocation">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.save#Allocation" out-map="allocOut" in-map="{workEffortId:workEffortId, partyId:(allocPartyId || null),
@@ -48,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectTeam#em0tb -->
     <transition name="decideAllocation">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.decide#Allocation" out-map="decideOut" in-map="{workEffortAllocationId:workEffortAllocationId, action:action}"/>
@@ -56,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectTeam#em0tb -->
     <transition name="allocationPeople" read-only="true">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.search#AllocationPeople" in-map="{term:term}" out-map="found"/>
@@ -63,6 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectTeam#evpub -->
     <transition name="peopleSearch" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
@@ -71,6 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- organizations (a team, a client) or people (a client contact), not another user's personal contacts -->
+    <!-- hemp: mr-boss:outline/ProjectTeam#evmqd -->
     <transition name="partySearch" read-only="true">
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
@@ -119,6 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box><box-header title="Members · ${memberList.length}"/>
             <box-toolbar>
                 <container-dialog id="TeamAddMemberDialog" button-text="Add member" icon="sym_o_person_add" width="520" title="Add a member to ${project.workEffortName}" disable-condition="!canManage" disable-message="Needs project management access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/ProjectTeam#evpub -->
                     <form-single name="AddMember" transition="addMember">
                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                         <field name="partyId"><default-field title="Person">
@@ -130,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </box-toolbar>
             <box-body-nopad>
+            <!-- hemp: mr-boss:outline/ProjectTeam#evpub -->
             <form-list name="TeamMembers" list="memberList" skip-form="true" paginate="false">
                 <field name="name"><default-field title="Person">
                     <render-mode><text type="qvt"><![CDATA[<span class="row inline no-wrap items-center"><m-avatar name="${WebUtilities.encodeHtml(name ?? '')}"${userId ? ' user-id="' + WebUtilities.encodeHtml(userId) + '"' : ''} size="24px" class="q-mr-sm"></m-avatar>${WebUtilities.encodeHtml(name ?? '')}</span>]]></text>
@@ -152,6 +162,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Teams"/>
                     <box-toolbar>
                         <container-dialog id="TeamAddTeamDialog" button-text="Add team" icon="sym_o_groups" width="520" title="Add a team to ${project.workEffortName}" disable-condition="!canManage" disable-message="Needs project management access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/ProjectTeam#evpub -->
                             <form-single name="AddTeam" transition="addMember">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="roleTypeId" from="'OrgTeam'"><default-field><hidden/></default-field></field>
@@ -162,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/ProjectTeam#evpub -->
                     <form-list name="TeamGroups" list="teamList" skip-form="true" skip-header="true" paginate="false">
                         <field name="name"><default-field><display/></default-field></field>
                         <field name="fromText"><default-field><label text="${fromText}" type="span" style="text-caption m-muted"/></default-field></field>
@@ -179,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Client contacts"/>
                     <box-toolbar>
                         <container-dialog id="TeamAddClientDialog" button-text="Add contact" icon="sym_o_contact_mail" width="520" title="Add a client contact to ${project.workEffortName}" disable-condition="!canManage" disable-message="Needs project management access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/ProjectTeam#evmqd -->
                             <form-single name="AddClientContact" transition="addMember">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="partyId"><default-field title="Person">
@@ -191,6 +204,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/ProjectTeam#evmqd -->
                     <form-list name="ClientContacts" list="clientList" skip-form="true" paginate="false">
                         <field name="name"><default-field title="Contact"><display/></default-field></field>
                         <field name="roleText"><default-field title="Role"><display/></default-field></field>
@@ -213,6 +227,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="TeamRequestAllocationDialog" button-text="Request allocation" icon="sym_o_event_available" width="600"
                         title="An allocation on ${project.workEffortName}" disable-condition="!canRequestAllocation"
                         disable-message="Needs resource allocation access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/ProjectTeam#em0tb -->
                     <form-single name="RequestAllocation" transition="requestAllocation">
                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                         <field name="allocPartyId"><default-field title="Person (empty: a role to staff)">
@@ -245,6 +260,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </box-toolbar>
             <box-body-nopad>
+            <!-- hemp: mr-boss:outline/ProjectTeam#em0tb -->
             <form-list name="ProjectAllocations" list="allocationList" skip-form="true" paginate="false">
                 <field name="whoText"><default-field title="Person or role">
                     <render-mode><text type="qvt"><![CDATA[<div class="row items-center no-wrap">${isPlaceholder ? '<q-icon name="sym_o_person_search" size="24px" class="q-mr-sm m-muted"></q-icon>' : '<m-avatar name="' + WebUtilities.encodeHtml(personName ?? '') + '" size="24px" class="q-mr-sm"></m-avatar>'}<div>${isPlaceholder ? WebUtilities.encodeHtml(whoText ?? '') : '<a href="' + WebUtilities.encodeHtml(personUrl ?? '') + '">' + WebUtilities.encodeHtml(personName ?? '') + '</a>'}<div class="text-caption m-muted">${WebUtilities.encodeHtml(isPlaceholder ? ec.l10n.localize('To staff') : (roleSkillText ?? ''))}</div></div></div>]]></text>

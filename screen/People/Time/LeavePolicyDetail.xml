@@ -23,11 +23,13 @@ along with this software (see the LICENSE.md file). If not, see
     (store#BlockedInterval: approved leave is not cancelled), runs the accrual (run#Accrual: what is due posts once, a second run
     posts nothing), opens Allocations for it and closes it (no new assignment from then; posted entries kept). Each write names the
     revision read. -->
+<!-- hemp: mr-boss:outline/LeaveRules -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Leave policy" default-menu-include="false">
     <parameter name="leavePolicyId"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the policy's terms, or its close: Mantle checks the HR editor, the revision read and what was posted -->
+    <!-- hemp: mr-boss:outline/LeaveRules#eskzx -->
     <transition name="storePolicy">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.store#Policy"
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="leavePolicyId"/></error-response>
     </transition>
     <!-- an accrual step added, changed or ended from a date -->
+    <!-- hemp: mr-boss:outline/LeaveRules#eskzx -->
     <transition name="storeRule">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.store#AccrualRule"
@@ -57,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="leavePolicyId"/></error-response>
     </transition>
     <!-- employees put under the policy from a date (one, a department's or the employer's), or one assignment ended -->
+    <!-- hemp: mr-boss:outline/LeaveRules#et6xo -->
     <transition name="assignPolicy">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.assign#Policy" out-map="assigned"
@@ -78,6 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="leavePolicyId"/></error-response>
     </transition>
     <!-- blocked or mandatory days added, or cancelled -->
+    <!-- hemp: mr-boss:outline/LeaveRules#ekh1k -->
     <transition name="storeBlock">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.store#BlockedInterval"
@@ -91,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="leavePolicyId"/></error-response>
     </transition>
     <!-- the accrual due by now, posted once -->
+    <!-- hemp: mr-boss:outline/LeaveRules#ems0l -->
     <transition name="runAccrual">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.run#Accrual" out-map="accrued" in-map="{leavePolicyId:leavePolicyId}"/>
@@ -172,6 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container-dialog id="AssignPolicyDialog" button-text="Assign" icon="sym_o_person_add" type="primary" width="640"
                                     title="Assign ${policy.policyName}" condition="canAssign">
                                 <label type="p" text="Choose an employee, or a department, or neither for every current employee of ${policy.organizationName}. Someone under another ${policy.leaveTypeText} policy then is named and left out."/>
+                                <!-- hemp: mr-boss:outline/LeaveRules#et6xo -->
                                 <form-single name="AssignPolicy" transition="assignPolicy" map="assignValues">
                                     <field name="leavePolicyId"><default-field><hidden/></default-field></field>
                                     <field name="partyRelationshipId">
@@ -214,6 +221,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="RunAccrualDialog" button-text="Run accrual" icon="sym_o_update" width="520"
                                         title="Run the accrual of ${policy.policyName}">
                                     <label type="p" text="Posts what each employee under the policy has due by now: each ended period once, the carry-over at a year's end and what expired. A period already posted is not posted again. The daily job does the same."/>
+                                    <!-- hemp: mr-boss:outline/LeaveRules#ems0l -->
                                     <form-single name="RunAccrual" transition="runAccrual" map="{leavePolicyId:policy.leavePolicyId}">
                                         <field name="leavePolicyId"><default-field><hidden/></default-field></field>
                                         <field name="submitButton">
@@ -224,6 +232,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditTermsDialog" button-text="Edit terms" icon="sym_o_edit" width="720"
                                         title="Edit ${policy.policyName}">
                                     <label type="p" text="A change applies from now and never rewrites what was posted."/>
+                                    <!-- hemp: mr-boss:outline/LeaveRules#eskzx -->
                                     <form-single name="EditTerms" transition="storePolicy" map="editValues">
                                         <field name="leavePolicyId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -272,6 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="ClosePolicyDialog" button-text="Close policy" icon="sym_o_event_busy" width="520"
                                         title="Close ${policy.policyName}">
                                     <label type="p" text="No one is assigned to the policy and nothing accrues under it from the date. What was posted stays."/>
+                                    <!-- hemp: mr-boss:outline/LeaveRules#eskzx -->
                                     <form-single name="ClosePolicy" transition="storePolicy"
                                             map="{leavePolicyId:policy.leavePolicyId, expectedRevision:policy.revision, end:'true'}">
                                         <field name="leavePolicyId"><default-field><hidden/></default-field></field>
@@ -293,6 +303,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Policy terms"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/LeaveRules#eskzx -->
                         <form-list name="Terms" list="termRows" skip-form="true" paginate="false">
                             <field name="term"><default-field title="Term"><display/></default-field></field>
                             <field name="value"><default-field title="Value"><display/></default-field></field>
@@ -306,6 +317,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddRuleDialog" button-text="Add step" icon="sym_o_add" type="default" width="640"
                                 title="Add an accrual step to ${policy.policyName}" condition="canEdit &amp;&amp; policy.accrualFrequencyEnumId">
                             <label type="p" text="What accrues each ${policy.frequencyText.toLowerCase()} period, after it ends. The step with the most months of service a person has reached applies; a part period accrues in proportion to its days."/>
+                            <!-- hemp: mr-boss:outline/LeaveRules#eskzx -->
                             <form-single name="AddRule" transition="storeRule" map="ruleValues">
                                 <field name="leavePolicyId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -328,6 +340,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="RulesSection" condition="rules.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/LeaveRules#eskzx -->
                                 <form-list name="Rules" list="rules" skip-form="true" paginate="false">
                                     <field name="serviceMonthsFrom" align="right"><default-field title="From months of service"><display/></default-field></field>
                                     <field name="amount" align="right"><default-field title="A period"><display format="#,##0.##"/></default-field></field>
@@ -346,6 +359,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="ChangeRule_${leaveAccrualRuleId}" button-text="Change" icon="sym_o_edit" type="default"
                                                     width="640" title="Change the step from ${serviceMonthsFrom} months">
                                                 <label type="p" text="From a date: the periods before it keep their entries."/>
+                                                <!-- hemp: mr-boss:outline/LeaveRules#eskzx -->
                                                 <form-single name="ChangeRule" transition="storeRule"
                                                         map="{leavePolicyId:policy.leavePolicyId, expectedRevision:policy.revision, leaveAccrualRuleId:leaveAccrualRuleId,
                                                             amount:amount, capAmount:capAmount, carryLimit:carryLimit, roundingIncrement:roundingIncrement}">
@@ -363,6 +377,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container-dialog>
                                             <container-dialog id="EndRule_${leaveAccrualRuleId}" button-text="End" icon="sym_o_event_busy" type="default"
                                                     width="520" title="End the step from ${serviceMonthsFrom} months">
+                                                <!-- hemp: mr-boss:outline/LeaveRules#eskzx -->
                                                 <form-single name="EndRule" transition="storeRule"
                                                         map="{leavePolicyId:policy.leavePolicyId, expectedRevision:policy.revision, leaveAccrualRuleId:leaveAccrualRuleId, end:'true'}">
                                                     <field name="leavePolicyId"><default-field><hidden/></default-field></field>
@@ -398,6 +413,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="AssignmentsSection" condition="assignments.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/LeaveRules#et6xo -->
                                 <form-list name="Assignments" list="assignments" skip-form="true" paginate="false">
                                     <field name="personName"><default-field title="Employee"><display/></default-field></field>
                                     <field name="fromDateText"><default-field title="From"><display/></default-field></field>
@@ -413,6 +429,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <container-dialog id="EndAssignment_${leavePolicyAssignmentId}" button-text="End" icon="sym_o_person_remove"
                                                     type="default" width="520" title="End ${personName}'s assignment">
                                                 <label type="p" text="Nothing accrues for them under this policy after the date; what was posted stays."/>
+                                                <!-- hemp: mr-boss:outline/LeaveRules#et6xo -->
                                                 <form-single name="EndAssignment" transition="assignPolicy"
                                                         map="{leavePolicyId:policy.leavePolicyId, leavePolicyAssignmentId:leavePolicyAssignmentId, expectedRevision:revision, end:'true'}">
                                                     <field name="leavePolicyId"><default-field><hidden/></default-field></field>
@@ -447,6 +464,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddBlockDialog" button-text="Add blocked days" icon="sym_o_add" type="default" width="640"
                                 title="Block or require days of ${policy.organizationName}" condition="canEdit">
                             <label type="p" text="Blocked days refuse leave, or let an approver override; mandatory days are taken by everyone. Leave already approved is not cancelled."/>
+                            <!-- hemp: mr-boss:outline/LeaveRules#ekh1k -->
                             <form-single name="AddBlock" transition="storeBlock" map="blockValues">
                                 <field name="leavePolicyId"><default-field><hidden/></default-field></field>
                                 <field name="blockKindEnumId">
@@ -490,6 +508,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <section name="BlocksSection" condition="blocks.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/LeaveRules#ekh1k -->
                                 <form-list name="Blocks" list="blocks" skip-form="true" paginate="false">
                                     <field name="kindText"><default-field title="Kind"><display/></default-field></field>
                                     <field name="fromDay"><default-field title="First day"><display/></default-field></field>
@@ -506,6 +525,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <conditional-field condition="canEdit &amp;&amp; state != 'cancelled'" title="">
                                             <container-dialog id="CancelBlock_${leaveBlockedIntervalId}" button-text="Cancel" icon="sym_o_block" type="default"
                                                     width="520" title="Cancel the days from ${fromDay} to ${thruDay}">
+                                                <!-- hemp: mr-boss:outline/LeaveRules#ekh1k -->
                                                 <form-single name="CancelBlock" transition="storeBlock"
                                                         map="{leavePolicyId:policy.leavePolicyId, leaveBlockedIntervalId:leaveBlockedIntervalId, expectedRevision:revision, cancel:'true'}">
                                                     <field name="leavePolicyId"><default-field><hidden/></default-field></field>

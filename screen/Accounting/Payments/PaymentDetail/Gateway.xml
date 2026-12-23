@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- PaymentDetail's Gateway tab: the payment's gateway, each answer it gave, and Check with the gateway, which settles a
     pending answer (mantle.account.PaymentServices.lookup#PaymentGatewayDetails). The gateway actions are in the payment
     header. It reads the payment when the client loads the tab alone. -->
+<!-- hemp: mr-boss:outline/PaymentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Gateway"
@@ -22,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="recordId"/>
     <parameter name="paymentId"/>
+    <!-- hemp: mr-boss:outline/PaymentRecord#eq0ya -->
     <transition name="lookupGatewayDetails">
         <actions>
             <service-call name="mantle.account.PaymentServices.lookup#PaymentGatewayDetails"
@@ -71,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </section-iterate>
                         <section name="GatewayAnswers" condition="financePayment.canReadGateway">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/PaymentRecord#eq0ya -->
                                 <form-list name="PaymentGatewayAnswers"
                                         list="financePayment.gatewayRows"
                                         skip-form="true"

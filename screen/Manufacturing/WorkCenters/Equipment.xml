@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     with its facility, its current production assignment (WorkEffortAssetAssign), its availability and its next service
     (ironstone.manufacturing.WorkCenterServices.find#Equipment). A row opens EquipmentDetail with the Manufacturing context.
     No cost or book value. -->
+<!-- hemp: mr-boss:outline/WorkCenterList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Equipment" default-menu-index="2">
     <parameter name="text"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
     <widgets>
         <label text="Equipment" type="h5"/>
+        <!-- hemp: mr-boss:outline/WorkCenterList#eu20f -->
         <form-list name="EquipmentList" list="equipmentList" skip-form="true" paginate="true" header-dialog="true"
                 select-columns="true">
             <field name="text">

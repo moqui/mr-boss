@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Analyst and Manager bring the figures of all apps together"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Each app reports on its own work. Here is what spans them all: what a manager wants before them
+        each day, and how work passes from one team to the next.</description>
+    <activity id="aa8qo" actors="mr-mantle:Manager mr-mantle:Executive">
+        <action>choose which figures they start with</action>
+    </activity>
+    <activity id="azuav" actors="mr-mantle:Manager mr-mantle:Executive">
+        <condition>If they read a report often</condition>
+        <action>keep it at hand</action>
+    </activity>
+    <activity id="a7jvb" actors="tools:Analyst">
+        <condition>When management is to hear how things stand</condition>
+        <action>puts the figures of several subjects together, and comments on them</action>
+    </activity>
+    <break/>
+    <activity id="amde3" actors="tools:Analyst">
+        <condition>If a figure is one the apps have agreed on</condition>
+        <action>records which one it is</action>
+    </activity>
+    <activity id="aub58" actors="tools:Analyst">
+        <condition>If a figure is to reach a certain value</condition>
+        <action>records that value</action>
+    </activity>
+    <activity id="a1684" actors="tools:Analyst">
+        <condition>If an agent answered a question that comes up again</condition>
+        <action>keeps the answer as a chart that stays up to date</action>
+    </activity>
+    <activity id="amxmd" actors="framework:DataSteward">
+        <condition>If figures seem old</condition>
+        <action>sees how old those of each source are, and asks for new ones</action>
+    </activity>
+    <break/>
+    <activity id="a46l7" actors="mr-mantle:Manager">
+        <action>follows how work passes from team to team, and how much waits at each step</action>
+    </activity>
+    <activity id="ay7jo" actors="mr-mantle:Manager">
+        <condition>If the organization works in another way</condition>
+        <action>draws up its own steps</action>
+    </activity>
+    <activity id="awqyr" actors="framework:Administrator">
+        <action>decides which figures the people of an organization see first</action>
+    </activity>
+</process-story>

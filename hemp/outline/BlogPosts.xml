@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Blog posts" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A post is a page of Knowledge with a day and categories. Its text is written, reviewed and
+        published there.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Content/BlogPosts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Content/BlogPostDetail.xml"/>
+    <link type="code" file="template/MarketingContent.xml"/>
+    <section id="s3tal" title="Blog posts">
+        <element id="e35v9" kind="table" label="Posts">
+            <shows>each post with its blog, author, day, and whether a version of it is public</shows>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPosts.xml#BlogPostFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPosts.xml#BlogPostList"/>
+        </element>
+        <element id="eoa79" kind="form" label="New post, Post from a page">
+            <interaction>a title for a new page, or a page that is there already</interaction>
+            <response>only for who may edit content and also write in the space of the blog</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPosts.xml#NewBlogPostForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPosts.xml#NewBlogPostFromPageForm"/>
+        </element>
+        <element id="e04i0" kind="form" label="Post">
+            <interaction>author, summary and the day it appears</interaction>
+            <response>readers see the published version from that day on</response>
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPostDetail.xml#BlogPost"/>
+        </element>
+        <element id="e9aee" kind="table" label="Categories">
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPostDetail.xml#AddCategoryForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPostDetail.xml#Categories"/>
+        </element>
+        <element id="ekpm8" kind="link" label="Text">
+            <link type="designs" ref="mr-mantle:story/PublishSite#apos4"/>
+            <link type="target" ref="outline/KnowledgePages"/>
+        </element>
+        <element id="ey13l" kind="table" label="Campaigns">
+            <link type="designs" ref="story/PlanMarketing#awofb"/>
+            <link type="target" ref="outline/CampaignContent"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Content/BlogPostDetail.xml#CampaignUse"/>
+        </element>
+    </section>
+</screen-outline>

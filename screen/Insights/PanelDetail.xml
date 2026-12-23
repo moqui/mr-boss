@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     Insights › Dashboard's ShareDashboard, so the editor's save keeps the group as it is (a posted group is not taken); save and
     copy take only this editor's types. Definition import is not offered (P12's admitted bundles); BOSS_INS_AUTHORING names
     each transition taken in here, so one added must be named there too. -->
+<!-- hemp: mr-boss:outline/InsightsPanels -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Library panel" default-menu-include="false">
 
@@ -35,12 +36,14 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="export" location="component://tools/screen/Dashboards/Definition.xml"/>
     <transition-include name="reference" location="component://tools/screen/Dashboards/Definition.xml"/>
     <transition-include name="dashboard" location="component://tools/screen/Dashboards/Definition.xml"/>
+    <!-- hemp: mr-boss:outline/InsightsPanels#elsqb -->
     <transition name="storeMeasure" method="post">
         <service-call name="ironstone.insights.RegistryServices.store#PanelMeasure"
                 in-map="{definitionId:definitionId, metricId:(metricId || null), expectedVersion:expectedVersion}"/>
         <default-response url="."><parameter name="definitionId"/></default-response>
         <error-response url="."><parameter name="definitionId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/InsightsPanels#e01b4 -->
     <transition name="storeTarget" method="post">
         <service-call name="ironstone.insights.RegistryServices.store#PanelTarget"
                 in-map="{panelId:definitionId, targetKind:(targetKind || null), targetMetricId:(targetMetricId || null),
@@ -91,6 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <label text="${(panelMeasure?.rules || []).join(' ')}" type="p" style="m-muted" condition="panelMeasure?.rules?.length"/>
                         <label text="${panelMeaning?.versionMessage}" type="p" style="text-warning" condition="panelMeaning?.versionMessage"/>
                         <section name="BusinessMeasureShown" condition="panelOwned"><widgets>
+                            <!-- hemp: mr-boss:outline/InsightsPanels#elsqb -->
                             <form-single name="BusinessMeasure" transition="storeMeasure" map="measureValues">
                                 <field name="definitionId"><default-field><hidden/></default-field></field>
                                 <field name="expectedVersion"><default-field><hidden/></default-field></field>
@@ -104,6 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </widgets></section>
                         <label text="${targetText}" type="p" condition="panelMeasure"/>
                         <container-dialog id="Target" button-text="Target" condition="panelOwned &amp;&amp; panelMeasure">
+                            <!-- hemp: mr-boss:outline/InsightsPanels#e01b4 -->
                             <form-single name="TargetForm" transition="storeTarget" map="targetValues">
                                 <field name="definitionId"><default-field><hidden/></default-field></field>
                                 <field name="expectedVersion"><default-field><hidden/></default-field></field>

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Accounting home" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What waits in the books of one organization, and the ways to start something new. Whoever keeps the
+        books of several organizations chooses one here, and every page of Accounting keeps to it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Home.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Approvals.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/QuickCreate.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/QuickCreate/NewInvoice.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/QuickCreate/NewBill.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/QuickCreate/NewPayment.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/QuickCreate/NewEntry.xml"/>
+    <link type="code" file="template/AccountingParts.xml"/>
+    <link type="code" file="template/AccountingDocuments.xml"/>
+    <link type="code" file="service/ironstone/accounting/Home.js"/>
+    <link type="code" file="template/AccountingPayments.xml"/>
+    <section id="sjkeo" title="Home">
+        <element id="e1z6p" kind="form" label="Organization">
+            <shows>only organizations the user works in and may read something of</shows>
+            <link type="designs" ref="story/KeepAccounts#aqu5z"/>
+            <link type="designs" ref="story/StartTheDay#aqlva"/>
+        </element>
+        <element id="e89dn" kind="label" label="Accounting">
+            <shows>what customers owe and how much of it is late, what is owed to suppliers, the balance of the bank
+                accounts, bank lines not matched and documents not posted; each only for who may read it</shows>
+            <response>a figure that could not be worked out is named as unavailable, never shown as zero</response>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="target" ref="outline/OpenItemReports"/>
+        </element>
+        <element id="ejde8" kind="table" label="Your work">
+            <shows>how many bills wait for approval or are on hold, batches with entries that did not post, the last
+                month if it is still open, production orders whose cost is to be closed, and follow-ups with customers;
+                each leads to its list</shows>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="designs" ref="story/StartTheDay#a18ik"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Home.xml#WorkRows"/>
+        </element>
+        <element id="ekijt" kind="link" label="Set up accounting, Setup needs attention">
+            <shows>as long as the books are not open, the way to set them up; later, what is missing in them</shows>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="designs" ref="mr-mantle:story/SetUpAccounting#abjie"/>
+            <link type="target" ref="outline/AccountingSetup"/>
+        </element>
+        <element id="erumk" kind="link" label="Approvals">
+            <shows>the messages that ask the user for a decision: a bill, a hold, a payment run, an order over the
+                budget or a customer over the limit. A customer invoice or credit that waits for an approval is not
+                among them; it is found in the list of invoices</shows>
+            <response>the record opens, and the decision is made there</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#an70q"/>
+            <link type="designs" ref="mr-mantle:story/PlanBudgets#amzjg"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#amr73"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#a22dh"/>
+        </element>
+    </section>
+    <section id="sge6i" title="Something new">
+        <element id="ept6n" kind="form" label="New invoice, New bill, New payment">
+            <interaction>the organization, the other party, a description and the currency; for a payment also its
+                direction, amount and day, and how it is paid</interaction>
+            <response>a draft opens</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ahd1b"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#a931t"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/QuickCreate/NewPayment.xml#savePaymentDraft:any"/>
+        </element>
+        <element id="ecz3c" kind="form" label="New journal entry">
+            <response>a draft opens for its lines</response>
+            <link type="designs" ref="mr-mantle:story/PostToLedger#aobnm"/>
+            <link type="target" ref="outline/LedgerEntry"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/QuickCreate/NewEntry.xml#CreateDraft"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/QuickCreate/NewEntry.xml#create:any"/>
+        </element>
+    </section>
+</screen-outline>

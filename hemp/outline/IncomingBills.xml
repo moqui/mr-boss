@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Bills" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The bills of an organization's suppliers.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/Bills.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/LegacyMatches.xml"/>
+    <link type="code" file="service/ironstone/accounting/Payables.js"/>
+    <section id="sjn9l" title="Bills">
+        <element id="e1mxu" kind="table" label="Bills">
+            <interaction>a queue chosen: incoming, awaiting approval, held, approved, due, overdue, credits or all;
+                or found by words, supplier, currency or date</interaction>
+            <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akx9g"/>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/SupplierBill"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Bills.xml#BillList"/>
+        </element>
+        <element id="eoip5" kind="form" label="Upload bill">
+            <interaction>the supplier, its number for the bill, the date, the amount, the order and the file; what
+                is left empty can be read from the file, if a model for it is set up</interaction>
+            <response>a draft opens with the file; a number the supplier used before is refused, and the bill that
+                has it is named</response>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Bills.xml#BillUploadForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/Bills.xml#uploadBill:any"/>
+        </element>
+        <element id="eevu0" kind="link" label="New bill">
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="target" ref="outline/AccountingHome"/>
+        </element>
+        <element id="ewwum" kind="form" label="Place hold">
+            <interaction>bills selected, the reason, a day to look at them again and a note</interaction>
+            <link type="designs" ref="mr-mantle:story/PayBills#akkja"/>
+            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Bills.xml#HoldSelectedBills"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/Bills.xml#holdSelected:any"/>
+        </element>
+        <element id="e0naz" kind="table" label="Bills on hold">
+            <shows>each hold with its reason, who placed it, whether its release was asked for and what is
+                unpaid</shows>
+            <link type="designs" ref="mr-mantle:story/PayBills#a34n9"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#a22dh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/Bills.xml#BillExceptionList"/>
+        </element>
+    </section>
+    <section id="srwb3" title="Earlier bills">
+        <element id="e1yvd" kind="table" label="Preview links">
+            <shows>for each line the link that its evidence supports, or that it has none or could be for more than
+                one</shows>
+            <interaction>a supplier or the dates of the bills</interaction>
+            <link type="designs" ref="story/KeepAccounts#a9q8q"/>
+            <link type="designs" ref="story/KeepAccounts#adljm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/LegacyMatches.xml#LegacyFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/LegacyMatches.xml#LegacyPreviewRows"/>
+        </element>
+        <element id="et8gb" kind="button" label="Link bills">
+            <response>only what has evidence is linked; a line that fits more than one is noted as an exception; a
+                bill that fails does not stop the others</response>
+            <link type="designs" ref="story/KeepAccounts#a9q8q"/>
+            <link type="designs" ref="story/KeepAccounts#akgod"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/LegacyMatches.xml#linkBills:any"/>
+        </element>
+    </section>
+</screen-outline>

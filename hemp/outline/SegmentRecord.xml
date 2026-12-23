@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Segments" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Groups described by what is known of people. Who belongs is found out anew each time.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Audiences/Segments.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml"/>
+    <link type="code" file="template/MarketingSegments.xml"/>
+    <section id="s6iyl" title="Segments">
+        <element id="ejczn" kind="table" label="Segments">
+            <interaction>a new one started, on its own or inside another</interaction>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/Segments.xml#SegmentList"/>
+        </element>
+    </section>
+    <section id="s67nh" title="Segment">
+        <element id="ecneq" kind="form" label="Edit, Archive">
+            <response>one that holds other segments in use cannot be archived</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#EditSegment"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#ArchiveSegment"/>
+        </element>
+        <element id="e88iz" kind="form" label="Duplicate">
+            <link type="designs" ref="story/PlanMarketing#am0qr"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#DuplicateSegment"/>
+        </element>
+        <element id="empbr" kind="table" label="Classifications, Places, Figures">
+            <interaction>kinds of people, places, and figures with a lowest and highest value</interaction>
+            <response>one of the kinds and one of the places is enough, the figures must all fit</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#AddClassification"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#Classifications"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#RemoveClassification"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#AddGeo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#Geos"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#RemoveGeo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#AddDimension"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#Dimensions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#RemoveDimension"/>
+        </element>
+        <element id="e1n5a" kind="table" label="Conditions">
+            <interaction>conditions on what people did, all or any of which must hold</interaction>
+            <response>conditions on deals or purchases only by who may read those; what is not known of a person
+                never fits</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#AddCondition"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#FilterMatchForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#Conditions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#RemoveCondition"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#FilterHistory"/>
+        </element>
+        <element id="er4yq" kind="table" label="People added or left out">
+            <interaction>single people taken in or left out whatever the rules say</interaction>
+            <response>who is left out stays out, even if taken in elsewhere</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#AddSegmentMember"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#SegmentMembers"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#EndSegmentMember"/>
+        </element>
+        <element id="e7lkg" kind="table" label="Who fits">
+            <shows>who belongs to it at a time, and by which rule; no count if it asks for something the user may
+                not read</shows>
+            <response>to belong to a segment is not consent: who may be written to is seen in the preview</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#azobp"/>
+            <link type="designs" ref="story/PlanMarketing#akkqh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#EvaluationOptions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/SegmentDetail.xml#Evaluation"/>
+        </element>
+    </section>
+</screen-outline>

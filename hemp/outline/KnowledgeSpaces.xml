@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Spaces" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A space holds the pages of a team, a project or a help center.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Knowledge/Spaces.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml"/>
+    <section id="sl5or" title="Spaces">
+        <element id="eyl1n" kind="table" label="Your spaces">
+            <shows>each space with how many pages it has, who may read it, where it is kept, and what the user may
+                do</shows>
+            <link type="designs" ref="story/KeepOwnOffice#aqu0h"/>
+            <link type="designs" ref="framework:story/FilesAndPages#a9rc9"/>
+            <link type="target" ref="outline/KnowledgePages"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/Spaces.xml#SpaceList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Spaces.xml#openSpace:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Spaces.xml#spaceDetail:any"/>
+        </element>
+        <element id="ejd29" kind="form" label="New space, Clone">
+            <interaction>a name, where the pages are kept, and who may read and edit; or a copy of another space,
+                with its history and files if wanted</interaction>
+            <link type="designs" ref="story/KeepOwnOffice#aqu0h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/Spaces.xml#NewSpace"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Spaces.xml#createSpace:any"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/Spaces.xml#CloneSpace"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/Spaces.xml#cloneSpace:any"/>
+        </element>
+        <element id="eqlqh" kind="form" label="Settings">
+            <interaction>open to everyone or to members only, and the public address of its pages</interaction>
+            <link type="designs" ref="story/KeepOwnOffice#aqu0h"/>
+            <link type="designs" ref="framework:story/FilesAndPages#adf53"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#SpaceSettings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#updateSettings:any"/>
+        </element>
+        <element id="eai2s" kind="table" label="Members">
+            <link type="designs" ref="story/KeepOwnOffice#aqu0h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#Members"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#MemberForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#AddMember"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#storeMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#removeMember:any"/>
+        </element>
+        <element id="esl9y" kind="table" label="Restricted pages">
+            <interaction>a page that only the people named on it may read or edit; who manages the space does not
+                read it either, unless named</interaction>
+            <link type="designs" ref="story/KeepOwnOffice#aqu0h"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#RestrictedPages"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#RestrictPage"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#PageMemberForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#restrictPage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#storePageMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Knowledge/SpaceDetail.xml#removePageMember:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- PaymentDetail's History tab: each recorded change of the payment, its status before and after, who made it and why.
     It reads the payment when the client loads the tab alone. -->
+<!-- hemp: mr-boss:outline/PaymentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="History"
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Payment history"/>
                     <box-body>
+                        <!-- hemp: mr-boss:outline/PaymentRecord#ei3hc -->
                         <form-list name="PaymentHistory" list="financePayment.historyRows" skip-form="true" paginate="false">
                             <field name="createdDateText">
                                 <default-field title="Time">

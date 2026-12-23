@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Work order components" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What goes into the order, and what is there of it.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/PickSheet.xml"/>
+    <section id="sz9wu" title="Work order components">
+        <element id="eizq3" kind="table" label="Components">
+            <shows>each with its operation, what is required, issued, returned and left, what is free in stock and
+                what is held</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2b97"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#axy6b"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#ComponentLines"/>
+        </element>
+        <element id="e2v7c" kind="form" label="Add material">
+            <response>only to a draft, by planners; a line that comes from the method changes only with the
+                method</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#AddMaterial"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#EditMaterial"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#storeMaterial:any"/>
+        </element>
+        <element id="e17uf" kind="form" label="Ask for the substitute">
+            <interaction>one of the products the method allows instead, for how much, and why</interaction>
+            <response>asked for by a planner or a supervisor</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2b97"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#SubstituteMaterial"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#substituteMaterial:any"/>
+        </element>
+        <element id="e3fhd" kind="table" label="Substitutes">
+            <response>approved or refused by a supervisor other than who asked, unless the settings allow their own
+                or need no approval; a new line takes over what is left of the old one</response>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2b97"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#SubstitutionRequests"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#RefuseSubstitute"/>
+        </element>
+        <element id="euieq" kind="link" label="Issue and return">
+            <link type="designs" ref="mr-mantle:story/MakeProducts#axy6b"/>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a2tuz"/>
+            <link type="target" ref="outline/MaterialWork"/>
+        </element>
+        <element id="eljl5" kind="link" label="Stage stock">
+            <link type="designs" ref="mr-mantle:story/KeepStock#a3g32"/>
+            <link type="target" ref="outline/MoveStock"/>
+        </element>
+        <element id="erqn9" kind="link" label="Availability">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/ProductStock"/>
+        </element>
+        <element id="e91jm" kind="link" label="Print pick sheet">
+            <shows>each material with the lots and locations to take it from, and what is short</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/PickSheet.xml#PickLines"/>
+        </element>
+    </section>
+</screen-outline>

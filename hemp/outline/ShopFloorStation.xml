@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Station" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The operations of a plant, for the people who do the work. The area opens for operators and
+        supervisors.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/ShopFloor.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/ShopFloor/Station.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WallDisplay.xml"/>
+    <section id="sc1e0" title="Station">
+        <element id="eiyhq" kind="form" label="Scan an operation or work order">
+            <response>the operation opens; a work order with several asks which one</response>
+            <link type="designs" ref="story/RunShopFloor#azku2"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/Station.xml#scanOperation:get"/>
+        </element>
+        <element id="eif08" kind="table" label="Station board">
+            <shows>running, ready, paused, blocked and done operations with their work order, quantity and due day,
+                and what a blocked one waits for</shows>
+            <interaction>narrowed to a plant, or to the user's own work</interaction>
+            <link type="designs" ref="story/RunShopFloor#ay65j"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/Station.xml#queueRows:get"/>
+        </element>
+        <element id="ez1qn" kind="button" label="Start">
+            <response>the user's timer starts; if it runs on other work, they are asked whether to stop it
+                there</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#au3uy"/>
+            <link type="target" ref="outline/OperationWork"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/Station.xml#startOperation:any"/>
+        </element>
+        <element id="e150g" kind="link" label="Instructions">
+            <link type="designs" ref="story/RunShopFloor#a70ui"/>
+            <link type="target" ref="outline/OperationInstructions"/>
+        </element>
+        <element id="e2zve" kind="table" label="Wall display">
+            <shows>all open operations by state and work center, and when that was read; no names, costs or
+                customers</shows>
+            <response>only to read; a screen on the wall can have an account that opens nothing else</response>
+            <link type="designs" ref="story/RunShopFloor#asboj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WallDisplay.xml#FloorOperations"/>
+        </element>
+    </section>
+</screen-outline>

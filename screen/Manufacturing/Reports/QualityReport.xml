@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     and failed readings, accepted, rejected and held quantity, failure rate, re-inspections, results and the average
     hours to disposition (QualityRows), with totals per unit. The export holds the parameters and columns. Every
     Manufacturing reader reads it. -->
+<!-- hemp: mr-boss:outline/ProductionReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Quality" default-menu-index="6">
     <parameter name="organizationPartyId"/>
@@ -67,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p" style="text-caption m-muted q-mb-none"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/ProductionReports#e9v0h -->
         <form-single name="QualityFind" transition="." map="options">
             <field name="organizationPartyId">
                 <default-field title="Organization" tooltip="Every organization of yours when empty">
@@ -140,6 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No totals." type="p" style="q-pa-md m-muted"
                                 condition="!totalRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#e9v0h -->
                         <form-list name="QualityTotals" list="totalRows" skip-form="true" paginate="false">
                             <field name="unitText">
                                 <default-field title="Unit">
@@ -207,6 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No production inspection in this period." type="p" style="q-pa-md m-muted"
                                 condition="!qualityRows.length"/>
+                        <!-- hemp: mr-boss:outline/ProductionReports#e9v0h -->
                         <form-list name="QualityRows" list="qualityRows" skip-form="true" paginate="true"
                                 select-columns="true" show-csv-button="true" show-xlsx-button="true">
                             <field name="templateText">

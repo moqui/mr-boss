@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Notes and messages in Marketing" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Two short forms the panel beside the page offers on a campaign or a send.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/LogNote.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/SendMessage.xml"/>
+    <section id="s1fha" title="Notes and messages in Marketing">
+        <element id="egxeb" kind="form" label="Log a note">
+            <interaction>the text, for example one an agent proposed</interaction>
+            <response>the note stands in the conversation of the campaign or send, with the user's name</response>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/LogNote.xml#LogNoteForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/LogNote.xml#logNote:any"/>
+        </element>
+        <element id="e0mhh" kind="form" label="Send a message">
+            <interaction>colleagues, subject and text</interaction>
+            <response>they get an internal message, which is kept with the campaign or send; nothing goes to its
+                audience</response>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/SendMessage.xml#SendMessageForm"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/SendMessage.xml#sendMessage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/SendMessage.xml#recipients:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     All), each row with its RMA number, the customer's reference, order, assignee, expiry, the quantities authorized, received,
     rejected and settled, and its status; and the batch for a return authorizer, Authorize or Cancel the selected returns, each
     in its own transaction with a result per return (apply#ReturnBatch). New return opens NewReturn. -->
+<!-- hemp: mr-boss:outline/ServiceReturns -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Returns" default-menu-index="1">
     <parameter name="view"/>
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- the selected returns authorized or cancelled, a result per return (a transition with actions, so the row selection posts
         its ids) -->
+    <!-- hemp: mr-boss:outline/ServiceReturns#eg7pd -->
     <transition name="batchReturns">
         <actions>
             <set field="returnIds" from="(Array.isArray(selectedIds) ? selectedIds : String(selectedIds || '').split(','))
@@ -92,11 +94,13 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/ServiceReturns#ebjs9 -->
                 <form-list name="ReturnList" list="returnRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true">
                     <row-selection id-field="returnId" parameter="selectedIds" list-mode="true" condition="found.canAuthorize">
                         <action>
                             <dialog button-text="Authorize" button-icon="sym_o_verified" title="Authorize the selected returns"/>
+                            <!-- hemp: mr-boss:outline/ServiceReturns#eg7pd -->
                             <form-single name="BatchAuthorize" transition="batchReturns">
                                 <field name="action" from="'authorize'"><default-field><hidden/></default-field></field>
                                 <field name="operationKey" from="batchKey"><default-field><hidden/></default-field></field>
@@ -115,6 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </action>
                         <action>
                             <dialog button-text="Cancel" button-icon="sym_o_cancel" title="Cancel the selected returns"/>
+                            <!-- hemp: mr-boss:outline/ServiceReturns#eg7pd -->
                             <form-single name="BatchCancel" transition="batchReturns">
                                 <field name="action" from="'cancel'"><default-field><hidden/></default-field></field>
                                 <field name="reason">

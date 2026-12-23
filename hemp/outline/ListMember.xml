@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Member and contact" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One person as Marketing knows them. Contacts and customers show only people of the audiences of the
+        user's organizations, and only to who may read audiences.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Contacts.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Contacts/ContactDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Customers.xml"/>
+    <link type="code" file="template/ContactRecord.xml"/>
+    <link type="code" file="template/MarketingAudiences.xml"/>
+    <section id="s1i00" title="On a list">
+        <element id="ehvgg" kind="form" label="Confirm">
+            <interaction>what shows that the person agreed</interaction>
+            <response>only by who may edit consent; the subscription begins</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml#ConfirmMember"/>
+        </element>
+        <element id="etpvz" kind="form" label="Withdraw">
+            <interaction>where the request came from</interaction>
+            <response>only by who may edit consent; it holds at once</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#aa5v1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml#WithdrawMember"/>
+        </element>
+        <element id="e0dcp" kind="table" label="Consent history, Requests">
+            <shows>when the person was asked, agreed or left, by which text and from where</shows>
+            <link type="designs" ref="mr-mantle:story/KeepLists#a5iq2"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml#MembershipRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml#Requests"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/MemberDetail.xml#ConsentHistory"/>
+        </element>
+    </section>
+    <section id="s3pd8" title="The person">
+        <element id="e22si" kind="label" label="Contact">
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="target" ref="outline/ContactRecord"/>
+        </element>
+        <element id="e0lb7" kind="form" label="Add to a list">
+            <interaction>the list, and what the person agreed to</interaction>
+            <response>they get nothing until someone who may edit consent accepts it, or they sign up
+                themselves</response>
+            <link type="designs" ref="mr-mantle:story/KeepLists#az6q2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Contacts/ContactDetail.xml#AddContactToList"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Contacts/ContactDetail.xml#addContactToList:any"/>
+        </element>
+        <element id="ev0ur" kind="link" label="Customer">
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/CustomerRecord"/>
+        </element>
+    </section>
+</screen-outline>

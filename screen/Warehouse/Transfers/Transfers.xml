@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     vendor-custody facilities and the organization's stock suppliers hold. NewTransfer (the move group) creates a transfer
     (mantle.shipment.WarehouseTaskServices.create#Transfer) and opens TransferShipmentDetail, or SubcontractShipmentDetail
     for a subcontract dispatch. Move opens this page for a move to another facility. -->
+<!-- hemp: mr-boss:outline/StockTransfers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Transfers" default-menu-index="1">
     <parameter name="facilityId"/>
@@ -62,6 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-box>
             <box-header title="Transfers"/>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/StockTransfers#etpf3 -->
                 <form-list name="TransferList" list="transferRows" skip-form="true" paginate="true" header-dialog="true"
                         select-columns="true">
                     <field name="text">
@@ -181,6 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Stock at suppliers · ${custodyRows.length}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/StockTransfers#eph5l -->
                         <form-list name="CustodyStock" list="custodyRows" skip-form="true" paginate="false">
                             <field name="facilityName"><default-field title="Facility"><display/></default-field></field>
                             <field name="custodianName"><default-field title="Held by"><display/></default-field></field>

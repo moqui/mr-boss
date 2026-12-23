@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Administrator and Security Administrator look after the people and organizations of a group"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The group may have several companies. Whoever administers one of them sees and changes the people
+        and records of that one only; groups, connections and the settings of the instance are the same for all, and a
+        change there reaches all. Looking after accounts and deciding on access are two rights, and neither brings the
+        other. What an account and a group are, and how access is decided, is told in the stories of the framework and
+        the tools.</description>
+    <activity id="ahf3v" actors="framework:Administrator">
+        <condition>When the group gets another company</condition>
+        <action>records it and what it belongs to</action>
+    </activity>
+    <activity id="adze4" actors="framework:Administrator">
+        <condition>If a company takes payments through a payment provider</condition>
+        <action>decides which company may use which connection</action>
+    </activity>
+    <activity id="axa4b" actors="framework:SecurityAdministrator">
+        <condition>If a shared screen is to show figures or clock people in</condition>
+        <action>registers it, and withdraws it when it is gone</action>
+    </activity>
+    <break/>
+    <activity id="a0ecp" actors="framework:SecurityAdministrator">
+        <condition>When someone joins</condition>
+        <action>invites them to an organization, with the access they need</action>
+    </activity>
+    <activity id="alufp" actors="framework:SecurityAdministrator">
+        <condition>If someone works for another company too</condition>
+        <action>records it, with the time it holds</action>
+    </activity>
+    <activity id="ajw7o" actors="framework:SecurityAdministrator">
+        <condition>Before someone's access ends</condition>
+        <action>sees what ends with it, and what they looked after</action>
+    </activity>
+    <activity id="aozvr" actors="framework:SecurityAdministrator">
+        <condition>When someone leaves</condition>
+        <action>ends their access, at once or on a day</action>
+    </activity>
+    <activity id="agh3h" actors="framework:SecurityAdministrator">
+        <condition>If others depend on what the one who left looked after</condition>
+        <action>gives it to someone else</action>
+    </activity>
+    <activity id="aqar8" actors="framework:SecurityAdministrator">
+        <condition>If they come back</condition>
+        <action>lets them in again</action>
+    </activity>
+    <break/>
+    <activity id="ahjcl" actors="framework:SecurityAdministrator">
+        <condition>If someone asks who has seen certain figures</condition>
+        <action>sees who asked for reports, and to how many they were sent</action>
+    </activity>
+</process-story>

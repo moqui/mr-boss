@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     a retry answers the first result and a case changed since is refused). Each case is checked as the user's with
     SUPPORT_CASE_MANAGE (ironstone.customerservice.AccessServices.check#Record), then mantle.request.SupportCaseServices
     preview#MergeCases and merge#Cases; the merge opens the kept case. A merged case's CaseDetail says where it went. -->
+<!-- hemp: mr-boss:outline/CaseMerge -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Merge cases" default-menu-include="false">
     <parameter name="requestId"/>
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="reason"/>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- MergeSelection: the screen again with the cases chosen (a link form) -->
+    <!-- hemp: mr-boss:outline/CaseMerge#e36w0 -->
     <transition name="previewMerge">
         <default-response url=".">
             <parameter name="requestId"/>
@@ -37,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="reason"/>
         </default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/CaseMerge#e7xw9 -->
     <transition name="mergeCases">
         <actions>
             <set field="mergeSources" from="String(sourceIdsText || '').split(',').map((id) =&gt; id.trim()).filter((id) =&gt; id)"/>
@@ -132,6 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label type="p" style="text-caption m-muted"
                                 text="Case ${keptCase.requestId} · ${keptCase.requestName} of ${keptCase.customerName} is kept, with its clocks as they are. Only the same customer's cases merge; another customer's case is linked as related instead."/>
+                        <!-- hemp: mr-boss:outline/CaseMerge#e36w0 -->
                         <form-single name="MergeSelection" transition="previewMerge" map="mergeSelection">
                             <field name="requestId"><default-field><hidden/></default-field></field>
                             <field name="targetRequestId"><default-field><hidden/></default-field></field>
@@ -166,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="2. What the merge does"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/CaseMerge#e8i0y -->
                                 <form-list name="MergeComparison" list="mergeRows" skip-form="true" paginate="false">
                                     <field name="requestId">
                                         <default-field title="Case">
@@ -197,6 +202,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="The service level the merged cases carry"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/CaseMerge#e8i0y -->
                                         <form-list name="MergeCarriedClocks" list="mergePreview.carried" skip-form="true" paginate="false">
                                             <field name="requestId"><default-field title="From case"><display/></default-field></field>
                                             <field name="clockText"><default-field title="Clock"><display/></default-field></field>
@@ -217,6 +223,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box type="warning">
                                     <box-header title="These stop the merge"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/CaseMerge#e8i0y -->
                                         <form-list name="MergeProblemList" list="mergePreview.problems" skip-form="true" paginate="false">
                                             <field name="requestId"><default-field title="Case"><display/></default-field></field>
                                             <field name="message"><default-field title="Why"><display/></default-field></field>
@@ -235,6 +242,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="3. Merge"/>
                                     <box-body>
+                                        <!-- hemp: mr-boss:outline/CaseMerge#e7xw9 -->
                                         <form-single name="MergeConfirmForm" transition="mergeCases" map="mergeConfirm">
                                             <field name="targetRequestId"><default-field><hidden/></default-field></field>
                                             <field name="sourceIdsText"><default-field><hidden/></default-field></field>

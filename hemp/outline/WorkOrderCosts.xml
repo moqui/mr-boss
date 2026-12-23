@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Work order costs" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What the order cost beside its estimate. The estimate shows for those who may read costs, the
+        actual amounts for those who may read financial figures.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml"/>
+    <section id="s5mor" title="Work order costs">
+        <element id="e14ng" kind="table" label="Frozen estimate">
+            <shows>the approved estimate in effect when the order was released</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#EstimateComponents"/>
+        </element>
+        <element id="e0af8" kind="table" label="Actual cost">
+            <shows>material, labor, machine and outside work beside the estimate, and what is still in work in
+                process</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#ActualComponents"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#EstimateActual"/>
+        </element>
+        <element id="esc74" kind="table" label="Cost events">
+            <shows>each issue, return and output with the entry it made, and what has no value yet</shows>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#CostEvents"/>
+        </element>
+        <element id="evjmu" kind="form" label="Request cost review">
+            <interaction>the day it should be posted, and a note</interaction>
+            <response>it needs a right of its own; who posts costs in Accounting is told, and only they close the
+                order</response>
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#CloseReview"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/ProductionCosts.xml#requestReview:any"/>
+        </element>
+        <element id="e46zj" kind="link" label="Cost close">
+            <link type="designs" ref="mr-mantle:story/MakeProducts#a7qk1"/>
+            <link type="target" ref="outline/ProductionCostClose"/>
+        </element>
+    </section>
+</screen-outline>

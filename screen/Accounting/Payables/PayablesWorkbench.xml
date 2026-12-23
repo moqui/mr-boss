@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     discounts and holds, its credits and the payments made, and the user's draft applying credits and payments to bills
     (ApplySupplierCredit), reviewed in Payables/SettlementReview: template/AccountingWorkbench.xml with direction payable.
     Bills due are paid in a payment run (PaymentRuns). -->
+<!-- hemp: mr-boss:outline/SettlementWorkbench -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Payables workbench"

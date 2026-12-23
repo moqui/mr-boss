@@ -29,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     each), with Link requirement (of its equipment's first, then of its organization's), Add requirement (of its equipment, linked
     to it) and Unlink for a planner or supervisor (template/WorkRequirementParts.xml); a requirement is Fulfilled when its work is
     done. -->
+<!-- hemp: mr-boss:outline/MaintenanceOrderFacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview" default-menu-index="10">
     <parameter name="workEffortId"/>
@@ -113,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="EditWorkOrder" button-text="Edit" icon="sym_o_edit" title="Edit work order ${workEffortId}"
                                 width="640" condition="workOrderDetail.canEdit">
+                            <!-- hemp: mr-boss:outline/MaintenanceOrderFacts#epdp1 -->
                             <form-single name="WorkHeaderEdit" transition="storeWorkOrder" map="headerValues">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -181,6 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-toolbar>
                     <box-body>
                         <label text="${workOrder.description}" type="p" condition="workOrder.description"/>
+                        <!-- hemp: mr-boss:outline/MaintenanceOrderFacts#epdp1 -->
                         <form-list name="WorkFacts" list="factRows" skip-form="true" paginate="false">
                             <field name="label"><default-field title="Fact"><display/></default-field></field>
                             <field name="value"><default-field title="Value"><display/></default-field></field>
@@ -205,6 +208,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-body>
                                 <label text="${repair.blockerText}: Start and parts wait until Customer Service records it." type="p"
                                         style="text-negative" condition="!repair.allowed"/>
+                                <!-- hemp: mr-boss:outline/CustomerRepair#e7w2t -->
                                 <form-list name="RepairFacts" list="repairRows" skip-form="true" paginate="false">
                                     <field name="label"><default-field title="Fact"><display/></default-field></field>
                                     <field name="value"><default-field title="Value"><display/></default-field></field>
@@ -222,6 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="AssignSchedule" button-text="Assign and schedule" icon="sym_o_person_add"
                                 title="Assign and schedule work order ${workEffortId}" width="640" condition="workOrderDetail.canSchedule">
+                            <!-- hemp: mr-boss:outline/MaintenanceOrderFacts#enecv -->
                             <form-single name="AssignScheduleForm" transition="scheduleWorkOrder" map="scheduleValues">
                                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                                 <field name="expectedRevision"><default-field><hidden/></default-field></field>
@@ -260,6 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-toolbar>
                     <box-body>
                         <label text="No team or technician is assigned yet." type="p" style="m-muted" condition="!assignmentList.length"/>
+                        <!-- hemp: mr-boss:outline/MaintenanceOrderFacts#enecv -->
                         <form-list name="AssignmentRows" list="assignmentList" skip-form="true" paginate="false">
                             <field name="partyName"><default-field title="Assigned"><display/></default-field></field>
                             <field name="roleText"><default-field title="As"><display/></default-field></field>

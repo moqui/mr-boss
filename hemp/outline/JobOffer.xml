@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Offer" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>From the terms to the signed letter. Recruiters and human resources write the terms, payroll the
+        pay, someone else approves.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/OfferDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Staffing/OfferLetter.xml"/>
+    <section id="s4n77" title="Terms">
+        <element id="eii4v" kind="form" label="Terms">
+            <interaction>position, manager, place, working schedule, first day and until when it holds</interaction>
+            <response>changed terms make an offer that waits or is approved a draft again</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#OfferTermRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#OfferTerms"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#storeTerms:any"/>
+        </element>
+        <element id="e8sdz" kind="form" label="Set pay">
+            <response>only payroll sets and reads the pay; the recruiter does not see it, nor a letter that names
+                it</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#OfferPay"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#storePay:any"/>
+        </element>
+    </section>
+    <section id="syxn9" title="Approval">
+        <element id="ep2rd" kind="button" label="Submit">
+            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#changeState:any"/>
+        </element>
+        <element id="em3hv" kind="form" label="Approve, Refuse">
+            <response>human resources of the employer decide, unless its rules name others, and never who wrote it
+                or asked; refused, it is a draft again with the reason</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#ay478"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#ApproveOffer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#RefuseOffer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#ApprovalSteps"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#ApprovalDecisions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#changeState:any"/>
+        </element>
+    </section>
+    <section id="sha66" title="Letter">
+        <element id="e9h3d" kind="button" label="Issue, Send the letter again">
+            <shows>the letter as a draft before; and whether the mail to the applicant went out</shows>
+            <response>the letter is made once, kept as it is and mailed to the applicant</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#azfvj"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#LetterSendRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#changeState:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#sendLetter:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#letter:any"/>
+        </element>
+        <element id="e2zwe" kind="form" label="Accept, Decline">
+            <interaction>the day of the applicant's answer, a note and the signed letter</interaction>
+            <response>the recruiter records it, not later than the offer holds</response>
+            <link type="designs" ref="mr-mantle:story/HirePeople#aovi4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#AcceptOffer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#DeclineOffer"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#AnswerRows"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#changeState:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#evidence:any"/>
+        </element>
+        <element id="ea3ph" kind="form" label="Withdraw">
+            <link type="designs" ref="mr-mantle:story/HirePeople#acfrm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/OfferDetail.xml#WithdrawOffer"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/OfferDetail.xml#changeState:any"/>
+        </element>
+        <element id="etlmh" kind="link" label="Hire">
+            <link type="designs" ref="mr-mantle:story/HirePeople#a8e57"/>
+            <link type="target" ref="outline/HireEmployee"/>
+        </element>
+    </section>
+</screen-outline>

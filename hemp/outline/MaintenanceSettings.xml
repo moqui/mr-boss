@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Maintenance settings" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>For the administrator of Maintenance, by organization. Planners and supervisors see only the
+        teams.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Settings.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Settings/SettingsHome.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Settings/Readiness.xml"/>
+    <section id="s5cs1" title="Maintenance settings">
+        <element id="e7scq" kind="table" label="Configured here">
+            <shows>what is set here, and what Accounting and the booking rules hold for Maintenance</shows>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/SettingsHome.xml#SettingRows"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/SettingsHome.xml#SettingsFind"/>
+        </element>
+        <element id="e43oj" kind="form" label="Work policy">
+            <interaction>up to how many hours and which cost a planner approves planned work; whether completed work
+                is closed at once or by a supervisor; whether a technician without the certificate is pointed out or
+                refused; whether who wrote a procedure may approve it; whether requests of production and warranty
+                repairs become work orders; how many days ahead preventive work is made; the type and team new work
+                starts with</interaction>
+            <response>planned work above the limit waits for a supervisor, and so does work whose cost cannot be
+                told, if there is a limit for cost. Until a limit is set, all planned work waits; repairs do
+                not</response>
+            <link type="designs" ref="story/SetUpApp#apvo3"/>
+            <link type="designs" ref="story/SetUpApp#ayorb"/>
+            <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#PolicyOrganization"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#MaintenanceSettings"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#storePolicy:any"/>
+            <field id="fmp7s" label="Approve planned work up to (hours)">
+                <link type="maps" artifact="field:mantle.work.maintenance.MaintenancePolicy.approvalThresholdHours"/>
+            </field>
+            <field id="fodiz" label="Closing completed work">
+                <link type="maps" artifact="field:mantle.work.maintenance.MaintenancePolicy.closurePolicyEnumId"/>
+            </field>
+            <field id="f7kn0" label="A technician missing a required qualification">
+                <link type="maps" artifact="field:mantle.work.maintenance.MaintenancePolicy.qualificationBlocks"/>
+            </field>
+        </element>
+        <element id="ehsoi" kind="table" label="Planned and earlier policies">
+            <shows>from when to when each held or will hold</shows>
+            <interaction>a policy starts now or on a later day; one that is planned already is withdrawn only if
+                that is chosen</interaction>
+            <link type="designs" ref="story/SetUpApp#a00e1"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#DatedPolicies"/>
+        </element>
+        <element id="eofcz" kind="label" label="Preventive generation job">
+            <shows>whether the nightly job runs that makes due work, and how it went last</shows>
+            <response>it is off at first; it is switched on among the jobs in Admin, by who may change jobs and
+                Maintenance's settings</response>
+            <link type="designs" ref="mr-mantle:story/PlanMaintenance#akjst"/>
+            <link type="target" ref="outline/AdminOperations"/>
+        </element>
+        <element id="ey81j" kind="table" label="Setup readiness">
+            <shows>whether there are approved procedures, approvers for what is booked with an approval, a
+                technician who may take parts, the accounts and rates for costs, and how the nightly job went</shows>
+            <interaction>on to where it is put right</interaction>
+            <link type="designs" ref="story/SetUpApp#atzls"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Readiness.xml#ReadinessFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/Readiness.xml#ReadinessRows"/>
+        </element>
+    </section>
+</screen-outline>

@@ -19,9 +19,11 @@ along with this software (see the LICENSE.md file). If not, see
     and, on a second send, who has it already (skipped) and whom it failed to reach (tried again). Send calls send#Quote at the
     revision shown with an operation key of its own; send#Quote checks SALES_QUOTE_EDIT, SALES_QUOTE_SEND, the organization, the
     commercial revision and the validity itself. -->
+<!-- hemp: mr-boss:outline/QuoteInSales -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Send quote" default-menu-include="false">
     <parameter name="orderId" required="true"/>
+    <!-- hemp: mr-boss:outline/QuoteInSales#esafc -->
     <transition name="sendQuote">
         <actions>
             <set field="recipientList" from="Array.isArray(recipientPartyIds) ? recipientPartyIds : String(recipientPartyIds || '').split(',').filter(Boolean)"/>
@@ -90,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label type="p" text="${preview.newIssue ? 'Sending issues revision ' + preview.orderRevision + ' of the quote and stores its PDF, ' + preview.fileName + '.' : 'Revision ' + preview.orderRevision + ' was issued already; this sends its stored PDF, ' + preview.fileName + ', again.'}"/>
                 <label type="p" style="text-caption m-muted"
                         text="${preview.sendMode == 'own' ? 'From your mail' + (preview.accountText ? ' (' + preview.accountText + ')' : '') + ', filed on the quote.' : 'From the organization, with its template ' + preview.templateName + '; each delivery is tracked and a failed one can be sent again.'}"/>
+                <!-- hemp: mr-boss:outline/QuoteInSales#esafc -->
                 <form-list name="QuoteSendRecipients" list="previewRows" skip-form="true" paginate="false">
                     <field name="name"><default-field title="To"><display/></default-field></field>
                     <field name="emailAddress"><default-field title="Email"><display/></default-field></field>
@@ -99,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <column><field-ref name="stateText"/></column>
                     </columns>
                 </form-list>
+                <!-- hemp: mr-boss:outline/QuoteInSales#esafc -->
                 <form-single name="QuoteSendForm" transition="sendQuote" map="sendValues">
                     <field name="orderId"><default-field><hidden/></default-field></field>
                     <field name="orderRevision"><default-field><hidden/></default-field></field>

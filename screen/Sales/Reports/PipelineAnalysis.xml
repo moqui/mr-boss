@@ -21,6 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     leads, qualified, won) and the open deals behind the measures. The pipeline dataset's funnel panel (report/boss-sales-pipeline.json,
     the deals of the viewer's scope now) through report-embed, as Home shows it, so the screen declares no server-static template (F66). A report
     reader's (SALES_REPORT_VIEW), as the Reports area is; Mantle checks again. CSV and XLSX of each list; print. -->
+<!-- hemp: mr-boss:outline/PipelineReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Pipeline analysis" default-menu-index="4" menu-image="sym_o_filter_alt" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -108,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <label text="Open opportunities as they stood at the as-of time, never added across currencies; stage durations from the audited stage changes; conversion over the leads created in the cohort."
                 type="p" style="text-caption m-muted"/>
+        <!-- hemp: mr-boss:outline/PipelineReports#ec5pf -->
         <form-single name="PipelineReportOptions" transition="." map="optionValues">
             <field name="organizationPartyId">
                 <default-field title="Organization"><drop-down allow-empty="false">
@@ -173,6 +175,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Pipeline by ${groupTitle.toLowerCase()}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PipelineReports#ec5pf -->
                         <form-list name="PipelineMeasures" list="measureList" skip-form="true" paginate="false" show-csv-button="true" show-xlsx-button="true">
                             <field name="groupLabel"><default-field title="${groupTitle}"><display/></default-field></field>
                             <field name="currencyUomId"><default-field title="Currency"><display/></default-field></field>
@@ -203,6 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Funnel of the lead cohort"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PipelineReports#erhv7 -->
                         <form-list name="PipelineFunnelSteps" list="funnelSteps" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="label"><default-field title="Step"><display/></default-field></field>
                             <field name="countText" align="right"><default-field title="Count"><display/></default-field></field>
@@ -215,6 +219,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Time in each stage"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PipelineReports#eotp6 -->
                         <form-list name="StageDurations" list="stageDurationList" skip-form="true" paginate="false" show-csv-button="true" show-xlsx-button="true">
                             <field name="stageText"><default-field title="Stage"><display/></default-field></field>
                             <field name="enteredCount" align="right"><default-field title="Entered"><display/></default-field></field>
@@ -228,6 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Open opportunities"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/PipelineReports#ec5pf -->
                         <form-list name="PipelineDeals" list="dealList" skip-form="true" paginate="true" show-csv-button="true" show-xlsx-button="true">
                             <field name="opportunityName">
                                 <conditional-field title="Opportunity" condition="dealPath">

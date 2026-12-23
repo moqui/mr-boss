@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     merge with a reason (merge#Lists names the preview's key, so lists changed since are refused; a second submit answers the first).
     Membership links only: never a party merge; the source rows stay. Hidden from the Audiences tabs; opened from Lists and
     ListDetail. -->
+<!-- hemp: mr-boss:outline/ListMerge -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Merge" default-menu-include="false">
     <parameter name="contactListId"/>
@@ -72,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label text="Members are linked to the target as their consent allows: an acceptance is carried only with its evidence and for the same purpose, anything else waits for the person's confirmation, and a withdrawal is never undone. No contact is merged, and the source lists keep their members."
                                 type="p" style="m-muted"/>
+                        <!-- hemp: mr-boss:outline/ListMerge#ejucd -->
                         <form-single name="MergeSelection" transition="." map="selectionValues">
                             <field name="contactListId">
                                 <default-field title="Into list">
@@ -113,6 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Merge into ${preview.targetName}" width="560" condition="preview.carriedCount &gt; 0 || preview.archiveSources">
                             <label text="${preview.carriedCount} members will be filed on ${preview.targetName}: ${totals.accepted} accepted with their evidence, ${totals.pending} pending confirmation. A withdrawal since this preview still wins."
                                     type="p"/>
+                            <!-- hemp: mr-boss:outline/ListMerge#ekh28 -->
                             <form-single name="ApplyMerge" transition="mergeLists" map="mergeValues">
                                 <field name="contactListId"><default-field><hidden/></default-field></field>
                                 <field name="sourceListIds"><default-field><hidden/></default-field></field>
@@ -131,6 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="text-caption m-muted" condition="!preview.canAccept"/>
                     </box-body>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/ListMerge#e6zfe -->
                         <form-list name="MergeMembers" list="memberList" skip-form="true" paginate="true">
                             <field name="partyName"><default-field title="Contact"><display/></default-field></field>
                             <field name="addressMasked"><default-field title="Address"><display/></default-field></field>

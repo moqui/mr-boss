@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Opportunities" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The board is what opens first; the same deals are also a list and, by the day they should close, a
+        calendar.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Pipeline/Opportunities.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Pipeline/OpportunityImport.xml"/>
+    <link type="code" file="template/SalesOpportunities.xml"/>
+    <section id="s933g" title="Opportunities">
+        <element id="ekcyp" kind="table" label="Board">
+            <shows>a column for each stage with its deals and their amount; totals for each currency, never added
+                together</shows>
+            <interaction>a deal dragged to another stage</interaction>
+            <link type="designs" ref="story/FollowDeals#axyrt"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#acyiz"/>
+            <link type="target" ref="outline/OpportunityRecord"/>
+        </element>
+        <element id="ewt1j" kind="table" label="Opportunities">
+            <shows>each deal with its account, amount, probability, expected close, how long it is in its stage,
+                owner and next activity</shows>
+            <interaction>narrowed by owner, team, pipeline, outcome, expected close, account or source, or by a
+                saved list</interaction>
+            <link type="designs" ref="story/FollowDeals#axyrt"/>
+            <link type="target" ref="outline/OpportunityRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Opportunities.xml#OpportunityList"/>
+        </element>
+        <element id="ejz3c" kind="form" label="Change stage">
+            <interaction>the stage, whether its usual probability is taken or the deal's own kept, and a
+                note</interaction>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#acyiz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Opportunities.xml#ChangeStage"/>
+        </element>
+        <element id="ebtoz" kind="form" label="Move, Assign, Close as lost">
+            <response>each deal is changed on its own, and those that could not be are named with the reason</response>
+            <link type="designs" ref="story/FollowDeals#abb10"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#ae9p7"/>
+            <link type="designs" ref="mr-mantle:story/WinCustomers#akugo"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Opportunities.xml#BatchMove"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Opportunities.xml#BatchAssign"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Opportunities.xml#BatchLose"/>
+        </element>
+        <element id="eoskh" kind="form" label="New opportunity">
+            <link type="designs" ref="mr-mantle:story/WinCustomers#a0a4h"/>
+            <link type="target" ref="outline/SalesQuickCreate"/>
+        </element>
+        <element id="ea7rv" kind="link" label="Import">
+            <link type="designs" ref="story/BringInRecords#abxhe"/>
+            <link type="target" ref="outline/ImportData"/>
+        </element>
+    </section>
+</screen-outline>

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     or RECEIVABLE_VIEW; withheld, never zero), each opening InvoiceDetail; and for a credit reader
     (CUSTOMER_CREDIT_VIEW) its credit with each organization from Mantle's get#CustomerCreditStatus, read only (a credit
     decision is Accounting's). No payment details. -->
+<!-- hemp: mr-boss:outline/CustomerCare -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Billing" default-menu-index="4">
     <parameter name="customerPartyId"/>
@@ -27,6 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label type="p" style="text-caption m-muted" condition="!customerDetail.moneyRead"
                         text="Amounts are withheld: they show to finance readers. The states are the invoices' own."/>
+                <!-- hemp: mr-boss:outline/CustomerCare#ega56 -->
                 <form-list name="ServiceCustomerInvoices" list="customerDetail.invoiceRows" skip-form="true" paginate="false">
                     <field name="invoiceId">
                         <default-field title="Invoice">
@@ -49,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="ServiceCredit" condition="customerDetail.credit.read">
                     <widgets>
                         <label text="Credit" type="h6"/>
+                        <!-- hemp: mr-boss:outline/CustomerCare#ega56 -->
                         <form-list name="ServiceCustomerCredit" list="customerDetail.credit.rows" skip-form="true"
                                 paginate="false">
                             <field name="organizationName"><default-field title="Organization"><display/></default-field></field>

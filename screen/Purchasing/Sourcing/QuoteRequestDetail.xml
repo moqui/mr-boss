@@ -24,11 +24,13 @@ along with this software (see the LICENSE.md file). If not, see
     the Conversation and Files. Every write is mantle.order.SourcingServices', after AccessServices.check#Record of the RFQ
     with the buy capability; a reader sees the RFQ without its actions. P12: Compare quotes (QuoteComparison, once a supplier
     answered) and More's Close RFQ (Award's CloseSolicitation step). -->
+<!-- hemp: mr-boss:outline/QuoteRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="RFQ" default-menu-include="false">
     <parameter name="requestId" required="true"/>
     <parameter name="printAsOf"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/QuoteRequests#e40eh -->
     <transition name="updateRfq">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- an item added, changed or removed: only the fields the form posts -->
+    <!-- hemp: mr-boss:outline/QuoteRequests#e40eh -->
     <transition name="storeRfqItem">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -57,6 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/QuoteRequests#evq45 -->
     <transition name="inviteSupplier">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -71,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/QuoteRequests#evq45 -->
     <transition name="declineInvitation">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -82,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the send: each supplier's result by name; one that failed does not stop the others -->
+    <!-- hemp: mr-boss:outline/QuoteRequests#ecrn3 -->
     <transition name="sendRfq">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -101,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/QuoteRequests#emlfz -->
     <transition name="printRfq" read-only="true" method="get">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -132,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the print as of a time: a link form back to the RFQ with the time, whose page then offers the PDF -->
+    <!-- hemp: mr-boss:outline/QuoteRequests#emlfz -->
     <transition name="asOf">
         <default-response url=".">
             <parameter name="requestId"/>
@@ -195,6 +203,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="row items-center q-gutter-sm m-record-foot m-record-actions">
                         <container-dialog id="SendQuoteRequest" button-text="Send" icon="sym_o_send" type="primary" width="560"
                                 title="Send RFQ ${requestId}" condition="rfq.canSend">
+                            <!-- hemp: mr-boss:outline/QuoteRequests#ecrn3 -->
                             <form-single name="SendQuoteRequestForm" transition="sendRfq" map="sendValue">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                 <field name="operationKey"><default-field><hidden/></default-field></field>
@@ -221,6 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     parameter-map="{requestId:requestId, step:'close'}" condition="rfq.canEdit"/>
                             <container-dialog id="EditQuoteRequest" button-text="Edit RFQ" icon="sym_o_edit" width="720"
                                     title="Edit RFQ ${requestId}" condition="rfq.canEdit">
+                                <!-- hemp: mr-boss:outline/QuoteRequests#e40eh -->
                                 <form-single name="EditQuoteRequestForm" transition="updateRfq" map="headerValue">
                                     <field name="requestId"><default-field><hidden/></default-field></field>
                                     <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
@@ -256,6 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="QuoteRequestPrintAsOf" button-text="Print as of" icon="sym_o_history"
                                     width="440" title="Print RFQ ${requestId} as of">
+                                <!-- hemp: mr-boss:outline/QuoteRequests#emlfz -->
                                 <form-single name="QuoteRequestAsOf" transition="asOf">
                                     <field name="requestId" from="requestId"><default-field><hidden/></default-field></field>
                                     <field name="printAsOf"><default-field title="Date and time"><date-time/></default-field></field>
@@ -285,6 +296,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="QuoteRequestAddItem" button-text="Add item" icon="sym_o_add" width="640"
                                 title="Add an item to RFQ ${requestId}" condition="rfq.canEdit">
+                            <!-- hemp: mr-boss:outline/QuoteRequests#e40eh -->
                             <form-single name="AddQuoteRequestItem" transition="storeRfqItem" map="{requestId:requestId}">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                 <field name="productId">
@@ -314,6 +326,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/QuoteRequests#e40eh -->
                         <form-list name="QuoteRequestItems" list="rfq.itemRows" skip-form="true" paginate="false">
                             <field name="requestItemSeqId">
                                 <default-field title="Item"><label text="${requestItemSeqId}" type="span" style="text-mono"/></default-field>
@@ -334,6 +347,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="QuoteRequestItem_${requestItemSeqId}" button-text="Edit" icon="sym_o_edit"
                                             width="560" title="Item ${requestItemSeqId} of RFQ ${requestId}" condition="rfq.canEdit">
+                                        <!-- hemp: mr-boss:outline/QuoteRequests#e40eh -->
                                         <form-single name="EditQuoteRequestItem" transition="storeRfqItem"
                                                 map="{requestId:requestId, requestItemSeqId:requestItemSeqId, quantity:quantity,
                                                     requiredByDate:requiredByDate, description:description}">
@@ -372,6 +386,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-toolbar>
                         <container-dialog id="QuoteRequestInvite" button-text="Invite supplier" icon="sym_o_person_add"
                                 width="520" title="Invite a supplier to RFQ ${requestId}" condition="rfq.canInvite">
+                            <!-- hemp: mr-boss:outline/QuoteRequests#evq45 -->
                             <form-single name="InviteSupplier" transition="inviteSupplier" map="{requestId:requestId}">
                                 <field name="requestId"><default-field><hidden/></default-field></field>
                                 <field name="supplierPartyId">
@@ -389,6 +404,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/QuoteRequests#evq45 -->
                         <form-list name="QuoteRequestSuppliers" list="rfq.invitationRows" skip-form="true" paginate="false">
                             <field name="supplierName">
                                 <default-field title="Supplier">
@@ -420,6 +436,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <container-dialog id="QuoteDeclined_${orderId}" button-text="Declined" icon="sym_o_block"
                                             width="480" title="${supplierName} declined RFQ ${requestId}"
                                             condition="rfq.canEnterQuote &amp;&amp; statusId == 'OrderRequested'">
+                                        <!-- hemp: mr-boss:outline/QuoteRequests#evq45 -->
                                         <form-single name="DeclineInvitation" transition="declineInvitation"
                                                 map="{requestId:requestId, orderId:orderId}">
                                             <field name="requestId"><default-field><hidden/></default-field></field>
@@ -451,6 +468,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Responses · ${rfq.responseRows.length}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/QuoteRequests#e6y2d -->
                                 <form-list name="QuoteRequestResponses" list="rfq.responseRows" skip-form="true" paginate="false">
                                     <field name="supplierName">
                                         <default-field title="Supplier">
@@ -481,6 +499,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="As published"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/QuoteRequests#ecrn3 -->
                                 <form-list name="QuoteRequestPublishedList" list="rfq.publishedRows" skip-form="true" paginate="false">
                                     <field name="dateText">
                                         <default-field title="Published">
@@ -503,6 +522,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="History"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/QuoteRequests#emlfz -->
                                 <form-list name="QuoteRequestHistoryList" list="historyRows" skip-form="true" paginate="false">
                                     <field name="dateText"><default-field title="When"><display/></default-field></field>
                                     <field name="whatText"><default-field title="Change"><display/></default-field></field>

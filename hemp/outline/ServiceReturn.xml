@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Return in Customer Service" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>The page of a return, as Customer Service shows it. Each step is offered only to who may do it:
+        warehouse and accounting take part here with their own rights.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Returns/ReturnAuthorization.xml"/>
+    <link type="code" file="template/CustomerServiceReturnDetail.xml"/>
+    <section id="sqjqg" title="Decide">
+        <element id="e1bln" kind="label" label="Return">
+            <shows>its number, the customer's reference, the order, who has it, and what the policy says about
+                it</shows>
+            <interaction>given to someone</interaction>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh"/>
+            <link type="target" ref="outline/ReturnRecord"/>
+        </element>
+        <element id="eb3jo" kind="form" label="Request exception, Decide exception">
+            <interaction>why the policy should not hold; or approved, or refused with a reason</interaction>
+            <response>a service manager decides, and not on what they asked for or recorded themselves, unless the
+                organization allows that; if the return is changed, it needs a new decision</response>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a5v7w"/>
+        </element>
+        <element id="e8ytd" kind="form" label="Authorize">
+            <shows>until when it will hold, and the fee</shows>
+            <interaction>a reason, if no policy covers the return</interaction>
+            <response>only who authorizes returns can; the shipment it is expected with is made. The customer gets
+                nothing for it yet, unless the policy allows that at once and the user has the right to it in
+                accounting</response>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0"/>
+        </element>
+        <element id="e9ve6" kind="form" label="Cancel return">
+            <response>refused once anything was received, replaced or paid back; once authorized, only by who
+                authorizes returns and with a reason</response>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0"/>
+        </element>
+    </section>
+    <section id="sr9v8" title="Tell the customer">
+        <element id="e9h6p" kind="form" label="Send RMA, Print RMA">
+            <shows>what to send back, by when, where to and how; no amounts</shows>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#alpp0"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+        </element>
+        <element id="ej08l" kind="form" label="Issue return label">
+            <interaction>the weight of the package</interaction>
+            <response>only for an authorized return; if the carrier does not answer it is asked again later, and no
+                second label is bought; without a carrier's service there is none</response>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#aq8y7"/>
+        </element>
+    </section>
+    <section id="srbzu" title="What comes back">
+        <element id="ergh0" kind="table" label="Items">
+            <shows>each line with its reason and what was authorized, received and settled</shows>
+            <interaction>before the authorization, quantity, reason and what is asked for changed; when a box
+                arrives, how many are accepted and how many rejected, by who may receive goods</interaction>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#acibh"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#azpl2"/>
+        </element>
+        <element id="e7uwg" kind="table" label="Shipment and label, Inspection and disposition">
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#ascq4"/>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="target" ref="outline/InspectionRecord"/>
+        </element>
+        <element id="ephnd" kind="form" label="Settle, Close remainder">
+            <shows>what would be credited, paid back or replaced for what was received, if the user may see
+                amounts</shows>
+            <response>only who has the right to it in accounting settles; what never arrives is closed with a
+                reason</response>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a3dzh"/>
+            <link type="designs" ref="mr-mantle:story/ReturnProducts#a4z9w"/>
+        </element>
+    </section>
+</screen-outline>

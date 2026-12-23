@@ -18,11 +18,13 @@ along with this software (see the LICENSE.md file). If not, see
     Default flow is the system's and the projects' own; its work moves are shown with the others it holds left out. Other status
     types are edited in the Tools app's Status Flows. Service: ironstone.projects.ProjectServices get#Workflows, store#FlowTransition,
     update#WorkStatus. -->
+<!-- hemp: mr-boss:outline/WorkItemSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Workflows" default-menu-index="2" menu-image="sym_o_account_tree" menu-image-type="icon">
 
     <parameter name="statusFlowId"/>
 
+    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
     <transition name="storeTransition">
         <service-call name="ironstone.projects.ProjectServices.store#FlowTransition" in-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId,
                 transitionName:transitionName, remove:remove}" out-map="moveOut"/>
@@ -30,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="statusFlowId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
     <transition name="updateStatus">
         <service-call name="ironstone.projects.ProjectServices.update#WorkStatus" in-map="{statusId:statusId, description:description, sequenceNum:sequenceNum,
                 statusColor:statusColor}" out-map="statusOut"/>
@@ -56,6 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link url="//tools/StatusFlows" text="Other status flows (Tools)" link-type="anchor"/>
         </container>
         <container-box><box-header title="Flows"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
             <form-list name="FlowList" list="flowList" skip-form="true" paginate="false">
                 <field name="statusFlowId"><default-field title="Flow"><label text="${statusFlowId}" type="span" style="text-mono"/></default-field></field>
                 <field name="description"><default-field title="Description">
@@ -70,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Moves of ${flowName}"/>
                     <box-toolbar>
                         <container-dialog id="AddMoveDialog" button-text="Add or rename a move" icon="sym_o_add" width="520" title="A move of ${flowName}">
+                            <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
                             <form-single name="AddMove" transition="storeTransition">
                                 <field name="statusFlowId"><default-field><hidden/></default-field></field>
                                 <field name="statusId"><default-field title="From">
@@ -82,6 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
                     <form-list name="FlowMatrix" list="transitionList" skip-form="true" paginate="false">
                         <field name="fromText"><default-field title="From"><display/></default-field></field>
                         <field name="toText"><default-field title="To"><display/></default-field></field>
@@ -97,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
             </row-col>
             <row-col md="5">
                 <container-box><box-header title="Work statuses"/><box-body-nopad>
+                    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
                     <form-list name="StatusList" list="statusList" skip-form="true" paginate="false">
                         <field name="description"><default-field title="Status">
                             <status-chip text="${description ?? ''}" color="${colorShown}"/></default-field></field>
@@ -104,6 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="statusColor"><default-field title="Color"><display text="${statusColor || ec.l10n.localize('(by its name)')}"/></default-field></field>
                         <field name="editStatus"><default-field title="">
                             <container-dialog id="EditStatusDialog" button-text="Edit" icon="sym_o_edit" width="440" title="Status ${description}">
+                                <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
                                 <form-single name="EditStatus" transition="updateStatus">
                                     <field name="statusId"><default-field><hidden/></default-field></field>
                                     <field name="statusFlowId" from="context.get('statusFlowId')"><default-field><hidden/></default-field></field>

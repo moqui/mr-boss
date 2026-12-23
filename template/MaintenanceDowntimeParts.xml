@@ -24,6 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     - correctDowntime: a correction (correct#ResourceUnavailability), a new row in force over the one kept;
     - RecordDowntimeForm: the dialog's form (recordValues; recordFixed hides the resource, as the work order's tab gives it);
     - DowntimeRows: the outages (outageList) with their production and work context and each row's Restore and Correct. -->
+<!-- hemp: mr-boss:outline/MaintenanceDowntime -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="recordDowntime">

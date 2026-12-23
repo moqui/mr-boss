@@ -21,9 +21,11 @@ along with this software (see the LICENSE.md file). If not, see
     check#GitRepositoryAuthz gives it the view right), their HTTPS clone URLs, recent commits, open merge requests and tags, read
     only, and when the project shares none, that its code is not shared. Services: ironstone.projects.CodeServices get#ProjectCode, create#Repository, link#Repository,
     unlink#Repository, unlink#RefWorkEffort. -->
+<!-- hemp: mr-boss:outline/Repositories -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Code" default-menu-index="8" menu-image="sym_o_code" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/Repositories#evh5s -->
     <transition name="createRepository">
         <actions>
             <service-call name="ironstone.projects.CodeServices.create#Repository" out-map="createOut" in-map="{workEffortId:workEffortId, repositoryId:repositoryId,
@@ -33,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Repositories#e5ggd -->
     <transition name="linkRepository">
         <actions>
             <service-call name="ironstone.projects.CodeServices.link#Repository" out-map="linkOut" in-map="{repositoryId:repositoryId, workEffortId:workEffortId}"/>
@@ -41,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Repositories#e5ggd -->
     <transition name="unlinkRepository">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#Repository" out-map="linkOut" in-map="{workEffortGitRepositoryId:workEffortGitRepositoryId, repositoryId:repositoryId, workEffortId:workEffortId}"/>
@@ -49,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/Repositories#e4duo -->
     <transition name="unlinkTag">
         <actions>
             <service-call name="ironstone.projects.CodeServices.unlink#RefWorkEffort" out-map="linkOut" in-map="{workEffortGitRefId:workEffortGitRefId, repositoryId:repositoryId, refName:refName, workEffortId:tagWorkEffortId}"/>
@@ -111,6 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-toolbar>
                             <container-dialog id="ProjectNewRepositoryDialog" button-text="New repository" icon="sym_o_add" width="560" title="A new repository of ${workEffortId}"
                                     condition="canManage &amp;&amp; !clientUser">
+                                <!-- hemp: mr-boss:outline/Repositories#evh5s -->
                                 <form-single name="ProjectNewRepository" transition="createRepository" focus-field="repositoryId">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="repositoryId" from="newRepositoryId"><default-field title="Repository ID"><text-line size="30"/></default-field></field>
@@ -123,6 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                             <container-dialog id="ProjectLinkRepositoryDialog" button-text="Link" icon="sym_o_link" width="480" title="Link a repository to ${workEffortId}"
                                     condition="canManage &amp;&amp; !clientUser">
+                                <!-- hemp: mr-boss:outline/Repositories#e5ggd -->
                                 <form-single name="ProjectLinkRepository" transition="linkRepository">
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
                                     <field name="repositoryId"><default-field title="Repository"><drop-down><list-options list="linkOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -131,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </container-dialog>
                         </box-toolbar>
                         <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/Repositories#e4duo -->
                             <form-list name="ProjectRepositories" list="repositoryList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="repositoryId"><default-field>
                                     <link url="../../../Code/RepositoryDetail" text="${repositoryId}" link-type="anchor" parameter-map="{repositoryId:repositoryId}"
@@ -157,6 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-box>
 
                     <container-box><box-header title="Recent commits"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Repositories#e4duo -->
                         <form-list name="RecentCommits" list="commitList" skip-form="true" skip-header="true" paginate="false">
                             <field name="summary"><default-field>
                                 <link url="../../../Code/CommitDetail" text="${summary}" link-type="anchor" parameter-map="{repositoryId:repositoryId, commitId:commitId}"/>
@@ -171,6 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </row-col>
                 <row-col lg="5">
                     <container-box><box-header title="Open merge requests · ${mergeRequestList.length}"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Repositories#e4duo -->
                         <form-list name="OpenMergeRequests" list="mergeRequestList" skip-form="true" skip-header="true" paginate="false">
                             <field name="title"><default-field>
                                 <link url="../../../Code/MergeRequestDetail" text="${numText} ${title}" link-type="anchor" parameter-map="{mergeRequestId:mergeRequestId}"/>
@@ -186,6 +196,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body-nopad></container-box>
 
                     <container-box><box-header title="Tags"/><box-body-nopad>
+                        <!-- hemp: mr-boss:outline/Repositories#e4duo -->
                         <form-list name="ProjectTags" list="tagList" skip-form="true" skip-header="true" paginate="false">
                             <field name="name"><default-field>
                                 <link url="../../../Code/RepositoryDetail/Files" text="${name}" link-type="anchor" parameter-map="{repositoryId:repositoryId, ref:name}" style="text-mono"/>

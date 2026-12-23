@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Checklists" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What has to be done when someone is hired, moves or leaves. Only human resources see and change
+        them.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml"/>
+    <section id="s1i3u" title="Checklists">
+        <element id="eqe1u" kind="table" label="Templates">
+            <interaction>a checklist for hiring, transfer or leaving, for one employer; an old one ended</interaction>
+            <response>an ended checklist stays, and so do the tasks it started</response>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aopxv"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#FindChecklists"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#Templates"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#NewChecklist"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#RenameChecklist"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#EndChecklist"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#storeChecklist:any"/>
+        </element>
+        <element id="ewf72" kind="table" label="Steps">
+            <interaction>each task with who does it, how many days before or after it is due, whether it is
+                required, what it links to and who sees it</interaction>
+            <response>when a hire, transfer or separation is made, each task goes to who is to do it</response>
+            <link type="designs" ref="mr-mantle:story/EmployPeople#aopxv"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#ChecklistTasks"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#AddStep"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#EditStep"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#EndStep"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#storeChecklistStep:any"/>
+        </element>
+    </section>
+</screen-outline>

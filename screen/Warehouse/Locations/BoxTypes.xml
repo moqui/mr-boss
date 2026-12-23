@@ -17,10 +17,12 @@ along with this software (see the LICENSE.md file). If not, see
     for a box type (ironstone.warehouse.PackingServices.get#BoxTypes). Which box types a facility uses is FacilityDetail's
     Box types tab (FacilityPackaging); each row links there for the selected facility. The writes are Mantle's
     mantle.shipment.PackagingServices (FACILITY_EDIT); every Warehouse user reads. -->
+<!-- hemp: mr-boss:outline/PackingAndCarriers -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Box types" default-menu-index="4">
     <parameter name="showRetired"/>
+    <!-- hemp: mr-boss:outline/PackingAndCarriers#e7dv0 -->
     <transition name="storeBoxType">
         <actions>
             <!-- box types are the facility and Warehouse administrators' (Mantle checks FACILITY_EDIT and BOX_TYPE_SHARED again) -->
@@ -38,6 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/PackingAndCarriers#enlqr -->
     <transition name="storeCarrierCode">
         <actions>
             <!-- box types are the facility and Warehouse administrators' (Mantle checks FACILITY_EDIT and BOX_TYPE_SHARED again) -->
@@ -71,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container-dialog id="NewBoxTypeDialog" button-text="New box type" icon="sym_o_add" type="primary"
                     title="New box type" width="720" disable-condition="!canEdit"
                     disable-message="Needs the facility or Warehouse administrator role, which an administrator can grant.">
+                <!-- hemp: mr-boss:outline/PackingAndCarriers#e7dv0 -->
                 <form-single name="NewBoxType" transition="storeBoxType" map="{isNew:'Y', dimensionUomId:'LEN_in',
                         weightUomId:'WT_lb'}">
                     <field name="isNew">
@@ -169,6 +173,7 @@ along with this software (see the LICENSE.md file). If not, see
             <box-body-nopad>
                 <label text="No box type yet. Add the first with New box type." type="p" style="q-pa-md m-muted"
                         condition="!boxRows.length"/>
+                <!-- hemp: mr-boss:outline/PackingAndCarriers#e7dv0 -->
                 <form-list name="BoxTypeList" list="boxRows" skip-form="true" paginate="false">
                     <field name="description">
                         <default-field title="Box type">
@@ -208,6 +213,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <container style="row q-gutter-xs no-wrap">
                                 <container-dialog id="EditBoxType_${shipmentBoxTypeId}" button-text="Edit" icon="sym_o_edit"
                                         title="${ec.l10n.localize('Edit')} ${description}" width="720">
+                                    <!-- hemp: mr-boss:outline/PackingAndCarriers#e7dv0 -->
                                     <form-single name="EditBoxType" transition="storeBoxType"
                                             map="{shipmentBoxTypeId:shipmentBoxTypeId, description:description,
                                                 boxLength:boxLength, boxWidth:boxWidth, boxHeight:boxHeight,
@@ -270,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </field>
                                     </form-single>
                                 </container-dialog>
+                                <!-- hemp: mr-boss:outline/PackingAndCarriers#e7dv0 -->
                                 <form-single name="RetireBoxType" transition="storeBoxType"
                                         map="{shipmentBoxTypeId:shipmentBoxTypeId, retire:retired ? 'N' : 'Y', lastUpdatedStamp:lastUpdatedStamp}">
                                     <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
@@ -315,6 +322,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewCarrierCodeDialog" button-text="Add carrier code" icon="sym_o_add"
                         title="Add a carrier's package code" width="560" disable-condition="!canEdit"
                         disable-message="Needs the facility or Warehouse administrator role, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/PackingAndCarriers#enlqr -->
                     <form-single name="NewCarrierCode" transition="storeCarrierCode">
                         <field name="carrierPartyId">
                             <default-field title="Carrier">
@@ -350,6 +358,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-toolbar>
             <box-body-nopad>
                 <label text="No carrier code yet." type="p" style="q-pa-md m-muted" condition="!codeRows.length"/>
+                <!-- hemp: mr-boss:outline/PackingAndCarriers#enlqr -->
                 <form-list name="CarrierBoxCodes" list="codeRows" skip-form="true" paginate="false">
                     <field name="carrierName">
                         <default-field title="Carrier">
@@ -376,6 +385,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <ignored/>
                         </conditional-field>
                         <default-field title="">
+                            <!-- hemp: mr-boss:outline/PackingAndCarriers#enlqr -->
                             <form-single name="RemoveCarrierCode" transition="storeCarrierCode"
                                     map="{carrierPartyId:carrierPartyId, shipmentBoxTypeId:shipmentBoxTypeId, remove:'Y'}">
                                 <field name="carrierPartyId">

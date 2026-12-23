@@ -18,12 +18,14 @@ along with this software (see the LICENSE.md file). If not, see
     requested version against the one published when it was asked); Approve publishes the version, Request changes sends a
     note back to the requester (decide#WikiPageReview, which checks the review is the user's to decide), and the requester
     may cancel. The tray's Notifications tab decides the same reviews (topic WikiPageReview). -->
+<!-- hemp: mr-boss:outline/KnowledgeReview -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Review" default-menu-index="2" menu-image="sym_o_fact_check" menu-image-type="icon">
 
     <parameter name="filter"/>
     <parameter name="status"/>
 
+    <!-- hemp: mr-boss:outline/KnowledgeReview#et8c1 -->
     <transition name="decideReview">
         <service-call name="ironstone.commons.KnowledgeServices.decide#Review" in-map="{wikiPageReviewId:wikiPageReviewId, decision:decision,
                 decisionNote:decisionNote}" out-map="decideOut"/>
@@ -31,11 +33,13 @@ along with this software (see the LICENSE.md file). If not, see
             <message type="success">${decideOut.statusId == 'WprApproved' ? 'Approved and published' : 'Changes requested'}</message></if></actions>
         <default-response url="."><parameter name="filter"/><parameter name="status"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgeReview#ee0h1 -->
     <transition name="cancelReview">
         <service-call name="ironstone.commons.KnowledgeServices.cancel#Review" in-map="{wikiPageReviewId:wikiPageReviewId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Review request cancelled</message></if></actions>
         <default-response url="."><parameter name="filter"/><parameter name="status"/></default-response>
     </transition>
+    <!-- hemp: mr-boss:outline/KnowledgeReview#e8013 -->
     <transition name="openPage"><default-response url=".."/></transition>
 
     <actions>
@@ -67,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
 
         <container-box><box-header title="Pages ${filterLabel}"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/KnowledgeReview#e8013 -->
             <form-list name="ReviewList" list="reviewList" skip-form="true" paginate="false">
                 <field name="pageName"><default-field title="Page">
                     <link url="openPage" link-type="anchor" text="${pageName}" parameter-map="{wikiPageId:wikiPageId, review:wikiPageReviewId}"/></default-field></field>
@@ -87,6 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                             confirmation="Approve version ${shortVersionName} of ${pageName} and publish it?"
                             parameter-map="{wikiPageReviewId:wikiPageReviewId, decision:'approve', filter:filter, status:status}"/>
                     <container-dialog id="ChangesDialog" button-text="Request changes" width="520" title="Request changes: ${pageName}" condition="canDecide">
+                        <!-- hemp: mr-boss:outline/KnowledgeReview#eodff -->
                         <form-single name="ChangesForm" transition="decideReview">
                             <field name="wikiPageReviewId" from="wikiPageReviewId"><default-field><hidden/></default-field></field>
                             <field name="decision"><default-field><hidden default-value="changes"/></default-field></field>

@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     a short note, and every transition checks again. Marketing mounts it at Marketing/Audiences/Consent (impl-marketing P3, F50): a
     Marketing consent editor sees and changes their organizations' lists and contacts only, and records consent for one of them
     (ironstone.comms.ConsentServices decides). -->
+<!-- hemp: mr-boss:outline/ConsentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Consent" default-menu-include="false">
 
@@ -43,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the parties of the Record consent picker -->
     <transition-include name="contactSearch" location="component://mr-boss/template/ContactRecord.xml"/>
 
+    <!-- hemp: mr-boss:outline/ConsentRecord#ec5o4 -->
     <transition name="recordConsent">
         <actions>
             <service-call name="ironstone.comms.ConsentServices.record#Consent" in-map="context"/>
@@ -51,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- the selected rows (selectedPartyIds, a comma list) unsubscribed from a list -->
+    <!-- hemp: mr-boss:outline/ConsentRecord#e1ivi -->
     <transition name="unsubscribeParties">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
@@ -65,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- every match as CSV -->
+    <!-- hemp: mr-boss:outline/ConsentRecord#ed8j2 -->
     <transition name="exportCsv" read-only="true">
         <actions><script><![CDATA[
             const param = (name) => { const value = ec.web.parameters[name]; return value == null || value === '' ? null : String(value) }
@@ -134,6 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container style="col"/>
                 <container-dialog id="RecordConsentDialog" button-text="Record consent" icon="sym_o_verified" width="600" title="Record consent">
                     <label type="p" text="A grant or withdrawal with what shows it: the form and its wording, the email or call it came in, the file it was imported from." style="m-muted"/>
+                    <!-- hemp: mr-boss:outline/ConsentRecord#ec5o4 -->
                     <form-single name="RecordConsentForm" transition="recordConsent" focus-field="partyId">
                         <field name="partyId"><default-field title="Contact">
                             <drop-down><dynamic-options transition="contactSearch" server-search="true" min-length="2" parameter-map="{directoryOnly:'Y'}"/></drop-down></default-field></field>
@@ -164,6 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
             <label type="p" text="Whether each contact may be solicited, the lists they are on and the consent behind it. Open a contact to change it or see its history; a contact admin also exports it for a data request." style="m-muted"/>
 
+            <!-- hemp: mr-boss:outline/ConsentRecord#ed8j2 -->
             <form-single name="ConsentFind" transition=".">
                 <field name="text"><default-field title="Name, email or phone"><text-line size="24"/></default-field></field>
                 <field name="contactListId"><default-field title="List">
@@ -184,9 +190,11 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
 
             <container-box><box-header title="Contacts · ${consentListCount}"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/ConsentRecord#ed8j2 -->
                 <form-list name="Consents" list="consentList" multi="true" transition="unsubscribeParties" paginate="true" show-page-size="false">
                     <row-selection id-field="partyId" parameter="selectedPartyIds" list-mode="true">
                         <action><dialog button-text="Unsubscribe from a list" button-icon="sym_o_unsubscribe" title="Unsubscribe the selected contacts from a list"/>
+                            <!-- hemp: mr-boss:outline/ConsentRecord#e1ivi -->
                             <form-single name="BulkUnsubscribe" transition="unsubscribeParties">
                                 <field name="bulkContactListId"><default-field title="List">
                                     <drop-down><list-options list="activeListOptions" key="${key}" text="${text}"/></drop-down></default-field></field>

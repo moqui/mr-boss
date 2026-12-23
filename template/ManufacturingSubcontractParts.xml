@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
       operation; the Mantle service checks the planner's or the buyer's permission field by field;
     - ManufacturingOrder: Shared/OrderDetail's Manufacturing context (manufacturingOrder, get#SubcontractOrder);
     - ManufacturingShipment: Shared/ShipmentDetail's Manufacturing context (manufacturingShipment, get#SubcontractShipment). -->
+<!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/ShipmentRecord mr-boss:outline/OutsideProcessing -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="requestService">

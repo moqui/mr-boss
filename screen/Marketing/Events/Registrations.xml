@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     ticket and a name or address, a page at a time. New registration (StaffRegistration) holds or waitlists a place as a visitor's
     request would; the selected rows are cancelled with a reason or sent their notice again (RegistrationBatch), each on its own. A row
     opens RegistrationDetail. -->
+<!-- hemp: mr-boss:outline/EventRegistrations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Registrations" default-menu-include="false">
     <parameter name="workEffortId"/>
@@ -84,6 +85,7 @@ along with this software (see the LICENSE.md file). If not, see
                             title="New registration" disable-condition="!canEnter"
                             disable-message="Needs event registration access, which an administrator can grant.">
                         <label type="p" text="The same holds as a visitor's: a free place is confirmed, a paid one is held until the buyer pays, and with no place left it joins the waitlist."/>
+                        <!-- hemp: mr-boss:outline/EventRegistrations#exzgr -->
                         <form-single name="StaffRegistration" transition="enterRegistration" map="entryValues">
                             <field name="workEffortId"><default-field><hidden/></default-field></field>
                             <field name="ticketKey">
@@ -101,6 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container-dialog>
                 </container>
             </container>
+            <!-- hemp: mr-boss:outline/EventRegistrations#eg7e6 -->
             <form-single name="RegistrationFind" transition="." map="findValues">
                 <field name="workEffortId"><default-field><hidden/></default-field></field>
                 <field name="eventRegistrationOfferId"><default-field><hidden/></default-field></field>
@@ -123,9 +126,11 @@ along with this software (see the LICENSE.md file). If not, see
             </form-single>
             <container-box>
                 <box-body-nopad>
+                    <!-- hemp: mr-boss:outline/EventRegistrations#eg7e6 -->
                     <form-list name="Attendees" list="registrations" skip-form="true" select-columns="true">
                         <row-selection id-field="registrationId" parameter="registrationIds" list-mode="true">
                             <action>
+                                <!-- hemp: mr-boss:outline/EventRegistrations#ea99w -->
                                 <form-single name="RegistrationBatchCancel" transition="applyRegistrations">
                                     <field name="batch" from="'cancel'"><default-field><hidden/></default-field></field>
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>
@@ -139,6 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </action>
                             <action>
+                                <!-- hemp: mr-boss:outline/EventRegistrations#ea99w -->
                                 <form-single name="RegistrationBatchNotify" transition="applyRegistrations">
                                     <field name="batch" from="'notify'"><default-field><hidden/></default-field></field>
                                     <field name="workEffortId"><default-field><hidden/></default-field></field>

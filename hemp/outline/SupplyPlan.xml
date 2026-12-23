@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Supply planning" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What to buy, make or move so that every order can be met. Purchasing chooses a facility and
+        Manufacturing a plant; each facility has one plan.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/SupplyPlanning.xml"/>
+    <section id="sveor" title="Plan">
+        <element id="e935d" kind="form" label="Show plan">
+            <shows>when the plan was made, and whether something changed since</shows>
+            <interaction>a facility chosen; the facilities inside it are planned with it</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanScope"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanFacilityScope"/>
+        </element>
+        <element id="e8wcz" kind="form" label="Recalculate">
+            <interaction>how many days ahead, and one product if only that is meant</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#aiigv"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanParameters"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#runPlan:any"/>
+        </element>
+        <element id="eraaq" kind="form" label="Schedule">
+            <interaction>every how many hours, how many days ahead, and whether stock held for inspection
+                counts</interaction>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a24ue"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanSchedule"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#storeSchedule:any"/>
+        </element>
+    </section>
+    <section id="s4mj4" title="Suggestions">
+        <element id="etggr" kind="table" label="Suggestions">
+            <shows>each product that will be short, with the quantity to buy, make or move, when it is needed and
+                when to order; what has no supplier or method; what waits for inspection</shows>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a6lfj"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#a8cmx"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#SuggestionFilter"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PlanSuggestions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#PendingRelease"/>
+            <field id="fbwbe" label="Method">
+                <link type="maps" artifact="field:mantle.request.requirement.PlanningSuggestion.methodEnumId"/>
+            </field>
+        </element>
+        <element id="exbrm" kind="button" label="Convert">
+            <interaction>suggestions selected: to make by a production planner, to buy by a buyer; one to move stock
+                is only shown</interaction>
+            <response>each becomes a draft work order or a draft purchase order, or, where the buying policy says
+                that plans go through purchase requests, a request sent for approval; each is converted on its own, and
+                one that fails says why; an outdated plan must be calculated again first</response>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#awhzz"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#ConvertSuggestions"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SupplyPlanning.xml#convertSuggestions:any"/>
+        </element>
+        <element id="esr48" kind="table" label="Demand and supply">
+            <shows>for a chosen product the orders that need it and the stock and orders that cover them, by
+                date</shows>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#av3oq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/SupplyPlanning.xml#DemandSupply"/>
+        </element>
+    </section>
+</screen-outline>

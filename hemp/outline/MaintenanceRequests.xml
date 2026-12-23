@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Requests" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What others reported as broken. The area is for planners and supervisors; who reported something
+        follows it among their own requests.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Requests.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Maintenance/Requests/Find.xml"/>
+    <link type="code" file="template/MaintenanceRequestParts.xml"/>
+    <link type="code" file="template/MaintenanceWorkOrderParts.xml"/>
+    <section id="s3gqf" title="Requests">
+        <element id="e4fgg" kind="table" label="Requests">
+            <shows>each problem with the equipment or room, who reported it and when, its priority, and the work
+                order it led to</shows>
+            <interaction>narrowed by organization and state, such as not triaged</interaction>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="outline/RequestRecord"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Requests/Find.xml#RequestList"/>
+        </element>
+        <element id="etnjg" kind="form" label="Create work order, Add to a work order">
+            <interaction>on the request, a work order made from it, with its priority, severity and team, and the
+                equipment if the report names none; or the request added to work that is planned already</interaction>
+            <response>who reported it sees how the work stands. This is decided once: afterwards the request is
+                neither rejected nor added to other work</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw"/>
+        </element>
+        <element id="e7hyv" kind="form" label="Reject, Assign">
+            <interaction>a reason and a note to who reported it; or someone who is to deal with it</interaction>
+            <response>a rejected request is kept with its reason</response>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw"/>
+            <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
+        </element>
+        <element id="eqz3l" kind="table" label="Maintenance records with no work order">
+            <shows>maintenance that production asked for, or that was recorded before, and nobody has taken up
+                yet</shows>
+            <interaction>a work order made from one</interaction>
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#ae4kw"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Requests/Find.xml#UnmanagedMaintenance"/>
+        </element>
+        <element id="evv89" kind="link" label="Report a problem">
+            <link type="designs" ref="mr-mantle:story/MaintainAssets#azvbk"/>
+            <link type="target" ref="outline/ReportProblem"/>
+        </element>
+    </section>
+</screen-outline>

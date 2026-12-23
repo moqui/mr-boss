@@ -14,6 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Supplier360's Conversation tab, in the Warehouse, Manufacturing and Purchasing contexts (crosscut §3.3 Warehouse,
     Manufacturing and Purchasing rows): the chatter of the supplier party. -->
+<!-- hemp: mr-boss:outline/SupplierRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Conversation" default-menu-index="5">
     <condition>

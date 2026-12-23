@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Service reports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Each report covers the queues of the teams the user reports on. It says as of when it was read,
+        what it left out and what its figures rest on.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Reports.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Reports/ReportsHome.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Reports/ServiceLevelCompliance.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Reports/ResponseTimes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Reports/CaseVolumes.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/CustomerService/Reports/ReturnAnalysis.xml"/>
+    <link type="code" file="template/CustomerServiceReportParts.xml"/>
+    <link type="code" file="template/CustomerServiceReportPeriod.js"/>
+    <section id="swaw9" title="Service reports">
+        <element id="e84e0" kind="table" label="Reports">
+            <shows>the reports the user may read, with what each shows</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/ReportsHome.xml#ReportCatalogue"/>
+        </element>
+        <element id="e5rwb" kind="form" label="Show report">
+            <interaction>organization, queue, team, channel, priority and a period; what to group by; and an earlier
+                day, to see the figures as they were at its end</interaction>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/ServiceLevelCompliance.xml#SlaFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/ResponseTimes.xml#ResponseFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/CaseVolumes.xml#VolumeFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/ReturnAnalysis.xml#ReturnAnalysisFind"/>
+        </element>
+        <element id="e2d2g" kind="table" label="Service level compliance">
+            <shows>how many cases were answered and settled in time, how many too late, and how many are open past
+                their time, which count against it; cancelled ones stand apart</shows>
+            <response>a queue opens its cases</response>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#ad8er"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#a8y1r"/>
+            <link type="target" ref="outline/CaseList"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/ServiceLevelCompliance.xml#SlaTotal"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/ServiceLevelCompliance.xml#SlaResults"/>
+        </element>
+        <element id="e1hdb" kind="table" label="Response times">
+            <shows>how long the first answer and the solution took, in working hours and by the clock: the middle,
+                the slowest tenth and the mean, each with of how many cases</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/ResponseTimes.xml#ResponseTotal"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/ResponseTimes.xml#ResponseResults"/>
+        </element>
+        <element id="euaws" kind="table" label="Case volumes">
+            <shows>how many cases came in, were resolved, reopened, cancelled and merged, and how many are open; a
+                merged case counts once</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/CaseVolumes.xml#VolumeTotal"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/CaseVolumes.xml#VolumeResults"/>
+        </element>
+        <element id="ewtcn" kind="table" label="Return analysis">
+            <shows>by reason, product or customer: what was asked for, received, accepted, replaced and credited;
+                amounts for each currency apart, and only to who may read them</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="story/ReadReports#a31a4"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/ReturnAnalysis.xml#ReturnTotal"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/ReturnAnalysis.xml#ReturnAnalysisResults"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Reports/ReturnAnalysis.xml#ReturnAmounts"/>
+        </element>
+        <element id="e3i8j" kind="link" label="CSAT results">
+            <shows>for service managers and the administrator only</shows>
+            <link type="designs" ref="story/ReadReports#a1vin"/>
+            <link type="designs" ref="mr-mantle:story/SetUpService#al093"/>
+            <link type="target" ref="outline/SurveyResponses"/>
+        </element>
+        <element id="eqlph" kind="link" label="Export CSV">
+            <link type="designs" ref="story/ReadReports#al13a"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Reports/ServiceLevelCompliance.xml#exportCsv:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Reports/ResponseTimes.xml#exportCsv:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Reports/CaseVolumes.xml#exportCsv:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Reports/ReturnAnalysis.xml#exportCsv:get"/>
+        </element>
+    </section>
+</screen-outline>

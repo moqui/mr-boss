@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     (mantle.account.InvoiceMatchServices.get#MatchPolicies, store#MatchPolicy, end#MatchPolicy). A change starts a new row
     and ends the one in effect; a bill line already matched keeps the row it applied. The legacy backfill is linked from
     here. -->
+<!-- hemp: mr-boss:outline/AccountingPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Match policies"
         default-menu-index="8"
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="includeHistory"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/AccountingPolicies#e9yev -->
     <transition name="savePolicy">
         <actions>
             <service-call name="mantle.account.InvoiceMatchServices.store#MatchPolicy" in-map="context" out-map="saved"/>
@@ -36,6 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/AccountingPolicies#e9yev -->
     <transition name="endPolicy">
         <actions>
             <service-call name="mantle.account.InvoiceMatchServices.end#MatchPolicy" in-map="context"/>
@@ -77,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="organizationPartyId"
                         disable-condition="!policies?.canEdit"
                         disable-message="Needs accounting administration access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/AccountingPolicies#e9yev -->
                     <form-single name="MatchPolicy" transition="savePolicy">
                         <field name="organizationPartyId" from="organizationPartyId">
                             <default-field>
@@ -222,6 +226,7 @@ along with this software (see the LICENSE.md file). If not, see
                         text="${includeHistory == 'Y' ? 'Show rows in effect' : 'Show ended rows too'}"
                         link-type="anchor"
                         parameter-map="historyParameters"/>
+                <!-- hemp: mr-boss:outline/AccountingPolicies#e9yev -->
                 <form-list name="MatchPolicyRules"
                         list="policyRows"
                         skip-form="true"

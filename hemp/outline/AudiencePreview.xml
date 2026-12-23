@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Audience preview" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Who may be written to, before a message is made. It subscribes nobody and sends nothing.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Marketing/Audiences/AudiencePreview.xml"/>
+    <section id="sn00t" title="Audience preview">
+        <element id="eo3cs" kind="form" label="Audience">
+            <interaction>the list the message is for, lists and segments to look in or to leave out, and the
+                time</interaction>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudiencePreview.xml#AudienceSelection"/>
+        </element>
+        <element id="edl2d" kind="table" label="Reasons">
+            <shows>how many may be written to, and how many not: no address, blocked, not subscribed or left, no
+                proof that they agreed, or the same address twice</shows>
+            <link type="designs" ref="story/PlanMarketing#akkqh"/>
+            <link type="designs" ref="mr-mantle:story/RunCampaigns#a5hqh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudiencePreview.xml#Reasons"/>
+        </element>
+        <element id="e1or9" kind="table" label="Recipients">
+            <shows>each person with the reason; names and whole addresses only for who may read audiences, masked
+                addresses for others who write or release messages</shows>
+            <link type="designs" ref="story/PlanMarketing#akkqh"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Audiences/AudiencePreview.xml#RecipientPreview"/>
+        </element>
+    </section>
+</screen-outline>

@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     days, or new first and last days: move#Allocation), and for an approver Decide (approve, reject with a reason, or cancel:
     decide#Allocation). Each dialog answers the planner again on the same find. Requesting a new allocation and staffing a
     placeholder are Allocations' (plain screens the terminal renders); a person opens PersonDetail. -->
+<!-- hemp: mr-boss:outline/TeamPlanner -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Team planner" default-menu-include="false">
 
@@ -32,6 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition name="allocations"><default-response url="../Allocations"/></transition>
     <!-- Move and Decide (as TeamPlanner.xml's moveAllocation and decideAllocation); the planner again on the same find -->
+    <!-- hemp: mr-boss:outline/TeamPlanner#ecege -->
     <transition name="moveAllocation">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.ResourceServices.move#Allocation').parameters({workEffortAllocationId: workEffortAllocationId || '',
@@ -43,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="../TeamPlanner"><parameter name="fromDate"/><parameter name="weeks"/><parameter name="rootWorkEffortId"/>
             <parameter name="roleTypeId"/><parameter name="skillTypeEnumId"/><parameter name="teamPartyId"/></error-response>
     </transition>
+    <!-- hemp: mr-boss:outline/TeamPlanner#ewdd2 -->
     <transition name="decideAllocation">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.ResourceServices.decide#Allocation').parameters({workEffortAllocationId: workEffortAllocationId || '',
@@ -104,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row q-gutter-sm">
             <container-dialog id="TeamPlannerTuiMoveDialog" button-text="Move" icon="sym_o_date_range" width="640" title="Move an allocation"
                     condition="changeOptions.length">
+                <!-- hemp: mr-boss:outline/TeamPlanner#ecege -->
                 <form-single name="TeamPlannerTuiMove" transition="moveAllocation" map="findValue">
                     <field name="fromDate"><default-field><hidden/></default-field></field>
                     <field name="weeks"><default-field><hidden/></default-field></field>
@@ -121,6 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container-dialog>
             <container-dialog id="TeamPlannerTuiDecideDialog" button-text="Decide" icon="sym_o_rule" width="640" title="Approve, reject or cancel an allocation"
                     condition="decideOptions.length">
+                <!-- hemp: mr-boss:outline/TeamPlanner#ewdd2 -->
                 <form-single name="TeamPlannerTuiDecide" transition="decideAllocation" map="findValue">
                     <field name="fromDate"><default-field><hidden/></default-field></field>
                     <field name="weeks"><default-field><hidden/></default-field></field>
@@ -140,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <section name="TeamPlannerTuiStaff" condition="placeholderRows.length"><widgets>
             <container-box><box-header title="To staff"/><box-body-nopad>
+                <!-- hemp: mr-boss:outline/TeamPlanner#edyio -->
                 <form-list name="TeamPlannerTuiPlaceholders" list="placeholderRows" skip-form="true" paginate="false">
                     <field name="who"><default-field title="Role"><display/></default-field></field>
                     <field name="projectName"><default-field title="Project"><display/></default-field></field>
@@ -150,6 +156,7 @@ along with this software (see the LICENSE.md file). If not, see
             </box-body-nopad></container-box>
         </widgets></section>
         <container-box><box-header title="People"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/TeamPlanner#edyio -->
             <form-list name="TeamPlannerTuiPeople" list="personRows" skip-form="true" paginate="false">
                 <field name="name"><default-field title="Person"><link url="${url}" url-type="plain" text="${name}" link-type="anchor"/></default-field></field>
                 <field name="roleText"><default-field title="Role"><display/></default-field></field>
@@ -163,6 +170,7 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" text="No one to plan" style="m-muted q-pa-sm q-mb-none" condition="!personRows.length"/>
         </box-body-nopad></container-box>
         <container-box><box-header title="Allocations"/><box-body-nopad>
+            <!-- hemp: mr-boss:outline/TeamPlanner#edyio -->
             <form-list name="TeamPlannerTuiAllocations" list="allocationRows" skip-form="true" paginate="false">
                 <field name="name"><default-field title="Person"><display/></default-field></field>
                 <field name="projectName"><default-field title="Project"><display/></default-field></field>

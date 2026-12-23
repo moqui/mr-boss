@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     contact (create#Contact), Add a person (add#Contact) and End (delete#Contact: the relationship ends, the person is kept) for a
     holder of SALES_ACCOUNT_EDIT, through Mantle's guarded services. A contact of two accounts shows here under each; nothing of the
     other account shows. -->
+<!-- hemp: mr-boss:outline/CustomerSelling -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Contacts" default-menu-index="2">
     <parameter name="customerPartyId"/>
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewAccountContactDialog" button-text="New contact" icon="sym_o_person_add"
                                 title="New contact of ${customerDetail.customerName}" width="760" disable-condition="!canEdit"
                                 disable-message="Needs customer editing access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/CustomerSelling#e1yhc -->
                             <form-single name="NewAccountContact" transition="createContact">
                                 <field name="accountPartyId" from="customerPartyId"><default-field><hidden/></default-field></field>
                                 <field name="firstName">
@@ -87,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="AddAccountPersonDialog" button-text="Add a person" icon="sym_o_add_link"
                                 title="Add a person to ${customerDetail.customerName}" disable-condition="!canEdit"
                                 disable-message="Needs customer editing access, which an administrator can grant.">
+                            <!-- hemp: mr-boss:outline/CustomerSelling#e1yhc -->
                             <form-single name="AddAccountPerson" transition="addContact">
                                 <field name="accountPartyId" from="customerPartyId"><default-field><hidden/></default-field></field>
                                 <field name="partyId">
@@ -111,6 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/CustomerSelling#e1yhc -->
                         <form-list name="SalesAccountContacts" list="contactRows" skip-form="true" paginate="false">
                             <field name="name">
                                 <default-field title="Contact">

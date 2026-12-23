@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Expense posting" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Claims, time and wages of employees and contractors, once those who answer for the work have
+        approved them and before they are paid.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Accounting/Payables/ExpensePosting.xml"/>
+    <link type="code" file="template/AccountingAdvances.xml"/>
+    <section id="s6gi3" title="Expense posting">
+        <element id="eqank" kind="table" label="Awaiting finance, Approved for payment">
+            <shows>each bill with the person, its kind, date and total</shows>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#awhso"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#at5ph"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/ExpensePosting.xml#ExpenseQueue"/>
+        </element>
+        <element id="e08si" kind="form" label="Approve for payment, Hold">
+            <interaction>by a finance approver: the day it counts in the books; or a reason to hold it</interaction>
+            <response>a claim that payroll is to pay is refused here</response>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#awhso"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#akkja"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/ExpensePosting.xml#approveExpense:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/ExpensePosting.xml#holdExpense:any"/>
+        </element>
+        <element id="e9xx8" kind="table" label="Employee advances">
+            <shows>what each employee was given, what of it was set against claims and what is outstanding</shows>
+            <interaction>an advance that was paid applied to a claim of the same employee</interaction>
+            <response>an approved advance is paid like any other bill</response>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#asdxi"/>
+            <link type="designs" ref="mr-mantle:story/ClaimExpenses#a3rh7"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/ExpensePosting.xml#applyAdvance:any"/>
+        </element>
+    </section>
+</screen-outline>

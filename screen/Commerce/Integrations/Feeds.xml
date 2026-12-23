@@ -17,6 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     the store scope), each with its format, the public address it is served at, the build serving and the last build's
     rows, skips and errors, and NewFeed (store, Shop site, name, address name, a registered format, the store's locale and
     currency, product scope, schedule; store#StoreFeed). A row opens FeedDetail. -->
+<!-- hemp: mr-boss:outline/ProductFeeds -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Feeds" default-menu-index="5">
     <parameter name="productStoreId"/>
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="formatEnumId"/>
     <parameter name="state"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
+    <!-- hemp: mr-boss:outline/ProductFeeds#e458a -->
     <transition name="createFeed">
         <actions>
             <service-call name="mantle.product.StoreChannelServices.store#StoreFeed" out-map="saved"
@@ -72,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-dialog id="NewFeed" button-text="New feed" icon="sym_o_add" type="primary" width="720" title="New product feed">
                     <label type="p" style="text-caption m-muted"
                             text="A feed lists the store's public products as its Shop site shows them, in a registered format, at the site's feed address. Nothing is served until you publish a build."/>
+                    <!-- hemp: mr-boss:outline/ProductFeeds#e458a -->
                     <form-single name="NewFeedForm" transition="createFeed" map="newFeed">
                         <field name="newProductStoreId">
                             <default-field title="Store">
@@ -140,6 +143,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </container-dialog>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/ProductFeeds#e458a -->
         <form-single name="FeedFind" transition="." map="findValues">
             <field name="productStoreId">
                 <default-field title="Store">
@@ -187,6 +191,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label type="p" style="text-negative" condition="failure" text="${failure}"/>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/ProductFeeds#e458a -->
                 <form-list name="FeedList" list="feeds" skip-form="true">
                     <field name="feedName">
                         <default-field title="Feed">

@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     by their campaign; an order's own row only for a reader who may see the order in Sales or Commerce (the others counted). The
     administrator (MARKETING_CONFIGURE) corrects an order's attribution with a reason (TrackingServices correct#OrderAttribution, a
     successor decision). A report reader's; Mantle checks again. CSV of each list; print. -->
+<!-- hemp: mr-boss:outline/OrderAttribution -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Attribution" default-menu-index="4" menu-image="sym_o_conversion_path" menu-image-type="icon">
     <parameter name="organizationPartyId"/>
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="marketingCampaignId"/>
     <parameter name="includeChildren"/>
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
+    <!-- hemp: mr-boss:outline/OrderAttribution#es6xa -->
     <transition name="correctAttribution">
         <service-call name="mantle.marketing.TrackingServices.correct#OrderAttribution"
                 in-map="{orderId:orderId, expectedOutcomeLinkId:expectedOutcomeLinkId, marketingCampaignId:(correctCampaignId || null), reason:reason}"/>
@@ -75,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <link url="." text="Print" icon="sym_o_print" target-window="_blank" condition="report" parameter-map="printParameters"/>
             </container>
         </container>
+        <!-- hemp: mr-boss:outline/OrderAttribution#emy85 -->
         <form-single name="ReportOptions" transition="." map="optionValues">
             <field name="organizationPartyId">
                 <default-field title="Organization"><drop-down allow-empty="true">
@@ -106,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="By campaign"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/OrderAttribution#e1lj6 -->
                         <form-list name="AttributionSummary" list="summaryRows" skip-form="true" paginate="false" show-csv-button="true">
                             <field name="campaignName">
                                 <conditional-field title="Campaign" condition="campaignPath &amp;&amp; marketingCampaignId">
@@ -135,6 +139,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="text-caption m-muted q-pa-sm" condition="report.hiddenCount"/>
                         <section name="OutcomeRowsSection" condition="outcomeRows.length">
                             <widgets>
+                                <!-- hemp: mr-boss:outline/OrderAttribution#exf8y -->
                                 <form-list name="OutcomeRows" list="outcomeRows" skip-form="true" paginate="false" show-csv-button="true">
                                     <field name="orderId"><default-field title="Order"><display/></default-field></field>
                                     <field name="placedText"><default-field title="Placed"><display/></default-field></field>
@@ -146,6 +151,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="correct">
                                         <conditional-field title="" condition="canCorrect">
                                             <container-dialog id="CorrectAttribution_${orderId}" button-text="Correct" title="Correct the attribution of order ${orderId}" icon="sym_o_edit">
+                                                <!-- hemp: mr-boss:outline/OrderAttribution#es6xa -->
                                                 <form-single name="CorrectAttributionForm" transition="correctAttribution"
                                                         map="{orderId:orderId, expectedOutcomeLinkId:outcomeLinkId, correctCampaignId:marketingCampaignId}">
                                                     <field name="orderId"><default-field><hidden/></default-field></field>

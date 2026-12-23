@@ -19,10 +19,12 @@ along with this software (see the LICENSE.md file). If not, see
     or a risk severity drawing a warning, a warning with review or a block of new RFQs and purchase orders; no rule responds by
     default), each change a dated row with its reason through store#ScorecardPolicy, store#ScorecardCriterion and
     store#ScorecardAction (PURCHASE_POLICY_EDIT), the earlier rows kept. -->
+<!-- hemp: mr-boss:outline/SupplierScorecards -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Scorecard policies" default-menu-index="4">
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/SupplierScorecards#ev4jg -->
     <transition name="storePolicy">
         <actions>
             <service-call name="mantle.party.SupplierServices.store#ScorecardPolicy"
@@ -34,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierScorecards#ev4jg -->
     <transition name="storeCriterion">
         <actions>
             <service-call name="mantle.party.SupplierServices.store#ScorecardCriterion"
@@ -45,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierScorecards#e9b3z -->
     <transition name="storeAction">
         <actions>
             <service-call name="mantle.party.SupplierServices.store#ScorecardAction"
@@ -69,6 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="newActionValue" from="{organizationPartyId:policy?.organizationPartyId, effectEnumId:'SseWarn'}"/>
     </actions>
     <widgets>
+        <!-- hemp: mr-boss:outline/SupplierScorecards#ev4jg -->
         <form-single name="PolicyScope" transition="." map="{organizationPartyId:organizationPartyId || policy?.organizationPartyId}">
             <field name="organizationPartyId">
                 <default-field title="Organization">
@@ -97,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="ScorePolicyDialog" disable-condition="!policy.canEdit"
                                 disable-message="Needs purchasing settings access, which an administrator can grant." button-text="Change basis" icon="sym_o_edit"
                                 width="640" title="Change the scorecard basis of ${policy.organizationName}">
+                            <!-- hemp: mr-boss:outline/SupplierScorecards#ev4jg -->
                             <form-single name="ScorePolicy" transition="storePolicy" map="policyValue">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="supplierScorecardPolicyId"><default-field><hidden/></default-field></field>
@@ -148,6 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Measures"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/SupplierScorecards#ev4jg -->
                         <form-list name="ScoreCriteria" list="criterionRows" skip-form="true" paginate="false">
                             <field name="metricText"><default-field title="Measure"><display/></default-field></field>
                             <field name="weight" align="right"><default-field title="Weight"><display/></default-field></field>
@@ -159,6 +166,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="ChangeCriterion_${metricEnumId}" button-text="Change" icon="sym_o_edit"
                                             title="Change ${metricText}" condition="policy.canEdit">
+                                        <!-- hemp: mr-boss:outline/SupplierScorecards#ev4jg -->
                                         <form-single name="ScoreCriterion" transition="storeCriterion"
                                                 map="{organizationPartyId:policy.organizationPartyId, metricEnumId:metricEnumId, weight:weight, supplierScorecardCriterionId, expectedRevision, scheduleRevision,
                                                     targetValue:targetValue, floorValue:floorValue}">
@@ -208,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-dialog id="NewScoreAction" disable-condition="!policy.canEdit"
                                 disable-message="Needs purchasing settings access, which an administrator can grant." button-text="New rule" icon="sym_o_add"
                                 type="primary" width="640" title="New response rule of ${policy.organizationName}">
+                            <!-- hemp: mr-boss:outline/SupplierScorecards#e9b3z -->
                             <form-single name="ScoreAction" transition="storeAction" map="newActionValue">
                                 <field name="organizationPartyId"><default-field><hidden/></default-field></field>
                                 <field name="scoreBelow">
@@ -246,6 +255,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No response rule: an evaluation warns and blocks nothing. A rule draws a warning, a review or a block from a low score or a risk."
                                 type="p" style="q-pa-md m-muted" condition="!actionRows.length"/>
+                        <!-- hemp: mr-boss:outline/SupplierScorecards#e9b3z -->
                         <form-list name="ScoreActions" list="actionRows" skip-form="true" paginate="false">
                             <field name="ruleText"><default-field title="Rule"><display/></default-field></field>
                             <field name="description"><default-field title="Description"><display/></default-field></field>
@@ -255,6 +265,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="">
                                     <container-dialog id="EndScoreAction_${scorecardActionId}" button-text="End" icon="sym_o_block"
                                             title="End the rule ${ruleText}" condition="policy.canEdit">
+                                        <!-- hemp: mr-boss:outline/SupplierScorecards#e9b3z -->
                                         <form-single name="EndScoreAction" transition="storeAction"
                                                 map="{organizationPartyId:policy.organizationPartyId, scorecardActionId:scorecardActionId, end:'Y'}">
                                             <field name="organizationPartyId"><default-field><hidden/></default-field></field>
@@ -287,6 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label text="No change yet: the built-in basis applies." type="p" style="q-pa-md m-muted"
                                 condition="!historyRows.length"/>
+                        <!-- hemp: mr-boss:outline/SupplierScorecards#ev4jg -->
                         <form-list name="ScorePolicyHistory" list="historyRows" skip-form="true" paginate="false">
                             <field name="fromDateText"><default-field title="From"><display/></default-field></field>
                             <field name="thruDateText"><default-field title="Through"><display/></default-field></field>

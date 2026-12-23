@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Apps of the suite" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>BOSS's apps on the list of all applications, grouped as people look for them.</description>
+    <link type="implements" artifact="screen-extend:component://mr-boss/screen-extend/webroot/screen/webroot/apps/AppList.xml"/>
+    <link type="code" file="template/AppList.qvt.fancy"/>
+    <link type="code" file="template/AppList.html.fancy"/>
+    <link type="code" file="template/AppList.tui.fancy"/>
+    <section id="sc6ot" title="Apps of the suite">
+        <element id="ewdjv" kind="link" label="Workspace">
+            <shows>the apps everybody uses, first</shows>
+            <link type="designs" ref="webroot:story/FindTheWay#azozg"/>
+            <link type="designs" ref="story/StartTheDay#aji6o"/>
+            <link type="target" ref="webroot:outline/ApplicationList"/>
+        </element>
+        <element id="eoaca" kind="link" label="Customer-facing, Supply &amp; Operations, Finance, People &amp; Projects, Management">
+            <shows>the apps of each role in its group; only those the user may open</shows>
+            <link type="designs" ref="webroot:story/FindTheWay#azozg"/>
+        </element>
+    </section>
+</screen-outline>

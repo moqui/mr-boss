@@ -23,6 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
     write checks the order with AccessServices.check#Record, then calls the Mantle service, which checks its permission and
     the organization again. Bills and the supplier prepayment come with Bills (P6); changes after placing with OrderChanges
     (P9). -->
+<!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/PurchaseOrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="purchaseChoices" read-only="true">

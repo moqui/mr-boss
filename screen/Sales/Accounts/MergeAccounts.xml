@@ -20,9 +20,11 @@ along with this software (see the LICENSE.md file). If not, see
     Mantle's merge#Parties) or is marked Not a duplicate (Commons' mark#NotDuplicate). For a Sales manager or administrator
     (BOSS_SAL_MERGE, and the capability mergeAccounts: SALES_ACCOUNT_EDIT with SALES_TEAM_MANAGE or SALES_CONFIGURE); there is no
     Sales merge service, and no merge happens on similarity alone. -->
+<!-- hemp: mr-boss:outline/MergeAccounts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Duplicates" default-menu-include="false">
     <parameter name="reason"/>
+    <!-- hemp: mr-boss:outline/MergeAccounts#e14hm -->
     <transition name="notDuplicate">
         <actions>
             <service-call name="ironstone.commons.ContactServices.mark#NotDuplicate" in-map="{partyId:partyId, otherPartyId:otherPartyId}"/>
@@ -69,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <link url="${sharedLinks['Accounts/Accounts']}" text="Accounts" icon="sym_o_storefront" style="q-ml-sm"/>
                 </container>
                 <label type="p" style="m-muted" text="Candidate pairs among your organizations' accounts and their contacts, from the last duplicate scan. Compare a pair to merge it, or mark it not a duplicate; nothing is merged on a similar name alone."/>
+                <!-- hemp: mr-boss:outline/MergeAccounts#em2qv -->
                 <form-single name="DuplicateFind" transition=".">
                     <field name="reason">
                         <default-field title="Reason">
@@ -98,6 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="${group.title}"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/MergeAccounts#em2qv -->
                                 <form-list name="DuplicateAccounts" list="group.pairList" skip-form="true" paginate="false">
                                     <field name="name">
                                         <default-field title="Account or contact">

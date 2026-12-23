@@ -20,6 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     accepted, pending; the estimate the Approve gate computes (planned parts at the approved standard cost, estimated hours at the
     costing rate; never stored), or why it cannot be priced; the project the cost is charged to; and each source once, with its posting
     state, a part's issue or return linking its stock in Warehouse for a user Warehouse admits to it. No person's pay rate. -->
+<!-- hemp: mr-boss:outline/MaintenanceTimeAndCost -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Costs" default-menu-index="100"
         default-menu-include="ec.user.hasPermission('MAINTENANCE_COST_VIEW')">
@@ -60,6 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 link-type="anchor-button" parameter-map="{assetId:workOrder?.assetId || null, facilityId:workOrder?.assetId ? null : workOrder?.facilityId}"/>
                     </box-toolbar>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MaintenanceTimeAndCost#e1cz9 -->
                         <form-list name="CostTotals" list="totalRows" skip-form="true" paginate="false">
                             <field name="currencyUomId"><default-field title="Currency"><display/></default-field></field>
                             <field name="partsText" align="right"><default-field title="Parts"><display/></default-field></field>
@@ -91,6 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Charged to"/>
                             <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/MaintenanceTimeAndCost#e1cz9 -->
                                 <form-list name="CostProjects" list="projectRows" skip-form="true" paginate="false">
                                     <field name="projectName"><default-field title="Project"><display text="${projectName} (${projectWorkEffortId})"/></default-field></field>
                                     <field name="totalText" align="right"><default-field title="Cost"><display/></default-field></field>
@@ -102,6 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box>
                     <box-header title="Sources · ${sourceRows.length}"/>
                     <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/MaintenanceTimeAndCost#exfor -->
                         <form-list name="CostSources" list="sourceRows" skip-form="true" paginate="false">
                             <field name="sourceTypeText">
                                 <conditional-field condition="sourceLink" title="Source">

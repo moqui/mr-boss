@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.request.SupportCaseServices.preview#SavedReply: its recipient, mailbox and subject, its variable errors, its text
     with the case's values, and each action with whether the case allows it. CaseDetail's Saved reply tab
     (template/CustomerServiceReplies.xml) and SavedReplies' ReplyPreview include it. -->
+<!-- hemp: mr-boss:outline/CaseReply -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>

@@ -21,9 +21,11 @@ along with this software (see the LICENSE.md file). If not, see
     rotated; the triage assignee and the default request type; ironstone.projects.ProjectRequestServices get#ProjectIntake,
     save#ProjectIntake, change#IntakeForm). The Billing box comes with P8; components with the plan items of P4. Service: ironstone.projects.ProjectServices get#ProjectSettingsInfo, save#ProjectGeneral, save#ProjectSettingValues,
     set#ProjectTemplateFlag, set#ProjectStatus, delete#EmptyProject. -->
+<!-- hemp: mr-boss:outline/ProjectSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Settings" default-menu-index="14" menu-image="sym_o_settings" menu-image-type="icon">
 
+    <!-- hemp: mr-boss:outline/ProjectSettings#eowko -->
     <transition name="saveGeneral">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.save#ProjectGeneral" out-map="saveOut" in-map="{workEffortId:workEffortId, workEffortName:workEffortName,
@@ -35,6 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#eilrs mr-boss:outline/ProjectSettings#ekjl3
+         mr-boss:outline/ProjectSettings#eovph -->
     <transition name="saveValues">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.save#ProjectSettingValues" out-map="saveOut" in-map="{workEffortId:workEffortId, box:box,
@@ -49,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#en2gw -->
     <transition name="setTemplate">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.set#ProjectTemplateFlag" out-map="flagOut" in-map="{workEffortId:workEffortId, isTemplate:isTemplate}"/>
@@ -57,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#eoh5l -->
     <transition name="setStatus">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.set#ProjectStatus" out-map="statusOut" in-map="{workEffortId:workEffortId, statusId:statusId}"/>
@@ -65,6 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#eoh5l -->
     <transition name="deleteProject">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.delete#EmptyProject" out-map="deleteOut" in-map="{workEffortId:workEffortId}"/>
@@ -73,6 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="//Projects/Projects/List"/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#eowko -->
     <transition name="clientSearch" read-only="true">
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
@@ -87,6 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
 
+    <!-- hemp: mr-boss:outline/ProjectSettings#ecwx9 -->
     <transition name="saveIntake">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.save#ProjectIntake" out-map="saveOut" in-map="{workEffortId:workEffortId,
@@ -97,6 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#ecwx9 -->
     <transition name="changeForm">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.change#IntakeForm" out-map="formOut" in-map="{workEffortId:workEffortId, change:change}"/>
@@ -105,6 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#ecwx9 -->
     <transition name="triageSearch" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
@@ -160,6 +171,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container-row>
             <row-col md="6">
                 <container-box><box-header title="General"/><box-body>
+                    <!-- hemp: mr-boss:outline/ProjectSettings#eowko -->
                     <form-single name="ProjectGeneral" transition="saveGeneral" map="general">
                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                         <field name="workEffortName"><default-field title="Name"><text-line size="40"/></default-field></field>
@@ -227,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
             <row-col md="6">
                 <container-box><box-header title="Modules"/><box-body>
                     <label type="p" text="The parts of Projects this project uses. Every tab stays on the page; a tab whose module is off says so or offers less." style="m-muted"/>
+                    <!-- hemp: mr-boss:outline/ProjectSettings#eovph -->
                     <form-single name="ProjectModules" transition="saveValues" map="modulesValue">
                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                         <field name="box"><default-field><hidden/></default-field></field>
@@ -238,6 +251,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body></container-box>
 
                 <container-box><box-header title="Work items"/><box-body>
+                    <!-- hemp: mr-boss:outline/ProjectSettings#eovph -->
                     <form-single name="ProjectWorkItemSettings" transition="saveValues" map="workItemsValue">
                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                         <field name="box"><default-field><hidden/></default-field></field>
@@ -256,6 +270,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body></container-box>
 
                 <container-box><box-header title="Intake"/><box-body>
+                    <!-- hemp: mr-boss:outline/ProjectSettings#ecwx9 -->
                     <form-single name="ProjectIntake" transition="saveIntake" map="intakeValue">
                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                         <field name="emailAccountId"><default-field title="Mail account (one you manage; empty: no mail)">
@@ -288,6 +303,7 @@ along with this software (see the LICENSE.md file). If not, see
                 </box-body></container-box>
 
                 <container-box><box-header title="Code"/><box-body>
+                    <!-- hemp: mr-boss:outline/ProjectSettings#ekjl3 -->
                     <form-single name="ProjectCodeSettings" transition="saveValues" map="codeValue">
                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                         <field name="box"><default-field><hidden/></default-field></field>
@@ -299,6 +315,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <container-box><box-header title="Client access"/><box-body>
                     <label type="p" text="What the client's contacts see when they sign in to Projects (client sign-in comes with client access; these keep the choice)." style="m-muted"/>
+                    <!-- hemp: mr-boss:outline/ProjectSettings#eilrs -->
                     <form-single name="ClientAccess" transition="saveValues" map="clientAccessValue">
                         <field name="workEffortId"><default-field><hidden/></default-field></field>
                         <field name="box"><default-field><hidden/></default-field></field>

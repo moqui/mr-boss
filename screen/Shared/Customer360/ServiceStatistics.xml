@@ -20,12 +20,14 @@ along with this software (see the LICENSE.md file). If not, see
     (get#ServiceAgreements: period, status, whether it covers now, the products covered and the warranty terms), with New
     agreement and Change for a holder of SUPPORT_POLICY_EDIT through Mantle's mantle.request.WarrantyServices
     store#ServiceAgreement after the customer's check (P11 built the store, F165). -->
+<!-- hemp: mr-boss:outline/CustomerCare -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Service" default-menu-index="5">
     <parameter name="customerPartyId"/>
     <parameter name="periodDays"/>
     <condition><expression>appRoot == 'CustomerService'</expression></condition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
+    <!-- hemp: mr-boss:outline/CustomerCare#ey2rk -->
     <transition name="storeAgreement">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
@@ -66,6 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="text-caption m-muted q-mb-none"/>
                     </container>
                     <container style="col-auto">
+                        <!-- hemp: mr-boss:outline/CustomerCare#exc27 -->
                         <form-single name="ServicePeriod" transition="." map="{periodDays:String(statistics.periodDays), customerPartyId:customerPartyId}">
                             <field name="customerPartyId"><default-field><hidden/></default-field></field>
                             <field name="periodDays">
@@ -86,6 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <number-card title="${measureText.resolution.label}" value="${measureText.resolution.valueText}" icon="sym_o_task_alt" size="sm"/>
                     <number-card title="${measureText.satisfaction.label}" value="${measureText.satisfaction.valueText}" icon="sym_o_sentiment_satisfied" size="sm"/>
                 </dashboard>
+                <!-- hemp: mr-boss:outline/CustomerCare#exc27 -->
                 <form-list name="CustomerServiceStatistics" list="statisticsRows" skip-form="true" paginate="false">
                     <field name="label"><default-field title="Measure"><display/></default-field></field>
                     <field name="valueText" align="right"><default-field title="Value"><display/></default-field></field>
@@ -103,6 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Service agreements"/>
                     <box-toolbar>
                         <container-dialog id="NewServiceAgreement" button-text="New agreement" condition="canStore">
+                            <!-- hemp: mr-boss:outline/CustomerCare#ey2rk -->
                             <form-single name="NewServiceAgreementForm" transition="storeAgreement">
                                 <field name="customerPartyId" from="customerPartyId"><default-field><hidden/></default-field></field>
                                 <field name="organizationPartyId">
@@ -132,6 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body-nopad>
                         <label type="p" style="q-pa-sm m-muted q-mb-none" condition="!agreementRows.length"
                                 text="No service agreement with this customer: its warranty comes from the product's warranty."/>
+                        <!-- hemp: mr-boss:outline/CustomerCare#ey2rk -->
                         <form-list name="ServiceAgreements" list="agreementRows" skip-form="true" paginate="false">
                             <field name="agreementId">
                                 <default-field title="Agreement">
@@ -152,6 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="change">
                                 <conditional-field title="" condition="canStore">
                                     <container-dialog id="ChangeAgreement_${agreementId}" button-text="Change" title="Change ${agreementId}">
+                                        <!-- hemp: mr-boss:outline/CustomerCare#ey2rk -->
                                         <form-single name="ChangeAgreementForm" transition="storeAgreement">
                                             <field name="agreementId" from="agreementId"><default-field><hidden/></default-field></field>
                                             <field name="customerPartyId" from="customerPartyId"><default-field><hidden/></default-field></field>

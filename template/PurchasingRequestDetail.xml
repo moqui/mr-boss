@@ -26,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     "Maintenance purchases"): a request raised from a work order shows the work order under the header, its id, target, status and
     need date, with its name and a link to it in Maintenance only for a user Maintenance admits (mantle.work.MaintenanceServices.get#PurchaseRequestWork). Its transitions are below, included by Shared/RequestDetail;
     each checks the request (AccessServices.check#Record) before the Mantle service, which checks again. -->
+<!-- hemp: mr-boss:outline/PurchaseRequests mr-boss:outline/RequestRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="purchaseRequestChoices" read-only="true">

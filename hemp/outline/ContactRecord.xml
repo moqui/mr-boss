@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Contact" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>A person or an organization as everybody sees it. Sales shows the same page for the contacts of its
+        accounts.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commons/Contacts/ContactDetail.xml"/>
+    <link type="code" file="template/ContactRecord.xml"/>
+    <section id="s7ml1" title="Head">
+        <element id="e4snf" kind="button" label="Email, Call, Chat">
+            <shows>name, photo, organization and title; whether the contact is the user's own or in the
+                directory</shows>
+            <interaction>the way to reach them chosen</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#aw6rl"/>
+            <link type="designs" ref="basic-comms:story/HandleMail#aqy2a"/>
+            <link type="designs" ref="basic-comms:story/CallsAndVoicemail#a9jkn"/>
+            <link type="designs" ref="basic-comms:story/TalkInRooms#amj04"/>
+        </element>
+        <element id="ec6rx" kind="form" label="Link to a directory party">
+            <interaction>for a contact only the user sees: the directory's record of the same person, or
+                none</interaction>
+            <response>the contact joins the directory, or is merged into the record named</response>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu"/>
+        </element>
+        <element id="e4kfl" kind="button" label="Merge with…, Export vCard, Print, Delete">
+            <link type="designs" ref="mr-mantle:story/ManageParties#ai8w5"/>
+            <link type="designs" ref="mr-mantle:story/ManageParties#ah32n"/>
+            <link type="designs" ref="framework:story/PrintAndConvert#al4ug"/>
+        </element>
+    </section>
+    <section id="s8dhx" title="Overview">
+        <element id="egqsd" kind="form" label="Name">
+            <link type="designs" ref="mr-mantle:story/ManageParties#a9viu"/>
+        </element>
+        <element id="ex08t" kind="table" label="Contact info, Addresses">
+            <shows>emails, phones, websites and addresses with what each is for; those no longer used on request</shows>
+            <interaction>one added, changed, ended, or brought back; an address seen on the map</interaction>
+            <link type="designs" ref="mr-mantle:story/ManageParties#a1qye"/>
+            <link type="target" ref="outline/PlaceOnMap"/>
+        </element>
+        <element id="e6i3g" kind="table" label="Organization and title, Relationships">
+            <shows>where the person works and as what; for a colleague, their position and manager from their
+                employment</shows>
+            <link type="designs" ref="mr-mantle:story/ManageParties#arzjs"/>
+        </element>
+        <element id="e6xsj" kind="table" label="Books and groups">
+            <link type="designs" ref="mr-mantle:story/ManageParties#av421"/>
+        </element>
+        <element id="e6gyj" kind="table" label="Notes">
+            <link type="designs" ref="mr-mantle:story/ManageParties#acm9x"/>
+        </element>
+    </section>
+    <section id="stk83" title="Tabs">
+        <element id="ei657" kind="table" label="Activity, Calendar, Tasks, Requests, Files">
+            <shows>what was said with the contact, and the events, tasks, requests and files they are on</shows>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="story/WorkOnRecord#akod1"/>
+            <link type="designs" ref="story/WorkOnRecord#a252s"/>
+            <link type="target" ref="outline/RecordParts"/>
+        </element>
+        <element id="e5c92" kind="table" label="Consent">
+            <link type="designs" ref="mr-mantle:story/KeepLists#a5iq2"/>
+            <link type="target" ref="outline/ConsentRecord"/>
+        </element>
+    </section>
+</screen-outline>

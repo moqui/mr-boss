@@ -15,6 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Chart of accounts (design-accounting §8 ChartOfAccounts): the accounts assigned to the organization and its
     accounting parents, as a list or a tree, never with another organization's balances. A GL user creates an account or
     assigns an existing global chart account to the organization. -->
+<!-- hemp: mr-boss:outline/ChartOfAccounts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         default-menu-title="Chart of accounts"
         default-menu-index="1"
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- hemp: mr-boss:outline/ChartOfAccounts#ew89f -->
     <transition name="create">
         <actions>
             <service-call name="mantle.ledger.AccountServices.store#Account" in-map="context" out-map="result"/>
@@ -41,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
+    <!-- hemp: mr-boss:outline/ChartOfAccounts#ew89f -->
     <transition name="assign">
         <actions>
             <service-call name="mantle.ledger.AccountServices.store#Assignment"
@@ -74,6 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="New account"
                         disable-condition="!accounting.capabilities.glPost"
                         disable-message="Needs general ledger posting access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/ChartOfAccounts#ew89f -->
                     <form-single name="NewAccount" transition="create" map="newAccount">
                         <field name="organizationPartyId">
                             <default-field>
@@ -141,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
                         title="Assign an existing chart account"
                         disable-condition="!accounting.capabilities.glPost"
                         disable-message="Needs general ledger posting access, which an administrator can grant.">
+                    <!-- hemp: mr-boss:outline/ChartOfAccounts#ew89f -->
                     <form-single name="AssignExistingAccount" transition="assign" map="newAccount">
                         <field name="organizationPartyId">
                             <default-field>
@@ -183,6 +188,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </container>
         <section-include name="FindRecords" location="component://mr-boss/template/AccountingParts.xml"/>
+        <!-- hemp: mr-boss:outline/ChartOfAccounts#e2nj2 -->
         <form-list name="Records"
                 list="records"
                 skip-form="true"

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Order" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>One page for sales orders, quotes and purchase orders, in the apps that have to do with them. Each
+        app shows only orders of those the user works for, in the light of its own work: Sales, Purchasing and
+        Accounting act on it, the warehouse makes shipments from it, the others read it. What only one app does with
+        quotes and orders, like Sales, Purchasing and Customer Service, is in outlines of that app.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail.xml"/>
+    <link type="code" file="template/AccountingRecords.xml"/>
+    <link type="code" file="template/AccountingCollections.xml"/>
+    <link type="code" file="template/PurchasingOrderDetail.xml"/>
+    <link type="code" file="template/SalesOrderDetail.xml"/>
+    <link type="code" file="template/WarehouseOrderDetail.xml"/>
+    <link type="code" file="template/CustomerServiceOrderDetail.xml"/>
+    <link type="code" file="template/CommerceOrderDetail.xml"/>
+    <link type="code" file="template/ManufacturingSubcontractParts.xml"/>
+    <link type="code" file="template/ManufacturingWorkOrderParts.xml"/>
+    <link type="code" file="template/MaintenancePurchaseParts.xml"/>
+    <link type="code" file="template/InsightsRecord.xml"/>
+    <section id="sygb8" title="Head">
+        <element id="e0m0x" kind="label" label="Order">
+            <shows>its number, customer or supplier, status and total, and whether it is on hold and why; amounts
+                only for who may read them</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderDetails"/>
+        </element>
+        <element id="elvfh" kind="table" label="On hold">
+            <shows>each open hold with its kind, reason and who placed it; most apps only show it and say who can
+                release it</shows>
+            <interaction>in Accounting a credit hold is released by someone who may and who neither entered nor
+                placed the order, with a reason and, if wanted, a day until which the decision stands</interaction>
+            <response>the order goes on once all who must approve did, unless something else holds it</response>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#a2pb2"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#asmd1"/>
+            <link type="designs" ref="mr-mantle:story/CollectPayments#amr73"/>
+        </element>
+    </section>
+    <section id="s9jxb" title="Lines">
+        <element id="eweqs" kind="table" label="Items">
+            <shows>each line with what was ordered, and what the app has to know of it: accepted and billed for
+                Accounting, reserved, picked and shipped for the warehouse, the operation or work order it is for in
+                Manufacturing and Maintenance</shows>
+            <link type="designs" ref="story/WorkOnRecord#aaug0"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ajuc2"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderLines"/>
+        </element>
+    </section>
+    <section id="suktg" title="What came of it">
+        <element id="ea9n5" kind="table" label="Invoices, payments, shipments, returns, work orders">
+            <shows>the documents and cases the order led to and the production orders that make what was ordered,
+                each with its status</shows>
+            <interaction>one opened, if the app shows such records</interaction>
+            <link type="designs" ref="story/WorkOnRecord#agb5p"/>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#al05s"/>
+            <link type="designs" ref="mr-mantle:story/PlanSupply#av3oq"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderInvoices"/>
+        </element>
+        <element id="e4rcg" kind="table" label="History, Confirmation, Notices">
+            <shows>when its status changed, and what was sent to the customer about it and whether it arrived</shows>
+            <link type="designs" ref="story/WorkOnRecord#aql4n"/>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+            <link type="designs" ref="mr-mantle:story/PlaceOrder#afvi5"/>
+        </element>
+    </section>
+    <section id="se86y" title="What an app does with it">
+        <element id="e1san" kind="form" label="Invoice from order, Bill from order, Upload supplier bill, Supplier bill link">
+            <interaction>in Accounting, an invoice or bill made from what was ordered and is not billed yet, or only
+                from what was accepted; or the supplier's own bill uploaded with its number, date and amount; or a link
+                given to the supplier, who sends its bill there without an account</interaction>
+            <response>the invoice or bill opens</response>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ajso4"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aidhj"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
+            <link type="designs" ref="mr-mantle:story/PayBills#ak4ev"/>
+        </element>
+        <element id="e8031" kind="link" label="In Sales">
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+            <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
+            <link type="target" ref="outline/SalesOrders"/>
+        </element>
+        <element id="ey3px" kind="link" label="In Purchasing">
+            <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
+            <link type="target" ref="outline/PurchaseOrderRecord"/>
+        </element>
+        <element id="e1e1j" kind="form" label="Send estimate for approval">
+            <shows>in Projects, the projects the order pays for, and the share of it each milestone stands for:
+                waiting, due or billed</shows>
+            <interaction>how much of the breakdown of the work the client sees, and a message</interaction>
+            <response>the order becomes a quote; the client approves it with the estimate's milestone</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#ad176"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderSendEstimateForm"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderProjects"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderMilestoneShares"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderDetail.xml#sendEstimate:any"/>
+        </element>
+    </section>
+</screen-outline>

@@ -32,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     the buy conversion makes purchase requests sent for approval, and Convert's route "Drop-ship customer orders" sends a
     customer-order shortage's sales lines to the supplier's drop-ship facility (buyRoute, Mantle's route). Other apps add their
     contexts when they are built. -->
+<!-- hemp: mr-boss:outline/SupplyPlan -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Supply planning"
@@ -57,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- PlanParameters: a new calculation of the plant's plan (the last one is superseded) -->
+    <!-- hemp: mr-boss:outline/SupplyPlan#e8wcz -->
     <transition name="runPlan">
         <actions>
             <set field="planNodeId" from="appRoot == 'Purchasing' ? planFacilityId : plantId"/>
@@ -81,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- PlanSchedule: the schedule that covers the facility, else a new one for it -->
+    <!-- hemp: mr-boss:outline/SupplyPlan#eraaq -->
     <transition name="storeSchedule">
         <actions>
             <set field="planNodeId" from="appRoot == 'Purchasing' ? planFacilityId : plantId"/>
@@ -106,6 +109,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- ConvertSuggestions: each selected suggestion on its own, a result each -->
+    <!-- hemp: mr-boss:outline/SupplyPlan#exbrm -->
     <transition name="convertSuggestions">
         <actions>
             <if condition="appRoot == 'Manufacturing'">
@@ -276,6 +280,7 @@ along with this software (see the LICENSE.md file). If not, see
         <label text="Supply planning" type="h5"/>
         <section name="PlanScopePlant" condition="appRoot != 'Purchasing'">
             <widgets>
+                <!-- hemp: mr-boss:outline/SupplyPlan#e935d -->
                 <form-single name="PlanScope" transition="." map="{plantId:plantId}">
                     <field name="plantId">
                         <default-field title="Plant" tooltip="The plant and the lines under it are planned together">
@@ -302,6 +307,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- Purchasing: the buying organization's warehouse or plant -->
         <section name="PlanScopeFacility" condition="appRoot == 'Purchasing'">
             <widgets>
+                <!-- hemp: mr-boss:outline/SupplyPlan#e935d -->
                 <form-single name="PlanFacilityScope" transition="." map="{planFacilityId:planFacilityId}">
                     <field name="planFacilityId">
                         <default-field title="Facility" tooltip="The facility and those under it are planned together">
@@ -368,6 +374,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     width="640" type="primary" title="Recalculate the supply plan of ${plan.facilityNames}"
                                     disable-condition="!mayRun"
                                     disable-message="Needs supply planning access, which an administrator can grant.">
+                                <!-- hemp: mr-boss:outline/SupplyPlan#e8wcz -->
                                 <form-single name="PlanParameters" transition="runPlan"
                                         map="{plantId:plantId, planFacilityId:planFacilityId}">
                                     <field name="plantId">
@@ -409,6 +416,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         condition="schedule.plansRest || schedule.facilityIds?.length &gt; 1"/>
                                 <label text="Without ${schedule.withoutFacilityNames}, which another schedule plans." type="p"
                                         condition="schedule.withoutFacilityNames"/>
+                                <!-- hemp: mr-boss:outline/SupplyPlan#eraaq -->
                                 <form-single name="PlanSchedule" transition="storeSchedule" map="scheduleDefaults">
                                     <field name="planScheduleId">
                                         <default-field>
@@ -496,6 +504,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box>
                             <box-header title="Suggestions"/>
                             <box-toolbar>
+                                <!-- hemp: mr-boss:outline/SupplyPlan#etggr -->
                                 <form-single name="SuggestionFilter" transition="." map="{plantId:plantId,
                                         planFacilityId:planFacilityId, methodEnumId:methodEnumId, exceptionsOnly:exceptionsOnly}">
                                     <field name="plantId">
@@ -543,6 +552,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         type="p" style="q-pa-md m-muted" condition="!suggestions.length"/>
                                 <section name="SuggestionList" condition="suggestions.length">
                                     <widgets>
+                                        <!-- hemp: mr-boss:outline/SupplyPlan#etggr -->
                                         <form-list name="PlanSuggestions" list="suggestions" skip-form="true"
                                                 paginate="false" select-columns="true">
                                             <row-selection id-field="planningSuggestionId"
@@ -550,6 +560,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                     condition="convertible.length">
                                                 <action>
                                                     <dialog button-text="Convert" title="Convert the selected suggestions"/>
+                                                    <!-- hemp: mr-boss:outline/SupplyPlan#exbrm -->
                                                     <form-single name="ConvertSuggestions" transition="convertSuggestions">
                                                         <field name="plantId" from="plantId">
                                                             <default-field title="">
@@ -712,6 +723,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box>
                                     <box-header title="Held for inspection"/>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/SupplyPlan#etggr -->
                                         <form-list name="PendingRelease" list="pendingRelease" skip-form="true"
                                                 paginate="false">
                                             <field name="productName">
@@ -767,6 +779,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             selected.prepareDays + ' days' : ''].filter(Boolean).join(' · ')}" type="p"/>
                                     </box-body>
                                     <box-body-nopad>
+                                        <!-- hemp: mr-boss:outline/SupplyPlan#esr48 -->
                                         <form-list name="DemandSupply" list="demandSupply" skip-form="true" paginate="false">
                                             <field name="kindText">
                                                 <default-field title="Source">

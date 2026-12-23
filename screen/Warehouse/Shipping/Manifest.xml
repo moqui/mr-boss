@@ -16,6 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     the packages a carrier takes from the facility on a day, shipped that day or packed with a label waiting for pickup
     (ironstone.warehouse.ShippingServices.get#Manifest), with signature lines. Printed as html-print; printing posts
     nothing. -->
+<!-- hemp: mr-boss:outline/PackageTracking -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Manifest" default-menu-include="false" server-static="qvt">
@@ -41,6 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <label text="Carrier manifest · ${manifest.facilityName} · ${manifest.day}" type="h5"/>
                 <label text="${manifest.carrierName} · ${manifest.packageCount} package${manifest.packageCount == 1 ? '' : 's'}"
                         type="p"/>
+                <!-- hemp: mr-boss:outline/PackageTracking#eq3l2 -->
                 <form-list name="ManifestLines" list="manifestRows" skip-form="true" paginate="false">
                     <field name="shipmentId">
                         <default-field title="Shipment">

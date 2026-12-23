@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Reviews" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>What buyers wrote about products. Nobody outside sees a review before it is approved, and only its
+        writer can change its words, after which it is to be approved again.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml"/>
+    <link type="code" file="template/CommerceParts.xml"/>
+    <section id="ssek6" title="Reviews">
+        <element id="e28d3" kind="table" label="Reviews">
+            <shows>each review with its product, rating, text and pictures, and whether the writer bought the
+                product</shows>
+            <link type="designs" ref="mr-mantle:story/RunStore#algsa"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#ReviewFind"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#Reviews"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#reviewImage:any"/>
+        </element>
+        <element id="epbl0" kind="form" label="Decide, Approve or delete">
+            <interaction>one, or several selected; a reason to delete</interaction>
+            <response>each is decided on its own; one that was changed since the page was opened is left out</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#algsa"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#SelectedDecision"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#moderate:any"/>
+        </element>
+        <element id="ew22i" kind="form" label="Reply, Withdraw reply">
+            <response>the answer stands below an approved review in the store's name</response>
+            <link type="designs" ref="mr-mantle:story/RunStore#algsa"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#reply:any"/>
+        </element>
+    </section>
+</screen-outline>

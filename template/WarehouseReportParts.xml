@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     - WarehouseInventoryValuation: the Warehouse context of Accounting's Shared/InventoryValuation (crosscut §3.25): the
       facility, organization, product and day to value (the screen shows Accounting's results after it, with financial
       read), and for a user without it the quantity reports instead. -->
+<!-- hemp: mr-boss:outline/StockValue mr-boss:outline/WarehouseReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition name="reportChoices" read-only="true">

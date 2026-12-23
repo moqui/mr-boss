@@ -18,6 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
     and the More menu (edit, cancel), its totals, and the tabs. Holds and Overview are the bill's own; the others are
     InvoiceDetail's tabs, which read any invoice the user may see (ReceivableServices.get#InvoiceContext). A bill the user
     may not see is "not available". -->
+<!-- hemp: mr-boss:outline/SupplierBill -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Bill"
@@ -26,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="recordId"/>
     <parameter name="invoiceId"/>
+    <!-- hemp: mr-boss:outline/SupplierBill#e057a -->
     <transition name="financeChangeStatus">
         <actions>
             <service-call name="mantle.account.InvoiceServices.change#InvoiceState" in-map="context" out-map="financeResult"/>
@@ -33,6 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierBill#e057a -->
     <transition name="financeSaveHeader">
         <actions>
             <service-call name="mantle.account.InvoiceServices.store#InvoiceDraft" in-map="context" out-map="financeResult"/>
@@ -40,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierBill#etjqx -->
     <transition name="requestApproval">
         <actions>
             <service-call name="mantle.account.InvoiceServices.request#PayableApproval" in-map="context"/>
@@ -48,6 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierBill#eshok mr-boss:outline/SupplierBill#et8pj -->
     <transition name="approveBill">
         <actions>
             <service-call name="mantle.account.InvoiceServices.approve#Payable" in-map="context" out-map="approved"/>
@@ -57,6 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- hemp: mr-boss:outline/SupplierBill#ey9ye -->
     <transition name="holdBill">
         <actions>
             <service-call name="mantle.account.InvoiceServices.hold#Invoice" in-map="context"/>
@@ -227,6 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     type="default"
                                     icon="sym_o_pan_tool"
                                     condition="billActions.canHold">
+                                <!-- hemp: mr-boss:outline/SupplierBill#ey9ye -->
                                 <form-single name="BillHoldForm" transition="holdBill">
                                     <field name="organizationPartyId" from="organizationPartyId">
                                         <default-field title="">
@@ -294,6 +301,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <label text="Use this when a budget control stops the approval. The reason is kept with the
                                             bill's budget commitment."
                                             type="p"/>
+                                    <!-- hemp: mr-boss:outline/SupplierBill#eshok -->
                                     <form-single name="BillOverBudgetForm" transition="approveBill" map="statusParameters">
                                         <field name="organizationPartyId">
                                             <default-field>
@@ -329,6 +337,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Edit bill ${invoiceId}"
                                         width="720"
                                         condition="bill.canEdit">
+                                    <!-- hemp: mr-boss:outline/SupplierBill#e057a -->
                                     <form-single name="BillHeader" transition="financeSaveHeader" map="invoiceHeaderValue">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field title="">
@@ -404,6 +413,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         title="Cancel bill ${invoiceId}"
                                         condition="bill.canCancel"
                                         type="danger">
+                                    <!-- hemp: mr-boss:outline/SupplierBill#e057a -->
                                     <form-single name="BillCancelForm" transition="financeChangeStatus">
                                         <field name="organizationPartyId" from="organizationPartyId">
                                             <default-field>

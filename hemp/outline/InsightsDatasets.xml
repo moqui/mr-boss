@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<screen-outline title="Report builder" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Exploring is open to every reader. Datasets are for authors and for whoever looks after them, and
+        only the latter change one.</description>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/ReportBuilder.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/ReportBuilder/Datasets.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/ReportBuilder/DatasetDetail.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/ReportBuilder/DatasetFields.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Insights/ReportBuilder/DatasetView.xml"/>
+    <section id="sjq65" title="Report builder">
+        <element id="e0jg7" kind="link" label="Explore, Compare">
+            <link type="designs" ref="tools:story/AnalyseFigures#aqvjl"/>
+            <link type="designs" ref="tools:story/AnalyseFigures#a6n7g"/>
+            <link type="target" ref="tools:outline/ExploreAndAnalyse"/>
+        </element>
+        <element id="e4647" kind="table" label="Datasets">
+            <shows>the business datasets of the apps, such as orders, stock or leave; those that wait for a review
+                only for who looks after them</shows>
+            <link type="designs" ref="tools:story/GovernDatasets#acfvp"/>
+            <link type="designs" ref="tools:story/GovernDatasets#aaxxy"/>
+            <link type="target" ref="tools:outline/Datasets"/>
+        </element>
+        <element id="esqs4" kind="link" label="Rows">
+            <response>only the rows of organizations the user may read, also in the file they take out, and that is
+                on record</response>
+            <link type="designs" ref="tools:story/GovernDatasets#a7u8q"/>
+            <link type="target" ref="tools:outline/Datasets"/>
+        </element>
+        <element id="eaf21" kind="link" label="Dataset, Fields">
+            <response>a dataset can be used once it is admitted; a field in use cannot be removed</response>
+            <link type="designs" ref="tools:story/GovernDatasets#aihnq"/>
+            <link type="designs" ref="tools:story/GovernDatasets#azu4w"/>
+            <link type="designs" ref="tools:story/GovernDatasets#azdnn"/>
+            <link type="designs" ref="tools:story/GovernDatasets#agygx"/>
+            <link type="target" ref="tools:outline/Datasets"/>
+        </element>
+    </section>
+</screen-outline>

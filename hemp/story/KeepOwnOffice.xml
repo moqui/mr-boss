@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<process-story title="Employee keeps their own notes, pages and passwords in order"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
+    <description>Tasks, meetings and contacts are told in Mantle's stories Plan work and Manage parties, mail and
+        calls in those of basic-comms.</description>
+    <activity id="a3v29" actors="mr-mantle:Employee">
+        <action>writes down what only they need</action>
+    </activity>
+    <activity id="aoodd" actors="mr-mantle:Employee">
+        <condition>If others need a note too</condition>
+        <action>makes it a page they can read</action>
+    </activity>
+    <activity id="aqu0h" actors="mr-mantle:Employee">
+        <condition>If a subject has many pages</condition>
+        <action>starts a space for it, and decides who reads and writes there</action>
+    </activity>
+    <activity id="arwlh" actors="mr-mantle:Employee">
+        <condition>If a note, a page or a meeting is about a record</condition>
+        <action>links it to the record</action>
+    </activity>
+    <activity id="a8ul3" actors="mr-mantle:Employee">
+        <condition>If a file is a recording</condition>
+        <action>has it written down, and keeps the text</action>
+    </activity>
+    <activity id="akp2m" actors="mr-mantle:Employee">
+        <condition>If several people deal with the same matters</condition>
+        <action>sets up a mailbox for internal messages that others can join</action>
+    </activity>
+    <break/>
+    <activity id="aioe8" actors="mr-mantle:Employee">
+        <condition>If a site asks for a one-time code</condition>
+        <action>reads it from their vault</action>
+    </activity>
+    <activity id="a8vr6" actors="mr-mantle:Employee">
+        <condition>If they kept passwords in another program</condition>
+        <action>brings them into a vault</action>
+    </activity>
+    <activity id="aihw5" actors="mr-mantle:Employee">
+        <action>chooses how calendar, mail and keyboard work for them</action>
+    </activity>
+    <activity id="a4apu" actors="mr-mantle:Employee">
+        <action>reviews the links others still hold to records, and ends one that is no longer needed</action>
+    </activity>
+</process-story>

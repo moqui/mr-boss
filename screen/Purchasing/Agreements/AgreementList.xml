@@ -19,6 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
     (PURCHASE_ORDER_EDIT) blanket agreement or sourcing template through mantle.party.AgreementServices.store#PurchaseAgreement,
     started from a template when one is chosen (its items, prices and terms; never its releases). It opens the new agreement in
     AgreementDetail. -->
+<!-- hemp: mr-boss:outline/PurchasingAgreement -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Agreements" default-menu-index="1">
     <parameter name="view"/>
@@ -29,6 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
+    <!-- hemp: mr-boss:outline/PurchasingAgreement#edkj0 -->
     <transition name="newAgreement">
         <actions>
             <if condition="!purchasing.capabilities.buy">
@@ -84,6 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
             <container style="col-auto row items-center q-gutter-xs">
                 <container-dialog id="NewAgreementDialog" button-text="New agreement" type="primary" icon="sym_o_handshake"
                         title="New supplier agreement" width="720" condition="can.buy">
+                    <!-- hemp: mr-boss:outline/PurchasingAgreement#edkj0 -->
                     <form-single name="NewAgreement" transition="newAgreement" map="newAgreementValues">
                         <field name="organizationPartyId">
                             <default-field title="Buying organization">
@@ -180,6 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
         </container>
         <container-box>
             <box-body-nopad>
+                <!-- hemp: mr-boss:outline/PurchasingAgreement#eba7c -->
                 <form-list name="AgreementList" list="agreementRows" skip-form="true" paginate="true" header-dialog="true"
                         saved-finds="true" select-columns="true" show-csv-button="true">
                     <field name="agreementId">
