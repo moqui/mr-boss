@@ -339,7 +339,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="workItemSearch" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.projects.ProjectRequestServices.search#WorkItemOptions" in-map="{term:term, rootWorkEffortId:(rootWorkEffortId || null)}" out-map="found"/>
+            <service-call name="ironstone.projects.WorkItemServices.search#WorkItemOptions" in-map="{term:term, rootWorkEffortId:(rootWorkEffortId || null)}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
         </actions>
         <default-response type="none"/>

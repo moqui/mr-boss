@@ -13,8 +13,9 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- PaymentDetail's Gateway tab: the payment's gateway, each answer it gave, and Check with the gateway, which settles a
-    pending answer (mantle.account.PaymentServices.lookup#PaymentGatewayDetails). The gateway actions are in the payment
-    header. It reads the payment when the client loads the tab alone. -->
+    pending answer (mantle.account.PaymentServices.lookup#PaymentGatewayDetails). Where the gateway has no lookup, or a day after the
+    send still cannot tell, Record the outcome settles the operation (record#PaymentGatewayOutcome). The gateway actions are in the
+    payment header. It reads the payment when the client loads the tab alone. -->
 <!-- hemp: mr-boss:outline/PaymentRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -30,6 +31,12 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{organizationPartyId:organizationPartyId, paymentId:paymentId}"
                     out-map="lookupResult"/>
         </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/PaymentRecord#eq0ya -->
+    <transition name="recordGatewayOutcome" method="post">
+        <service-call name="mantle.account.PaymentServices.record#PaymentGatewayOutcome"/>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
@@ -56,6 +63,49 @@ along with this software (see the LICENSE.md file). If not, see
                                 icon="sym_o_sync"
                                 condition="financePayment.canGatewayLookup"
                                 parameter-map="{organizationPartyId:organizationPartyId, paymentId:paymentId}"/>
+                        <container-dialog id="PaymentGatewayOutcome"
+                                button-text="Record the outcome"
+                                title="Record what the gateway did"
+                                width="560"
+                                type="default"
+                                condition="financePayment.canRecordGatewayOutcome">
+                            <label text="Look the operation up in the gateway's own pages first. The payment changes as if the gateway had answered."
+                                    type="p"/>
+                            <!-- hemp: mr-boss:outline/PaymentRecord#eq0ya -->
+                            <form-single name="RecordGatewayOutcome" transition="recordGatewayOutcome" map="financePayment.outcomeValue">
+                                <field name="organizationPartyId"><default-field><hidden/></default-field></field>
+                                <field name="paymentId"><default-field><hidden/></default-field></field>
+                                <field name="sentDate"><default-field><hidden/></default-field></field>
+                                <field name="outcome">
+                                    <default-field title="The gateway">
+                                        <radio>
+                                            <option key="done" text="Approved it"/>
+                                            <option key="notDone" text="Did not approve it"/>
+                                        </radio>
+                                    </default-field>
+                                </field>
+                                <field name="referenceNum">
+                                    <default-field title="Gateway reference" tooltip="Needed for an authorization the gateway approved">
+                                        <text-line/>
+                                    </default-field>
+                                </field>
+                                <field name="approvalCode">
+                                    <default-field title="Approval code">
+                                        <text-line/>
+                                    </default-field>
+                                </field>
+                                <field name="reason">
+                                    <default-field title="Reason" tooltip="How you know, kept in the payment's gateway history">
+                                        <text-area rows="2" maxlength="200"/>
+                                    </default-field>
+                                </field>
+                                <field name="submit">
+                                    <default-field title="">
+                                        <submit text="Record the outcome"/>
+                                    </default-field>
+                                </field>
+                            </form-single>
+                        </container-dialog>
                         <link url="${sharedLinks['Payments/GatewayTransactions']}"
                                 text="Gateway transactions"
                                 link-type="anchor"
@@ -71,6 +121,23 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label text="${gatewayReason.message}" type="p" style="m-muted"/>
                             </widgets>
                         </section-iterate>
+                        <section name="GatewayOpenOperation" condition="financePayment.openOperation">
+                            <widgets>
+                                <form-single name="OpenGatewayOperation" map="financePayment.openOperation">
+                                    <field name="paymentOperationEnumId">
+                                        <default-field title="Sent, not answered">
+                                            <display-entity entity-name="moqui.basic.Enumeration"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="amount">
+                                        <default-field title="Amount">
+                                            <display currency-unit-field="currencyUomId"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="sentDateText"><default-field title="Time"><display/></default-field></field>
+                                </form-single>
+                            </widgets>
+                        </section>
                         <section name="GatewayAnswers" condition="financePayment.canReadGateway">
                             <widgets>
                                 <!-- hemp: mr-boss:outline/PaymentRecord#eq0ya -->
