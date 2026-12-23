@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="partyId"/>
     <parameter name="rootWorkEffortId"/>
 
-    <transition name="personDetail"><default-response url="../../Resources/PersonDetail"/></transition>
+    <transition name="personDetail" method="get"><default-response url="../../Resources/PersonDetail"/></transition>
 
     <actions><script><![CDATA[
         const L = (text) => ec.l10n.localize(text)

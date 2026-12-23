@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="previewCurrencyUomId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- hemp: mr-boss:outline/PurchaseApprovals#e8vr0 -->
-    <transition name="storePolicy">
+    <transition name="storePolicy" method="post">
         <actions>
             <service-call name="mantle.order.PurchaseServices.store#PurchaseApprovalPolicy"
                     in-map="{approvalPolicyId:approvalPolicyId || null, organizationPartyId:organizationPartyId || null,
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PurchaseApprovals#e8vr0 -->
-    <transition name="endPolicy">
+    <transition name="endPolicy" method="post">
         <actions>
             <service-call name="mantle.order.PurchaseServices.store#PurchaseApprovalPolicy"
                     in-map="{approvalPolicyId:approvalPolicyId, endPolicy:'Y', thruDate:endDate || null,

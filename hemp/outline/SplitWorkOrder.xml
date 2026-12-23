@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>split or backorder, the quantity, the due day and the place</interaction>
             <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#Allocation"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#toStep:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#toStep:post"/>
         </element>
         <element id="ejkc0" kind="table" label="What moves">
             <shows>for each line, operation and customer order what goes over and what stays</shows>
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MakeProducts#ascaq"/>
             <link type="designs" ref="mr-mantle:story/MakeProducts#adu0s"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#ConfirmSplit"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#confirmSplit:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/SplitWorkOrder.xml#confirmSplit:post"/>
         </element>
     </section>
 </screen-outline>

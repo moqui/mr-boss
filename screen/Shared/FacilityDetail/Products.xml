@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="facilityChoices" location="component://mr-boss/template/WarehouseFacilityParts.xml"/>
     <!-- hemp: mr-boss:outline/FacilitySetup#e31x9 -->
-    <transition name="storeProductPolicy">
+    <transition name="storeProductPolicy" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'policyPlan'}"/>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/FacilitySetup#ezjye -->
-    <transition name="storeLocationPolicy">
+    <transition name="storeLocationPolicy" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'policyPlan'}"/>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/FacilitySetup#ezjye -->
-    <transition name="removeLocationPolicy">
+    <transition name="removeLocationPolicy" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:facilityId, capability:'policyPlan'}"/>

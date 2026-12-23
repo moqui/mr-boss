@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="priceUomId"/>
     <parameter name="operationKey"/>
     <!-- hemp: mr-boss:outline/BulkPrices#ehd9m -->
-    <transition name="preview">
+    <transition name="preview" method="post">
         <actions>
             <service-call name="mantle.product.PriceServices.preview#PriceChanges" in-map="context" out-map="answer"/>
             <set field="operationKey" from="answer.operationKey"/>
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     
 
     <!-- hemp: mr-boss:outline/BulkPrices#e4ph8 -->
-    <transition name="apply">
+    <transition name="apply" method="post">
         <actions>
             <if condition="!(Array.isArray(confirm) ? confirm.includes('Y') : confirm === 'Y')">
                 <message error="true">Confirm the reviewed price changes before applying.</message>

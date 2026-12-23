@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MaintenanceParts.xml"/>
     <!-- another piece of equipment added to the labels -->
     <!-- hemp: mr-boss:outline/EquipmentRegister#ewiw8 -->
-    <transition name="addTag">
+    <transition name="addTag" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'asset', recordId:addAssetId}"/>

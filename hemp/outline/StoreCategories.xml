@@ -34,14 +34,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageProducts#aontv"/>
             <link type="designs" ref="story/TendStores#apwqj"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategories.xml#move:post"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#moveCategory:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#moveCategory:post"/>
         </element>
         <element id="euy8i" kind="form" label="Give a category a store role">
             <interaction>the category the store's menu starts from, or one for another use, from a date</interaction>
             <link type="designs" ref="mr-mantle:story/RunStore#amso3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#StoreRoots"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#AddStoreRoleForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#storeRole:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#storeRole:post"/>
         </element>
         <element id="edpxl" kind="table" label="Products">
             <interaction>products added, put in another order, or taken out</interaction>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/TendStores#apwqj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#CategoryProducts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#AddMembersForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#storeMembers:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/StoreCategoriesTui.xml#storeMembers:post"/>
         </element>
     </section>
 </screen-outline>

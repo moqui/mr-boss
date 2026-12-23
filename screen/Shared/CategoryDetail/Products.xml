@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/CategoryRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Products" default-menu-index="3">
     <!-- hemp: mr-boss:outline/CategoryRecord#etnzc -->
-    <transition name="storeProductsRows">
+    <transition name="storeProductsRows" method="post">
         <actions>
             <!-- under Commerce these change through Store categories (StoreMerchandisingServices: the shared-store check, the
                 site generation; impl-commerce F65) -->

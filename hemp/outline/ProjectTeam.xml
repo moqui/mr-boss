@@ -25,9 +25,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#AddMember"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#TeamGroups"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#AddTeam"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#addMember:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#endMember:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#peopleSearch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#addMember:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#endMember:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#peopleSearch:get"/>
         </element>
         <element id="evmqd" kind="table" label="Client contacts">
             <shows>the people of the customer with their role and whether they can sign in</shows>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/FollowProjects#a4qsd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#ClientContacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#AddClientContact"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#partySearch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#partySearch:get"/>
         </element>
         <element id="em0tb" kind="table" label="Allocations">
             <interaction>a person, or only a role still to be filled, with days and hours a week</interaction>
@@ -44,9 +44,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#a514g"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#ProjectAllocations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#RequestAllocation"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#requestAllocation:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#decideAllocation:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#allocationPeople:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#requestAllocation:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#decideAllocation:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Team.xml#allocationPeople:get"/>
         </element>
         <element id="eazr4" kind="link" label="Team planner">
             <link type="designs" ref="story/FollowProjects#av9o1"/>

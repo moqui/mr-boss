@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/EntryTemplates#efgw8 mr-boss:outline/EntryTemplates#ey9n0 -->
-    <transition name="saveTemplate">
+    <transition name="saveTemplate" method="post">
         <actions>
             <service-call name="mantle.ledger.JournalServices.store#Template" in-map="context" out-map="result"/>
             <set field="acctgTransTemplateId" from="result.acctgTransTemplateId"/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EntryTemplates#eqcv5 -->
-    <transition name="fromTemplate">
+    <transition name="fromTemplate" method="post">
         <actions>
             <!-- the amount form-list posts parameterName_N and parameterValue_N for each amount parameter -->
             <set field="rowKeys" from="Object.keys(ec.web.parameters).filter(key =&gt; /^parameterName_\d+$/.test(key))"/>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EntryTemplates#e5mw0 -->
-    <transition name="line">
+    <transition name="line" method="post">
         <actions>
             <service-call name="mantle.ledger.JournalServices.store#TemplateLine" in-map="context" out-map="result"/>
         </actions>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EntryTemplates#ey9n0 -->
-    <transition name="publish">
+    <transition name="publish" method="post">
         <actions>
             <service-call name="mantle.ledger.JournalServices.publish#Template" in-map="context" out-map="result"/>
         </actions>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/EntryTemplates#e5mw0 -->
-    <transition name="removeTemplateLine">
+    <transition name="removeTemplateLine" method="post">
         <actions>
             <service-call name="mantle.ledger.JournalServices.delete#TemplateLine" in-map="context" out-map="result"/>
         </actions>

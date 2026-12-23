@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     (template/SalesQuotes.xml). A screen includes each transition it uses by name. -->
 <!-- hemp: mr-boss:outline/QuoteTemplates -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="createQuoteTemplate">
+    <transition name="createQuoteTemplate" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.store#QuoteTemplate" out-map="created"
                     in-map="{organizationPartyId:(organizationPartyId || null), orderName:(orderName || null),
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="salesStoreTemplate">
+    <transition name="salesStoreTemplate" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.store#QuoteTemplate"
                     in-map="{orderId:orderId, orderRevision:orderRevision, orderName:(orderName ?? ''),
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesSucceedTemplate">
+    <transition name="salesSucceedTemplate" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.store#QuoteTemplate" out-map="started"
                     in-map="{predecessorOrderId:orderId}"/>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesPublishTemplate">
+    <transition name="salesPublishTemplate" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.publish#QuoteTemplate" out-map="published"
                     in-map="{orderId:orderId, orderRevision:orderRevision, fromDate:(fromDate || null), thruDate:(thruDate || null)}"/>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesEndTemplate">
+    <transition name="salesEndTemplate" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.end#QuoteTemplate"
                     in-map="{orderId:orderId, orderRevision:orderRevision, thruDate:(thruDate || null)}"/>

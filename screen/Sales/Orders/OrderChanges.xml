@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <!-- NewChange: the chosen order's proposal form on OrderChangeDetail (a transition with an action, so the form posts) -->
     <!-- hemp: mr-boss:outline/SalesOrderChanges#eygdo -->
-    <transition name="newChange">
+    <transition name="newChange" method="post">
         <actions>
             <service-call name="ironstone.sales.ContextServices.check#Record" in-map="{appRoot:appRoot, recordType:'order', recordId:orderId}"/>
         </actions>

@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PostToLedger#aobnm"/>
             <link type="target" ref="outline/LedgerEntry"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/QuickCreate/NewEntry.xml#CreateDraft"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/QuickCreate/NewEntry.xml#create:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/QuickCreate/NewEntry.xml#create:post"/>
         </element>
     </section>
 </screen-outline>

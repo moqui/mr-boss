@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/PeriodRuns#en4aw -->
-    <transition name="previewRun">
+    <transition name="previewRun" method="post">
         <actions>
             <service-call name="mantle.ledger.PeriodRunServices.preview#Run" out-map="previewed"
                     in-map="{runKindEnumId:runKindEnumId, organizationPartyId:organizationPartyId, timePeriodId:timePeriodId,
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PeriodRuns#ei5fo -->
-    <transition name="postRun">
+    <transition name="postRun" method="post">
         <actions>
             <service-call name="mantle.ledger.PeriodRunServices.post#Run"
                     in-map="{periodRunId:periodRunId, calculationVersion:calculationVersion, operationKey:operationKey}"/>

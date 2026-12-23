@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="selectedFeatureSetsJson"/>
     <parameter name="operationKey"/>
     <!-- hemp: mr-boss:outline/VariantBuilder#eh3qg -->
-    <transition name="generate">
+    <transition name="generate" method="post">
         <actions>
             <script>operationKey=ec.user.randomString(32)</script>
             <script>if(selectedKeys) selectedFeatureSetsJson=JSON.stringify(String(selectedKeys).split(',').map(k=&gt;JSON.parse(decodeURIComponent(k))))</script>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/VariantBuilder#e8s9v -->
-    <transition name="queue">
+    <transition name="queue" method="post">
         <actions>
             <script>if(selectedKeys) selectedFeatureSetsJson=JSON.stringify(String(selectedKeys).split(',').map(k=&gt;JSON.parse(decodeURIComponent(k))))</script>
             <service-call name="ironstone.products.VariantServices.start#VariantBatch" in-map="context" out-map="answer"/>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/VariantBuilder#e8s9v -->
-    <transition name="run">
+    <transition name="run" method="post">
         <actions>
             <script>if(selectedKeys) selectedFeatureSetsJson=JSON.stringify(String(selectedKeys).split(',').map(k=&gt;JSON.parse(decodeURIComponent(k))))</script>
             <service-call name="ironstone.products.VariantServices.run#VariantBatch" in-map="context" out-map="answer"/>

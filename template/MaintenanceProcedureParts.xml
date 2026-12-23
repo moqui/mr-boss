@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ProcedureApproval mr-boss:outline/ProcedureList mr-boss:outline/ProcedureRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="storeProcedure">
+    <transition name="storeProcedure" method="post">
         <actions>
             <if condition="workEffortId">
                 <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="storeStep">
+    <transition name="storeStep" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'procedure', recordId:rootWorkEffortId}"/>
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></error-response>
     </transition>
-    <transition name="moveStep">
+    <transition name="moveStep" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'procedure', recordId:rootWorkEffortId}"/>
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></error-response>
     </transition>
-    <transition name="storeRequirement">
+    <transition name="storeRequirement" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'procedure', recordId:rootWorkEffortId}"/>
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></error-response>
     </transition>
-    <transition name="storeInstruction">
+    <transition name="storeInstruction" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'procedure', recordId:rootWorkEffortId}"/>
@@ -104,7 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId" from="rootWorkEffortId"/></error-response>
     </transition>
-    <transition name="requestApproval">
+    <transition name="requestApproval" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'procedure', recordId:workEffortId}"/>
@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
-    <transition name="approveProcedure">
+    <transition name="approveProcedure" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'procedure', recordId:workEffortId}"/>
@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
-    <transition name="refuseProcedure">
+    <transition name="refuseProcedure" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'procedure', recordId:workEffortId}"/>
@@ -136,7 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
-    <transition name="retireProcedure">
+    <transition name="retireProcedure" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'procedure', recordId:workEffortId}"/>

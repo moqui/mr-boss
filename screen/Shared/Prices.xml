@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/ProductPrices#epi6m -->
-    <transition name="store">
+    <transition name="store" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#ProductPrice" in-map="context" out-map="answer"/>
         </actions>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductPrices#esfo4 -->
-    <transition name="replace">
+    <transition name="replace" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.replace#ProductPrice" in-map="context" out-map="answer"/>
         </actions>
@@ -56,7 +56,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductPrices#esfo4 -->
-    <transition name="expire">
+    <transition name="expire" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.expire#ProductPrice" in-map="context" out-map="answer"/>
         </actions>
@@ -66,11 +66,11 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductPrices#emhl2 -->
-    <transition name="history">
+    <transition name="history" method="get">
         <default-response url="${sharedLinks['Prices/PriceHistory']}"/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductPrices#e5lku -->
-    <transition name="bulk">
+    <transition name="bulk" method="get">
         <default-response url="${sharedLinks['Products/BulkPrice']}"/>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CatalogChoiceTransitions.xml"/>

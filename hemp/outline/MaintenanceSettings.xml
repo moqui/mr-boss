@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#PolicyOrganization"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#MaintenanceSettings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#storePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Settings/WorkPolicy.xml#storePolicy:post"/>
             <field id="fmp7s" label="Approve planned work up to (hours)">
                 <link type="maps" artifact="field:mantle.work.maintenance.MaintenancePolicy.approvalThresholdHours"/>
             </field>

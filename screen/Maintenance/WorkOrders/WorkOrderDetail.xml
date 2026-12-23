@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="lifecycleAction" location="component://mr-boss/template/MaintenanceWorkOrderParts.xml"/>
     <!-- P19: the planned window as a calendar file, and a video call about the work order (Mantle checks the work and the authority) -->
     <!-- hemp: mr-boss:outline/MaintenanceOrder#eqgcf -->
-    <transition name="calendarFile" read-only="true">
+    <transition name="calendarFile" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/MaintenanceOrder#eu605 -->
-    <transition name="videoAttendees" read-only="true">
+    <transition name="videoAttendees" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.CalendarServices.search#Attendees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found?.optionList || [])</script>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/MaintenanceOrder#eu605 -->
-    <transition name="addVideoCall">
+    <transition name="addVideoCall" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'workOrder', recordId:workEffortId}"/>

@@ -26,33 +26,33 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
             <link type="target" ref="outline/RepositoryRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Repositories.xml#RepositoryList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Repositories.xml#repositoryDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Repositories.xml#repositoryDetail:get"/>
         </element>
         <element id="evh5s" kind="form" label="New repository">
             <interaction>for a project, empty or copied from elsewhere</interaction>
             <response>by who manages the project; without a project only by an administrator</response>
             <link type="designs" ref="framework:story/GitHosting#axwo1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Repositories.xml#NewRepository"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Repositories.xml#createRepository:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Repositories.xml#createRepository:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#ProjectNewRepository"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#createRepository:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#createRepository:post"/>
         </element>
         <element id="e5ggd" kind="form" label="Link repository">
             <response>by who manages the project and maintains the repository; the project's members can then clone
                 it and push to it, and its leads maintain it</response>
             <link type="designs" ref="framework:story/GitHosting#axwo1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Repositories.xml#LinkRepository"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Repositories.xml#linkRepository:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Repositories.xml#linkRepository:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#ProjectLinkRepository"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#linkRepository:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#unlinkRepository:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#linkRepository:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#unlinkRepository:post"/>
         </element>
         <element id="eyu1c" kind="form" label="Mirror">
             <response>only an administrator; a repository kept elsewhere is copied here again and again, to read
                 only</response>
             <link type="designs" ref="framework:story/GitHosting#axwo1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Repositories.xml#MirrorRepository"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Repositories.xml#createMirror:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Repositories.xml#createMirror:post"/>
         </element>
         <element id="e4duo" kind="table" label="Repositories, Recent commits, Open merge requests, Tags">
             <shows>its repositories, last commits, open merge requests and tags; a customer sees them only if they
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#RecentCommits"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#OpenMergeRequests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#ProjectTags"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#unlinkTag:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Code.xml#unlinkTag:post"/>
         </element>
     </section>
 </screen-outline>

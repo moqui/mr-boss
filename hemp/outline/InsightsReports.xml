@@ -32,8 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/ReadReports#a1vin"/>
             <link type="designs" ref="story/ReadReports#a31a4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Insights/Reports.xml#ReportContext"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Reports.xml#openReport:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Reports.xml#periodChoices:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Reports.xml#openReport:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Insights/Reports.xml#periodChoices:get"/>
         </element>
         <element id="exhpr" kind="button" label="Pin, Unpin">
             <link type="designs" ref="story/BuildInsights#azuav"/>

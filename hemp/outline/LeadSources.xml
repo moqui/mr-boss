@@ -23,14 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#Sources"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#NewSource"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#EditSource"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/LeadSources.xml#storeSource:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/LeadSources.xml#storeSource:post"/>
         </element>
         <element id="e9nni" kind="table" label="Tracked links">
             <interaction>which source a lead has that came by a link with these marks</interaction>
             <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#UtmSourceMap"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#NewMapping"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/LeadSources.xml#storeMapping:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/LeadSources.xml#storeMapping:post"/>
         </element>
         <element id="eakmw" kind="table" label="Mail intake">
             <interaction>an address for a team, and the source of what comes to it</interaction>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/WinCustomers#ax03g"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#TeamIntakes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/LeadSources.xml#TeamIntake"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/LeadSources.xml#storeTeamIntake:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/LeadSources.xml#storeTeamIntake:post"/>
         </element>
     </section>
 </screen-outline>

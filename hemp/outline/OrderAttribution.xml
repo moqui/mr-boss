@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>only by the administrator of Marketing; the earlier decision stays on record</response>
             <link type="designs" ref="mr-mantle:story/RunCampaigns#ax6i8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Reports/Attribution.xml#CorrectAttributionForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Reports/Attribution.xml#correctAttribution:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Reports/Attribution.xml#correctAttribution:post"/>
         </element>
     </section>
 </screen-outline>

@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a draft cycle added or changed, or a started one closed: Mantle checks the editor, the template, the dates and the reviews -->
     <!-- hemp: mr-boss:outline/ReviewCycles#e7yyo mr-boss:outline/ReviewCycles#ewwj7 -->
-    <transition name="storeCycle">
+    <transition name="storeCycle" method="post">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#Cycle" out-map="stored"
                     in-map="{reviewCycleId:(reviewCycleId || null), organizationPartyId:(organizationPartyId || null), departmentPartyId:(departmentPartyId ?? null),
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the cycle's reviews started, one per person; the people left out are named -->
     <!-- hemp: mr-boss:outline/ReviewCycles#edusy -->
-    <transition name="startCycle">
+    <transition name="startCycle" method="post">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.start#Cycle" out-map="started"
                     in-map="{reviewCycleId:reviewCycleId, expectedRevision:(expectedRevision || null)}"/>
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a template added, changed or ended by a development editor of its employer -->
     <!-- hemp: mr-boss:outline/ReviewCycles#eu262 -->
-    <transition name="storeTemplate">
+    <transition name="storeTemplate" method="post">
         <actions>
             <service-call name="mantle.humanres.ReviewServices.store#ReviewTemplate"
                     in-map="{reviewTemplateId:(reviewTemplateId || null), organizationPartyId:(organizationPartyId || null), templateName:(templateName ?? null),

@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/SupplierRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="submitSupplier">
+    <transition name="submitSupplier" method="post">
         <actions>
             <script>if (appRoot !== 'Purchasing') throw new Error('Supplier approval actions require the Purchasing context')</script>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="decideSupplier">
+    <transition name="decideSupplier" method="post">
         <actions>
             <script>if (appRoot !== 'Purchasing') throw new Error('Supplier approval actions require the Purchasing context')</script>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="suspendSupplier">
+    <transition name="suspendSupplier" method="post">
         <actions>
             <script>if (appRoot !== 'Purchasing') throw new Error('Supplier approval actions require the Purchasing context')</script>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"

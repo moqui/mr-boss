@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
             <link type="designs" ref="story/KeepCatalog#a0lra"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/BulkPrice.xml#BulkPriceSetup"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/BulkPrice.xml#preview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/BulkPrice.xml#preview:post"/>
         </element>
         <element id="e4jmg" kind="table" label="Reviewed prices">
             <shows>each price before and after, and those that cannot be changed with the reason</shows>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PriceProducts#auy1w"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/BulkPrice.xml#ApplyPriceChanges"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Products/BulkPrice.xml#PriceChangeResults"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/BulkPrice.xml#apply:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Products/BulkPrice.xml#apply:post"/>
         </element>
     </section>
 </screen-outline>

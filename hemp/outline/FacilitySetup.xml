@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpFacilities#a6v0t"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#LocationTypes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#EditLocationType"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#storeLocationType:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#storeLocationType:post"/>
         </element>
         <element id="egd9i" kind="table" label="Locations">
             <shows>each location with its type, place, what it holds and what is used of that, and its place in the
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#Locations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#NewLocation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#EditLocation"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#storeLocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#storeLocation:post"/>
             <field id="fafss" label="Pick sequence">
                 <link type="maps" artifact="field:mantle.facility.FacilityLocation.sequenceNum"/>
             </field>
@@ -50,8 +50,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpFacilities#ab063"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#CloseLocation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#ReopenLocation"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#closeLocation:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#reopenLocation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#closeLocation:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Locations.xml#reopenLocation:post"/>
         </element>
     </section>
     <section id="skiso" title="Products">
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#ProductPolicies"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#NewProductPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#EditProductPolicy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#storeProductPolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#storeProductPolicy:post"/>
         </element>
         <element id="ezjye" kind="table" label="Location policies">
             <interaction>a product given a location, with the least to keep there and how much to bring at a
@@ -73,8 +73,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#NewLocationPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#EditLocationPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#RemoveLocationPolicy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#storeLocationPolicy:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#removeLocationPolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#storeLocationPolicy:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/Products.xml#removeLocationPolicy:post"/>
         </element>
     </section>
     <section id="swnxq" title="How it works">
@@ -108,7 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/BoxTypes.xml#FacilityBoxTypeList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/BoxTypes.xml#AddFacilityBoxType"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/BoxTypes.xml#RemoveFacilityBoxType"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/BoxTypes.xml#storeFacilityBoxType:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/BoxTypes.xml#storeFacilityBoxType:post"/>
         </element>
     </section>
 </screen-outline>

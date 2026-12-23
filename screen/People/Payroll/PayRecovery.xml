@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Overpayment recovery" default-menu-index="9">
     <parameter name="organizationPartyId"/>
     <!-- hemp: mr-boss:outline/PayGroups#ebzjc -->
-    <transition name="storeSettings">
+    <transition name="storeSettings" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#RecoverySettings"
                     in-map="{organizationPartyId:organizationPartyId, expectedRevision:(expectedRevision || null),

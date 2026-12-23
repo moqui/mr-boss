@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- one change of the document in the chosen scope, saved whole with the hash the editor read (expectedHash) -->
     <!-- hemp: mr-boss:outline/AdminConstitution#e23ue -->
-    <transition name="applyEdit">
+    <transition name="applyEdit" method="post">
         <actions>
             <set field="global" from="scope == 'global'"/>
             <if condition="global"><then>
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an own copy of the document the scope uses now: the instance's of the shipped one, an organization's of the instance's -->
     <!-- hemp: mr-boss:outline/AdminConstitution#e4jqk -->
-    <transition name="customize">
+    <transition name="customize" method="post">
         <actions>
             <if condition="scope == 'global'"><then>
                 <if condition="!admin?.capabilities?.settingsManage">
@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/AdminConstitution#e4jqk -->
-    <transition name="reset">
+    <transition name="reset" method="post">
         <actions>
             <if condition="scope == 'global'"><then>
                 <if condition="!admin?.capabilities?.settingsManage">

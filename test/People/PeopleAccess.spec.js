@@ -855,7 +855,7 @@ feature(
                     firstName: "Not",
                     lastName: "Added",
                     phone: "555 0103"
-                })
+                }, "post")
             )
             if (!transition.refused) problems.push(`the employee posts to Employee360 under People: ${transition.status}`)
             for (const service of ["get#Team", "get#Employee360", "get#Home"]) {

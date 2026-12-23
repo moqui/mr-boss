@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="includeEnded"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <!-- hemp: mr-boss:outline/PipelineSettings#e4nez -->
-    <transition name="storePipeline">
+    <transition name="storePipeline" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#Pipeline" out-map="stored"
                     in-map="{salesPipelineId:(salesPipelineId || null), organizationPartyId:(organizationPartyId || null),
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="organizationPartyId"/><parameter name="salesPipelineId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/PipelineSettings#e2k93 -->
-    <transition name="storeStage">
+    <transition name="storeStage" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#Stage" out-map="stored"
                     in-map="{opportunityStageId:(opportunityStageId || null), salesPipelineId:(salesPipelineId || null),

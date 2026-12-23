@@ -23,10 +23,10 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Branches" default-menu-index="3" menu-image="sym_o_call_split" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/RepositoryRecord#em803 -->
-    <transition name="compare"><default-response url="../../Compare"/></transition>
-    <transition name="commitDetail"><default-response url="../../CommitDetail"/></transition>
+    <transition name="compare" method="get"><default-response url="../../Compare"/></transition>
+    <transition name="commitDetail" method="get"><default-response url="../../CommitDetail"/></transition>
     <!-- hemp: mr-boss:outline/RepositoryRecord#em803 -->
-    <transition name="createBranch">
+    <transition name="createBranch" method="post">
         <actions>
             <service-call name="org.moqui.git.GitServices.create#GitRef" out-map="refOut" in-map="{repositoryId:repositoryId, refName:refName, refType:'branch',
                     revision:(revision || null)}"/>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RepositoryRecord#em803 -->
-    <transition name="deleteBranch">
+    <transition name="deleteBranch" method="post">
         <actions>
             <service-call name="org.moqui.git.GitServices.delete#GitRef" in-map="{repositoryId:repositoryId, refName:refName, refType:'branch'}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(ec.resource.expand('Branch ${name} deleted', '', {name: refName}), 'success')</script></if>

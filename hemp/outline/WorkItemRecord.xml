@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#abkl1"/>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#changeStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#changeStatus:post"/>
         </element>
         <element id="e5grc" kind="form" label="Reassign, Set due, Add to Today, Edit">
             <interaction>given to someone else or taken, put to another day or to today; in Projects also its type,
@@ -42,30 +42,30 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskSetDue"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskEdit"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemEdit"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#reassign:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#setDue:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addToToday:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#assignToMe:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#updateTask:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#saveWorkItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#moveToProject:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#reassign:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#setDue:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addToToday:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#assignToMe:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#updateTask:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#saveWorkItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#moveToProject:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemMove"/>
         </element>
         <element id="echrq" kind="form" label="Repeat">
             <interaction>how often, until when, and whether it counts from the day it was due or done</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#a6npx"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemRepeat"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#setRepeat:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#setRepeat:post"/>
         </element>
         <element id="ercco" kind="button" label="Clone, Convert to request, Delete, Watch">
             <response>only a task with no time on it is deleted</response>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="designs" ref="story/WorkOnRecord#ajskw"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#cloneTask:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#convertToRequest:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#deleteTask:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#watch:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#unwatch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#cloneTask:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#convertToRequest:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#deleteTask:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#watch:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#unwatch:post"/>
         </element>
     </section>
     <section id="sevc1" title="Overview">
@@ -81,8 +81,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemPeople"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemRequestList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemAddLabel"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addLabel:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#removeLabel:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addLabel:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#removeLabel:post"/>
         </element>
         <element id="esqts" kind="table" label="Requirements">
             <shows>what the work must meet, such as a standard, and whether it does</shows>
@@ -105,12 +105,12 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskAddTime"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskTime"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#ItemTime"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#startTimer:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#stopTimer:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#clockIn:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#clockOut:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addTime:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#deleteTime:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#startTimer:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#stopTimer:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#clockIn:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#clockOut:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addTime:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#deleteTime:post"/>
         </element>
         <element id="ejg2f" kind="table" label="Files, Chatter">
             <link type="designs" ref="story/WorkOnRecord#akod1"/>

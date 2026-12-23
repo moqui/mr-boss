@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/AccountingHome mr-boss:outline/LedgerEntries mr-boss:outline/LedgerReports -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <!-- get#Choices declares what each choice reads: the payment and settlement choices their payment, party,
                 currency and dates -->
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the picker sends its choice as activeOrganizationPartyId: under organizationPartyId the root's always-actions would
         check the new organization against the current scope (the active one) and refuse it before the select runs. A view: it keeps only the
         user's own choice, among the organizations they work in, so a reader makes it too -->
-    <transition name="selectOrganization" authz-action="view">
+    <transition name="selectOrganization" method="post" authz-action="view">
         <actions>
             <service-call name="ironstone.accounting.AccessServices.select#Organization"
                     in-map="{organizationPartyId:activeOrganizationPartyId || null}"
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="postBatch">
+    <transition name="postBatch" method="post">
         <actions>
             <service-call name="mantle.ledger.JournalServices.post#Batch" in-map="context" out-map="result"/>
         </actions>

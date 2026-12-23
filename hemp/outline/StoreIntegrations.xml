@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
                 shown</response>
             <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Integrations.xml#NewBindingForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/Integrations.xml#createBinding:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/Integrations.xml#createBinding:post"/>
         </element>
     </section>
     <section id="s6mvu" title="Integration">
@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#Binding"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#Mapping"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#saveBinding:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#saveMapping:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#saveBinding:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#saveMapping:post"/>
         </element>
         <element id="ei7fd" kind="table" label="Messages">
             <shows>what came in, line by line, what was wrong with it and which orders it made</shows>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                 not tried again</response>
             <link type="designs" ref="mr-mantle:story/RunStore#aap42"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#RetryMessages"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#retryMessages:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/IntegrationDetail.xml#retryMessages:post"/>
         </element>
         <element id="exqub" kind="table" label="EDI documents">
             <shows>for a partner who sends EDI, the documents that are stuck or not acknowledged in time</shows>
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/BringInRecords#a825n"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#ImportSource"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#ImportRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#prepare:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#prepare:post"/>
         </element>
         <element id="epc4q" kind="form" label="Commit">
             <interaction>the reason</interaction>
@@ -92,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunStore#a264j"/>
             <link type="designs" ref="story/BringInRecords#aczdm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#ImportCommit"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#commit:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/ChannelImport.xml#commit:post"/>
         </element>
     </section>
 </screen-outline>

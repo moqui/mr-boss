@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#Templates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#NewTemplateForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#RenameTemplateForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#createTemplate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#saveTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#createTemplate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#saveTemplate:post"/>
         </element>
         <element id="ex3gg" kind="table" label="Fields">
             <interaction>a text, a choice, checkboxes or a date; whether it is required, and whether the customer
@@ -33,16 +33,16 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#AddFieldForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#EditFieldForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#EndFieldForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#saveField:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#endField:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#saveField:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#endField:post"/>
         </element>
         <element id="e372w" kind="table" label="Conditions">
             <interaction>a field shown or required by what another one says</interaction>
             <response>what the customer sees cannot depend on a field that is internal</response>
             <link type="designs" ref="mr-mantle:story/SetUpService#akqii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#TemplateConditions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#saveCondition:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#endCondition:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#saveCondition:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#endCondition:post"/>
         </element>
         <element id="eeleh" kind="form" label="Publish, Use for a queue">
             <shows>what is to be put right before</shows>
@@ -51,8 +51,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#PublishTemplateForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#UseForQueueForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#Problems"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#publishTemplate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#useForQueue:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#publishTemplate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#useForQueue:post"/>
         </element>
         <element id="e6uqs" kind="form" label="Preview">
             <shows>the form as colleagues and as customers see it, and what is shown and required with the values
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#TemplatePreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#CustomerFields"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#PreviewResults"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#checkPreview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTemplates.xml#checkPreview:post"/>
         </element>
     </section>
 </screen-outline>

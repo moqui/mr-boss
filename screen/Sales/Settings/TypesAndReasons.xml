@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-include="ec.user.hasPermission('SALES_CONFIGURE')">
     <parameter name="includeEnded"/>
     <!-- hemp: mr-boss:outline/PipelineSettings#ebngg -->
-    <transition name="storeReason">
+    <transition name="storeReason" method="post">
         <actions>
             <service-call name="mantle.sales.OpportunityServices.store#LostReason"
                     in-map="{enumId:(enumId || null), description:(description ?? null), sequenceNum:(sequenceNum ?? null),

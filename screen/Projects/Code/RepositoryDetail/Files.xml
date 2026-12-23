@@ -27,12 +27,12 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a file's line to mark and scroll to (the Dev AIDE's Open on the server, CodeServices.add#HostingOffer's pages) -->
     <parameter name="line"/>
 
-    <transition name="commitDetail"><default-response url="../../CommitDetail"/></transition>
-    <transition name="pickRef"><default-response url="."><parameter name="repositoryId"/><parameter name="ref"/><parameter name="path"/></default-response></transition>
-    <transition name="commits"><default-response url="../Commits"/></transition>
+    <transition name="commitDetail" method="get"><default-response url="../../CommitDetail"/></transition>
+    <transition name="pickRef" method="get"><default-response url="."><parameter name="repositoryId"/><parameter name="ref"/><parameter name="path"/></default-response></transition>
+    <transition name="commits" method="get"><default-response url="../Commits"/></transition>
     <!-- the file at a commit: inline (Raw of an image or a PDF) or as an attachment (download=Y, and Raw of any other type), for those who may view the repository -->
     <!-- hemp: mr-boss:outline/RepositoryRecord#eica8 -->
-    <transition name="raw" read-only="true">
+    <transition name="raw" method="get" read-only="true">
         <actions><script><![CDATA[
             const access = ec.service.sync().name('org.moqui.git.GitServices.get#GitRepositoryAccess').parameters({repositoryId: repositoryId}).call() || {}
             const clean = String(path || '').split('/').filter((part) => part && part !== '.' && part !== '..').join('/')

@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="previewId"/>
     <parameter name="previewKind"/>
     <!-- hemp: mr-boss:outline/PaymentReview#ejs3y -->
-    <transition name="confirmReview">
+    <transition name="confirmReview" method="post">
         <actions>
             <service-call name="ironstone.accounting.PaymentScreenServices.confirm#PaymentReview" in-map="context"
                     out-map="confirmed"/>

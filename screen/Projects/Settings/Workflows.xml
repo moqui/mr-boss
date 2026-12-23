@@ -15,7 +15,8 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- Workflows (design-projects.md §12 Workflows; style-guide §3.9 Settings): the flows of projects and work items (Default and
     Development, and any other flow between work statuses) with the projects that use each as their work item flow; the chosen
     flow's moves (from, to, name; Add or rename a move, Remove one); the work statuses with their sequence and color (Edit). The
-    Default flow is the system's and the projects' own; its work moves are shown with the others it holds left out. Other status
+    Default flow is the system's and the projects' own; its work moves are shown with the others it holds left out, and an
+    administrator changes them. A flow of another app's work is shown and changed in Tools (WorkFlows.js). Other status
     types are edited in the Tools app's Status Flows. Service: ironstone.projects.ProjectServices get#Workflows, store#FlowTransition,
     update#WorkStatus. -->
 <!-- hemp: mr-boss:outline/WorkItemSettings -->
@@ -25,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="statusFlowId"/>
 
     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
-    <transition name="storeTransition">
+    <transition name="storeTransition" method="post">
         <service-call name="ironstone.projects.ProjectServices.store#FlowTransition" in-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId,
                 transitionName:transitionName, remove:remove}" out-map="moveOut"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(moveOut.message, 'success')</script></if></actions>
@@ -33,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
-    <transition name="updateStatus">
+    <transition name="updateStatus" method="post">
         <service-call name="ironstone.projects.ProjectServices.update#WorkStatus" in-map="{statusId:statusId, description:description, sequenceNum:sequenceNum,
                 statusColor:statusColor}" out-map="statusOut"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(statusOut.message, 'success')</script></if></actions>
@@ -48,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!statusFlowId || !flowList.some((flow) => flow.statusFlowId === statusFlowId)) statusFlowId = flowList.some((flow) => flow.statusFlowId === 'WorkEffortDevelopment') ? 'WorkEffortDevelopment' : (flowList[0]?.statusFlowId || 'Default')
             transitionList = Array.from(info.transitionList || [])
             statusList = Array.from(info.statusList || [])
+            lockedText = info.lockedText || null
             flowName = flowList.find((flow) => flow.statusFlowId === statusFlowId)?.description || statusFlowId
         ]]></script>
     </actions>
@@ -73,6 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
             <row-col md="7">
                 <container-box><box-header title="Moves of ${flowName}"/>
                     <box-toolbar>
+                        <section name="AddMoveSection" condition="!lockedText"><widgets>
                         <container-dialog id="AddMoveDialog" button-text="Add or rename a move" icon="sym_o_add" width="520" title="A move of ${flowName}">
                             <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
                             <form-single name="AddMove" transition="storeTransition">
@@ -85,15 +88,17 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                             </form-single>
                         </container-dialog>
+                        </widgets></section>
                     </box-toolbar>
                     <box-body-nopad>
+                    <label text="${lockedText}" type="p" style="m-muted q-pa-sm q-mb-none" condition="lockedText"/>
                     <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
                     <form-list name="FlowMatrix" list="transitionList" skip-form="true" paginate="false">
                         <field name="fromText"><default-field title="From"><display/></default-field></field>
                         <field name="toText"><default-field title="To"><display/></default-field></field>
                         <field name="transitionName"><default-field title="Name"><display/></default-field></field>
                         <field name="removeLink"><default-field title="">
-                            <link url="storeTransition" link-type="hidden-form-link" text="Remove" confirmation="Remove the move ${fromText} to ${toText}?"
+                            <link url="storeTransition" link-type="hidden-form-link" text="Remove" condition="!lockedText" confirmation="Remove the move ${fromText} to ${toText}?"
                                     parameter-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId, remove:'Y'}"/></default-field></field>
                     </form-list>
                     <section name="NoMoves" condition="!transitionList.length"><widgets>

@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="leaveRequestId"/>
     <!-- a decision, withdrawal or cancellation: Mantle checks who decides, the revision and the balance again -->
     <!-- hemp: mr-boss:outline/LeaveRequests#e4vly mr-boss:outline/LeaveRequests#ey151 -->
-    <transition name="decide">
+    <transition name="decide" method="post">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.decide#Request" out-map="decided"
                     in-map="{leaveRequestId:leaveRequestId, decision:(decision || null), reason:(reason || null),

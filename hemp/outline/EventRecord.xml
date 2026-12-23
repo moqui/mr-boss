@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>yes, maybe or no, with a note to the organizer if they like</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#adagy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventAnswer"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#respond:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#respond:post"/>
         </element>
         <element id="eyj5r" kind="form" label="Send invitations">
             <shows>how many of those invited do not have the latest yet</shows>
@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventSend"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#sendInvitations:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#sendInvitations:post"/>
         </element>
         <element id="eec0w" kind="form" label="Cancel event, Restore this event">
             <interaction>for an event that repeats, this one, this and all after it, or all; and whether those
@@ -38,15 +38,15 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a cancelled event can be restored; a request for a room that still waited is withdrawn</response>
             <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventCancel"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#cancelEvent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#cancelEvent:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventRestore"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#restoreEvent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#restoreEvent:post"/>
         </element>
         <element id="e5v7t" kind="button" label="Duplicate, Export .ics">
             <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
             <link type="designs" ref="framework:story/PrintAndConvert#al4ug"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#duplicateEvent:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#exportIcs:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#duplicateEvent:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#exportIcs:post"/>
         </element>
     </section>
     <section id="se5b9" title="Overview">
@@ -57,9 +57,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#a3shg"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventWhen"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#saveOverview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#saveOverview:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventRepeat"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#saveRecurrence:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#saveRecurrence:post"/>
         </element>
         <element id="ethpu" kind="form" label="Where">
             <interaction>a place, the link of a video call, rooms and equipment</interaction>
@@ -71,8 +71,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventEquipment"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventBookRoom"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventBookEquipment"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#bookResource:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#cancelBooking:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#bookResource:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#cancelBooking:post"/>
         </element>
         <element id="e2bsz" kind="form" label="Details">
             <interaction>what it is about, its calendar, who sees it, and the records it concerns</interaction>
@@ -80,8 +80,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/KeepOwnOffice#arwlh"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventDetails"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventLinkRecord"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#linkRecord:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#unlinkRecord:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#linkRecord:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#unlinkRecord:post"/>
         </element>
     </section>
     <section id="sswgq" title="People">
@@ -90,17 +90,17 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#axz4k"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventAttendees"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventAddAttendees"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#addAttendees:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#removeAttendee:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#setOptional:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#addAttendees:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#removeAttendee:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#setOptional:post"/>
         </element>
         <element id="ee3ap" kind="form" label="Reminders">
             <interaction>when the user wants to be reminded; each person has reminders of their own</interaction>
             <link type="designs" ref="mr-mantle:story/PlanWork#auhv8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventReminders"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#EventAddReminder"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#addReminder:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#removeReminder:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#addReminder:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Calendar/EventDetail.xml#removeReminder:post"/>
         </element>
     </section>
 </screen-outline>

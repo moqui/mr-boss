@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- hemp: mr-boss:outline/PayRun#e1us9 -->
-    <transition name="createRun">
+    <transition name="createRun" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollRunServices.create#Run" out-map="created"
                     in-map="{payrollGroupId:payrollGroupId, timePeriodId:timePeriodId, runKindEnumId:(runKindEnumId || null),

@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/ChannelSessions.xml#SessionFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/ChannelSessions.xml#SessionList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/ChannelSessions.xml#findSessions:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Cases/ChannelSessions.xml#findSessions:get"/>
         </element>
         <element id="er97a" kind="form" label="Log a call">
             <link type="designs" ref="story/AnswerCustomers#amuas"/>

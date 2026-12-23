@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a correction asked of the day open (or of a missed day of the user's own): Mantle checks who asks and keeps the punches -->
     <!-- hemp: mr-boss:outline/AttendanceDays#e885c -->
-    <transition name="requestCorrection">
+    <transition name="requestCorrection" method="post">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.request#Correction" out-map="asked"
                     in-map="{attendanceDayId:(attendanceDayId || null), partyRelationshipId:(partyRelationshipId || null),
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- approve, refuse (with its reason) or withdraw the correction waiting -->
     <!-- hemp: mr-boss:outline/AttendanceDays#ejt11 -->
-    <transition name="decideCorrection">
+    <transition name="decideCorrection" method="post">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.decide#Correction" out-map="decided"
                     in-map="{attendanceCorrectionId:attendanceCorrectionId, decision:(decision || 'approve'), reason:(reason || null)}"/>
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- AttendanceDecision: approve the corrections of the selected days, each on its own; a refusal is named and the rest go on -->
     <!-- hemp: mr-boss:outline/AttendanceDays#ejt11 -->
-    <transition name="approveSelected">
+    <transition name="approveSelected" method="post">
         <actions>
             <script><![CDATA[
                 const dayIds = Array.from(new Set(String(selectedIds || '').split(',').map(id => id.trim()).filter(id => id)))
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Who clocks: an HR editor turns clocking on or off for an employment (an exception to the employer's default), or sets it to
         follow the employer again (E, posted as empty), with a reason -->
     <!-- hemp: mr-boss:outline/AttendanceDays#e2hft -->
-    <transition name="storeClocking">
+    <transition name="storeClocking" method="post">
         <actions>
             <service-call name="mantle.humanres.AttendanceServices.store#Clocking" out-map="stored"
                     in-map="{partyRelationshipId:partyRelationshipId, clockingEnabled:(clockingEnabled == 'E' ? '' : clockingEnabled),
@@ -115,7 +115,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P29: an HR editor sets the employer's clocking default (the PartySetting PeopleClocking, People's preferences: store#Settings,
         audit-logged with the reason); an employee set apart keeps their own setting -->
     <!-- hemp: mr-boss:outline/AttendanceDays#e2hft -->
-    <transition name="storeEmployerClocking">
+    <transition name="storeEmployerClocking" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.store#Settings" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId, clocking:clocking, reason:(reason || null)}"/>

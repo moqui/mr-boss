@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/DueMaintenance mr-boss:outline/PreventivePlan mr-boss:outline/PreventivePlans -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="storePlan">
+    <transition name="storePlan" method="post">
         <actions>
             <if condition="maintenanceScheduleId">
                 <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="planAction">
+    <transition name="planAction" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'plan', recordId:maintenanceScheduleId}"/>
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="maintenanceScheduleId"/>
         </error-response>
     </transition>
-    <transition name="generateDue">
+    <transition name="generateDue" method="post">
         <actions>
             <set field="scheduleIds" from="(Array.isArray(maintenanceScheduleIds) ? maintenanceScheduleIds
                     : String(maintenanceScheduleIds || '').split(',')).map(id =&gt; String(id).trim()).filter(Boolean)"/>
@@ -99,7 +99,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="resolveDue">
+    <transition name="resolveDue" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'plan', recordId:maintenanceScheduleId}"/>
@@ -127,7 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- P19: a plan's next calendar due as a calendar file (PlanDetail's More, DueMaintenance's rows): its record check, then Mantle's
         get#MaintenanceCalendarFile (a meter plan NO_DUE_DATE) -->
-    <transition name="dueCalendarFile" read-only="true">
+    <transition name="dueCalendarFile" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'plan', recordId:maintenanceScheduleId}"/>

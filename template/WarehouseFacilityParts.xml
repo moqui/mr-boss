@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/FacilityRecord mr-boss:outline/WarehouseFacilities -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="facilityChoices" read-only="true">
+    <transition name="facilityChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.FacilityServices.get#FacilityChoices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a new facility (mantle.facility.FacilityServices.store#Facility checks FACILITY_EDIT, the owner and the parent);
         a parent is checked in the user's scope first -->
-    <transition name="createFacility">
+    <transition name="createFacility" method="post">
         <actions>
             <if condition="parentFacilityId">
                 <service-call name="ironstone.warehouse.AccessServices.check#Record"

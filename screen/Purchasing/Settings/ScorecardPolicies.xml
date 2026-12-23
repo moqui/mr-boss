@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- hemp: mr-boss:outline/SupplierScorecards#ev4jg -->
-    <transition name="storePolicy">
+    <transition name="storePolicy" method="post">
         <actions>
             <service-call name="mantle.party.SupplierServices.store#ScorecardPolicy"
                     in-map="{organizationPartyId:organizationPartyId || null, periodDays:periodDays, minimumSample:minimumSample,
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierScorecards#ev4jg -->
-    <transition name="storeCriterion">
+    <transition name="storeCriterion" method="post">
         <actions>
             <service-call name="mantle.party.SupplierServices.store#ScorecardCriterion"
                     in-map="{organizationPartyId:organizationPartyId || null, metricEnumId:metricEnumId, weight:weight,
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierScorecards#e9b3z -->
-    <transition name="storeAction">
+    <transition name="storeAction" method="post">
         <actions>
             <service-call name="mantle.party.SupplierServices.store#ScorecardAction"
                     in-map="{organizationPartyId:organizationPartyId || null, scorecardActionId:scorecardActionId || null,

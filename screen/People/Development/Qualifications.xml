@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- submitted, or changed and submitted again: Mantle checks who may, the type, the expiry and the revision read -->
     <!-- hemp: mr-boss:outline/SkillsMatrix#e0b2w mr-boss:outline/SkillsMatrix#em29y -->
-    <transition name="storeQualification">
+    <transition name="storeQualification" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.store#Qualification" out-map="stored"
                     in-map="{partyQualificationId:(partyQualificationId || null), partyId:(partyId || null),
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- verified, rejected or revoked by a verifier who is not the person, at the revision read -->
     <!-- hemp: mr-boss:outline/SkillsMatrix#e8tme -->
-    <transition name="verifyQualification">
+    <transition name="verifyQualification" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.verify#Qualification" out-map="decided"
                     in-map="{partyQualificationId:partyQualificationId, decision:(decision || 'verify'), reason:(reason || null),

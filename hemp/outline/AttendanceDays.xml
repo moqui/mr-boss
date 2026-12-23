@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#CorrectAttendance"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#CorrectMissedDay"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#WithdrawCorrection"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#requestCorrection:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#requestCorrection:post"/>
         </element>
         <element id="ejt11" kind="form" label="Approve, Refuse">
             <response>the person's manager decides unless a rule says otherwise, and never who asked or whom it is
@@ -47,8 +47,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#ApproveCorrection"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#RefuseCorrection"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#ApproveSelected"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#decideCorrection:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#approveSelected:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#decideCorrection:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#approveSelected:post"/>
         </element>
     </section>
     <section id="szhny" title="Who clocks">
@@ -62,8 +62,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#ClockingOn"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#ClockingOff"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/Attendance.xml#ClockingFollow"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#storeClocking:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#storeEmployerClocking:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#storeClocking:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/Attendance.xml#storeEmployerClocking:post"/>
         </element>
     </section>
     <section id="stkmt" title="Time import">
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RecordAttendance#a6dwz"/>
             <link type="designs" ref="story/BringInRecords#agyn9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/TimeImport.xml#FileAndMapping"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/TimeImport.xml#previewImport:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/TimeImport.xml#previewImport:post"/>
         </element>
         <element id="efjbu" kind="table" label="Rows, Import">
             <shows>each row with whether it is ready, was recorded already or has a problem</shows>
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/BringInRecords#aczdm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/TimeImport.xml#ImportRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/TimeImport.xml#ImportRecords"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/TimeImport.xml#importRecords:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/TimeImport.xml#importRecords:post"/>
         </element>
     </section>
 </screen-outline>

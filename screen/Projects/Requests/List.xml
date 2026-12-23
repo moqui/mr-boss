@@ -50,10 +50,10 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="requestDate_thru"/>
 
     <!-- hemp: mr-boss:outline/ProjectRequests#ei609 -->
-    <transition name="requestDetail"><default-response url="//Projects/Requests/RequestDetail"/></transition>
+    <transition name="requestDetail" method="get"><default-response url="//Projects/Requests/RequestDetail"/></transition>
 
     <!-- hemp: mr-boss:outline/ProjectRequests#eo617 -->
-    <transition name="createRequest">
+    <transition name="createRequest" method="post">
         <actions>
             <script><![CDATA[
                 const fixed = ec.context.get('projectTabId') || null
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a client contact's new request in one of its projects, with a file (ironstone.client.ClientServices.raise#ClientRequest,
         impl-projects.md P10b) -->
     <!-- hemp: mr-boss:outline/ProjectRequests#eo617 -->
-    <transition name="raiseClientRequest">
+    <transition name="raiseClientRequest" method="post">
         <actions>
             <script><![CDATA[
                 const fixed = ec.context.get('projectTabId') || null
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the bulk changes: selectedIds (a comma list), the change and its value -->
     <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
-    <transition name="bulkAction">
+    <transition name="bulkAction" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.bulk#Requests" out-map="bulkOut" in-map="{action:bulk, requestIds:(selectedIds || ''), value:(value || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(bulkOut.message, bulkOut.failedCount ? 'warning' : 'success')</script></if>
@@ -108,7 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a card moved to another column of the board: a triage move to its status -->
     <!-- hemp: mr-boss:outline/ProjectRequests#ei609 -->
-    <transition name="moveCard">
+    <transition name="moveCard" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.ProjectRequestServices.triage#Request').parameters({requestId: requestId, action: 'status',
                 value: ec.web.parameters.statusId ?? ''}).call()
@@ -118,7 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the Intake box: the public form's link rotated or turned off, for one who manages the project -->
     <!-- hemp: mr-boss:outline/ProjectRequests#e67j7 -->
-    <transition name="changeForm">
+    <transition name="changeForm" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.change#IntakeForm" out-map="formOut"
                     in-map="{workEffortId:(ec.context.get('projectTabId') || workEffortId || ''), change:change}"/>
@@ -127,7 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="assigneeSearch" read-only="true">
+    <transition name="assigneeSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectRequests#eujri -->
-    <transition name="workItemSearch" read-only="true">
+    <transition name="workItemSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.search#WorkItemOptions" in-map="{term:term, rootWorkEffortId:(ec.context.get('projectTabId') || null)}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
@@ -144,7 +144,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the customer drop-down: parties the user may see, by name or id; another user's personal contact is never found -->
     <!-- hemp: mr-boss:outline/ProjectRequests#eo617 -->
-    <transition name="customerSearch" read-only="true">
+    <transition name="customerSearch" method="get" read-only="true">
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
                 <econditions combine="or">

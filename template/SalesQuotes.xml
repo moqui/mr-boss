@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
     transition it uses by name. -->
 <!-- hemp: mr-boss:outline/CustomerSelling mr-boss:outline/QuoteInSales mr-boss:outline/Quotes mr-boss:outline/SalesQuickCreate -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="createQuote">
+    <transition name="createQuote" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.create#Quote" out-map="created"
                     in-map="{organizationPartyId:(organizationPartyId || null), customerPartyId:customerPartyId,
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="salesStoreLine">
+    <transition name="salesStoreLine" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.store#QuoteLine"
                     in-map="{orderId:orderId, orderRevision:orderRevision, orderItemSeqId:(orderItemSeqId || null),
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesDeleteLine">
+    <transition name="salesDeleteLine" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.delete#QuoteLine"
                     in-map="{orderId:orderId, orderRevision:orderRevision, orderItemSeqId:orderItemSeqId}"/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesUpdateQuote">
+    <transition name="salesUpdateQuote" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.update#Quote"
                     in-map="{orderId:orderId, orderRevision:orderRevision, orderName:(orderName ?? ''), validFromDate:(validFromDate || null),
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
     <!-- ===== Sales P9: a quote's approval ===== -->
-    <transition name="salesRequestApproval">
+    <transition name="salesRequestApproval" method="post">
         <actions>
             <service-call name="mantle.order.SalesApprovalServices.request#QuoteApproval" out-map="asked"
                     in-map="{orderId:orderId, orderRevision:orderRevision}"/>
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesDecideQuote">
+    <transition name="salesDecideQuote" method="post">
         <actions>
             <service-call name="mantle.order.SalesApprovalServices.decide#Quote"
                     in-map="{orderId:orderId, orderRevision:orderRevision, approvalPolicyId:(approvalPolicyId || null),
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
         form), salesWithdrawQuote, salesReviseQuote and salesCloneQuote at the revision shown; salesQuotePrint (the quote as it is
         now, a PDF) and salesQuoteDocument (an issue's stored PDF); applyQuoteBatch (Quotes' QuoteBatch). The send itself is
         Sales/Orders/QuoteSend's, a dialog with its preview. ===== -->
-    <transition name="salesProposeQuote">
+    <transition name="salesProposeQuote" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteServices.propose#Quote" in-map="{orderId:orderId, orderRevision:orderRevision}"/>
             <if condition="!ec.message.hasError()"><message type="success">Quote proposed · send it to the customer</message></if>
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesRespondQuote">
+    <transition name="salesRespondQuote" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteIssueServices.respond#Quote" out-map="responded"
                     in-map="{orderId:orderId, issueId:(issueId || null), responseType:responseType, respondedDate:(respondedDate || null),
@@ -118,7 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesWithdrawQuote">
+    <transition name="salesWithdrawQuote" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteIssueServices.withdraw#Quote"
                     in-map="{orderId:orderId, orderRevision:orderRevision, reason:(reason || null)}"/>
@@ -127,7 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesReviseQuote">
+    <transition name="salesReviseQuote" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteIssueServices.revise#Quote"
                     in-map="{orderId:orderId, orderRevision:orderRevision, reason:(reason || null)}"/>
@@ -136,7 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesCloneQuote">
+    <transition name="salesCloneQuote" method="post">
         <actions>
             <service-call name="mantle.order.SalesQuoteIssueServices.clone#Quote" out-map="cloned" in-map="{orderId:orderId}"/>
             <if condition="!ec.message.hasError()"><message type="success">Quote ${cloned.orderId} copied from ${orderId}</message></if>
@@ -146,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesQuotePrint" read-only="true">
+    <transition name="salesQuotePrint" method="get" read-only="true">
         <actions>
             <service-call name="mantle.order.SalesQuoteIssueServices.get#QuotePrint" out-map="printed" in-map="{orderId:orderId}"/>
             <script>ec.web.sendBytesResponse(ec.resource.xslFoTransform(printed.printHtml, null, null, 'application/pdf'), 'application/pdf', true, printed.fileName)</script>
@@ -154,7 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesQuoteDocument" read-only="true">
+    <transition name="salesQuoteDocument" method="get" read-only="true">
         <actions>
             <service-call name="mantle.order.SalesQuoteIssueServices.get#QuoteIssueDocument" out-map="document"
                     in-map="{orderId:orderId, issueId:issueId}"/>
@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="applyQuoteBatch">
+    <transition name="applyQuoteBatch" method="post">
         <actions>
             <set field="quoteKeys" from="Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean)"/>
             <service-call name="mantle.order.SalesQuoteIssueServices.apply#QuoteBatch" out-map="batchOut"

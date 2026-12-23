@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
                 leads</interaction>
             <link type="designs" ref="mr-mantle:story/WinCustomers#a2li2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#SubmitForecast"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#storeForecast:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#storeForecast:post"/>
         </element>
         <element id="ecmol" kind="table" label="Measures">
             <shows>the target, the open deals by their probability, the forecast and what was won, each with what it
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#ForecastDetail"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#AddForecastDetail"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#RemoveForecastDetail"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#storeForecastDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Pipeline/Forecast.xml#storeForecastDetail:post"/>
         </element>
     </section>
 </screen-outline>

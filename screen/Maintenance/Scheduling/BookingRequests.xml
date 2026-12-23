@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
 
     <!-- hemp: mr-boss:outline/BookingRequests#ed77n -->
-    <transition name="decideBooking">
+    <transition name="decideBooking" method="post">
         <actions>
             <if condition="!maintenance?.capabilities?.bookingApprove">
                 <return error="true" message="Deciding a booking needs the booking approval permission"/>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BookingRequests#ez2d9 -->
-    <transition name="decideBookings">
+    <transition name="decideBookings" method="post">
         <actions>
             <if condition="!maintenance?.capabilities?.bookingApprove">
                 <return error="true" message="Deciding a booking needs the booking approval permission"/>

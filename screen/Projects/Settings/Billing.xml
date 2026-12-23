@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Billing" default-menu-index="6" server-static="qvt" menu-image="sym_o_receipt_long" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/ProjectsSettings#eocb8 -->
-    <transition name="saveDefaults">
+    <transition name="saveDefaults" method="post">
         <service-call name="ironstone.projects.BillingServices.store#BillingSettings" out-map="saveOut" in-map="{billingBasis:billingBasis, invoiceGrouping:invoiceGrouping,
                 timeDetail:(timeDetail || 'N'), shareHours:(shareHours || 'N'), settlementTermId:(settlementTermId || null), workerInvoicing:(workerInvoicing || 'Monthly')}"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(saveOut.message, 'success')</script></if></actions>

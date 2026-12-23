@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="toAddresses"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/CustomerInvoices#e5lhs -->
-    <transition name="processBatch">
+    <transition name="processBatch" method="post">
         <actions>
             <set field="invoiceIdList"
                     from="Array.isArray(invoiceIdList) ? invoiceIdList : /^\s*\[/.test(String(invoiceIdList || ''))
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CustomerInvoices#e5lhs -->
-    <transition name="exportInvoices" read-only="true">
+    <transition name="exportInvoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.accounting.ReceivableServices.get#InvoiceBatchContext"
                     in-map="context"
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- an invoice the batch printed no PDF for (not selected, failed, another operation's) answers 404 with the reason, not
         an empty 200 (ACC-UI-038) -->
     <!-- hemp: mr-boss:outline/CustomerInvoices#eb5gq -->
-    <transition name="downloadPrintedInvoice" read-only="true">
+    <transition name="downloadPrintedInvoice" method="get" read-only="true">
         <actions>
             <script><![CDATA[
                 const printed = ec.service.sync().name('ironstone.accounting.ReceivableServices.get#InvoiceBatchOutput')

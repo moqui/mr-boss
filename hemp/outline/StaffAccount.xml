@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
                 whether they must change the password</interaction>
             <link type="designs" ref="tools:story/AdministerSignIn#a9sne"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#Account"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#storeAccount:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#storeAccount:post"/>
         </element>
         <element id="ep4pl" kind="table" label="Organizations">
             <interaction>an organization the user administers, added or ended from a day on</interaction>
@@ -34,8 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#UserOrganizations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AddRelationship"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#EndRelationship"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#addRelationship:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endRelationship:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#addRelationship:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endRelationship:post"/>
         </element>
         <element id="e318s" kind="table" label="Access">
             <interaction>a role of an app given or ended, from a day on and with the reason</interaction>
@@ -47,8 +47,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#UserMemberships"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AddMembership"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#EndMembership"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#addMembership:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endMembership:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#addMembership:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endMembership:post"/>
         </element>
         <element id="e59o8" kind="table" label="Credentials">
             <shows>second factors, keys, app passwords and phones, with when each was used; never a secret</shows>
@@ -59,8 +59,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="tools:story/AdministerSignIn#ak8td"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#Authentication"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccessCredentials"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#resetAuthentication:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#revokeAccess:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#resetAuthentication:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#revokeAccess:post"/>
         </element>
         <element id="efk7p" kind="table" label="Open public file links">
             <shows>the public links to files the account made that still open, also when the account is disabled; never the
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the link opens nothing any more</response>
             <link type="designs" ref="framework:story/AccessControl#a1t32"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccountFileLinks"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endFileLinks:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endFileLinks:post"/>
         </element>
         <element id="ekls2" kind="table" label="Sessions and history">
             <shows>where they are signed in, and what was done to the account, by whom and why</shows>
@@ -78,14 +78,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="tools:story/AdministerSignIn#a179t"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#UserSessions"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccountHistory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#revokeSession:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#revokeSession:post"/>
         </element>
         <element id="erpbg" kind="button" label="Login as">
             <response>needs a right of its own that no role of Admin brings, after confirming who they are. Refused
                 for administrators and holders of protected rights the user does not have; what else that person may see
                 or do, the user then can too, and it is recorded</response>
             <link type="designs" ref="tools:story/AdministerSignIn#az6hv"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#loginAs:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#loginAs:post"/>
         </element>
         <element id="ebd41" kind="form" label="Disable, Remove from organization, Restore">
             <shows>before it is confirmed, what ends, what the person looks after for others, and why it is refused
@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#OwnedResources"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#LifecycleConfirm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/UserDetail.xml#AccountLifecycle"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#startLifecycle:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#startLifecycle:post"/>
         </element>
     </section>
 </screen-outline>

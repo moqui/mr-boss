@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Buying profile" default-menu-index="6">
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- hemp: mr-boss:outline/SupplierRecord#ehs7y -->
-    <transition name="storeProfile">
+    <transition name="storeProfile" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'supplier', recordId:vendorPartyId, capability:'profileEdit'}"/>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierRecord#e6un9 -->
-    <transition name="storeBuyer">
+    <transition name="storeBuyer" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'supplier', recordId:vendorPartyId, capability:'profileEdit'}"/>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierRecord#e6un9 -->
-    <transition name="storeCategory">
+    <transition name="storeCategory" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'supplier', recordId:vendorPartyId, capability:'profileEdit'}"/>

@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpService#aq1zp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#PolicyFacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#PolicyTargets"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#endPolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#endPolicy:post"/>
         </element>
         <element id="exb05" kind="form" label="New policy, Change from a date">
             <interaction>for each priority the minutes until the first answer and the solution, and how long before
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#a00e1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#NewPolicyForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#ChangePolicyForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#savePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#savePolicy:post"/>
         </element>
         <element id="e76tk" kind="form" label="When would a case be due?">
             <interaction>when it came in, its priority, and a time it waited for the customer</interaction>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#SlaSimulation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#SimulatedClocks"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#SimulatedHolidays"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#simulate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ServiceLevelPolicies.xml#simulate:get"/>
         </element>
     </section>
 </screen-outline>

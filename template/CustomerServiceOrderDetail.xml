@@ -24,14 +24,14 @@ along with this software (see the LICENSE.md file). If not, see
     finance reader), the linked cases, the confirmation and its sends, and the status history. Returns (P9) and order changes (P10) come with their phases; no commercial edit here. -->
 <!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/ServiceOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="serviceChoices" read-only="true">
+    <transition name="serviceChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.get#Choices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="resendConfirmation">
+    <transition name="resendConfirmation" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'caseEdit'}"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="linkOrderCase">
+    <transition name="linkOrderCase" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>

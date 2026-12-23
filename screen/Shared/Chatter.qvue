@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                         goes to the team on the record (impl-projects.md P10b): no one to pick, no mentions, no email -->
                     <chatter-done v-if="tab === 'message'" :key="'message' + formKeys.message" :done="afterMessage">
                         <m-form :action="action('sendMessage')" :fields-initial="messageInitial" v-slot="formProps">
-                            <m-drop-down v-if="!forClient" v-model="formProps.fields.toUserIds" name="toUserIds" multiple server-search :server-min-length="1" :options-url="url('searchUsers')"
+                            <m-drop-down v-if="!forClient" v-model="formProps.fields.toUserIds" name="toUserIds" multiple server-search :server-min-length="1" :options-url="url('searchUsers')" options-method="get"
                                     value-field="id" :label="t('To (people here)')"></m-drop-down>
                             <div v-else class="text-caption m-muted">{{t('To the team working on this')}}</div>
                             <m-text-line v-model="formProps.fields.subject" name="subject" :label="t('Subject')" class="q-mt-xs"></m-text-line>
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <m-date-time v-if="formProps.fields.activityType === 'meeting'" v-model="formProps.fields.endDate" name="endDate"
                                         :label="t('Ends')"></m-date-time>
                             </div>
-                            <m-drop-down v-model="formProps.fields.assignToPartyId" name="assignToPartyId" server-search :server-min-length="1" :options-url="url('searchUsers')"
+                            <m-drop-down v-model="formProps.fields.assignToPartyId" name="assignToPartyId" server-search :server-min-length="1" :options-url="url('searchUsers')" options-method="get"
                                     value-field="partyId" :options="meOptions" :label="t('Assignee')" class="q-mt-xs"></m-drop-down>
                             <m-text-area v-model="formProps.fields.description" name="description" rows="2" :label="t('Note')" class="q-mt-xs"></m-text-area>
                             <div class="row items-center q-gutter-sm q-mt-xs">
@@ -157,7 +157,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <q-separator class="q-my-xs"></q-separator>
                             <chatter-done :key="'add' + formKeys.followers" :done="afterFollowers">
                                 <m-form :action="action('addFollowers')" :fields-initial="followersInitial" v-slot="formProps">
-                                    <m-drop-down v-model="formProps.fields.userIds" name="userIds" multiple server-search :server-min-length="1" :options-url="url('searchUsers')"
+                                    <m-drop-down v-model="formProps.fields.userIds" name="userIds" multiple server-search :server-min-length="1" :options-url="url('searchUsers')" options-method="get"
                                             value-field="id" :label="t('Add followers')"></m-drop-down>
                                     <q-btn type="submit" dense flat no-caps color="primary" icon="sym_o_person_add" :label="t('Add')" class="q-mt-xs"></q-btn>
                                 </m-form>
@@ -194,7 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <m-date-time v-model="formProps.fields.dueDate" name="dueDate" :label="act.isMeeting ? t('Starts') : t('Due')"></m-date-time>
                                         <m-date-time v-if="act.isMeeting" v-model="formProps.fields.endDate" name="endDate" :label="t('Ends')"></m-date-time>
                                     </div>
-                                    <m-drop-down v-model="formProps.fields.assignToPartyId" name="assignToPartyId" server-search :server-min-length="1" :options-url="url('searchUsers')"
+                                    <m-drop-down v-model="formProps.fields.assignToPartyId" name="assignToPartyId" server-search :server-min-length="1" :options-url="url('searchUsers')" options-method="get"
                                             value-field="partyId" :options="editOptions" :label="t('Assignee')" class="q-mt-xs"></m-drop-down>
                                     <m-text-area v-model="formProps.fields.description" name="description" rows="2" :label="t('Note')" class="q-mt-xs"></m-text-area>
                                     <div class="row q-gutter-sm q-mt-xs">

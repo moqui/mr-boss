@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#NewRouting"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#RoutingHeader"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveRouting:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveRouting:post"/>
         </element>
         <element id="ean2q" kind="table" label="Released operations">
             <shows>each operation with its work center, what it follows, its equipment and skills, and its times for
@@ -39,9 +39,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#DraftRoutingOperations"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#RoutingOperation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#RoutingResource"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveOperation:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveResource:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#operationChoices:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveOperation:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveResource:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#operationChoices:get"/>
         </element>
         <element id="edl9r" kind="form" label="Copy operations">
             <interaction>operations of other routings or common ones chosen</interaction>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/DefineProduction#a78kc"/>
             <link type="designs" ref="mr-mantle:story/DefineProduction#az1b0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#CopyOperations"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#copyOperations:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#copyOperations:post"/>
         </element>
         <element id="eyuig" kind="form" label="Validate routing, Request release, Approve routing">
             <response>as for a method: checked, asked for, approved by someone else unless the organization allows
@@ -59,17 +59,17 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/DefineProduction#a6216"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#RoutingRequest"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#RoutingRelease"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#validateRouting:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#requestRoutingRelease:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#releaseRouting:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#validateRouting:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#requestRoutingRelease:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#releaseRouting:post"/>
         </element>
         <element id="euhgz" kind="form" label="Configure work center, Add hourly rate">
             <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
             <link type="target" ref="outline/WorkCenterRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#WorkCenter"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/RoutingDetail.xml#WorkCenterRate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveCenter:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveRate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveCenter:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/RoutingDetail.xml#saveRate:post"/>
         </element>
         <element id="eff4x" kind="table" label="Notes and files">
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
