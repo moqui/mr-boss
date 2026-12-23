@@ -226,7 +226,7 @@ framework status is a Gap is a gap for BOSS too.
 | v5.0.0-7.5.2 | 2 | Users see and end their sessions after confirming | BOSS | Commons Account lists the live sessions (`find#Sessions`) and signs one out (`screen/Commons/Settings/Account.xml` `signOutSession`) or all with the keys (`signOutEverywhere`), each after a sign-in or confirmation, with the second factor of an account that has one, in the last five minutes (`require#RecentAuth`) | CommonsSettings "v5.0.0-7.5.2: signing out one session, or everywhere with my keys and app passwords, needs a recent sign-in", "Where you are signed in lists my sessions and signs another one out, not another user's" |
 | v5.0.0-7.5.3 | 3 | Another check before highly sensitive operations | Gap | only account actions ask; approving and executing a payment run, payroll and bank details do not | - |
 | v5.0.0-7.6.1 | 2 | RP and IdP session lifetimes behave as documented | Inherited | framework: Gap ([V7](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V7-Session-Management.md)) | - |
-| v5.0.0-7.6.2 | 2 | No session made without the user's action | Inherited | framework: Gap ([V7](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V7-Session-Management.md)) | - |
+| v5.0.0-7.6.2 | 2 | No session made without the user's action | Inherited | framework: Framework ([V7](https://github.com/moqui/mr-moqui/blob/master/docs/security/proofs/V7-Session-Management.md)) | - |
 
 ## V8 Authorization
 
