@@ -220,9 +220,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <box-body>
                         <section name="BurndownChart" condition="hasChart"><widgets>
                             <render-mode><text type="qvt"><![CDATA[<m-chart height="240px" :config='((cv, tc, gc) => ({type: "line",
-                                data: {labels: ${chartLabels}, datasets: [
-                                    {label: ${chartRemainingLabel}, data: ${chartRemaining}, borderColor: cv("primary"), backgroundColor: cv("primary"), tension: 0, spanGaps: false, pointRadius: 3},
-                                    {label: ${chartIdealLabel}, data: ${chartIdeal}, borderColor: tc, backgroundColor: tc, borderDash: [6, 4], borderWidth: 1, pointRadius: 0}]},
+                                data: {labels: ${WebUtilities.encodeHtml(chartLabels)}, datasets: [
+                                    {label: ${WebUtilities.encodeHtml(chartRemainingLabel)}, data: ${WebUtilities.encodeHtml(chartRemaining)}, borderColor: cv("primary"), backgroundColor: cv("primary"), tension: 0, spanGaps: false, pointRadius: 3},
+                                    {label: ${WebUtilities.encodeHtml(chartIdealLabel)}, data: ${WebUtilities.encodeHtml(chartIdeal)}, borderColor: tc, backgroundColor: tc, borderDash: [6, 4], borderWidth: 1, pointRadius: 0}]},
                                 options: {maintainAspectRatio: false, animation: false, plugins: {legend: {position: "bottom", labels: {color: tc, boxWidth: 12}}},
                                     scales: {x: {ticks: {color: tc, autoSkip: true, maxRotation: 0}, grid: {display: false}}, y: {beginAtZero: true, ticks: {color: tc}, grid: {color: gc}}}}}))(
                                 (name) => (c) => c.chart.canvas.ownerDocument.defaultView.getComputedStyle(c.chart.canvas).getPropertyValue("--q-" + name).trim(),

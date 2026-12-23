@@ -146,7 +146,7 @@ feature("v5.0.0-5.2.3: a theme package expands within its byte and file bounds",
 // The control: the reader finds the expression in a text written without the encoding, and takes the same one with it.
 // Does not prove: that a …Html value's own script encodes what it puts in (Commons HomeHtml and the like have their tests),
 // nor the .fancy templates and .qvue islands.
-const TEXTS = /<text\b[^>]*\btype="([^"]*)"[^>]*>([^]*?)<\/text>/g
+const TEXTS = /<text(?=\s)[^>]*\btype="([^"]*)"[^>]*>([^]*?)<\/text>/g
 const ENCODED = /encodeHtml|encodeURIComponent|cleanHtml|JSON\.stringify/
 const LITERALS = String.raw`(?:'[^'<]*'|\d+)`
 const SAFE = [
@@ -170,6 +170,7 @@ const READ = [
     "MergeRequests.xml: commentCount ? '<span",
     "List.xml: subProjectCount && !subProjectsOn ? ",
     "Overview.xml: timeBudget.hasBudget ? '<div",
+    "Training.xml: isTrainer ? '<q-chip",
 ]
 // The expressions of a text, each ${...} to its own closing brace.
 const expressionsOf = (text) => {
@@ -214,7 +215,8 @@ feature("v5.0.0-1.2.1: a value in a screen's inline HTML is encoded where it is 
                 if (!READ.some((start) => line.startsWith(start))) found.push(line)
             }
         })
-        const text = (value) => `<render-mode><text type="html"><![CDATA[<p title="\${kind ? 'a' : 'b'}">\${${value}}</p>]]></text></render-mode>`
+        // after a field's own <text-line>, which is no inline text
+        const text = (value) => `<text-line size="30"/><render-mode><text type="html"><![CDATA[<p title="\${kind ? 'a' : 'b'}">\${${value}}</p>]]></text></render-mode>`
         return { found, texts, plain: plainValues(text("record.name")), encoded: plainValues(text("WebUtilities.encodeHtml(record.name)")) }
     },
     then({ found, texts, plain, encoded }) {
