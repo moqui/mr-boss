@@ -69,7 +69,9 @@ along with this software (see the LICENSE.md file). If not, see
             isSalesEditor = false; canEditIdentity = false
             isContactAdmin = !!userId && ec.user.hasPermission('CONTACT_ADMIN')
             const found = ec.entity.find('mantle.party.PartyDetail').condition('partyId', partyId).one()
-            if (found != null && (!found.privateOwnerUserId || found.privateOwnerUserId === userId)) {
+            // nor a person who is only an applicant, but to who recruits them
+            const reach = ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js')
+            if (found != null && (!found.privateOwnerUserId || found.privateOwnerUserId === userId) && reach.withoutApplicants([found]).length) {
                 visible = true
                 party = found.getMap()
                 isPersonal = !!found.privateOwnerUserId
@@ -144,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                     byId.set(party.partyId, party.getMap())
                 }
             }
-            const shown = ids.filter((id) => byId.has(id))
+            const shown = ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').withoutApplicants(ids.filter((id) => byId.has(id)))
             if (!shown.length) return
             const group = (list, key) => {
                 const map = new Map()

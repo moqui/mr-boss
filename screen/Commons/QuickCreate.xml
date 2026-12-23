@@ -128,7 +128,8 @@ along with this software (see the LICENSE.md file). If not, see
             </entity-find>
             <script><![CDATA[
                 const {displayName} = ec.resource.script('component://mr-mantle/service/mantle/party/PartyNames.js')
-                ec.web.sendJsonResponse(Array.from(partyList).map((party) => ({value: party.partyId,
+                ec.web.sendJsonResponse(ec.resource.script('component://mr-mantle/service/mantle/party/PartyReach.js').withoutApplicants(partyList)
+                    .map((party) => ({value: party.partyId,
                     label: (displayName(party) || party.partyId) +
                         ' (' + (party.pseudoId || party.partyId) + ')'})))
             ]]></script>
