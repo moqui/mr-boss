@@ -40,6 +40,13 @@ change made meanwhile can still stop it. It stores the period's account summarie
 fiscal year posts the closing entries to the net income account on the year's last day. Once closed, postings dated in
 the period are refused.
 
+The close runs in the background, and the screen shows Closing until it ends, for a year with the periods closed so far.
+You may leave the screen: a notification tells you when the period is closed, or that it is not. When it is not, the
+screen says why the last close did not close the period, and you can close it again. While a year is being closed, no
+period in it can be closed by itself, as the year closes them too. A close whose server stops ends with it: the period
+stays open, and you are told that it was not closed. Of a year, the periods closed before that stay closed, and the screen
+says how many they are.
+
 Reopen period, under More, lets entries post into the period again, with a reason. It is refused while the next period
 or the parent period is closed. The close stays in the Close history, marked reopened with who, when and why.
 

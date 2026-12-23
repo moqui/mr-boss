@@ -5,6 +5,32 @@ spec({
         login("john.doe")
     }
 })
+// months of the demo organization with nothing in them, which AccountingQuickClose closes
+feature("Accounting browser fixtures have fiscal months to close", {
+    when() {
+        const disabled = ec.artifactExecution.disableAuthz()
+        try {
+            for (const month of ["01", "02", "03"])
+                call("create#mantle.party.time.TimePeriod", {
+                    timePeriodId: "QUICK_CLOSE_" + month,
+                    partyId: "BOSS_ACCT_ORG",
+                    timePeriodTypeId: "FiscalMonth",
+                    periodName: "Quick close " + month,
+                    fromDate: `2014-${month}-01`,
+                    thruDate: `2014-${month}-28`,
+                    isClosed: "N"
+                })
+            return {
+                count: ec.entity.find("mantle.party.time.TimePeriod").condition("timePeriodId", "like", "QUICK_CLOSE_%").count()
+            }
+        } finally {
+            if (!disabled) ec.artifactExecution.enableAuthz()
+        }
+    },
+    then({count}) {
+        count == 3
+    }
+})
 feature("Accounting browser fixtures use local theme resources without an external font dependency", {
     when() {
         const disabled = ec.artifactExecution.disableAuthz()
