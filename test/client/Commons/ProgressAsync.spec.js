@@ -1,6 +1,6 @@
 // The progress of work in the background (screen/Commons/Contacts/ImportProgress.qvue: the imports, the duplicate scan and the
-// period close): it asks its screen's state as soon as it listens and slowly after that, so a message it missed costs seconds, and
-// work that failed never shows as done. No server: what the screens' state transitions answer is BackgroundProgress.
+// period close): it asks its screen's state as soon as it listens and slowly after that, so a message it missed costs seconds,
+// work that failed never shows as done, and the page is not read again while its user types in a field. No server: what the screens' state transitions answer is BackgroundProgress.
 // Run: ./moq test-client mr-boss --offline --spec ProgressAsync
 let page
 spec({
@@ -13,7 +13,7 @@ spec({
 
 feature("it asks once it listens, again after a while until the work has ended, and shows a failure as one", {
     expect() {
-        page.setContent(`<!doctype html><html><body><div id="app"></div>
+        page.setContent(`<!doctype html><html><body><input id="minScore"><div id="app"></div>
             <script src="/libs/vue/vue.global.prod.js"></script><script src="/libs/quasar/quasar.umd.prod.js"></script>
             <script src="/js/MoquiLib.js"></script><script src="/js/WebrootVue.qvt.js"></script><script>
             // the component's waits are kept for the spec to run; the shorter ones are the libraries' own
@@ -21,7 +21,7 @@ feature("it asks once it listens, again after a while until the work has ended, 
             const [realSet, realClear] = [window.setTimeout.bind(window), window.clearTimeout.bind(window)];
             window.setTimeout = (fn, ms, ...more) => { if (!(ms >= 500)) return realSet(fn, ms, ...more); const wait = Object.freeze({fn, ms}); waits.push(wait); return wait; };
             window.clearTimeout = (id) => { if (id && id.fn) waits = waits.filter(wait => wait !== id); else realClear(id); };
-            window.runWait = () => { const wait = waits.shift(); wait.fn(); return wait.ms; };
+            window.runWait = () => { const wait = waits.shift(); if (!wait) return null; wait.fn(); return wait.ms; };
             window.settle = () => new Promise(resolve => realSet(resolve, 0)).then(() => Vue.nextTick());
             window.pending = [];
             moqui.request = (url, options) => { did.push('ask ' + url + ' ' + options.params.importId); return new Promise((resolve, reject) => pending.push({resolve, reject})); };
@@ -61,7 +61,12 @@ feature("it asks once it listens, again after a while until the work has ended, 
             out.running = shown()
             await answer({finished: true, failed: true})
             out.failed = shown()
+            // the page is read again once the user has left the field they type in
+            const typing = document.querySelector("#minScore")
+            typing.focus()
             out.afterEnd = [pending.length, waits.length, runWait(), reloads]
+            typing.blur()
+            out.left = [waits.length, runWait(), reloads, waits.length]
             // the same page once more: the message comes first, then the answer that is no news
             vm.show = false
             await settle()
@@ -92,7 +97,8 @@ feature("it asks once it listens, again after a while until the work has ended, 
         seen.reopened == [1, 0]
         seen.running == ["Closing", ""]
         seen.failed == ["Not closed", "negative"]
-        seen.afterEnd == [0, 1, 800, 1]
+        seen.afterEnd == [0, 1, 800, 0]
+        seen.left == [1, 2000, 1, 0]
         seen.other == ["Closing", ""]
         seen.done == ["Closed", "positive"]
         seen.over == [0, 0, 3]

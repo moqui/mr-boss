@@ -17,7 +17,8 @@ along with this software (see the LICENSE.md file). If not, see
     contactImportProgress by default (notificationClient.registerListener, which returns an unregister
     function, called when it leaves) for {progressKey, done, total, createdCount, updatedCount, skippedCount, failedCount,
     finished, failed} of this import, shows "Imported {done} of {total}" with a bar and the counts, and when the import finishes
-    reloads the page's screens so the Result step shows the outcome.
+    reloads the page's screens so the Result step shows the outcome: not while the user types in a field, a dialog or menu is open
+    or the page is out of view (moqui.pageRefreshDue), which would lose what was typed, but as soon as none of these is so.
     A message may be sent before this listens, or while the socket is down, so it also asks: its screen's state transition,
     which answers the same map, as soon as it listens, twice more in the first seconds, then every ten seconds until the work
     has ended, and when the socket opens again. Work that failed shows as failed. Brand color names and Quasar classes only
@@ -40,6 +41,8 @@ const fill = (text, values) => String(text).replace(/\{(\w+)\}/g, (match, key) =
 const count = (value) => { const n = Number(value) || 0; try { return n.toLocaleString(); } catch (err) { return String(n); } };
 // how long after one question the next one is asked: soon while the work may end as the page opens, then slowly
 const ASK_AFTER = [1000, 3000, 10000];
+// how long after the work has ended the page is read again, and how long after a look that found the user at work the next look is
+const [READ_AFTER, LOOK_AGAIN] = [800, 2000];
 
 module.exports = {
     name: 'BossContactImportProgress',
@@ -81,7 +84,11 @@ module.exports = {
             this.message = message;
             if (!this.finished) return;
             clearTimeout(this.askTimer);
-            this.reloadTimer = setTimeout(() => this.refresh(), 800);
+            this.reloadTimer = setTimeout(() => this.refreshWhenDue(), READ_AFTER);
+        },
+        refreshWhenDue() {
+            if (moqui.pageRefreshDue(document)) this.refresh();
+            else this.reloadTimer = setTimeout(() => this.refreshWhenDue(), LOOK_AGAIN);
         },
         // Whether the work has ended, asked of the server. While it has not, the messages say how far it is. No answer: the next
         // question may get one, unless the user may not ask any more.
