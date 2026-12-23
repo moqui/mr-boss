@@ -14,7 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- A payment (style-guide §3.3 Detail): the header with the payment, its counterparty, amount, date and status chip, the
     one action its status calls for (Authorize or Capture through its gateway, else Validate, Record delivery or Confirm
-    settlement), the More menu (Edit draft, the other state and gateway actions, Cancel, Void and Release as ends, the
+    settlement; for one above the organization's amount for a second person, Ask for approval or Approve, and Deliver refund for a
+    refund that waited for it), the More menu (Edit draft, the other state and gateway actions, Cancel, Void and Release as ends, the
     issued documents), its amounts, and the tabs, each of which reads the payment itself when the client loads it alone
     (ironstone.accounting.PaymentScreenServices.get#PaymentContext). A state or gateway action opens its review in the
     Review subscreen. A payment the user may not see is "not available". -->
@@ -36,6 +37,36 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="previewKind" value="state"/>
         </actions>
         <default-response url="${sharedLinks['Payments/PaymentDetail']}/Review"/>
+        <error-response url="."/>
+    </transition>
+    <!-- the approval of a second person, above the organization's amount -->
+    <transition name="requestPaymentApproval" method="post">
+        <actions>
+            <service-call name="mantle.account.PaymentServices.request#PaymentApproval"
+                    in-map="{paymentId:paymentId, organizationPartyId:organizationPartyId}"/>
+            <message type="success">Asked for the approval of payment ${paymentId}</message>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <transition name="approvePayment" method="post">
+        <actions>
+            <service-call name="mantle.account.PaymentServices.approve#Payment" out-map="approved"
+                    in-map="{paymentId:paymentId, organizationPartyId:organizationPartyId, approvalVersion:approvalVersion}"/>
+            <set field="approvedText" from="!approved.complete ? 'approved, and waits for another approver'
+                    : approved.isSelfApproved == 'Y' ? 'approved (self-approved)' : 'approved'"/>
+            <message type="success">Payment ${paymentId} ${approvedText}</message>
+        </actions>
+        <default-response url="."/>
+        <error-response url="."/>
+    </transition>
+    <transition name="deliverRefund" method="post">
+        <actions>
+            <service-call name="mantle.account.PaymentServices.deliver#RefundPayment"
+                    in-map="{paymentId:paymentId, organizationPartyId:organizationPartyId, sourceVersion:sourceVersion}"/>
+            <message type="success">Refund ${paymentId} delivered</message>
+        </actions>
+        <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PaymentRecord#eb7es -->
@@ -100,8 +131,34 @@ along with this software (see the LICENSE.md file). If not, see
                                     type="p"
                                     style="text-caption m-muted"
                                     condition="financePayment.referenceNumber"/>
+                            <label text="${financePayment.approval.text}"
+                                    type="p"
+                                    style="text-caption ${financePayment.approval.waiting ? 'text-warning' : 'm-muted'}"
+                                    condition="financePayment.approval.text"/>
                         </container>
                         <container style="col-12 col-md-auto row items-center q-gutter-sm m-record-actions">
+                            <link url="requestPaymentApproval"
+                                    text="Ask for approval"
+                                    btn-type="primary"
+                                    link-type="hidden-form"
+                                    icon="sym_o_send"
+                                    condition="financePayment.approval.canAsk &amp;&amp; !reviewOpen"
+                                    parameter-map="financePayment.approvalParameters"/>
+                            <link url="approvePayment"
+                                    text="Approve payment"
+                                    btn-type="primary"
+                                    link-type="hidden-form"
+                                    icon="sym_o_task_alt"
+                                    condition="financePayment.approval.canApprove &amp;&amp; !reviewOpen"
+                                    confirmation="Approve payment ${paymentId} of ${financePayment.amountText} to ${financePayment.partyName}?"
+                                    parameter-map="financePayment.approvalParameters"/>
+                            <link url="deliverRefund"
+                                    text="Deliver refund"
+                                    btn-type="primary"
+                                    link-type="hidden-form"
+                                    condition="financePayment.approval.canDeliverRefund &amp;&amp; !reviewOpen"
+                                    confirmation="Record refund ${paymentId} of ${financePayment.amountText} as delivered today?"
+                                    parameter-map="financePayment.approvalParameters"/>
                             <!-- each place iterates over all the actions, so a dialog's index is its own on the page -->
                             <section-iterate name="PrimaryStateAction"
                                     list="financePayment.stateActionRows"
