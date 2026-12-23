@@ -167,12 +167,12 @@ feature("People of a task John only watches: he adds a follower but no assignee,
         const workEffortId = "BOSS_DEMO_TASK_WATCH"
         const add = (roleTypeId, partyId) => post("Tasks/TaskDetail/changePerson", { workEffortId, partyId, roleTypeId }).errors
         const watch = (more) => post("Tasks/TaskDetail/watch", { workEffortId, ...more }).errors
-        const added = add("Follower", "ORG_ZIZI_BD")
-        const refused = [add("Assignee", "ORG_ZIZI_BD"), add("Follower", "ORG_ZIZI_RETAIL")]
+        const added = add("Follower", "ORG_ZIZI_JD")
+        const refused = [add("Assignee", "ORG_ZIZI_BD"), add("Follower", "ORG_ZIZI_RETAIL"), add("Follower", "ORG_ZIZI_BD")]
         const watched = [watch(), watch({ choose: "Y", kinds: ["notes", "changes"] })]
         const page = pageOf(workEffortId, "Commons")
         const nothing = watch({ choose: "Y" })
-        for (const userId of ["ORG_ZIZI_BD", "EX_JOHN_DOE"]) sys(() => call("mantle.party.CommunicationServices.unfollow#Record",
+        for (const userId of ["ORG_ZIZI_JD", "EX_JOHN_DOE"]) sys(() => call("mantle.party.CommunicationServices.unfollow#Record",
             { recordEntityName: "mantle.work.effort.WorkEffort", recordId: workEffortId, userId }))
         return { added, refused, watched, nothing, page }
     },
@@ -180,8 +180,10 @@ feature("People of a task John only watches: he adds a follower but no assignee,
         added == ""
         refused[0].includes("may not") || refused[0].includes("not available")
         refused[1].includes("Choose who to add")
+        // Bob is none of the task's people
+        refused[2].includes("may not open this record: Bob Developer")
         watched == ["", ""]
-        page.people.find((group) => group.key == "Followers").list.map((person) => person.name).sort() == ["Bob Developer", "John Doe"]
+        page.people.find((group) => group.key == "Followers").list.map((person) => person.name).sort() == ["Joe Developer", "John Doe"]
         page.followKinds == ["notes", "changes"]
         nothing.includes("Choose at least one")
     },

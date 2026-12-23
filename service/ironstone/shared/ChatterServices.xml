@@ -1605,8 +1605,10 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
     <service verb="add" noun="Followers">
-        <description>Add followers: each user chosen follows the record (messages, notes and activities); one that fails is
-            logged and the others are added.</description>
+        <description>Add followers: each user chosen who may open the record, in the app it is open in or in one that opens any
+            (mantle.party.CommunicationServices.filter#RecordVisibleUsers anyApp, as their notices of it are), follows it
+            (messages, notes and activities). The message names the others, and it is an error when none is added; one that
+            fails is logged.</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>
@@ -1619,10 +1621,14 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <service-call name="ironstone.shared.ChatterServices.get#UserIdsParties" in-map="{userIds:userIds}" out-map="usersOut"/>
             <if condition="!usersOut.userIdList?.length"><return error="true" message="Choose who to add"/></if>
+            <service-call name="mantle.party.CommunicationServices.filter#RecordVisibleUsers" out-map="readerOut" in-map="{
+                    recordEntityName:recordOut.info.recordEntityName, recordId, userIds:usersOut.userIdList, anyApp:true}"/>
             <script><![CDATA[
                 addedUserIds = []
                 const added = []
+                const kept = []
                 usersOut.userIdList.forEach((followerUserId, index) => {
+                    if (!readerOut.visibleUserIds.includes(followerUserId)) { kept.push(usersOut.nameList[index]); return }
                     ec.message.pushErrors()
                     try {
                         ec.service.sync().name('mantle.party.CommunicationServices.follow#Record').parameters({recordEntityName: recordOut.info.recordEntityName,
@@ -1637,8 +1643,9 @@ along with this software (see the LICENSE.md file). If not, see
                         ec.message.popErrors()
                     }
                 })
-                if (addedUserIds.length === 0) { ec.message.addError(ec.l10n.localize('No follower was added')); return }
-                message = ec.resource.expand('Following now: ${names}', '', {names: added.join(', ')})
+                const keptText = kept.length ? ec.resource.expand('Not added, as they may not open this record: ${names}', '', {names: kept.join(', ')}) : null
+                if (addedUserIds.length === 0) { ec.message.addError(keptText || ec.l10n.localize('No follower was added')); return }
+                message = [ec.resource.expand('Following now: ${names}', '', {names: added.join(', ')}), keptText].filter(Boolean).join('. ')
             ]]></script>
         </actions>
     </service>

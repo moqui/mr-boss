@@ -486,22 +486,25 @@ feature("an activity that is not on the record cannot be changed from its Chatte
     },
 })
 
-feature("Unfollow, Follow and Add followers", {
+feature("Unfollow, Follow and Add followers, of those who may open the record", {
     when() {
+        sharedRequest()
         const unfollowed = post("unfollow")
         const afterUnfollow = get("chatterData").json
         const followed = post("follow")
         const kinds = post("follow", { kinds: "notes,changes" })
         const mine = one("mantle.record.RecordFollower", { recordEntityName: "mantle.request.Request", recordId: "BOSS_DEMO_REQUEST", userId: "EX_JOHN_DOE" })
-        const added = post("addFollowers", { userIds: "ORG_ZIZI_BD" })
-        const withBob = get("chatterData").json
-        const removed = post("unfollow", { userId: "ORG_ZIZI_BD" })
-        const afterRemove = get("chatterData").json
+        // Joe is on the shared request; Bob may open neither it nor the other
+        const both = post("addFollowers", { userIds: "ORG_ZIZI_BD,ORG_ZIZI_JD" }, shared)
+        const withJoe = get("chatterData", shared).json
+        const removed = post("unfollow", { userId: "ORG_ZIZI_JD" }, shared)
+        const afterRemove = get("chatterData", shared).json
+        const bob = post("addFollowers", { userIds: "ORG_ZIZI_BD" })
         // the demo's kinds again
         post("follow", { kinds: "messages,notes,activities" })
-        return { unfollowed, afterUnfollow, followed, kinds, mine, added, withBob, removed, afterRemove }
+        return { unfollowed, afterUnfollow, followed, kinds, mine, both, withJoe, removed, afterRemove, bob }
     },
-    then({ unfollowed, afterUnfollow, followed, kinds, mine, added, withBob, removed, afterRemove }) {
+    then({ unfollowed, afterUnfollow, followed, kinds, mine, both, withJoe, removed, afterRemove, bob }) {
         unfollowed.status == 200
         !afterUnfollow.isFollowing
         !afterUnfollow.followerList.some((follower) => follower.userId === "EX_JOHN_DOE")
@@ -511,11 +514,12 @@ feature("Unfollow, Follow and Add followers", {
         mine.notifyNotes == "Y"
         mine.notifyChanges == "Y"
         mine.notifyMessages == "N"
-        added.status == 200
-        added.json.addedUserIds.includes("ORG_ZIZI_BD")
-        withBob.followerList.some((follower) => follower.userId === "ORG_ZIZI_BD")
+        both.json.addedUserIds == ["ORG_ZIZI_JD"]
+        message(both) == "Following now: Joe Developer. Not added, as they may not open this record: Bob Developer"
+        withJoe.followerList.some((follower) => follower.userId === "ORG_ZIZI_JD")
         removed.status == 200
-        !afterRemove.followerList.some((follower) => follower.userId === "ORG_ZIZI_BD")
+        !afterRemove.followerList.some((follower) => follower.userId === "ORG_ZIZI_JD")
+        bob.status == 400 && bob.errors.includes("Not added, as they may not open this record: Bob Developer")
     },
 })
 

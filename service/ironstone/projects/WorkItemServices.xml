@@ -1115,8 +1115,8 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
     <service verb="add" noun="WorkItemFollower">
-        <description>A person follows a work item from now on, by their user account (shared.ChatterServices add#Followers), put on
-            it by anyone who sees it.</description>
+        <description>A person who may open a work item follows it from now on, by their user account (shared.ChatterServices
+            add#Followers), put on it by anyone who sees it.</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="partyId" required="true"/>

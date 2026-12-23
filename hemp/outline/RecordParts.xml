@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s2st3" title="Who and what next">
         <element id="etr7d" kind="button" label="Follow, Add followers">
             <shows>who follows the record</shows>
-            <interaction>Follow or Unfollow, what of it to be told of, or others added</interaction>
+            <interaction>Follow or Unfollow, what of it to be told of, or others added who may open the record</interaction>
             <response>followers hear of new messages, notes and activities, and of changes if they asked for
                 it</response>
             <link type="designs" ref="story/WorkOnRecord#ajskw"/>

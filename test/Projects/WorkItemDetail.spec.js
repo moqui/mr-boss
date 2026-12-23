@@ -5,7 +5,7 @@
 // an item that is a repository's issue; and the terminal. The page is rendered once here; what it shows of other items and in
 // other apps is asked of its service. Its changes are WorkItemEdits' and WorkItemLinks' to test. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItemDetail
-const {projectsRoot, render, detail, sys, as, asNobody, one, pageOf, postTo, stagesOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const {projectsRoot, render, detail, sys, as, asNobody, one, all, pageOf, postTo, stagesOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const {linkTo} = ec.resource.script("component://mr-boss/test/LinksLib.js")
 const made = {}
 // the facts a page has with no value, which it hides until all of them are shown
@@ -119,6 +119,8 @@ feature("in the other apps an item has its row's sections and actions, one who m
         const agent = partyOf("customerservice.agent")
         const { workEffortId: caseTask } = asNobody(() => call("mantle.work.TaskServices.create#Task", { workEffortName: "BOSS_TEST work of two cases", ownerPartyId: agent, assignToPartyId: agent }))
         for (const requestId of ["BOSS_CS_CASE_PRIVACY", "BOSS_CS_CASE_THERMO"]) make("mantle.request.RequestWorkEffort", { workEffortId: caseTask, requestId })
+        // Joe is on it too, and has no Customer Service: he may open it in Commons
+        make(WORK + "Party", { workEffortId: caseTask, partyId: "ORG_ZIZI_JD", roleTypeId: "Assignee", statusId: "WeptAssigned", fromDate: Date.now() - 1000 })
         // a protected step of an employee's checklist, which HR reads and then is put on
         const step = "BOSS_TEST_CHK_1"
         make(WORK, { workEffortId: "BOSS_TEST_CHK", workEffortTypeEnumId: "WetTask", workEffortName: "BOSS_TEST checklist", statusId: "WeInProgress" })
@@ -132,7 +134,13 @@ feature("in the other apps an item has its row's sections and actions, one who m
             const { json, errors } = rootOf(app)(path + "/saveField", { workEffortId, field: "priority", value: "2", currentValue: String(one(WORK, { workEffortId }).priority ?? "") })
             return errors || json.messageInfos?.[0]?.type
         }
+        // the employee may not open the step, so HR does not put them on it; nor is one put on it who is to be taken off
+        const follow = (partyId, remove, app = "People", path = "Tasks", workEffortId = step) =>
+            rootOf(app)(path + "/WorkItemDetail/changePerson", { workEffortId, partyId, roleTypeId: "Follower", remove }).errors
         return {
+            follow: as("people.hr", () => [follow("BOSS_PPL_TOMAS"), follow(partyOf("people.hr")), follow(partyOf("people.hr"), "Y")]),
+            joe: as("customerservice.agent", () => ["ORG_ZIZI_JD", "ORG_ZIZI_BD"].map((partyId) => follow(partyId, "", "CustomerService", "Cases", caseTask))),
+            followers: all("mantle.record.RecordFollower", { recordEntityName: WORK, recordId: step }).map(({ userId }) => userId), hr: one("moqui.security.UserAccount", { username: "people.hr" }).userId,
             cases: as("customerservice.agent", () => [...flags(pageOf(caseTask, "CustomerService")), save("CustomerService", "Cases/WorkItemDetail", caseTask)]),
             sales: as("sales.rep", () => flags(pageOf("BOSS_SAL_ACT_WINGTIP", "Sales"))),
             reads: [reads.available, reads.readOnly, ...flags(reads)], does: as("people.hr", () => [...flags(pageOf(step, "People")), save("People", "Tasks/WorkItemDetail", step)]),
@@ -140,11 +148,15 @@ feature("in the other apps an item has its row's sections and actions, one who m
             order: as("maint.tech", () => flags(pageOf("BOSS_MNT_TASK_AHU_GASKET", "Maintenance"))),
         }
     },
-    then({ cases, sales, reads, does, watcher, order }) {
+    then({ follow, joe, followers, hr, cases, sales, reads, does, watcher, order }) {
         cases == ["activity,files,people,records,subItems,time", "addSubItem,clone,delete,edit,logTime,request,timer,today,watch", "success"]
         sales == ["activity,files,people,records", "edit,watch"]
         reads == [false, true, "", ""]
         does == ["activity,files,people,records", "edit,today,watch", "success"]
+        follow[0].includes("Not added, as they may not open this record: Tomas")
+        follow[1] == "" && follow[2].includes("Follower")
+        followers == [hr]
+        joe[0] == "" && joe[1].includes("Bob Developer")
         watcher == ["activity,files,people,records,subItems,time", "clone,request,watch"]
         // on the task, not its owner: no delete
         order == ["activity,files,people,records,subItems,time", "addSubItem,clone,edit,logTime,request,timer,watch"]
