@@ -1075,6 +1075,11 @@ their entities; title, description, type, priority, visibility, start, due and p
 changes of one user in one session within two seconds of each other are one. Each reader's entries leave out the items,
 projects and plan items that reader may not see, and a change that names nothing else is not shown.
 
+**Saving an edit.** `ironstone.projects.WorkItemServices.update#WorkItem` saves the fields, logged time and a note of the Edit
+form in one transaction, each through the service that saves it alone, and refuses the whole when one is refused. The form
+sends the values it was opened with (`get#WorkItemEdit`): a field the user left alone stays as it is now, and one that
+someone else changed meanwhile comes back in `conflictList` with its value, who changed it and when, and nothing is saved.
+
 **Notices of changes.** A save of an item someone else made tells the item's followers whose follow has changes on, its
 assignees and its reporter, on the topic `WorkItemChanged`: one notice a save, after it is committed, with the changes that
 reader may see. A user's own follow decides for them, so an assignee who follows the item with changes off is not told. One

@@ -363,6 +363,83 @@ feature("the bulk changes take each selected item on its own: one Joe may not ch
     },
 })
 
+feature("the Edit form's save: all or nothing with its time and note, a field someone else changed meanwhile is named with who did, and the history shows it", {
+    allowMessageErrors: true,
+    when() {
+        const id = made.quick
+        const service = "ironstone.projects.WorkItemServices"
+        const save = (parameters) => {
+            try { return Object.assign({ errors: ec.message.getErrorsString() || "" }, sys(() => call(`${service}.update#WorkItem`, Object.assign({ workEffortId: id }, parameters)))) }
+            catch (error) { return { errors: String(error.message || error) } }
+            finally { ec.message.clearErrors() }
+        }
+        const state = () => ({ item: one("mantle.work.effort.WorkEffort", { workEffortId: id }), time: all("mantle.work.time.TimeEntry", { workEffortId: id }).length,
+            notes: all("mantle.work.effort.WorkEffortCommEvent", { workEffortId: id }).length })
+        const opened = sys(() => call(`${service}.get#WorkItemEdit`, { workEffortId: id }).values)
+        const readValues = JSON.stringify(opened)
+        const began = Date.now()
+        as("joe.developer", () => post("WorkItems/List/updateField", { workEffortId: id, field: "priority", value: "3" }))
+        const conflict = save({ readValues, values: { title: "BOSS_TEST Not saved", priority: "2" }, hours: 1 })
+        const afterConflict = state()
+        // the priority is as the form was opened with it: Joe's stays
+        const saved = save({ readValues, values: JSON.stringify({ title: "BOSS_TEST Edited", priority: opened.priority, labels: "BOSS_DEMO_LBL_UI",
+            assignees: "ORG_ZIZI_BD,ORG_ZIZI_JD" }), hours: 1.5, timeComments: "BOSS_TEST time", note: "<p>BOSS_TEST why</p>" })
+        const afterSave = state()
+        const refused = save({ values: { title: "BOSS_TEST Half saved", parent: "NO_SUCH_ITEM" }, hours: 2, note: "<p>Not kept</p>" })
+        const afterRefused = state()
+        const byOutsider = as("joe.developer", () => { const joe = save({ workEffortId: "HIRE-1", values: { priority: "1" } }); return joe.errors })
+        const changes = Array.from(sys(() => call("ironstone.shared.ChatterServices.get#Timeline", { recordEntityName: "mantle.work.effort.WorkEffort", recordId: id,
+            kinds: "changes" })).entryList)
+        // Joe follows the item, Bob its notes alone, and someone who may not open it its changes; in one transaction a title and a
+        // link to an item only John may open: Joe is told of the title
+        const follow = (userId, kinds) => sys(() => call("mantle.party.CommunicationServices.follow#Record", { recordEntityName: "mantle.work.effort.WorkEffort", recordId: id, userId, kinds }))
+        follow("ORG_ZIZI_JD")
+        follow("ORG_ZIZI_BD", "notes")
+        follow("BOSS_ACCT_AR", "changes")
+        sys(() => ec.transaction.runUseOrBegin(null, "Not saved", () => {
+            call(`${service}.update#WorkItemField`, { workEffortId: id, field: "title", value: "BOSS_TEST Told" })
+            call(`${service}.add#WorkItemLink`, { workEffortId: id, otherWorkEffortId: "HIRE-1", kind: "relatesTo" })
+        }))
+        assert(ec.factory.waitWorkerPoolEmpty(50), "The notices were not sent")
+        const notices = all("moqui.security.user.NotificationMessage", { topic: "WorkItemChanged" }).map((row) => Object.assign(JSON.parse(row.messageJson), { sent: row }))
+            .filter((row) => row.workEffortId === id && Number(row.sent.sentDate) >= began).sort((a, b) => Number(a.sent.sentDate) - Number(b.sent.sentDate))
+            .map((row) => [row.authorName, row.changeList.map((change) => change.label).join(), all("moqui.security.user.NotificationMessageUser",
+                { notificationMessageId: row.sent.notificationMessageId }).map((to) => one("moqui.security.UserAccount", { userId: to.userId }).username).sort().join()])
+        return { notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest: changes[0],
+            assignees: current("mantle.work.effort.WorkEffortParty", { workEffortId: id, roleTypeId: "Assignee" }).map((row) => row.partyId).sort() }
+    },
+    then({ notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest, assignees }) {
+        opened.priority == "7"
+        opened.assignees == "ORG_ZIZI_BD"
+        conflict.errors == ""
+        conflict.saved == false
+        conflict.conflictList.map((row) => [row.field, row.value, row.yourValue, row.changedByName]) == [["priority", "3", "2", "Joe Developer"]]
+        conflict.message.includes("Priority by Joe Developer")
+        afterConflict.item.workEffortName == "BOSS_TEST Quick work item"
+        afterConflict.time == 0
+        saved.errors == ""
+        saved.saved == true
+        saved.changedFields == ["title", "labels", "assignees"]
+        afterSave.item.workEffortName == "BOSS_TEST Edited"
+        afterSave.item.priority == 3
+        afterSave.time == 1
+        afterSave.notes == afterConflict.notes + 1
+        assignees == ["ORG_ZIZI_BD", "ORG_ZIZI_JD"]
+        refused.errors.includes("NO_SUCH_ITEM")
+        afterRefused.item.workEffortName == "BOSS_TEST Edited"
+        afterRefused.time == 1
+        afterRefused.notes == afterSave.notes
+        byOutsider != ""
+        // one a save, to the reporter and the assignees but who made it, and as they follow it; Joe, assigned in the save, is told so
+        // on WorkItemAssigned
+        notices == [["Joe Developer", "Priority", "bob.developer,john.doe"], ["John Doe", "Title,Label,Assignee", "bob.developer"], ["John Doe", "Title", "joe.developer"]]
+        newest.authorName == "John Doe"
+        newest.bodyHtml.includes("<strong>Title</strong>: BOSS_TEST Quick work item → BOSS_TEST Edited")
+        newest.bodyHtml.includes("<strong>Label</strong>")
+        newest.bodyHtml.includes("<strong>Assignee</strong>: Added")
+    },
+})
+
 // impl-projects.md P4a: the sprint find, the quick add into a sprint, the board's sprint group and the bulk Sprint
 feature("the sprints of WorkItems: the current sprint find, the quick add into a sprint, a board move to a sprint and the bulk Sprint", {
     when() {

@@ -38,6 +38,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PlanWork#agmaa"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#a2pkk"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
+            <response>an edit is saved whole or not at all; a field that someone else changed since it was opened is
+                named, with who changed it; those who follow the task, do it or reported it are told of each save by
+                someone else, once, and only of what they may see</response>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskReassign"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskSetDue"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#TaskEdit"/>
