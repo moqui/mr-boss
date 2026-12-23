@@ -170,6 +170,11 @@ feature("the order record in Commerce: the operator reads their store's order an
         r.own.holds[0].typeText == "Payment"
         r.own.holds[0].placedByName == ""
         r.own.parts[0].lines[0].priceHistory == []
+        // the unit price and amount, and nothing of how the price came to be
+        r.own.parts[0].lines[0].listText == ""
+        r.own.parts[0].lines[0].calculatedText == ""
+        r.own.parts[0].lines[0].priceSourceText == ""
+        r.own.parts[0].lines[0].priceSource == null
         r.own.history.every(row => row.userName == "" && row.reason == "" && row.fieldName != "unitAmount")
         JSON.stringify(r.own).includes("Matched a competitor") == false
         r.own.holds[0].can.release.allowed == false
