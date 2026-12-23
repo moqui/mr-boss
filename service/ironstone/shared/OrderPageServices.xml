@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The sales order page and its dialogs in Customer Service, Sales and Commerce (OrderPages.js; each app's registration in
+    OrderPageApps.js). The changes themselves are Mantle's (mantle.order.SalesOrderServices, OrderChangeServices). -->
+<services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
+    <service verb="get" noun="OrderPage" allow-remote="false" read-only="true">
+        <description>All the order page shows, in one read: the order's record as the app that mounts the page reads it
+            (mantle.order.OrderRecordServices.define#OrderRecord) with the facts of the header, the one first action, where the linked
+            records open, and the lines to show. orderFound is false, with unavailableText, for a missing order, one the user may not
+            see and an app without an order page alike. can has the record's actions and the page's own (reorder, return, linkCase,
+            recurring, storedConfirmation, changeList, changesLog, changeFacility).</description>
+        <implements service="mantle.order.OrderRecordServices.define#OrderRecord"/>
+        <in-parameters>
+            <parameter name="appRoot"><description>CustomerService, Sales or Commerce: whose access, amounts and links apply</description></parameter>
+            <parameter name="lines" default-value="all"><description>Which lines to show: all, open (something is not shipped yet) or short</description></parameter>
+            <parameter name="showAll" type="Boolean" default="false"><description>Every line; else an order of more than 30 shows the first 20 of each part</description></parameter>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="unavailableText"/>
+            <parameter name="primary"><description>place, approve, newCase, reorder, edit, proposeChange or empty</description></parameter>
+            <parameter name="facts" type="List"><description>Of the header, each {key, label, text, url, tracking, main}; those that are main are shown on a phone too</description></parameter>
+            <parameter name="lineView" type="Map"><description>filter, cut (not every line is shown) and the counts all, open and short</description></parameter>
+            <parameter name="linked" type="List"><description>The records beside the order by kind, each {key, title, total, rows (the first ones), all}, a row {text, note, statusText, url}</description></parameter>
+            <parameter name="links" type="Map"/>
+        </out-parameters>
+        <actions>
+            <set field="page" from="ec.resource.script('component://mr-boss/service/ironstone/shared/OrderPages.js').execute('getOrderPage', context)"/>
+            <script>ec.context.putAll(page)</script>
+        </actions>
+    </service>
+    <service verb="get" noun="OrderRecord" allow-remote="false" read-only="true">
+        <description>The order's record for a dialog of the order page, whole or with one line alone (orderItemSeqId), as the app that
+            mounts it reads it. orderFound is false for a missing order, one the user may not see and an app without an order page
+            alike.</description>
+        <implements service="mantle.order.OrderRecordServices.define#OrderRecord"/>
+        <in-parameters><parameter name="appRoot"/></in-parameters>
+        <actions>
+            <set field="record" from="ec.resource.script('component://mr-boss/service/ironstone/shared/OrderPages.js').execute('getOrderRecord', context)"/>
+            <script>ec.context.putAll(record)</script>
+        </actions>
+    </service>
+    <service verb="get" noun="OrderPrint" allow-remote="false" read-only="true">
+        <description>A placed order as it is now, as a PDF (mantle.order.OrderRecordServices.get#OrderPrint, or the app's own service
+            over it). Stores nothing and sends nothing. Refuses an order the user may not see and an app without an order page
+            (RECORD_UNAVAILABLE), a user the order's amounts are withheld from (PERMISSION_DENIED) and an order not placed
+            (ORDER_NOT_PLACED).</description>
+        <in-parameters>
+            <parameter name="orderId" required="true"/>
+            <parameter name="appRoot"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="pdfBytes" type="Object"/>
+            <parameter name="fileName"/>
+        </out-parameters>
+        <actions>
+            <set field="printed" from="ec.resource.script('component://mr-boss/service/ironstone/shared/OrderPages.js').execute('getOrderPrint', context)"/>
+            <set field="pdfBytes" from="ec.resource.xslFoTransform(printed.printHtml, null, null, 'application/pdf')"/>
+            <set field="fileName" from="printed.fileName"/>
+        </actions>
+    </service>
+</services>

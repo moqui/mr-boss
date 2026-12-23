@@ -159,7 +159,17 @@ feature("the order record in Commerce: the operator reads their store's order an
             sales: asUser(users.operator, () => invoke(service, {orderId}), false),
             other: record(otherOrderId),
             cart: record(cartId),
-            reader: refused(users.read, service, {orderId, appRoot: "Commerce"})
+            reader: refused(users.read, service, {orderId, appRoot: "Commerce"}),
+            page: asUser(
+                users.operator,
+                () => invoke("ironstone.shared.OrderPageServices.get#OrderPage", {orderId, appRoot: "Commerce"}),
+                false
+            ),
+            closedPage: asUser(
+                users.read,
+                () => invoke("ironstone.shared.OrderPageServices.get#OrderPage", {orderId, appRoot: "Commerce"}),
+                false
+            )
         }
     },
     then(r) {
@@ -189,6 +199,12 @@ feature("the order record in Commerce: the operator reads their store's order an
         r.other.order == null
         r.cart.orderFound == false
         code(r.reader) == "PERMISSION_DENIED"
+        // the page's read: Order again first, the customer's page here, and nothing to change
+        r.page.primary == "reorder"
+        r.page.order.customerUrl.startsWith("/qapps/Commerce/Customers/Customer360?customerPartyId=")
+        r.page.links.newCase == null && r.page.links.newReturn == null
+        Object.entries(r.page.can).filter(([key, row]) => row.allowed && !["reorder", "print", "changesLog"].includes(key)) == []
+        r.closedPage.orderFound == false && r.closedPage.order == null && r.closedPage.unavailableText != ""
     }
 })
 

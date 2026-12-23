@@ -420,6 +420,8 @@ const orderAudience = userScope => orderId => {
         invoiceAmounts: moneyRead(),
         credit: creditRead(userScope),
         customerPartyId: facts.parts.find(part => part.customerPartyId)?.customerPartyId || null,
+        // of a customer whose page, with all their contacts, the user opens
+        customerContact: facts.parts[0]?.customerPartyId ? !!url("customer", facts.parts[0].customerPartyId) : false,
         urlOf: url,
         sees: id => !!url("order", id),
         returns: list => list.filter(row => url("return", row.returnId)),
@@ -429,7 +431,9 @@ const orderAudience = userScope => orderId => {
         newCase: !!userScope.capabilities.caseEdit
     })
 }
-const orderRecord = p => ({record: orderRecords.read(p.orderId, orderAudience(cs.required()))})
+const orderRecord = p => ({record: orderRecords.read(p.orderId, orderAudience(cs.required()), p.orderItemSeqId)})
+// get#OrderPrint: the order as it is now, for a reader of its amounts.
+const orderPrint = p => orderRecords.printOf(p.orderId, orderAudience(cs.required()))
 
 // ===== shipments =====
 const trackingOf = shipmentId =>
@@ -599,7 +603,8 @@ function invoiceDetail(p) {
     }
 }
 
-const operations = {serviceOrders, orderDetail, orderRecord, shipmentDetail, invoiceDetail}
+const operations = {serviceOrders, orderDetail, orderRecord, orderPrint, shipmentDetail, invoiceDetail}
+
 ;({
     orderRow,
     shipmentsOf,

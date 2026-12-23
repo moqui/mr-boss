@@ -30,6 +30,9 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/ManufacturingWorkOrderParts.xml"/>
     <link type="code" file="template/MaintenancePurchaseParts.xml"/>
     <link type="code" file="template/InsightsRecord.xml"/>
+    <link type="code" file="service/ironstone/shared/OrderPages.js"/>
+    <link type="code" file="service/ironstone/shared/OrderPageApps.js"/>
+
     <section id="sygb8" title="Head">
         <element id="e0m0x" kind="label" label="Order">
             <shows>its number, customer or supplier, status and total, and whether it is on hold and why; amounts

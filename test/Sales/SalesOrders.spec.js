@@ -98,7 +98,29 @@ feature("the rep edits the placed order's part and lines; the approver reads the
         const added = edit(users.rep, "add#SalesOrderLines", {lines: [{productId: "DEMO_1_1", quantity: 1}]})
         const lines = record(users.rep).parts[0].lines
         const closed = edit(users.rep, "close#SalesOrderLine", {orderItemSeqId: lines[1].orderItemSeqId})
-        return {refused, updated, added, closed, rep: record(users.rep), approver: record(users.approver)}
+        // the page and the copy to print (OrderPages.js), as Sales' screens call them
+        const S = "ironstone.shared.OrderPageServices."
+        const open = (user, service, parameters = {}) =>
+            asUser(user, () => lib.system(() => invoke(S + service, Object.assign({orderId, appRoot: "Sales"}, parameters))))
+        const printed = open(users.rep, "get#OrderPrint")
+        return {
+            refused,
+            updated,
+            added,
+            closed,
+            rep: record(users.rep),
+            approver: record(users.approver),
+            pages: {
+                rep: open(users.rep, "get#OrderPage"),
+                approver: open(users.approver, "get#OrderPage"),
+                reader: open(users.reader, "get#OrderPage"),
+                // rep2 has neither the account nor the order
+                hidden: open(users.rep2, "get#OrderPage"),
+                missing: open(users.rep2, "get#OrderPage", {orderId: "BOSS_SAL_NONE"}),
+                line: open(users.rep, "get#OrderRecord", {orderItemSeqId: lines[1].orderItemSeqId})
+            },
+            printed: {fileName: printed.fileName, start: String.fromCharCode(...Array.from(printed.pdfBytes).slice(0, 4))}
+        }
     },
     then(r) {
         r.refused.includes("PERMISSION_DENIED") || r.refused.includes("not authorized")
@@ -114,6 +136,22 @@ feature("the rep edits the placed order's part and lines; the approver reads the
         r.approver.can.edit.allowed == false
         r.approver.can.approve.allowed == true
         r.approver.parts[0].facilityName == "Biziwork Retail Warehouse"
+        r.pages.rep.primary == "edit"
+        r.pages.rep.can.changeFacility.shown == true && r.pages.rep.can.changeFacility.reason.includes("reserved")
+
+        r.pages.rep.can.newCase.shown == false
+        r.pages.rep.can.return.shown == false
+        r.pages.rep.can.recurring.shown == false
+        r.pages.rep.order.customerUrl.startsWith("/qapps/Sales/Accounts/Customer360?customerPartyId=")
+        r.pages.rep.facts.some(row => row.key == "reference" && row.text == "WT-PO-2211")
+        r.pages.approver.primary == "approve"
+        r.pages.approver.can.edit.allowed == false
+        r.pages.reader.orderFound == false || r.pages.reader.primary == ""
+        r.pages.hidden.orderFound == false
+        JSON.stringify(r.pages.hidden) == JSON.stringify(r.pages.missing)
+        r.pages.line.parts[0].lines.length == 1
+        r.printed.start == "%PDF"
+        r.printed.fileName.includes(orderId)
     }
 })
 
