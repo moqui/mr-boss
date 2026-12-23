@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="catalogChoices" location="component://mr-boss/template/CommerceParts.xml"/>
     <!-- the selected rows (productReviewId@revision) or one review, approved or deleted: a message per review -->
     <!-- hemp: mr-boss:outline/ProductReviews#epbl0 -->
-    <transition name="moderate">
+    <transition name="moderate" method="post">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.moderate#Review" out-map="decided"
                     in-map="{decision:decision, selectionKeys:(selectionKeys || null), productReviewId:(productReviewId || null),
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductReviews#ew22i -->
-    <transition name="reply">
+    <transition name="reply" method="post">
         <actions>
             <service-call name="mantle.product.StoreMerchandisingServices.reply#Review"
                     in-map="{productReviewId:productReviewId, replyText:replyText, withdraw:(withdraw == 'true'),
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a review's photo for staff, in any state of the review -->
     <!-- hemp: mr-boss:outline/ProductReviews#e28d3 -->
-    <transition name="reviewImage" read-only="true">
+    <transition name="reviewImage" method="get" read-only="true">
         <parameter name="productReviewId"/>
         <parameter name="imageSeqId"/>
         <actions>

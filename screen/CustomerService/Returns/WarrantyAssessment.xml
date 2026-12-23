@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- hemp: mr-boss:outline/WarrantyClaim#efq6l -->
-    <transition name="saveEvidence">
+    <transition name="saveEvidence" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WarrantyClaim#ee6o2 -->
-    <transition name="decideClaim">
+    <transition name="decideClaim" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WarrantyClaim#eqn1h -->
-    <transition name="decideException">
+    <transition name="decideException" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId}"/>
@@ -88,7 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WarrantyClaim#ezvej -->
-    <transition name="linkWork">
+    <transition name="linkWork" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- impl-maintenance P12: the stored intervention report of a managed repair, mailed to the customer -->
     <!-- hemp: mr-boss:outline/WarrantyClaim#ezvej -->
-    <transition name="sendReport">
+    <transition name="sendReport" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="requestId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/WarrantyClaim#ezvej -->
-    <transition name="updateWork">
+    <transition name="updateWork" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>

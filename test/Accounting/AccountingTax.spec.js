@@ -60,20 +60,33 @@ feature("the demo invoice to a Utah customer has its tax line at the authority's
 })
 feature("a finance administrator sees the authorities and rates with their actions; a tax user reads them", {
     when() {
+        const registration = demoRow("mantle.other.tax.TaxAuthorityParty", {
+            partyId: "BOSS_ACCT_ORG",
+            taxAuthorityId: "BOSS_ACCT_UT"
+        })
         const admin = helper().asUser("finance.admin", () => ({
             authorities: helper().page("Tax/TaxAuthorities", {}, "html"),
             rates: helper().page("Tax/TaxRates", {}, "html")
         }))
         const tax = helper().asUser("finance.tax", () => ({
             authorities: helper().page("Tax/TaxAuthorities", {}, "html"),
-            rates: helper().page("Tax/TaxRates", {}, "html")
+            rates: helper().page("Tax/TaxRates", {}, "html"),
+            number: helper().page(
+                "TaxNumber",
+                {organizationPartyId: "BOSS_ACCT_ORG", taxAuthorityPartyId: registration.taxAuthorityPartyId},
+                "html"
+            )
         }))
         return {admin, tax}
     },
     then({admin, tax}) {
         admin.authorities.errors == []
         admin.authorities.output.includes("Utah sales tax")
-        admin.authorities.output.includes("12345678-002-STC")
+        // the registration by its last four characters; whole in the dialog the row opens
+        admin.authorities.output.includes("•••• -STC")
+        !admin.authorities.output.includes("12345678")
+        tax.number.errors == []
+        tax.number.output.includes("12345678-002-STC")
         admin.authorities.output.includes('data-dialog="AddAuthorityDialog"')
         admin.authorities.output.includes("taxAuthorityPartyId")
         admin.authorities.output.includes("registrationRevision")

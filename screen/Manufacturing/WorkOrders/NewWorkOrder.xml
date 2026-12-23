@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <!-- Next and Back: the step's values go back to this page in its parameters -->
     <!-- hemp: mr-boss:outline/NewWorkOrder#ey3jp -->
-    <transition name="toStep">
+    <transition name="toStep" method="post">
         <actions>
             <set field="step" from="nextStep || 'identity'"/>
         </actions>
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/NewWorkOrder#e5f2f -->
-    <transition name="createDraft">
+    <transition name="createDraft" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'facility', recordId:facilityId, capability:'plan'}"/>

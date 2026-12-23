@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
     </subscreens>
 
     <!-- hemp: mr-boss:outline/TeamPlanner#ewdd2 -->
-    <transition name="decide">
+    <transition name="decide" method="post">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.decide#Allocation" out-map="decideOut" in-map="{workEffortAllocationId:workEffortAllocationId, action:action,
                     reason:(reason || null), partyId:(staffPartyId || null)}"/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/TeamPlanner#ed0lb -->
-    <transition name="bulkAction">
+    <transition name="bulkAction" method="post">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.bulk#Allocations" out-map="bulkOut" in-map="{action:bulk, selectedIds:(selectedIds || ''), reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(bulkOut.message, bulkOut.failedCount ? 'warning' : 'success')</script></if>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="list"/><parameter name="rootWorkEffortId"/><parameter name="partyId"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="planner"><default-response url="../TeamPlanner"/></transition>
+    <transition name="planner" method="get"><default-response url="../TeamPlanner"/></transition>
 
     <actions>
         <script><![CDATA[

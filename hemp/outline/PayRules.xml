@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponents.xml#FindComponents"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponents.xml#Components"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponents.xml#NewComponent"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponents.xml#storeComponent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponents.xml#storeComponent:post"/>
         </element>
         <element id="epm3r" kind="form" label="Terms">
             <interaction>an amount or a formula, how it is rounded, whether the pay slip shows it, and the accounts
@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#AllTerms"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#EditComponent"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#EndComponent"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#storeTerm:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#storeComponent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#storeTerm:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#storeComponent:post"/>
         </element>
         <element id="e9bes" kind="table" label="Examples, Try values">
             <interaction>values and the amount they should give</interaction>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#EditExample"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#RemoveExample"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#TryValues"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#storeExample:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#storeExample:post"/>
         </element>
     </section>
     <section id="scrgd" title="Structures">
@@ -64,11 +64,11 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructures.xml#FindStructures"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructures.xml#Structures"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructures.xml#NewStructure"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructures.xml#storeStructure:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructures.xml#storeStructure:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#EditStructure"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#CopyStructure"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#EndStructure"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#copyStructure:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#copyStructure:post"/>
         </element>
         <element id="elzir" kind="table" label="Composition">
             <interaction>each component with its place on the pay slip, its values and to whom it applies</interaction>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#EditLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#RemoveLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#EndLine"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#storeLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#storeLine:post"/>
         </element>
         <element id="e3k9g" kind="form" label="Preview gross to net">
             <shows>every line from gross to net with how it came about; nothing is recorded</shows>
@@ -102,13 +102,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#RefusePublication"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#ApprovalSteps"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#ApprovalDecisions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#publishComponent:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#decidePublication:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#publishComponent:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayComponentDetail.xml#decidePublication:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#PublishStructure"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#ApprovePublication"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#RefusePublication"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#publishStructure:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#decidePublication:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#publishStructure:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Payroll/PayStructureDetail.xml#decidePublication:post"/>
         </element>
     </section>
 </screen-outline>

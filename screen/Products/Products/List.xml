@@ -30,13 +30,13 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="idValue"/>
     <parameter name="partyItemId"/>
     <!-- hemp: mr-boss:outline/ProductList#e79rv -->
-    <transition name="productDetail">
+    <transition name="productDetail" method="get">
         <default-response url="../Product360"/>
     </transition>
     <!-- the selected products open the price change review, which previews before anything changes. The action makes
         this a posted form (a transition with none is a link), so the selected rows go with it. -->
     <!-- hemp: mr-boss:outline/ProductList#ektrj -->
-    <transition name="bulkPrice">
+    <transition name="bulkPrice" method="post">
         <actions>
             <set field="productIds" from="Array.isArray(productIds) ? productIds.join(',') : productIds"/>
         </actions>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
     </transition>
     <!-- hemp: mr-boss:outline/ProductList#eddrz -->
-    <transition name="bulk">
+    <transition name="bulk" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.bulk#Products" in-map="context" out-map="bulkOut"/>
             <script><![CDATA[

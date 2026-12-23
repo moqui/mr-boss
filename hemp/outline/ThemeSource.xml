@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditor.xml#fileOperation:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#ThemeFiles"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#FileOperation"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#fileOperation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#fileOperation:post"/>
         </element>
         <element id="ef1h3" kind="form" label="Source">
             <response>a file with a fault or a script is not saved, and the line is shown</response>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditor.xml#file:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditor.xml#saveFile:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#Source"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#saveFile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/TemplateEditorTui.xml#saveFile:post"/>
         </element>
         <element id="en4a1" kind="button" label="Changes since the release">
             <link type="designs" ref="story/TendStores#a98wg"/>

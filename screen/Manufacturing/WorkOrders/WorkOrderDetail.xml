@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="lifecycleAction" location="component://mr-boss/template/ManufacturingWorkOrderParts.xml"/>
     <!-- P9: a new draft like this one -->
     <!-- hemp: mr-boss:outline/WorkOrderRecord#eo4sx -->
-    <transition name="cloneOrder">
+    <transition name="cloneOrder" method="post">
         <actions>
             <if condition="!recordFound"><return error="true" message="Work order ${workEffortId} is not available"/></if>
             <service-call name="mantle.work.ProductionServices.clone#ProductionOrder" out-map="cloned"

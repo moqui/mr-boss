@@ -23,7 +23,8 @@ shows its reason instead:
 
 - your own account;
 - an account that also works for an organization you do not administer, without instance-wide identity authority;
-- an account in a privileged group you are not in, or holding a sealed permission you do not hold;
+- an account in a privileged group you are not in, in a group that only the holders of another permission give (an app's
+  administrators, given by an access administrator), or holding a sealed permission you do not hold;
 - a change that would leave no administrator who can still sign in.
 
 **Disable users** reviews each chosen person on its own and runs one operation for each allowed one; the refused are
@@ -58,6 +59,9 @@ The operation shows the **Request** (account, kind, scope, takes effect, request
 **Steps**: owner app, step and resource, state (**Done**, **Waiting for a new owner**, **Waiting for an identity
 operator** on a People request, **Failed**, **Skipped**), attempts, outcome and when.
 
+- After a separation recorded by an identity operator who may not act on the leaver's account, the steps that sign the
+  person out and end the memberships are **Failed**, and say so: the access stays open until someone who may runs them
+  with **Retry**. For an app's administrator that is an Admin administrator, who holds identity and access management both.
 - **Retry** runs a failed step again once its cause is fixed. A failed step never undoes the access already revoked.
 - **Transfer** hands a waiting resource to a **New owner**: someone of your organizations other than you who can sign
   in. The owning app checks that they may own it, and refuses with its reason otherwise. Some assignments can be moved
@@ -67,5 +71,6 @@ operator** on a People request, **Failed**, **Skipped**), attempts, outcome and 
 
 Lifecycle operations are for identity operators and the Admin administrator, for the staff of the organizations they
 administer. Disabling or restoring an account that also works elsewhere needs instance-wide identity authority. The
-identity operators of the organization are notified when a People hire or separation waits for them; no other notice is
-sent when an operation completes or needs attention: check the Lifecycle tab.
+identity operators of the organization are notified when a People hire or separation waits for them, or for one of them
+who may act on the leaver's account; no other notice is sent when an operation completes or needs attention: check the
+Lifecycle tab.

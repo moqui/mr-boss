@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a new version of the page's text, through store#SitePage -->
     <!-- hemp: mr-boss:outline/SitePageRecord#e8m3d -->
-    <transition name="savePage">
+    <transition name="savePage" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.public.ThemeServices.store#SitePage').parameters({sitePageId: sitePageId || '',
                 pageText: pageText ?? '', versionNote: versionNote || null, baseVersionName: baseVersionName || null,

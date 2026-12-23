@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="emplPositionClassId"/>
     <!-- the profile: Mantle checks the editor, the title, the work types and the revision read -->
     <!-- hemp: mr-boss:outline/JobClassRecord#evrdx -->
-    <transition name="storeJobClass">
+    <transition name="storeJobClass" method="post">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#JobClass"
                     in-map="{emplPositionClassId:emplPositionClassId, expectedRevision:(expectedRevision || null), title:(title ?? null),
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="emplPositionClassId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/JobClassRecord#evrdx -->
-    <transition name="endJobClass">
+    <transition name="endJobClass" method="post">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#JobClass"
                     in-map="{emplPositionClassId:emplPositionClassId, expectedRevision:(expectedRevision || null), thruDate:ec.user.nowTimestamp}"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a skill required, changed (P18: its level, certificate, required or desired, at its revision) or removed (ended) -->
     <!-- hemp: mr-boss:outline/JobClassRecord#ebfta -->
-    <transition name="storeRequirement">
+    <transition name="storeRequirement" method="post">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#JobRequirement"
                     in-map="{emplPositionClassId:emplPositionClassId, emplPositionClassSkillId:(emplPositionClassSkillId || null),

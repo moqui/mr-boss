@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new account (NewAccount, NewPerson): Customer360 of the new account -->
-    <transition name="createAccount">
+    <transition name="createAccount" method="post">
         <actions>
             <service-call name="mantle.sales.AccountServices.create#Account" in-map="context" out-map="created"/>
         </actions>
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a new person as a contact of an account -->
-    <transition name="createContact">
+    <transition name="createContact" method="post">
         <actions>
             <service-call name="mantle.sales.AccountServices.create#Contact" in-map="context" out-map="created"/>
             <if condition="!ec.message.hasError()"><message type="success">Contact added</message></if>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- an existing person as a contact of an account -->
-    <transition name="addContact">
+    <transition name="addContact" method="post">
         <actions>
             <service-call name="mantle.sales.AccountServices.add#Contact" in-map="context"/>
             <if condition="!ec.message.hasError()"><message type="success">Contact added to the account</message></if>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a contact's relationship with an account ended at the revision read (P4, F99); the person is kept -->
-    <transition name="endContact">
+    <transition name="endContact" method="post">
         <actions>
             <service-call name="mantle.sales.AccountServices.delete#Contact"
                     in-map="{partyRelationshipId:partyRelationshipId, expectedRevision:expectedRevision}"/>
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the account's manager from now, at the management's revision read (get#CustomerSales managerRevision; P4, F99) -->
-    <transition name="setAccountManager">
+    <transition name="setAccountManager" method="post">
         <actions>
             <service-call name="mantle.sales.AccountServices.set#AccountManager"
                     in-map="{accountPartyId:accountPartyId, managerPartyId:managerPartyId, expectedRevision:expectedRevision}"/>

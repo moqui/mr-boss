@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new content link, its use changed, or ended; a new link opens its ContentDetail -->
-    <transition name="storeContent">
+    <transition name="storeContent" method="post">
         <actions>
             <service-call name="mantle.marketing.MarketingContentServices.store#CampaignContent" out-map="stored"
                     in-map="{campaignContentId:(campaignContentId || null), action:(action || null), marketingCampaignId:(marketingCampaignId || null),
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a draft send from a content link: its Compose -->
-    <transition name="createContentSend">
+    <transition name="createContentSend" method="post">
         <actions>
             <service-call name="mantle.marketing.MarketingContentServices.create#ContentSend" out-map="created"
                     in-map="{campaignContentId:campaignContentId, contactListId:contactListId, sendName:(sendName || null),
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a new post (its text, or a page of the space) opens its BlogPostDetail; a post's metadata saved -->
-    <transition name="storeBlogPost">
+    <transition name="storeBlogPost" method="post">
         <actions>
             <service-call name="mantle.marketing.MarketingContentServices.store#BlogPost" out-map="stored"
                     in-map="{wikiBlogId:(wikiBlogId || null), wikiSpaceId:(wikiSpaceId || null), wikiPageId:(wikiPageId || null), title:title,
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="addBlogCategory">
+    <transition name="addBlogCategory" method="post">
         <actions>
             <service-call name="mantle.marketing.MarketingContentServices.add#BlogCategory"
                     in-map="{wikiBlogId:wikiBlogId, wikiPageCategoryId:wikiPageCategoryId}"/>
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="removeBlogCategory">
+    <transition name="removeBlogCategory" method="post">
         <actions>
             <service-call name="mantle.marketing.MarketingContentServices.remove#BlogCategory"
                     in-map="{wikiBlogId:wikiBlogId, wikiPageCategoryId:wikiPageCategoryId}"/>

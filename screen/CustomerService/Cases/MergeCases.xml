@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- MergeSelection: the screen again with the cases chosen (a link form) -->
     <!-- hemp: mr-boss:outline/CaseMerge#e36w0 -->
-    <transition name="previewMerge">
+    <transition name="previewMerge" method="get">
         <default-response url=".">
             <parameter name="requestId"/>
             <parameter name="targetRequestId"/>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
     </transition>
     <!-- hemp: mr-boss:outline/CaseMerge#e7xw9 -->
-    <transition name="mergeCases">
+    <transition name="mergeCases" method="post">
         <actions>
             <set field="mergeSources" from="String(sourceIdsText || '').split(',').map((id) =&gt; id.trim()).filter((id) =&gt; id)"/>
             <iterate list="[targetRequestId].concat(mergeSources)" entry="mergeCaseId">

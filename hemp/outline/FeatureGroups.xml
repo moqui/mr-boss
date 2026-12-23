@@ -29,13 +29,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/List.xml#FeatureGroups"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/NewGroup.xml#NewFeatureGroup"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/NewGroup.xml#create:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/NewGroup.xml#create:post"/>
         </element>
         <element id="e9cff" kind="form" label="Feature group">
             <link type="designs" ref="mr-mantle:story/ManageProducts#aenen"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Summary.xml#FeatureGroup"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail.xml#save:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail.xml#delete:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail.xml#save:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail.xml#delete:post"/>
         </element>
         <element id="eap8h" kind="table" label="Features">
             <interaction>a feature added with its place in the group and its dates</interaction>
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Features.xml#FeaturesRowsList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Features.xml#AddFeaturesRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Features.xml#EditFeaturesRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Features.xml#storeFeaturesRows:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Features.xml#storeFeaturesRows:post"/>
         </element>
         <element id="eyky1" kind="table" label="Categories">
             <interaction>the group given to a category for its products</interaction>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Categories.xml#CategoriesRowsList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Categories.xml#AddCategoriesRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Categories.xml#EditCategoriesRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Categories.xml#storeCategoriesRows:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Features/FeatureGroups/FeatureGroupDetail/Categories.xml#storeCategoriesRows:post"/>
         </element>
     </section>
 </screen-outline>

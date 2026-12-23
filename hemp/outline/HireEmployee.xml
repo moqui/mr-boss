@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>Start from the offer, which fills in the person and the terms</interaction>
             <link type="designs" ref="mr-mantle:story/HirePeople#a8e57"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#AcceptedOfferRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#startFromOffer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#startFromOffer:post"/>
         </element>
         <element id="e4xhc" kind="form" label="Who is hired">
             <interaction>someone already known found by name, like a contractor or a former employee, or a new
@@ -34,12 +34,12 @@ along with this software (see the LICENSE.md file). If not, see
                 made</response>
             <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#HireIdentity"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#saveIdentity:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/Identity.xml#saveIdentity:post"/>
         </element>
         <element id="e3jfd" kind="button" label="Resumed, Discard it">
             <shows>since when the hire was left unfinished</shows>
             <link type="designs" ref="story/HelpYourself#ah7c4"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee.xml#discardDraft:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee.xml#discardDraft:post"/>
         </element>
     </section>
     <section id="sohmt" title="Terms">
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                 location</interaction>
             <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/EmploymentTerms.xml#HireTerms"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/EmploymentTerms.xml#saveTerms:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/EmploymentTerms.xml#saveTerms:post"/>
         </element>
     </section>
     <section id="scdx6" title="Confirm">
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/EmployPeople#a4c14"/>
             <link type="designs" ref="mr-mantle:story/EmployPeople#aj4wt"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#ConfirmHireForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#hireEmployee:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/HireEmployee/ConfirmHire.xml#hireEmployee:post"/>
         </element>
     </section>
 </screen-outline>

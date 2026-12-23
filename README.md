@@ -119,7 +119,8 @@ Read mr-moqui's [AGENTS.md](https://github.com/moqui/mr-moqui/blob/master/AGENTS
   apps ([design-crosscut](plan/design-crosscut.md)). Each app has `design-<app>.md`, `impl-<app>.md` (what is built,
   and what is left), `research-<app>.md` and `ui-review-<app>.md`, the review plan and its running record
   (the [convention](plan/design-doc-guide.md#ui-review-and-refinement-phase)).
-- [`docs/`](docs/) has implementation notes for Accounting, Manufacturing, Products and Warehouse.
+- [`docs/`](docs/) has implementation notes for Accounting, Manufacturing, Products and Warehouse, and
+  [Upgrading](docs/Upgrading.md): the setup data to load into a database made before it changed.
 - [docs/security/Attack-Surface-Apps-BOSS.md](docs/security/Attack-Surface-Apps-BOSS.md) is the security map of the
   apps and the Mantle services staff reach, part of mr-moqui's
   [attack surface](https://github.com/moqui/mr-moqui/blob/master/docs/security/Attack-Surface.md).

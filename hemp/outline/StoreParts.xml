@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Sites.xml#SiteBindings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Facilities.xml#StoreFacilities"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Facilities.xml#AddStoreFacilityForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Facilities.xml#saveFacility:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Facilities.xml#saveFacility:post"/>
         </element>
         <element id="e0e91" kind="table" label="Staff">
             <response>whoever is recorded here works only in the stores they are recorded for, and gets no more
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunStore#a3jtf"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Staff.xml#StoreStaff"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Staff.xml#AddStoreStaffForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Staff.xml#saveStaff:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Staff.xml#saveStaff:post"/>
         </element>
         <element id="eudy7" kind="table" label="Emails">
             <interaction>for each occasion the template, the header image, the page it links to and who gets a
@@ -49,15 +49,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/MessageTemplates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Emails.xml#StoreEmails"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Emails.xml#AddStoreEmailForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Emails.xml#saveEmail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Emails.xml#saveEmail:post"/>
         </element>
         <element id="e5ol0" kind="table" label="Order checks">
             <interaction>a check chosen from those there are, its place in the order and from when</interaction>
             <link type="designs" ref="mr-mantle:story/RunStore#al8dk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/OrderChecks.xml#OrderCheckList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/OrderChecks.xml#AddOrderCheckForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/OrderChecks.xml#addCheck:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/OrderChecks.xml#endCheck:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/OrderChecks.xml#addCheck:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/OrderChecks.xml#endCheck:post"/>
         </element>
         <element id="enyh5" kind="table" label="Search and content, Settings">
             <interaction>what its search finds, which wiki spaces its pages come from, never a private one, and its
@@ -69,9 +69,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml#AddContentSpaceForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Settings.xml#StoreSettings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/Settings.xml#AddStoreSettingForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml#saveDocument:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml#saveSpace:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Settings.xml#saveSetting:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml#saveDocument:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/SearchContent.xml#saveSpace:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/Settings.xml#saveSetting:post"/>
         </element>
     </section>
 </screen-outline>

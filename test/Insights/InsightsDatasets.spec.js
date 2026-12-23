@@ -255,8 +255,8 @@ feature(
                     if (asked.location || !asked.errors.includes("screen path not found"))
                         trims.push(`${user} ${path}: ${asked.location} ${asked.errors}`)
                 }
-            // and the same post under Tools' own root goes to its definition editor
-            const tools = transition(users.system, webroot, "apps/dashboards/Datasets/definition", {definitionType: "dataset"})
+            // and the same link under Tools' own root goes to its definition editor
+            const tools = transition(users.system, webroot, "apps/dashboards/Datasets/definition", {definitionType: "dataset"}, "get")
             asUser(users.steward, () => invoke(R + "delete#Definition", {definitionId: created.datasetId}))
             return {author, authorMade, made, first, state, changed, second, trims, tools, after: stored()}
         },

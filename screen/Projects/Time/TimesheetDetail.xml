@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="timesheetId" required="true"/>
 
     <!-- hemp: mr-boss:outline/Timesheets#epklg -->
-    <transition name="decide">
+    <transition name="decide" method="post">
         <actions>
             <service-call name="ironstone.projects.TimeServices.decide#Week" out-map="decideOut" in-map="{action:action, timesheetId:timesheetId, reason:(reason || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(decideOut.message, 'success')</script></if>

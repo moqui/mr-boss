@@ -26,7 +26,8 @@ for the user, and never post, unpost or delete an entry to clear a check.
    you. Period runs (depreciation, project cost) are calculated and posted by the general ledger role on Period runs.
 5. When the user has cleared items, they press Check again; when the screen says "Nothing keeps the period from closing",
    the finance approver presses Close period with a reason. Closing runs the checklist again, so a change made meanwhile can
-   still stop it.
+   still stop it. It runs in the background: the screen shows Closing until it ends, the approver gets a notification, and a
+   close that did not go through shows its reason there.
 
 ## After
 A closed year posts its closing entries to the net income account. Reopen period (under More, with a reason) is refused

@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#NewRule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#ChangeRule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#EndRule"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#storeRule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/PutawayRules.xml#storeRule:post"/>
             <field id="fbrbe" label="Priority">
                 <description>the lower number is tried first</description>
                 <link type="maps" artifact="field:mantle.facility.PutawayRule.priority"/>

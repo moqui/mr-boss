@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <!-- hemp: mr-boss:outline/SalesSetup#eagdf -->
-    <transition name="publishDefaults">
+    <transition name="publishDefaults" method="post">
         <actions>
             <!-- P13: one currency's acceptance threshold replaced (empty: removed), the policy's other currencies' kept -->
             <if condition="thresholdCurrencyUomId">
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="organizationPartyId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/SalesSetup#euqcs -->
-    <transition name="setCommercialRevision">
+    <transition name="setCommercialRevision" method="post">
         <actions>
             <service-call name="mantle.order.SalesApprovalServices.store#SalesCommercialRevision"
                     in-map="{organizationPartyId:organizationPartyId, commercialRevisionOnly:commercialRevisionOnly,

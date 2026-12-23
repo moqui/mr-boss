@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#a00e1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#ConsumptionPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#ConsumptionTrace"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#storeProductionPolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/ProductionSettings.xml#storeProductionPolicy:post"/>
             <field id="f7ioe" label="Overproduction tolerance %">
                 <link type="maps" artifact="field:mantle.work.production.ProductionPolicy.overProducePercent"/>
             </field>
@@ -84,8 +84,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#EditReason"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#DeactivateReason"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#ReactivateReason"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#storeReason:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#setReasonActive:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#storeReason:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/ReasonCodes.xml#setReasonActive:post"/>
             <field id="fevm0" label="Approval above">
                 <description>a loss in percent of the quantity, a stop in minutes</description>
                 <link type="maps" artifact="field:mantle.work.production.ProductionReason.approvalThreshold"/>
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/DefineProduction#atetu"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml#WorkCalendars"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml#HolidaysForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml#storeHolidays:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Settings/WorkCalendars.xml#storeHolidays:post"/>
         </element>
     </section>
 </screen-outline>

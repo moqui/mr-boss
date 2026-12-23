@@ -30,21 +30,21 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunCampaigns#avks8"/>
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SendingProfiles.xml#SendingProfile"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SendingProfiles.xml#storeProfile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SendingProfiles.xml#storeProfile:post"/>
         </element>
         <element id="ega58" kind="form" label="New text message profile">
             <interaction>one of the organization's numbers, its limits and what a message costs</interaction>
             <link type="designs" ref="mr-mantle:story/RunCampaigns#avks8"/>
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SendingProfiles.xml#SmsSendingProfile"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SendingProfiles.xml#storeSmsProfile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SendingProfiles.xml#storeSmsProfile:post"/>
         </element>
         <element id="ern68" kind="table" label="Readiness">
             <shows>each thing that is checked, what was found and where it is put right</shows>
             <response>while something blocks it, nothing goes out from the profile</response>
             <link type="designs" ref="story/SetUpApp#atzls"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SendingProfiles.xml#SenderReadiness"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SendingProfiles.xml#checkProfile:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SendingProfiles.xml#checkProfile:post"/>
         </element>
     </section>
 </screen-outline>

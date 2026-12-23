@@ -22,8 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/GitHosting#al5wk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#SshKeys"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#AddSshKey"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#addSshKey:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#deleteSshKey:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#addSshKey:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#deleteSshKey:post"/>
         </element>
         <element id="eqxvf" kind="table" label="Access tokens">
             <interaction>what it is for and how long it is valid</interaction>
@@ -31,8 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/GitHosting#al5wk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#AccessTokens"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/GitAccess.xml#NewAccessToken"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#createAccessToken:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#revokeAccessToken:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#createAccessToken:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/GitAccess.xml#revokeAccessToken:post"/>
         </element>
         <element id="e2i3j" kind="label" label="How to clone">
             <shows>the addresses, and the mail address by which commits are recognized as the user's</shows>

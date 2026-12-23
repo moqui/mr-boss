@@ -34,9 +34,9 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a draft opens for its lines</response>
             <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#CreatePurchaseOrder"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#createOrder:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#createOrder:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/NewPurchaseOrder.xml#QuickPurchaseOrder"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/NewPurchaseOrder.xml#createOrder:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/NewPurchaseOrder.xml#createOrder:post"/>
         </element>
         <element id="exe55" kind="form" label="Release from agreement">
             <interaction>an item of an agreement, a quantity and a date</interaction>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/BuyProducts#azqfv"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#BulkApprove"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#BulkClose"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#bulkAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#bulkAction:post"/>
         </element>
     </section>
 </screen-outline>

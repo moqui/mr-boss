@@ -66,7 +66,10 @@ along with this software (see the LICENSE.md file). If not, see
                 canTriage = !!projectAccess.canUpdate
                 canManageProject = !!projectAccess.canManage
             } else {
-                canTriage = projects
+                // of no project: of a type the organization triages in Projects, as the list offers it; a support case is changed by
+                // Customer Service's rules (CaseGuard.js), another app's request (a purchase, a stock request) in its app
+                canTriage = projects && (ec.resource.script('component://mr-mantle/service/mantle/request/RequestScope.js').projectsTriage(request)
+                    || ec.resource.script('component://mr-boss/service/ironstone/customerservice/CaseGuard.js').isCase(requestId))
             }
             if (need === 'triage' && !canTriage) ec.message.addError(ec.resource.expand('You may not triage request ${requestId}', '', {requestId}))
         ]]></script></actions>
@@ -1020,7 +1023,7 @@ along with this software (see the LICENSE.md file). If not, see
             const types = Array.from(ec.entity.find('moqui.basic.Enumeration').condition('enumTypeId', 'RequestType').orderBy('description').useCache(true).list())
                     .map((row) => ({enumId: row.enumId, label: row.description || row.enumId}))
             const party = settings.triagePartyId ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', settings.triagePartyId).one() : null
-            const categories = Array.from(ec.entity.find('mantle.request.RequestCategory').orderBy('description').list()).map((row) => {
+            const categories = Array.from(ec.entity.find('mantle.request.RequestCategory').condition('ownerPartyId', 'is-null', null).orderBy('description').list()).map((row) => {
                 const responsible = row.responsiblePartyId ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', row.responsiblePartyId).one() : null
                 return {requestCategoryId: row.requestCategoryId, description: row.description || '', parentCategoryId: row.parentCategoryId || '',
                     responsiblePartyId: row.responsiblePartyId || '', responsibleName: responsible ? (responsible.organizationName || [responsible.firstName, responsible.lastName].filter((part) => part).join(' ')) : ''}
@@ -1129,7 +1132,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="store" noun="RequestCategory">
         <description>IntakeSettings' RequestCategories, for the Projects managers: a category (requestCategoryId for an existing
             one) with its description, parent (not itself or below it) and responsible party; remove deletes one no request
-            uses (remove).</description>
+            uses (remove). A category an organization owns is a queue of its Customer Service, changed there, and is no category
+            here.</description>
         <in-parameters>
             <parameter name="requestCategoryId"/>
             <parameter name="description"/>
@@ -1142,6 +1146,10 @@ along with this software (see the LICENSE.md file). If not, see
             const L = (text) => ec.l10n.localize(text)
             ec.service.sync().name('ironstone.projects.ProjectServices.check#SettingsManager').call()
             if (ec.message.hasError()) return
+            for (const id of [requestCategoryId, parentCategoryId]) {
+                if (id && ec.entity.find('mantle.request.RequestCategory').condition('requestCategoryId', id).disableAuthz().one()?.ownerPartyId) {
+                    ec.message.addError(ec.resource.expand('Category ${id} not found', '', {id})); return }
+            }
             if (remove) {
                 if (!requestCategoryId) { ec.message.addError(L('Choose the category')); return }
                 if (ec.entity.find('mantle.request.Request').condition('requestCategoryId', requestCategoryId).count() > 0) {

@@ -21,12 +21,12 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Queues" default-menu-index="2">
     <parameter name="organizationPartyId"/>
-    <transition name="chooseOrganization">
+    <transition name="chooseOrganization" method="get">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- hemp: mr-boss:outline/ServiceQueues#e3ovj -->
-    <transition name="saveQueue">
+    <transition name="saveQueue" method="post">
         <actions>
             <service-call name="mantle.request.SupportCaseServices.save#ServiceQueue" out-map="saved"
                     in-map="{requestCategoryId:(requestCategoryId || null), organizationPartyId:organizationPartyId,

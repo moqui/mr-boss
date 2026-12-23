@@ -103,7 +103,7 @@ feature("a display account for Retail is made, and admin.access registers the pl
             ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml").render("Security/Devices/registerDevice", registration, "post"))
         const device = system(() => find(DEVICE, {deviceName}).one())
         out.shown = asUser(admin.users.access, () =>
-            ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml").renderMode("html").render("Security/Devices", {revealDeviceId: device?.deviceCredentialId}, null))
+            ec.screen.makeTest().rootScreen("component://mr-boss/screen/Admin.xml").renderMode("html").render("Security/Devices", {}, null))
         const code = (String(out.shown.output || "").match(codePattern) || [""])[0]
         out.redeemed = request("Device/redeem", {code}, null, null, "post")
         cookie = out.redeemed.setCookie.split(";")[0].replace("moqui.device=", "")

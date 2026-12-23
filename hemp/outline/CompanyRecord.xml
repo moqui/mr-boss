@@ -25,15 +25,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#OrganizationProfile"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#OrganizationParent"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#OrganizationParents"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#storeProfile:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#storeParent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#storeProfile:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#storeParent:post"/>
         </element>
         <element id="efu2k" kind="form" label="Contacts">
             <interaction>address, phone and mail address; bank accounts are recorded in Accounting</interaction>
             <link type="designs" ref="mr-mantle:story/ManageParties#a1qye"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#OrganizationContacts"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#OrganizationContactList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#storeContacts:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#storeContacts:post"/>
         </element>
         <element id="eaic7" kind="table" label="Members">
             <response>names are shown to, and changed by, those who also look after accounts; others see how many
@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/AdministerSuite#alufp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#OrganizationMembers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#AddMember"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#addMember:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#endMember:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#addMember:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#endMember:post"/>
         </element>
         <element id="embtg" kind="table" label="Defaults">
             <shows>the settings of the organization, with where each value comes from and which app changes it</shows>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#ayorb"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#OrganizationDefaults"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#OrganizationDefault"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#storeDefault:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Settings/OrganizationDetail.xml#storeDefault:post"/>
         </element>
         <element id="evnxv" kind="table" label="Setup">
             <shows>what is still missing in each app, and a link to where it is done; nothing is set up from

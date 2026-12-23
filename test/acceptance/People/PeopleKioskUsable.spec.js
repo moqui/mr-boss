@@ -118,7 +118,7 @@ feature(
                     .makeTest()
                     .rootScreen("component://mr-boss/screen/Admin.xml")
                     .renderMode("html")
-                    .render("Security/Devices", {revealDeviceId: device?.deviceCredentialId}, null)
+                    .render("Security/Devices", {}, null)
             )
             const code = (String(shown.output || "").match(codePattern) || [""])[0]
             const redeemed = request("Device/redeem", {code}, null, null, "post")

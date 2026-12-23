@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
             <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Locations/Facilities.xml#Facilities"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/Facilities.xml#facilityChildren:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Locations/Facilities.xml#facilityChildren:get"/>
         </element>
         <element id="ekcs2" kind="form" label="New facility">
             <interaction>its name, type and owner, and what it is part of</interaction>

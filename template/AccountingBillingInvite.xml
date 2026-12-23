@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/CustomerRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="inviteBillingContact">
+    <transition name="inviteBillingContact" method="post">
         <actions>
             <script>if (appRoot !== 'Accounting') throw new Error('Billing invitations require the Accounting context')</script>
             <service-call name="ironstone.accounting.ReceivableServices.invite#BillingContact" out-map="invited"

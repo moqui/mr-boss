@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
                 column holds what</interaction>
             <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Banking/StatementImport.xml#StatementFile"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/StatementImport.xml#reviewStatement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/StatementImport.xml#reviewStatement:post"/>
         </element>
         <element id="esygv" kind="table" label="Review the statement">
             <shows>each row: new, taken in before, or refused with the reason</shows>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="evurg" kind="button" label="Import new lines">
             <response>only new lines are taken in; the same file once more adds nothing</response>
             <link type="designs" ref="mr-mantle:story/ManageCash#ac7rm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/StatementImport.xml#commitStatement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Banking/StatementImport.xml#commitStatement:post"/>
         </element>
     </section>
 </screen-outline>

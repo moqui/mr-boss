@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ProductionSchedule mr-boss:outline/WorkOrderOperations -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="previewMove">
+    <transition name="previewMove" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:moveOperationId}"/>
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="applyMove">
+    <transition name="applyMove" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:moveOperationId, capability:'schedule'}"/>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="requestOverride">
+    <transition name="requestOverride" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:moveOperationId, capability:'schedule'}"/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="unscheduleOperation">
+    <transition name="unscheduleOperation" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'operation', recordId:moveOperationId, capability:'schedule'}"/>
@@ -73,7 +73,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="decideOverride">
+    <transition name="decideOverride" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'scheduleChange', recordId:scheduleChangeId, capability:'supervise'}"/>

@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- employments put on a structure and a pay group from a date (each on its own), or previewed: Mantle checks each -->
     <!-- hemp: mr-boss:outline/PayGroups#ei6zb -->
-    <transition name="assignPay">
+    <transition name="assignPay" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.assign#PayStructure" out-map="assigned"
                     in-map="{partyRelationshipIds:(partyRelationshipIds ? (Array.isArray(partyRelationshipIds) ? partyRelationshipIds.join(',') : String(partyRelationshipIds)) : null),
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- one assignment ended from a date, at its revision -->
     <!-- hemp: mr-boss:outline/PayGroups#ei6zb -->
-    <transition name="endAssignment">
+    <transition name="endAssignment" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.assign#PayStructure"
                     in-map="{payrollAssignmentId:payrollAssignmentId, expectedRevision:(expectedRevision || null), end:true,
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the employment's tax profile from a date: the values of the localization's own fields, named by the form's slots -->
     <!-- hemp: mr-boss:outline/PayGroups#erm42 -->
-    <transition name="storeProfile">
+    <transition name="storeProfile" method="post">
         <actions>
             <script><![CDATA[
                 profileValues = {}
@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- an employee's payroll bank account added, or one of their accounts changed at its revision (an empty number keeps the
         stored one); Mantle checks the payroll editor and the employer -->
     <!-- hemp: mr-boss:outline/PayGroups#e4dwo -->
-    <transition name="storePayrollBank">
+    <transition name="storePayrollBank" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#PayrollBankAccount"
                     in-map="{partyRelationshipId:partyRelationshipId, paymentMethodId:(paymentMethodId || null),
@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a benefit added, or one ended from a date -->
     <!-- hemp: mr-boss:outline/PayGroups#erm42 -->
-    <transition name="storeBenefit">
+    <transition name="storeBenefit" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#PayrollProfile"
                     in-map="{partyRelationshipId:partyRelationshipId, benefitTypeId:benefitTypeId, fromDate:(fromDate || null),

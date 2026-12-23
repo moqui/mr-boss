@@ -25,7 +25,9 @@ Won't Complete, Duplicate and others), set in **Edit**. In a project whose setti
 items to In Review when opened and to Complete when merged, and a commit with a fixes keyword completes its item.
 
 Settings › Workflows (managers) shows each flow with the projects using it, its moves (**Add or rename a move**,
-**Remove**) and the work statuses with their sequence and color.
+**Remove**) and the work statuses with their sequence and color. The moves of the Default flow are an administrator's of
+Projects to change, those of another app's flow are changed in Tools, and a move that a flow keeps for a permission is not
+added without it.
 
 ### Finding work
 

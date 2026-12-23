@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/SettlementWorkbench -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="editDraft">
+    <transition name="editDraft" method="post">
         <actions>
             <service-call name="ironstone.accounting.SettlementScreenServices.edit#SettlementDraft" in-map="context"
                     out-map="editedDraft"/>
@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="previewSettlement">
+    <transition name="previewSettlement" method="post">
         <actions>
             <service-call name="ironstone.accounting.SettlementScreenServices.preview#Settlement" in-map="context"
                     out-map="reviewedSettlement"/>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../SettlementReview"/>
         <error-response url="."/>
     </transition>
-    <transition name="confirmSettlement">
+    <transition name="confirmSettlement" method="post">
         <actions>
             <!-- a review whose draft changed since is refused, not posted as it was (ACC-UI-033) -->
             <service-call name="ironstone.accounting.SettlementScreenServices.check#SettlementReviewCurrent"

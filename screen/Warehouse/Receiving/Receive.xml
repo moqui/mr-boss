@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="receiveAll" location="component://mr-boss/template/WarehouseReceiptParts.xml"/>
     <!-- a scanned receipt (the handheld) chooses the receipt -->
     <!-- hemp: mr-boss:outline/ReceiveGoods#etl1q -->
-    <transition name="selectReceipt">
+    <transition name="selectReceipt" method="post">
         <actions>
             <set field="shipmentId" from="receiptCode"/>
             <set field="productId" from="null"/>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReceiveGoods#ehn5u -->
-    <transition name="receiveLine">
+    <transition name="receiveLine" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'receive'}"/>
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a generated lot range: each lot its quantity, received under the page's one operation key -->
     <!-- hemp: mr-boss:outline/ReceiveGoods#e0hwi -->
-    <transition name="receiveLots">
+    <transition name="receiveLots" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'shipment', recordId:shipmentId, capability:'receive'}"/>
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ReceiveGoods#elduw -->
-    <transition name="receiveAdHoc">
+    <transition name="receiveAdHoc" method="post">
         <actions>
             <service-call name="ironstone.warehouse.AccessServices.check#Record"
                     in-map="{recordType:'facility', recordId:adHocFacilityId, capability:'receive'}"/>

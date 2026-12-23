@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     reading newOrderDefaults. A screen includes each transition and section it uses by name. -->
 <!-- hemp: mr-boss:outline/SalesOrders -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="createSalesOrder">
+    <transition name="createSalesOrder" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.create#SalesOrder" out-map="created"
                     in-map="{organizationPartyId:(organizationPartyId || null), customerPartyId:customerPartyId,
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="applyOrderBatch">
+    <transition name="applyOrderBatch" method="post">
         <actions>
             <set field="orderKeys" from="Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean)"/>
             <service-call name="mantle.order.SalesOrderServices.apply#SalesOrderBatch" out-map="batchOut"
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="salesStoreOrderLine">
+    <transition name="salesStoreOrderLine" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.store#SalesOrderLine"
                     in-map="{orderId:orderId, orderRevision:orderRevision, orderItemSeqId:(orderItemSeqId || null),
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesDeleteOrderLine">
+    <transition name="salesDeleteOrderLine" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.delete#SalesOrderLine"
                     in-map="{orderId:orderId, orderRevision:orderRevision, orderItemSeqId:orderItemSeqId}"/>
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesPlaceOrder">
+    <transition name="salesPlaceOrder" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.place#SalesOrder" out-map="placed"
                     in-map="{orderId:orderId, orderRevision:orderRevision}"/>
@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- follow-up 5: the facility a quote draft or a sales order ships from (Mantle checks the right, the seller's facility and that
         nothing is reserved or shipped yet) -->
-    <transition name="salesUpdateOrderFacility">
+    <transition name="salesUpdateOrderFacility" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.update#SalesOrderFacility"
                     in-map="{orderId:orderId, orderRevision:orderRevision, facilityId:(facilityId || null)}"/>
@@ -100,7 +100,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesCheckAddress">
+    <transition name="salesCheckAddress" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.check#SalesOrderAddress" out-map="checked"
                     in-map="{orderId:orderId}"/>
@@ -118,7 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesConfirmAddress">
+    <transition name="salesConfirmAddress" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.confirm#SalesOrderAddress" out-map="confirmed"
                     in-map="{orderId:orderId, contactMechId:contactMechId}"/>
@@ -128,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesApproveOrder">
+    <transition name="salesApproveOrder" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.approve#SalesOrder" out-map="approved"
                     in-map="{orderId:orderId, orderRevision:orderRevision, operationKey:(operationKey || null)}"/>
@@ -137,7 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesHoldOrder">
+    <transition name="salesHoldOrder" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.hold#SalesOrder"
                     in-map="{orderId:orderId, holdTypeEnumId:(holdTypeEnumId || 'OhtManual'), holdComment:holdComment}"/>
@@ -146,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesReleaseHold">
+    <transition name="salesReleaseHold" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.release#SalesOrderHold"
                     in-map="{orderHoldReasonId:orderHoldReasonId, releaseComment:releaseComment}"/>
@@ -155,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesCancelRemainder">
+    <transition name="salesCancelRemainder" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.cancel#SalesOrderRemainder" out-map="cancelled"
                     in-map="{orderId:orderId, orderRevision:orderRevision}"/>
@@ -164,7 +164,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>
-    <transition name="salesCloneOrder">
+    <transition name="salesCloneOrder" method="post">
         <actions>
             <service-call name="mantle.order.SalesOrderServices.clone#SalesOrder" out-map="cloned" in-map="{orderId:orderId}"/>
             <if condition="!ec.message.hasError()"><message type="success">Order ${cloned.orderId} copied from ${orderId}</message></if>

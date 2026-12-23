@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/CatalogDocuments#e89dl -->
-    <transition name="storeContent">
+    <transition name="storeContent" method="post">
         <actions>
             <script>if(!sharedMountContext.capabilities.catalogEdit)throw new Error('Catalog edit access is required')</script>
             <service-call name="mantle.product.ContentServices.store#CatalogContent" in-map="Object.assign({},context,{contentId:null,productContentId:null,productCategoryContentId:null})" out-map="result" />
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/CatalogDocuments#e89dl -->
-    <transition name="uploadContents">
+    <transition name="uploadContents" method="post">
         <actions>
             <script>if(!sharedMountContext.capabilities.catalogEdit)throw new Error('Catalog edit access is required')</script>
             <service-call name="mantle.product.ContentServices.upload#CatalogContents" in-map="Object.assign({},context,{contentId:null,productContentId:null,productCategoryContentId:null})" out-map="result" />

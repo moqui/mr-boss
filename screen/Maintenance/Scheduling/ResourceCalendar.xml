@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- booking and cancelling one's own: Commons' services, the resource's policy and blocks applying -->
     <!-- hemp: mr-boss:outline/ResourceCalendar#ec2ti -->
-    <transition name="bookSlot">
+    <transition name="bookSlot" method="post">
         <actions><script><![CDATA[
             const key = String(resource || '')
             const at = key.indexOf('|')
@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/ResourceCalendar#ec2ti -->
-    <transition name="cancelBooking">
+    <transition name="cancelBooking" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.commons.ScheduleServices.cancel#MyBooking').parameters({workEffortId: workEffortId || '',
                 resourceType: resourceType || '', resourceId: resourceId || ''}).call()

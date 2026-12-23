@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="year"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- hemp: mr-boss:outline/WorkingSchedules#ee74f -->
-    <transition name="storeCalendar">
+    <transition name="storeCalendar" method="post">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#HolidayCalendar" out-map="stored"
                     in-map="{holidayCategoryId:(holidayCategoryId || null), expectedRevision:(expectedRevision || null),
@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="year"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/WorkingSchedules#eftnq -->
-    <transition name="storeHoliday">
+    <transition name="storeHoliday" method="post">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#Holiday"
                     in-map="{workEffortId:(workEffortId || null), expectedRevision:(expectedRevision || null), holidayCategoryId:(holidayCategoryId || null),

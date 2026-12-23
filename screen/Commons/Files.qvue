@@ -581,7 +581,7 @@ along with this software (see the LICENSE.md file). If not, see
     <m-dialog v-model="share.open" :title="t('Share') + ' ' + (share.row ? share.row.name : '')" width="620">
         <div class="text-subtitle2 q-mb-xs">{{t('People and groups')}}</div>
         <div class="row q-col-gutter-sm">
-            <div class="col-12 col-sm-7"><m-drop-down v-model="share.withValue" name="shareWith" server-search :server-min-length="1" :options-url="url('shareTargets')" :options-parameters="{ driveId: share.row ? share.row.driveId : '', path: share.row ? share.row.path : '' }"
+            <div class="col-12 col-sm-7"><m-drop-down v-model="share.withValue" name="shareWith" server-search :server-min-length="1" :options-url="url('shareTargets')" options-method="get" :options-parameters="{ driveId: share.row ? share.row.driveId : '', path: share.row ? share.row.path : '' }"
                     :label="t('Add a person or a group')"></m-drop-down></div>
             <div class="col-12 col-sm-5"><m-drop-down v-model="share.permission" name="sharePermission" :options="sharePermissionOptions" :label="t('May')"></m-drop-down></div>
             <div class="col-12 col-sm-5"><m-date-time v-model="share.expire" name="shareExpire" type="date" :label="t('Until (optional)')"></m-date-time></div>

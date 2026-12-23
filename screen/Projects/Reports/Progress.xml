@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the tree's request for one level (its form request, /actions/TopLevelStats, with the row's key) -->
     <parameter name="parentWorkEffortId"/>
 
-    <transition name="workItemDetail"><default-response url="../../WorkItems/WorkItemDetail"/></transition>
+    <transition name="workItemDetail" method="get"><default-response url="../../WorkItems/WorkItemDetail"/></transition>
 
     <actions><script><![CDATA[
         const L = (text) => ec.l10n.localize(text)

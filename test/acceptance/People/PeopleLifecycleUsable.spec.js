@@ -20,7 +20,7 @@ const PEOPLE_ROOT = "component://mr-boss/screen/People.xml"
 const run = String(Date.now()).slice(-6)
 const state = {}
 // the new employee's own password, chosen when they accept the invitation (the demo users' is the test login's default)
-const NEW_PASSWORD = "Moqui1!!usable"
+const NEW_PASSWORD = "Walnut-quartz-48!"
 const passwords = {}
 // lib.asUser, and for the new employee a sign-in with their own password
 function asUser(username, action) {

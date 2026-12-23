@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="newClassificationId"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- hemp: mr-boss:outline/SupplierList#eex24 -->
-    <transition name="createSupplier">
+    <transition name="createSupplier" method="post">
         <actions>
             <set field="duplicateRows" from="[]"/>
             <if condition="createAnyway != 'Y'">
@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the selected suppliers (selectedIds) and the change, a result per supplier -->
     <!-- hemp: mr-boss:outline/SupplierList#epoby -->
-    <transition name="bulkChange">
+    <transition name="bulkChange" method="post">
         <actions>
             <service-call name="ironstone.purchasing.SupplierServices.bulk#SupplierChanges" out-map="bulkOut"
                     in-map="{organizationPartyId:organizationPartyId, change:change, partyIds:selectedIds,

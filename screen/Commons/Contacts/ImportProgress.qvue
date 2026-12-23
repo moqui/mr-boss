@@ -12,19 +12,26 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- The progress of one contact import (ImportProgress.xml): its query (mScreen) names the import (importId) and the file's rows
-    (total), and the topic when it is another import's (Projects' work item import: workItemImportProgress). It listens on the topic,
+    (total), and the topic when it is another import's (Projects' work item import: workItemImportProgress) or other work that runs
+    on (Accounting's period close: PeriodClose, with its own runningText, doneText and failedText). It listens on the topic,
     contactImportProgress by default (notificationClient.registerListener, which returns an unregister
     function, called when it leaves) for {progressKey, done, total, createdCount, updatedCount, skippedCount, failedCount,
-    finished} of this import, shows "Imported {done} of {total}" with a bar and the counts, and when the import finishes reloads
-    the page's screens so the Result step shows the outcome. Brand color names and Quasar classes only (style-guide §4.8, §5). -->
+    finished, failed} of this import, shows "Imported {done} of {total}" with a bar and the counts, and when the import finishes
+    reloads the page's screens so the Result step shows the outcome: not while the user types in a field, a dialog or menu is open
+    or the page is out of view (moqui.pageRefreshDue), which would lose what was typed, but as soon as none of these is so.
+    A message may be sent before this listens, or while the socket is down, so it also asks: its screen's state transition,
+    which answers the same map, as soon as it listens, twice more in the first seconds, then every ten seconds until the work
+    has ended, and when the socket opens again. Work that failed shows as failed. Brand color names and Quasar classes only
+    (style-guide §4.8, §5). -->
 <template><div class="m-contact-import-progress q-my-sm" role="status" aria-live="polite">
     <div class="row items-center no-wrap q-gutter-x-sm">
         <q-spinner v-if="!finished" size="18px" color="primary"></q-spinner>
+        <q-icon v-else-if="failed" name="sym_o_error" color="negative" size="20px"></q-icon>
         <q-icon v-else name="sym_o_check_circle" color="positive" size="20px"></q-icon>
         <div class="col text-body2">{{text}}</div>
         <q-btn flat dense no-caps color="primary" icon="sym_o_refresh" :label="t('Refresh')" @click="refresh"></q-btn>
     </div>
-    <q-linear-progress :value="ratio" :indeterminate="ratio == null" rounded size="10px" color="primary" class="q-mt-sm"></q-linear-progress>
+    <q-linear-progress :value="ratio" :indeterminate="ratio == null" rounded size="10px" :color="failed ? 'negative' : 'primary'" class="q-mt-sm"></q-linear-progress>
     <div v-if="counts" class="text-caption m-muted q-mt-xs">{{counts}}</div>
 </div></template>
 
@@ -32,11 +39,15 @@ along with this software (see the LICENSE.md file). If not, see
 const t = (text) => moqui.t(text);
 const fill = (text, values) => String(text).replace(/\{(\w+)\}/g, (match, key) => (values[key] == null ? '' : String(values[key])));
 const count = (value) => { const n = Number(value) || 0; try { return n.toLocaleString(); } catch (err) { return String(n); } };
+// how long after one question the next one is asked: soon while the work may end as the page opens, then slowly
+const ASK_AFTER = [1000, 3000, 10000];
+// how long after the work has ended the page is read again, and how long after a look that found the user at work the next look is
+const [READ_AFTER, LOOK_AGAIN] = [800, 2000];
 
 module.exports = {
     name: 'BossContactImportProgress',
     inject: { mScreen: { default: null } },
-    data() { return { message: null, unregister: null, reloadTimer: null }; },
+    data() { return { message: null, unregister: null, stateOff: null, reloadTimer: null, askTimer: null, asked: 0, left: false }; },
     computed: {
         query() { return this.mScreen ? this.mScreen.parameters : {}; },
         importId() { return this.query.importId || null; },
@@ -44,15 +55,18 @@ module.exports = {
         total() { return Number(this.message ? this.message.total : this.query.total) || 0; },
         done() { return this.message ? Number(this.message.done) || 0 : 0; },
         finished() { return !!(this.message && (this.message.finished === true || this.message.finished === 'true')); },
-        ratio() { return this.message && this.total > 0 ? Math.max(0, Math.min(1, this.done / this.total)) : null; },
+        failed() { return this.finished && (this.message.failed === true || this.message.failed === 'true'); },
+        ratio() { return this.finished ? 1 : this.message && this.total > 0 ? Math.max(0, Math.min(1, this.done / this.total)) : null; },
         text() {
-            if (this.finished) return t('Imported; showing the result');
+            if (this.failed) return this.query.failedText || t('The import stopped; showing why');
+            if (this.finished) return this.query.doneText || t('Imported; showing the result');
+            if (this.query.runningText) return this.query.runningText;
             if (!this.message) return this.total ? fill(t('Importing {total} rows'), { total: count(this.total) }) : t('Importing');
             return fill(t('Imported {done} of {total}'), { done: count(this.done), total: count(this.total) });
         },
         counts() {
             const m = this.message;
-            if (!m) return null;
+            if (!m || m.createdCount == null) return null;
             return fill(t('{created} created · {updated} updated · {skipped} skipped · {failed} failed'), { created: count(m.createdCount),
                 updated: count(m.updatedCount), skipped: count(m.skippedCount), failed: count(m.failedCount) });
         }
@@ -63,8 +77,40 @@ module.exports = {
             let message = jsonObj ? jsonObj.message : null;
             if (typeof message === 'string') { try { message = JSON.parse(message); } catch (err) { message = null; } }
             if (!message || !this.importId || message.progressKey !== this.importId) return;
+            this.take(message);
+        },
+        take(message) {
+            if (this.left || this.finished) return;
             this.message = message;
-            if (this.finished && !this.reloadTimer) this.reloadTimer = setTimeout(() => this.refresh(), 800);
+            if (!this.finished) return;
+            clearTimeout(this.askTimer);
+            this.reloadTimer = setTimeout(() => this.refreshWhenDue(), READ_AFTER);
+        },
+        refreshWhenDue() {
+            if (moqui.pageRefreshDue(document)) this.refresh();
+            else this.reloadTimer = setTimeout(() => this.refreshWhenDue(), LOOK_AGAIN);
+        },
+        // Whether the work has ended, asked of the server. While it has not, the messages say how far it is. No answer: the next
+        // question may get one, unless the user may not ask any more.
+        ask() {
+            clearTimeout(this.askTimer);
+            const path = this.mScreen && this.mScreen.path;
+            if (!path || !this.importId || this.left || this.finished) return;
+            const later = () => {
+                clearTimeout(this.askTimer);
+                if (!this.left && !this.finished) this.askTimer = setTimeout(() => this.ask(), ASK_AFTER[Math.min(this.asked++, ASK_AFTER.length - 1)]);
+            };
+            moqui.request(path + '/state', { params: { importId: this.importId } }).then((result) => {
+                if (result.json && result.json.finished) this.take(result.json);
+                later();
+            }, (result) => { if (!result || (result.status !== 401 && result.status !== 403)) later(); });
+        },
+        listen(client) {
+            const onProgress = (jsonObj) => this.receive(jsonObj);
+            const topic = this.topic;
+            const stop = client.registerListener(topic, onProgress);
+            this.unregister = typeof stop === 'function' ? stop : () => { if (client.unregisterListener) client.unregisterListener(topic, onProgress); };
+            if (client.onState) this.stateOff = client.onState((state) => { if (state === 'open') this.ask(); });
         },
         // the Result step read again: the outcome once the import is done, else where it is
         refresh() {
@@ -73,16 +119,16 @@ module.exports = {
     },
     mounted() {
         const client = this.$root.notificationClient || (moqui.webrootVue ? moqui.webrootVue.notificationClient : null);
-        if (!client || !client.registerListener) return;
-        const onProgress = (jsonObj) => this.receive(jsonObj);
-        const topic = this.topic;
-        const stop = client.registerListener(topic, onProgress);
-        this.unregister = typeof stop === 'function' ? stop : () => { if (client.unregisterListener) client.unregisterListener(topic, onProgress); };
+        if (client && client.registerListener) this.listen(client);
+        this.ask();
     },
     beforeUnmount() {
+        this.left = true;
         clearTimeout(this.reloadTimer);
+        clearTimeout(this.askTimer);
         if (this.unregister) this.unregister();
-        this.unregister = null;
+        if (this.stateOff) this.stateOff();
+        this.unregister = this.stateOff = null;
     }
 };
 </script>

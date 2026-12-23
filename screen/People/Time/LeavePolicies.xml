@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new policy: Mantle checks the HR editor, the employer, the leave type, the unit and the frequency -->
     <!-- hemp: mr-boss:outline/LeaveRules#equ8s -->
-    <transition name="storePolicy">
+    <transition name="storePolicy" method="post">
         <actions>
             <service-call name="mantle.humanres.LeaveServices.store#Policy" out-map="stored"
                     in-map="{organizationPartyId:(organizationPartyId || null), policyName:(policyName || null), leaveTypeEnumId:(leaveTypeEnumId || null),

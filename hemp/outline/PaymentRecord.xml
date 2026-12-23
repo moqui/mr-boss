@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PayBills#am20v"/>
             <link type="designs" ref="mr-mantle:story/PayBills#a454x"/>
             <link type="target" ref="outline/PaymentReview"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#previewPaymentState:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail.xml#previewPaymentState:post"/>
         </element>
         <element id="eb7es" kind="button" label="Authorize, Capture, Release">
             <link type="designs" ref="mr-mantle:story/CollectPayments#ar93c"/>
@@ -70,8 +70,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Applications.xml#PaymentApplications"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Applications.xml#PaymentAutoApply"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Applications.xml#PaymentUnapply"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Applications.xml#previewAutoApply:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Applications.xml#previewPaymentUnapply:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Applications.xml#previewAutoApply:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Applications.xml#previewPaymentUnapply:post"/>
         </element>
         <element id="e4nkh" kind="table" label="Refunds">
             <shows>what was refunded and what still can be</shows>
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Refunds.xml#PaymentRefund"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Refunds.xml#PaymentRefundSummary"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Refunds.xml#PaymentRefunds"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Refunds.xml#previewPaymentRefund:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Refunds.xml#previewPaymentRefund:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Refunds.xml#previewGatewayAction:any"/>
         </element>
         <element id="eq0ya" kind="table" label="Gateway">
@@ -91,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/KeepAccounts#aplbo"/>
             <link type="designs" ref="mr-mantle:story/BusinessByTheClock#anu15"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#PaymentGatewayAnswers"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#lookupGatewayDetails:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payments/PaymentDetail/Gateway.xml#lookupGatewayDetails:post"/>
         </element>
         <element id="ezl1b" kind="table" label="General ledger">
             <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>

@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- the component's name, description or end -->
     <!-- hemp: mr-boss:outline/PayRules#epm3r -->
-    <transition name="storeComponent">
+    <transition name="storeComponent" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#Component"
                     in-map="{payrollComponentId:payrollComponentId, expectedRevision:(expectedRevision || null), componentName:(componentName ?? null),
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the draft term's calculation (created when there is none): Mantle checks the formula, currency, rounding and accounts -->
     <!-- hemp: mr-boss:outline/PayRules#epm3r -->
-    <transition name="storeTerm">
+    <transition name="storeTerm" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#Component" out-map="stored"
                     in-map="{payrollComponentId:payrollComponentId, expectedRevision:(expectedRevision || null),
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an example of the draft added, changed or removed -->
     <!-- hemp: mr-boss:outline/PayRules#e9bes -->
-    <transition name="storeExample">
+    <transition name="storeExample" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.store#ComponentExample"
                     in-map="{payrollComponentId:payrollComponentId, expectedRevision:(expectedRevision || null),
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the draft published from a date with a reason: Mantle reruns the examples and checks dependencies and the mapping -->
     <!-- hemp: mr-boss:outline/PayRules#ev5z3 -->
-    <transition name="publishComponent">
+    <transition name="publishComponent" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.publish#Component"
                     in-map="{payrollComponentId:payrollComponentId, expectedRevision:(expectedRevision || null),
@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the request to publish decided by its approver: approve, or refuse with a reason; the last approval publishes -->
     <!-- hemp: mr-boss:outline/PayRules#ev5z3 -->
-    <transition name="decidePublication">
+    <transition name="decidePublication" method="post">
         <actions>
             <service-call name="mantle.humanres.PayrollSetupServices.decide#Publication"
                     in-map="{payrollComponentId:payrollComponentId, decision:(decision || 'approve'), reason:(reason || null), approvalId:(approvalId || null)}"/>

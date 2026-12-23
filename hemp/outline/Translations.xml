@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>the translation written, and marked as reviewed</interaction>
             <link type="designs" ref="story/KeepCatalog#a5c77"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/Translations.xml#TranslationRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Translations.xml#saveTranslation:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/Translations.xml#saveTranslation:post"/>
         </element>
         <element id="etg2l" kind="table" label="Direct field localizations">
             <shows>names translated in the record itself, to read</shows>

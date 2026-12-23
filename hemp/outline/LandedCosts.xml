@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>a reason, by who may post to the ledger</interaction>
             <link type="designs" ref="mr-mantle:story/AccountForAssets#arskq"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Payables/LandedCosts.xml#PostLandedCostForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/LandedCosts.xml#postLandedCost:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Payables/LandedCosts.xml#postLandedCost:post"/>
         </element>
         <element id="emmii" kind="table" label="Allocated">
             <link type="designs" ref="mr-mantle:story/PostToLedger#at94c"/>

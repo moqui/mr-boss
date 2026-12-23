@@ -30,12 +30,12 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="simulateCategoryId"/>
     <parameter name="pauseFromDate"/>
     <parameter name="pauseThruDate"/>
-    <transition name="chooseOrganization">
+    <transition name="chooseOrganization" method="get">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- hemp: mr-boss:outline/ServiceLevels#exb05 -->
-    <transition name="savePolicy">
+    <transition name="savePolicy" method="post">
         <actions>
             <!-- the targets of the four priority bands, from the form's fields (business minutes) -->
             <set field="targets" from="['CpbUrgent', 'CpbHigh', 'CpbNormal', 'CpbLow'].map((band) =&gt; ({priorityBandEnumId: band,
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ServiceLevels#er2ac -->
-    <transition name="endPolicy">
+    <transition name="endPolicy" method="post">
         <actions>
             <service-call name="mantle.request.SlaServices.save#Policy"
                     in-map="{serviceLevelPolicyId:serviceLevelPolicyId, end:true, fromDate:(fromDate || null)}"/>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ServiceLevels#e76tk -->
-    <transition name="simulate">
+    <transition name="simulate" method="get">
         <default-response url=".">
             <parameter name="organizationPartyId"/><parameter name="simulatePolicyId"/><parameter name="receivedDate"/>
             <parameter name="priority"/><parameter name="simulateCategoryId"/><parameter name="pauseFromDate"/><parameter name="pauseThruDate"/>

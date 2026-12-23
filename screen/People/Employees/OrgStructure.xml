@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a level of the tree: the children of a unit on the date, in the user's scope -->
     <!-- hemp: mr-boss:outline/OrganizationUnits#ej27t -->
-    <transition name="unitChildren" read-only="true">
+    <transition name="unitChildren" method="get" read-only="true">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.find#Units" out-map="children"
                     in-map="{organizationPartyId:(organizationPartyId || null), asOfDate:(asOfDate || null), parentPartyId:parentPartyId}"/>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a new unit, or a unit's name, parent or lead: Mantle checks the editor, the scope, the dates and the revision read -->
     <!-- hemp: mr-boss:outline/OrganizationUnits#ehibf -->
-    <transition name="storeUnit">
+    <transition name="storeUnit" method="post">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.store#Unit" out-map="stored"
                     in-map="{partyId:(partyId || null), unitKind:(unitKind || null), organizationName:(organizationName || null),
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- P6: a unit closed from a date, a department's employees moved to another department: Mantle checks the units, positions
         and memberships left and the revision read -->
     <!-- hemp: mr-boss:outline/OrganizationUnits#eik9z -->
-    <transition name="closeUnit">
+    <transition name="closeUnit" method="post">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.store#Unit" out-map="closed"
                     in-map="{partyId:partyId, close:true, thruDate:(thruDate || null), reassignPartyId:(reassignPartyId || null),
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a team's member or lead joins, or a membership ends (a department's members are its assignments') -->
     <!-- hemp: mr-boss:outline/OrganizationUnits#epy2i -->
-    <transition name="storeMembership">
+    <transition name="storeMembership" method="post">
         <actions>
             <service-call name="mantle.humanres.OrganizationServices.store#Membership"
                     in-map="{unitPartyId:unitPartyId, partyId:(partyId || null), memberRole:(memberRole || 'member'),

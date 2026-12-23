@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#NewChecklist"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#RenameChecklist"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#EndChecklist"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#storeChecklist:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#storeChecklist:post"/>
         </element>
         <element id="ewf72" kind="table" label="Steps">
             <interaction>each task with who does it, how many days before or after it is due, whether it is
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#AddStep"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#EditStep"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#EndStep"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#storeChecklistStep:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/ChecklistTemplates.xml#storeChecklistStep:post"/>
         </element>
     </section>
 </screen-outline>

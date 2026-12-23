@@ -382,8 +382,8 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
     </service>
 
     <service verb="search" noun="AllocationPeople">
-        <description>The people an allocation may name (AllocationForm's person, as drop-down options): those who keep time and those
-            with a user, matching term; with fromDate, thruDate and hours (or pct) each label says the hours free a week at the
+        <description>The people an allocation may name (AllocationForm's person, as drop-down options): those who keep time, of the
+            user's organizations and projects (Mantle's ProjectPeople.js offered), and those with a user the caller reaches, matching term; with fromDate, thruDate and hours (or pct) each label says the hours free a week at the
             least in the period (find#StaffingCandidates).</description>
         <in-parameters>
             <parameter name="term"/>
@@ -399,9 +399,10 @@ const access = ec.service.sync().name('mantle.work.ResourceServices.get#Allocati
             const people = {}
             const users = Array.from(ec.service.sync().name('ironstone.shared.ChatterServices.search#Users').parameters({term: term || '', limit: 20}).call()?.userList || [])
             for (const user of users) if (user.partyId) people[user.partyId] = user.label
+            const keepers = ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPeople.js')
+                    .offered(ec.service.sync().name('mantle.work.TimesheetServices.get#TimeKeepers').disableAuthz().call()?.partyIdList)
             const wasDisabled = ec.artifactExecution.disableAuthz()
             try {
-                const keepers = Array.from(ec.service.sync().name('mantle.work.TimesheetServices.get#TimeKeepers').call()?.partyIdList || [])
                 for (const id of keepers) {
                     if (people[id]) continue
                     const party = ec.entity.find('mantle.party.PartyDetail').condition('partyId', id).one()
