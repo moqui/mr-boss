@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/FulfillOrder#ae5zk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#ShipmentsToPack"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#ScanWork"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#selectWork:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Shipping/Pack.xml#selectWork:post"/>
         </element>
         <element id="e6r1b" kind="form" label="Pack into a package">
             <shows>for each line what was ordered, picked, packed and is left</shows>

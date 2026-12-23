@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a session scheduled: Mantle checks the development editor, the course, the time, the trainer, the seats and the form -->
     <!-- hemp: mr-boss:outline/Training#eorgs -->
-    <transition name="storeTraining">
+    <transition name="storeTraining" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.store#Training" out-map="stored"
                     in-map="{trainingClassId:(trainingClassId || null), startDate:(startDate || null), endDate:(endDate || null),
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a course added, changed or ended by a development editor of its employer -->
     <!-- hemp: mr-boss:outline/Training#e4riq -->
-    <transition name="storeTrainingClass">
+    <transition name="storeTrainingClass" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.store#TrainingClass" out-map="stored"
                     in-map="{trainingClassId:(trainingClassId || null), organizationPartyId:(organizationPartyId || null), title:(title ?? null),
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the user's own place asked for: it waits for approval (Mantle checks the employment, the seats and a second place) -->
     <!-- hemp: mr-boss:outline/Training#evl32 -->
-    <transition name="requestPlace">
+    <transition name="requestPlace" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.enroll#Training" out-map="enrolled"
                     in-map="{workEffortId:workEffortId, reason:(reason || null)}"/>

@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#CountScheduleList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#AddCountSchedule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#EndCountSchedule"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#storeCountSchedule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Settings/StockPolicies/CountSchedule.xml#storeCountSchedule:post"/>
             <field id="frdve" label="Every how many days">
                 <link type="maps" artifact="field:mantle.facility.CountSchedule.frequencyDays"/>
             </field>

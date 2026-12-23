@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
         <element id="ef6ui" kind="form" label="Stop my timer">
             <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#StopTimerForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#stopTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#stopTimer:post"/>
         </element>
         <element id="e4wxm" kind="table" label="Time entries">
             <shows>each person's hours at an operation; the pieces if they are paid by them; the labor cost for
@@ -40,9 +40,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#SubmitWeekForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#ApproveWeekForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#ReopenWeekForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#submitWeek:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#approveWeek:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#reopenWeek:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#submitWeek:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#approveWeek:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/ShopFloor/ProductionTime.xml#reopenWeek:post"/>
         </element>
     </section>
 </screen-outline>

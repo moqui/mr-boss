@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/WorkItemRecord mr-boss:outline/WorkOrderQuality mr-boss:outline/MaintenanceOrderFacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="storeWorkRequirement">
+    <transition name="storeWorkRequirement" method="post">
         <actions>
             <set field="subjectKey" from="String(wrqSubject || '').split(':')"/>
             <set field="subjectField" from="['assetId', 'productId', 'rootWorkEffortId'].includes(subjectKey[0]) ? subjectKey[0] : null"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="linkWorkRequirement">
+    <transition name="linkWorkRequirement" method="post">
         <actions>
             <service-call name="mantle.request.WorkRequirementServices.link#WorkRequirementFulfillment" out-map="linked"
                     in-map="{requirementId:requirementId, workEffortId:linkWorkEffortId, fulfillmentTypeEnumId:fulfillmentTypeEnumId}"/>
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="unlinkWorkRequirement">
+    <transition name="unlinkWorkRequirement" method="post">
         <actions>
             <service-call name="mantle.request.WorkRequirementServices.unlink#WorkRequirementFulfillment"
                     in-map="{requirementId:requirementId, workEffortId:linkWorkEffortId}"/>

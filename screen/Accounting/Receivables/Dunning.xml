@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/PaymentReminders#edawm -->
-    <transition name="previewDunning">
+    <transition name="previewDunning" method="post">
         <actions>
             <service-call name="mantle.account.CollectionServices.preview#Dunning" in-map="context" out-map="previewed"/>
             <set field="dunningRunId" from="previewed.dunningRunId"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PaymentReminders#e7d7m -->
-    <transition name="sendDunning">
+    <transition name="sendDunning" method="post">
         <actions>
             <service-call name="mantle.account.CollectionServices.send#Dunning" in-map="context" out-map="sent"/>
             <message type="${sent.failedCount ? 'warning' : 'success'}">${sent.sentCount} reminders sent${sent.failedCount
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PaymentReminders#e82zk -->
-    <transition name="resolveNotice">
+    <transition name="resolveNotice" method="post">
         <actions>
             <service-call name="mantle.account.CollectionServices.resolve#DunningNotice" in-map="context" out-map="resolved"/>
             <message type="success">Reminder settled as ${resolved.statusId == 'DntSent' ? 'sent' : 'failed'}</message>

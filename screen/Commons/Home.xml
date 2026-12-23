@@ -25,16 +25,16 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Home" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/CommonsHome#eretg -->
-    <transition name="setSetup">
+    <transition name="setSetup" method="post">
         <service-call name="ironstone.commons.CommonsServices.set#SetupItem" in-map="{item:item, state:state}"/>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CommonsHome#ehypg -->
-    <transition name="taskDetail"><default-response url="../Tasks/TaskDetail"/></transition>
+    <transition name="taskDetail" method="get"><default-response url="../Tasks/TaskDetail"/></transition>
     <!-- hemp: mr-boss:outline/CommonsHome#epd20 -->
-    <transition name="requestDetail"><default-response url="../Requests/RequestDetail"/></transition>
+    <transition name="requestDetail" method="get"><default-response url="../Requests/RequestDetail"/></transition>
     <!-- hemp: mr-boss:outline/CommonsHome#exsxg -->
-    <transition name="eventDetail"><default-response url="../Calendar/EventDetail"/></transition>
+    <transition name="eventDetail" method="get"><default-response url="../Calendar/EventDetail"/></transition>
 
     <actions>
         <script><![CDATA[

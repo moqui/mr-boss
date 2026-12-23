@@ -161,6 +161,7 @@ function facilityDetail(p) {
             postalCode: contact.postalCode || "",
             countryGeoId: contact.countryGeoId || "",
             stateProvinceGeoId: contact.stateProvinceGeoId || "",
+            accessCodeIsSet: !!contact.accessCodeIsSet,
             countryCode: contact.countryCode || "",
             areaCode: contact.areaCode || "",
             contactNumber: contact.contactNumber || "",

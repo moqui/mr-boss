@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- a new milestone or release (planWorkEffortId empty); in a project's tab workEffortId is the project's, kept by the response -->
     <!-- hemp: mr-boss:outline/Roadmap#ep7bq mr-boss:outline/Roadmap#etob6 -->
-    <transition name="savePlanItem">
+    <transition name="savePlanItem" method="post">
         <actions>
             <service-call name="ironstone.projects.PlanningServices.save#PlanItem" out-map="saveOut" in-map="{workEffortId:null,
                     rootWorkEffortId:(ec.context.get('projectTabId') || rootWorkEffortId || null), kind:kind, newWorkEffortId:newWorkEffortId,
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the in-place edits of a row (m-editable), as JSON: due and status -->
     <!-- hemp: mr-boss:outline/Roadmap#edy75 -->
-    <transition name="updateField">
+    <transition name="updateField" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.update#PlanItemField').parameters({workEffortId: planWorkEffortId || '', field: field || '',
                 value: value == null ? '' : value}).call() || {}
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Roadmap#edy75 -->
-    <transition name="fieldValue" read-only="true">
+    <transition name="fieldValue" method="post" read-only="true">
         <actions><script><![CDATA[
             let answer = {value: ''}
             const access = ec.service.sync().name('ironstone.projects.PlanningServices.get#PlanItemAccess').parameters({workEffortId: planWorkEffortId || '', need: 'view'}).call() || {}

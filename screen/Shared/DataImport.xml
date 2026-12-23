@@ -37,7 +37,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="urlTargetId" from="appRoot == 'Admin' ? importMount.targetId : null"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/ImportData#e5cxo -->
-    <transition name="stage">
+    <transition name="stage" method="post">
         <actions>
             <!-- the mount's own rule, besides the target's and its owner's: under Admin an import is run with ADMIN_TRANSFER_RUN -->
             <script>if (!importMount.canRun) throw new Error(importMount.runRefusal)</script>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="targetId" from="urlTargetId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/ImportData#ekpnm -->
-    <transition name="mapping">
+    <transition name="mapping" method="post">
         <actions>
             <!-- the mount's own rule, besides the target's and its owner's: under Admin an import is run with ADMIN_TRANSFER_RUN -->
             <script>if (!importMount.canRun) throw new Error(importMount.runRefusal)</script>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="operationKey" from="operationKey"/><parameter name="targetId" from="urlTargetId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/ImportData#exdtx -->
-    <transition name="validate">
+    <transition name="validate" method="post">
         <actions>
             <!-- the mount's own rule, besides the target's and its owner's: under Admin an import is run with ADMIN_TRANSFER_RUN -->
             <script>if (!importMount.canRun) throw new Error(importMount.runRefusal)</script>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="operationKey" from="operationKey"/><parameter name="targetId" from="urlTargetId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/ImportData#e01nj -->
-    <transition name="apply">
+    <transition name="apply" method="post">
         <actions>
             <!-- the mount's own rule, besides the target's and its owner's: under Admin an import is run with ADMIN_TRANSFER_RUN -->
             <script>if (!importMount.canRun) throw new Error(importMount.runRefusal)</script>
@@ -98,8 +98,9 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."><parameter name="operationKey" from="operationKey"/><parameter name="targetId" from="urlTargetId"/></error-response>
     </transition>
+    <!-- any: a form asks for it, which the terminal and the html render post, and a link may GET it -->
     <!-- hemp: mr-boss:outline/ImportData#erjkg -->
-    <transition name="sample" read-only="true" method="get">
+    <transition name="sample" read-only="true" method="any">
         <actions><script><![CDATA[
             const report = ec.service.sync().name('org.moqui.admin.DataTransferServices.get#ImportSample')
                 .parameters({targetId:targetId, kindId:kindId, organizationPartyId:organizationPartyId}).call() || {}

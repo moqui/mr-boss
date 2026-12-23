@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#MakeCenter"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#EditCenter"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#LoadFacts"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#storeCenter:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#storeCenter:post"/>
         </element>
         <element id="efpqp" kind="table" label="Offline times">
             <shows>the operations booked in that time and where each would move</shows>
@@ -38,9 +38,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#OfflineAffected"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#ApplyOffline"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#WithdrawOffline"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#previewOffline:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#applyOffline:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#withdrawOffline:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#previewOffline:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#applyOffline:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#withdrawOffline:post"/>
         </element>
         <element id="esaf8" kind="table" label="Capacity">
             <interaction>how many operations at a time, or how much of a product in an hour, from a date</interaction>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#Capacities"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#AddCapacity"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#EndCapacity"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#storeCapacity:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#storeCapacity:post"/>
         </element>
         <element id="e8tql" kind="table" label="Hourly rates">
             <shows>for who may read costs, the rates of labor, machine and overhead, and whether each is
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PriceProducts#ackea"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#Rates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#AddRate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#storeRate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#storeRate:post"/>
         </element>
         <element id="evq9u" kind="table" label="Alternates">
             <interaction>another work center that can do the same work, for all products or for one</interaction>
@@ -65,7 +65,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#Alternates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#AddAlternate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#EndAlternate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#storeAlternate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/FacilityDetail/WorkCenter.xml#storeAlternate:post"/>
         </element>
     </section>
 </screen-outline>

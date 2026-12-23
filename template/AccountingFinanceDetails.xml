@@ -15,14 +15,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The finance details of a customer or supplier (design-accounting D26), shared by Customer360's and Supplier360's
     Finance details tabs, each of which sets financeDetail (the lists, capabilities and partyName), financePartyId,
     financeSide (customer or supplier) and financeFound: the bank accounts, masked, for treasury, the identifications
-    (masked to their last four characters, never a tax identification: SEC-BOS-82) and the tax registrations, each added or
-    changed through Mantle's CustomerFinanceServices writers with the side, which decide the permission.
+    (masked to their last four characters, never a tax identification: SEC-BOS-82) and the tax registrations (the number
+    masked, whole in the dialog Accounting/TaxNumber.xml), each added or changed through Mantle's CustomerFinanceServices writers with the side, which decide the permission.
     - saveIdentification, saveTaxRegistration, saveFinanceBank: the writers' transitions;
     - FinanceDetails: the three boxes. -->
 <!-- hemp: mr-boss:outline/CustomerMoney mr-boss:outline/SupplierMoney -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="saveIdentification">
+    <transition name="saveIdentification" method="post">
         <actions>
             <service-call name="mantle.account.CustomerFinanceServices.store#CustomerIdentification"
                     in-map="context"
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="saveTaxRegistration">
+    <transition name="saveTaxRegistration" method="post">
         <actions>
             <service-call name="mantle.account.CustomerFinanceServices.store#CustomerTaxRegistration"
                     in-map="context"
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="saveFinanceBank">
+    <transition name="saveFinanceBank" method="post">
         <actions>
             <!-- an account or routing number left empty keeps the stored one -->
             <set field="bankFields"
@@ -567,6 +567,14 @@ along with this software (see the LICENSE.md file). If not, see
                             </field>
                             <field name="actions">
                                 <default-field title="">
+                                    <dynamic-dialog id="ShowFinanceTaxNumber_${taxAuthorityPartyId}"
+                                            button-text="Show tax ID"
+                                            title="Tax ID"
+                                            width="480"
+                                            transition="//Accounting/TaxNumber"
+                                            parameter-map="{organizationPartyId:organizationPartyId,
+                                                taxAuthorityPartyId:taxAuthorityPartyId, side:financeSide}"
+                                            condition="financeDetail.capabilities.taxEdit &amp;&amp; partyTaxId"/>
                                     <container-dialog id="EditFinanceTax_${taxAuthorityPartyId}"
                                             button-text="Edit"
                                             title="Edit tax registration"
@@ -609,7 +617,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 </default-field>
                                             </field>
                                             <field name="partyTaxId">
-                                                <default-field title="Tax ID">
+                                                <default-field title="Tax ID" tooltip="A stored tax ID is shown by its last four characters. Leave it as it is to keep it.">
                                                     <text-line/>
                                                 </default-field>
                                             </field>

@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
                 and the personal data found in the case</shows>
             <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#AnswerSelection"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#chooseAnswers:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#chooseAnswers:post"/>
         </element>
         <element id="e1l0o" kind="form" label="The draft">
             <shows>the text of the answers chosen, with names, addresses and numbers taken out</shows>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 linked to the case</response>
             <link type="designs" ref="mr-mantle:story/HandleRequests#aetuw"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#ArticleDraft"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#createArticle:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/CaseToArticle.xml#createArticle:post"/>
         </element>
         <element id="ebpwt" kind="table" label="Article feedback">
             <shows>whether each article helped, what customers and colleagues wrote about it, on which version and
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpService#aaovj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#FeedbackFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#FeedbackList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#findFeedback:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#findFeedback:get"/>
         </element>
         <element id="eask7" kind="form" label="Review">
             <interaction>to be improved, nothing to change, or dismissed</interaction>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
                 article changes only when they edit it</response>
             <link type="designs" ref="mr-mantle:story/SetUpService#aaovj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#FeedbackReview"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#reviewFeedback:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Knowledge/ArticleFeedback.xml#reviewFeedback:post"/>
         </element>
     </section>
 </screen-outline>

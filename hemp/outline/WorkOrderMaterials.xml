@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MakeProducts#artey"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#AddMaterial"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#EditMaterial"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#storeMaterial:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#storeMaterial:post"/>
         </element>
         <element id="e17uf" kind="form" label="Ask for the substitute">
             <interaction>one of the products the method allows instead, for how much, and why</interaction>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MakeProducts#a2b97"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#SubstituteMaterial"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#substituteMaterial:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Components.xml#substituteMaterial:post"/>
         </element>
         <element id="e3fhd" kind="table" label="Substitutes">
             <response>approved or refused by a supervisor other than who asked, unless the settings allow their own

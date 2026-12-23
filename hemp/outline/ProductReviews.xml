@@ -25,19 +25,19 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunStore#algsa"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#ReviewFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#Reviews"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#reviewImage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#reviewImage:get"/>
         </element>
         <element id="epbl0" kind="form" label="Decide, Approve or delete">
             <interaction>one, or several selected; a reason to delete</interaction>
             <response>each is decided on its own; one that was changed since the page was opened is left out</response>
             <link type="designs" ref="mr-mantle:story/RunStore#algsa"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#SelectedDecision"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#moderate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#moderate:post"/>
         </element>
         <element id="ew22i" kind="form" label="Reply, Withdraw reply">
             <response>the answer stands below an approved review in the store's name</response>
             <link type="designs" ref="mr-mantle:story/RunStore#algsa"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#reply:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Merchandising/Reviews.xml#reply:post"/>
         </element>
     </section>
 </screen-outline>

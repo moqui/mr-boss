@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#SourceDemand"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#ChooseSourceSupplier"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#DropShipSource"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#chooseSupplier:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#chooseSupplier:post"/>
         </element>
         <element id="ef6ln" kind="table" label="Supplier groups">
             <shows>the order each supplier would get, with lines, quantity and amount; afterwards the order made, or
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SourceSupplies#as52w"/>
             <link type="designs" ref="story/SourceSupplies#aosgz"/>
             <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#convertSourcing:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Requests/RequestSourcing.xml#convertSourcing:post"/>
         </element>
         <element id="e5tac" kind="form" label="Request quotes">
             <interaction>a name and a date to answer by</interaction>

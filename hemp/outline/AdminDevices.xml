@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                 one signed in; if it is not seen for longer than allowed, it stops and is registered again</response>
             <link type="designs" ref="story/AdministerSuite#axa4b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Security/Devices.xml#RegisterDevice"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Security/Devices.xml#registerDevice:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Security/Devices.xml#registerDevice:post"/>
         </element>
         <element id="ec5ar" kind="table" label="Devices">
             <shows>each screen with what it opens, its account, site, who registered it, when it was last seen and
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/AdministerSuite#axa4b"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Security/Devices.xml#DeviceFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Security/Devices.xml#DeviceList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Security/Devices.xml#revokeDevice:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Security/Devices.xml#revokeDevice:post"/>
         </element>
         <element id="eazqz" kind="table" label="Recovery keys">
             <shows>each key with how many of its holders are needed; and the recoveries under way</shows>

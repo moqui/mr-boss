@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Drop-ship" default-menu-index="12">
     <!-- hemp: mr-boss:outline/SupplierRecord#e34i4 -->
-    <transition name="storeDropShipFacility">
+    <transition name="storeDropShipFacility" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'supplier', recordId:vendorPartyId, capability:'policyEdit'}"/>

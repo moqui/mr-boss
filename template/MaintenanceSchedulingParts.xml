@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/FacilityRecord mr-boss:outline/BookableResources mr-boss:outline/ResourceCalendar -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="storePolicy">
+    <transition name="storePolicy" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:(assetId ? 'asset' : 'facility'), recordId:(assetId || facilityId), capability:'policyEdit'}"/>
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="facilityId"/>
         </error-response>
     </transition>
-    <transition name="storeApprover">
+    <transition name="storeApprover" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:(assetId ? 'asset' : 'facility'), recordId:(assetId || facilityId), capability:'policyEdit'}"/>
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="facilityId"/>
         </error-response>
     </transition>
-    <transition name="recordBlock">
+    <transition name="recordBlock" method="post">
         <actions>
             <if condition="blockAssetId || blockFacilityId">
                 <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="facilityId"/>
         </error-response>
     </transition>
-    <transition name="correctBlock">
+    <transition name="correctBlock" method="post">
         <actions>
             <service-call name="mantle.work.ResourceBookingServices.correct#ResourceUnavailability" out-map="corrected"
                     in-map="{resourceUnavailabilityId:resourceUnavailabilityId, expectedRevision:expectedRevision, fromDate:fromDate,
@@ -114,7 +114,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="facilityId"/>
         </error-response>
     </transition>
-    <transition name="endBlock">
+    <transition name="endBlock" method="post">
         <actions>
             <service-call name="mantle.work.ResourceBookingServices.end#ResourceUnavailability" out-map="ended"
                     in-map="{resourceUnavailabilityId:resourceUnavailabilityId, expectedRevision:expectedRevision, endComments:endComments}"/>

@@ -28,14 +28,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/RequestRecord mr-boss:outline/CaseRecord mr-boss:outline/CaseWork -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="caseChoices" read-only="true">
+    <transition name="caseChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.get#Choices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="updateCase">
+    <transition name="updateCase" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="transitionCase">
+    <transition name="transitionCase" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="tab"/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="setCaseTags">
+    <transition name="setCaseTags" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseEdit'}"/>
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Big-Reviews1 6.11 (Easy-Wins B-8): a type suggested by the set-up model from what the customer wrote (CaseServices
         suggest#CaseType), shown for the agent to set with updateCase, or not; nothing is set here -->
-    <transition name="suggestCaseType">
+    <transition name="suggestCaseType" method="post">
         <actions>
             <service-call name="ironstone.customerservice.CaseServices.suggest#CaseType" out-map="suggestOut"
                     in-map="{appRoot:appRoot, requestId:requestId}"/>
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Big-Reviews1 6.11 (Easy-Wins C2-11): a link for the case's customer (CaseServices create#CaseLink: the agent's case, 1 to 30
         days, listed in Outside links), its address shown once on the page after the redirect, never in a message -->
-    <transition name="caseCustomerLink">
+    <transition name="caseCustomerLink" method="post">
         <actions>
             <service-call name="ironstone.customerservice.CaseServices.create#CaseLink" out-map="linkOut"
                     in-map="{appRoot:appRoot, requestId:requestId, validDays:(validDays || null)}"/>
@@ -113,7 +113,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- P4: a manager's reasoned correction of a clock's due time -->
-    <transition name="correctCaseSla">
+    <transition name="correctCaseSla" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'caseManage'}"/>

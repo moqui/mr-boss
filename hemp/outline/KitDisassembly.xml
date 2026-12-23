@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
                 today</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#ag5hn"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/Disassembly.xml#ConfirmReversalForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/Disassembly.xml#reverseKit:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/Disassembly.xml#reverseKit:post"/>
         </element>
     </section>
 </screen-outline>

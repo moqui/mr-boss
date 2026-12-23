@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="reprintLabel" location="component://mr-boss/template/WarehouseShipParts.xml"/>
     <!-- a package's label PDF, for its preview: a read, which its View links open -->
     <!-- hemp: mr-boss:outline/ShipPackages#eb0v0 -->
-    <transition name="labelPdf" read-only="true">
+    <transition name="labelPdf" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.ShippingServices.get#LabelDocument" out-map="document"
                     in-map="{shipmentId:shipmentId, shipmentPackageSeqId:shipmentPackageSeqId, returnLabel:returnLabel || 'N',
@@ -218,6 +218,9 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" text="From ${ship.facilityName}: ${ship.origin?.text || 'no shipping origin address'}"/>
                         <label type="p" text="To: ${ship.destination?.text || 'no address'} · ${ship.destination?.trustText ||
                                 ''}${ship.destination?.validateMessage ? ' · ' + ship.destination.validateMessage : ''}"/>
+                        <section name="DestinationAccessCode" condition="ship.destination?.accessCode" ai-opt-out="true"><widgets>
+                            <label type="p" text="Door or gate code: ${ship.destination.accessCode}"/>
+                        </widgets></section>
                         <label type="p" style="m-muted" text="Gateway: ${ship.gateway ? ship.gateway.description +
                                 (ship.gateway.testMode ? ' (test)' : '') : 'none; record tracking by hand'}"/>
                     </box-body>

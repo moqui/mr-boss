@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
 
     <!-- hemp: mr-boss:outline/RepositoryRecord#e2up8 -->
-    <transition name="runAgain">
+    <transition name="runAgain" method="post">
         <actions><script><![CDATA[
             const access = ec.service.sync().name('org.moqui.git.GitServices.get#GitRepositoryAccess').parameters({repositoryId: repositoryId}).call() || {}
             const update = ec.entity.find('moqui.resource.GitUpdate').condition('updateId', updateId).disableAuthz().one()

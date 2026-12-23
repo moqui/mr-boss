@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#StoreGeneral"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#StoreReservationView"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#saveStore:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail/General.xml#saveStore:post"/>
         </element>
         <element id="etprn" kind="form" label="Clone store">
             <interaction>what to copy; the warehouses, staff and tax gateway it takes over confirmed</interaction>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#CloneStoreForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#CloneSections"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#CloneReferenceList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#cloneStore:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Stores/StoreDetail.xml#cloneStore:post"/>
         </element>
         <element id="eijrn" kind="link" label="Print summary, Export summary (CSV)">
             <response>it tells which gateways are used, never their credentials</response>

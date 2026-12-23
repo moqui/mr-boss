@@ -23,9 +23,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#AddReleaseItems"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#addItems:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#removeItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#searchItems:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#addItems:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#removeItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#searchItems:get"/>
         </element>
         <element id="eys3q" kind="form" label="Release">
             <interaction>what happens to work not done, whether a tag is made in the repository, and where the notes
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
                 holds</response>
             <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseRelease"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#releaseRelease:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#releaseRelease:post"/>
         </element>
         <element id="ez8ok" kind="form" label="Release notes">
             <interaction>a draft made from the finished work, edited, then published in the documentation or the
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#amed2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseNotesForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#PublishNotes"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#saveNotes:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#saveNotes:post"/>
         </element>
         <element id="er32u" kind="table" label="Merge requests, Tag">
             <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
@@ -54,15 +54,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseTagList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#CreateReleaseTag"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#LinkReleaseTag"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#createTag:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#linkTag:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#unlinkTag:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#createTag:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#linkTag:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#unlinkTag:post"/>
         </element>
         <element id="eyrmf" kind="form" label="Edit, Hold, Close, Re-open">
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#ReleaseForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#savePlanItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#changeStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#savePlanItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ReleaseDetail.xml#changeStatus:post"/>
         </element>
     </section>
 </screen-outline>

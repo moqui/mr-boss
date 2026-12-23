@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="reopenPackage" location="component://mr-boss/template/WarehousePackParts.xml"/>
     <!-- a scanned shipment (the handheld) chooses the work -->
     <!-- hemp: mr-boss:outline/PackShipment#e3v62 -->
-    <transition name="selectWork">
+    <transition name="selectWork" method="post">
         <actions>
             <set field="shipmentId" from="workCode"/>
         </actions>

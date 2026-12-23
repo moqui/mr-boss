@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
             <link type="designs" ref="story/KeepAccounts#adljm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#NewDunningRunForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#previewDunning:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#previewDunning:post"/>
         </element>
         <element id="eirgk" kind="table" label="Run">
             <shows>for each customer the level of the reminder, the invoices, the amount and the recipients; later
@@ -43,13 +43,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/CollectPayments#aiqy1"/>
             <link type="designs" ref="story/KeepAccounts#akgod"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#SendDunningForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#sendDunning:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#sendDunning:post"/>
         </element>
         <element id="e82zk" kind="form" label="Settle">
             <interaction>for a reminder of which it is not known whether it went out: sent or failed, and how that
                 was found out</interaction>
             <link type="designs" ref="story/KeepAccounts#aplbo"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#resolveNotice:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/Dunning.xml#resolveNotice:post"/>
         </element>
         <element id="e0k5c" kind="table" label="Reminder runs">
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>

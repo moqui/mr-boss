@@ -17,7 +17,9 @@ along with this software (see the LICENSE.md file). If not, see
     mantle.ledger.CloseServices.get#Checklist, each row with its count and its items, each item linked to the screen that
     resolves it; the period's reports; and the close history. close#Period and reopen#Period check FISCAL_CLOSE and
     FISCAL_REOPEN and run the checklist again under the period's lock. An open fiscal year has Close year (close#Year, each
-    open period in it through close#Period). -->
+    open period in it through close#Period). A close runs in the background (start#PeriodClose), since it may take longer
+    than a request is let to: the page shows that it runs (CloseProgress, on the topic PeriodClose), then how it ended, and the
+    user is notified, so they may leave. -->
 <!-- hemp: mr-boss:outline/FiscalPeriods -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
@@ -26,9 +28,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="timePeriodId"/>
     <!-- hemp: mr-boss:outline/FiscalPeriods#eh4xn -->
-    <transition name="closePeriod" begin-transaction="false">
+    <transition name="closePeriod" method="post" begin-transaction="false">
         <actions>
-            <service-call name="mantle.ledger.CloseServices.close#Period"
+            <service-call name="mantle.ledger.CloseServices.start#PeriodClose"
                     in-map="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId, changeReason:changeReason,
                         operationKey:operationKey}"/>
         </actions>
@@ -37,22 +39,20 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Big-Reviews1 6.5 (Joins C1-4): a fiscal year closed in one action, mantle close#Year: each open month and quarter in
         it in order, then the year, each through close#Period (FISCAL_CLOSE, its checklist, its close run) with the one reason;
-        it stops at the first refusal, which it reports as a warning, and the periods closed before it stay closed -->
+        it stops at the first refusal, which the year's page and the notification say, and the periods closed before it stay
+        closed -->
     <!-- hemp: mr-boss:outline/FiscalPeriods#eafqq -->
-    <transition name="closeYear" begin-transaction="false">
+    <transition name="closeYear" method="post" begin-transaction="false">
         <actions>
-            <service-call name="mantle.ledger.CloseServices.close#Year" out-map="closedYear"
+            <service-call name="mantle.ledger.CloseServices.start#PeriodClose"
                     in-map="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId, changeReason:changeReason,
-                        operationKey:operationKey}"/>
-            <if condition="closedYear?.complete">
-                <message type="success">Closed ${closedYear.closedCount} periods of the year</message>
-            </if>
+                        operationKey:operationKey, wholeYear:true}"/>
         </actions>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/FiscalPeriods#evssl -->
-    <transition name="reopenPeriod">
+    <transition name="reopenPeriod" method="post">
         <actions>
             <service-call name="mantle.ledger.CloseServices.reopen#Period"
                     in-map="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId, changeReason:changeReason}"/>
@@ -90,6 +90,12 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="openRows" from="checkRows.filter((row) =&gt; row.status != 'clear')"/>
         <set field="clearCount" from="checkRows.length - openRows.length"/>
         <set field="closeRuns" from="Array.from(closeContext?.closeRuns || [])"/>
+        <set field="runningClose" from="isClosed ? null : closeRuns.find((run) =&gt; run.running)"/>
+        <!-- the last close asked for, when it ended without closing the period -->
+        <set field="failedClose" from="isClosed || runningClose || !['CrnFailed', 'CrnRequested'].includes(closeRuns[0]?.statusId)
+                ? null : closeRuns[0]"/>
+        <set field="runStates" from="{CrnClosed:['Closed', 'grey-8'], CrnReopened:['Reopened', 'warning'],
+                CrnFailed:['Not closed', 'negative'], CrnRequested:['Asked for', 'info']}"/>
         <set field="reportParameters" from="{organizationPartyId:organizationPartyId, timePeriodId:timePeriodId}"/>
         <set field="closeKey" from="ec.resource.script('component://mr-boss/service/ironstone/accounting/AccountingLib.js')
                 .operationKey('close')"/>
@@ -149,7 +155,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Close ${periodTitle}"
                                     width="640"
                                     type="primary"
-                                    condition="closeContext.canClose">
+                                    condition="closeContext.canClose &amp;&amp; !runningClose">
                                 <label text="Closing posts no more entries into ${periodTitle}, stores its account summaries
                                     and, for a fiscal year, posts its closing entries."
                                         type="p"/>
@@ -188,7 +194,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     title="Close ${periodTitle} and its open periods"
                                     width="640"
                                     type="default"
-                                    condition="period.timePeriodTypeId == 'FiscalYear' &amp;&amp; !isClosed"
+                                    condition="period.timePeriodTypeId == 'FiscalYear' &amp;&amp; !isClosed &amp;&amp; !runningClose"
                                     disable-condition="!accounting.capabilities.fiscalClose"
                                     disable-message="A year is closed by a holder of period close authority">
                                 <label text="Closes each open month and quarter of ${periodTitle} in order, then the year with its closing
@@ -270,6 +276,35 @@ along with this software (see the LICENSE.md file). If not, see
                         </container>
                     </container>
                 </container>
+                <section name="CloseRunning" condition="runningClose">
+                    <widgets>
+                        <container-box type="info">
+                            <box-body>
+                                <dynamic-container id="CloseProgress" transition="../CloseProgress">
+                                    <parameter name="importId" from="runningClose.closeRunId"/>
+                                    <parameter name="topic" value="PeriodClose"/>
+                                    <parameter name="runningText" from="ec.l10n.localize('Closing')"/>
+                                    <parameter name="doneText" from="ec.l10n.localize('Closed; showing the closed period')"/>
+                                    <parameter name="failedText" from="ec.l10n.localize('Not closed; showing why')"/>
+                                </dynamic-container>
+                                <label text="${runningClose.closedPeriodCount} periods of the year are closed so far." type="p"
+                                        condition="runningClose.closedPeriodCount"/>
+                                <label text="The close goes on if you leave this page; you are notified when it ends." type="p"
+                                        style="m-muted q-mb-none"/>
+                            </box-body>
+                        </container-box>
+                    </widgets>
+                </section>
+                <section name="CloseFailed" condition="failedClose">
+                    <widgets>
+                        <container-box type="danger">
+                            <box-body>
+                                <label text="The last close did not close this period: ${failedClose.failureMessage || ec.l10n.localize('it ended without an answer; close it again')}"
+                                        type="p" style="q-mb-none"/>
+                            </box-body>
+                        </container-box>
+                    </widgets>
+                </section>
                 <section name="ClosedNote" condition="isClosed">
                     <widgets>
                         <container-box type="info">
@@ -371,8 +406,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     </field>
                                     <field name="statusId">
                                         <default-field title="State">
-                                            <status-chip text="${statusId == 'CrnClosed' ? 'Closed' : 'Reopened'}"
-                                                color="${statusId == 'CrnClosed' ? 'grey-8' : 'warning'}"/>
+                                            <status-chip text="${runStates[statusId]?.[0] || ''}"
+                                                color="${runStates[statusId]?.[1] || 'grey-8'}"/>
                                         </default-field>
                                     </field>
                                     <field name="reopenReason">

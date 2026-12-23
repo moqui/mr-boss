@@ -179,12 +179,12 @@ feature("a custom group with the manager grant and TIME_ENTRY_RATE manages Proje
                 call("create#mantle.party.PartyRelationship", { relationshipTypeEnumId: "PrtEmployee", fromPartyId: partyId, fromRoleTypeId: "Employee",
                     toPartyId: "ORG_ZIZI_SERVICES", toRoleTypeId: "OrgEmployer", fromDate: new Date(0) })
                 const userId = call("mantle.party.PartyServices.create#PartyUserAccount", { partyId, emailAddress: `${username}@example.com`, username,
-                    newPassword: "moqui1!!", newPasswordVerify: "moqui1!!" }).userId
+                    newPassword: "Lantern-quartz-41!", newPasswordVerify: "Lantern-quartz-41!" }).userId
                 for (const userGroupId of groups) call("create#moqui.security.UserGroupMember", { userGroupId, userId, fromDate: new Date(0) })
             }
         })
         const reads = (username) => {
-            login(username, "moqui1!!")
+            login(username, "Lantern-quartz-41!")
             try {
                 let settings = ""
                 try { sys(() => call("ironstone.projects.ProjectServices.check#SettingsManager", {})) } catch (e) { settings = String(e.message) }

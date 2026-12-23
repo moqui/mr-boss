@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- autocomplete for the search box: titles that start with the text, or whose words start with its words -->
     <!-- hemp: mr-boss:outline/SearchEverything#evp1n -->
-    <transition name="suggest" read-only="true">
+    <transition name="suggest" method="get" read-only="true">
         <parameter name="term"/>
         <actions>
             <if condition="!term || term.length &lt; 2"><script>ec.web.sendJsonResponse([])</script><return/></if>

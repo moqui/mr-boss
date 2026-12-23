@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#BudgetActuals"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#EditBudget"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#saveBudget:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#saveBudget:post"/>
         </element>
         <element id="eyk7z" kind="form" label="Send estimate, Print estimate">
             <interaction>how far the work is broken down in it, and a message</interaction>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
                 approved</response>
             <link type="designs" ref="mr-mantle:story/RunProjects#ad176"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#SendEstimate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#sendEstimate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#sendEstimate:post"/>
         </element>
         <element id="e6do7" kind="table" label="Commercial, Milestone billing">
             <shows>the lines of a sales order the project fulfills, and what share of them each milestone bills</shows>
@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#CommercialLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#LinkOrderLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#MilestoneBilling"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#linkOrderLine:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#orderLineSearch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#linkOrderLine:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Money.xml#orderLineSearch:get"/>
         </element>
         <element id="ed4z3" kind="button" label="Create invoice">
             <link type="designs" ref="mr-mantle:story/RunProjects#aoxog"/>

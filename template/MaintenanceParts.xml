@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/EquipmentRecord mr-boss:outline/FacilityRecord mr-boss:outline/EquipmentRegister mr-boss:outline/MaintenanceFacilities -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.maintenance.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:(term || null), selected:(selected || null),
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="storeEquipment">
+    <transition name="storeEquipment" method="post">
         <actions>
             <if condition="assetId">
                 <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="changeCustody">
+    <transition name="changeCustody" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'asset', recordId:assetId, capability:'resourceEdit'}"/>
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="assetId"/>
         </error-response>
     </transition>
-    <transition name="recordMeter">
+    <transition name="recordMeter" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'asset', recordId:assetId}"/>
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="assetId"/>
         </error-response>
     </transition>
-    <transition name="storeRegistration">
+    <transition name="storeRegistration" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'asset', recordId:assetId, capability:'resourceEdit'}"/>
@@ -111,7 +111,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="assetId"/>
         </error-response>
     </transition>
-    <transition name="moveEquipment">
+    <transition name="moveEquipment" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'asset', recordId:assetId, capability:'resourceEdit'}"/>
@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="assetId"/>
         </error-response>
     </transition>
-    <transition name="createMaintenanceFacility">
+    <transition name="createMaintenanceFacility" method="post">
         <actions>
             <if condition="parentFacilityId">
                 <service-call name="ironstone.maintenance.AccessServices.check#Record"
@@ -142,7 +142,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="storeFeature">
+    <transition name="storeFeature" method="post">
         <actions>
             <service-call name="ironstone.maintenance.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'facility', recordId:roomFacilityId, capability:'facilityEdit'}"/>

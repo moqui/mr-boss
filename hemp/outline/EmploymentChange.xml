@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/EmployPeople#a8leu"/>
             <link type="designs" ref="mr-mantle:story/EmployPeople#au4nn"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/Change.xml#EmploymentChangeForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange/Change.xml#saveChange:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange/Change.xml#saveChange:post"/>
         </element>
         <element id="e6sd6" kind="table" label="What else moves, Who decides">
             <shows>the terms now and from the day on; the position that becomes vacant, people left without a
@@ -48,11 +48,11 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/EmployPeople#au4nn"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#ConfirmChangeForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#applyChange:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange/ImpactAndConfirm.xml#applyChange:post"/>
         </element>
         <element id="e3v5r" kind="button" label="Resumed, Discard it">
             <link type="designs" ref="story/HelpYourself#ah7c4"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange.xml#discardDraft:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Employees/EmploymentChange.xml#discardDraft:post"/>
         </element>
         <element id="e94nx" kind="label" label="Letter">
             <shows>the letter about the change as it would be issued, to be printed; one that is issued is kept as

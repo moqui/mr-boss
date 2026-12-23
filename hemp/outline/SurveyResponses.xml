@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponses.xml#CsatFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponses.xml#CsatStats"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponses.xml#CsatDistribution"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyResponses.xml#findResponses:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyResponses.xml#findResponses:get"/>
         </element>
         <element id="eckhk" kind="table" label="Responses">
             <shows>each answer with who gave it, as far as that may be known, and for a case what was said and
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
                 far it is</interaction>
             <link type="designs" ref="mr-mantle:story/SetUpService#al093"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/SurveyResponseDetail.xml#FeedbackFollowUpForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyResponseDetail.xml#recordFollowUp:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/SurveyResponseDetail.xml#recordFollowUp:post"/>
         </element>
     </section>
 </screen-outline>

@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the # record links: search#LinkRecords (term of 2 or more) reshaped to {id, label, entity} for the editor -->
-    <transition name="searchRecords" read-only="true">
+    <transition name="searchRecords" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.comms.InboxServices.search#LinkRecords" in-map="{term:term}" out-map="found"/>
             <script><![CDATA[
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the people of the @ mentions (GET) and of the user drop-downs (POST): [{id, value, label, partyId}] -->
     <!-- hemp: mr-boss:outline/RecordParts#etr7d -->
-    <transition name="searchUsers" read-only="true">
+    <transition name="searchUsers" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.userList || [])</script>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the card of a record for m-record-card (docs/ui/Qvt-Client.md, Record cards) -->
-    <transition name="recordCard" read-only="true">
+    <transition name="recordCard" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.get#RecordCard" in-map="{recordEntityName:recordEntity, recordId:recordId}" out-map="cardOut"/>
             <script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : (cardOut.card || {}))</script>
@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== Writes: each answers JSON messageInfos, or an error the panel shows ========== -->
 
     <!-- hemp: mr-boss:outline/RecordParts#eqh0k -->
-    <transition name="logNote">
+    <transition name="logNote" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.log#Note').parameters({recordEntityName: recordEntity, recordId: recordId,
                 body: body, recordUrl: recordUrl || null}).call()
@@ -134,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a client contact's message and reply go to the record's internal people only (ironstone.client.ClientServices,
         impl-projects.md P10b); everyone else's through ChatterServices -->
     <!-- hemp: mr-boss:outline/RecordParts#eqh0k -->
-    <transition name="sendMessage">
+    <transition name="sendMessage" method="post">
         <actions><script><![CDATA[
             const forClient = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
             const out = forClient ? ec.service.sync().name('ironstone.client.ClientServices.send#ChatterMessage').parameters({recordEntityName: recordEntity,
@@ -147,7 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#emhp2 -->
-    <transition name="reply">
+    <transition name="reply" method="post">
         <actions><script><![CDATA[
             const forClient = !!ec.user.userId && ec.user.hasPermission('PROJECT_CLIENT')
             const out = ec.service.sync().name(forClient ? 'ironstone.client.ClientServices.reply#ChatterMessage' : 'ironstone.shared.ChatterServices.reply#Entry')
@@ -158,7 +158,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#emhp2 -->
-    <transition name="unlink">
+    <transition name="unlink" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.unlink#Entry').parameters({recordEntityName: recordEntity, recordId: recordId,
                 communicationEventId: communicationEventId}).call()
@@ -169,7 +169,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a note's author changes its text; its author or a user in the ADMIN group deletes it (no replies) -->
     <!-- hemp: mr-boss:outline/RecordParts#emhp2 -->
-    <transition name="editEntry">
+    <transition name="editEntry" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.edit#Entry').parameters({recordEntityName: recordEntity, recordId: recordId,
                 communicationEventId: communicationEventId, body: body, recordUrl: recordUrl || null}).call()
@@ -178,7 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#emhp2 -->
-    <transition name="deleteEntry">
+    <transition name="deleteEntry" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.delete#Entry').parameters({recordEntityName: recordEntity, recordId: recordId,
                 communicationEventId: communicationEventId}).call()
@@ -187,7 +187,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#ebq18 -->
-    <transition name="scheduleActivity">
+    <transition name="scheduleActivity" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.schedule#Activity').parameters({recordEntityName: recordEntity, recordId: recordId,
                 activityType: activityType, workEffortName: workEffortName, dueDate: dueDate || null, endDate: endDate || null,
@@ -198,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#ebq18 -->
-    <transition name="markDone">
+    <transition name="markDone" method="post">
         <actions><script><![CDATA[
             const next = scheduleNext === 'Y'
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.complete#Activity').parameters({recordEntityName: recordEntity, recordId: recordId,
@@ -210,7 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#ebq18 -->
-    <transition name="updateActivity">
+    <transition name="updateActivity" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.update#Activity').parameters({recordEntityName: recordEntity, recordId: recordId,
                 workEffortId: workEffortId, workEffortName: workEffortName, dueDate: dueDate || null, endDate: endDate || null,
@@ -220,7 +220,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#ebq18 -->
-    <transition name="cancelActivity">
+    <transition name="cancelActivity" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.cancel#Activity').parameters({recordEntityName: recordEntity, recordId: recordId,
                 workEffortId: workEffortId}).call()
@@ -229,7 +229,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#etr7d -->
-    <transition name="follow">
+    <transition name="follow" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.follow#Record').parameters({recordEntityName: recordEntity, recordId: recordId,
                 kinds: kinds || null}).call()
@@ -238,7 +238,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#etr7d -->
-    <transition name="unfollow">
+    <transition name="unfollow" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.unfollow#Record').parameters({recordEntityName: recordEntity, recordId: recordId,
                 userId: userId || null}).call()
@@ -247,7 +247,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/RecordParts#etr7d -->
-    <transition name="addFollowers">
+    <transition name="addFollowers" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.add#Followers').parameters({recordEntityName: recordEntity, recordId: recordId,
                 userIds: userIds || null}).call()

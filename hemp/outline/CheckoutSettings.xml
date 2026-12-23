@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#a00e1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#CheckoutPolicyForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#CheckoutPolicyView"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#savePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#savePolicy:post"/>
         </element>
     </section>
     <section id="s63bh" title="Deliver">
@@ -45,8 +45,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#AddShipOptionForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#ShippingGateways"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#AddShipGatewayForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveShipOption:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveShipGateway:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveShipOption:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveShipGateway:post"/>
         </element>
         <element id="e369s" kind="table" label="Local rates">
             <interaction>what delivery to a zone costs, by weight or value</interaction>
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunStore#a1rzq"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#LocalRates"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#AddRateForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveRate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveRate:post"/>
         </element>
         <element id="efd1u" kind="form" label="Simulator">
             <shows>what each option would cost and by which rate</shows>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunStore#allgj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#PaymentGateways"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#AddPaymentGatewayForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#savePayment:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#savePayment:post"/>
         </element>
         <element id="e7ojq" kind="form" label="Tax">
             <shows>the tax of a sale tried</shows>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#StoreTaxForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#TaxPreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#TaxPreviewRows"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveTax:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveTax:post"/>
         </element>
     </section>
     <section id="s0r3b" title="Afterwards">
@@ -94,7 +94,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunStore#a0qt1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#RecoveryPolicyView"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#RecoveryPolicyForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveRecovery:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveRecovery:post"/>
         </element>
         <element id="e2o7t" kind="table" label="Subscription offers">
             <interaction>a product that gives paid access, its price and terms, whether it renews by itself, and
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#RecurringPolicyView"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#Offers"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#NewOfferForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveOffer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Settings/CheckoutSettings.xml#saveOffer:post"/>
         </element>
     </section>
 </screen-outline>

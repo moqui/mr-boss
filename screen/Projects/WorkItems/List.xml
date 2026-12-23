@@ -60,11 +60,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="due_thru"/>
 
     <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
-    <transition name="workItemDetail"><default-response url="//Projects/WorkItems/WorkItemDetail"/></transition>
+    <transition name="workItemDetail" method="get"><default-response url="//Projects/WorkItems/WorkItemDetail"/></transition>
 
     <!-- ========== changes that show the list again, with the find of the keep field ========== -->
     <!-- hemp: mr-boss:outline/WorkItemList#er8sa -->
-    <transition name="quickAdd">
+    <transition name="quickAdd" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.quickAdd#WorkItem" out-map="addOut" in-map="{workEffortName:(workEffortName || ''),
                     rootWorkEffortId:(ec.context.get('projectTabId') || rootWorkEffortId || projectId || null), purposeEnumId:(purposeEnumId || null), assignToPartyId:(assignToPartyId || null),
@@ -86,7 +86,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the bulk changes: selectedIds (a comma list), the change and its value -->
     <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
-    <transition name="bulkAction">
+    <transition name="bulkAction" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.bulk#WorkItems" out-map="bulkOut" in-map="{action:bulk, workEffortIds:(selectedIds || ''), value:(value || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(bulkOut.message, bulkOut.failedCount ? 'warning' : 'success')</script></if>
@@ -108,7 +108,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== the in-place edits of a row (m-editable), as JSON ========== -->
     <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
-    <transition name="updateField">
+    <transition name="updateField" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.update#WorkItemField').parameters({workEffortId: workEffortId, field: field,
                 value: value == null ? '' : value}).call()
@@ -117,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
-    <transition name="fieldValue" read-only="true">
+    <transition name="fieldValue" method="post" read-only="true">
         <actions><script><![CDATA[
             const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'view', app: 'projects'}).call()
             let value = ''
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a card moved to another column: the field it is grouped by (groupField), the status by default, its value under the
         field's name -->
     <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
-    <transition name="moveCard">
+    <transition name="moveCard" method="post">
         <actions><script><![CDATA[
             const groupBy = groupField || 'statusId'
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.move#WorkItemCard').parameters({workEffortId: workEffortId, groupField: groupBy,
@@ -146,7 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an item moved to another day: its due date -->
     <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
-    <transition name="moveDue">
+    <transition name="moveDue" method="post">
         <actions><script><![CDATA[
             const day = estimatedCompletionDate == null ? '' : String(estimatedCompletionDate).trim().substring(0, 10)
             if (!day) { ec.message.addError(ec.l10n.localize('Drop the work item on a day')); ec.web.sendJsonResponse({}); return }
@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- the tree: the parents the find leaves out (ids), each with its chain to the top, muted in the tree -->
-    <transition name="workItemAncestors" read-only="true">
+    <transition name="workItemAncestors" method="get" read-only="true">
         <actions><script><![CDATA[
             const wanted = String(ids || '').split(',').map((id) => id.trim()).filter((id) => id)
             const found = wanted.length ? ec.service.sync().name('mantle.work.ProjectServices.get#WorkItemTree').parameters({workEffortIds: wanted, withAncestors: true}).call() : {}
@@ -180,7 +180,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <!-- the people of the assignee drop-downs -->
-    <transition name="assigneeSearch" read-only="true">
+    <transition name="assigneeSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>

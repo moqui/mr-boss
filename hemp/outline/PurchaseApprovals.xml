@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#ApprovalPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#ChangeApprovalPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#EndApprovalPolicy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#storePolicy:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#endPolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#storePolicy:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Settings/ApprovalPolicies.xml#endPolicy:post"/>
         </element>
         <element id="ejrdl" kind="form" label="Preview an approval">
             <shows>the steps it would take and who may approve each; an amount no step covers cannot be approved</shows>

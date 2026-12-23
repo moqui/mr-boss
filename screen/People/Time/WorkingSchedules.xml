@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- a new schedule, or a copy: Mantle checks the HR editor, the employer, the zone and the calendar -->
     <!-- hemp: mr-boss:outline/WorkingSchedules#etbuh -->
-    <transition name="storeSchedule">
+    <transition name="storeSchedule" method="post">
         <actions>
             <service-call name="mantle.humanres.ScheduleServices.store#Schedule" out-map="stored"
                     in-map="{organizationPartyId:(organizationPartyId || null), scheduleName:(scheduleName || null), timeZone:(timeZone || null),

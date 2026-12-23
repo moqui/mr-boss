@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== bulk actions on the selected rows (selectedPartyIds, a comma list) ========== -->
     <!-- hemp: mr-boss:outline/ContactList#e8u65 -->
-    <transition name="bulkAddToGroup">
+    <transition name="bulkAddToGroup" method="post">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Select one or more contacts first')); return }
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactList#e8u65 -->
-    <transition name="bulkAddToBook">
+    <transition name="bulkAddToBook" method="post">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Select one or more contacts first')); return }
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactList#e8u65 -->
-    <transition name="bulkRemoveFromBook">
+    <transition name="bulkRemoveFromBook" method="post">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Select one or more contacts first')); return }
@@ -101,7 +101,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a vCard or CSV file of the selected contacts, as a download -->
     <!-- hemp: mr-boss:outline/ContactList#ewmcp -->
-    <transition name="bulkExport">
+    <transition name="bulkExport" method="post">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
             const out = ec.service.sync().name('ironstone.commons.ContactServices.export#ContactFile').parameters({partyIdList: ids, format: format === 'csv' ? 'csv' : 'vcard'}).call()
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- exactly two: on to the compare -->
     <!-- hemp: mr-boss:outline/ContactList#ez5xg -->
-    <transition name="bulkMerge">
+    <transition name="bulkMerge" method="post">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
             if (ids.length !== 2) { ec.message.addError(ec.l10n.localize('Select exactly two contacts to merge')); return }
@@ -123,7 +123,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactList#eadkk -->
-    <transition name="bulkDelete">
+    <transition name="bulkDelete" method="post">
         <actions><script><![CDATA[
             const ids = String(selectedPartyIds || '').split(',').map((id) => id.trim()).filter((id) => id)
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Select one or more contacts first')); return }
@@ -216,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                     + '</tbody></table>' + (hasMore ? '<p style="color:#555">' + enc(L('The first') + ' ' + rows.length + ' ' + L('of') + ' ' + rowCount) + '</p>' : '')
             }
             newContactHtml = '<q-btn unelevated no-caps dense color="primary" class="q-ml-sm" icon="sym_o_person_add" label="' + enc(L('New contact')) + '"'
-                    + ' @click="$root.openQuickCreate({url: \'' + enc(sri.buildUrl('../../QuickCreate').path) + '?kind=contact&amp;openAfter=Y\', label: \'' + enc(L('New contact').replace(/['\\]/g, '')) + '\'})"></q-btn>'
+                    + ' @click="$root.openQuickCreate({url: \'' + WebUtilities.encodeHtmlJsSafe(sri.buildUrl('../../QuickCreate').path) + '?kind=contact&amp;openAfter=Y\', label: \'' + WebUtilities.encodeHtmlJsSafe(L('New contact')) + '\'})"></q-btn>'
         ]]></script>
     </actions>
 

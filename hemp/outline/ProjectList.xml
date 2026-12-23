@@ -29,8 +29,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/FollowProjects#ah06k"/>
             <link type="target" ref="outline/ProjectRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#ProjectList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/List.xml#projectDetail:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/List.xml#moveCard:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/List.xml#projectDetail:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/List.xml#moveCard:post"/>
         </element>
         <element id="em07k" kind="form" label="Set manager, Hold, Close">
             <response>each project is changed on its own, and only by who manages it</response>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#BulkManager"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#BulkHold"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/List.xml#BulkClose"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/List.xml#bulkAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/List.xml#bulkAction:post"/>
         </element>
         <element id="em2mo" kind="link" label="New project">
             <link type="designs" ref="story/StartTheDay#ai3fj"/>

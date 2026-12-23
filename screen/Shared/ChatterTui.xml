@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- Log note: the text as a paragraph of safe HTML (the browser's editor sends HTML), then Chatter on the record again -->
     <!-- hemp: mr-boss:outline/RecordParts#eqh0k -->
-    <transition name="logNote">
+    <transition name="logNote" method="post">
         <actions><script><![CDATA[
             const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
             const text = String(body || '').trim()
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- a client contact's message to the team on the record (ironstone.client.ClientServices.send#ChatterMessage, impl-projects.md
         P10b): a client logs no note -->
     <!-- hemp: mr-boss:outline/RecordParts#eqh0k -->
-    <transition name="sendClientMessage">
+    <transition name="sendClientMessage" method="post">
         <actions><script><![CDATA[
             const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
             const text = String(body || '').trim()

@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="previewId"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/BetweenOrganizations#es2yh -->
-    <transition name="previewSettlement">
+    <transition name="previewSettlement" method="post">
         <actions>
             <set field="payments" value="component://mr-boss/service/ironstone/accounting/Payments.js"/>
             <service-call name="mantle.account.OrganizationSettlementServices.preview#OrganizationSettlement" out-map="settlementPreview"
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BetweenOrganizations#egqfn -->
-    <transition name="confirmSettlement">
+    <transition name="confirmSettlement" method="post">
         <actions>
             <service-call name="mantle.account.OrganizationSettlementServices.create#OrganizationSettlement"
                     in-map="{previewId:previewId, inputHash:inputHash, operationKey:operationKey}"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/BetweenOrganizations#e7d0a -->
-    <transition name="reverseSettlement">
+    <transition name="reverseSettlement" method="post">
         <actions>
             <service-call name="mantle.account.OrganizationSettlementServices.reverse#OrganizationSettlement"
                     in-map="{paymentId:paymentId, reason:reason, reversalDate:reversalDate || null}"/>

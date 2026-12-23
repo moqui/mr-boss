@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/PurchasingParts.xml"/>
     <!-- hemp: mr-boss:outline/PurchasingAgreement#edkj0 -->
-    <transition name="newAgreement">
+    <transition name="newAgreement" method="post">
         <actions>
             <if condition="!purchasing.capabilities.buy">
                 <return error="true" message="PERMISSION_DENIED: PURCHASE_ORDER_EDIT is required"/></if>

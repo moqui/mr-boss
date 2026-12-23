@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/QuotePrices#ao7td"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#aegmi"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#NewRule"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#storeRule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Sales/Settings/ApprovalPolicies.xml#storeRule:post"/>
         </element>
         <element id="ey1ft" kind="form" label="Edit, End rule">
             <response>the change is a new version from its day on; what was decided before stays as it was</response>

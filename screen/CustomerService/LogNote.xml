@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="entityName"/>
     <parameter name="recordId"/>
     <!-- hemp: mr-boss:outline/CaseAnswers#ew11a -->
-    <transition name="logNote">
+    <transition name="logNote" method="post">
         <actions>
             <if condition="entityName != 'mantle.request.Request'"><return error="true" message="Open a case to log a note on it"/></if>
             <service-call name="ironstone.customerservice.AccessServices.check#Record" in-map="{appRoot:appRoot, recordType:'case', recordId:recordId}"/>

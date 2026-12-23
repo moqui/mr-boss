@@ -23,14 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/FilesAndPages#a03ph"/>
             <link type="target" ref="outline/FileBrowser"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/Shares.xml#IncomingShares"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Shares.xml#answerShare:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Shares.xml#answerShare:post"/>
         </element>
         <element id="exbvc" kind="table" label="Shared by me">
             <shows>with whom each is shared, what they may do and until when</shows>
             <interaction>a share ended</interaction>
             <link type="designs" ref="framework:story/FilesAndPages#a03ph"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Files/Shares.xml#OutgoingShares"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Shares.xml#revokeShare:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Files/Shares.xml#revokeShare:post"/>
         </element>
         <element id="eai36" kind="table" label="Links">
             <shows>each link with what visitors may do, whether it asks for a password, when it ends, and how often

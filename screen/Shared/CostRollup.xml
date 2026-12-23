@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/ProductCosts#e0qtj -->
-    <transition name="preview">
+    <transition name="preview" method="post">
         <actions>
             <service-call name="ironstone.products.CostServices.preview#CostRollup" in-map="context" out-map="saved"/>
             <set field="calculationId" from="saved.calculationId"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductCosts#en356 -->
-    <transition name="save">
+    <transition name="save" method="post">
         <actions>
             <service-call name="ironstone.products.CostServices.save#CostRollup" in-map="context" out-map="saved"/>
             <set field="productStandardCostId" from="saved.productStandardCostId"/>

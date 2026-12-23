@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PostToLedger#aus40"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#Records"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#TemplateHeader"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#saveTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#saveTemplate:post"/>
         </element>
         <element id="e5mw0" kind="table" label="Lines">
             <interaction>an account and side, with a fixed amount or the name of one that is given each
@@ -32,15 +32,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#TemplateLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#AddTemplateLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#EditTemplateLine"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#line:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#removeTemplateLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#line:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#removeTemplateLine:post"/>
         </element>
         <element id="ey9n0" kind="button" label="Validate and publish, New version">
             <link type="designs" ref="mr-mantle:story/PostToLedger#aus40"/>
             <link type="designs" ref="story/SetUpApp#a00e1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#NewTemplateVersion"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#publish:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#saveTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#publish:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#saveTemplate:post"/>
         </element>
         <element id="eqcv5" kind="form" label="Make a draft entry">
             <interaction>the amounts</interaction>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PostToLedger#aobnm"/>
             <link type="target" ref="outline/LedgerEntry"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#TemplateAmounts"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#fromTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/GeneralLedger/JournalTemplates.xml#fromTemplate:post"/>
         </element>
     </section>
 </screen-outline>

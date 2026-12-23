@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <!-- a new job class: Mantle checks the editor and the title -->
     <!-- hemp: mr-boss:outline/JobClassRecord#ej6fw -->
-    <transition name="storeJobClass">
+    <transition name="storeJobClass" method="post">
         <actions>
             <service-call name="mantle.humanres.PositionServices.store#JobClass" out-map="stored"
                     in-map="{title:(title || null), description:(description || null)}"/>

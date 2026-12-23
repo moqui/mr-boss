@@ -55,13 +55,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/LedgerEntry"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/ProductionCostClose.xml#PostClose"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/ProductionCostClose.xml#PostedAllocations"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ProductionCostClose.xml#postClose:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ProductionCostClose.xml#postClose:post"/>
         </element>
         <element id="ey0rv" kind="form" label="Return to production">
             <interaction>what production should put right</interaction>
             <link type="designs" ref="mr-mantle:story/AccountForAssets#a8jtq"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/ProductionCostClose.xml#ReturnReviewForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ProductionCostClose.xml#returnReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/ProductionCostClose.xml#returnReview:post"/>
         </element>
     </section>
 </screen-outline>

@@ -28,9 +28,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="themeId" required="true"/>
     <parameter name="validate"/>
     <transition-include name="choices" location="component://mr-boss/template/CommerceParts.xml"/>
-    <transition name="themes"><default-response url="../Themes"/></transition>
+    <transition name="themes" method="get"><default-response url="../Themes"/></transition>
     <!-- hemp: mr-boss:outline/WebsiteThemes#e0b6i -->
-    <transition name="saveIdentity">
+    <transition name="saveIdentity" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#ThemeDraft"
                     in-map="{themeId:themeId, expectedRevision:expectedRevision, name:name, description:(description || null)}"/>
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WebsiteThemes#ettpi -->
-    <transition name="publishTheme">
+    <transition name="publishTheme" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.publish#Theme" out-map="published"
                     in-map="{themeId:themeId, siteId:siteId, validationHash:validationHash, expectedActiveRevision:expectedActiveRevision,
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WebsiteThemes#ecowy -->
-    <transition name="restoreRelease">
+    <transition name="restoreRelease" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.restore#ThemeRelease" out-map="restored"
                     in-map="{siteId:siteId, releaseId:releaseId, expectedActiveRevision:expectedActiveRevision, operationKey:operationKey}"/>
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WebsiteThemes#ecowy -->
-    <transition name="exportRelease" read-only="true">
+    <transition name="exportRelease" method="get" read-only="true">
         <actions>
             <service-call name="mantle.public.ThemeServices.export#ThemeRelease" out-map="exported"
                     in-map="{releaseId:releaseId, includeFiles:true}"/>

@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/SourceRequests -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="requestQuotes">
+    <transition name="requestQuotes" method="post">
         <actions>
             <set field="rfqKeys" from="String(rfqItemKeys || '').split(',').map((key) =&gt; key.trim()).filter((key) =&gt; key)"/>
             <iterate list="Array.from(new Set(rfqKeys.map((key) =&gt; key.split(':')[0])))" entry="sourceRequestId">

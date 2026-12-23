@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="sharedLinks" from="sharedMountContext.sharedLinks"/>
     </always-actions>
     <!-- hemp: mr-boss:outline/Routing#eb8md -->
-    <transition name="saveRouting">
+    <transition name="saveRouting" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#Routing" in-map="context" out-map="saved" />
             <if condition="saved.productBomId">
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/Routing#e4s40 -->
-    <transition name="saveOperation">
+    <transition name="saveOperation" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#RoutingOperation" in-map="context" />
         </actions>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/Routing#e4s40 -->
-    <transition name="saveResource">
+    <transition name="saveResource" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#RoutingResource" in-map="context" />
         </actions>
@@ -76,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/Routing#eyuig -->
-    <transition name="releaseRouting">
+    <transition name="releaseRouting" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.release#RoutingDraft" in-map="context" />
         </actions>
@@ -90,7 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/Routing#euhgz -->
-    <transition name="saveCenter">
+    <transition name="saveCenter" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#WorkCenter" in-map="context" />
         </actions>
@@ -104,7 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/Routing#euhgz -->
-    <transition name="saveRate">
+    <transition name="saveRate" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.store#WorkCenterRate" in-map="context" />
         </actions>
@@ -118,7 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/Routing#eyuig -->
-    <transition name="validateRouting">
+    <transition name="validateRouting" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.validate#RoutingDraft" in-map="context" out-map="checked" />
             <script>if(checked.valid)ec.message.addMessage('Draft checks passed');else for(const f of checked.findings||[])ec.message.addError(f.recordId+': '+f.message)</script>
@@ -134,7 +134,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Manufacturing P2: draft copies of operation templates or another routing's operations, and the engineer's request
         that the approvers release the draft -->
     <!-- hemp: mr-boss:outline/Routing#edl9r -->
-    <transition name="copyOperations">
+    <transition name="copyOperations" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.copy#RoutingOperations" in-map="context" />
         </actions>
@@ -148,7 +148,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/Routing#eyuig -->
-    <transition name="requestRoutingRelease">
+    <transition name="requestRoutingRelease" method="post">
         <actions>
             <service-call name="ironstone.products.MethodServices.request#RoutingRelease" in-map="context" out-map="requested" />
             <script>if(requested.notified)ec.message.addMessage('Release requested from the method approvers');else if(requested.valid)ec.message.addMessage(requested.message||'Nothing is waiting to be released');else for(const f of requested.findings||[])ec.message.addMessage(f.recordId+': '+f.message,'warning')</script>
@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="." />
     </transition>
     <!-- hemp: mr-boss:outline/Routing#e4s40 -->
-    <transition name="operationChoices" read-only="true">
+    <transition name="operationChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.get#Choices" in-map="{choice:'operationSources', term:term, selected:selected, workEffortId:workEffortId}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>

@@ -34,14 +34,14 @@ along with this software (see the LICENSE.md file). If not, see
             <response>refused if the stock moved since the preview, or the day lies in a closed period</response>
             <link type="designs" ref="mr-mantle:story/KeepStock#aj5i4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Adjustments.xml#PostAdjustment"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Adjustments.xml#adjustStock:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Adjustments.xml#adjustStock:post"/>
         </element>
         <element id="eg135" kind="form" label="Scrap">
             <interaction>a quantity with its reason, and first to a location for scrap if there is one</interaction>
             <response>only stock no order has reserved; stock in quarantine is scrapped by its inspection</response>
             <link type="designs" ref="mr-mantle:story/KeepStock#auoo0"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/Adjustments.xml#ScrapForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Adjustments.xml#scrapAsset:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/Adjustments.xml#scrapAsset:post"/>
         </element>
         <element id="e968t" kind="table" label="Your recent adjustments">
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>

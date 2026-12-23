@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/BuyProducts#ahhar"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#ProposedLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#ProposedOrder"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#propose:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#propose:post"/>
         </element>
         <element id="emjfy" kind="table" label="Effects">
             <shows>each change now and proposed, and what forbids it; for each line what was received, billed and
@@ -47,8 +47,8 @@ along with this software (see the LICENSE.md file). If not, see
                 applied, and leaves the order as it was</response>
             <link type="designs" ref="mr-mantle:story/BuyProducts#ahhar"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#ApplyRevision"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#applyChange:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#cancelChange:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#applyChange:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Orders/OrderChanges.xml#cancelChange:post"/>
         </element>
         <element id="ej3ou" kind="table" label="Revisions">
             <shows>on the order's page, each revision with its changes, the reason and the PDF that was sent</shows>

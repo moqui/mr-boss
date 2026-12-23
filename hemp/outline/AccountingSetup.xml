@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#a4r9w"/>
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#ar7p7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/Basis.xml#SetupBasis"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/Basis.xml#saveBasis:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/Basis.xml#saveBasis:post"/>
         </element>
         <element id="eum9g" kind="table" label="Opening balances">
             <interaction>the balance of each account on the opening day, one by one or from a file</interaction>
@@ -38,8 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#OpeningBalanceLines"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#AddOpeningBalanceForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#ImportOpeningBalancesForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#saveLine:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#importBalances:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#saveLine:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpeningBalances.xml#importBalances:post"/>
         </element>
         <element id="e2lop" kind="table" label="Tie-out">
             <shows>whether what customers and suppliers owe adds up to the balance of its account</shows>
@@ -57,8 +57,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#OpeningItems"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#ImportOpenItemsForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#RefusedOpenItems"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#importItems:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#template:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#importItems:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/OpenItems.xml#template:get"/>
         </element>
         <element id="ep9jh" kind="table" label="Readiness">
             <shows>each check with what it found and the page where it is put right</shows>
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the opening balances are posted once, on the opening day</response>
             <link type="designs" ref="mr-mantle:story/SetUpAccounting#acc98"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/Setup/Activate.xml#ActivateAccounting"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/Activate.xml#activate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/Setup/Activate.xml#activate:post"/>
         </element>
     </section>
 </screen-outline>
