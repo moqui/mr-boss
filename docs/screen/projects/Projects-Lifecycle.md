@@ -22,7 +22,8 @@ as bars with their milestones and releases. Managers may select projects to **Se
    draft. **Create now** takes the template's or the default settings for the rest.
 2. **Team**: members with their roles; hours a week allocates them.
 3. **Modules and code**: the modules, estimates in hours or story points, the work item flow (Default, or Development
-   with In Review and In Testing), a repository (none, a new one, or one linked) and where the documentation lives.
+   with In Review and In Testing), a repository (none, a new one, or one linked whose settings you may change) and where
+   the documentation lives.
 4. **Money**: the billing basis (time and materials, fixed price, by milestones, not billed), the hours and client
    budgets, the client's sales order line it fulfils, and rates of its own.
 5. **Review**, with **Change** for each part, then **Create**.
