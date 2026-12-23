@@ -22,3 +22,9 @@ moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupDat
 
 Each load writes the file's groups, permissions and grants as shipped, so redo a deployment's own changes to those rows
 afterwards. The rows with the earlier names stay beside the new ones and do no harm.
+
+## Commerce shows no internal notes of a case (December 2026)
+
+A case's page in Commerce lists what was said with the customer. The case's internal notes and messages are read in Customer
+Service only, and Commerce opens no notes and files panel of a request. Store staff can still write an internal note there,
+for the people who work the case. Somebody who has to read them needs Customer Service.
