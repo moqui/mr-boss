@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="communicationEventIds"/>
     <!-- AnswerSelection: the step again with the answers chosen (a transition with actions, so the checks post their ids) -->
     <!-- hemp: mr-boss:outline/ArticleReview#extbb -->
-    <transition name="chooseAnswers">
+    <transition name="chooseAnswers" method="post">
         <actions>
             <set field="communicationEventIds" from="(Array.isArray(communicationEventIds) ? communicationEventIds
                     : String(communicationEventIds || '').split(',')).filter((id) =&gt; id)"/>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="requestId"/><parameter name="communicationEventIds"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/ArticleReview#e1l0o -->
-    <transition name="createArticle">
+    <transition name="createArticle" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId, capability:'knowledgeEdit'}"/>

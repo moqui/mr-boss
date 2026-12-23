@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="emailTextBlockId"/>
     <parameter name="operationKey"/>
     <!-- hemp: mr-boss:outline/CaseList#ekc79 -->
-    <transition name="applyBulkReply">
+    <transition name="applyBulkReply" method="post">
         <actions>
             <service-call name="ironstone.customerservice.CaseServices.apply#CaseBatch" out-map="applied"
                     in-map="{appRoot:appRoot, requestIds:String(requestIds || '').split(',').filter((id) =&gt; id), operation:'reply',

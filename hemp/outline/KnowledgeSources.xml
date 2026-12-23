@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/KnowledgeSpaces"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#ServiceKnowledgeSources"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#EndSourceForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#endSource:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#endSource:post"/>
         </element>
         <element id="emxw2" kind="form" label="Add source, Edit">
             <interaction>for colleagues only, for customers or for everyone; the queue it is offered to first; which
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpService#avxrk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#AddSourceForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#EditSourceForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#saveSource:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/KnowledgeSources.xml#saveSource:post"/>
         </element>
     </section>
 </screen-outline>

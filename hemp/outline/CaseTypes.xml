@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpService#ar82d"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTypes.xml#ServiceTypes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTypes.xml#EditTypeForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTypes.xml#saveType:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTypes.xml#saveType:post"/>
         </element>
         <element id="eyctc" kind="table" label="Statuses">
             <shows>the word for each status that colleagues see, and the one customers see</shows>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpService#arj4y"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#CaseStatusMap"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#EditMappingForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#saveMapping:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#saveMapping:post"/>
         </element>
         <element id="ehn85" kind="table" label="Moves">
             <interaction>from which status to which a case may go, and whether that needs a resolution, a reason or
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpService#arj4y"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#CaseTransitionPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#NewMoveForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#saveMove:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/StatusCategories.xml#saveMove:post"/>
         </element>
         <element id="ebipn" kind="table" label="Case tags">
             <interaction>one added, renamed, retired or brought back</interaction>
@@ -50,8 +50,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#CaseTagList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#AddTagForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#RenameTagForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#saveTag:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#retireTag:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#saveTag:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/CaseTags.xml#retireTag:post"/>
         </element>
     </section>
 </screen-outline>

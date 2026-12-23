@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                 makes a new decision necessary</response>
             <link type="designs" ref="mr-mantle:story/HandleRequests#ahthk"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#WarrantyEvidence"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#saveEvidence:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#saveEvidence:post"/>
         </element>
         <element id="ejj9y" kind="table" label="Coverage">
             <shows>whether the product is covered, by a service agreement or by its own warranty, until when, and
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#WarrantyDecision"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#ClaimConsentForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#ClaimDecisions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#decideClaim:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#decideClaim:post"/>
         </element>
         <element id="eqn1h" kind="form" label="Decide exception">
             <interaction>approved, or refused with a reason</interaction>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                 that</response>
             <link type="designs" ref="mr-mantle:story/HandleRequests#aifot"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#WarrantyException"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#decideException:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#decideException:post"/>
         </element>
         <element id="ezvej" kind="form" label="Add repair, Update repair, Send intervention report">
             <interaction>what is to be done, by when and by whom; later whether it is finished, with the
@@ -72,9 +72,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/HandleRequests#a1yca"/>
             <link type="designs" ref="mr-mantle:story/HandleRequests#aargd"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#RepairLink"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#linkWork:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#updateWork:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#sendReport:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#linkWork:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#updateWork:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Returns/WarrantyAssessment.xml#sendReport:post"/>
         </element>
         <element id="eniyo" kind="table" label="Sales quotes">
             <shows>what Sales quoted the customer for a repair they pay</shows>

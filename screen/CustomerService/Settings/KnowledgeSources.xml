@@ -23,11 +23,11 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Knowledge sources" default-menu-index="7">
     <parameter name="organizationPartyId"/>
-    <transition name="chooseOrganization">
+    <transition name="chooseOrganization" method="get">
         <default-response url="."><parameter name="organizationPartyId"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeSources#emxw2 -->
-    <transition name="saveSource">
+    <transition name="saveSource" method="post">
         <actions>
             <service-call name="mantle.request.KnowledgeServices.save#ServiceKnowledgeSource"
                     in-map="{serviceKnowledgeSourceId:(serviceKnowledgeSourceId || null), organizationPartyId:organizationPartyId,
@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeSources#e2dj5 -->
-    <transition name="endSource">
+    <transition name="endSource" method="post">
         <actions>
             <service-call name="mantle.request.KnowledgeServices.save#ServiceKnowledgeSource"
                     in-map="{serviceKnowledgeSourceId:serviceKnowledgeSourceId, end:true, changeReason:(changeReason || null)}"/>
