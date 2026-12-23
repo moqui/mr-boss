@@ -87,8 +87,8 @@ A field is read and changed with its record, by the permission for the record, b
 | --- | --- |
 | Pay, payslips and what tells of pay | `PAYROLL_VIEW` of the employer, and `PAYROLL_EDIT` for a change; a worker reads their own issued payslips |
 | Whole card and bank account numbers | `PAYMENT_NUMBER_VIEW`, or the owner; a card number is entered with `CARD_NUMBER_EDIT` |
-| Identification numbers of a party (`PartyIdentification`) | Their last four characters; a tax identification never |
-| The number of a tax registration (`TaxAuthorityParty.partyTaxId`) | Its last four characters; whole in a dialog of its own to `TAX_STATEMENT_EDIT`, and to `ACCOUNTING_ADMIN` for the organization's own |
+| Identification numbers of a party (`PartyIdentification`) | Their last four characters, of one under eight characters none; a tax identification never |
+| The number of a tax registration (`TaxAuthorityParty.partyTaxId`) | Its last four characters, of one under eight characters none; whole in a dialog of its own to `TAX_STATEMENT_EDIT`, and to `ACCOUNTING_ADMIN` for the organization's own |
 | The door or gate code of an address (`PostalAddress.accessCode`) | Shown in Warehouse's Ship task, for where the shipment goes, to who ships; no other page or service answers it |
 | The cost behind a price floor | Read on the server for the rule, and not answered |
 

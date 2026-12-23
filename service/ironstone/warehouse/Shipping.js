@@ -448,7 +448,6 @@ function tracking(p) {
 }
 
 // ===== Carriers =====
-const mask = value => (blank(value) ? "" : String(value).length <= 4 ? "••••" : "••••" + String(value).slice(-4))
 function carrierSetup(p) {
     const userScope = warehouse.required(warehouse.scope())
     const methods = Array.from(find(METHOD).orderBy("carrierPartyId,sequenceNum").list())
@@ -514,7 +513,7 @@ function carrierSetup(p) {
             .map(
                 item =>
                     carrierName(names, item.carrierPartyId) +
-                    (item.gatewayAccountId ? " (account " + mask(item.gatewayAccountId) + ")" : "")
+                    (item.gatewayAccountId ? " (account " + lib.masked(item.gatewayAccountId) + ")" : "")
             )
             .join(", "),
         // credentials are never shown: each option says only that it is set, with its last characters masked
@@ -535,7 +534,7 @@ function carrierSetup(p) {
             item.shippingGatewayConfigId,
         carrierPartyId: item.carrierPartyId,
         carrierName: carrierName(names, item.carrierPartyId),
-        accountText: mask(item.gatewayAccountId)
+        accountText: lib.masked(item.gatewayAccountId)
     }))
     // CarrierTest's shipments: the packed ones of the user's facilities
     const testShipments = shipmentsToShip(userScope, {facilityId: p.facilityId || null}).shipmentRows

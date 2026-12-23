@@ -266,7 +266,7 @@ feature("Carriers shows the test gateway with its account masked, edits for the 
         // CarrierTest says why another gateway gives no rate, rather than showing none
         manager.output.includes("is not one this shipment may use")
         setup.gatewayRows.some(row => row.shippingGatewayConfigId == "TEST_SHIPPING" && row.modeText == "Test")
-        setup.bindingRows.some(row => row.carrierPartyId == "TEST_CARRIER" && row.accountText == "••••0001")
+        setup.bindingRows.some(row => row.carrierPartyId == "TEST_CARRIER" && row.accountText == "•••• 0001")
         !JSON.stringify(setup).includes("TEST-ACCOUNT-0001")
         setup.canEdit == false
         reader.errors == []
