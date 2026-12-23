@@ -16,7 +16,7 @@ const addresses = {
     factor: "usable.factor." + run + "@example.com",
     site: "usable.site." + run + "@example.com"
 }
-const password = "Usable-pass-" + run
+const password = "Harbour-quartz-49!"
 const FACTOR_GROUP = "BOSS_PURCHASING_BUYER"
 let factorFlagBefore = null
 let siteUserId

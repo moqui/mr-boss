@@ -7,7 +7,7 @@
 // on every run, so a run starts with the sync off and turns it on itself.
 // Not demo data: no production load reaches it. The server half of the walk:
 //     moqui test ... mr-boss --acceptance --spec PhoneAndroidFixtures --serve ...
-const PASSWORD = "A4Phone1!!"
+const PASSWORD = "Cinder-quartz-46!"
 const USERNAME = "a4.phone"
 const BLOCKED = ["+16505550199", "+1650555077*"]
 
