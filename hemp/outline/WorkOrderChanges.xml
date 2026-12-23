@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MakeProducts#anlwt"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#a5ckl"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#RequestAmendmentForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#amendOrder:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#amendOrder:post"/>
         </element>
         <element id="el5fe" kind="table" label="Amendments">
             <response>a method approver decides first, then a supervisor; who asked decides neither, unless the
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
                 and the order completed; nothing recorded is deleted; for supervisors</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#ah2gt"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#CloseOutForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#closeOut:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/WorkOrders/WorkOrderDetail/Changes.xml#closeOut:post"/>
         </element>
     </section>
 </screen-outline>

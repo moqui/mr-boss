@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceMatch.xml#MatchScope"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InvoiceMatch.xml#MatchSources"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceMatch.xml#applyMatch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceMatch.xml#applyMatch:post"/>
         </element>
         <element id="ewi93" kind="table" label="Exceptions">
             <shows>what does not agree, and which of it holds the bill</shows>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the links between the bill and its sources end, and it can be matched anew; a hold the match
                 placed stays until it is released</response>
             <link type="designs" ref="mr-mantle:story/PayBills#az2um"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceMatch.xml#unapplyMatch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InvoiceMatch.xml#unapplyMatch:post"/>
         </element>
     </section>
 </screen-outline>

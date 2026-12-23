@@ -22,14 +22,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/Replenishment -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.get#Choices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="storeRule">
+    <transition name="storeRule" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'facility', recordId:facilityId, capability:'stockPolicy'}"/>

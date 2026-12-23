@@ -24,22 +24,22 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#a6891"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/Roadmap.xml#RoadmapList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/Roadmap.xml#updateField:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/Roadmap.xml#fieldValue:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/Roadmap.xml#updateField:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/Roadmap.xml#fieldValue:post"/>
         </element>
         <element id="ep7bq" kind="form" label="New milestone">
             <interaction>a name and a day, or a phase with begin and end</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
             <link type="target" ref="outline/MilestoneRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/Roadmap.xml#NewMilestone"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/Roadmap.xml#savePlanItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/Roadmap.xml#savePlanItem:post"/>
         </element>
         <element id="etob6" kind="form" label="New release">
             <interaction>the version and the day it is planned for</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
             <link type="target" ref="outline/ReleaseRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/Roadmap.xml#NewRelease"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/Roadmap.xml#savePlanItem:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/Roadmap.xml#savePlanItem:post"/>
         </element>
     </section>
 </screen-outline>

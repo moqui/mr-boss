@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Contact books" default-menu-index="4" menu-image="sym_o_contacts" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/ContactBooks#eac2p -->
-    <transition name="createBook">
+    <transition name="createBook" method="post">
         <service-call name="mantle.party.ContactBookServices.create#ContactBook" in-map="{contactBookName:contactBookName, description:description,
                 visibilityEnumId:(visibilityEnumId == 'CbvShared' ? 'CbvShared' : 'CbvPersonal'), ownerPartyId:(visibilityEnumId == 'CbvShared' ? (ownerPartyId || null) : null),
                 color:(color || null)}" out-map="createOut"/>
@@ -32,13 +32,13 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactBooks#etmpv -->
-    <transition name="updateBook">
+    <transition name="updateBook" method="post">
         <service-call name="mantle.party.ContactBookServices.update#ContactBook" in-map="{contactBookId:contactBookId, contactBookName:contactBookName,
                 description:(description || ''), color:(color || ''), isDefault:(isDefault == 'Y' ? 'Y' : null)}"/>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactBooks#etmpv -->
-    <transition name="deleteBook">
+    <transition name="deleteBook" method="post">
         <service-call name="mantle.party.ContactBookServices.delete#ContactBook" in-map="{contactBookId:contactBookId}" out-map="deleteOut"/>
         <actions><if condition="!ec.message.hasError()">
             <message type="success">${deleteOut.movedPartyIdList?.length ? 'Contact book deleted; its personal contacts are in your default book' : 'Contact book deleted'}</message>
@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactBooks#e6dw3 -->
-    <transition name="shareBook">
+    <transition name="shareBook" method="post">
         <actions><script><![CDATA[
             if (!shareUserId && !shareUserGroupId) { ec.message.addValidationError(null, 'shareUserId', null, ec.l10n.localize('Choose a user or a user group'), null); return }
             ec.service.sync().name('mantle.party.ContactBookServices.share#ContactBook').parameters({contactBookId: contactBookId,
@@ -56,27 +56,27 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactBooks#e6dw3 -->
-    <transition name="unshareBook">
+    <transition name="unshareBook" method="post">
         <service-call name="mantle.party.ContactBookServices.unshare#ContactBook" in-map="{contactBookId:contactBookId, contactBookShareId:contactBookShareId}"/>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactBooks#e4u9l -->
-    <transition name="createGroup">
+    <transition name="createGroup" method="post">
         <service-call name="mantle.party.ContactBookServices.create#ContactBookGroup" in-map="{contactBookId:contactBookId, groupName:groupName}"/>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactBooks#e4u9l -->
-    <transition name="updateGroup">
+    <transition name="updateGroup" method="post">
         <service-call name="mantle.party.ContactBookServices.update#ContactBookGroup" in-map="{contactBookGroupId:contactBookGroupId, groupName:groupName}"/>
         <default-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ContactBooks#e4u9l -->
-    <transition name="deleteGroup">
+    <transition name="deleteGroup" method="post">
         <service-call name="mantle.party.ContactBookServices.delete#ContactBookGroup" in-map="{contactBookGroupId:contactBookGroupId}"/>
         <default-response url="."/>
     </transition>
     <!-- the users of the share dialog -->
-    <transition name="searchUsers" read-only="true">
+    <transition name="searchUsers" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.shared.ChatterServices.search#Users" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(Array.from(found.userList || []).map((user) =&gt; ({value: user.value, label: user.label})))</script>

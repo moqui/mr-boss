@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the note stands in the conversation of the campaign or send, with the user's name</response>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/LogNote.xml#LogNoteForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/LogNote.xml#logNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/LogNote.xml#logNote:post"/>
         </element>
         <element id="e0mhh" kind="form" label="Send a message">
             <interaction>colleagues, subject and text</interaction>
@@ -31,8 +31,8 @@ along with this software (see the LICENSE.md file). If not, see
                 audience</response>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/SendMessage.xml#SendMessageForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/SendMessage.xml#sendMessage:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/SendMessage.xml#recipients:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/SendMessage.xml#sendMessage:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/SendMessage.xml#recipients:get"/>
         </element>
     </section>
 </screen-outline>

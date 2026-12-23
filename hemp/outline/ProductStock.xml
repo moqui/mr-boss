@@ -75,7 +75,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#LocationStockPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#FacilityPolicyRead"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#LocationPolicies"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#stockPolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#stockPolicy:post"/>
             <field id="fg8hl" label="Minimum stock">
                 <link type="maps" artifact="field:mantle.facility.ProductFacility.minimumStock"/>
             </field>
@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#ProductTrackingPolicy"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#TrackingSources"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#TrackingHistory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#trackingPolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml#trackingPolicy:post"/>
         </element>
     </section>
 </screen-outline>

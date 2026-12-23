@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId" required="true"/>
     <!-- what the page shows (the qvue has no server context); Mantle decides again when the technician shares -->
     <!-- hemp: mr-boss:outline/CustomerRepair#eongc -->
-    <transition name="info" read-only="true">
+    <transition name="info" method="get" read-only="true">
         <actions><script><![CDATA[
             const check = ec.service.sync().name('ironstone.maintenance.AccessServices.check#Record')
                 .parameters({appRoot, recordType: 'workOrder', recordId: workEffortId}).requireNewTransaction(true).call() || {}

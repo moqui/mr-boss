@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Identifiers" default-menu-index="5">
     <parameter name="suggestedSlug"/>
     <!-- hemp: mr-boss:outline/CategoryRecord#ennat -->
-    <transition name="storeIdentifiersRows">
+    <transition name="storeIdentifiersRows" method="post">
         <actions>
             <service-call name="ironstone.products.CategoryServices.store#CategoryRow" in-map="Object.assign({},context,{rowKind:'identifier'})"/>
         </actions>
@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CategoryRecord#ennat -->
-    <transition name="previewSlug" read-only="true">
+    <transition name="previewSlug" method="post" read-only="true">
         <actions>
             <service-call name="ironstone.products.CategoryServices.preview#CategorySlug" in-map="context" out-map="slug"/>
             <set field="suggestedSlug" from="slug.outUrlSlug"/>

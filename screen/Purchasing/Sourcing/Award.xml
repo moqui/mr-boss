@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="resultKey"/>
     <parameter name="closeKey"/>
     <!-- hemp: mr-boss:outline/QuoteComparison#edvv7 -->
-    <transition name="commitAward">
+    <transition name="commitAward" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'rfq', recordId:requestId, capability:'buy'}"/>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/QuoteComparison#edv0r -->
-    <transition name="closeRfq">
+    <transition name="closeRfq" method="post">
         <actions>
             <service-call name="ironstone.purchasing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'rfq', recordId:requestId, capability:'buy'}"/>

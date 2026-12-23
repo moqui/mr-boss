@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/GatherResponses#azk32"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#FormPublicationList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#NewPublicationForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#storePublication:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#storePublication:post"/>
         </element>
         <element id="ewaak" kind="form" label="Publication">
             <interaction>anyone, those with an account or only those invited; once or again; site, campaign, last
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the form takes answers from now; its address and a QR code are there to share</response>
             <link type="designs" ref="mr-mantle:story/GatherResponses#azk32"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#PublishFormForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#publishPublication:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#publishPublication:post"/>
         </element>
         <element id="e3g3n" kind="form" label="New invitation send">
             <interaction>the list of those who are asked</interaction>
@@ -57,13 +57,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/SendRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#NewInvitationSendForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#Invitations"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#createInvitations:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#createInvitations:post"/>
         </element>
         <element id="er1yt" kind="form" label="Close">
             <response>no more answers are taken; those given are kept</response>
             <link type="designs" ref="mr-mantle:story/GatherResponses#ao3ci"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#ClosePublicationForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#closePublication:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Marketing/Surveys/SurveyDistribution.xml#closePublication:post"/>
         </element>
         <element id="eys8s" kind="link" label="Responses">
             <link type="designs" ref="mr-mantle:story/GatherResponses#auifr"/>

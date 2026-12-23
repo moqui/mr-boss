@@ -26,14 +26,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#ay6ip"/>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/LogNote.xml#LogNoteForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/LogNote.xml#logNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/LogNote.xml#logNote:post"/>
         </element>
         <element id="erp2d" kind="form" label="Send as message">
             <interaction>the people, a subject and the text</interaction>
             <link type="designs" ref="story/StartTheDay#ay6ip"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/SendMessage.xml#SendMessageForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/SendMessage.xml#sendMessage:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/SendMessage.xml#recipients:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/SendMessage.xml#sendMessage:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/SendMessage.xml#recipients:get"/>
         </element>
     </section>
 </screen-outline>

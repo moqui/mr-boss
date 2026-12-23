@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/OrderRecord mr-boss:outline/WorkOrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="lifecycleAction">
+    <transition name="lifecycleAction" method="post">
         <actions>
             <if condition="!recordFound">
                 <return error="true" message="Work order ${workEffortId} is not available"/>

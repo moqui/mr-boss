@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Settings" default-menu-index="14" menu-image="sym_o_settings" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/ProjectSettings#eowko -->
-    <transition name="saveGeneral">
+    <transition name="saveGeneral" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.save#ProjectGeneral" out-map="saveOut" in-map="{workEffortId:workEffortId, workEffortName:workEffortName,
                     purposeEnumId:purposeEnumId, priority:priority, visibilityEnumId:visibilityEnumId, colorName:colorName, clientPartyId:clientPartyId,
@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- hemp: mr-boss:outline/ProjectSettings#eilrs mr-boss:outline/ProjectSettings#ekjl3
          mr-boss:outline/ProjectSettings#eovph -->
-    <transition name="saveValues">
+    <transition name="saveValues" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.save#ProjectSettingValues" out-map="saveOut" in-map="{workEffortId:workEffortId, box:box,
                     modules:(box == 'modules' ? (modules ?? []) : null), workItemTypes:(box == 'workItems' ? (workItemTypes ?? []) : null),
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectSettings#en2gw -->
-    <transition name="setTemplate">
+    <transition name="setTemplate" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.set#ProjectTemplateFlag" out-map="flagOut" in-map="{workEffortId:workEffortId, isTemplate:isTemplate}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(flagOut.message, 'success')</script></if>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectSettings#eoh5l -->
-    <transition name="setStatus">
+    <transition name="setStatus" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.set#ProjectStatus" out-map="statusOut" in-map="{workEffortId:workEffortId, statusId:statusId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(statusOut.message, 'success')</script></if>
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectSettings#eoh5l -->
-    <transition name="deleteProject">
+    <transition name="deleteProject" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.delete#EmptyProject" out-map="deleteOut" in-map="{workEffortId:workEffortId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(deleteOut.message, 'success')</script></if>
@@ -81,7 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectSettings#eowko -->
-    <transition name="clientSearch" read-only="true">
+    <transition name="clientSearch" method="get" read-only="true">
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
                 <econdition field-name="partyTypeEnumId" value="PtyOrganization"/>
@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
 
     <!-- hemp: mr-boss:outline/ProjectSettings#ecwx9 -->
-    <transition name="saveIntake">
+    <transition name="saveIntake" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.save#ProjectIntake" out-map="saveOut" in-map="{workEffortId:workEffortId,
                     emailAccountId:(emailAccountId ?? ''), plusTag:(plusTag ?? ''), makes:(makes || 'requests'), triagePartyId:(triagePartyId ?? ''),
@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectSettings#ecwx9 -->
-    <transition name="changeForm">
+    <transition name="changeForm" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectRequestServices.change#IntakeForm" out-map="formOut" in-map="{workEffortId:workEffortId, change:change}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(formOut.message, 'success')</script></if>
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectSettings#ecwx9 -->
-    <transition name="triageSearch" read-only="true">
+    <transition name="triageSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>

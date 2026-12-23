@@ -25,9 +25,9 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>written as it will look, or as plain text</interaction>
             <response>saving makes a version and changes nothing on the site</response>
             <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageContent.xml#savePage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageContent.xml#savePage:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageText.xml#PageTextForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageText.xml#saveText:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageText.xml#saveText:post"/>
         </element>
         <element id="e66d8" kind="form" label="Route and SEO">
             <interaction>title and address, and what search engines and shared links show</interaction>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
             <link type="designs" ref="mr-mantle:story/PublishSite#axwa8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PageRoute.xml#PageRouteForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageRoute.xml#saveRoute:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PageRoute.xml#saveRoute:post"/>
         </element>
         <element id="erjny" kind="form" label="Request review, Review">
             <interaction>for a landing page: asked for this version, and approved or refused with a reason</interaction>
@@ -43,16 +43,16 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/FilesAndPages#a1bq0"/>
             <link type="designs" ref="mr-mantle:story/RunCampaigns#aiobc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail.xml#RequestReview"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail.xml#requestPageReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail.xml#requestPageReview:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail.xml#DecideReview"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail.xml#decidePageReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail.xml#decidePageReview:post"/>
         </element>
         <element id="efery" kind="form" label="Publish">
             <interaction>the version, now or from a day on, and until when</interaction>
             <response>at its time the site shows it; one that waits can be cancelled</response>
             <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/PageDetail/PagePublication.xml#PublishPageForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PagePublication.xml#publishPage:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/PageDetail/PagePublication.xml#publishPage:post"/>
         </element>
         <element id="e0kkf" kind="form" label="Withdraw">
             <shows>the menus that lead to the page</shows>

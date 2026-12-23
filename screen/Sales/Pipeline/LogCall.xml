@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="voicemailId"/>
     <parameter name="callSessionId"/>
     <!-- hemp: mr-boss:outline/LogCall#ei1h7 -->
-    <transition name="deals" read-only="true">
+    <transition name="deals" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.sales.ContextServices.get#DealOptions" out-map="found" in-map="{term:(term || null)}"/>
             <script>ec.web.sendJsonResponse(ec.message.hasError() ? [] : (found.options || []))</script>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/LogCall#ei1h7 -->
-    <transition name="logCall">
+    <transition name="logCall" method="post">
         <actions>
             <script><![CDATA[
                 const out = ec.service.sync().name('ironstone.sales.ContextServices.log#Call').parameters({salesOpportunityId: salesOpportunityId || '',

@@ -30,13 +30,13 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Timesheets.xml#TimesheetList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Timesheets.xml#BulkApprove"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Timesheets.xml#BulkReturn"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Timesheets.xml#bulkAction:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Timesheets.xml#timesheetDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Timesheets.xml#bulkAction:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Timesheets.xml#timesheetDetail:get"/>
         </element>
         <element id="ek06q" kind="button" label="Remind">
             <link type="designs" ref="mr-mantle:story/RecordAttendance#asnpr"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/Timesheets.xml#BulkRemind"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Timesheets.xml#bulkAction:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/Timesheets.xml#bulkAction:post"/>
         </element>
         <element id="e310m" kind="table" label="Entries by day, By project, Flags">
             <shows>what was done on each day, what looks odd, and who sent, returned or approved it</shows>
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RecordAttendance#avlzn"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimesheetDetail.xml#ReturnWeek"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/TimesheetDetail.xml#ReopenWeek"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimesheetDetail.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/TimesheetDetail.xml#decide:post"/>
         </element>
         <element id="ezryf" kind="link" label="Print">
             <link type="designs" ref="story/WorkOnRecord#akxu7"/>

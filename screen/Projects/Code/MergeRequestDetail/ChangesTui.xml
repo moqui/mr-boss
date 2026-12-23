@@ -26,10 +26,10 @@ along with this software (see the LICENSE.md file). If not, see
 
     <parameter name="path"/>
 
-    <transition name="changesOf"><default-response url="../Changes"/></transition>
+    <transition name="changesOf" method="get"><default-response url="../Changes"/></transition>
     <!-- a comment on a line of the file shown, or (parentCommEventId) a reply to a thread; the line's text from the diff -->
     <!-- hemp: mr-boss:outline/MergeRequestRecord#e5y2j -->
-    <transition name="comment">
+    <transition name="comment" method="post">
         <actions><script><![CDATA[
             const side = lineSide === 'old' ? 'old' : 'new'
             const number = lineNumber ? Number(lineNumber) : null
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="../Changes"><parameter name="mergeRequestId"/><parameter name="path"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/MergeRequestRecord#e5y2j -->
-    <transition name="resolveThread">
+    <transition name="resolveThread" method="post">
         <actions><script><![CDATA[
             // the thread must be of this merge request (as Changes.xml's resolveThread)
             const anchor = communicationEventId ? ec.service.sync().name('mantle.work.GitServices.get#ReviewThreads').parameters({mergeRequestId: mergeRequestId || ''}).call()

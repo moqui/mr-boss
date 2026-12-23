@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <transition-include name="selectOrganization" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/IncomingBills#et8gb -->
-    <transition name="linkBills">
+    <transition name="linkBills" method="post">
         <actions>
             <!-- the bill dates (a date-period); a day that does not read refuses the backfill rather than widen it to every
                 bill -->

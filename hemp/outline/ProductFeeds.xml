@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#FeedFind"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#FeedList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#NewFeedForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#createFeed:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/Feeds.xml#createFeed:post"/>
         </element>
         <element id="ers7p" kind="form" label="Feed">
             <interaction>the site, address, format and category, and whether it is built by hand, each hour or each
@@ -34,8 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedConfig"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#EndFeedForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#saveFeed:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#endFeed:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#saveFeed:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#endFeed:post"/>
         </element>
         <element id="er0h8" kind="form" label="Build">
             <shows>the first products as they will be sent, those left out and why, and errors</shows>
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedSample"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedSkips"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#FeedErrors"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#buildFeed:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#buildFeed:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#downloadBuild:get"/>
         </element>
         <element id="e2uqf" kind="form" label="Publish this build">
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
                 published by itself if it has no errors</response>
             <link type="designs" ref="mr-mantle:story/RunStore#aua3o"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#PublishFeedForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#publishFeed:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Integrations/FeedDetail.xml#publishFeed:post"/>
         </element>
     </section>
 </screen-outline>

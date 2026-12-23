@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingSchedules.xml#ScheduleList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingSchedules.xml#NewSchedule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingSchedules.xml#CopySchedule"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/WorkingSchedules.xml#storeSchedule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/WorkingSchedules.xml#storeSchedule:post"/>
         </element>
         <element id="emr4v" kind="table" label="Week">
             <interaction>for a weekday begin, end and break, from a day on</interaction>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#AddLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#ChangeLine"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#EndLine"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#storeLine:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#storeLine:post"/>
         </element>
         <element id="ewnyg" kind="form" label="Assign, Assignments">
             <interaction>an employee, from which day, and another holiday calendar if needed</interaction>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#AssignSchedule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#Assignments"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#ReleaseSchedule"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#assignSchedule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#assignSchedule:post"/>
         </element>
         <element id="eug6e" kind="form" label="Capacity preview">
             <shows>the hours planned and what is left of them after holidays and leave</shows>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/EmployPeople#a15t5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#EditSchedule"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#EndSchedule"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#storeSchedule:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/WorkingScheduleDetail.xml#storeSchedule:post"/>
         </element>
     </section>
     <section id="smch3" title="Holidays">
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#Calendars"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#NewCalendar"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#RenameCalendar"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/HolidayCalendars.xml#storeCalendar:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/HolidayCalendars.xml#storeCalendar:post"/>
         </element>
         <element id="eftnq" kind="table" label="Holidays">
             <interaction>a holiday still to come, added, moved or removed</interaction>
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#Holidays"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#NewHoliday"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Time/HolidayCalendars.xml#ChangeHoliday"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/HolidayCalendars.xml#storeHoliday:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Time/HolidayCalendars.xml#storeHoliday:post"/>
         </element>
     </section>
 </screen-outline>

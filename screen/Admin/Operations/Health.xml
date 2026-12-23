@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="ownerApp"/>
     <parameter name="providerKey"/>
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected}"/>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/AdminOperations#ees9e -->
-    <transition name="requestRefresh">
+    <transition name="requestRefresh" method="post">
         <actions>
             <set field="refreshScope" from="ec.resource.script('component://tools/template/AdminReadiness.js').scopeOf(scopeJson)"/>
             <!-- an organization the refresh is for is one the user administers -->

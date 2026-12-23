@@ -25,14 +25,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/CollectPayments#a22rl"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#DunningLevels"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#NewDunningLevelForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#storeLevel:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#storeLevel:post"/>
         </element>
         <element id="eal0i" kind="form" label="Default credit policy">
             <interaction>for customers without a limit of their own: how much, how late, and whether an order beyond
                 it is held or only warned about</interaction>
             <link type="designs" ref="mr-mantle:story/CollectPayments#ait01"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#CreditDefaults"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#storeDefaults:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CollectionPolicies.xml#storeDefaults:post"/>
         </element>
         <element id="e9yev" kind="table" label="Match policies">
             <interaction>for the organization, a category or a product: whether products must be received first, how
@@ -42,8 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#a00e1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#MatchPolicyRules"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#MatchPolicy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#savePolicy:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#endPolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#savePolicy:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/MatchPolicies.xml#endPolicy:post"/>
         </element>
         <element id="egecn" kind="form" label="Costing policies">
             <interaction>how overhead is charged to production, how its cost is divided over joint products, and
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#a00e1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#CostingPolicyRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#CostingPolicy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#savePolicy:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#savePolicy:post"/>
         </element>
         <element id="ely4e" kind="table" label="Labor costing rates">
             <interaction>what an hour of a position and a kind of work costs, from when</interaction>
@@ -61,8 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#LaborCostingRateRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#NewLaborRate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#ChangeLaborRate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#saveCostingRate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#endCostingRate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#saveCostingRate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Settings/CostingPolicies.xml#endCostingRate:post"/>
         </element>
     </section>
 </screen-outline>

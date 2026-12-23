@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/Features -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Products" default-menu-index="3">
     <!-- hemp: mr-boss:outline/Features#edbqg -->
-    <transition name="storeProductsRows">
+    <transition name="storeProductsRows" method="post">
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#FeatureRow" in-map="Object.assign({},context,{rowKind:'featureProduct'})"/>
         </actions>
@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Features#edbqg -->
-    <transition name="updateApplication">
+    <transition name="updateApplication" method="post">
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#FeatureRow" in-map="Object.assign({},context,{operation:'update',rowKind:'featureProduct'})"/>
         </actions>

@@ -19,8 +19,9 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/Mailboxes -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition-include name="pickerFolder" location="component://mr-boss/template/FilePickerTransitions.xml"/>
-    <!-- the users of the mailbox member drop-downs, by party: [{value, label}] -->
-    <transition name="searchUsers" read-only="true">
+    <!-- the users of the mailbox member drop-downs, by party: [{value, label}]; a POST, as basic-comms' Mail page sends it, which
+        the installed desktop and mobile apps carry a copy of -->
+    <transition name="searchUsers" method="post" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.search#Users').parameters({term: term || '', limit: 12}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? [] : Array.from(out.userList || []).map((user) => ({value: user.partyId, label: user.label})))
@@ -40,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- mailboxes: join (a member of a public one, a request for a private one), leave, delivery, members, settings -->
     <!-- hemp: mr-boss:outline/Mailboxes#elsua -->
-    <transition name="mailboxJoin">
+    <transition name="mailboxJoin" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.marketing.ContactListServices.join#ContactList').parameter('contactListId', contactListId || '').call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {statusId: out.statusId, messageInfos: [{type: 'success',
@@ -49,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Mailboxes#elsua -->
-    <transition name="mailboxLeave">
+    <transition name="mailboxLeave" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.marketing.ContactListServices.leave#ContactList').parameters({contactListId: contactListId || '', contactListPartyId: contactListPartyId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {left: out.left})
@@ -57,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Mailboxes#eb5u8 -->
-    <transition name="mailboxDelivery">
+    <transition name="mailboxDelivery" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.marketing.ContactListServices.set#ContactListPartyDelivery').parameters({contactListId: contactListId || '', contactListPartyId: contactListPartyId || null,
                 deliveryEnumId: deliveryEnumId || null}).call()
@@ -66,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Mailboxes#eaiq4 -->
-    <transition name="mailboxAddMember">
+    <transition name="mailboxAddMember" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.marketing.ContactListServices.add#ContactListParty').parameters({contactListId: contactListId || '', contactListPartyId: contactListPartyId || null,
                 partyId: partyId || '', roleTypeId: roleTypeId || null}).call()
@@ -75,7 +76,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Mailboxes#eaiq4 -->
-    <transition name="mailboxRemoveMember">
+    <transition name="mailboxRemoveMember" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.marketing.ContactListServices.remove#ContactListParty').parameters({contactListId: contactListId || '', contactListPartyId: contactListPartyId || null, partyId: partyId || ''}).call()
             ec.web.sendJsonResponse({})
@@ -83,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Mailboxes#eaiq4 -->
-    <transition name="mailboxDecline">
+    <transition name="mailboxDecline" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.marketing.ContactListServices.decline#ContactListParty').parameters({contactListId: contactListId || '', contactListPartyId: contactListPartyId || null, partyId: partyId || ''}).call()
             ec.web.sendJsonResponse({})
@@ -91,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Mailboxes#e18yf -->
-    <transition name="mailboxCreate">
+    <transition name="mailboxCreate" method="post">
         <actions><script><![CDATA[
             const members = memberPartyIds ? String(memberPartyIds).split(',').map((id) => id.trim()).filter((id) => id) : []
             const out = ec.service.sync().name('mantle.marketing.ContactListServices.create#ContactList').parameters({contactListTypeEnumId: 'MAILBOX',
@@ -102,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Mailboxes#e18yf -->
-    <transition name="mailboxUpdate">
+    <transition name="mailboxUpdate" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.marketing.ContactListServices.update#ContactList').parameters({contactListId: contactListId || '',
                 contactListName: contactListName || null, description: description ?? null, isPublic: isPublic === 'Y' || isPublic === 'N' ? isPublic : null,

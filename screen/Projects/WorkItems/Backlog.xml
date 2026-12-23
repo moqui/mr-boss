@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a drag: the items to a sprint (or the backlog) after or before an item there -->
     <!-- hemp: mr-boss:outline/Backlog#eb3hh -->
-    <transition name="rank">
+    <transition name="rank" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.rank#BacklogItems').parameters({rootWorkEffortId: ec.context.get('projectTabId') || rootWorkEffortId || workEffortId || '',
                 workEffortIds: workEffortIds || '', sprintWorkEffortId: sprintWorkEffortId || null, previousWorkEffortId: previousWorkEffortId || null,
@@ -61,7 +61,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- quick add: a work item at the top of the backlog, or in a sprint -->
     <!-- hemp: mr-boss:outline/Backlog#eb3hh -->
-    <transition name="quickAdd">
+    <transition name="quickAdd" method="post">
         <actions><script><![CDATA[
             const project = ec.context.get('projectTabId') || rootWorkEffortId || workEffortId || ''
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.quickAdd#WorkItem').parameters({rootWorkEffortId: project, workEffortName: workEffortName || '',
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- SprintForm, StartSprint, CompleteSprint and Plan in sprints -->
     <!-- hemp: mr-boss:outline/Backlog#e7skt -->
-    <transition name="saveSprint">
+    <transition name="saveSprint" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.save#Sprint').parameters({rootWorkEffortId: ec.context.get('projectTabId') || rootWorkEffortId || workEffortId || null,
                 workEffortId: sprintWorkEffortId || null, workEffortName: workEffortName ?? null, description: description ?? null, startDay: startDay || null,
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Backlog#ei25z -->
-    <transition name="startSprint">
+    <transition name="startSprint" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.start#Sprint').parameters({workEffortId: sprintWorkEffortId || '', description: description ?? null,
                 startDay: startDay || null, endDay: endDay || null}).call() || {}
@@ -93,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Backlog#ei25z -->
-    <transition name="completeSprint">
+    <transition name="completeSprint" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.complete#Sprint').parameters({workEffortId: sprintWorkEffortId || '', carryTo: carryTo || 'next',
                 newSprintName: newSprintName || null}).call() || {}
@@ -102,7 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/Backlog#ewuf5 -->
-    <transition name="turnOnSprints">
+    <transition name="turnOnSprints" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.turnOn#Sprints').parameters({rootWorkEffortId: ec.context.get('projectTabId') || rootWorkEffortId || workEffortId || ''}).call() || {}
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {on: true, messageInfos: [{type: 'success', message: out.message}]})
@@ -121,7 +121,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
         <default-response type="none"/>
     </transition>
-    <transition name="sprintDetail"><default-response url="//Projects/WorkItems/SprintDetail"/></transition>
+    <transition name="sprintDetail" method="get"><default-response url="//Projects/WorkItems/SprintDetail"/></transition>
 
     <widgets>
         <render-mode><text type="qvue" location="component://mr-boss/screen/Projects/WorkItems/Backlog.qvue" template="false"/>

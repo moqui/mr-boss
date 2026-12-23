@@ -34,8 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PublishSite#aebp1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Themes.xml#NewThemeForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/Themes.xml#ImportThemeForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Themes.xml#createTheme:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Themes.xml#importTheme:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Themes.xml#createTheme:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/Themes.xml#importTheme:post"/>
         </element>
         <element id="ebkgc" kind="link" label="Pages">
             <link type="designs" ref="mr-mantle:story/PublishSite#ayque"/>
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#ThemeIdentity"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#Bindings"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#TemplateBindings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#saveIdentity:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#saveIdentity:post"/>
         </element>
         <element id="emueo" kind="table" label="Validate">
             <shows>what is wrong in the draft, with file and line</shows>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
                 since can be. It publishes no product and no page</response>
             <link type="designs" ref="mr-mantle:story/PublishSite#azxsc"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#PublishThemeForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#publishTheme:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#publishTheme:post"/>
         </element>
         <element id="ecowy" kind="table" label="Releases">
             <shows>each release with who published it, when, and where it is live</shows>
@@ -72,8 +72,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#Releases"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#Activations"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#restoreRelease:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#exportRelease:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#restoreRelease:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commerce/Website/ThemeDetail.xml#exportRelease:get"/>
         </element>
     </section>
 </screen-outline>

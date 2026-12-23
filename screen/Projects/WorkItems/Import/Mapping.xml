@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="importId"/>
 
     <!-- hemp: mr-boss:outline/WorkItemImport#ej7fh -->
-    <transition name="saveMapping">
+    <transition name="saveMapping" method="post">
         <actions><script><![CDATA[
             const L = (text) => ec.l10n.localize(text)
             const out = ec.service.sync().name('ironstone.projects.WorkItemImportServices.get#ImportMappingInfo').parameters({importId: importId}).call() || {}
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- back to the preset's mapping and the value maps from the words -->
     <!-- hemp: mr-boss:outline/WorkItemImport#ej7fh -->
-    <transition name="autoMap">
+    <transition name="autoMap" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.projects.WorkItemImportServices.store#ImportDraft').parameters({importId: importId, fields: {columnMapping: null, valueMaps: null}}).call()
             if (!ec.message.hasError()) ec.message.addMessage(ec.l10n.localize('Mapped from the file kind'), 'success')

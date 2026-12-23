@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new segment: its SegmentDetail, else the list again -->
-    <transition name="createSegment">
+    <transition name="createSegment" method="post">
         <actions>
             <service-call name="mantle.marketing.SegmentServices.store#Segment" out-map="created"
                     in-map="{organizationPartyId:organizationPartyId, segmentName:segmentName, description:(description || null),
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- SegmentHeader: its name, description, kind and parent at the revision read -->
-    <transition name="storeSegment">
+    <transition name="storeSegment" method="post">
         <actions>
             <service-call name="mantle.marketing.SegmentServices.store#Segment"
                     in-map="{marketSegmentId:marketSegmentId, expectedRevision:expectedRevision, segmentName:segmentName,
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="archiveSegment">
+    <transition name="archiveSegment" method="post">
         <actions>
             <service-call name="mantle.marketing.SegmentServices.archive#Segment"
                     in-map="{marketSegmentId:marketSegmentId, expectedRevision:expectedRevision, reason:(reason || null)}"/>
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- a copy: its SegmentDetail -->
-    <transition name="duplicateSegment">
+    <transition name="duplicateSegment" method="post">
         <actions>
             <service-call name="mantle.marketing.SegmentServices.duplicate#Segment" out-map="copied"
                     in-map="{marketSegmentId:marketSegmentId, segmentName:(segmentName || null)}"/>
@@ -69,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- NativeRules: one change of a classification, a geography or a dimension's bounds -->
-    <transition name="storeSegmentRule">
+    <transition name="storeSegmentRule" method="post">
         <actions>
             <service-call name="mantle.marketing.SegmentServices.store#SegmentRules"
                     in-map="{marketSegmentId:marketSegmentId, expectedRevision:expectedRevision, action:ruleAction,
@@ -82,7 +82,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- SavedFilter: add or remove a condition, or choose whether all or any must hold -->
-    <transition name="storeSegmentFilter">
+    <transition name="storeSegmentFilter" method="post">
         <actions>
             <service-call name="mantle.marketing.SegmentServices.store#SegmentFilter"
                     in-map="{marketSegmentId:marketSegmentId, expectedRevision:expectedRevision, action:filterAction,
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- ExplicitMembers: include or exclude a contact, or end a member -->
-    <transition name="storeSegmentMember">
+    <transition name="storeSegmentMember" method="post">
         <actions>
             <service-call name="mantle.marketing.SegmentServices.store#SegmentMember"
                     in-map="{marketSegmentId:marketSegmentId, partyId:partyId, roleTypeId:(roleTypeId || null), action:(memberAction || 'add'),

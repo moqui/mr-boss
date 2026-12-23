@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <transition-include name="choices" location="component://mr-boss/template/SalesParts.xml"/>
     <!-- hemp: mr-boss:outline/Forecast#ee604 -->
-    <transition name="storeForecast">
+    <transition name="storeForecast" method="post">
         <actions>
             <service-call name="mantle.sales.ForecastServices.store#Forecast" out-map="stored"
                     in-map="{salesForecastId:(salesForecastId || null), organizationPartyId:(organizationPartyId || null),
@@ -50,7 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/Forecast#edr9p -->
-    <transition name="storeForecastDetail">
+    <transition name="storeForecastDetail" method="post">
         <actions>
             <service-call name="mantle.sales.ForecastServices.store#ForecastDetail"
                     in-map="{salesForecastId:salesForecastId, salesForecastDetailSeqId:(salesForecastDetailSeqId || null),

@@ -27,43 +27,43 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#avjbf"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#week:get"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#saveCell:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#saveEntry:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#deleteEntry:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#rows:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#saveCell:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#saveEntry:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#deleteEntry:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#rows:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#itemOptions:get"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiEntries"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiLog"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#logTime:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#deleteEntry:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#logTime:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#deleteEntry:post"/>
         </element>
         <element id="ecgeb" kind="button" label="Start, Stop">
             <response>only one timer runs at a time; another one stops when it starts</response>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#agtoe"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#startTimer:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#stopTimer:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#updateTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#startTimer:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#stopTimer:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#updateTimer:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiStart"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#startTimer:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#stopTimer:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#startTimer:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#stopTimer:post"/>
         </element>
         <element id="ea67u" kind="button" label="Submit week">
             <shows>the days that are below their hours, before it is sent</shows>
             <response>not while a timer runs in it; a sent week cannot be changed until it is returned, unless the
                 organization leaves sent weeks open</response>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#ak7qy"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#decide:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#decide:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#decide:post"/>
         </element>
         <element id="eqtk7" kind="form" label="Approve, Return, Reopen">
             <shows>for an approver, the week of the person they chose</shows>
             <response>never one's own week</response>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#a6tk3"/>
             <link type="designs" ref="mr-mantle:story/RecordAttendance#avlzn"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTime.xml#decide:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiReturn"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#MyTimeTuiReopen"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Time/MyTimeTui.xml#decide:post"/>
         </element>
     </section>
 </screen-outline>

@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- a cell of the grid: the hours of an item on a day -->
     <!-- hemp: mr-boss:outline/MyTime#evpav -->
-    <transition name="saveCell">
+    <transition name="saveCell" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.save#WeekCell').parameters({partyId: partyId || null, workEffortId: workEffortId || null,
                 day: day || '', hours: hours ?? '', billable: billable || null, workTypeEnumId: workTypeEnumId ?? null, comments: comments ?? null}).call() || {}
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- one entry in full (EntryForm) -->
     <!-- hemp: mr-boss:outline/MyTime#evpav -->
-    <transition name="saveEntry">
+    <transition name="saveEntry" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.save#TimeEntry').parameters({timeEntryId: timeEntryId || null, partyId: partyId || null,
                 workEffortId: workEffortId || null, day: day || null, fromTime: fromTime || null, thruTime: thruTime || null, hours: hours || null,
@@ -59,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/MyTime#evpav -->
-    <transition name="deleteEntry">
+    <transition name="deleteEntry" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.delete#WeekEntry').parameters({timeEntryId: timeEntryId || ''}).call() || {}
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {deleted: true, messageInfos: [{type: 'success', message: out.message}]})
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- Add row, a row's Remove, Copy last week's rows -->
     <!-- hemp: mr-boss:outline/MyTime#evpav -->
-    <transition name="rows">
+    <transition name="rows" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.change#WeekRows').parameters({change: change || '', weekDate: weekDate || null,
                 workEffortId: workEffortId || null}).call() || {}
@@ -87,7 +87,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the timer -->
     <!-- hemp: mr-boss:outline/MyTime#ecgeb -->
-    <transition name="startTimer">
+    <transition name="startTimer" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.start#Timer').parameters({workEffortId: workEffortId || '', comments: comments || null}).call() || {}
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {timeEntryId: out.timeEntryId, messageInfos: [{type: 'success', message: out.message}]})
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/MyTime#ecgeb -->
-    <transition name="stopTimer">
+    <transition name="stopTimer" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('mantle.work.TimesheetServices.stop#Timer').parameters({timeEntryId: timeEntryId || null}).call() || {}
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {stopped: true, messageInfos: [{type: 'success', message: out.message}]})
@@ -103,7 +103,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/MyTime#ecgeb -->
-    <transition name="updateTimer">
+    <transition name="updateTimer" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.work.TimesheetServices.update#Timer').parameters({timeEntryId: timeEntryId || null, comments: comments ?? ''}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {updated: true})
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- submit, approve, return, reopen -->
     <!-- hemp: mr-boss:outline/MyTime#ea67u mr-boss:outline/MyTime#eqtk7 -->
-    <transition name="decide">
+    <transition name="decide" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.TimeServices.decide#Week').parameters({action: action || '', timesheetId: timesheetId || null,
                 weekDate: weekDate || null, reason: reason || null}).call() || {}

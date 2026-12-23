@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="rootWorkEffortId"/>
 
     <!-- hemp: mr-boss:outline/WorkItemImport#exgdi -->
-    <transition name="saveSource">
+    <transition name="saveSource" method="post">
         <service-call name="ironstone.projects.WorkItemImportServices.save#ImportSource" in-map="{importId:importId, workItemFile:workItemFile, presetId:presetId,
                 characterSet:characterSet, rootWorkEffortId:rootWorkEffortId}" out-map="sourceOut"/>
         <actions><set field="importId" from="sourceOut?.importId || importId"/></actions>

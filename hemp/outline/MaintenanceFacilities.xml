@@ -27,7 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/SetUpFacilities#afv2t"/>
             <link type="target" ref="outline/FacilityRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Facilities/Find.xml#FacilityTree"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Facilities/Find.xml#facilityChildren:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Facilities/Find.xml#facilityChildren:get"/>
         </element>
         <element id="ev3ry" kind="form" label="New facility">
             <interaction>name, type, owner, what it is inside of, how many it holds and whether it is booked; the

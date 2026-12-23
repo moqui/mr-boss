@@ -19,7 +19,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Text" default-menu-include="false">
     <!-- hemp: mr-boss:outline/SitePageRecord#e8m3d -->
-    <transition name="saveText">
+    <transition name="saveText" method="post">
         <actions>
             <service-call name="mantle.public.ThemeServices.store#SitePage" out-map="saved"
                     in-map="{sitePageId:sitePageId, pageText:(pageText ?? ''), versionNote:(versionNote || null),

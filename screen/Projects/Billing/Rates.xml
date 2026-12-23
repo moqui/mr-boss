@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="whichDate"/>
 
     <!-- hemp: mr-boss:outline/HourRates#ectgi mr-boss:outline/HourRates#esn3h -->
-    <transition name="saveRate">
+    <transition name="saveRate" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.store#Rate" out-map="saveOut" in-map="{rateAmountId:(rateAmountId || null), lastUpdatedStamp:(lastUpdatedStamp || null), ratePurposeEnumId:(ratePurposeEnumId || null),
                     rateTypeEnumId:(newRateTypeEnumId || null), workEffortId:(rateWorkEffortId || null), partyId:(ratePartyId || null), emplPositionClassId:(emplPositionClassId || null),
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/HourRates#ectgi -->
-    <transition name="endRate">
+    <transition name="endRate" method="post">
         <actions>
             <service-call name="ironstone.projects.BillingServices.end#Rate" out-map="endOut" in-map="{rateAmountId:rateAmountId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(endOut.message, 'success')</script></if>
@@ -64,14 +64,14 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/HourRates#eynpb -->
-    <transition name="whichRate">
+    <transition name="whichRate" method="get">
         <default-response url=".">
             <parameter name="purpose"/><parameter name="whichPartyId"/><parameter name="whichWorkEffortId"/><parameter name="whichWorkTypeEnumId"/><parameter name="whichDate"/>
         </default-response>
     </transition>
     <!-- the people to choose: under People, the employees the user reads (People's choices); else those who keep time or have a user -->
     <!-- hemp: mr-boss:outline/HourRates#esn3h -->
-    <transition name="people" read-only="true">
+    <transition name="people" method="get" read-only="true">
         <actions>
             <if condition="appRoot == 'People'">
                 <service-call name="ironstone.people.ContextServices.get#Choices" out-map="found"

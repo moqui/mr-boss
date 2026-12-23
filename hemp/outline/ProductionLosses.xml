@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
                 scrapped in Warehouse</response>
             <link type="designs" ref="mr-mantle:story/MakeProducts#ab4bj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml#RecordLoss"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml#recordLoss:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml#recordLoss:post"/>
             <field id="foeze" label="Loss">
                 <link type="maps" artifact="field:mantle.work.production.ProductionLoss.lossTypeEnumId"/>
             </field>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/MakeProducts#abg8l"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml#LossDecisions"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml#decide:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Manufacturing/Quality/ScrapLoss.xml#decide:post"/>
         </element>
     </section>
 </screen-outline>
