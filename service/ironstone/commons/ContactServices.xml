@@ -1441,7 +1441,7 @@ along with this software (see the LICENSE.md file). If not, see
             checked again (the scan skips one checked in the last day), so a flag whose duplicate was merged, disabled or
             marked not a duplicate clears; one party's failure is logged and the rest go on. The user is told by a
             notification on the topic DuplicateScan when it is done or failed. One at a time: its semaphore's row says that it
-            runs (get#DuplicateScan), on a lease of ten minutes that it renews as it goes, so that a scan of hours keeps it and
+            runs (get#DuplicateScan), on a lease of ten minutes that it renews as it goes, so that a long scan keeps it and
             one whose server stopped soon loses it.</description>
         <actions><script><![CDATA[
             if (!ec.user.hasPermission('CONTACT_ADMIN')) {
