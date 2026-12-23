@@ -284,7 +284,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="requestTypeEnumId" default-value="RqtSupport"/>
             <parameter name="priority" type="Long" default="5"/>
             <parameter name="customerPartyId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="responseRequiredDate" type="Timestamp"/>
             <parameter name="draft" type="Boolean" default="false"/>
         </in-parameters>
@@ -491,7 +491,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="requestTypeEnumId"/>
             <parameter name="priority" type="Long"/>
             <parameter name="customerPartyId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="responseRequiredDate" type="Timestamp"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>

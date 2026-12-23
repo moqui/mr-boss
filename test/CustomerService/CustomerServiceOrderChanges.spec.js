@@ -1,11 +1,15 @@
 // Customer Service order changes (impl-customer-service P10): OrderChangeDetail's one qvt render of an approved proposal for
 // the order desk (its state, the impact with the line's reserved quantity, the decision and Apply as the one primary action)
-// and OrderChanges' one qvt render listing it. The rules are Mantle's OrderChanges spec; the access rule is
-// CustomerServiceRecordAccess's; the usable-when is the acceptance CustomerServiceOrderChangesWalk. The proposal is the spec's own,
-// removed at the end.
+// and OrderChanges' one qvt render listing it; an approved order's record offering a proposal in place of an edit, and an agent's
+// proposal asked to be applied at once waiting for its decision; the order desk taking and editing its organization's order with
+// its own grants, with every read of Sales as closed to it as to the agent, who only proposes. The rules are Mantle's OrderChanges
+// and SalesOrderEdits specs; the access rule is CustomerServiceRecordAccess's; the usable-when is the acceptance
+// CustomerServiceOrderChangesWalk. The proposals are the spec's own, removed at the end.
 // Run: ./moq test mr-boss --spec CustomerServiceOrderChanges
 const lib = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
-const {ids, users, asUser} = lib
+const {ids, users, asUser, invoke} = lib
+const orders = "ironstone.customerservice.OrderServices."
+const sales = "mantle.order.SalesOrderServices."
 
 spec({
     cleanupSpec() {
@@ -14,6 +18,207 @@ spec({
         ec.artifactExecution.enableAuthz()
     }
 })
+
+feature("an approved order takes a proposal, not an edit; an agent's proposal waits for its decision", {
+    when() {
+        const record = user =>
+            asUser(user, () =>
+                ec.service
+                    .sync()
+                    .name("ironstone.customerservice.OrderServices.get#OrderRecord")
+                    .parameters({orderId: ids.pickOrderId})
+                    .call()
+            )
+        const desk = record(users.orderDesk)
+        const agent = record(users.agent)
+        const parameters = {
+            orderId: ids.pickOrderId,
+            orderRevision: desk.order.orderRevision,
+            orderItemSeqId: "01",
+            quantity: 3
+        }
+        const edited = asUser(users.orderDesk, () =>
+            lib.refusal("mantle.order.SalesOrderServices.store#SalesOrderLine", parameters)
+        )
+        let proposed = null
+        try {
+            proposed = asUser(
+                users.agent,
+                () =>
+                    ec.service
+                        .sync()
+                        .name("mantle.order.OrderChangeServices.propose#OrderChange")
+                        .parameters({
+                            orderId: ids.pickOrderId,
+                            orderChangeKindEnumId: "OckCancel",
+                            expectedOrderRevision: agent.order.orderRevision,
+                            applyNow: true,
+                            reason: "Screen spec: one filter fewer",
+                            lines: [{orderItemSeqId: "01", quantity: 1}]
+                        })
+                        .call(),
+                false
+            )
+            return {desk, agent, edited, proposed, after: record(users.agent)}
+        } finally {
+            if (proposed?.requestId) lib.removeOrderChange(proposed.requestId)
+        }
+    },
+    then(r) {
+        r.desk.can.edit.shown == true
+        r.desk.can.edit.allowed == false
+        r.desk.can.edit.reason.includes("propose")
+        r.desk.parts[0].lines[0].can.edit.allowed == false
+        r.edited.includes("ORDER_APPROVED")
+        r.desk.can.proposeChange.allowed == true
+        r.agent.can.edit.shown == false
+        r.agent.can.proposeChange.allowed == true
+        r.agent.can.proposeChange.kinds.some(kind => kind.value == "OckCancel" && !kind.oneStep)
+        r.proposed.outcome == "waiting"
+        r.proposed.reason != ""
+        r.after.changes.some(change => change.requestId == r.proposed.requestId)
+        r.after.order.orderRevision == r.agent.order.orderRevision
+    }
+})
+
+// The order desk's reach (Mantle's SalesAccess.js deskScope; its rules are Mantle's SalesOrderEdits), with artifact authorization
+// on, so by the groups' own grants. What Sales answers the desk is what it answers the agent, who does not hold SALES_ORDER_EDIT.
+feature(
+    "the order desk takes, edits and cancels an order of its organization and reads nothing of Sales; the agent only proposes",
+    {
+        when() {
+            const revisionOf = orderId =>
+                Number(
+                    ec.entity.find("mantle.order.OrderHeader").condition("orderId", orderId).disableAuthz().one().orderRevision
+                )
+            const edit = (user, service, orderId, parameters) =>
+                asUser(user, () =>
+                    lib.refusal(sales + service, Object.assign({orderId, orderRevision: revisionOf(orderId)}, parameters))
+                )
+            const record = (user, orderId) => asUser(user, () => invoke(orders + "get#OrderRecord", {orderId}))
+            const orderId = asUser(users.orderDesk, () =>
+                invoke(sales + "create#SalesOrder", {
+                    organizationPartyId: ids.organizationId,
+                    customerPartyId: ids.companyCustomerId,
+                    orderName: "Order desk filters"
+                })
+            ).orderId
+            const line = {
+                productId: ids.filterProductId,
+                quantity: 2,
+                unitAmount: 14,
+                overrideReason: "Agreed on the phone"
+            }
+            const added = edit(users.orderDesk, "store#SalesOrderLine", orderId, line)
+            const placed = edit(users.orderDesk, "place#SalesOrder", orderId)
+            const terms = {settlementTermId: "Net30", otherPartyOrderId: "JD-PO-77"}
+            const changed = edit(users.orderDesk, "update#SalesOrder", orderId, terms)
+            const desk = record(users.orderDesk, orderId)
+            const agentEdit = edit(users.agent, "store#SalesOrderLine", orderId, line)
+            const otherEdit = edit(users.orderDesk, "update#SalesOrder", ids.otherOrderId, terms)
+            const agent = record(users.agent, orderId)
+            const reader = record(users.read, orderId)
+            const services = record(users.services, orderId)
+            // the desk's order as Sales' record, and Sales' lists, counts, choices, search and links
+            const salesReads = [
+                ["mantle.order.OrderRecordServices.get#OrderRecord", {orderId}],
+                [sales + "get#SalesOrder", {orderId}],
+                [sales + "get#SalesWorkSummary", {}],
+                [sales + "clone#SalesOrder", {orderId}],
+                ["mantle.sales.SalesWorkspaceServices.find#SalesOrders", {}],
+                ["mantle.sales.SalesWorkspaceServices.find#Accounts", {}],
+                ["mantle.sales.SalesWorkspaceServices.get#SalesHome", {}],
+                ["mantle.sales.SalesWorkspaceServices.get#SalesReports", {}],
+                ["mantle.order.SalesQuoteServices.find#Quotes", {}],
+                ["mantle.sales.OpportunityServices.find#Opportunities", {}],
+                ["mantle.sales.ForecastServices.get#Forecast", {}],
+                ["ironstone.sales.ContextServices.get#SharedContext", {}],
+                ["ironstone.sales.ContextServices.search#Records", {text: orderId}],
+                ["ironstone.sales.ContextServices.get#Choices", {choice: "facilities", organizationPartyId: ids.organizationId}]
+            ]
+            const answers = user =>
+                asUser(
+                    user,
+                    () =>
+                        salesReads.map(([service, parameters]) => {
+                            try {
+                                return service + " " + JSON.stringify(invoke(service, parameters))
+                            } catch (error) {
+                                return service + " " + error.message
+                            } finally {
+                                ec.message.clearErrors()
+                            }
+                        }),
+                    false
+                )
+            const deskSales = answers(users.orderDesk)
+            const agentSales = answers(users.agent)
+            const cancelled = edit(users.orderDesk, "cancel#SalesOrder", orderId, {reason: "Entered twice"})
+            const after = record(users.orderDesk, orderId)
+            const detail = asUser(users.orderDesk, () => invoke(orders + "get#OrderDetail", {orderId}).detail)
+            return {
+                orderId,
+                added,
+                placed,
+                changed,
+                desk,
+                agentEdit,
+                otherEdit,
+                agent,
+                reader,
+                services,
+                deskSales,
+                agentSales,
+                cancelled,
+                after,
+                detail
+            }
+        },
+        then(r) {
+            r.added == ""
+            r.placed == ""
+            r.changed == ""
+            r.desk.orderFound == true
+            r.desk.order.statusId == "OrderPlaced"
+            r.desk.can.edit.allowed == true
+            r.desk.parts[0].lines[0].quantityText == "2"
+            r.desk.parts[0].termText != ""
+            r.desk.order.customerUrl.includes("/qapps/CustomerService/")
+            r.desk.invoiceAmountsShown == false
+            // the agent sees the order, changes nothing and may propose; another organization's desk and agent find no order
+            r.agentEdit.includes("RECORD_UNAVAILABLE") ||
+                r.agentEdit.includes("PERMISSION_DENIED") ||
+                r.agentEdit.includes("not authorized")
+            r.otherEdit.includes("RECORD_UNAVAILABLE")
+            r.agent.can.edit.allowed == false
+            r.agent.parts[0].lines[0].can.edit.allowed == false
+            r.agent.can.proposeChange.allowed == true
+            r.agent.payments == []
+            r.agent.amountsShown == true
+            // who changed a price and why is for who may change it
+            r.desk.parts[0].lines[0].priceReason == "Agreed on the phone"
+            r.desk.parts[0].lines[0].priceSourceText == "Entered price"
+            r.desk.parts[0].lines[0].calculatedText != ""
+            r.agent.parts[0].lines[0].priceSourceText == ""
+            r.agent.parts[0].lines[0].calculatedText == ""
+            r.agent.parts[0].lines[0].unitText.includes("14.00")
+            r.agent.parts[0].lines[0].priceReason == ""
+            r.agent.parts[0].lines[0].priceByName == ""
+            r.agent.history.every(row => row.userName == "" && row.reason == "" && row.fieldName != "unitAmount")
+            r.reader.amountsShown == false
+            !JSON.stringify(r.reader).includes("28.00")
+            r.reader.can.proposeChange.allowed == false
+            r.services.orderFound == false
+            r.services.order == null
+            r.deskSales == r.agentSales
+            r.deskSales.every(text => !text.includes("Order desk filters"))
+            r.cancelled == ""
+            r.after.order.statusId == "OrderCancelled"
+            r.detail.itemRows[0].cancelledText == "2"
+            r.detail.itemRows[0].amountText == "$0.00"
+        }
+    }
+)
 
 feature("OrderChangeDetail shows the order desk an approved proposal with its impact and Apply; OrderChanges lists it", {
     when() {

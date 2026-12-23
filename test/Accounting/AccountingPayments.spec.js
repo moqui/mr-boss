@@ -268,10 +268,10 @@ feature("payment list and all seven tabs render actual authorized fields in QVT 
                 ["Payments/PaymentDetail/History", "Payment history"],
                 ["Payments/GatewayTransactions", "Gateway transactions"]
             ]
-            // the Refunds tab's qvt render is AccountingPaymentRefunds'; its tui render is here
+            // the Refunds tab's qvt render is AccountingPaymentRefunds', the Gateway tab's AccountingPaymentGateway's; tui is here
             return {
                 renders: paths.flatMap(([path, caption]) =>
-                    (path.endsWith("/Refunds") ? ["tui"] : ["qvt", "tui"]).map(mode => ({
+                    (/\/(Refunds|Gateway)$/.test(path) ? ["tui"] : ["qvt", "tui"]).map(mode => ({
                         caption,
                         result: helper.page(
                             path,
@@ -284,7 +284,7 @@ feature("payment list and all seven tabs render actual authorized fields in QVT 
         })
     },
     then({renders}) {
-        renders.length == 17
+        renders.length == 16
         renders.every(row => row.result.status === 200 && !row.result.errors.length && row.result.output.includes(row.caption))
     }
 })
