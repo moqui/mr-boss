@@ -1097,7 +1097,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="replyAudience" from="parentOut.commEvent.communicationEventTypeId === 'Message' &amp;&amp;
                     ec.resource.script('component://mr-mantle/service/mantle/record/RecordNotes.js').external(parentOut.commEvent) ? 'RecExternal' : 'RecInternal'"/>
             <service-call name="mantle.party.CommunicationServices.reply#CommunicationEvent" out-map="replyOut" in-map="{parentCommEventId:parentCommEventId,
-                    audienceEnumId:replyAudience,
+                    recordEntityName:recordOut.info.recordEntityName, recordId:recordId, audienceEnumId:replyAudience,
                     subject:(parentSubject ? (parentSubject.startsWith('Re: ') ? parentSubject : 'Re: ' + parentSubject) : null), body:body,
                     contentType:'text/html', mentionPartyIdList:mentionsOut.partyIdList}"/>
             <if condition="ec.message.hasError()"><return/></if>
