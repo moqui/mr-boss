@@ -38,8 +38,9 @@ along with this software (see the LICENSE.md file). If not, see
                 recordId: recordId || ''}).call()
             if (ec.message.hasError()) ec.web.sendJsonResponse({})
             else if (!out.visible) ec.web.sendJsonResponse({visible: false})
-            else ec.web.sendJsonResponse({visible: true, record: out.record, me: out.me, forClient: out.forClient, canMessage: out.canMessage, canSchedule: out.canSchedule,
-                mayUpdate: out.mayUpdate, followerList: out.followerList, isFollowing: out.isFollowing, myKinds: out.myKinds,
+            else ec.web.sendJsonResponse({visible: true, record: out.record, me: out.me, forClient: out.forClient, canMessage: out.canMessage,
+                canPrivateNote: out.canPrivateNote, canSchedule: out.canSchedule, mayUpdate: out.mayUpdate,
+                followerList: out.followerList, isFollowing: out.isFollowing, myKinds: out.myKinds,
                 plannedActivities: out.plannedActivities, fileList: out.fileList, fileCount: out.fileCount, hasContent: out.hasContent,
                 partyList: out.partyList, failedSources: out.failedSources})
         ]]></script></actions>
@@ -125,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="logNote">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.log#Note').parameters({recordEntityName: recordEntity, recordId: recordId,
-                body: body, recordUrl: recordUrl || null}).call()
+                body: body, isPrivate: String(isPrivate) === 'true', recordUrl: recordUrl || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {communicationEventId: out.communicationEventId,
                 messageInfos: [{type: 'success', message: out.message}]})
         ]]></script></actions>

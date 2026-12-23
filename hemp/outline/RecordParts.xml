@@ -39,9 +39,9 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/FilePickerTransitions.xml"/>
     <section id="sapms" title="Conversation">
         <element id="eqh0k" kind="form" label="Send message, Log note">
-            <interaction>a message to other users, or a note that only those who may see the record read; people are
-                mentioned and other records named in it; a mail to people of the record who are outside is written in
-                Comms</interaction>
+            <interaction>a message to other users, or a note that only those who may see the record read, on a work
+                item a private one if the user may write them; people are mentioned and other records named in it; a
+                mail to people of the record who are outside is written in Comms</interaction>
             <response>a message or note is on the timeline, and who was mentioned or follows the record hears of it;
                 who may not see the record is not shown it. A confidential case takes only notes</response>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
