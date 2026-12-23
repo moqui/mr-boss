@@ -582,9 +582,10 @@ along with this software (see the LICENSE.md file). If not, see
                 const other = visibleParty(outgoing ? rel.toPartyId : rel.fromPartyId)
                 if (other == null) continue
                 const type = enumText(rel.relationshipTypeEnumId)
-                // a staff relationship is Admin's to change (SEC-BOS-89): shown, with no action here
+                // a staff relationship is Admin's to change (SEC-BOS-89), and one of a kind another app keeps its editors': shown,
+                // with no action here
                 const staff = ec.service.sync().name('ironstone.commons.ContactServices.check#StaffRelationship').parameters({relationshipTypeEnumId:
-                        rel.relationshipTypeEnumId, fromPartyId: rel.fromPartyId, toPartyId: rel.toPartyId}).call()?.isStaff === true
+                        rel.relationshipTypeEnumId, fromPartyId: rel.fromPartyId, toPartyId: rel.toPartyId}).call()?.mayChange !== true
                 const row = {partyRelationshipId: rel.partyRelationshipId, relationshipTypeEnumId: rel.relationshipTypeEnumId, staff: staff,
                     otherPartyId: other.partyId, otherName: nameOf(other), otherIsOrganization: other.partyTypeEnumId === 'PtyOrganization',
                     otherIsPersonal: !!other.privateOwnerUserId, outgoing: outgoing,
@@ -804,7 +805,8 @@ along with this software (see the LICENSE.md file). If not, see
             PrtContact or PrtEmployee relationship; with organizationPartyId (an organization the user may see) a new PrtContact
             relationship, or the title of the current one to it. thruNow ends the relationship given. A staff relationship (an
             agent, employee, member or representative of an internal organization or a unit of one, SEC-BOS-89) is not changed or
-            ended here: it is the identity administrators' (mantle.party.IdentityServices.store#OrganizationMembership).</description>
+            ended here: it is the identity administrators' (mantle.party.IdentityServices.store#OrganizationMembership); one of a
+            kind another app keeps needs that app's permission (check#StaffRelationship mayChange).</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="partyRelationshipId"/>
@@ -819,9 +821,11 @@ along with this software (see the LICENSE.md file). If not, see
             if (partyRelationshipId) {
                 const rel = ec.entity.find('mantle.party.PartyRelationship').condition('partyRelationshipId', partyRelationshipId).one()
                 if (rel == null || (rel.fromPartyId !== partyId && rel.toPartyId !== partyId)) { ec.message.addError(ec.l10n.localize('Relationship not found')); return }
-                if (ec.service.sync().name('ironstone.commons.ContactServices.check#StaffRelationship').parameters({relationshipTypeEnumId: rel.relationshipTypeEnumId,
-                        fromPartyId: rel.fromPartyId, toPartyId: rel.toPartyId}).call()?.isStaff) {
+                const kind = ec.service.sync().name('ironstone.commons.ContactServices.check#StaffRelationship').parameters({relationshipTypeEnumId: rel.relationshipTypeEnumId,
+                    fromPartyId: rel.fromPartyId, toPartyId: rel.toPartyId}).call()
+                if (kind?.isStaff) {
                     ec.message.addError(ec.l10n.localize('A staff relationship of an internal organization is changed in Admin, as an organization membership')); return }
+                if (kind?.mayChange !== true) { ec.message.addError(ec.l10n.localize('You do not have permission for this kind of relationship')); return }
                 if (thruNow) rel.set('thruDate', ec.user.nowTimestamp)
                 else rel.set('relationshipName', jobTitle ? String(jobTitle).trim() : null)
                 rel.update()
@@ -853,7 +857,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>A relationship of a contact the user may change to another party the user may see: the contact is the
             from party (the type describes it: Joe is a Contact of Acme) unless reverse; a directory party is not related to a
             personal contact. A staff relationship (check#StaffRelationship, SEC-BOS-89) is refused: it is made in Admin, as an
-            organization membership (mantle.party.IdentityServices.store#OrganizationMembership).</description>
+            organization membership (mantle.party.IdentityServices.store#OrganizationMembership). A kind another app keeps (a
+            reporting line, a service or sales team's membership, an account's manager) needs that app's permission.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="otherPartyId" required="true"/>
@@ -871,9 +876,11 @@ along with this software (see the LICENSE.md file). If not, see
             if (!access.isPersonal && other.isPersonal) { ec.message.addError(ec.l10n.localize('A directory contact cannot be related to one of your personal contacts')); return }
             const type = ec.entity.find('moqui.basic.Enumeration').condition('enumId', relationshipTypeEnumId).condition('enumTypeId', 'PartyRelationshipType').useCache(true).one()
             if (type == null) { ec.message.addError(ec.resource.expand('Unknown relationship type ${id}', '', {id: relationshipTypeEnumId})); return }
-            if (ec.service.sync().name('ironstone.commons.ContactServices.check#StaffRelationship').parameters({relationshipTypeEnumId: relationshipTypeEnumId,
-                    fromPartyId: reverse ? otherPartyId : partyId, toPartyId: reverse ? partyId : otherPartyId}).call()?.isStaff) {
+            const kind = ec.service.sync().name('ironstone.commons.ContactServices.check#StaffRelationship').parameters({relationshipTypeEnumId: relationshipTypeEnumId,
+                fromPartyId: reverse ? otherPartyId : partyId, toPartyId: reverse ? partyId : otherPartyId}).call()
+            if (kind?.isStaff) {
                 ec.message.addError(ec.l10n.localize('A staff relationship of an internal organization is made in Admin, as an organization membership')); return }
+            if (kind?.mayChange !== true) { ec.message.addError(ec.l10n.localize('You do not have permission for this kind of relationship')); return }
             partyRelationshipId = ec.service.sync().name('create#mantle.party.PartyRelationship').parameters({relationshipTypeEnumId: relationshipTypeEnumId,
                 fromPartyId: reverse ? otherPartyId : partyId, toPartyId: reverse ? partyId : otherPartyId,
                 relationshipName: relationshipName ? String(relationshipName).trim() : null, fromDate: ec.user.nowTimestamp}).call()?.partyRelationshipId
@@ -887,16 +894,20 @@ along with this software (see the LICENSE.md file). If not, see
             (the organization structure). Those are the relationships that make a person an organization's staff and say which
             organizations are one's (get#PartyInternalOrgIds, Mantle's identity scope and reach), so Commons neither makes, changes
             nor ends one; Admin does, through mantle.party.IdentityServices.store#OrganizationMembership and
-            store#OrganizationParent (People the units). The rule is Mantle's (mantle/party/Relationships.js staff), which
-            Marble's relationship screens follow too.</description>
+            store#OrganizationParent (People the units). mayChange: it is not one, and its kind is one no other app keeps or one
+            whose permission the user holds (a reporting line People's, a service team's member Customer Service's, a sales team,
+            its members and an account's manager Sales'). Both rules are Mantle's (mantle/party/Relationships.js staff and
+            mayGive), which Marble's relationship screens follow too.</description>
         <in-parameters>
             <parameter name="relationshipTypeEnumId" required="true"/>
             <parameter name="fromPartyId"/>
             <parameter name="toPartyId"/>
         </in-parameters>
-        <out-parameters><parameter name="isStaff" type="Boolean"/></out-parameters>
+        <out-parameters><parameter name="isStaff" type="Boolean"/><parameter name="mayChange" type="Boolean"/></out-parameters>
         <actions><script><![CDATA[
-            isStaff = ec.resource.script('component://mr-mantle/service/mantle/party/Relationships.js').staff(relationshipTypeEnumId, fromPartyId, toPartyId)
+            const relationships = ec.resource.script('component://mr-mantle/service/mantle/party/Relationships.js')
+            isStaff = relationships.staff(relationshipTypeEnumId, fromPartyId, toPartyId)
+            mayChange = !isStaff && relationships.mayGive(relationshipTypeEnumId)
         ]]></script></actions>
     </service>
 

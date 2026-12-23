@@ -647,7 +647,9 @@ employee, member or representative of an internal organization is made and ended
 unit of one is refused (`RELATIONSHIP_RESTRICTED`), and an organization's parent is `store#OrganizationParent`'s; a reporting
 line needs `PEOPLE_HR_EDIT`, a service team's member `SUPPORT_POLICY_EDIT`, a sales team, its members and an account's manager
 `SALES_TEAM_MANAGE` or `SALES_CONFIGURE`; any other relationship needs both parties to be ones the user reads. A change is
-decided by the stored row, whose kind and parties stay. BOSS Commons' `check#StaffRelationship` asks the same `staff` rule. The
+decided by the stored row, whose kind and parties stay. Commons' Contacts (`add#ContactRelationship`,
+`store#ContactOrganization`) keep their own rules for the two contacts and ask Mantle's `staff` and `mayGive` for the kind
+(`check#StaffRelationship`), and the form offers only the kinds the user may give. The
 entity itself has no rule of its own: a service that writes `PartyRelationship` directly checks first, and its REST
 operations are `ADMIN`'s.
 
