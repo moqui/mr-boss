@@ -612,7 +612,9 @@ Requirements tab and WorkItemDetail (in every app that mounts it, though only Pr
 Mantle module (`WorkRequirements.js`) checks the caller by the requirement's subject on every verb, Maintenance's scope
 and planning permissions for equipment, the production and quality permissions and the user's organizations (with
 `Production.js runOf`) for a product, `get#ProjectAccess` and `get#TaskAccess` for a project, and refuses work of another
-organization or project (`WORK_OTHER_ORGANIZATION`) and a record out of reach as missing (`RECORD_UNAVAILABLE`). Only
+organization or project (`WORK_OTHER_ORGANIZATION`) and a record out of reach as missing (`RECORD_UNAVAILABLE`). A project's
+requirements are not read by its client's contacts, whom `BOSS_PROJECTS_INTERNAL` refuses the tab too, and a linked work
+item that `get#TaskAccess` does not show the reader is counted (`hiddenWorkCount`) with no name, id or state. Only
 `RqTpWork` requirements are read or written; a requirement id of another type is unavailable.
 
 ## Insights
