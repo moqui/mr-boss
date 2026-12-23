@@ -10,9 +10,9 @@
 // Run: ./moq accept mr-boss --spec VaultPersonal
 const RUN = String(Date.now())
 const USERS = [
-    ["ana", "vault.ana", "VaultAna1!!", "70319001"],
-    ["ben", "vault.ben", "VaultBen1!!", "70319002"],
-    ["cal", "vault.cal", "VaultCal1!!", "70319003"]
+    ["ana", "vault.ana", "Juno-ridge-85!", "70319001"],
+    ["ben", "vault.ben", "Koala-ridge-86!", "70319002"],
+    ["cal", "vault.cal", "Larch-ridge-87!", "70319003"]
 ]
 const LOGIN = {v: 1, type: "login", name: "Bank of Example", fields: {username: "ana-at-bank", password: "hunter2-very-secret"}}
 const u = {}

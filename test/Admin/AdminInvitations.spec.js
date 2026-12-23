@@ -137,7 +137,7 @@ feature("a GET of the invitation's account step makes no account; the form's pos
                 return (page("Users/Invitations", {revealInvitationId: id}).output.match(/\/i\/([A-Za-z0-9_-]{43})/) || [])[1]
             })
         const inviteToken = tokenOf()
-        const account = {username, userFullName: "Gia Get", newPassword: "Get-" + run + "-Passw0rd!", newPasswordVerify: "Get-" + run + "-Passw0rd!"}
+        const account = {username, userFullName: "Gia Get", newPassword: "Harbour-quartz-49!", newPasswordVerify: "Harbour-quartz-49!"}
         const accountOf = () => system(() => ec.entity.find("moqui.security.UserAccount").condition("username", username).one())
         logout()
         acceptPage(inviteToken, account, "createAccount")
