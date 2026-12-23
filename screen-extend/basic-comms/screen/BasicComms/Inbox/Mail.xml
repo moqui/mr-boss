@@ -19,8 +19,9 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/Mailboxes -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <transition-include name="pickerFolder" location="component://mr-boss/template/FilePickerTransitions.xml"/>
-    <!-- the users of the mailbox member drop-downs, by party: [{value, label}] -->
-    <transition name="searchUsers" method="get" read-only="true">
+    <!-- the users of the mailbox member drop-downs, by party: [{value, label}]; a POST, as basic-comms' Mail page sends it, which
+        the installed desktop and mobile apps carry a copy of -->
+    <transition name="searchUsers" method="post" read-only="true">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.shared.ChatterServices.search#Users').parameters({term: term || '', limit: 12}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? [] : Array.from(out.userList || []).map((user) => ({value: user.partyId, label: user.label})))
