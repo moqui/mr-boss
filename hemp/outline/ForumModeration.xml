@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <response>each is decided on its own, and the member is told</response>
             <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Moderation/Queue.xml#BulkDecide"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Moderation/Queue.xml#decideReviews:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Moderation/Queue.xml#decideReviews:post"/>
         </element>
         <element id="etqjs" kind="label" label="Post, Reports">
             <shows>the post as it was written, and what was reported about it</shows>
@@ -42,20 +42,20 @@ along with this software (see the LICENSE.md file). If not, see
             <response>for half an hour no other moderator can claim it</response>
             <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Moderation/Review.xml#ClaimReview"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Moderation/Review.xml#claimReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Moderation/Review.xml#claimReview:post"/>
         </element>
         <element id="e25bl" kind="form" label="Decision">
             <interaction>approved, rejected or dismissed, with a reason</interaction>
             <response>if another moderator changed it meanwhile, it is to be looked at again</response>
             <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Moderation/Review.xml#DecideReview"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Moderation/Review.xml#decideReview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Moderation/Review.xml#decideReview:post"/>
         </element>
         <element id="e027t" kind="table" label="Staff notes">
             <link type="designs" ref="mr-mantle:story/ModerateForum#ane7m"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Moderation/Review.xml#Notes"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Comms/Moderation/Review.xml#AddReviewNote"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Moderation/Review.xml#addReviewNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Comms/Moderation/Review.xml#addReviewNote:post"/>
         </element>
     </section>
 </screen-outline>

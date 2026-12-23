@@ -11,6 +11,8 @@ const cs = ec.resource.script("component://mr-boss/service/ironstone/customerser
 const config = ec.resource.script("component://mr-boss/service/ironstone/customerservice/Configuration.js")
 const mantleChannels = ec.resource.script("component://mr-mantle/service/mantle/request/Channels.js")
 const {find, one, rows, denied, ms} = lib
+// an employee's private contacts are for the person and HR (they are neither shown here nor find the person)
+const {shownContacts} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
 
 const ROUTE = "mantle.request.support.ServiceRoute"
 const L = text => ec.l10n.localize(text)
@@ -363,16 +365,18 @@ function callContext(p) {
     const last7 = digits.slice(-7)
     const written = [last7, ...["-", " ", "."].map(separator => last7.slice(0, 3) + separator + last7.slice(3))]
     const partyIds = new Set()
-    for (const row of find("mantle.party.contact.PartyContactMechTelecomNumber")
-        .condition(
-            factory.makeCondition(
-                written.map(form => factory.makeCondition("contactNumber", "like", "%" + form + "%")),
-                "or"
+    for (const row of shownContacts(
+        find("mantle.party.contact.PartyContactMechTelecomNumber")
+            .condition(
+                factory.makeCondition(
+                    written.map(form => factory.makeCondition("contactNumber", "like", "%" + form + "%")),
+                    "or"
+                )
             )
-        )
-        .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
-        .limit(60)
-        .list()) {
+            .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
+            .limit(60)
+            .list()
+    )) {
         const local = String(row.areaCode || "") + String(row.contactNumber || "")
         const countryCode = String(row.countryCode || "").replace(/\D/g, "")
         const e164 = countryCode ? "+" + countryCode + local.replace(/\D/g, "") : null

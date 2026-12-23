@@ -22,7 +22,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="scope"/>
 
     <!-- hemp: mr-boss:outline/ForumModeration#e8h4l -->
-    <transition name="decideReviews">
+    <transition name="decideReviews" method="post">
         <actions><script><![CDATA[
             const ids = String(selectedReviewIds || '').split(',').map((id) => id.trim()).filter((id) => id)
             if (!ids.length) { ec.message.addError(ec.l10n.localize('Select the items to decide')); return }

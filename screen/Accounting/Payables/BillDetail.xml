@@ -28,7 +28,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordId"/>
     <parameter name="invoiceId"/>
     <!-- hemp: mr-boss:outline/SupplierBill#e057a -->
-    <transition name="financeChangeStatus">
+    <transition name="financeChangeStatus" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.change#InvoiceState" in-map="context" out-map="financeResult"/>
         </actions>
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierBill#e057a -->
-    <transition name="financeSaveHeader">
+    <transition name="financeSaveHeader" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.store#InvoiceDraft" in-map="context" out-map="financeResult"/>
         </actions>
@@ -44,7 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierBill#etjqx -->
-    <transition name="requestApproval">
+    <transition name="requestApproval" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.request#PayableApproval" in-map="context"/>
             <message type="success">Bill ${invoiceId} sent for approval</message>
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierBill#eshok mr-boss:outline/SupplierBill#et8pj -->
-    <transition name="approveBill">
+    <transition name="approveBill" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.approve#Payable" in-map="context" out-map="approved"/>
             <set field="approvedText" from="approved.isSelfApproved == 'Y' ? 'approved (self-approved)' : 'approved'"/>
@@ -63,7 +63,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/SupplierBill#ey9ye -->
-    <transition name="holdBill">
+    <transition name="holdBill" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.hold#Invoice" in-map="context"/>
             <message type="success">Bill ${invoiceId} is on hold</message>

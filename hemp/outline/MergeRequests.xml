@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#aji6o"/>
             <link type="target" ref="outline/MergeRequestRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequests.xml#MergeRequestList"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequests.xml#mergeRequestDetail:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/MergeRequests.xml#mergeRequestDetail:get"/>
         </element>
         <element id="egpa6" kind="form" label="Compare">
             <shows>the commits and files in which they differ, and whether they can be merged</shows>
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#CompareRefs"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#CompareCommits"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#CompareFiles"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Compare.xml#pickRefs:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Compare.xml#pickRefs:get"/>
         </element>
         <element id="ed1mb" kind="form" label="New merge request">
             <interaction>title, description and who reviews it; a draft if it is not ready</interaction>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="framework:story/GitHosting#ah6ro"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/Compare.xml#NewMergeRequest"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Compare.xml#openMergeRequest:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Code/Compare.xml#openMergeRequest:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Code/MergeRequests.xml#NewMergeRequestPick"/>
         </element>
     </section>

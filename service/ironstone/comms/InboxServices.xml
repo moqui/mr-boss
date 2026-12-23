@@ -279,7 +279,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="match" noun="Addresses" allow-remote="false">
         <description>The parties the user may see with these email addresses (case does not matter): a current email of a
             directory party or of one of the user's personal contacts (another user's personal contacts never: IronStone R7),
-            or a user's address; only a party filter#VisibleParties answers (SEC-BOS-98), chosen among those. partyMap is the address in lower case to {partyId, name, isPrivate, isUser}.</description>
+            or a user's address (not an address an employee keeps private, Mantle's PersonPrivacy.js); only a party filter#VisibleParties answers (SEC-BOS-98), chosen among those. partyMap is the address in lower case to {partyId, name, isPrivate, isUser}.</description>
         <in-parameters><parameter name="addressList" type="List"/></in-parameters>
         <out-parameters><parameter name="partyMap" type="Map"/></out-parameters>
         <actions><script><![CDATA[
@@ -296,8 +296,10 @@ along with this software (see the LICENSE.md file). If not, see
             const addressOfMech = {}
             for (const mech of mechs) addressOfMech[mech.contactMechId] = String(mech.infoString).toLowerCase()
             const candidates = []
-            if (mechs.length) for (const row of ec.entity.find('mantle.party.contact.PartyContactMech').condition('contactMechId', 'in', Object.keys(addressOfMech))
-                    .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).selectField('partyId').selectField('contactMechId').disableAuthz().list())
+            // not by an address an employee keeps private (Mantle's PersonPrivacy.js); a user's account address below still finds them
+            if (mechs.length) for (const row of ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js').shownContacts(ec.entity.find('mantle.party.contact.PartyContactMech')
+                    .condition('contactMechId', 'in', Object.keys(addressOfMech)).condition(cf.makeConditionDate('fromDate', 'thruDate', null))
+                    .selectField('partyId').selectField('contactMechId').selectField('contactMechPurposeId').disableAuthz().list()))
                 candidates.push({partyId: row.partyId, address: addressOfMech[row.contactMechId], isUser: false})
             for (const account of ec.entity.find('moqui.security.UserAccount').condition(cf.makeCondition(addresses.map((address) =>
                     cf.makeCondition('emailAddress', 'equals', address, false, true)), 'or')).condition('partyId', 'not-equals', null)
@@ -1150,12 +1152,18 @@ along with this software (see the LICENSE.md file). If not, see
                 ec.message.pushErrors()
                 try {
                     const info = ec.service.sync().name('mantle.party.ContactServices.get#PartyContactInfo').parameter('partyId', party.partyId).requireNewTransaction(true).call() || {}
+                    // an employee's private contacts are left out (Mantle's PersonPrivacy.js)
+                    const {shownContacts} = ec.resource.script('component://mr-mantle/service/mantle/party/PersonPrivacy.js')
+                    const shown = (type) => shownContacts(ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', party.partyId)
+                            .condition('contactMechTypeEnumId', type).condition(cf.makeConditionDate('fromDate', 'thruDate', null))
+                            .selectField('partyId').selectField('contactMechId').selectField('contactMechPurposeId').selectField('infoString').disableAuthz().list())
+                    const phones = shown('CmtTelecomNumber').map((row) => row.contactMechId)
+                    if (info.telecomNumber && !phones.includes(info.telecomNumber.contactMechId)) info.telecomNumber = phones.length
+                            ? ec.entity.find('mantle.party.contact.TelecomNumber').condition('contactMechId', phones[0]).disableAuthz().one() : null
                     if (info.telecomNumber) card.phone = [info.telecomNumber.countryCode ? '+' + info.telecomNumber.countryCode : null, info.telecomNumber.areaCode,
                         info.telecomNumber.contactNumber].filter((part) => part).join(' ')
-                    if (info.emailAddress && !address) card.emailAddress = info.emailAddress
-                    const emails = Array.from(ec.entity.find('mantle.party.contact.PartyContactMechInfo').condition('partyId', party.partyId)
-                            .condition('contactMechTypeEnumId', 'CmtEmailAddress').condition(cf.makeConditionDate('fromDate', 'thruDate', null))
-                            .selectField('infoString').disableAuthz().list()).map((row) => row.infoString)
+                    const emails = shown('CmtEmailAddress').map((row) => row.infoString)
+                    if (!address) card.emailAddress = emails.includes(info.emailAddress) ? info.emailAddress : emails[0] || null
                     card.emailList = Array.from(new Set(emails))
                     const org = ec.entity.find('mantle.party.PartyRelationship').condition('fromPartyId', party.partyId)
                             .condition('relationshipTypeEnumId', 'in', ['PrtContact', 'PrtEmployee', 'PrtAgent']).condition(cf.makeConditionDate('fromDate', 'thruDate', null))

@@ -723,7 +723,7 @@ feature(
     "a Projects manager who is not payroll: joe's worker rate is left out of his row and the dialog, and saving one is refused",
     {
         when() {
-            const password = "moqui1!!"
+            const password = "Lantern-quartz-41!"
             sys(() => {
                 const partyId = call("mantle.party.PartyServices.create#Person", {firstName: "Tess", lastName: "Manager"}).partyId
                 const userId = call("mantle.party.PartyServices.create#PartyUserAccount", {

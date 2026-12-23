@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/CustomerInvoices#ejzti -->
-    <transition name="createReceivable">
+    <transition name="createReceivable" method="post">
         <actions>
             <service-call name="mantle.account.InvoiceServices.create#Receivable" in-map="context" out-map="created"/>
             <set field="recordId" from="created.invoiceId"/>
@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CustomerInvoices#e6852 -->
-    <transition name="reviewSelection" authz-action="view">
+    <transition name="reviewSelection" method="post" authz-action="view">
         <actions>
             <set field="invoiceIdList"
                     from="Array.isArray(invoiceIdList) ? invoiceIdList : String(invoiceIdList || '').split(',').filter(Boolean)"/>

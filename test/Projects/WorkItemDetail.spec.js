@@ -75,7 +75,7 @@ feature("an app shows its own items and the sections and actions it has; the scr
         const inApp = (appRoot, id) => { const page = pageOf(id, appRoot); return page.available ? "shown" : String(page.missing?.text ?? page.errors).replaceAll(id, "it") }
         const apps = ["CustomerService", "Manufacturing", "Maintenance", "People", "Sales", "Insights", "Admin"]
         const open = (path, parameters) => { const shown = render(path, { workEffortId: "IRON-3", ...parameters }); return [shown.status, shown.output, shown.errors].join(" ") }
-        const field = (root, path, parameters) => rootOf(root)(path + "/fieldValue", { workEffortId: "IRON-1", field: "due", ...parameters }, "get")
+        const field = (root, path, parameters) => rootOf(root)(path + "/fieldValue", { workEffortId: "IRON-1", field: "due", ...parameters })
         const peeked = pageOf("IRON-3", "Projects", { peek: true })
         const acme = as("sheldon.acme", () => sys(() => call("ironstone.projects.WorkItemServices.get#WorkItemPage", { workEffortId: "ACME-1", appRoot: "Projects" })))
         return {

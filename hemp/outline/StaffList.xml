@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                 knows it</response>
             <link type="designs" ref="tools:story/AdministerSignIn#a39uu"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#NewStaffAccount"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Users.xml#createStaffAccount:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Users.xml#createStaffAccount:post"/>
         </element>
         <element id="eed68" kind="form" label="New display account">
             <interaction>what the screen is called, the organization it shows and its access</interaction>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/AdministerSuite#axa4b"/>
             <link type="target" ref="outline/AdminDevices"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#NewDisplayAccount"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Users.xml#createDisplayAccount:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Users.xml#createDisplayAccount:post"/>
         </element>
         <element id="et5tj" kind="form" label="Disable users">
             <shows>before anything is done, which of them can be disabled, and why another cannot</shows>
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#BulkDisablePreview"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#BulkDisableList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Users.xml#BulkDisableConfirm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Users.xml#bulkDisable:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Users.xml#bulkDisable:post"/>
         </element>
         <element id="etbfl" kind="table" label="Sessions">
             <shows>where the staff is signed in</shows>
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="tools:story/AdministerSignIn#av4jy"/>
             <link type="target" ref="tools:outline/SessionsAndVisits"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Users/Sessions.xml#SessionFind"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Sessions.xml#revokeSessions:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/Sessions.xml#revokeSessions:post"/>
         </element>
     </section>
 </screen-outline>

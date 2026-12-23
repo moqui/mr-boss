@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new campaign: its CampaignDetail, else the list again -->
-    <transition name="createCampaign">
+    <transition name="createCampaign" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.create#Campaign" out-map="created"
                     in-map="{organizationPartyId:organizationPartyId, campaignName:campaignName, campaignSummary:(campaignSummary || null),
@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- CampaignHeader: the plan at the revision read -->
-    <transition name="storeCampaign">
+    <transition name="storeCampaign" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.store#Campaign"
                     in-map="{marketingCampaignId:marketingCampaignId, expectedRevision:expectedRevision, campaignName:campaignName,
@@ -49,7 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Budget: the target and expected spend, a material change -->
-    <transition name="storeBudget">
+    <transition name="storeBudget" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.store#CampaignBudget"
                     in-map="{marketingCampaignId:marketingCampaignId, expectedRevision:expectedRevision, budgetedCost:(budgetedCost || null),
@@ -60,7 +60,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- CampaignParties: add or end a manager, contributor or the organization's successor -->
-    <transition name="storeParty">
+    <transition name="storeParty" method="post">
         <actions>
             <script>if (action === 'end' &amp;&amp; !marketingCampaignPartyId) throw new Error('Reload the campaign role')</script>
             <service-call name="mantle.marketing.CampaignServices.store#CampaignParty"
@@ -72,7 +72,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- RelatedWork: link or end a link to a list or segment of the campaign's organization -->
-    <transition name="storeAssociation">
+    <transition name="storeAssociation" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.store#CampaignAssociation"
                     in-map="{marketingCampaignId:marketingCampaignId, action:(action || 'add'), associationKindEnumId:(associationKindEnumId || null),
@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- CostEntries: a manual cost, an Accounting line or a reversal -->
-    <transition name="storeCost">
+    <transition name="storeCost" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.store#CampaignCost"
                     in-map="{marketingCampaignId:marketingCampaignId, costSourceEnumId:(costSourceEnumId || null), invoiceId:(invoiceId || null),
@@ -96,7 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- approval: the author's request, an approver's decision at the revision reviewed -->
-    <transition name="requestApproval">
+    <transition name="requestApproval" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.request#MarketingApproval" out-map="asked"
                     in-map="{targetKind:'campaign', targetId:marketingCampaignId, targetRevision:(targetRevision || null), reason:(reason || null)}"/>
@@ -105,7 +105,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="decideApproval">
+    <transition name="decideApproval" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.decide#MarketingApproval" out-map="decided"
                     in-map="{targetKind:'campaign', targetId:marketingCampaignId, targetRevision:targetRevision, decision:decision,
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- the flow: start, complete or cancel at the revision read -->
-    <transition name="changeStatus">
+    <transition name="changeStatus" method="post">
         <actions>
             <if condition="action == 'start'">
                 <service-call name="mantle.marketing.CampaignServices.start#Campaign"
@@ -137,7 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- duplicate: the new planned campaign's detail -->
-    <transition name="duplicateCampaign">
+    <transition name="duplicateCampaign" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.duplicate#Campaign" out-map="copied"
                     in-map="{marketingCampaignId:marketingCampaignId, campaignName:(campaignName || null), fromDate:(fromDate || null),

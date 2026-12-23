@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ProductFacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Variants &amp; features" default-menu-index="2">
     <!-- hemp: mr-boss:outline/ProductFacts#e0tm1 -->
-    <transition name="newFeature">
+    <transition name="newFeature" method="post">
         <actions>
             <service-call name="ironstone.products.FeatureServices.store#Feature" in-map="{createOnly:true,productId:productId,productFeatureId:newProductFeatureId,description:newFeatureDescription,productFeatureTypeEnumId:productFeatureTypeEnumId,ownerPartyId:ownerPartyId,applTypeEnumId:newApplTypeEnumId}"/>
         </actions>
@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductFacts#e0tm1 -->
-    <transition name="storeRow">
+    <transition name="storeRow" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'feature'})"/>
         </actions>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductFacts#e0tm1 -->
-    <transition name="updateApplication">
+    <transition name="updateApplication" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{operation:'update',kind:'feature'})"/>
         </actions>

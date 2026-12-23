@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- P16 review: the exit interview, once (Mantle checks the task's people, the form and the values) -->
-    <transition name="submitExitInterview">
+    <transition name="submitExitInterview" method="post">
         <actions>
             <service-call name="mantle.humanres.PeopleServices.submit#ExitInterview"
                     in-map="{workEffortId:workEffortId, values:Object.assign({}, ec.web.parameters)}"/>

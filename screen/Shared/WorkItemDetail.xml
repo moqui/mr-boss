@@ -49,11 +49,11 @@ along with this software (see the LICENSE.md file). If not, see
         entryOfWorkItem = true
     ]]></script></always-actions>
 
-    <transition name="tasks"><default-response url="../List" parameter-map="taskListReturn.findMap"/></transition>
+    <transition name="tasks" method="get"><default-response url="../List" parameter-map="taskListReturn.findMap"/></transition>
 
     <!-- ========== the status and the fields ========== -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#ewexs -->
-    <transition name="changeStatus">
+    <transition name="changeStatus" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'edit'}"/>
             <service-call name="ironstone.commons.TaskServices.set#TaskStatus" out-map="answer" in-map="{workEffortId, toStatusId,
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         editor was opened with; when someone changed the field since then nothing is saved, and the message says who. What the page
         shows elsewhere too (the people, how much of the sub-items is done) is shown again -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 mr-boss:outline/WorkItemBreakdown#etcpn -->
-    <transition name="saveField">
+    <transition name="saveField" method="post">
         <parameter name="itemId"/>
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, itemId, part:itemId ? 'subItems' : 'edit'}"/>
@@ -84,7 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
-    <transition name="fieldValue" read-only="true">
+    <transition name="fieldValue" method="post">
         <parameter name="itemId"/>
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, itemId, part:itemId ? 'subItems' : 'edit'}"/>
@@ -95,7 +95,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
-    <transition name="assignToMe">
+    <transition name="assignToMe" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'edit'}"/>
             <service-call name="ironstone.projects.WorkItemServices.change#WorkItemPerson" out-map="answer" in-map="{workEffortId,
@@ -106,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
-    <transition name="addLabel">
+    <transition name="addLabel" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'edit'}"/>
             <service-call name="ironstone.projects.WorkItemServices.update#WorkItemField" out-map="answer" in-map="{workEffortId, field:'label', value:labelId, app:itemContext.app}"/>
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
-    <transition name="removeLabel">
+    <transition name="removeLabel" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'edit'}"/>
             <service-call name="ironstone.projects.WorkItemServices.update#WorkItemField" out-map="answer" in-map="{workEffortId, field:'unlabel', value:labelId, app:itemContext.app}"/>
@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="labelOptions" read-only="true">
+    <transition name="labelOptions" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.get#LabelOptions" out-map="found"/>
             <script>ec.web.sendJsonResponse((found.optionList || []).map(({key, text}) => ({value:key, label:text})))</script>
@@ -136,7 +136,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- ========== the people ========== -->
     <!-- someone in a role, by one who may change the item; a follower by anyone who may watch it -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#ewhop -->
-    <transition name="changePerson">
+    <transition name="changePerson" method="post">
         <actions>
             <set field="asFollower" from="roleTypeId == 'Follower' &amp;&amp; remove != 'Y'"/>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot,
@@ -154,7 +154,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the user follows the item, or (choose) says what of it to be told of: kinds -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#ewhop -->
-    <transition name="watch">
+    <transition name="watch" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'watch'}"/>
             <if condition="choose == 'Y' &amp;&amp; !kinds?.length">
@@ -168,7 +168,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the user stops following, or one who may change the item takes another follower (userId) off -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#ewhop -->
-    <transition name="unwatch">
+    <transition name="unwatch" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'watch'}"/>
             <service-call name="ironstone.shared.ChatterServices.unfollow#Record" out-map="answer" in-map="{recordEntityName:'mantle.work.effort.WorkEffort', recordId:workEffortId,
@@ -178,7 +178,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="assigneeSearch" read-only="true">
+    <transition name="assigneeSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
@@ -190,7 +190,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== sub-items, links and files ========== -->
     <!-- the items a search finds for a use (use: subItem, link or moveTime), of those the user sees -->
-    <transition name="itemSearch" read-only="true">
+    <transition name="itemSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.search#WorkItemOptions" in-map="{workEffortId, term, use:(use || 'link')}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
@@ -198,7 +198,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
-    <transition name="addSubItem">
+    <transition name="addSubItem" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'addSubItem'}"/>
             <if condition="itemContext.app == 'projects'"><then>
@@ -216,7 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- an item that is there already put under this one, or one of its sub-items taken out to the top level (remove Y) -->
     <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
-    <transition name="placeSubItem">
+    <transition name="placeSubItem" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'addSubItem',
                     itemId:(remove == 'Y' ? subItemId : null)}"/>
@@ -230,7 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the sub-item tree (view-tree): a level under a sub-item, as JSON, and a move within it, which posts the row (subItemId), its new
         parent (empty: the item shown) and its new previous sibling -->
     <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
-    <transition name="subItemLevel" read-only="true">
+    <transition name="subItemLevel" method="get" read-only="true">
         <actions><service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, itemId:(parentWorkEffortId || null), part:'subItems'}"/>
         <script><![CDATA[
             const level = ec.service.sync().name('mantle.work.ProjectServices.get#WorkItemTree').parameters({parentWorkEffortId: parentWorkEffortId || workEffortId}).call() || {}
@@ -255,7 +255,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemBreakdown#e4fvz -->
-    <transition name="addLink">
+    <transition name="addLink" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'link'}"/>
             <service-call name="ironstone.projects.WorkItemServices.add#WorkItemLink" out-map="answer" in-map="{workEffortId, kind, otherWorkEffortId, lagDays:(lagDays || null)}"/>
@@ -266,7 +266,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the lag of a dependency, edited in its place -->
     <!-- hemp: mr-boss:outline/WorkItemBreakdown#e4fvz -->
-    <transition name="saveLag">
+    <transition name="saveLag" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'link'}"/>
             <service-call name="ironstone.projects.WorkItemServices.add#WorkItemLink" out-map="answer" in-map="{workEffortId, kind, otherWorkEffortId, lagDays:(value || null)}"/>
@@ -276,7 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemBreakdown#e4fvz -->
-    <transition name="removeLink">
+    <transition name="removeLink" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'link'}"/>
             <service-call name="ironstone.projects.WorkItemServices.remove#WorkItemLink" out-map="answer" in-map="{workEffortId, fromWorkEffortId,
@@ -288,7 +288,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- the first file of an item with none; from then on the Files box has its own upload -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#ejg2f -->
-    <transition name="addFile">
+    <transition name="addFile" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'files'}"/>
             <service-call name="ironstone.shared.RecordFilesServices.upload#RecordFile" out-map="answer" in-map="{recordEntityName:'mantle.work.effort.WorkEffort',
@@ -304,7 +304,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== time ========== -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
-    <transition name="startTimer">
+    <transition name="startTimer" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'timer'}"/>
             <service-call name="ironstone.commons.TaskServices.clockIn#Task" out-map="answer" in-map="{workEffortId, app:itemContext.app}"/>
@@ -314,7 +314,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
-    <transition name="stopTimer">
+    <transition name="stopTimer" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'timer'}"/>
             <service-call name="ironstone.commons.TaskServices.clockOut#Task" out-map="answer" in-map="{workEffortId, app:itemContext.app}"/>
@@ -326,7 +326,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== the other actions ========== -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
-    <transition name="addToToday">
+    <transition name="addToToday" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'today'}"/>
             <service-call name="ironstone.commons.TaskServices.add#TaskToToday" out-map="answer" in-map="{workEffortId, app:itemContext.app}"/>
@@ -336,7 +336,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemRecord#echrq -->
-    <transition name="setRepeat">
+    <transition name="setRepeat" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'repeat'}"/>
             <service-call name="ironstone.projects.WorkItemServices.set#WorkItemRecurrence" out-map="answer" in-map="{workEffortId, frequency:(frequency || null),
@@ -348,7 +348,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
-    <transition name="moveToProject">
+    <transition name="moveToProject" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'move'}"/>
             <service-call name="ironstone.projects.WorkItemServices.bulk#WorkItems" out-map="moveOut" in-map="{action:'moveToProject', workEffortIds:[workEffortId], value:rootWorkEffortId}"/>
@@ -362,7 +362,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="projectOptions" read-only="true">
+    <transition name="projectOptions" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.get#ProjectOptions" in-map="{memberOnly:true}" out-map="found"/>
             <script>ec.web.sendJsonResponse((found.projectList || []).map(({key, text}) => ({value:key, label:text})))</script>
@@ -370,7 +370,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
-    <transition name="cloneTask">
+    <transition name="cloneTask" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'clone'}"/>
             <service-call name="ironstone.commons.TaskServices.clone#Task" out-map="cloneOut" in-map="{workEffortId, app:itemContext.app}"/>
@@ -381,7 +381,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
-    <transition name="convertToRequest">
+    <transition name="convertToRequest" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'request'}"/>
             <service-call name="ironstone.commons.TaskServices.convert#TaskToRequest" out-map="convertOut" in-map="{workEffortId, app:itemContext.app}"/>

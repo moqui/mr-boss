@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     salesSubscriptionFollowUp (Subscriptions' Follow up, a task on the customer). A screen includes each transition it uses by name. -->
 <!-- hemp: mr-boss:outline/RecurringOrders mr-boss:outline/SubscriptionList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="salesRecurrenceChoices" read-only="true">
+    <transition name="salesRecurrenceChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.sales.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:'Sales', choice:choice, term:(term || null), selected:(selected || null),
@@ -29,7 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="salesStoreRecurrence">
+    <transition name="salesStoreRecurrence" method="post">
         <actions>
             <service-call name="mantle.order.SalesRecurrenceServices.store#SalesRecurrence" out-map="stored"
                     in-map="{baseOrderId:(baseOrderId || null), orderId:(sourceOrderId || null), recurRevision:(recurRevision || null),
@@ -43,7 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="sourceOrderId" value=""/></default-response>
         <error-response url="."/>
     </transition>
-    <transition name="salesChangeRecurrence">
+    <transition name="salesChangeRecurrence" method="post">
         <actions>
             <service-call name="mantle.order.SalesRecurrenceServices.change#SalesRecurrence" out-map="changed"
                     in-map="{baseOrderId:baseOrderId, recurRevision:recurRevision, operation:operation, reason:(reason || null),
@@ -57,7 +57,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="salesSubscriptionFollowUp">
+    <transition name="salesSubscriptionFollowUp" method="post">
         <actions>
             <service-call name="mantle.order.SalesRecurrenceServices.add#SubscriptionFollowUp" out-map="followed"
                     in-map="{contractId:(contractId || null), subscriptionId:(subscriptionId || null), workEffortName:(workEffortName || null),

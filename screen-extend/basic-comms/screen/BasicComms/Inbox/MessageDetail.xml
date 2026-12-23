@@ -21,7 +21,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/MessageToWork -->
 <screen-extend xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- hemp: mr-boss:outline/MessageToWork#eicbo -->
-    <transition name="createCase">
+    <transition name="createCase" method="post">
         <actions>
             <service-call name="ironstone.customerservice.ChannelServices.create#CaseFromMessage" out-map="caseMade"
                     in-map="{appRoot:'CustomerService', kind:'email', emailMessageId:emailMessageId}"/>

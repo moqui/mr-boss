@@ -26,15 +26,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#ay6ip"/>
             <link type="designs" ref="story/WorkOnRecord#akod1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/LogNote.xml#LogNoteForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/LogNote.xml#logNote:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/LogNote.xml#logNote:post"/>
         </element>
         <element id="e0gut" kind="form" label="Send as message">
             <interaction>a colleague or a mailbox, a subject and the text</interaction>
             <response>it goes out in the user's own name, and is filed with the record if there is one</response>
             <link type="designs" ref="story/StartTheDay#ay6ip"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/SendMessage.xml#SendMessageForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/SendMessage.xml#sendMessage:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/SendMessage.xml#recipients:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/SendMessage.xml#sendMessage:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/SendMessage.xml#recipients:get"/>
         </element>
     </section>
 </screen-outline>

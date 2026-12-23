@@ -25,8 +25,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#AddRouteForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#EditRouteForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#EndRouteForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#saveRoute:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#endRoute:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#saveRoute:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#endRoute:post"/>
         </element>
         <element id="elue4" kind="table" label="Mail rules">
             <shows>the rules of mailboxes that file mail into a queue, to read here</shows>
@@ -39,8 +39,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>the new link is shown, and the earlier one no longer works</response>
             <link type="designs" ref="mr-mantle:story/SetUpService#agv0e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#IntakeTokens"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#issueToken:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#removeToken:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#issueToken:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#removeToken:post"/>
         </element>
         <element id="ezg8w" kind="table" label="Held for review">
             <shows>messages of people who are not known as customers, with why each was held</shows>
@@ -51,14 +51,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#HeldRequests"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#AcceptHeldForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#DismissHeldForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#reviewHeld:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#reviewHeld:post"/>
         </element>
         <element id="e13nx" kind="form" label="Test a message">
             <shows>what would become of the message; nothing is recorded or sent</shows>
             <interaction>a sender, a subject and a queue</interaction>
             <link type="designs" ref="mr-mantle:story/SetUpService#agv0e"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#RouteTest"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#testRoute:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/CustomerService/Settings/ChannelRouting.xml#testRoute:get"/>
         </element>
     </section>
 </screen-outline>

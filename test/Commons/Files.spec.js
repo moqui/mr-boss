@@ -374,7 +374,7 @@ feature("the drives: a new folder drive with members, its settings, a member add
         const back = render(commons, "Files/DriveSettings/archiveDrive", { driveId: drive.driveId, archived: "false" }, "post")
         const drivesPage = ec.screen.makeTest().rootScreen(commons).renderMode("qvt").withStaticData().render("Files/Drives", { lastStandalone: "-2" }, null)
         const settingsPage = ec.screen.makeTest().rootScreen(commons).renderMode("qvt").withStaticData().render("Files/DriveSettings", { driveId: drive.driveId, lastStandalone: "-2" }, null)
-        const exported = ec.screen.makeTest().rootScreen(commons).render("Files/DriveSettings/exportZip", { driveId: "BOSS_DEMO_TEAM" }, null)
+        const exported = ec.screen.makeTest().rootScreen(commons).render("Files/DriveSettings/exportZip", { driveId: "BOSS_DEMO_TEAM" }, "post")
         ec.message.clearErrors()
         return { created, drive, added, settings, archived, rail, back, drivesPage, settingsPage, exported }
     },
@@ -416,7 +416,7 @@ feature("a git drive's repository is exported by its manager, not by a member wh
         const joeZip = ec.screen
             .makeTest()
             .rootScreen(commons)
-            .render("Files/DriveSettings/exportZip", {driveId: "BOSS_DEMO_WEB"}, null)
+            .render("Files/DriveSettings/exportZip", {driveId: "BOSS_DEMO_WEB"}, "post")
         ec.message.clearErrors()
         login("john.doe")
         const john = exportGit()

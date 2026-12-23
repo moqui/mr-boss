@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="availableHours"/>
     <transition-include name="choices" location="component://mr-boss/template/PeopleParts.xml"/>
     <!-- hemp: mr-boss:outline/SkillsMatrix#e5ubb -->
-    <transition name="evaluateSkill">
+    <transition name="evaluateSkill" method="post">
         <actions>
             <service-call name="mantle.humanres.DevelopmentServices.store#Skill"
                     in-map="{partyId:(evaluatePartyId || null), skillTypeEnumId:(evaluateSkillTypeEnumId || null), skillLevel:(skillLevel || null),

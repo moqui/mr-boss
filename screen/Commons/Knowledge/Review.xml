@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="status"/>
 
     <!-- hemp: mr-boss:outline/KnowledgeReview#et8c1 -->
-    <transition name="decideReview">
+    <transition name="decideReview" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.decide#Review" in-map="{wikiPageReviewId:wikiPageReviewId, decision:decision,
                 decisionNote:decisionNote}" out-map="decideOut"/>
         <actions><if condition="!ec.message.hasError()">
@@ -34,13 +34,13 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="filter"/><parameter name="status"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeReview#ee0h1 -->
-    <transition name="cancelReview">
+    <transition name="cancelReview" method="post">
         <service-call name="ironstone.commons.KnowledgeServices.cancel#Review" in-map="{wikiPageReviewId:wikiPageReviewId}"/>
         <actions><if condition="!ec.message.hasError()"><message type="success">Review request cancelled</message></if></actions>
         <default-response url="."><parameter name="filter"/><parameter name="status"/></default-response>
     </transition>
     <!-- hemp: mr-boss:outline/KnowledgeReview#e8013 -->
-    <transition name="openPage"><default-response url=".."/></transition>
+    <transition name="openPage" method="get"><default-response url=".."/></transition>
 
     <actions>
         <set field="filter" from="['toDo', 'requested', 'all'].includes(filter) ? filter : 'toDo'"/>

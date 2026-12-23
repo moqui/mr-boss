@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="rows" read-only="true">
+    <transition name="rows" method="get" read-only="true">
         <actions>
             <service-call name="mantle.party.PartyServices.setup#UserOrganizationInfo" out-map="context"/>
             <entity-find entity-name="mantle.product.Product" list="products"><econdition field-name="productId" operator="like" value="ORG_FILTER_%"/><order-by field-name="productId"/></entity-find>

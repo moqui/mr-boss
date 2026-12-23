@@ -23,14 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/FacilitySetup mr-boss:outline/ReservationPolicies mr-boss:outline/StockPolicies -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="policyChoices" read-only="true">
+    <transition name="policyChoices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.warehouse.PolicyServices.get#PolicyChoices" in-map="context" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.options)</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <transition name="storeOperationPolicy">
+    <transition name="storeOperationPolicy" method="post">
         <actions>
             <if condition="facilityId">
                 <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="storeReservationPolicy">
+    <transition name="storeReservationPolicy" method="post">
         <actions>
             <if condition="facilityId">
                 <service-call name="ironstone.warehouse.AccessServices.check#Record"
@@ -71,7 +71,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
         <error-response url="."/>
     </transition>
-    <transition name="storeTrackingPolicy">
+    <transition name="storeTrackingPolicy" method="post">
         <actions>
             <if condition="facilityId">
                 <service-call name="ironstone.warehouse.AccessServices.check#Record"

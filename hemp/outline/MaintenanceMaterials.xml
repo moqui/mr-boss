@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#AddSuggestedForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#EditPartForm"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#RemovePartForm"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#storeMaterial:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/WorkOrders/WorkOrderDetail/Parts.xml#storeMaterial:post"/>
         </element>
         <element id="e08ot" kind="link" label="Issue and return">
             <response>for the assigned technician or a supervisor, if they may take stock</response>

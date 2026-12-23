@@ -117,7 +117,7 @@ feature("TaskDetail's status action completes a task along the flow; assignee an
         const approved = post("Tasks/TaskDetail/changeStatus", { workEffortId: task, toStatusId: "WeApproved" })
         const reopened = post("Tasks/TaskDetail/changeStatus", { workEffortId: task, toStatusId: "WeInProgress" })
         const saveField = (parameters) => post("Tasks/TaskDetail/saveField", { workEffortId: task, ...parameters })
-        const fieldValue = (field) => post("Tasks/TaskDetail/fieldValue", { workEffortId: task, field }, "get").json
+        const fieldValue = (field) => post("Tasks/TaskDetail/fieldValue", { workEffortId: task, field }).json
         const due = saveField({ field: "due", value: tomorrowText, currentValue: fieldValue("due").value })
         const staleDue = saveField({ field: "due", value: dayText(5), currentValue: inThreeText })
         const sub = post("Tasks/TaskDetail/addSubItem", { workEffortId: task, workEffortName: "BOSS_TEST Detail sub-task", dueDate: inThreeText })

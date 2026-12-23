@@ -33,14 +33,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/BillCustomers#abci4"/>
             <link type="designs" ref="mr-mantle:story/BillCustomers#ayvvr"/>
             <link type="designs" ref="mr-mantle:story/CollectPayments#agc4f"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeChangeStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeChangeStatus:post"/>
         </element>
         <element id="ealms" kind="form" label="Finalize and send, Send">
             <interaction>the recipients, a message and which of its files go with it</interaction>
             <link type="designs" ref="mr-mantle:story/BillCustomers#a3omt"/>
             <link type="designs" ref="mr-mantle:story/BillCustomers#abci4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#FinanceSendInvoice"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeSendInvoice:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeSendInvoice:post"/>
         </element>
         <element id="er4sk" kind="form" label="Edit invoice">
             <interaction>dates, terms, reference and texts of a draft; or a draft with a total below zero turned
@@ -49,8 +49,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#FinanceInvoiceHeader"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#FinanceReverseDraft"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeSaveHeader:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeReverseInvoice:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeSaveHeader:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeReverseInvoice:post"/>
         </element>
         <element id="e972g" kind="form" label="Create credit memo">
             <interaction>the amount and the reason</interaction>
@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
                 together are never more than its total</response>
             <link type="designs" ref="mr-mantle:story/BillCustomers#aff4z"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#FinanceCreditMemo"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeCreditInvoice:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeCreditInvoice:post"/>
         </element>
         <element id="e6hs5" kind="form" label="Resume changes, Cancel invoice">
             <interaction>a reason given</interaction>
@@ -66,7 +66,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/BillCustomers#ao3y7"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#InvoiceStateResume"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#InvoiceStateCancel"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeChangeStatus:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Accounting/Receivables/InvoiceDetail.xml#financeChangeStatus:post"/>
         </element>
     </section>
     <section id="s40uj" title="Facts">

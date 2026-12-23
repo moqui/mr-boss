@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="recordId"/>
     <parameter name="paymentId"/>
     <!-- hemp: mr-boss:outline/PaymentRecord#e1zzd -->
-    <transition name="previewPaymentUnapply">
+    <transition name="previewPaymentUnapply" method="post">
         <actions>
             <service-call name="ironstone.accounting.PaymentScreenServices.preview#PaymentUnapply" in-map="context"
                     out-map="unapplyPreview"/>
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- Big-Reviews1 6.5 (Joins C1-2): a receipt applied to the customer's oldest open invoices, reviewed first on the
         receivables' SettlementReview, where Confirm settlement applies it (apply#Settlement) -->
     <!-- hemp: mr-boss:outline/PaymentRecord#e1zzd -->
-    <transition name="previewAutoApply">
+    <transition name="previewAutoApply" method="post">
         <actions>
             <service-call name="ironstone.accounting.PaymentScreenServices.preview#PaymentAutoApply"
                     in-map="{organizationPartyId:organizationPartyId, paymentId:paymentId}" out-map="autoApplyPreview"/>

@@ -907,7 +907,9 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!moveTimeTo && ec.entity.find('mantle.work.time.TimeEntry').condition('workEffortId', workEffortId).count()) return refuse(ec.l10n.localize('time logged'))
                 if (moveTimeTo && !deletion.moveAll(access.workEffort, moveTimeTo, app)) return
                 if (!deletion.unlink(workEffortId)) return
-                ec.service.sync().name('mantle.work.WorkEffortServices.delete#WorkEffort').parameters({workEffortId: workEffortId, deleteWorkEffortParties: true}).call()
+                // the owner's own rule decided above; Mantle's for a person's call is the projects rule (WorkAccess.js requireChange)
+                ec.service.sync().name('mantle.work.WorkEffortServices.delete#WorkEffort').parameters({workEffortId: workEffortId, deleteWorkEffortParties: true})
+                        .disableAuthz().call()
                 if (ec.message.hasError()) return
                 message = ec.resource.expand('Deleted: ${name}', '', {name: access.workEffort.workEffortName || workEffortId})
             ]]></script>

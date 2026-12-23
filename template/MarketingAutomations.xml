@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <!-- a new draft automation: its AutomationDetail, else the screen again -->
-    <transition name="createAutomation">
+    <transition name="createAutomation" method="post">
         <actions>
             <service-call name="mantle.marketing.AutomationServices.create#Automation" out-map="created"
                     in-map="{marketingCampaignId:marketingCampaignId, automationName:automationName, description:(description || null),
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- EnrollmentRule: the trigger, topic, sender, goal, re-entry and zone at the revision read; a field the form leaves out is kept, an
         emptied one cleared -->
-    <transition name="storeEnrollmentRule">
+    <transition name="storeEnrollmentRule" method="post">
         <actions>
             <service-call name="mantle.marketing.AutomationServices.store#EnrollmentRule" out-map="stored"
                     in-map="{marketingAutomationId:marketingAutomationId, expectedRevision:expectedRevision, automationName:automationName,
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Steps: add a step, or move or remove one (by its position), then the whole set stored at the revision read -->
-    <transition name="changeSteps">
+    <transition name="changeSteps" method="post">
         <actions>
             <service-call name="mantle.marketing.AutomationServices.get#Automation" out-map="current" in-map="{marketingAutomationId:marketingAutomationId}"/>
             <script><![CDATA[
@@ -87,9 +87,9 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- Simulation: the sample person and start time, read by the screen (a link) -->
-    <transition name="simulateAutomation"><default-response url="."/></transition>
+    <transition name="simulateAutomation" method="get"><default-response url="."/></transition>
     <!-- AutomationControl: ask for approval, decide, activate or resume, pause, end -->
-    <transition name="requestAutomationApproval">
+    <transition name="requestAutomationApproval" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.request#MarketingApproval" out-map="asked"
                     in-map="{targetKind:'automation', targetId:marketingAutomationId, targetRevision:(targetRevision || null), reason:(reason || null)}"/>
@@ -98,7 +98,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="decideAutomationApproval">
+    <transition name="decideAutomationApproval" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.decide#MarketingApproval" out-map="decided"
                     in-map="{targetKind:'automation', targetId:marketingAutomationId, targetRevision:targetRevision, decision:decision, reason:(reason || null)}"/>
@@ -107,7 +107,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="activateAutomation">
+    <transition name="activateAutomation" method="post">
         <actions>
             <service-call name="mantle.marketing.AutomationServices.activate#Automation" out-map="activated"
                     in-map="{marketingAutomationId:marketingAutomationId, expectedRevision:expectedRevision, reason:(reason || null)}"/>
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="pauseAutomation">
+    <transition name="pauseAutomation" method="post">
         <actions>
             <service-call name="mantle.marketing.AutomationServices.pause#Automation" out-map="paused"
                     in-map="{marketingAutomationId:marketingAutomationId, reason:(reason || null)}"/>
@@ -125,7 +125,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <transition name="endAutomation">
+    <transition name="endAutomation" method="post">
         <actions>
             <service-call name="mantle.marketing.AutomationServices.end#Automation" out-map="ended"
                     in-map="{marketingAutomationId:marketingAutomationId, reason:(reason || null)}"/>
@@ -135,7 +135,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- staff enrollment with evidence, once per operation key -->
-    <transition name="enrollParty">
+    <transition name="enrollParty" method="post">
         <actions>
             <service-call name="mantle.marketing.AutomationServices.enroll#Party" out-map="enrolled"
                     in-map="{marketingAutomationId:marketingAutomationId, partyId:partyId, evidenceText:(evidenceText || null), operationKey:operationKey}"/>
@@ -145,7 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- StopEnrollment -->
-    <transition name="stopEnrollment">
+    <transition name="stopEnrollment" method="post">
         <actions>
             <service-call name="mantle.marketing.AutomationServices.stop#Enrollment"
                     in-map="{automationEnrollmentId:automationEnrollmentId, expectedRevision:(expectedRevision || null), reason:(reason || null)}"/>

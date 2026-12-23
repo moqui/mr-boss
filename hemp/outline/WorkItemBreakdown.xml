@@ -27,35 +27,35 @@ along with this software (see the LICENSE.md file). If not, see
                 assignee and day changed in its place</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
             <link type="designs" ref="mr-mantle:story/PlanWork#a54in"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#saveField:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addSubItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#placeSubItem:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#subItemLevel:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#saveField:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addSubItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#placeSubItem:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#subItemLevel:get"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#moveSubItem:post"/>
         </element>
         <element id="e4fvz" kind="form" label="Links">
             <interaction>another item found by its key or name that this one waits for, holds up, repeats or has to do with,
                 and by how many days</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addLink:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#saveLag:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#removeLink:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#addLink:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#saveLag:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail.xml#removeLink:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemLinkList"/>
         </element>
         <element id="e9f3t" kind="form" label="Create branch, New merge request">
             <shows>the branches made for it: how far each is from the main one, and its merge request and checks</shows>
             <interaction>a branch created with a name by the project's pattern</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail/Branch.xml#createBranch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail/Branch.xml#createBranch:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail/Branch.xml#WorkItemCreateBranch"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail/Development.xml#unlinkBranch:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail/Development.xml#unlinkBranch:post"/>
         </element>
         <element id="ej5j8" kind="table" label="Merge requests, Commits, Tags">
             <shows>merge requests and commits that name the work item, and the versions they went into</shows>
             <interaction>one that does not belong here unlinked</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#argx6"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#adjvp"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail/Development.xml#unlinkCommit:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/WorkItemDetail/Development.xml#unlinkCommit:post"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail/Development.xml#WorkItemCommitList"/>
         </element>
     </section>

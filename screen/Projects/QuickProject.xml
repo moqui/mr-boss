@@ -23,7 +23,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="New project" default-menu-include="false" server-static="qvt">
 
     <!-- hemp: mr-boss:outline/ProjectsQuickCreate#ez3j9 -->
-    <transition name="createProject">
+    <transition name="createProject" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.create#QuickProject').parameters({workEffortId: workEffortId || '',
                 workEffortName: workEffortName || '', clientPartyId: clientPartyId || null, templateWorkEffortId: templateWorkEffortId || null}).call()
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectsQuickCreate#ez3j9 -->
-    <transition name="searchClients" read-only="true">
+    <transition name="searchClients" method="get" read-only="true">
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
                 <econdition field-name="partyTypeEnumId" value="PtyOrganization"/>

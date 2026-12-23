@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Team" default-menu-index="10" menu-image="sym_o_groups" menu-image-type="icon">
 
     <!-- hemp: mr-boss:outline/ProjectTeam#evpub -->
-    <transition name="addMember">
+    <transition name="addMember" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.add#ProjectMember" out-map="addOut" in-map="{workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(addOut.message, 'success')</script></if>
@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectTeam#evpub -->
-    <transition name="endMember">
+    <transition name="endMember" method="post">
         <actions>
             <service-call name="ironstone.projects.ProjectServices.end#ProjectMember" out-map="endOut" in-map="{workEffortPartyId:workEffortPartyId, workEffortId:workEffortId, partyId:partyId, roleTypeId:roleTypeId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(endOut.message, 'success')</script></if>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectTeam#em0tb -->
-    <transition name="requestAllocation">
+    <transition name="requestAllocation" method="post">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.save#Allocation" out-map="allocOut" in-map="{workEffortId:workEffortId, partyId:(allocPartyId || null),
                     roleTypeId:(allocRoleTypeId || null), skillTypeEnumId:(allocSkillTypeEnumId || null), fromDate:allocFromDate, thruDate:allocThruDate, amount:amount,
@@ -53,7 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectTeam#em0tb -->
-    <transition name="decideAllocation">
+    <transition name="decideAllocation" method="post">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.decide#Allocation" out-map="decideOut" in-map="{workEffortAllocationId:workEffortAllocationId, action:action}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(decideOut.message, 'success')</script></if>
@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectTeam#em0tb -->
-    <transition name="allocationPeople" read-only="true">
+    <transition name="allocationPeople" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.search#AllocationPeople" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
@@ -70,7 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/ProjectTeam#evpub -->
-    <transition name="peopleSearch" read-only="true">
+    <transition name="peopleSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
@@ -79,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- organizations (a team, a client) or people (a client contact), not another user's personal contacts -->
     <!-- hemp: mr-boss:outline/ProjectTeam#evmqd -->
-    <transition name="partySearch" read-only="true">
+    <transition name="partySearch" method="get" read-only="true">
         <actions>
             <entity-find entity-name="mantle.party.PartyDetail" list="partyList" limit="20">
                 <econdition field-name="partyTypeEnumId" from="kind == 'person' ? 'PtyPerson' : 'PtyOrganization'"/>

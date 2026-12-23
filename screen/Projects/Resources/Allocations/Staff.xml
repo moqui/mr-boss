@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortAllocationId" required="true"/>
 
     <!-- hemp: mr-boss:outline/TeamPlanner#e1a2f -->
-    <transition name="staff">
+    <transition name="staff" method="post">
         <actions>
             <service-call name="ironstone.projects.ResourceServices.decide#Allocation" out-map="staffOut" in-map="{workEffortAllocationId:workEffortAllocationId, action:'staff',
                     partyId:staffPartyId}"/>

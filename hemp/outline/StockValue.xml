@@ -46,7 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#ValuationAdjustment"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#RevaluationRows"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#RevaluationFindings"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryValuation.xml#preview:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryValuation.xml#preview:post"/>
         </element>
         <element id="ef2jl" kind="form" label="Post reviewed revaluation">
             <response>the change of value is posted to the ledger; if anything changed since the preview, it must be
@@ -54,7 +54,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/AccountForAssets#a9zp8"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#PostRevaluation"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/InventoryValuation.xml#RevaluationLedgerEntries"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryValuation.xml#post:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/InventoryValuation.xml#post:post"/>
         </element>
     </section>
 </screen-outline>

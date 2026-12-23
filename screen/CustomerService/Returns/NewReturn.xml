@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="customerSearch" location="component://mr-boss/template/CustomerServiceParts.xml"/>
     <!-- ReturnSource: the screen again with the customer and the sale -->
     <!-- hemp: mr-boss:outline/ServiceReturns#elta8 -->
-    <transition name="identify">
+    <transition name="identify" method="get">
         <default-response url=".">
             <parameter name="customerPartyId"/>
             <parameter name="orderId"/>
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <!-- ReturnableLines: the quantities asked for, kept as linesText for the preview -->
     <!-- hemp: mr-boss:outline/ServiceReturns#eagqa -->
-    <transition name="previewLines">
+    <transition name="previewLines" method="post">
         <actions>
             <script><![CDATA[
                 const params = ec.web.parameters
@@ -64,7 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
         </default-response>
     </transition>
     <!-- hemp: mr-boss:outline/ServiceReturns#e8i2p -->
-    <transition name="submitReturn">
+    <transition name="submitReturn" method="post">
         <actions>
             <service-call name="ironstone.customerservice.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId}"/>

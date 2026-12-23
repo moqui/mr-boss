@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     and name the choice, the search term and the selected value. search#CatalogChoices applies the catalog owner scope. -->
 <!-- hemp: mr-boss:outline/ProductRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.products.CatalogServices.search#CatalogChoices" in-map="{choice:choice || 'products', term:term, selected:selected}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.rows)</script>

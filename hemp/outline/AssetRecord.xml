@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>only its name and comments</interaction>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Inventory/AssetDetail.xml#EditAsset"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/AssetDetail.xml#storeMetadata:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Inventory/AssetDetail.xml#storeMetadata:post"/>
         </element>
         <element id="ercg0" kind="table" label="Ledger">
             <shows>each change of the quantity with its source, document and reason, and the correction that

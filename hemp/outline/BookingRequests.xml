@@ -34,14 +34,14 @@ along with this software (see the LICENSE.md file). If not, see
                 told</response>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#BookingDecision"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#decideBooking:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#decideBooking:post"/>
         </element>
         <element id="ez2d9" kind="form" label="Decide several">
             <interaction>several marked and decided alike</interaction>
             <response>each by itself; one that could not be decided is named</response>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#BulkBookingDecision"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#decideBookings:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Maintenance/Scheduling/BookingRequests.xml#decideBookings:post"/>
         </element>
         <element id="ee4at" kind="link" label="Resource calendar">
             <link type="designs" ref="mr-mantle:story/PlanWork#a5r0j"/>

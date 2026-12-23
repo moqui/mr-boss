@@ -20,27 +20,27 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>light or dark, the menu, how close the lines are, and the app to start in</interaction>
             <link type="designs" ref="story/KeepOwnOffice#aihw5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Preferences.xml#Appearance"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#saveAppearance:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#saveAppearance:post"/>
         </element>
         <element id="eezo8" kind="form" label="Calendar">
             <interaction>the view it opens in, working days and hours, how long a new event is, its reminder and its
                 calendar, and a second time zone</interaction>
             <link type="designs" ref="story/KeepOwnOffice#aihw5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Preferences.xml#CalendarDefaults"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#saveCalendarDefaults:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#saveCalendarDefaults:post"/>
         </element>
         <element id="eqgk5" kind="form" label="Mail">
             <interaction>where a message opens, when it counts as read, how long sending can be undone, whether
                 pictures are fetched, and the account to write from</interaction>
             <link type="designs" ref="story/KeepOwnOffice#aihw5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Preferences.xml#MailDefaults"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#saveMailDefaults:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#saveMailDefaults:post"/>
         </element>
         <element id="eaide" kind="table" label="Keyboard shortcuts">
             <link type="designs" ref="story/KeepOwnOffice#aihw5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Commons/Settings/Preferences.xml#Keymap"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#setKey:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#resetKey:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#setKey:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Commons/Settings/Preferences.xml#resetKey:post"/>
         </element>
     </section>
 </screen-outline>

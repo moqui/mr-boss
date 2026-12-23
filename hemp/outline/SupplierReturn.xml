@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a8l29"/>
             <link type="designs" ref="mr-mantle:story/ReturnToSupplier#a3c16"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Returns/SupplierReturns.xml#NewSupplierReturn"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Returns/SupplierReturns.xml#newSupplierReturn:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Purchasing/Returns/SupplierReturns.xml#newSupplierReturn:post"/>
         </element>
     </section>
     <section id="s6269" title="Return">

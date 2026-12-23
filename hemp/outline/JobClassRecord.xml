@@ -28,15 +28,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClasses.xml#FindJobClasses"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClasses.xml#JobClassList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClasses.xml#NewJobClass"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClasses.xml#storeJobClass:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClasses.xml#storeJobClass:post"/>
         </element>
         <element id="evrdx" kind="form" label="Job profile">
             <interaction>title, description and the kinds of work</interaction>
             <response>one that is ended keeps its positions and takes no new one</response>
             <link type="designs" ref="mr-mantle:story/HirePeople#a4vf9"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#EditJobClass"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#storeJobClass:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#endJobClass:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#storeJobClass:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#endJobClass:post"/>
         </element>
         <element id="ebfta" kind="table" label="Requirements">
             <interaction>a skill with the least level, whether it is required or desired, and the certificate that
@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#Requirements"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#AddSkill"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#ChangeRequirement"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#storeRequirement:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/JobClassDetail.xml#storeRequirement:post"/>
         </element>
         <element id="eun1c" kind="link" label="Skills matrix">
             <link type="designs" ref="story/WorkOnRecord#agb5p"/>
@@ -68,7 +68,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/SetUpApp#a00e1"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#NewPayGrade"/>
             <link type="implements" artifact="form:component://mr-boss/screen/People/Staffing/PayGrades.xml#NewBand"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PayGrades.xml#storePayGrade:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/People/Staffing/PayGrades.xml#storePayGrade:post"/>
         </element>
     </section>
 </screen-outline>

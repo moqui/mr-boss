@@ -67,6 +67,49 @@ feature("Close year is refused to a user without period close authority and take
     }
 })
 
+// A close runs in the background (docs/security/Controls.md, Heavy work): both transitions ask for it (start#PeriodClose), and the page
+// says that it runs, then how it ended. The run itself, its end and its notification are mr-mantle's AccountingPeriodClose.
+feature("a close that runs is followed on the period's page, which offers no second one, and one that failed says why", {
+    when() {
+        const organizationPartyId = helper().ids.organizationPartyId
+        const RUN = "mantle.ledger.transaction.AccountingCloseRun"
+        const accountingCloseRunId = "BOSS_SPEC_CLOSE_RUN"
+        const run = fields =>
+            ec.entity.makeValue(RUN).setAll({accountingCloseRunId, organizationPartyId, ...period, closedDate: ec.user.nowTimestamp, ...fields})
+        const page = () => helper().asUser("finance.approve", () => helper().page("PeriodClose/PeriodCloseDetail", period))
+        const post = transition =>
+            helper().asUser("finance.approve", () => {
+                const result = ec.screen
+                    .makeTest()
+                    .rootScreen("component://mr-boss/screen/Accounting.xml")
+                    .render("PeriodClose/PeriodCloseDetail/" + transition, {organizationPartyId, ...period, changeReason: "Month end"}, "post")
+                const errors = Array.from(result.errorMessages || []).join(" | ")
+                ec.message.clearErrors()
+                return errors
+            })
+        const disabled = ec.artifactExecution.disableAuthz()
+        try {
+            const blocked = post("closePeriod")
+            run({statusId: "CrnRequested"}).create()
+            const running = {page: page(), again: post("closePeriod")}
+            run({statusId: "CrnFailed", failureMessage: "Spec closing entry did not post"}).update()
+            return {blocked, running, failed: page()}
+        } finally {
+            ec.entity.find(RUN).condition({accountingCloseRunId}).deleteAll()
+            if (!disabled) ec.artifactExecution.enableAuthz()
+        }
+    },
+    then({blocked, running, failed}) {
+        blocked.includes("CLOSE_BLOCKED")
+        running.page.errors.length == 0
+        running.page.output.includes("/PeriodClose/CloseProgress") && running.page.output.includes("topic=PeriodClose")
+        running.page.output.includes("The close goes on if you leave this page")
+        running.again.includes("CLOSE_RUNNING")
+        failed.output.includes("did not close this period: Spec closing entry did not post")
+        failed.output.includes("Not closed") && !failed.output.includes("CloseProgress")
+    }
+})
+
 feature("a period run starts from its dialog's service and shows its results; the list shows it", {
     when() {
         return helper().asUser(

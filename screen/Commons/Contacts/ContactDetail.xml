@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the Consent tab's changes (template/ConsentRecord.xml) -->
     <transition-include name="consentRecord" location="component://mr-boss/template/ConsentRecord.xml"/>
     <transition-include name="consentListSet" location="component://mr-boss/template/ConsentRecord.xml"/>
-    <transition name="contacts"><default-response url="//Commons/Contacts"/></transition>
+    <transition name="contacts" method="get"><default-response url="//Commons/Contacts"/></transition>
 
     <actions>
         <set field="recordPartyId" from="partyId"/>

@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- NewProject step 3, ProjectModulesStep (design-projects.md §4 NewProject): the modules (the project's later tabs), the estimate
     unit and the work item flow; a repository: none, a new one on disk or in the database (mantle.work.GitServices
-    create#ProjectRepository, its id the key in lower case unless given) or one linked that the user may view
-    (add#ProjectRepository; a mirror of a URL is an administrator's, in the tools); documentation: none, or a wiki space on
+    create#ProjectRepository, its id the key in lower case unless given) or one linked, chosen from those the user may view and
+    linked by its maintainers alone (add#ProjectRepository; a mirror of a URL is an administrator's, in the tools); documentation: none, or a wiki space on
     database files, or in the repository made or linked here at docs/ (impl-projects.md P4b). Next saves them
     (ironstone.projects.ProjectServices.save#ProjectModules); without git hosting in the build no repository can be made or linked. -->
 <!-- hemp: mr-boss:outline/NewProject -->
@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId"/>
 
     <!-- hemp: mr-boss:outline/NewProject#ekeus -->
-    <transition name="saveModules">
+    <transition name="saveModules" method="post">
         <actions>
             <!-- a project past planning (a bookmarked step) is changed on its page, not by the wizard (PR-UI-038) -->
             <if condition="startedProject"><return error="true" message="PROJECT_NOT_PLANNING: ${startedProject.workEffortName || workEffortId} is ${startedProject.statusText}; the new-project steps are for a project in planning, change it from its page"/></if>

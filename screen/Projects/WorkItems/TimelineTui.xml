@@ -28,10 +28,10 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="rootWorkEffortId"/>
     <parameter name="mode"/>
 
-    <transition name="workItemDetail"><default-response url="../WorkItemDetail"/></transition>
+    <transition name="workItemDetail" method="get"><default-response url="../WorkItemDetail"/></transition>
     <!-- Move dates, Add dependency and Remove dependency (as Timeline.xml's moveItem, saveDependency and removeDependency) -->
     <!-- hemp: mr-boss:outline/Timeline#e25ey -->
-    <transition name="moveItem">
+    <transition name="moveItem" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.move#TimelineItem').parameters({workEffortId: itemWorkEffortId || '',
                 startDay: shiftDays ? null : (startDay ?? null), dueDay: shiftDays ? null : (dueDay ?? null), shiftDays: shiftDays ? Number(shiftDays) : null,
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="../Timeline"><parameter name="rootWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/Timeline#el2nz -->
-    <transition name="saveDependency">
+    <transition name="saveDependency" method="post">
         <actions><script><![CDATA[
             const out = ec.service.sync().name('ironstone.projects.PlanningServices.save#TimelineDependency').parameters({workEffortId: dependentId || '',
                 toWorkEffortId: predecessorId || '', lagDays: lagDays || null}).call() || {}
@@ -52,7 +52,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="../Timeline"><parameter name="rootWorkEffortId"/></error-response>
     </transition>
     <!-- hemp: mr-boss:outline/Timeline#el2nz -->
-    <transition name="removeDependency">
+    <transition name="removeDependency" method="post">
         <actions><script><![CDATA[
             // the key is dependent and predecessor joined by a bar (indexOf: the screen lint reads a split's argument as a regex, F49)
             const key = String(dependencyKey || ''), bar = key.indexOf('|')

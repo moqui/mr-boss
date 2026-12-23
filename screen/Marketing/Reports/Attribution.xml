@@ -31,7 +31,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="includeChildren"/>
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <!-- hemp: mr-boss:outline/OrderAttribution#es6xa -->
-    <transition name="correctAttribution">
+    <transition name="correctAttribution" method="post">
         <service-call name="mantle.marketing.TrackingServices.correct#OrderAttribution"
                 in-map="{orderId:orderId, expectedOutcomeLinkId:expectedOutcomeLinkId, marketingCampaignId:(correctCampaignId || null), reason:reason}"/>
         <default-response url="."/>

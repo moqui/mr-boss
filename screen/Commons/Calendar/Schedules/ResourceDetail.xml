@@ -25,9 +25,9 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="resourceType" required="true"/>
     <parameter name="resourceId" required="true"/>
 
-    <transition name="schedules"><default-response url=".."/></transition>
+    <transition name="schedules" method="get"><default-response url=".."/></transition>
     <!-- hemp: mr-boss:outline/RoomsAndEquipment#ehsb9 -->
-    <transition name="book">
+    <transition name="book" method="post">
         <actions>
             <service-call name="ironstone.commons.ScheduleServices.book#ResourceSlot" out-map="bookOut" in-map="{resourceType:resourceType, resourceId:resourceId,
                     start:(date ? String(date).substring(0, 10) + ' ' + (from || '09:00') : ''), end:(date ? String(date).substring(0, 10) + ' ' + (to || '10:00') : ''),
@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RoomsAndEquipment#emdju -->
-    <transition name="cancelBooking">
+    <transition name="cancelBooking" method="post">
         <actions>
             <service-call name="ironstone.commons.ScheduleServices.cancel#MyBooking" out-map="cancelOut" in-map="{workEffortId:workEffortId, resourceType:resourceType, resourceId:resourceId, workEffortAssetAssignId:workEffortAssetAssignId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(cancelOut.message, 'success')</script></if>

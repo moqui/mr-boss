@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- hemp: mr-boss:outline/ProductFacts -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd" default-menu-title="Identifiers" default-menu-index="4">
     <!-- hemp: mr-boss:outline/ProductFacts#emabk -->
-    <transition name="storeRow">
+    <transition name="storeRow" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'identifier'})"/>
         </actions>
@@ -25,7 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductFacts#emabk -->
-    <transition name="storeOther">
+    <transition name="storeOther" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.store#CatalogRow" in-map="Object.assign({},context,{kind:'otherIdentifier'})"/>
         </actions>
@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/ProductFacts#emzc5 -->
-    <transition name="assignGenerated">
+    <transition name="assignGenerated" method="post">
         <actions>
             <service-call name="ironstone.products.CatalogServices.get#SharedContext" in-map="{appRoot:appRoot}" out-map="identifierAppAccess"/>
             <script>if(!identifierAppAccess.capabilities.catalogEdit)throw new Error('Catalog edit access is required')</script>

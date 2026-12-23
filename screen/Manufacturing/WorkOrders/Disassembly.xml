@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="operationKey"/>
     <transition-include name="choices" location="component://mr-boss/template/ManufacturingParts.xml"/>
     <!-- hemp: mr-boss:outline/KitDisassembly#e687j -->
-    <transition name="reverseKit">
+    <transition name="reverseKit" method="post">
         <actions>
             <service-call name="ironstone.manufacturing.AccessServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'asset', recordId:assetId, capability:'supervise'}"/>

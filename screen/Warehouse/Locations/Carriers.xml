@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="testShipmentId"/>
     <parameter name="testGatewayId"/>
     <!-- hemp: mr-boss:outline/PackingAndCarriers#ej6xe -->
-    <transition name="storeCarrierMethod">
+    <transition name="storeCarrierMethod" method="post">
         <actions>
             <service-call name="mantle.shipment.carrier.CarrierSetupServices.store#CarrierShipmentMethod" out-map="stored"
                     in-map="{carrierPartyId:carrierPartyId, shipmentMethodEnumId:shipmentMethodEnumId,
@@ -40,7 +40,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/PackingAndCarriers#ei3go -->
-    <transition name="storeGatewayCarrier">
+    <transition name="storeGatewayCarrier" method="post">
         <actions>
             <service-call name="mantle.shipment.carrier.CarrierSetupServices.store#ShippingGatewayCarrier" out-map="stored"
                     in-map="{shippingGatewayConfigId:shippingGatewayConfigId, carrierPartyId:carrierPartyId,

@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="voicemailId"/>
     <parameter name="emailMessageId"/>
     <!-- the equipment and facilities the user may report on (Mantle's find#MaintenanceReportTargets) -->
-    <transition name="reportTargets" read-only="true">
+    <transition name="reportTargets" method="get" read-only="true">
         <actions>
             <service-call name="mantle.work.MaintenanceServices.find#MaintenanceReportTargets" out-map="found"
                     in-map="{term:(term || null), selected:(selected || null)}"/>
@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/ReportProblem#eeg1v -->
-    <transition name="reportProblem">
+    <transition name="reportProblem" method="post">
         <actions>
             <script><![CDATA[
                 // a scanned tag wins over the drop-down; the drop-down's value is "asset:<id>" or "facility:<id>"

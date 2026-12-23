@@ -23,14 +23,14 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>on a handheld, the shipment scanned</interaction>
             <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#ScanWork"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Picking/Pick.xml#selectWork:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Picking/Pick.xml#selectWork:post"/>
         </element>
         <element id="evhdm" kind="form" label="Pick">
             <shows>the next product with its location, quantity, lot and bin</shows>
             <interaction>the location and the product scanned, the quantity confirmed</interaction>
             <link type="designs" ref="mr-mantle:story/FulfillOrder#akdx2"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Warehouse/Picking/Pick.xml#PickScan"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Picking/Pick.xml#pickCurrent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Warehouse/Picking/Pick.xml#pickCurrent:post"/>
         </element>
         <element id="ermr4" kind="form" label="Short">
             <interaction>how much is missing, why, and whether it is to be counted again</interaction>

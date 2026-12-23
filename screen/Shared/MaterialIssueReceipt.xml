@@ -45,7 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="workEffortId"/>
     <!-- a line's posting: the source's entry names the record to check, the capability and the Mantle entry point -->
     <!-- hemp: mr-boss:outline/MaterialWork#ezzxp -->
-    <transition name="materialAction">
+    <transition name="materialAction" method="post">
         <actions>
             <if condition="appRoot != 'Warehouse' &amp;&amp; appRoot != 'Manufacturing' &amp;&amp; appRoot != 'Maintenance'">
                 <return error="true" message="This material work is not available here"/>

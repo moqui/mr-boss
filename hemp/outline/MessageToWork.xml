@@ -33,8 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
             <response>a case is opened, for the customer the address or number belongs to</response>
             <link type="designs" ref="story/StartTheDay#apen8"/>
             <link type="designs" ref="mr-mantle:story/HandleRequests#ail00"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/MessageDetail.xml#createCase:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Calls/Voicemail.xml#createCase:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Inbox/MessageDetail.xml#createCase:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Calls/Voicemail.xml#createCase:post"/>
         </element>
         <element id="exj1t" kind="button" label="Report a problem">
             <link type="designs" ref="story/StartTheDay#apen8"/>
@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#apen8"/>
             <link type="designs" ref="mr-mantle:story/WinCustomers#aen43"/>
             <link type="designs" ref="mr-mantle:story/QuotePrices#aezvr"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Calls/Voicemail.xml#createLead:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen-extend/basic-comms/screen/BasicComms/Calls/Voicemail.xml#createLead:post"/>
         </element>
         <element id="e975c" kind="button" label="Log call on opportunity">
             <link type="designs" ref="mr-mantle:story/WinCustomers#ajchb"/>

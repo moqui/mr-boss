@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="entityName"/>
     <parameter name="recordId"/>
     <!-- hemp: mr-boss:outline/MarketingAnswers#egxeb -->
-    <transition name="logNote">
+    <transition name="logNote" method="post">
         <actions>
             <set field="recordType" from="({'mantle.marketing.campaign.MarketingCampaign': 'campaign', 'mantle.marketing.campaign.CampaignSend': 'send'})[entityName] || null"/>
             <if condition="!recordType"><return error="true" message="Open a campaign or a send to log a note on it"/></if>

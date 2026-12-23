@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     </always-actions>
 
     <!-- hemp: mr-boss:outline/WorkItemBreakdown#e9f3t -->
-    <transition name="createBranch">
+    <transition name="createBranch" method="post">
         <actions>
             <service-call name="ironstone.projects.CodeServices.create#WorkItemBranch" out-map="answer" in-map="{workEffortId, repositoryId:(repositoryId || null),
                     fromRef:(fromRef || null), branchName:(branchName || null)}"/>

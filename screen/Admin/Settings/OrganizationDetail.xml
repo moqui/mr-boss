@@ -33,7 +33,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Organization" default-menu-include="false">
     <parameter name="organizationPartyId" required="true"/>
 
-    <transition name="choices" read-only="true">
+    <transition name="choices" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.admin.ContextServices.get#Choices" out-map="found"
                     in-map="{appRoot:appRoot, choice:choice, term:term, selected:selected}"/>
@@ -42,7 +42,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#e111u -->
-    <transition name="storeProfile">
+    <transition name="storeProfile" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#InternalOrganization" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId, expectedRevision:expectedRevision, organizationName:organizationName,
@@ -55,7 +55,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#e111u -->
-    <transition name="storeParent">
+    <transition name="storeParent" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationParent" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId, parentPartyId:(parentPartyId || null), fromDate:(fromDate || null)}"/>
@@ -67,7 +67,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#efu2k -->
-    <transition name="storeContacts">
+    <transition name="storeContacts" method="post">
         <actions>
             <service-call name="ironstone.admin.ContextServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'organization', recordId:organizationPartyId, capability:'settingsManage'}"/>
@@ -84,6 +84,7 @@ along with this software (see the LICENSE.md file). If not, see
                             telecomContactMechPurposeId:'PhonePrimary', telecomContactMechId:(current.telecomContactMechId || null),
                             address1:(address1 || null), address2:(address2 || null), city:(city || null), postalCode:(postalCode || null),
                             stateProvinceGeoId:(stateProvinceGeoId || null), countryGeoId:(countryGeoId || null), toName:(toName || null),
+                            accessCode:(accessCode || null), clearAccessCode:(clearAccessCode == 'Y'),
                             postalContactMechPurposeId:(address1 ? 'PostalPrimary' : null), postalContactMechId:(current.postalContactMechId || null)}"/>
             </if>
             <if condition="!ec.message.hasError()"><message type="success">Contacts saved</message></if>
@@ -92,7 +93,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#eaic7 -->
-    <transition name="addMember">
+    <transition name="addMember" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationMembership" out-map="stored"
                     in-map="{partyId:partyId, organizationPartyId:organizationPartyId, relationshipTypeEnumId:relationshipTypeEnumId,
@@ -105,7 +106,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#eaic7 -->
-    <transition name="endMember">
+    <transition name="endMember" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationMembership" out-map="stored"
                     in-map="{partyRelationshipId:partyRelationshipId, expectedRevision:expectedRevision, thruDate:(thruDate || null),
@@ -118,7 +119,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/CompanyRecord#embtg -->
-    <transition name="storeDefault">
+    <transition name="storeDefault" method="post">
         <actions>
             <service-call name="mantle.party.IdentityServices.store#OrganizationDefault" out-map="stored"
                     in-map="{organizationPartyId:organizationPartyId, partySettingTypeId:partySettingTypeId, settingValue:(settingValue ?? ''),
@@ -164,7 +165,9 @@ along with this software (see the LICENSE.md file). If not, see
                 contactNumber: contacts?.telecomNumber?.contactNumber || '',
                 toName: address?.toName || '', address1: address?.address1 || '', address2: address?.address2 || '', city: address?.city || '',
                 postalCode: address?.postalCode || '', stateProvinceGeoId: address?.stateProvinceGeoId || '',
-                countryGeoId: address?.countryGeoId || ''}
+                countryGeoId: address?.countryGeoId || '',
+                accessCodeIsSet: !!address && ec.resource.script('component://mr-mantle/service/mantle/party/PartyContacts.js')
+                    .withAccessCode([address.contactMechId]).size > 0}
             addressText = address ? [address.address1, address.address2, [address.city, address.stateProvinceGeoId, address.postalCode].filter(Boolean).join(' '),
                 address.countryGeoId].filter(Boolean).join(', ') : ''
             phoneText = contacts?.telecomNumber ? [contacts.telecomNumber.countryCode, contacts.telecomNumber.areaCode, contacts.telecomNumber.contactNumber].filter(Boolean).join(' ') : ''
@@ -295,6 +298,12 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="address2"><default-field title="Address line 2"><text-line size="40"/></default-field></field>
                                 <field name="city"><default-field title="City"><text-line size="25"/></default-field></field>
                                 <field name="postalCode"><default-field title="Postal code"><text-line size="10"/></default-field></field>
+                                <!-- says that a code is on file, never which -->
+                                <field name="accessCode" from="null"><conditional-field condition="contactValues.accessCodeIsSet" title="Door or gate code (one is on file)"
+                                        tooltip="A code is on file and is not shown. Leave this empty to keep it. Another street, unit, city, postal code or country removes it."><text-line size="20" maxlength="60"/></conditional-field>
+                                    <default-field title="Door or gate code" tooltip="Shown only to who ships to the address"><text-line size="20" maxlength="60"/></default-field></field>
+                                <field name="clearAccessCode" from="null"><conditional-field condition="contactValues.accessCodeIsSet" title=" "><check><option key="Y" text="Remove the door or gate code"/></check></conditional-field>
+                                    <default-field title=""><ignored/></default-field></field>
                                 <field name="stateProvinceGeoId"><default-field title="State or province" tooltip="Its geo id, such as USA_UT"><text-line size="12"/></default-field></field>
                                 <field name="countryGeoId"><default-field title="Country" tooltip="Its geo id, such as USA"><text-line size="6"/></default-field></field>
                                 <field name="submitButton"><default-field title="Save contacts"><submit/></default-field></field>
@@ -304,6 +313,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field-ref name="toName"/><field-ref name="address1"/><field-ref name="address2"/>
                                     <field-row><field-ref name="city"/><field-ref name="postalCode"/></field-row>
                                     <field-row><field-ref name="stateProvinceGeoId"/><field-ref name="countryGeoId"/></field-row>
+                                    <field-row><field-ref name="accessCode"/><field-ref name="clearAccessCode"/></field-row>
                                     <field-ref name="submitButton"/>
                                 </field-layout>
                             </form-single>

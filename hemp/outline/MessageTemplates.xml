@@ -26,7 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplates.xml#TemplateList"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplates.xml#NewTemplate"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplates.xml#createTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplates.xml#createTemplate:post"/>
         </element>
     </section>
     <section id="sw0o5" title="Template">
@@ -37,8 +37,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/RunCampaigns#aene5"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#TemplateHeader"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#TemplateContent"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#storeTemplate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#storeContent:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#storeTemplate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#storeContent:post"/>
             <field id="fedme" label="Variables">
                 <description>one a line: name, label, what to show without a value, and whether it is
                     required</description>
@@ -58,8 +58,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#TemplateRelease"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#EndTemplate"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#ContentHistory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#publishTemplate:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#endTemplate:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#publishTemplate:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/MessageTemplateDetail.xml#endTemplate:post"/>
         </element>
     </section>
 </screen-outline>
