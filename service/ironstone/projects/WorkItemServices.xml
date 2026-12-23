@@ -539,7 +539,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="estimatedWorkTime" type="BigDecimal"/>
             <parameter name="estimatedPoints" type="BigDecimal"/>
             <parameter name="sprintWorkEffortId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="recordEntity"/>
             <parameter name="recordId"/>
         </in-parameters>
@@ -614,7 +614,7 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="field" required="true"/>
-            <parameter name="value"/>
+            <parameter name="value" allow-html="any"><description>Only the description, which is markdown, may have a &lt;</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="message"/><parameter name="valueText"/></out-parameters>
         <actions>
@@ -622,6 +622,8 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <script><![CDATA[
                 const text = value == null ? '' : String(value).trim()
+                if (field !== 'description' && text.includes('<')) {
+                    ec.message.addError(ec.l10n.localize('HTML not allowed including less-than (<), greater-than (>), etc symbols')); return }
                 const name = access.workEffort.workEffortName || workEffortId
                 const call = (service, parameters) => { ec.service.sync().name(service).parameters(parameters).call(); return !ec.message.hasError() }
                 const update = (fields) => call('mantle.work.TaskServices.update#Task', Object.assign({workEffortId: workEffortId}, fields))

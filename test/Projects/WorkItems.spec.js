@@ -393,12 +393,13 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         const conflict = save({ readValues, values: { title: "BOSS_TEST Not saved", priority: "2" }, hours: 1 })
         const afterConflict = state()
         // the priority is as the form was opened with it: Joe's stays
-        const saved = save({ readValues, values: JSON.stringify({ title: "BOSS_TEST Edited", priority: opened.priority, labels: "BOSS_DEMO_LBL_UI",
+        const saved = save({ readValues, values: JSON.stringify({ title: "BOSS_TEST Edited", description: "A List<String> when a < b", priority: opened.priority, labels: "BOSS_DEMO_LBL_UI",
             assignees: "ORG_ZIZI_BD,ORG_ZIZI_JD" }), hours: 1.5, timeComments: "BOSS_TEST time", note: "<p>BOSS_TEST why</p>" })
         const afterSave = state()
         const refused = save({ values: { title: "BOSS_TEST Half saved", parent: "NO_SUCH_ITEM" }, hours: 2, note: "<p>Not kept</p>" })
         const afterRefused = state()
-        const dropped = [{ values: { status: "WeInProgress", resolution: "WerDuplicate" }, timeComments: "BOSS_TEST no hours" }, { values: "title=1" }].map((parameters) => save(parameters).errors)
+        const dropped = [{ values: { status: "WeInProgress", resolution: "WerDuplicate" }, timeComments: "BOSS_TEST no hours" }, { values: "title=1" },
+            { values: { title: "A <b>title</b>" } }].map((parameters) => save(parameters).errors)
         const byOutsider = as("joe.developer", () => { const joe = save({ workEffortId: "HIRE-1", values: { priority: "1" } }); return joe.errors })
         const changes = Array.from(sys(() => call("ironstone.shared.ChatterServices.get#Timeline", { recordEntityName: "mantle.work.effort.WorkEffort", recordId: id,
             kinds: "changes" })).entryList)
@@ -431,7 +432,8 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         afterConflict.time == 0
         saved.errors == ""
         saved.saved == true
-        saved.changedFields == ["title", "labels", "assignees"]
+        saved.changedFields == ["title", "description", "labels", "assignees"]
+        afterSave.item.description == "A List<String> when a < b"
         afterSave.item.workEffortName == "BOSS_TEST Edited"
         afterSave.item.priority == 3
         afterSave.time == 1
@@ -444,10 +446,11 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         dropped[0].includes("An item that is In Progress has no resolution")
         dropped[0].includes("Enter the hours")
         dropped[1].includes("values is not a map of the fields of a work item")
+        dropped[2].includes("HTML not allowed")
         byOutsider != ""
         // one a save, to the reporter and the assignees but who made it, and as they follow it; Joe, assigned in the save, is told so
         // on WorkItemAssigned
-        notices == [["Joe Developer", "Priority", "bob.developer,john.doe"], ["John Doe", "Title,Label,Assignee", "bob.developer"], ["John Doe", "Title", "joe.developer"]]
+        notices == [["Joe Developer", "Priority", "bob.developer,john.doe"], ["John Doe", "Title,Description,Label,Assignee", "bob.developer"], ["John Doe", "Title", "joe.developer"]]
         newest.authorName == "John Doe"
         newest.bodyHtml.includes("<strong>Title</strong>: BOSS_TEST Quick work item → BOSS_TEST Edited")
         newest.bodyHtml.includes("<strong>Label</strong>")

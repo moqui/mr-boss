@@ -623,7 +623,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="expectedRevision"/>
             <parameter name="workEffortName"/>
             <parameter name="purposeEnumId"/>
-            <parameter name="description"/>
+            <parameter name="description" allow-html="any"/>
             <parameter name="priority"/>
             <parameter name="dueDate"/>
         </in-parameters>
