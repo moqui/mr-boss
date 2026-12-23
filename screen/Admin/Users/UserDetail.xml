@@ -155,6 +155,23 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="userId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- one public file link the account made, or all of them (shareId empty with allLinks) -->
+    <!-- hemp: mr-boss:outline/StaffAccount#efk7p -->
+    <transition name="endFileLinks">
+        <actions>
+            <service-call name="ironstone.admin.ContextServices.check#Record"
+                    in-map="{appRoot:appRoot, recordType:'user', recordId:userId, capability:'identityManage', accountWide:true}"/>
+            <if condition="!ec.message.hasError()">
+                <service-call name="org.moqui.admin.IdentityServices.end#AccountFileLinks" out-map="linksEnded"
+                        in-map="{userId:userId, shareIdList:(shareId ? [shareId] : []), allLinks:allLinks == 'Y'}"/>
+            </if>
+            <if condition="!ec.message.hasError()">
+                <script>ec.message.addMessage(ec.resource.expand('${count} public file link(s) ended', '', {count: linksEnded.endedCount}), 'success')</script>
+            </if>
+        </actions>
+        <default-response url="."><parameter name="userId"/></default-response>
+        <error-response url="."/>
+    </transition>
     <!-- hemp: mr-boss:outline/StaffAccount#ekls2 -->
     <transition name="revokeSession">
         <actions>
@@ -273,6 +290,17 @@ along with this software (see the LICENSE.md file). If not, see
             endedMembershipCount = memberRows.length - currentMemberships.length
             factors = Array.from(found?.factorList || []).map(row => Object.assign({}, row, {
                 verifiedText: row.verified ? ec.l10n.localize('Verified') : ec.l10n.localize('Not verified'), fromText: when(row.fromDate)}))
+            // the open public file links they made, which a disabled account's go on being; for whoever may change the account
+            fileLinks = []; fileLinkCount = 0
+            if (canChangeAccount) {
+                const linksFound = ec.service.sync().name('org.moqui.admin.IdentityServices.find#AccountFileLinks').parameters({userId}).call()
+                fileLinkCount = linksFound?.fileLinkCount || 0
+                const permissionTexts = {}
+                fileLinks = Array.from(linksFound?.fileLinkList || []).map(row => Object.assign({}, row, {
+                    whereText: row.driveName + ': ' + (row.path || '/'), fromText: when(row.createdDate), thruText: when(row.expireDate),
+                    permissionText: permissionTexts[row.permissionEnumId] ??= ec.entity.find('moqui.basic.Enumeration')
+                        .condition('enumId', row.permissionEnumId).useCache(true).disableAuthz().one()?.description || ''}))
+            }
             const credentialKinds = {accessToken: ec.l10n.localize('Access token'), deviceKey: ec.l10n.localize('App or device'), loginKey: ec.l10n.localize('Sign-in key'), appPassword: ec.l10n.localize('App password'),
                 sshKey: ec.l10n.localize('SSH key'), sipDevice: ec.l10n.localize('Phone')}
             credentials = Array.from(found?.credentialList || []).map(row => Object.assign({fingerprint: ''}, row, {
@@ -587,6 +615,34 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" style="q-pa-md m-muted" condition="!credentials.length" text="No keys, app passwords, SSH keys or phones."/>
                     </box-body-nopad>
                 </container-box>
+
+                <section name="FileLinksSection" condition="canChangeAccount"><widgets>
+                    <container-box>
+                        <box-header title="Open public file links"/>
+                        <box-toolbar>
+                            <link url="endFileLinks" text="End all" link-type="hidden-form-link" icon="sym_o_link_off" condition="fileLinkCount"
+                                    confirmation="End all ${fileLinkCount} open public file links of this account?" parameter-map="{userId:userId, allLinks:'Y'}"/>
+                        </box-toolbar>
+                        <box-body-nopad>
+                            <!-- hemp: mr-boss:outline/StaffAccount#efk7p -->
+                            <form-list name="AccountFileLinks" list="fileLinks" skip-form="true" paginate="false">
+                                <field name="whereText"><default-field title="File or folder"><display/></default-field></field>
+                                <field name="linkLabel"><default-field title="Label"><display/></default-field></field>
+                                <field name="permissionText"><default-field title="Permission"><display/></default-field></field>
+                                <field name="fromText"><default-field title="Created"><display/></default-field></field>
+                                <field name="thruText"><default-field title="Until"><display/></default-field></field>
+                                <field name="openedCount"><default-field title="Opened"><display/></default-field></field>
+                                <field name="actions">
+                                    <default-field title="">
+                                        <link url="endFileLinks" text="End" link-type="hidden-form-link" icon="sym_o_link_off"
+                                                confirmation="End this public link? Whoever has it can no longer open the file." parameter-map="{userId:userId, shareId:shareId}"/>
+                                    </default-field>
+                                </field>
+                            </form-list>
+                            <label type="p" style="q-pa-md m-muted" condition="!fileLinks.length" text="No open public file links."/>
+                        </box-body-nopad>
+                    </container-box>
+                </widgets></section>
 
                 <container-box>
                     <box-header title="Sessions and history"/>
