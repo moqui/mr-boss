@@ -150,6 +150,7 @@ const capabilityNames = [
     "orderChangeApprove",
     "orderChangeApply",
     "orderHoldRelease",
+    "orderEdit",
     "returnAuthorize",
     "returnExceptionApprove",
     "returnPolicyEdit",
@@ -182,7 +183,7 @@ const capabilityUsers = [
             "warrantyApprove"
         ].concat(["returns", "approvals", "reports", "settings"])
     },
-    {user: users.orderDesk, granted: ["orderChangeApply", "orderHoldRelease"]},
+    {user: users.orderDesk, granted: ["orderChangeApply", "orderHoldRelease", "orderEdit"]},
     {user: users.returns, granted: authorizer},
     {user: users.knowledge, granted: ["knowledgeEdit"]},
     // the borrowed groups: Warehouse's receive and inspect (W), Accounting's receivables (F), which reads credit too
