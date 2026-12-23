@@ -499,7 +499,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="row items-start no-wrap">
                             <render-mode><text type="qvt"><![CDATA[<q-icon name="${WebUtilities.encodeHtml(item.typeIcon)}" size="sm" class="q-mr-sm m-muted"></q-icon>]]></text><text type="tui" template="false">[]</text></render-mode>
                             <section name="WorkItemTitleEdit" condition="may.edit"><widgets>
-                                <editable id="WorkItemTitle" type="h5" text="${item.name}" transition="saveField" widget-type="text-line" parameter-map="{workEffortId, field:'title', peek}"/>
+                                <editable id="WorkItemTitle" type="h5" text="${item.name}" transition="saveField" widget-type="text-line" parameter-map="{workEffortId, field:'title', peek}">
+                                    <editable-load transition="fieldValue" parameter-map="{workEffortId, field:'title'}"/></editable>
                             </widgets></section>
                             <label text="${item.name}" type="h5" style="${item.isDone ? 'm-muted' : ''}" condition="!may.edit"/>
                         </container>

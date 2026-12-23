@@ -44,6 +44,8 @@ feature("a work item renders with its path, key, the development flow's stages, 
         linkTo(three.output, "WorkItems/SprintDetail").includes("workEffortId=")
         three.output.includes(">UI</q-chip>")
         three.output.includes("Assign to me")
+        // each editor in place (the title, the facts) opens with the value as it is then
+        Array.from(three.output.matchAll(/<m-editable\b[^>]*saveField[^>]*>/g), ([tag]) => tag).every((tag, at, tags) => tags.length > 8 && tag.includes("fieldValue"))
         // a section with nothing in it is a button; a fact with nothing in it is hidden until the user has all of them shown
         page.subItems.total == 0 && three.output.includes("WorkItemSubItemDialog") && !three.output.includes("WorkItemSubItemsBox")
         page.allFacts == { on: false, preferenceKey: "ironstone.workitem.facts", addLabels: false }
