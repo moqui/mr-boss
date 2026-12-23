@@ -24,7 +24,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/MarketingParts.xml"/>
     <!-- one record to an organization, at the revision read; the result as a message -->
     <!-- hemp: mr-boss:outline/MarketingAdoption#e57e7 -->
-    <transition name="adopt">
+    <transition name="adopt" method="post">
         <actions>
             <service-call name="mantle.marketing.CampaignServices.apply#Adoption" out-map="adopted"
                     in-map="{assignments: [{recordKind: recordKind, recordId: recordId, organizationPartyId: organizationPartyId || null,
