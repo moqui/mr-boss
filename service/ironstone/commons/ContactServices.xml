@@ -567,6 +567,10 @@ along with this software (see the LICENSE.md file). If not, see
                     fromDate: millis(row.fromDate), expired: expired})
             }
             addressList.forEach(setPurposes)
+            // the form that changes an address says that a door or gate code is on file, never which
+            const coded = ec.resource.script('component://mr-mantle/service/mantle/party/PartyContacts.js')
+                    .withAccessCode(addressList.map((entry) => entry.contactMechId))
+            for (const entry of addressList) entry.accessCodeIsSet = coded.has(entry.contactMechId)
             for (const entry of addressList) entry.isPrimary = !!primary.postal && entry.contactMechId === primary.postal
             addressList = addressList.map((entry, index) => ({entry, index})).sort((a, b) => ((b.entry.isPrimary ? 1 : 0) - (a.entry.isPrimary ? 1 : 0))
                     || (a.index - b.index)).map((item) => item.entry)

@@ -678,8 +678,12 @@ along with this software (see the LICENSE.md file). If not, see
                                                                         <drop-down allow-empty="true">
                                                                             <dynamic-options transition="contactGeoRegions" server-search="false" depends-optional="true"><depends-on field="countryGeoId" parameter="geoId"/></dynamic-options>
                                                                         </drop-down></default-field></field>
-                                                                    <field name="accessCode" from="null"><default-field title="Door or gate code" tooltip="Leave it empty to keep the one there is, which is not shown. A new street, city or postal code removes it."><text-line size="20" maxlength="60"/></default-field></field>
-                                                                    <field name="clearAccessCode" from="null"><default-field title=" "><check><option key="Y" text="Remove the door or gate code"/></check></default-field></field>
+                                                                    <!-- says that a code is on file, never which -->
+                                                                    <field name="accessCode" from="null"><conditional-field condition="accessCodeIsSet" title="Door or gate code (one is on file)"
+                                                                            tooltip="A code is on file and is not shown. Leave this empty to keep it. Another street, unit, city, postal code or country removes it."><text-line size="20" maxlength="60"/></conditional-field>
+                                                                        <default-field title="Door or gate code" tooltip="Shown only to who ships to the address"><text-line size="20" maxlength="60"/></default-field></field>
+                                                                    <field name="clearAccessCode" from="null"><conditional-field condition="accessCodeIsSet" title=" "><check><option key="Y" text="Remove the door or gate code"/></check></conditional-field>
+                                                                        <default-field title=""><ignored/></default-field></field>
                                                                     <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                                                     <field-layout>
                                                                         <field-ref name="address1"/><field-ref name="address2"/>

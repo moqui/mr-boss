@@ -1,6 +1,7 @@
 // The door or gate code of an address in the forms that change one: a contact's, a facility's and an organization's (the shop's is
-// mr-pass). Who may change the address sets, replaces and removes the code and never sees it. Which change of the address removes it
-// is mr-mantle's RestrictedNumbers; that the one who ships sees it is WarehouseShipping's.
+// mr-pass). Who may change the address sets, replaces and removes the code and never sees it, only that there is one (in the pages
+// of a contact and an organization: Contacts, AdminOrganizations). Which change of the address removes it is mr-mantle's
+// RestrictedNumbers; that the one who ships sees it is WarehouseShipping's.
 // Run: ./moq test mr-boss --spec DoorCodes
 const PERSON = "DOOR_CODE_PERSON",
     YARD = "DOOR_CODE_YARD"
@@ -60,6 +61,11 @@ feature("the forms of a contact, a facility and an organization set, keep, repla
         })
         const person = () => current("mantle.party.contact.PartyContactMech", {partyId: PERSON})
         const yard = () => current("mantle.facility.FacilityContactMech", {facilityId: YARD})
+        // as Warehouse's and Maintenance's pages of the facility are told it
+        const yardSet = app => {
+            const {contact} = call("ironstone." + app + ".FacilityServices.get#FacilityDetail", {facilityId: YARD})
+            return [contact.accessCodeIsSet, JSON.stringify(contact).includes("GATE-")]
+        }
         const company = () => current("mantle.party.contact.PartyContactMech", {partyId: "ORG_ZIZI_RETAIL"})
         return {
             contact: edited(
@@ -80,6 +86,12 @@ feature("the forms of a contact, a facility and an organization set, keep, repla
                 () => ({facilityId: YARD, facilityName: "Door code yard", ownerPartyId: "ORG_ZIZI_RETAIL"}),
                 yard
             ),
+            told: [
+                yardSet("warehouse"),
+                sys(() => call("mantle.facility.FacilityServices.update#Facility", {facilityId: YARD, accessCode: "GATE-3"})) &&
+                    yardSet("warehouse"),
+                yardSet("maintenance")
+            ],
             organization: edited(
                 "Admin",
                 "Settings/OrganizationDetail/storeContacts",
@@ -88,7 +100,13 @@ feature("the forms of a contact, a facility and an organization set, keep, repla
             )
         }
     },
-    then({contact, facility, organization}) {
+    then({contact, facility, told, organization}) {
+        told ==
+            [
+                [false, false],
+                [true, false],
+                [true, false]
+            ]
         contact == ["GATE-1", "GATE-1", "GATE-2", null]
         facility == ["GATE-1", "GATE-1", "GATE-2", null]
         organization == ["GATE-1", "GATE-1", "GATE-2", null]
