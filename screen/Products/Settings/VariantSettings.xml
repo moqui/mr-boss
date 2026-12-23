@@ -17,7 +17,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="organizationPartyId"/>
     <parameter name="asOfDate"/>
     <!-- hemp: mr-boss:outline/CatalogSettings#eew44 -->
-    <transition name="save">
+    <transition name="save" method="post">
         <actions>
             <service-call name="mantle.product.ProductServices.store#VariantSettings" in-map="{organizationPartyId:organizationPartyId,productVariantSettingId:productVariantSettingId,expectedRevision:expectedRevision,scheduleRevision:scheduleRevision,fromDate:effectiveFromDate,changeReason:changeReason,settings:{batchLimit:batchLimit,copyFields:copyFields,copyCategoryMembers:copyCategoryMembers,identifierPattern:identifierPattern}}"/>
         </actions>

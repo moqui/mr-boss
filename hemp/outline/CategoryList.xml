@@ -26,19 +26,19 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
             <link type="target" ref="outline/CategoryRecord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Categories/List.xml#Categories"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/List.xml#children:any"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/List.xml#ancestors:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/List.xml#children:get"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/List.xml#ancestors:get"/>
         </element>
         <element id="e3ghk" kind="button" label="Move">
             <interaction>in the tree, a category moved to another parent</interaction>
             <response>only that one place changes</response>
             <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/List.xml#move:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/List.xml#move:post"/>
         </element>
         <element id="eief8" kind="form" label="Create category">
             <link type="designs" ref="mr-mantle:story/ManageProducts#aswcq"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Products/Categories/NewCategory.xml#NewCategory"/>
-            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/NewCategory.xml#create:any"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Products/Categories/NewCategory.xml#create:post"/>
         </element>
     </section>
 </screen-outline>

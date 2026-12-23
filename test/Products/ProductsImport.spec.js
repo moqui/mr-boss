@@ -161,7 +161,7 @@ feature("price, supplier price and stock-planning editors stage their own kinds 
                 .renderMode("html").render("ProductImport/Index/stage", {
                     organizationPartyId: "ORG_ZIZI_SERVICES", kindId, delimiter: ",", updateMode: "upsert",
                     sourceText: sources[kindId]
-                }, null), true)
+                }, "post"), true)
             return {staged: imports(userId) - before, errors: Array.from(r.errorMessages || []).join("; ")}
         }
         return {
