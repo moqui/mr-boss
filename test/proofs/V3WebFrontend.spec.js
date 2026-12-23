@@ -90,3 +90,23 @@ feature("v5.0.0-3.2.2: Chatter shows a summary as text and a note's markup witho
         if (workEffortId) s.post("/apps/Commons/Chatter/cancelActivity", { form: Object.assign({ workEffortId }, record), accept: "json" })
     },
 })
+
+// The framework's page policy on a BOSS app: a record screen of the shell with its Chatter breaks none of it. That the
+// policy refuses another site's script is the framework's proof.
+// Does not prove: every BOSS screen; a violation on another one is a console error, which any browser spec fails on.
+feature("v5.0.0-3.4.3: a BOSS record page breaks none of the framework's page policy", {
+    when() {
+        if (!REQUEST) skip("no request to open: pass --param requestId=ID, a request the account may read")
+        const { username, password } = account()
+        const page = browser.newPage({ user: username, password })
+        page.allowProblems(/userPhoto\?userId=/)
+        const res = page.goto(`/qapps/Commons/Requests/RequestDetail?requestId=${encodeURIComponent(REQUEST)}`)
+        page.waitFor(() => !!document.querySelector(".q-page, .q-card"), { timeout: 20 })
+        return { status: res.status, policy: res.headers["content-security-policy"] ?? "", problems: page.problems().map(String) }
+    },
+    then({ status, policy, problems }) {
+        status == 200
+        ["object-src 'none'", "base-uri 'none'", "script-src 'self'"].every((part) => policy.includes(part))
+        problems.filter((problem) => /Content Security Policy/i.test(problem)) == []
+    },
+})
