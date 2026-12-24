@@ -731,7 +731,7 @@ along with this software (see the LICENSE.md file). If not, see
             const partyId = ec.user.userAccount?.partyId
             if (!partyId) return
             const rows = ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId).condition('partyContentTypeEnumId', 'PcntFaceImage')
-                    .orderBy('-contentDate,-partyContentId').limit(1).list()
+                    .orderBy('-contentDate,-partyContentId').limit(1).disableAuthz().list()
             if (!rows.length) return
             contentLocation = rows[0].contentLocation || null
             partyContentId = rows[0].partyContentId
@@ -750,7 +750,7 @@ along with this software (see the LICENSE.md file). If not, see
             const partyId = account?.partyId
             if (!partyId) return
             const rows = ec.entity.find('mantle.party.PartyContent').condition('partyId', partyId).condition('partyContentTypeEnumId', 'PcntFaceImage')
-                    .orderBy('-contentDate,-partyContentId').limit(1).list()
+                    .orderBy('-contentDate,-partyContentId').limit(1).disableAuthz().list()
             if (!rows.length) return
             contentLocation = rows[0].contentLocation || null
             partyContentId = rows[0].partyContentId

@@ -7,6 +7,7 @@ const ENTRY = "mantle.work.time.TimeEntry"
 const WORK = "mantle.work.effort.WorkEffort"
 const L = text => ec.l10n.localize(text)
 const RECORD = {recordEntityName: WORK}
+const FOLLOWERS = ["mantle.record.RecordFollower", "recordId", RECORD]
 // What is lost with the item, so keeps it: the word for it and where it is, each entity with the field that names the item.
 const HOLD = [
     ["sub-items", [WORK, "parentWorkEffortId"], [WORK, "rootWorkEffortId"]],
@@ -28,7 +29,7 @@ const LINKS = [
     [WORK + "Recurrence", "workEffortId"],
     [WORK + "Reminder", "workEffortId"],
     ["mantle.work.effort.WikiPageWorkEffort", "workEffortId"],
-    ["mantle.record.RecordFollower", "recordId", RECORD],
+    FOLLOWERS,
     ["moqui.screen.UserRecentRecord", "recordId", RECORD]
 ]
 const rows = ([entity, field = "workEffortId", more = {}], workEffortId) => find(entity, {[field]: workEffortId, ...more})
@@ -77,7 +78,9 @@ function timeOf(workEffortId) {
 /* Removes the links of the item; false with an error. */
 function unlink(workEffortId) {
     return LINKS.every(place => {
-        for (const row of rows(place, workEffortId).list())
+        // whoever follows it: a user finds only their own row
+        if (place === FOLLOWERS) rows(place, workEffortId).disableAuthz().deleteAll()
+        else for (const row of rows(place, workEffortId).list())
             ec.service.sync().name("delete#" + place[0]).parameters(row.getPrimaryKeys()).call()
         return !ec.message.hasError()
     })
