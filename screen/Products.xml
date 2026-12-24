@@ -33,6 +33,8 @@ along with this software (see the LICENSE.md file). If not, see
     </subscreens>
 
     <shell-providers>
+        <!-- whose custom fields the user defines, in Settings › Custom fields -->
+        <custom-field-screens name="boss.recordFields" service="ironstone.shared.RecordFieldServices.get#ManagedScreens"/>
         <quick-create kind="category" label="Category" icon="sym_o_category" screen="Products/Categories/NewCategory" sequence="86"/>
         <quick-create kind="feature" label="Feature" icon="sym_o_style" screen="Products/Features/NewFeature" sequence="87"/>
         <quick-create kind="product" label="Product" icon="sym_o_inventory_2" screen="Products/Products/NewProduct" sequence="85"/>

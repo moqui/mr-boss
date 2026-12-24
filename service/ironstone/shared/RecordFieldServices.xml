@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The custom fields of records on BOSS's screens: RecordFields.js, over the framework's org.moqui.impl.CustomFieldServices
+    (mr-moqui docs/data/Custom-Fields.md) -->
+<services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
+
+    <service verb="store" noun="RecordFields" allow-remote="false">
+        <description>Saves the custom fields that the box of a record's page posted (template/RecordFields.xml), for one who may
+            change the record on that page: its app's check and the rule of the record's own changes (RecordFields.js), in an
+            approved order or an issued invoice too. The limits of each field and what
+            it may hold are the framework's. Refuses a page of another app, a record the user does not see or change, and a user or
+            party that they do not see.</description>
+        <in-parameters>
+            <parameter name="appRoot" required="true"/>
+            <parameter name="values" type="Map" required="true"><description>What the form posted: the record's key, customFields.* and what
+                they started from, and customFieldsScreen, the place</description></parameter>
+        </in-parameters>
+        <out-parameters><parameter name="back" type="Map"><description>The parameters of the record's page</description></parameter></out-parameters>
+        <actions>
+            <set field="stored" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').execute('store', context)"/>
+            <set field="back" from="stored.back"/>
+        </actions>
+    </service>
+    <service verb="store" noun="NewRecordFields" allow-remote="false">
+        <description>The custom fields of a record that the calling transition has just made, by a service that checked the user's right
+            to make it: what its form posted, with the record's
+            place in the app as the form's screen-path, and the defaults of the others. A required field that was left empty is an
+            error, and the record is then not made. Nothing when the app has no fields for the record.</description>
+        <in-parameters>
+            <parameter name="appRoot" required="true"/>
+            <parameter name="entityName" required="true"/>
+            <parameter name="recordId" required="true"/>
+            <parameter name="values" type="Map" required="true"/>
+        </in-parameters>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').execute('storeNew', context)</script></actions>
+    </service>
+    <service verb="search" noun="RecordOptions" allow-remote="false">
+        <description>The users (CftUser) or parties (CftParty) a custom field may name, of those the user reads, as options.</description>
+        <in-parameters><parameter name="type" required="true"/><parameter name="term"/></in-parameters>
+        <out-parameters><parameter name="optionList" type="List"/></out-parameters>
+        <actions>
+            <set field="found" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').execute('recordOptions', context)"/>
+            <set field="optionList" from="found.optionList"/>
+        </actions>
+    </service>
+    <service verb="get" noun="ManagedScreens" allow-remote="false">
+        <implements service="org.moqui.impl.CustomFieldServices.get#ManagedScreens"/>
+        <description>The places that the user may define custom fields for (RecordFields.js managedScreens), as the custom-field-screens
+            provider of each app's root: those of the apps whose settings they change, or all for a holder of CUSTOM_FIELD_ADMIN, that
+            they can open. The one service answers for all of BOSS's apps, whichever asks. The framework asks it again as a field is
+            saved.</description>
+        <actions>
+            <set field="managed" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').execute('managedScreens', context)"/>
+            <set field="screenList" from="managed.screenList"/>
+            <set field="screenLabels" from="managed.screenLabels"/>
+            <set field="groupList" from="managed.groupList"/>
+            <set field="recordLabels" from="managed.recordLabels"/>
+        </actions>
+    </service>
+</services>

@@ -73,6 +73,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <text-line/>
                         </default-field>
                     </field>
+                    <auto-fields-custom entity-name="mantle.party.Party" options-transition="recordFieldOptions" after="managerPartyId"
+                            screen-path="${ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').placeOf('mantle.party.Party', appRoot)}"/>
                     <field name="submitButton">
                         <default-field title="">
                             <submit text="Create account"/>
@@ -137,6 +139,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <text-line/>
                         </default-field>
                     </field>
+                    <auto-fields-custom entity-name="mantle.party.Party" options-transition="recordFieldOptions" after="contactNumber"
+                            screen-path="${ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').placeOf('mantle.party.Party', appRoot)}"/>
                     <field name="submitButton">
                         <default-field title="">
                             <submit text="Create customer"/>

@@ -39,13 +39,16 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- impl-marketing P3 (owner contract, F64, F65): Marketing's bulk "Add to list (evidenced)" and its list choices -->
     <transition-include name="addToList" location="component://mr-boss/template/MarketingAudiences.xml"/>
     <transition-include name="audienceListChoices" location="component://mr-boss/template/MarketingAudiences.xml"/>
+    <!-- the custom fields of the records (RecordFields.js finds) -->
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <actions>
         <set field="can" from="sales.capabilities"/>
+        <set field="customFind" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').finds('mantle.party.Party', appRoot)"/>
         <if condition="can.anyRead">
             <service-call name="mantle.sales.SalesWorkspaceServices.find#Accounts" out-map="context"
                     in-map="{text:text, organizationPartyId:organizationPartyId, roleTypeId:roleTypeId, partyTypeEnumId:partyTypeEnumId,
                         managerPartyId:managerPartyId, mine:mine, parentAccountPartyId:parentAccountPartyId, pageIndex:pageIndex,
-                        pageNoLimit:ec.context.pageNoLimit}"/>
+                        pageNoLimit:ec.context.pageNoLimit, customFind:customFind}"/>
         </if>
         <set field="accountList" from="accountList || []"/>
         <set field="customer360Path" from="sharedLinks['Accounts/Customer360'] || null"/>
@@ -56,7 +59,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, partyIds:accountList.map(account => account.partyId)}"/>
             <set field="linkedPartyIds" from="Array.from(contactsOut.contactPartyIds || [])"/>
         </if>
-        <set field="filtered" from="!!(text || organizationPartyId || roleTypeId || partyTypeEnumId || managerPartyId || mine || parentAccountPartyId)"/>
+        <set field="filtered" from="!!(text || organizationPartyId || roleTypeId || partyTypeEnumId || managerPartyId || mine || parentAccountPartyId || customFind.filtered)"/>
         <set field="newAccountDefaults" from="{organizationPartyId: sales.defaultOrganizationPartyId, roleTypeId: 'Customer'}"/>
         <!-- impl-marketing P3: AccountList's row selection, for Marketing's bulk action alone (a holder of MARKETING_AUDIENCE_EDIT) -->
         <set field="canRequestSubscriptions" from="!!ec.user.hasPermission('MARKETING_AUDIENCE_EDIT')"/>
@@ -213,6 +216,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <display text=""/>
                         </default-field>
                     </field>
+                    <auto-fields-custom entity-name="mantle.party.Party" screen-path="${customFind.place}" options-transition="recordFieldOptions"/>
                     <columns>
                         <column><field-ref name="name"/><field-ref name="pseudoId"/></column>
                         <column><field-ref name="roleTypeId"/></column>

@@ -14,7 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- MergeRequestDetail's Overview (design-projects.md §7 MergeRequestDetail): the description; the merge box (the head's checks by
     context, those the branch rules require among them; the approvals given of required; mergeability, or the conflicting files,
-    or "the target moved; checking"; what keeps it from merging; then the merge form for one who may push when every rule is
+    or "the target moved; checking"; what keeps it from merging; what the merge does to work items, by the words of its commits
+    too; then the merge form for one who may push when every rule is
     met: the method the branch rules allow, the commit message of a merge commit or squash, delete the source branch; once
     merged, by whom, when and the commit; once closed, when); the linked work items (Link and Unlink for those who work in
     their project, each that completes on merge marked); the reviewers with their state, the commit they reviewed and when
@@ -87,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
             detail = out.detail
             mr = detail.mergeRequest
             itemList = detail.itemList || []
+            effectList = detail.effectList || []
             reviewerList = detail.reviewerList || []
             checkList = detail.checkList || []
             missingList = detail.missingList || []
@@ -162,6 +164,13 @@ along with this software (see the LICENSE.md file). If not, see
                                         <render-mode><text type="qvt"><![CDATA[<q-icon name="sym_o_error" size="xs" class="q-mr-xs text-warning"></q-icon>]]></text><text type="tui" template="false">[]</text></render-mode>
                                         <label text="${missing}" type="span"/>
                                     </container>
+                                </widgets></section-iterate>
+                            </widgets></section>
+                            <!-- what the merge does to work items, the words of its commits too, for who may change them -->
+                            <section name="MergeEffects" condition="effectList.length"><widgets>
+                                <label text="When you merge, as far as you may change them" type="div" style="text-subtitle2"/>
+                                <section-iterate name="MergeEffect" list="effectList" entry="effect"><widgets>
+                                    <label text="${effect.text}" type="div" style="text-body2"/>
                                 </widgets></section-iterate>
                             </widgets></section>
                             <section name="MergeForm" condition="detail.canMerge"><widgets>

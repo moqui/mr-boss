@@ -1068,7 +1068,8 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="CodeSettings">
         <description>CodeSettings (design-projects.md §12): the organization's repository defaults (mantle.work.GitServices
             get#RepositoryDefaults, with the defaults filled in), its commit and branch conventions (the setting
-            ProjConventions: keywordComplete, branchPattern, mergeRequestMoves), and the user groups with whether they hold
+            ProjConventions: keywordComplete, branchPattern, mergeRequestMoves, commitTime and commitWorkType), the words of its commits (wordList, each {word,
+            statusId, status}; mr-mantle's CommitWords.js) with the statuses they may ask for, and the user groups with whether they hold
             SSH_GIT: the Projects staff groups, which a Projects manager changes (changeable; never the client group), and any
             other group that holds it, which changes in Admin. With more than one top-level internal organization a group's grant
             is every organization's, so only an administrator of every project (ADMIN) changes it.</description>
@@ -1077,6 +1078,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="organizationName"/>
             <parameter name="defaults" type="Map"/>
             <parameter name="conventions" type="Map"/>
+            <parameter name="wordList" type="List"/>
+            <parameter name="statusOptions" type="List"><description>key, text</description></parameter>
+            <parameter name="workTypeOptions" type="List"><description>key, text</description></parameter>
             <parameter name="groupList" type="List"/>
             <parameter name="sharedByOrganizations" type="Boolean"><description>More than one top-level internal organization: a
                 group's SSH access is every organization's, changed only by an administrator of every project</description></parameter>
@@ -1093,7 +1097,14 @@ along with this software (see the LICENSE.md file). If not, see
             let conv = {}
             if (organizationPartyId)
                 conv = ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('setting', {organizationPartyId, settingTypeId: 'ProjConventions'}).setting || {}
-            conventions = {keywordComplete: yn(conv.keywordComplete, 'Y'), branchPattern: conv.branchPattern || '<id>-<words>', mergeRequestMoves: yn(conv.mergeRequestMoves, 'N')}
+            conventions = {keywordComplete: yn(conv.keywordComplete, 'Y'), branchPattern: conv.branchPattern || '<id>-<words>', mergeRequestMoves: yn(conv.mergeRequestMoves, 'N'),
+                commitTime: yn(conv.commitTime, 'N'), commitWorkType: conv.commitWorkType || ''}
+            workTypeOptions = organizationPartyId ? Array.from(ec.service.sync().name('mantle.work.TimesheetServices.get#WorkTypes').parameters({organizationPartyId}).call()?.offeredList || [])
+                    .map((type) => ({key: type.enumId, text: type.label || type.enumId})) : []
+            const words = ec.resource.script('component://mr-mantle/service/mantle/work/CommitWords.js')
+            const statusName = (statusId) => ec.l10n.localize(ec.entity.find('moqui.basic.StatusItem').condition('statusId', statusId).useCache(true).one()?.description || statusId)
+            wordList = words.wordsOf(organizationPartyId).map(({word, statusId}) => ({word, statusId, status: statusName(statusId)}))
+            statusOptions = words.statuses().map((statusId) => ({key: statusId, text: statusName(statusId)}))
             const holders = new Set(Array.from(ec.entity.find('moqui.security.UserGroupPermission').condition('userPermissionId', 'SSH_GIT')
                     .conditionDate('fromDate', 'thruDate', null).disableAuthz().list()).map((row) => row.userGroupId))
             // a Projects manager changes the SSH access of the Projects staff groups alone (never the client group, SEC-BOS-132); any
@@ -1146,13 +1157,35 @@ along with this software (see the LICENSE.md file). If not, see
             if (!ec.message.hasError()) message = ec.l10n.localize('Repository defaults saved')
         ]]></script></actions>
     </service>
+    <service verb="save" noun="CommitWord">
+        <description>A word that commits and merge requests of the organization's projects ask for a status with (Fixes PROJ-12;
+            mr-mantle's CommitWords.js save): given its status, or with isRemoved taken away. For the Projects managers.</description>
+        <in-parameters>
+            <parameter name="word" required="true"/>
+            <parameter name="statusId"/>
+            <parameter name="isRemoved" type="Boolean" default="false"/>
+        </in-parameters>
+        <out-parameters><parameter name="message"/></out-parameters>
+        <actions><script><![CDATA[
+            ec.service.sync().name('ironstone.projects.ProjectServices.check#SettingsManager').call()
+            if (ec.message.hasError()) return
+            const orgId = ec.service.sync().name('ironstone.projects.ProjectServices.get#SettingsOrganization').call()?.organizationPartyId
+            if (!orgId) { ec.message.addError(ec.l10n.localize('You belong to no organization, so there is nowhere to keep the setting')); return }
+            if (!isRemoved && !statusId) { ec.message.addError(ec.l10n.localize('Choose the status that the word asks for')); return }
+            ec.resource.script('component://mr-mantle/service/mantle/work/CommitWords.js').save(orgId, word, isRemoved ? null : statusId)
+            if (!ec.message.hasError()) message = ec.l10n.localize('Words of commits saved')
+        ]]></script></actions>
+    </service>
     <service verb="store" noun="Conventions">
         <description>The organization's commit and branch conventions (the setting ProjConventions, which the projects' own
-            WstKeywordComplete, WstBranchPattern and WstMergeRequestMoves fall back to), for the Projects managers.</description>
+            WstKeywordComplete, WstBranchPattern and WstMergeRequestMoves fall back to) and whether its commits log time (PROJ-12 @2h)
+            and as which work type, for the Projects managers.</description>
         <in-parameters>
             <parameter name="keywordComplete" default-value="N"/>
             <parameter name="branchPattern" allow-html="any"><description>Names the item with &lt;id&gt; or &lt;KEY&gt;-&lt;n&gt;; kept as text, shown escaped</description></parameter>
             <parameter name="mergeRequestMoves" default-value="N"/>
+            <parameter name="commitTime" default-value="N"/>
+            <parameter name="commitWorkType"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -1162,9 +1195,13 @@ along with this software (see the LICENSE.md file). If not, see
             if (!orgId) { ec.message.addError(ec.l10n.localize('You belong to no organization, so there is nowhere to keep the setting')); return }
             const pattern = String(branchPattern || '').trim() || '<id>-<words>'
             if (pattern.length > 120 || !/<(id|n)>/.test(pattern)) { ec.message.addError(ec.l10n.localize('A branch pattern names the work item: <id>, or <KEY>-<n>')); return }
+            const type = String(commitWorkType || '').trim()
+            if (type && ec.entity.find('moqui.basic.Enumeration').condition('enumId', type).useCache(true).one()?.enumTypeId !== 'WorkType') {
+                ec.message.addError(ec.resource.expand('${type} is not a work type', '', {type})); return }
             const yn = (value) => value === 'Y' || value === true || value === 'true' ? 'Y' : 'N'
             ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('store', {organizationPartyId: orgId, settingTypeId: 'ProjConventions',
-                setting: {keywordComplete: yn(keywordComplete), branchPattern: pattern, mergeRequestMoves: yn(mergeRequestMoves)}, changeReason: 'Conventions'})
+                setting: {keywordComplete: yn(keywordComplete), branchPattern: pattern, mergeRequestMoves: yn(mergeRequestMoves),
+                    commitTime: yn(commitTime), commitWorkType: type || null}, changeReason: 'Conventions'})
             if (!ec.message.hasError()) message = ec.l10n.localize('Conventions saved')
         ]]></script></actions>
     </service>
@@ -1442,7 +1479,8 @@ along with this software (see the LICENSE.md file). If not, see
             with their states (and whether each approval is of the current head), the approvals given of required, the head's
             checks, what keeps it from merging (missingList), the merge methods the target's branch rules allow with the default,
             whether it would fast-forward, the default squash and merge commit messages, the linked work items the user sees
-            (mantle.work.GitServices.get#MergeRequestItems), its commits with their checks (get#MergeRequestDiff without diffs), the
+            (mantle.work.GitServices.get#MergeRequestItems) and what merging does to such items, by the words of its commits too
+            (effectList: get#MergeRequestEffects), its commits with their checks (get#MergeRequestDiff without diffs), the
             review threads' counts, and what the user may do: edit (its author or a maintainer, while open or draft), merge (push
             rights and every rule met), review (any viewer comments or requests changes; one who may push, not the author, approves: F132), link work items (who works in their
             project) and the primary action (Mark ready on a draft, Merge, else Review for a requested reviewer). Each extra part
@@ -1524,7 +1562,7 @@ along with this software (see the LICENSE.md file). If not, see
                 canReview: isOpen && !!me, isAuthor: me === mr.authorUserId, canApprove: isOpen && !!me && me !== mr.authorUserId && canPush,
                 mergeMethodEnumId: got.mergeMethodEnumId || 'GmmMerge', methodOptions: methods.map((id) => ({key: id, text: labels.method[id] || id})),
                 squashMessage: mr.title + ' (!' + mr.mergeRequestNum + ')', mergeMessage: 'Merge !' + mr.mergeRequestNum + ': ' + mr.title,
-                fastForwardPossible: false, itemList: [], commitList: [], threadCounts: {total: 0, open: 0, resolved: 0, outdated: 0}, failedParts}
+                fastForwardPossible: false, itemList: [], effectList: [], commitList: [], threadCounts: {total: 0, open: 0, resolved: 0, outdated: 0}, failedParts}
             detail.isRequestedReviewer = !!(myReview && myReview.statusId === 'GmrrRequested')
             detail.primaryAction = !isOpen ? null : detail.mergeRequest.isDraft ? (canEdit ? 'ready' : null) : detail.canMerge ? 'merge'
                     : (detail.isRequestedReviewer || (myReview && !myReview.ofCurrentHead)) ? 'review' : null
@@ -1551,6 +1589,20 @@ along with this software (see the LICENSE.md file). If not, see
                     detail.itemList.push(Object.assign({}, item, {assigneeName: party ? [party.firstName, party.lastName].filter((part) => part).join(' ') || party.organizationName || '' : '',
                         url: '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(item.workEffortId),
                         completeText: item.completeOnMerge ? L('Completes on merge') : '', isDone: ['WeComplete', 'WeClosed', 'WeCancelled'].includes(item.statusId)}))
+                }
+            })
+            if (wants('items') && isOpen && !isClient) part('what the merge does', () => {
+                const effects = Array.from(ec.service.sync().name('mantle.work.GitServices.get#MergeRequestEffects').parameters({mergeRequestId}).call()?.effectList || [])
+                const seen = effects.length ? ec.service.sync().name('ironstone.projects.CodeServices.get#VisibleWorkEfforts')
+                        .parameters({workEffortIdList: effects.map((effect) => effect.workEffortId)}).call()?.effortMap || {} : {}
+                const said = new Set()
+                for (const {workEffortId, statusId, status, commitId} of effects) {
+                    if (!seen[workEffortId] || said.has(workEffortId + statusId)) continue
+                    said.add(workEffortId + statusId)
+                    const values = {workEffortId, status, commit: commitId ? String(commitId).substring(0, 10) : ''}
+                    detail.effectList.push({workEffortId, text: statusId === 'WeComplete'
+                        ? ec.resource.expand(commitId ? 'Merging completes ${workEffortId} (from commit ${commit})' : 'Merging completes ${workEffortId}', '', values)
+                        : ec.resource.expand('Merging moves ${workEffortId} to ${status} (from commit ${commit})', '', values)})
                 }
             })
             if (wants('commits')) part('the commits', () => {

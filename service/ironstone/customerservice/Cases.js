@@ -33,6 +33,7 @@ const L = text => ec.l10n.localize(text)
 // ===== bands, statuses and colours =====
 const bandRows = () =>
     rows("moqui.basic.Enumeration", {enumTypeId: "CasePriorityBand"}).sort((a, b) => (a.sequenceNum ?? 9) - (b.sequenceNum ?? 9))
+const customFinds = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
 const bandColors = {CpbUrgent: "negative", CpbHigh: "warning", CpbNormal: "primary", CpbLow: "grey-7"}
 function bandOf(priority, bands = bandRows()) {
     const value = Number(priority ?? 5)
@@ -397,6 +398,9 @@ function casesQuery(userScope, p) {
     }
     if (p.fromDate) query = query.condition("requestDate", "greater-equals", p.fromDate)
     if (p.thruDate) query = query.condition("requestDate", "less", p.thruDate)
+    const custom = customFinds.of(REQUEST, p.customFind)
+    if (custom) query = custom.narrow(query)
+    if (custom && clockViews.includes(view)) query = custom.distinct(query)
     // the Recent cases read (CaseDetail's pane, NewCase's duplicate warning): the customer's other cases open or changed in
     // the last 90 days
     if (p.recentFor) {
@@ -416,15 +420,16 @@ function casesQuery(userScope, p) {
         )
         if (p.excludeRequestId) query = query.condition(factory().makeCondition("requestId", "not-equals", p.excludeRequestId))
     }
-    return {query, view}
+    return {query, view, custom}
 }
 function findCases(p) {
     const userScope = cs.required()
     if (p.recentFor && !cs.customerOf(userScope, p.recentFor)) return emptyPage(p)
     // a find is used once: one for the count, one for the page
-    const {query: counted, view} = casesQuery(userScope, p)
+    const {query: counted, view, custom} = casesQuery(userScope, p)
     const count = counted.count()
-    const found = lib.page(casesQuery(userScope, p).query.orderBy(p.orderByField || "-requestDate"), p, "cases", count)
+    const orderBy = custom?.orderBy.length ? [...custom.orderBy, "-requestDate"] : p.orderByField || "-requestDate"
+    const found = lib.page(casesQuery(userScope, p).query.orderBy(orderBy), p, "cases", count)
     // each row checked again: one out of scope (a restricted queue's case assigned elsewhere) is left out, not shown
     const visible = found.rows.filter(row => {
         try {
@@ -434,11 +439,13 @@ function findCases(p) {
             return false
         }
     })
+    // each row's canEdit by the rule of every case change (CustomerService.js caseEditable), for its Change status
+    const cases = decorate(visible).map(row =>
+        Object.assign(row, {canEdit: cs.caseEditable(userScope, {assigneePartyId: row.assigneePartyId || null})})
+    )
+    custom?.onto(cases)
     return Object.assign(pageFields(found), {
-        // each row's canEdit by the rule of every case change (CustomerService.js caseEditable), for its Change status
-        cases: decorate(visible).map(row =>
-            Object.assign(row, {canEdit: cs.caseEditable(userScope, {assigneePartyId: row.assigneePartyId || null})})
-        ),
+        cases,
         view,
         viewText: views[view],
         views: Object.entries(views).map(([key, label]) => ({key, label, current: key === view}))
