@@ -22,13 +22,16 @@ Where a field shows keeps nothing secret: who sees the record may find the field
 ### On the record
 
 **Other details** on the record's page has its fields. **Edit** is there for who may change the record on that page, and a
-field changes only for who may change that field. The history says who changed it and when.
+field changes only for who may change that field. The **History** of a product or an invoice says who changed a field and
+when, for the fields its reader sees.
 
-- A custom field is a note of your own and no agreed term. It can be changed on an issued invoice or an approved order too,
-  and asks for no approval.
+- A custom field is a note of your own and no agreed term. It can be changed on an issued invoice too, and asks for no
+  approval.
 - The fields of an employee belong to the employment, so each employer has its own. The employer's HR reads and changes
   them, and employees do not see them on their own page.
 - They are on no document for a customer or supplier.
+- A product's variants, the next one of a recurring task, and an agreement renewed or made from a template take the values
+  with them, those too that who makes it does not see. Who may see them stays the same.
 
 ### Ending a field
 

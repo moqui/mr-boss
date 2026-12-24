@@ -277,6 +277,59 @@ feature("who changes an app's settings defines the fields of its records, and of
     }
 })
 
+feature("a history names a changed custom field by its label, and has no change of one its reader does not see: ${service}", {
+    where: [
+        {
+            service: "ironstone.accounting.ReceivableServices.get#InvoiceContext",
+            parameters: {organizationPartyId: "BOSS_ACCT_ORG", invoiceId: "BOSS_ACCT_AR_FINALIZED"},
+            entityName: INVOICE,
+            key: "invoiceId",
+            user: "finance.ar",
+            namesOf: out => out.receivable.history.map(row => row.changedFieldName)
+        },
+        {
+            service: "ironstone.products.CatalogServices.get#ProductDetail",
+            parameters: {productId: "BOSS_PRD_OWN"},
+            entityName: PRODUCT,
+            key: "productId",
+            user: "catalog.edit",
+            namesOf: out => out.detail.historyRows.map(row => row.changedFieldName)
+        },
+        {
+            service: "ironstone.warehouse.InventoryServices.get#AssetAudit",
+            parameters: {assetId: "BOSS_WH_LOT_AVAIL"},
+            entityName: "mantle.product.asset.Asset",
+            key: "assetId",
+            user: "warehouse.read",
+            namesOf: out => out.auditRows.map(row => row.fieldText)
+        }
+    ],
+    when({service, parameters, entityName, key, user, namesOf}) {
+        ids.push(define(entityName, "bossDock", {label: "Loading dock"}))
+        ids.push(
+            define(entityName, "bossHush", {
+                label: "Hushed",
+                limitToGroups: "Y",
+                userGroups: [{userGroupId: "ADMIN", mayChange: "Y"}]
+            })
+        )
+        system(() =>
+            ec.entity
+                .find(entityName)
+                .condition(key, parameters[key])
+                .one()
+                .set("customFields", {bossDock: "4", bossHush: "secret"})
+                .update()
+        )
+        const names = asUser(user, () => Array.from(namesOf(call(service, parameters))))
+        return {names}
+    },
+    then({names}) {
+        names.includes("Loading dock") == true
+        names.some(name => /hush|customFields/i.test(name)) == false
+    }
+})
+
 feature("a list finds and orders by a custom field as its type, and by one its user does not see not at all: ${app}", {
     where: [
         {

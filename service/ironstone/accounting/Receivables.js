@@ -4,6 +4,7 @@
 const lib = ec.resource.script("component://mr-boss/service/ironstone/accounting/AccountingLib.js")
 const {policy, array, money} = lib
 const plainRows = lib.rows
+const {changedText} = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
 const nativeInvoice = "mantle.account.InvoiceServices."
 // The color of an invoice status chip (style guide §5.2): draft grey, in progress primary, sent info, paid positive,
 // ended negative.
@@ -83,7 +84,9 @@ function invoiceContext(parameters) {
         attachmentRows: plainRows(output.contentRows).filter(row => row.attachable && row.attachmentVersion),
         attachmentDiscoveryIncomplete: !!output.attachmentDiscoveryIncomplete,
         canAttach: !!output.attachmentDiscoveryIncomplete || plainRows(output.contentRows).some(row => row.attachable),
-        history: plainRows(output.auditRows),
+        history: plainRows(output.auditRows).map(row =>
+            Object.assign(row, {changedFieldName: changedText(row.changedEntityName, row.changedFieldName)})
+        ),
         // each destination's own outcome on the outbound ledger (plans/archive/Data-Model-Review.md M7): queued, sent, failed, or
         // uncertain and waiting for review; the files are the issued ones each send attaches
         deliveryRecipients: deliveriesOf(invoice.invoiceId, organizationPartyId).map(row => ({

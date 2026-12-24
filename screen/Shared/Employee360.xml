@@ -262,6 +262,8 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- the custom fields of the opened employment, HR's alone (record.hostEmploymentId) -->
         <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
                 .shown('mantle.humanres.employment.Employment', appRoot, recordFound ? record.hostEmploymentId : null)"/>
+        <set field="employmentTitle" from="ec.resource.expand('Other details of the employment at ${organization}', '', {organization:
+                (overview.employments || []).find(row =&gt; row.partyRelationshipId == record.hostEmploymentId)?.organizationName || ''})"/>
         <script><![CDATA[
             const employments = Array.from(overview.employments || [])
             const opened = employments.find(row => row.partyRelationshipId && row.partyRelationshipId === record.partyRelationshipId) || employments[0] || null
@@ -557,8 +559,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body>
                 </container-box>
 
-                <container-box condition="recordFields"><box-header
-                        title="Other details of the employment at ${(overview.employments || []).find(row =&gt; row.partyRelationshipId == record.hostEmploymentId)?.organizationName || ''}"/><box-body>
+                <container-box condition="recordFields"><box-header title="${employmentTitle}"/><box-body>
                     <custom-fields entity-name="mantle.humanres.employment.Employment" record="recordFields.record" screen-path="${recordFields.path}"
                             read-only="${recordFields.readOnly}" transition="storeRecordFields" options-transition="recordFieldOptions" title="Other details"/>
                 </box-body></container-box>

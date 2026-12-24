@@ -15,6 +15,7 @@ function run(op, parameters) {
     }
     const lib = ec.resource.script("component://mr-boss/service/ironstone/products/ProductsLib.js"),
         {find, one, rows: list, map, ms} = lib
+    const {changedText} = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
     function withDates(row) {
         const data = map(row)
         for (const key of [
@@ -167,6 +168,7 @@ function run(op, parameters) {
         result.historyRows = Array.from(changes.list())
             .sort((a, b) => ms(b.changedDate) - ms(a.changedDate))
             .map(withDates)
+            .map(row => Object.assign(row, {changedFieldName: changedText(P + "Product", row.changedFieldName)}))
         result.contentRows = list(P + "ProductContent", {productId: p.productId}).map(withDates)
         // Price/cost rows are deliberately not queried by this P2 projection.
         result.effectiveStatusId =
