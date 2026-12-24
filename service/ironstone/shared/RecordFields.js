@@ -28,45 +28,82 @@ const RECORD_LABELS = {
 const denied = (reason, message) =>
     ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js").denied(reason, message)
 // A check of an app or of Mantle that is a service: its answer, its refusal thrown
-function asked(name, parameters) {
-    const out = ec.service.sync().name(name).parameters(parameters).call() || {}
+function asked(name, parameters, apart = false) {
+    const out = ec.service.sync().name(name).parameters(parameters).requireNewTransaction(apart).call() || {}
     if (!ec.message.hasError()) return out
     const refusal = ec.message.getErrorsString()
     ec.message.clearErrors()
     throw new Error(refusal)
 }
-// A person or an organization, by the rule for who corrects its name and contact information
-const partyEdit = (check, appRoot, recordType) => (partyId, inSave) => {
-    if (check && inSave) asked(check, {appRoot, recordType, recordId: partyId})
+// A person or an organization, by the rule for who corrects its name and contact information, but nobody their own: others keep
+// these facts about them. checkSeen(partyId, values) refuses one that the app does not show the user.
+const partyEdit = checkSeen => (partyId, inSave, values) => {
+    if (inSave) checkSeen(partyId, values)
+    if (partyId === ec.user.userAccount?.partyId) denied("OWN_PARTY", "The fields of your own record are changed by someone else")
     ec.resource.script("component://mr-mantle/service/mantle/party/PartyNotes.js").requirePartyEdit(partyId, true)
 }
 
+const checkRecord = (service, appRoot, recordType) => partyId => asked(service, {appRoot, recordType, recordId: partyId})
+const inSales = recordType => checkRecord("ironstone.sales.ContextServices.check#Record", "Sales", recordType)
+// The organization that the page of a customer in Accounting is of: the one that is named, else the active one or the first of the
+// user's that has the customer, as the form of a box does not name it
+function customerOrganization(customerPartyId, organizationPartyId) {
+    const {userOrgIds, activeOrgId} = ec.resource.script("component://mr-mantle/service/mantle/Access.js").organizations()
+    const candidates = blank(organizationPartyId)
+        ? new Set([activeOrgId, ...Array.from(userOrgIds || [])])
+        : [organizationPartyId]
+    // each in a transaction of its own, as a refusal undoes the one it is in
+    const isOf = organization => {
+        try {
+            asked(
+                "mantle.account.CustomerFinanceServices.check#CustomerScope",
+                {organizationPartyId: organization, customerPartyId},
+                true
+            )
+            return true
+        } catch (error) {
+            ec.message.clearErrors()
+            return false
+        }
+    }
+    return Array.from(candidates).find(organization => !blank(organization) && isOf(organization)) || null
+}
+
 // By path: the entity; the name of its records there, in the plural; isOffered, false where no field is defined for it alone; back,
-// what the page's address needs, of the record (its key when left out); requireChange(id, inSave), which refuses who may not change the record there. With inSave it checks that the user sees the record
-// in the app too, and locks it; a page that asks has checked that.
+// what the page's address needs, of the record and of what the form posted (its key when left out); requireChange(id, inSave, values),
+// which refuses who may not change the record there. With inSave it checks that the user sees the record in the app too, and locks it;
+// a page that asks has checked that. values are what the form posted.
 const PLACES = {
     "Sales/Accounts/Customer360": {
         entityName: PARTY,
         records: "Customers",
         back: ({partyId}) => ({customerPartyId: partyId}),
-        requireChange: partyEdit("ironstone.sales.ContextServices.check#Record", "Sales", "account")
+        requireChange: partyEdit(inSales("account"))
     },
     "Sales/Accounts/ContactDetail": {
         entityName: PARTY,
         records: "Contacts",
-        requireChange: partyEdit("ironstone.sales.ContextServices.check#Record", "Sales", "contact")
+        requireChange: partyEdit(inSales("contact"))
     },
     "CustomerService/Customers/Customer360": {
         entityName: PARTY,
         records: "Customers",
         back: ({partyId}) => ({customerPartyId: partyId}),
-        requireChange: partyEdit("ironstone.customerservice.AccessServices.check#Record", "CustomerService", "customer")
+        requireChange: partyEdit(
+            checkRecord("ironstone.customerservice.AccessServices.check#Record", "CustomerService", "customer")
+        )
     },
     "Accounting/Receivables/Customer360": {
         entityName: PARTY,
         records: "Customers",
-        back: ({partyId}) => ({customerPartyId: partyId}),
-        requireChange: partyEdit(null)
+        back: ({partyId}, {organizationPartyId}) => ({
+            customerPartyId: partyId,
+            organizationPartyId: customerOrganization(partyId, organizationPartyId)
+        }),
+        requireChange: partyEdit((partyId, {organizationPartyId}) => {
+            if (!customerOrganization(partyId, organizationPartyId))
+                denied("RECORD_UNAVAILABLE", "This customer is not available")
+        })
     },
     "Accounting/Receivables/InvoiceDetail": {
         entityName: INVOICE,
@@ -174,7 +211,9 @@ const shown = (entityName, appRoot, id) => shownAt(placeOf(entityName, appRoot),
 // What the list of the app's records passes to its find (Mantle's CustomFieldFind.js) and has as the screen-path of its fields:
 // {place, values, filtered}, whether the find has one of them. An app with no place for them shows the shared fields.
 function finds(entityName, appRoot) {
-    const values = ec.web?.requestParameters || {}
+    // the context has the request's parameters, and those of a saved find in place of them
+    const names = Array.from(ec.context.keySet()).filter(name => name.startsWith("customFields.") || name === "orderByField")
+    const values = Object.fromEntries(names.map(name => [name, ec.context.get(name)]))
     const place = placeOf(entityName, appRoot) || appRoot + "/-"
     return {place, values, filtered: Object.keys(values).some(name => name.startsWith("customFields.") && !blank(values[name]))}
 }
@@ -188,7 +227,7 @@ function store({appRoot, values}) {
     const key = keyOf(place.entityName)
     const id = values[key]
     if (blank(id)) denied("RECORD_UNAVAILABLE", "The record is not named")
-    place.requireChange(id, true)
+    place.requireChange(id, true, values)
     requireReach(place.entityName, one(place.entityName, {[key]: id}), values)
     // its refusals are of the fields by name, so they stay as they are
     ec.service
@@ -197,18 +236,18 @@ function store({appRoot, values}) {
         .parameters({entityName: place.entityName, primaryKey: {[key]: id}, values, screenPath: path})
         .call()
     const record = one(place.entityName, {[key]: id})
-    return {back: place.back ? place.back(record) : {[key]: id}}
+    return {back: place.back ? place.back(record, values) : {[key]: id}}
 }
 
 // Gives a record that was just made the values that its form in the app posted, and the defaults of the rest; what the form requires is
-// asked for. In the transaction that made it, so an error leaves no record.
+// asked for. In the transaction that made it, so an error leaves no record. Who may make a record gives it its fields, a case for a
+// colleague's too, so its own service has made the check: a caller passes no record that was there before.
 function storeNew({appRoot, entityName, recordId, values}) {
     const path = placeOf(entityName, appRoot)
     const here = Array.from(ec.entity.getCustomFields(entityName, true)).some(
         ({ended, screens}) => !ended && (!screens.length || screens.includes(path))
     )
     if (!path || !here) return {}
-    placeAt(path).requireChange(recordId, true)
     const primaryKey = {[keyOf(entityName)]: recordId}
     requireReach(entityName, null, values)
     ec.service
@@ -228,13 +267,17 @@ const reaches = (type, id) => {
     const partyId = partyOf(type, id)
     return !blank(partyId) && partyNotes().reads(partyId)
 }
-// Refuses a user or party that the user may not choose, in the words of one that is not there; what the record has now stays.
+// Refuses a user or party that the user may not choose, in the words of one that is not there; what the record has now stays. The
+// values are read as the framework reads them, however a field's name is written.
 function requireReach(entityName, record, values) {
-    for (const {key, name, type} of Array.from(ec.entity.getCustomFields(entityName))) {
-        const id = blank(values[name]) || !["CftUser", "CftParty"].includes(type) ? null : String(values[name])
+    const given = ec.resource.script("component://framework/service/org/moqui/impl/CustomFields.js").givenValues(values)
+    for (const {key, type} of Array.from(ec.entity.getCustomFields(entityName))) {
+        if (!["CftUser", "CftParty"].includes(type) || !given.has(key)) continue
+        const id = String(given.get(key) ?? "").trim()
         if (!id || id === record?.customFields?.[key]) continue
-        // a username, which the framework takes too
-        const userId = type === "CftUser" && (one("moqui.security.UserAccount", {username: id})?.userId || id)
+        // a username, which the framework takes where no user has it as an ID
+        const USER = "moqui.security.UserAccount"
+        const userId = type === "CftUser" && (one(USER, {userId: id}) || one(USER, {username: id}))?.userId
         if (!reaches(type, userId || id))
             denied("RECORD_UNAVAILABLE", L(type === "CftUser" ? "There is no user ${id}" : "There is no party ${id}", {id}))
     }
@@ -244,7 +287,11 @@ function recordOptions({type, term}) {
     const words = String(term || "").trim()
     if (type === "CftUser") {
         const found = asked("ironstone.shared.ChatterServices.search#Users", {term: words, limit: 20}).userList || []
-        return {optionList: Array.from(found, ({value, label}) => ({value, label}))}
+        return {
+            optionList: Array.from(found)
+                .filter(({value}) => reaches(type, value))
+                .map(({value, label}) => ({value, label}))
+        }
     }
     if (type !== "CftParty") return {optionList: []}
     const factory = ec.entity.conditionFactory

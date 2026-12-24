@@ -34,7 +34,8 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
     <service verb="store" noun="NewRecordFields" allow-remote="false">
-        <description>The custom fields of a record that the calling transition has just made: what its form posted, with the record's
+        <description>The custom fields of a record that the calling transition has just made, by a service that checked the user's right
+            to make it: what its form posted, with the record's
             place in the app as the form's screen-path, and the defaults of the others. A required field that was left empty is an
             error, and the record is then not made. Nothing when the app has no fields for the record.</description>
         <in-parameters>

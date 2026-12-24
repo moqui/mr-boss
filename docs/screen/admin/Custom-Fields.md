@@ -27,6 +27,7 @@ when, for the fields its reader sees.
 
 - A custom field is a note of your own and no agreed term. It can be changed on an issued invoice too, and asks for no
   approval.
+- Nobody changes the fields of their own record as a customer or contact: someone else does.
 - The fields of an employee belong to the employment, so each employer has its own. The employer's HR reads and changes
   them, and employees do not see them on their own page.
 - They are on no document for a customer or supplier.

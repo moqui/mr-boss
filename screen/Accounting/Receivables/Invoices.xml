@@ -38,11 +38,11 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
     <parameter name="pageSize"/>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- the custom fields of the records (RecordFields.js finds) -->
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <!-- hemp: mr-boss:outline/CustomerInvoices#ejzti -->
     <transition name="createReceivable" method="post">
-        <!-- the custom fields of the records (RecordFields.js finds) -->
-    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
-    <actions>
+        <actions>
             <service-call name="mantle.account.InvoiceServices.create#Receivable" in-map="context" out-map="created"/>
             <set field="recordId" from="created.invoiceId"/>
         </actions>

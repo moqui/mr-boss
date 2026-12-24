@@ -3,54 +3,15 @@
 // and a field names a user or party that its user sees. What a field may hold, who sees it and what a save compares are the
 // framework's (the spec CustomFields of tools). Demo data of Sales, Customer Service, Accounting, Products and People.
 // Run: ./moq test mr-boss --spec RecordFields
-const {asUser, system} = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
-const PARTY = "mantle.party.Party"
-const INVOICE = "mantle.account.invoice.Invoice"
-const PRODUCT = "mantle.product.Product"
-const REQUEST = "mantle.request.Request"
-const EMPLOYMENT = "mantle.humanres.employment.Employment"
-const FIELD = "bossNote"
-const define = (entityName, fieldKey, more = {}) =>
-    system(() =>
-        call("org.moqui.impl.CustomFieldServices.store#CustomField", {
-            entityName,
-            fieldKey,
-            label: "Boss " + fieldKey,
-            fieldTypeEnumId: "CftText",
-            ...more
-        })
-    ).customFieldId
-const stored = (entityName, key, id) =>
-    system(() => ec.entity.find(entityName).condition(key, id).useCache(false).one().customFields?.[FIELD] ?? null)
-// What the box of a page posts, sent to the page's own transition as the user: "" when it saved, else the refusal
-const post = (username, tab, place, values) =>
-    asUser(username, () => {
-        const [app, ...path] = tab.split("/")
-        const out = ec.screen
-            .makeTest()
-            .rootScreen(`component://mr-boss/screen/${app}.xml`)
-            .render(
-                [...path, "storeRecordFields"].join("/"),
-                {customFieldsScreen: place, customFieldsRead: "{}", ...values},
-                "post"
-            )
-        return (
-            Array.from(out.errorMessages || []).join(" | ") ||
-            String(out.output || "").match(/PERMISSION_DENIED|_UNAVAILABLE/)?.[0] ||
-            ""
-        )
-    })
-let ids = []
+const {PARTY, INVOICE, PRODUCT, REQUEST, EMPLOYMENT, FIELD, asUser, system, define, stored, post, ids, ended} =
+    ec.resource.script("component://mr-boss/test/Shared/RecordFieldsSpecLib.js")
 
 spec({
     setupSpec() {
         login("john.doe")
-        ids = [PARTY, INVOICE, PRODUCT, REQUEST, EMPLOYMENT].map(entityName => define(entityName, FIELD))
+        ids.push(...[PARTY, INVOICE, PRODUCT, REQUEST, EMPLOYMENT].map(entityName => define(entityName, FIELD)))
     },
-    // an ended field is on no page of the specs after this one
-    cleanupSpec() {
-        for (const customFieldId of ids) system(() => call("org.moqui.impl.CustomFieldServices.end#CustomField", {customFieldId}))
-    }
+    cleanupSpec: ended
 })
 
 feature("the box saves for who may change the record on the page: ${tab}", {
@@ -158,19 +119,50 @@ feature("a page saves for its own app, and a field names a party that its user s
         const send = (customFieldsScreen, values) =>
             post("sales.rep", place + "/SalesOverview", customFieldsScreen, {partyId: "BOSS_SAL_ACC_CONTOSO", ...values})
         const name = partyId => send(place, {["customFields." + partyKey]: partyId})
+        const made = partyId =>
+            asUser("sales.rep", () => {
+                const test = ec.screen.makeTest().rootScreen("component://mr-boss/screen/Sales.xml")
+                const values = {
+                    partyTypeEnumId: "PtyOrganization",
+                    organizationPartyId: "ORG_ZIZI_RETAIL",
+                    roleTypeId: "Customer"
+                }
+                const out = test.render(
+                    "Accounts/Accounts/createAccount",
+                    {
+                        ...values,
+                        organizationName: "Boss spelled",
+                        customFieldsScreen: place,
+                        ["customFields." + partyKey + ":id"]: partyId
+                    },
+                    "post"
+                )
+                return Array.from(out.errorMessages || []).join(" | ")
+            })
         return {
             ofAnotherApp: send("CustomerService/Customers/Customer360", {["customFields." + FIELD]: "x"}),
             ofNone: send("Sales/Home", {["customFields." + FIELD]: "x"}),
             // Biziwork Sales' account, which the rep of Retail does not see, and one that is not there
             unseen: name("BOSS_SAL_ACC_FABRIKAM"),
             missing: name("BOSS_NO_PARTY"),
+            // the other names that a field's value may be given under
+            spelled: ["BOSS_SAL_ACC_FABRIKAM", "BOSS_NO_PARTY"].flatMap(partyId => [
+                send(place, {["customFields." + partyKey + ":id"]: partyId}),
+                send(place, {["customFields." + partyKey]: "", ["customFields." + partyKey + ":id"]: partyId}),
+                send(place, {customFields: {[partyKey]: partyId}}),
+                send(place, {customFields: {[partyKey + ":id"]: partyId}}),
+                made(partyId)
+            ]),
             seen: name("BOSS_SAL_ACC_WINGTIP"),
             partner: system(
                 () => ec.entity.find(PARTY).condition("partyId", "BOSS_SAL_ACC_CONTOSO").useCache(false).one().customFields
             )
         }
     },
-    then({ofAnotherApp, ofNone, unseen, missing, seen, partner}) {
+    then({ofAnotherApp, ofNone, unseen, missing, spelled, seen, partner}) {
+        // one that is not there and one that the user does not see get the same words
+        spelled.every(text => /There is no party BOSS_(SAL_ACC_FABRIKAM|NO_PARTY)/.test(text)) == true
+        new Set(spelled.concat(unseen, missing).map(text => text.replace(/BOSS_(SAL_ACC_FABRIKAM|NO_PARTY)/g, "ID"))).size == 1
         ofAnotherApp.includes("PLACE_UNAVAILABLE") == true
         ofNone.includes("PLACE_UNAVAILABLE") == true
         unseen.includes("There is no party BOSS_SAL_ACC_FABRIKAM") == true
@@ -210,6 +202,32 @@ feature("a page shows the fields that are on it and for the record's type, to re
         noPlace == null
         reader == {path: "Products/Products/Product360", readOnly: true}
         notScreens == []
+    }
+})
+
+feature("in Accounting the fields of a customer change, and not those of another party or of the user's own", {
+    when() {
+        const place = "Accounting/Receivables/Customer360"
+        const send = (username, partyId, more) =>
+            post(username, place + "/Contact", place, {partyId, ["customFields." + FIELD]: "credit", ...more})
+        const kept = () => stored(PARTY, "partyId", "BOSS_ACCT_AR")
+        const before = kept()
+        return {
+            own: send("finance.ar", "BOSS_ACCT_AR"),
+            ownAsAdmin: send(
+                "john.doe",
+                system(() => ec.user.userAccount.partyId)
+            ),
+            unchanged: kept() === before,
+            // an account of Sales that has bought nothing of the organization
+            elsewhere: send("john.doe", "BOSS_SAL_ACC_WINGTIP", {organizationPartyId: "BOSS_ACCT_ORG"})
+        }
+    },
+    then({own, ownAsAdmin, unchanged, elsewhere}) {
+        own != ""
+        ownAsAdmin != ""
+        unchanged == true
+        elsewhere.includes("_UNAVAILABLE") == true
     }
 })
 
@@ -327,172 +345,5 @@ feature("a history names a changed custom field by its label, and has no change 
     then({names}) {
         names.includes("Loading dock") == true
         names.some(name => /hush|customFields/i.test(name)) == false
-    }
-})
-
-feature("a list finds and orders by a custom field as its type, and by one its user does not see not at all: ${app}", {
-    where: [
-        {
-            app: "Sales",
-            list: "Accounts/Accounts",
-            entityName: PARTY,
-            key: "partyId",
-            low: "BOSS_SAL_ACC_WINGTIP",
-            high: "BOSS_SAL_ACC_CONTOSO",
-            user: "sales.manager"
-        },
-        {
-            app: "Products",
-            list: "Products/List",
-            entityName: PRODUCT,
-            key: "productId",
-            low: "BOSS_PRD_OWN",
-            high: "BOSS_PRD_DRAFT",
-            user: "catalog.edit"
-        },
-        {
-            app: "CustomerService",
-            list: "Cases/Cases",
-            parameters: {view: "all"},
-            entityName: REQUEST,
-            key: "requestId",
-            low: "BOSS_CS_CASE_THERMO",
-            high: "BOSS_CS_CASE_FILTERS",
-            user: "customerservice.manager"
-        },
-        {
-            app: "Accounting",
-            list: "Receivables/Invoices",
-            parameters: {organizationPartyId: "BOSS_ACCT_ORG"},
-            entityName: INVOICE,
-            key: "invoiceId",
-            low: "BOSS_ACCT_AR_FINALIZED",
-            high: "BOSS_ACCT_INVOICE",
-            user: "finance.ar"
-        }
-    ],
-    when({app, list, parameters = {}, entityName, key, low, high, user}) {
-        ids.push(
-            define(entityName, "bossLoad", {label: "Tested load", fieldTypeEnumId: "CftDecimal", showInList: "Y", isFilter: "Y"})
-        )
-        ids.push(
-            define(entityName, "bossShut", {
-                limitToGroups: "Y",
-                userGroups: [{userGroupId: "ADMIN", mayChange: "Y"}],
-                isFilter: "Y"
-            })
-        )
-        const put = (id, bossLoad) =>
-            system(() => {
-                const row = ec.entity.find(entityName).condition(key, id).one()
-                row.set("customFields", {"bossLoad:number-decimal": bossLoad, bossShut: "secret " + id}).update()
-            })
-        put(low, "9")
-        put(high, "10")
-        const show = more =>
-            asUser(user, () => {
-                const out = ec.screen
-                    .makeTest()
-                    .rootScreen(`component://mr-boss/screen/${app}.xml`)
-                    .renderMode("csv")
-                    .render(list, {...parameters, pageSize: "20", ...more}, null)
-                return String(out.output || "")
-            })
-        const all = show({"customFields.bossLoad_from": "1", orderByField: "-customFields.bossLoad"})
-        const lines = all.split("\n").filter(line => line.trim())
-        return {
-            last: lines.map(line => line.trim().split(",").pop()).join(),
-            nine:
-                show({"customFields.bossLoad": "9.0"})
-                    .split("\n")
-                    .filter(line => line.trim()).length - 1,
-            // a field limited to others is no column, and a find by it is a find of everything
-            shut: all.includes("secret") || all.includes("bossShut"),
-            blind:
-                show({"customFields.bossShut": "secret " + low}) === show({"customFields.bossShut": "other"}) &&
-                show({"customFields.bossShut": "other"}) === show({})
-        }
-    },
-    then({last, nine, shut, blind}) {
-        // the greater number first, not the later text
-        last == "Tested load,10,9"
-        nine == 1
-        shut == false
-        blind == true
-    }
-})
-
-feature("a new ${record} is made with its custom fields, and not without one that its form requires", {
-    where: [
-        {
-            record: "account",
-            app: "Sales",
-            path: "Accounts/Accounts/createAccount",
-            entityName: PARTY,
-            key: "partyId",
-            user: "sales.rep",
-            name: "organizationName",
-            values: {partyTypeEnumId: "PtyOrganization", organizationPartyId: "ORG_ZIZI_RETAIL", roleTypeId: "Customer"},
-            nameOf: "mantle.party.Organization"
-        },
-        {
-            record: "product",
-            app: "Products",
-            path: "Products/NewProduct/create",
-            entityName: PRODUCT,
-            key: "productId",
-            user: "catalog.edit",
-            name: "productName",
-            values: {productTypeEnumId: "PtAsset", ownerPartyId: "ORG_ZIZI_SERVICES", amountUomId: "OTH_ea"},
-            nameOf: PRODUCT
-        },
-        {
-            record: "case",
-            app: "CustomerService",
-            path: "Cases/NewCase/createCase",
-            entityName: REQUEST,
-            key: "requestId",
-            user: "customerservice.agent",
-            name: "requestName",
-            values: {
-                organizationPartyId: "ORG_ZIZI_RETAIL",
-                customerPartyId: "CustJqp",
-                requestCategoryId: "BOSS_CS_Q_SUPPORT",
-                requestTypeEnumId: "RqtSupport"
-            },
-            nameOf: REQUEST
-        }
-    ],
-    when({record, app, path, entityName, key, user, name, values, nameOf}) {
-        ids.push(define(entityName, "bossAsked", {label: "Asked " + record, isRequired: "Y"}))
-        ids.push(define(entityName, "bossFirst", {defaultValue: "first"}))
-        const customFieldsScreen = system(() =>
-            ec.resource.script("component://mr-boss/service/ironstone/shared/RecordFields.js").placeOf(entityName, app)
-        )
-        const send = (label, more) =>
-            asUser(user, () => {
-                const out = ec.screen
-                    .makeTest()
-                    .rootScreen(`component://mr-boss/screen/${app}.xml`)
-                    .render(path, {...values, [name]: label, customFieldsScreen, ...more}, "post")
-                return Array.from(out.errorMessages || []).join(" | ")
-            })
-        const made = label =>
-            system(() => Array.from(ec.entity.find(nameOf).condition(name, label).useCache(false).list(), row => row[key]))
-        const without = send("Boss without", {"customFields.bossAsked": ""})
-        const withIt = send("Boss with", {"customFields.bossAsked": "yes"})
-        const [id] = made("Boss with")
-        const fields = id && system(() => ec.entity.find(entityName).condition(key, id).useCache(false).one().customFields)
-        // the specs after this one make such records
-        for (const customFieldId of ids.slice(-2))
-            system(() => call("org.moqui.impl.CustomFieldServices.end#CustomField", {customFieldId}))
-        return {without, notMade: made("Boss without").length, withIt, asked: fields?.bossAsked, first: fields?.bossFirst}
-    },
-    then({without, notMade, withIt, asked, first}) {
-        without.includes("is required") == true
-        notMade == 0
-        withIt == ""
-        asked == "yes"
-        first == "first"
     }
 })
