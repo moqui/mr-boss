@@ -39,6 +39,13 @@ feature("a bulk change saves fields, people, labels and a note on each selected 
         const [top, part] = sys(() => { const above = make({ workEffortName: "BOSS_TEST Goes" }); return [above, make({ workEffortName: "BOSS_TEST Goes along", parentWorkEffortId: above })] })
         const move = ask("projects.WorkItemServices.bulk#WorkItems", { workEffortIds: [part, top], action: "move", rootWorkEffortId: "ACME" })
         const moved = [move.doneCount, move.sameCount, ...[part, top].map((id) => one("mantle.work.effort.WorkEffort", { workEffortId: id })).flatMap((row) => [row.rootWorkEffortId, row.parentWorkEffortId])]
+        // a project of another organization is not offered for the item, and refuses it in words
+        const elsewhere = sys(() => call("create#mantle.work.effort.WorkEffort", { workEffortId: "BOSS_TEST_RETAIL", workEffortTypeEnumId: "WetProject", workEffortName: "BOSS_TEST Retail",
+            statusId: "WeInPlanning", organizationPartyId: "ORG_ZIZI_RETAIL" }).workEffortId)
+        const offered = [ask("projects.WorkItemServices.get#ProjectOptions", { memberOnly: true }).projectList.map(({ key }) => key),
+            post("WorkItems/WorkItemDetail/projectOptions", { workEffortId: top }, "get").json.map(({ value }) => value)]
+        const away = offered.map((keys) => [keys.includes("ACME"), keys.includes(elsewhere)])
+            .concat(ask("projects.WorkItemServices.bulk#WorkItems", { workEffortIds: [top], action: "move", rootWorkEffortId: elsewhere }).message)
         // the row's own values, which its menu's address has too, are no filters of the list it goes back to
         const timed = ["start", "stop"].map((timer) => post("WorkItems/List/rowTimer", { timedId: own, timer, statusId: "WeInPlanning", releaseId: "IRON-REL-1", keep: keep({ list: "mine" }) }))
             .map(({ errors, location }) => [errors, location.split("?")[1]])
@@ -55,11 +62,11 @@ feature("a bulk change saves fields, people, labels and a note on each selected 
             return ask("projects.WorkItemServices.bulk#WorkItems", { workEffortIds: [own], addLabels: "BOSS_DEMO_LBL_UI" }).message
         })
         const lateLabels = ask("projects.WorkItemServices.get#WorkItemEdit", { workEffortId: own }).values.labels
-        return { top, moved, late, lateLabels, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both: state(), child, mixed, refused, answer, hire: one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE-1" }).priority,
+        return { top, moved, away, late, lateLabels, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both: state(), child, mixed, refused, answer, hire: one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE-1" }).priority,
             quick: one("mantle.work.effort.WorkEffort", { workEffortId: own }).priority, link: String(answer.location) }
     },
     allowMessageErrors: true,
-    then({ top, moved, late, lateLabels, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both, child, mixed, refused, answer, hire, quick, link }) {
+    then({ top, moved, away, late, lateLabels, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both, child, mixed, refused, answer, hire, quick, link }) {
         edited.errors == ""
         const people = "ORG_ZIZI_BD,ORG_ZIZI_JD"
         afterEdit == [0, 1].map(() => `2|${day}||IRON-REL-1|${people}|BOSS_DEMO_LBL_DOCS,BOSS_DEMO_LBL_UI|WeInPlanning`)
@@ -79,6 +86,7 @@ feature("a bulk change saves fields, people, labels and a note on each selected 
         link.includes("notChanged=HIRE-1")
         [quick, hire] == [7, 5]
         moved == [2, 0, "ACME", top, "ACME", null]
+        away == [[true, true], [true, false], `1 not: ${top}: the project is of another organization`]
         [late, lateLabels] == ["1 work item changed", "BOSS_DEMO_LBL_DOCS,BOSS_DEMO_LBL_UI"]
         timed == [["", "list=mine"], ["", "list=mine"]]
     },
