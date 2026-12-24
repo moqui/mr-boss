@@ -957,6 +957,21 @@ module.exports = {
             }
         },
         reloadPage() { this.loadCurrent(true); },
+        // others changed what this screen loaded (Entity Watch) and the user wants it: the page being edited keeps its text, and
+        // the version it began from, by which a save finds a conflict
+        entityChanged({ paths }) {
+            const names = paths.map((path) => path.slice(path.lastIndexOf('/') + 1));
+            if (names.includes('setup')) this.loadSetup();
+            if (names.includes('children') && this.treeSpaceId) {
+                const spaceId = this.treeSpaceId;
+                this.treeSpaceId = null;
+                this.ensureTree(spaceId).then(() => { if (this.page && !this.page.isNotes) this.expandTo(this.page.pagePath); });
+            }
+            if (!names.includes('page') || !this.page) return;
+            if (!this.editing) { this.reloadPage(); return; }
+            const { wikiPageId, text } = this.page;
+            this.request('page', { wikiPageId }).then(({ page }) => { if (page && this.page && this.page.wikiPageId === wikiPageId) this.page = Object.assign({}, page, { text }); }, () => {});
+        },
         // ===== the rendered page (m-markdown) =====
         // a link of the page: a wiki or relative link to the page index#WikiPageLinks found for it, else from the page's parent
         // (resolveTarget), as that page's URL here, in negative when it is not made yet; an image of the page's files as its file
@@ -1492,6 +1507,7 @@ module.exports = {
         },
         beforeUnload(event) { if (this.editDirty) { event.preventDefault(); event.returnValue = ''; } }
     },
+    created() { if (moqui.watch) moqui.watch.follow(this, this.url(''), this.entityChanged); },
     mounted() {
         if (moqui.keymap && moqui.keymap.registerScope) this.keysOff = moqui.keymap.registerScope('knowledge', this.keyBindings());
         // Ctrl+F finds in the page's text by meaning where the shell loaded the find (an embedding model is set up; mr-moqui
