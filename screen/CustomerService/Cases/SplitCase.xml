@@ -20,7 +20,8 @@ along with this software (see the LICENSE.md file). If not, see
     internal one internal; nothing is copied, the source keeps all of it and stays open. The case is checked as the user's
     with SUPPORT_CASE_EDIT (ironstone.customerservice.AccessServices.check#Record), then mantle.request.SupportCaseServices
     preview#SplitCase and split#Case; the split opens the new case, assigned by the queue's rules unless an assignee is
-    chosen. -->
+    chosen. The queue may be one whose team the user is not in: when they do not see the new case, the first one opens and
+    says where the part went. -->
 <!-- hemp: mr-boss:outline/CaseMerge -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Split case" default-menu-include="false" server-static="qvt">
@@ -59,9 +60,12 @@ along with this software (see the LICENSE.md file). If not, see
                         requestCategoryId:(requestCategoryId || null), priority:(priority || null),
                         assigneePartyId:(assigneePartyId || null), intakeDate:(intakeDate || null), startReason:(startReason || null),
                         reason:(reason || null), caseRevision:(caseRevision || null), operationKey:operationKey}"/>
-            <set field="sourceRequestId" from="requestId"/>
-            <set field="requestId" from="made.requestId"/>
-            <message type="success">Split case ${requestId} from case ${sourceRequestId}</message>
+            <if condition="made.canOpen">
+                <set field="sourceRequestId" from="requestId"/>
+                <set field="requestId" from="made.requestId"/>
+                <message type="success">Split case ${requestId} from case ${sourceRequestId}</message>
+                <else><message type="success">Case ${made.requestId} went to the queue ${made.queueName}. Its team works it, and you do not see it.</message></else>
+            </if>
         </actions>
         <default-response url="../CaseDetail"><parameter name="requestId"/></default-response>
         <error-response url="."/>
@@ -133,6 +137,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-body>
                         <label type="p" style="text-caption m-muted"
                                 text="The new case is ${sourceCase.customerName}'s too: each message keeps who could see it, and case ${requestId} keeps all of it and stays open."/>
+                        <label type="p" style="text-caption m-muted" condition="fileOptions.length"
+                                text="The team of another queue may not be able to open the files you choose: put what it needs in the description."/>
                         <!-- hemp: mr-boss:outline/CaseMerge#eqebs -->
                         <form-single name="SplitSelection" transition="previewSplit" map="splitSelection">
                             <field name="requestId"><default-field><hidden/></default-field></field>
@@ -195,10 +201,10 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="requestCategoryId">
-                                <default-field title="Queue">
+                                <default-field title="Queue" tooltip="Any queue of the organization, another team's too">
                                     <drop-down current-description="${sourceCase.queueName}">
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
-                                                parameter-map="{choice:'queues', organizationPartyId:sourceCase.organizationPartyId}"/>
+                                                parameter-map="{choice:'handoverQueues', organizationPartyId:sourceCase.organizationPartyId}"/>
                                     </drop-down>
                                 </default-field>
                             </field>
@@ -217,7 +223,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="Assignee" tooltip="Empty: the queue's assignment rules">
                                     <drop-down allow-empty="true">
                                         <dynamic-options transition="choices" server-search="true" min-length="0"
-                                                parameter-map="{choice:'agents', queueId:sourceCase.requestCategoryId}"/>
+                                                parameter-map="{choice:'agents'}">
+                                            <depends-on field="requestCategoryId" parameter="queueId"/>
+                                        </dynamic-options>
                                     </drop-down>
                                 </default-field>
                             </field>

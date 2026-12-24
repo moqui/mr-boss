@@ -166,8 +166,8 @@ feature("counts, sums, filters, groups and rows are of every item of the find th
         const sql = (text) => sys(() => ec.entity.runSqlStatement("transactional", text, 1))
         const effort = "INSERT INTO work_effort (work_effort_id, root_work_effort_id, work_effort_name, work_effort_type_enum_id, status_id, visibility_enum_id, last_updated_stamp"
         sql(`${effort}, organization_party_id) VALUES ('${projectId}', '${projectId}', 'BOSS_TEST counts', 'WetProject', 'WeInProgress', 'WevWorkGroup', now(), 'ORG_ZIZI_SERVICES')`)
-        sql(`${effort}, parent_work_effort_id, priority, estimated_work_time, remaining_work_time, actual_work_time, estimated_completion_date) SELECT '${projectId}-' || i, '${projectId}',
-            'BOSS_TEST counted ' || i, 'WetTask', CASE WHEN i <= 10 THEN 'WeComplete' ELSE 'WeInProgress' END, CASE WHEN i = 20 THEN 'WevRestricted' ELSE 'WevWorkGroup' END, now(),
+        sql(`${effort}, organization_party_id, parent_work_effort_id, priority, estimated_work_time, remaining_work_time, actual_work_time, estimated_completion_date) SELECT '${projectId}-' || i, '${projectId}',
+            'BOSS_TEST counted ' || i, 'WetTask', CASE WHEN i <= 10 THEN 'WeComplete' ELSE 'WeInProgress' END, CASE WHEN i = 20 THEN 'WevRestricted' ELSE 'WevWorkGroup' END, now(), 'ORG_ZIZI_SERVICES',
             CASE WHEN i > 400 THEN '${projectId}-1' WHEN i IN (28, 29) THEN '${projectId}-20' END, 5, 1.5, 0.5, 1, CASE WHEN i IN (15, 16) THEN now() - interval '3 days' END FROM generate_series(1, 510) i`)
         sql(`UPDATE work_effort SET actual_completion_date = CASE WHEN work_effort_id <= '${projectId}-5' AND length(work_effort_id) = 6 THEN now() - interval '1 day' END,
             resolution_enum_id = CASE WHEN work_effort_id IN ('${projectId}-1', '${projectId}-2', '${projectId}-3') THEN 'WerCompleted' END,

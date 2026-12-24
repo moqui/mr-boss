@@ -157,6 +157,7 @@ spec({
         login("john.doe")
         make("mantle.public.PublicSite", {
             siteId: SITE,
+            ownerPartyId: ids.organizationId,
             name: "Reviews walk",
             statusId: "PsiPublished",
             locale: "en",

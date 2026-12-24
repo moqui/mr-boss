@@ -663,8 +663,9 @@ along with this software (see the LICENSE.md file). If not, see
                 const rel = employment.find((candidate) => visibleParty(candidate.toPartyId) != null)
                 let position = rel ? (rel.relationshipName || null) : null
                 if (rel) {
-                    const empl = ec.entity.find('mantle.humanres.employment.Employment').condition('partyRelationshipId', rel.partyRelationshipId).one()
-                    const pos = empl?.emplPositionId ? ec.entity.find('mantle.humanres.position.EmplPosition').condition('emplPositionId', empl.emplPositionId).one() : null
+                    // the position the card shows of a person it shows, who reads it need not read employments
+                    const empl = ec.entity.find('mantle.humanres.employment.Employment').condition('partyRelationshipId', rel.partyRelationshipId).disableAuthz().one()
+                    const pos = empl?.emplPositionId ? ec.entity.find('mantle.humanres.position.EmplPosition').condition('emplPositionId', empl.emplPositionId).disableAuthz().one() : null
                     if (pos?.description) position = pos.description
                 }
                 // the first visible line manager of the card's employment (Mantle's PeopleServices.get#LineManagers at its employer),

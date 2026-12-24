@@ -140,7 +140,26 @@ function findRoutes(p) {
     const accounts = Array.from(
         find("moqui.basic.email.EmailAccount").condition("statusId", "not-equals", "EasRemoved").limit(100).list()
     )
-    const sites = Array.from(find("mantle.public.PublicSite").orderBy("name").limit(100).list())
+    // the organization's own sites, and those its routes have already
+    const sites = Array.from(
+        find("mantle.public.PublicSite")
+            .condition(
+                ec.entity.conditionFactory.makeCondition(
+                    [
+                        ec.entity.conditionFactory.makeCondition("ownerPartyId", "equals", organizationPartyId),
+                        ec.entity.conditionFactory.makeCondition(
+                            "siteId",
+                            "in",
+                            routes.map(route => route.siteId).filter(Boolean)
+                        )
+                    ],
+                    "or"
+                )
+            )
+            .orderBy("name")
+            .limit(100)
+            .list()
+    )
     const siteIds = sites.map(site => site.siteId)
     const forumCategories = siteIds.length
         ? Array.from(find("mantle.forum.ForumCategory").condition("siteId", "in", siteIds).limit(300).list())
