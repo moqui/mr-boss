@@ -97,6 +97,14 @@ feature(
             )
             const back = card("testCard", {paymentCardEntryId, choice: "visa"})
             const done = card("cardStatus", {paymentCardEntryId, windowState: "returned"}).json
+            // the same card given again is a second one, which the form says
+            const twice = start(orderId, "N").paymentCardEntryId
+            card("cardWindow", {paymentCardEntryId: twice})
+            card("testCard", {paymentCardEntryId: twice, choice: "visa"})
+            const second = card("cardStatus", {paymentCardEntryId: twice, windowState: "returned"}).json
+            const onFile = [done, second].map(
+                ({paymentMethodId}) => open("Payment", {orderId, paymentMethodId}).addedText
+            )
             // a payment by another card changed to the new one, from the dialog as New card loads it again
             const byOther = {payBy: "method:" + cardAt("TEST_APPROVE"), amount: "5"}
             post("Payment/savePayment", Object.assign(open("Payment", {orderId}).values, byOther))
@@ -123,6 +131,7 @@ feature(
                 other,
                 page,
                 returned,
+                onFile,
                 back,
                 done,
                 chosen,
@@ -177,6 +186,8 @@ feature(
             r.returned.slice(1).every(text => text.includes('"page":"said"') && text.includes("This card entry is not available"))
 
             r.done.state == "done"
+            r.onFile.every(text => text.startsWith("Added: Visa ending 1111"))
+            !r.onFile[0].includes("on file already") && r.onFile[1].includes("this order only. A card with the same last digits")
             r.chosen.values.payBy == "method:" + r.done.paymentMethodId && r.chosen.addedText.includes("1111")
             // what the form was read with stays, so that the choice is saved as the user's
             JSON.parse(r.chosen.values.asRead).payBy == r.byOther.payBy
@@ -185,7 +196,7 @@ feature(
             r.number.message.includes("never to this server") && !r.number.message.includes("4111")
             r.declined.state == "open" && r.declined.reasonText == "The card was declined"
             r.stored.state == "done" && !!r.stored.paymentMethodId
-            r.entryCount == 1
+            r.entryCount == 2
         }
     }
 )

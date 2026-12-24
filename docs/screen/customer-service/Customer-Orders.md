@@ -94,13 +94,12 @@ The payments of an order never come to more than its total. Capturing, voiding a
    there. Save the payment.
 
 If the browser blocks the window, allow pop-ups for the site and press the button again. If you close the window before you
-save, no card is added, and you can press the button again on the same order. The gateway's page can still take a card for
-about 17 minutes after it opened, so until then nobody can add a card for this customer on another order, and a card you began
-for this order only cannot be changed to one kept for later. The form says from what time you can. The same holds while the
-customer adds a card in the Shop. Until then use another way to pay.
+save, no card is added, and you can press the button again, also with the other choice. Others may add a card for the same
+customer at the same time.
 
 If the gateway does not answer, do not type the card again: it is added to the customer's cards as soon
-as the gateway says it has it. A card the customer already has there is not added twice.
+as the gateway says it has it. A card the customer has on file already is added a second time; the form then says that one with
+the same last digits and expiry is on file, and you can choose that one.
 
 Where no card can be added, the form says why: the store's gateway keeps no cards or is not set up, or BOSS is not open at its
 https address. In the desktop and phone apps, open the order in the browser for this.

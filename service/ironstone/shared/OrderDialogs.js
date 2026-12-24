@@ -296,11 +296,20 @@ const readers = {
         })
         // a card added from this dialog is chosen, over what the payment was read with; the order may have changed meanwhile
         const added = blank(p.paymentMethodId) ? null : methods.find(row => row.value === "method:" + p.paymentMethodId)
+        // the same card typed again is a second one at the gateway: said, for the user to choose the one that was there
+        const onFile =
+            !!added &&
+            methods.some(row => row !== added && [row.label, row.label + ", " + L("this order only")].includes(added.label))
         return {
             refusedText,
             payment,
             values: Object.assign(formOf(values), added ? {payBy: added.value} : {}),
-            addedText: added ? L("Added") + ": " + added.label : "",
+            addedText: added
+                ? L("Added") +
+                  ": " +
+                  added.label +
+                  (onFile ? ". " + L("A card with the same last digits and expiry is on file already") : "")
+                : "",
             addedGone: !blank(p.paymentMethodId) && !added,
             payByListed,
             payByOptions: methods.concat(payByListed ? optionOf(otherWay, L("Another way")) : instruments),
