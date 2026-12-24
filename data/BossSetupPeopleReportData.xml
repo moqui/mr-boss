@@ -158,8 +158,8 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="BossPeopleEmployment" userGroupId="BOSS_PEOPLE_INSIGHTS"/>
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="BossPeopleLeaveLedger" userGroupId="BOSS_PEOPLE_INSIGHTS"/>
     <moqui.entity.document.DataDocumentUserGroup dataDocumentId="BossPeopleQualification" userGroupId="BOSS_PEOPLE_INSIGHTS"/>
-    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_INSIGHTS" appName="People" description="People data in Insights: headcount and turnover, leave balances and qualifications, each of the viewer's organizations (with the Insights reader bundle)" scopeDependency="organization" sequenceNum="1220"/>
-    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PEOPLE_INSIGHTS" artifactGroupId="BOSS_PPL_DATASETS" description="People's shipped datasets (read)" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_INSIGHTS" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="People" description="People data in Insights: headcount and turnover, leave balances and qualifications, each of the viewer's organizations (with the Insights reader bundle)" scopeDependency="organization" sequenceNum="1220"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PEOPLE_INSIGHTS" artifactGroupId="BOSS_PPL_DATASETS" description="People's shipped datasets (read)" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_VIEW" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE_INSIGHTS" artifactGroupId="BOSS_PPL_DATASETS" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE_INSIGHTS" artifactGroupId="BOSS_PPL_DATASETS" entityFilterSetId="MANTLE_HR_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PEOPLE_INSIGHTS" artifactGroupId="BOSS_PPL_DATASETS" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>

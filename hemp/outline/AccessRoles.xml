@@ -42,7 +42,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>those who work for an organization the user administers; the others are counted, not named</shows>
             <interaction>one added, or ended from a day on, with the reason</interaction>
             <response>a group of administrators is changed only by its members, and nobody adds themselves to one
-                with sensitive rights; refused if afterwards nobody could administer the instance any more</response>
+                with sensitive rights; one who also works for an organization the user does not administer is changed by an
+                administrator of all of them; refused if afterwards nobody could administer the instance any more</response>
             <link type="designs" ref="tools:story/AdministerAccess#ahdin"/>
             <link type="designs" ref="story/SetUpApp#a6uwj"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Admin/Access/GroupDetail.xml#GroupMembers"/>

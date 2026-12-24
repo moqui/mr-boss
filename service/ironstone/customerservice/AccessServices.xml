@@ -128,6 +128,15 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="options" from="found.options"/>
         </actions>
     </service>
+    <service verb="check" noun="CaseAccess" allow-remote="false">
+        <description>Whether the user may open a case in Customer Service, by the rule of its page (check#Record). Mantle asks it
+            (ServiceRegister, type SupportCaseAccess; CaseNotes.js) before it shows the case's internal notes and messages anywhere
+            else, such as the request's card in Commons, to somebody who is neither in the queue's service team nor the
+            assignee.</description>
+        <implements service="mantle.request.SupportCaseServices.check#CaseAccess"/>
+        <actions><set field="mayOpen" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/CustomerService.js')
+            .execute('caseAccess', {requestId}).mayOpen"/></actions>
+    </service>
     <service verb="search" noun="Records" allow-remote="false">
         <description>The palette's Customer Service records: the sales orders of the user's organizations (by id, name or
             reference) and the customers they serve (by id or name), ignoring case, limited in the query and checked again,
