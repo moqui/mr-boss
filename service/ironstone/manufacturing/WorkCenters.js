@@ -390,7 +390,7 @@ function calendarEvents(p) {
     }
     const instancesOf = workEfforts => {
         if (!workEfforts.length) return []
-        const out = lib.call("mantle.work.EventServices.get#EventInstances", {
+        const out = lib.uncheckedCall("mantle.work.EventServices.get#EventInstances", {
             workEffortList: workEfforts.map(row => lib.map(row)),
             rangeStart,
             rangeEnd
