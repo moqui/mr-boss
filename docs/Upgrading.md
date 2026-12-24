@@ -5,6 +5,14 @@ BOSS's groups and what they open (`data/BossSetup*.xml`, `data/BossAccountingSet
 changed gets the change only by loading its file. A new database needs nothing. See also Mantle's notes (mr-mantle
 `docs/Upgrading.md`) and Marble's (mr-marble `docs/Upgrading.md`).
 
+## A project's purchase requests (December 2026)
+
+In Projects, an organization's purchase request is given its assignee, or none, by its requester or a buyer (`PURCHASE_ORDER_EDIT`),
+as in Marble and in Purchasing (the owner's decision of December 2026); so are its customer, project and type, until it is approved.
+Requester is who filed it and anyone named on it, so its assignee may hand it on.
+Whoever triages the project's requests still sees it and changes its priority and due day, but Assign is not offered to them, and a
+bulk assign names each request it left. Nothing is to load; a project's lead who should assign purchase requests needs a buyer's group.
+
 ## A project's Requirements tab, and outside access on accounting's pages (December 2026)
 
 With the server stopped, load the two files:
@@ -22,6 +30,39 @@ moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupDat
 
 Each load writes the file's groups, permissions and grants as shipped, so redo a deployment's own changes to those rows
 afterwards. The rows with the earlier names stay beside the new ones and do no harm.
+
+## Changing one's own password, and Revoke all access (December 2026)
+
+Nothing to load; what staff and administrators see changes.
+
+- Commons › Settings › Account offers "Also end my keys, app passwords, connected AI clients and mesh radios" ticked when a
+  person changes their password. Whoever wants to keep them unticks it; otherwise their apps, sync clients and radios
+  are signed in or linked again.
+- Admin › Users, "Revoke all access" ends, with the sign-ins and keys of the account, the monitoring ingest keys it made
+  and every file link, chat invite and call link it shared. A server that reports with such a key goes silent until it
+  has a new one, and guests lose the links. The question names them before, and the answer counts them after.
+
+## Commerce shows no internal notes of a case (December 2026)
+
+A case's page in Commerce lists what was said with the customer. The case's internal notes and messages are read in Customer
+Service only, and Commerce opens no notes and files panel of a request. Store staff can still write an internal note there,
+for the people who work the case. Somebody who has to read them needs Customer Service.
+
+## A separation closes the account (December 2026)
+
+**Close their account** in People's Separation is ticked at first (mr-mantle `docs/Upgrading.md`). Untick it for somebody who
+goes on signing in, such as a customer's contact.
+
+## A draft of release notes says what it leaves out (December 2026)
+
+A release's draft names no Restricted item, whoever makes it (mr-mantle `docs/Upgrading.md`). The page and the message of
+**Generate draft** say how many were left out; the project's team adds a line by hand where the readers may know of one.
+
+## Labels of another organization's project (December 2026)
+
+One who manages a project finds its owner's labels in the project's lists, dialogs and items, whichever organization owns it,
+and an import they run makes the labels it lacks for that owner (mr-mantle `docs/Upgrading.md`). Settings, Labels still lists
+those of the user's own organizations.
 
 ## Repositories: who merges, runs made again, and pipelines of drives (December 2026)
 

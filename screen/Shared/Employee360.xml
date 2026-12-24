@@ -271,7 +271,8 @@ along with this software (see the LICENSE.md file). If not, see
             // P6: the employment changes the user may see, the waiting ones first, and what each changes as text
             changeRows = Array.from(changesFound?.changes || []).slice(0, 10).map(row => Object.assign({}, row, {
                 termsText: row.changeKindEnumId == 'EckSeparation'
-                    ? [row.terminationType, row.terminationReason].filter(Boolean).join(' · ')
+                    ? [row.terminationType, row.terminationReason, row.closeAccount ? ec.l10n.localize('The account closes') : '']
+                        .filter(Boolean).join(' · ')
                     // a pay change's salary is opted out of AI (the user's call of Nov 12, 2026): an agent's render names none
                     : row.isPayChange ? (row.salaryText && !sri.isAgentRender() ? 'Salary ' + row.salaryText : 'A new salary')
                     : row.changeKindEnumId == 'EckLeave' ? (row.returnDateText ? 'Returns ' + row.returnDateText : '')

@@ -739,7 +739,7 @@ along with this software (see the LICENSE.md file). If not, see
                 sprintOptions = options('ironstone.projects.PlanningServices.get#SprintOptions', {rootWorkEffortId: item.rootWorkEffortId})
                 if (planItems.sprint && !sprintOptions.some((option) => option.key === planItems.sprint.workEffortId))
                     sprintOptions.push({key: planItems.sprint.workEffortId, text: planItems.sprint.name})
-                labelOptions = options('ironstone.projects.WorkItemServices.get#LabelOptions', {}).filter((option) => !labelList.some((label) => label.labelId === option.key))
+                labelOptions = options('ironstone.projects.WorkItemServices.get#LabelOptions', {rootWorkEffortId: item.rootWorkEffortId}).filter((option) => !labelList.some((label) => label.labelId === option.key))
                 projectOptions = ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').parameters({memberOnly: true}).call()?.projectList || []
                 parentText = item.parentWorkEffortId ? item.parentWorkEffortId + ' ' + (task.parentName || '') : ''
                 keyChipHtml = '<q-chip dense square class="q-ma-none q-mr-sm text-mono m-workitem-key">' + enc(workEffortId) + '</q-chip>'

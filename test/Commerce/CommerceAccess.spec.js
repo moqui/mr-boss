@@ -89,6 +89,33 @@ feature(
     }
 )
 
+// A case's internal notes are read in Customer Service: Commerce opens the panels of a store, and none of a request.
+feature("Commerce opens the notes and files panels of a store, and none of a request", {
+    when() {
+        const panel = (path, recordEntity, recordId) => {
+            const out = ec.screen
+                .makeTest()
+                .rootScreen("component://webroot/screen/webroot.xml")
+                .render("apps/Commerce/" + path, {recordEntity, recordId}, "get")
+            ec.message.clearErrors()
+            return Array.from(out.errorMessages || []).join("\n")
+        }
+        const requestId = system(() => ec.entity.find("mantle.request.support.CaseProfile").limit(1).list()[0].requestId)
+        return asUser(users.manager, () => ({
+            store: panel("Chatter/timeline", "mantle.product.store.ProductStore", ids.storeId),
+            notes: panel("Chatter/timeline", "mantle.request.Request", requestId),
+            files: panel("RecordFiles/filesData", "mantle.request.Request", requestId),
+            card: panel("Chatter/recordCard", "mantle.request.Request", requestId)
+        }))
+    },
+    then({store, notes, files, card}) {
+        store == ""
+        notes.includes("RECORD_PANEL_UNAVAILABLE")
+        files.includes("RECORD_PANEL_UNAVAILABLE")
+        card == ""
+    }
+})
+
 // the menu of design §1.2; Home, Stores, Merchandising and Promotions open to every Commerce user, the others by group
 // (BOSS_COM_<Area>)
 const order = [

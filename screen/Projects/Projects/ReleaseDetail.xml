@@ -181,6 +181,8 @@ along with this software (see the LICENSE.md file). If not, see
         dateTitle = release.reachedText ? L('Released') : L('Planned')
         dateValue = release.reachedText || release.dueText || '—'
         notesCaption = notes.draft ? L('A draft from the done work items and the merged merge requests: Save keeps it, Publish publishes it.')
+                + (notes.restrictedCount ? ' ' + ec.resource.expand('Restricted items left out: ${count}. Add them by hand if the readers may know of them.',
+                    '', {count: notes.restrictedCount}) : '')
             : (L('Saved') + ' ' + notes.savedText)
         publishedText = notes.published ? ec.resource.expand('Published as ${pagePath} in the documentation space', '', {pagePath: notes.pagePath}) : ''
         releaseNote = ec.resource.expand('${done} done, ${open} not done', '', {done: release.doneCount || 0, open: unfinishedCount})
