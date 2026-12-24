@@ -14,8 +14,9 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Backups (design-admin §11 Backups, §15.3 "Backup scope"; impl-admin P16; mr-moqui plans/archive/Admin-Screens-Down.md): the
     framework's System › Data backups at this location, which BOSS_ADM_DATA_BACKUPS opens to the backup operator beside
-    the data operator and the administrator, with its one transition: runBackup, through
-    org.moqui.admin.BackupServices.run#Backup, which checks ADMIN_BACKUP_RUN, takes a reason and nothing that names
+    the data operator and the administrator, with its transitions: runBackup, through
+    org.moqui.admin.BackupServices.run#Backup, which checks ADMIN_BACKUP_RUN and a sign-in in the last five minutes
+    (confirmSignIn is the terminal's form for it), takes a reason and nothing that names
     where, what or how, and starts one run of the instance's backup job with its stored parameters. Reading needs
     ADMIN_BACKUP_VIEW, checked by the services: the data operator, who holds neither, opens the screen and is told it is
     not available. Restoring is not done here, and there is no download. -->
@@ -25,6 +26,7 @@ along with this software (see the LICENSE.md file). If not, see
     <parameter name="pageIndex"/>
 
     <transition-include name="runBackup" location="component://tools/screen/System/Data/Backups.xml"/>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
 
     <widgets>
         <include-screen location="component://tools/screen/System/Data/Backups.xml" share-scope="true"/>

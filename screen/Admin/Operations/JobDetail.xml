@@ -14,7 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- JobDetail (design-admin §10 JobDetail; mr-moqui plans/archive/Admin-Screens-Down.md): the framework's System › Operations job
     screen at this location, with the two transitions an operations operator uses: saveJob and runJob, each through
-    org.moqui.admin.OperationServices, which check ADMIN_OPERATION_MANAGE and what the job's owner registered. The System
+    org.moqui.admin.OperationServices, which check ADMIN_OPERATION_MANAGE and what the job's owner registered; and
+    confirmSignIn, the terminal's form for a job whose change or start needs a recent sign-in. The System
     screen's own parts for the instance administrator (any field, any parameter, a direct run) are not shown under a mount
     and their transitions are not taken in, so they do not exist on this route. -->
 <!-- hemp: mr-boss:outline/AdminOperations -->
@@ -24,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <transition-include name="saveJob" location="component://tools/screen/System/Operations/JobDetail.xml"/>
     <transition-include name="runJob" location="component://tools/screen/System/Operations/JobDetail.xml"/>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
 
     <widgets>
         <include-screen location="component://tools/screen/System/Operations/JobDetail.xml" share-scope="true"/>

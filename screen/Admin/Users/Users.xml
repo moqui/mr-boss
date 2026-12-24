@@ -96,6 +96,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../LifecycleOperations"/>
         <error-response url="."/>
     </transition>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
 
     <actions>
         <!-- a refusal is shown as its reason (AdminCalls.read; ignore-error would clear it, F129) -->
@@ -129,6 +130,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
     </actions>
     <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
         <container style="row items-center q-col-gutter-sm q-mb-sm">
             <container style="col">
                 <label text="Users" type="h5"/>
@@ -163,7 +165,7 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-message="Needs identity management access, which an administrator can grant.">
                     <label type="p" text="Invitations are the usual way to add staff. A direct account gets no password: a reset password is mailed so the person sets their own. IronStone BOSS users is always included."/>
                     <!-- hemp: mr-boss:outline/StaffList#ezuzb -->
-                    <form-single name="NewStaffAccount" transition="createStaffAccount" focus-field="firstName">
+                    <form-single name="NewStaffAccount" transition="createStaffAccount" focus-field="firstName" recent-auth="true">
                         <field name="firstName"><default-field title="First name"><text-line size="25"/></default-field></field>
                         <field name="lastName"><default-field title="Last name"><text-line size="25"/></default-field></field>
                         <field name="emailAddress"><default-field title="Email"><text-line size="40"/></default-field></field>
@@ -197,7 +199,7 @@ along with this software (see the LICENSE.md file). If not, see
                         disable-message="Needs identity management access, which an administrator can grant.">
                     <label type="p" text="A display account stands for a shared screen, not a person: it has no password or email and nothing signs it in. A device registered in Security › Devices runs as it and shows the organization and access chosen here."/>
                     <!-- hemp: mr-boss:outline/StaffList#eed68 -->
-                    <form-single name="NewDisplayAccount" transition="createDisplayAccount" focus-field="displayName">
+                    <form-single name="NewDisplayAccount" transition="createDisplayAccount" focus-field="displayName" recent-auth="true">
                         <field name="displayName"><default-field title="Name" tooltip="What the display is, such as Plant floor wall"><text-line size="40"/></default-field></field>
                         <field name="displayOrganizationPartyId">
                             <default-field title="Shows the organization">
