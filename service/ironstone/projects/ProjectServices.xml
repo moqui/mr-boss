@@ -1438,10 +1438,12 @@ along with this software (see the LICENSE.md file). If not, see
             WorkEffortDevelopment, and any other flow of WorkEffort statuses) with the projects using each as their work
             item flow; the transitions of one flow between WorkEffort statuses (from, to, name); and the WorkEffort statuses
             with their sequence and color (StatusItem statusColor, else the guessed one). lockedText says why the flow's moves
-            are not changed here (WorkFlows.js flowRefusal), empty when they are.</description>
+            are not changed here (WorkFlows.js flowRefusal), empty when they are; canChangeStatuses whether the user changes the
+            statuses (sharedRefusal).</description>
         <in-parameters><parameter name="statusFlowId" default-value="WorkEffortDevelopment"/></in-parameters>
         <out-parameters>
             <parameter name="lockedText"/>
+            <parameter name="canChangeStatuses" type="Boolean"/>
             <parameter name="flowList" type="List"/>
             <parameter name="transitionList" type="List"/>
             <parameter name="statusList" type="List"/>
@@ -1468,13 +1470,16 @@ along with this software (see the LICENSE.md file). If not, see
                     .condition('toStatusId', 'in', ids).list()).map((row) => ({statusFlowId: row.statusFlowId, statusId: row.statusId, toStatusId: row.toStatusId,
                         fromText: text(row.statusId), toText: text(row.toStatusId), transitionName: row.transitionName || '', fromSeq: Number(String(statuses.find((s) => s.statusId === row.statusId)?.sequenceNum ?? 0))}))
                     .sort((a, b) => a.fromSeq - b.fromSeq || a.toText.localeCompare(b.toText))
-            lockedText = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js').flowRefusal(statusFlowId)
+            const flows = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+            canChangeStatuses = !flows.sharedRefusal()
+            lockedText = flows.flowRefusal(statusFlowId)
         ]]></script></actions>
     </service>
     <service verb="store" noun="FlowTransition">
         <description>Adds or renames a move of a flow between WorkEffort statuses (StatusFlowTransition), or with remove (Y or true)
-            takes it out. For the Projects managers, in a flow of the projects' own work (the Default flow for an administrator
-            of Projects), and never a new move that another flow keeps for a permission (WorkFlows.js).</description>
+            takes it out. For the Projects managers who change what all organizations share, in a flow of the projects' own work
+            (the Default flow for an administrator of Projects), and never a new move that another flow keeps for a permission
+            (WorkFlows.js).</description>
         <in-parameters>
             <parameter name="statusFlowId" required="true"/>
             <parameter name="statusId" required="true"/>
@@ -1508,7 +1513,8 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="update" noun="WorkStatus">
         <description>A WorkEffort status's description, sequence or color (statusColor: grey-7, primary, warning, positive,
-            negative or info; empty for the guessed one). For the Projects managers.</description>
+            negative or info; empty for the guessed one). For the Projects managers who change what all organizations share
+            (WorkFlows.js sharedRefusal).</description>
         <in-parameters>
             <parameter name="statusId" required="true"/>
             <parameter name="description"/>
@@ -1519,6 +1525,8 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             ec.service.sync().name('ironstone.projects.ProjectServices.check#SettingsManager').call()
             if (ec.message.hasError()) return
+            const refusal = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js').sharedRefusal()
+            if (refusal) { ec.message.addError(refusal); return }
             const status = ec.entity.find('moqui.basic.StatusItem').condition('statusId', statusId).one()
             if (status?.statusTypeId !== 'WorkEffort') { ec.message.addError(ec.resource.expand('${statusId} is not a work status', '', {statusId})); return }
             if (statusColor && !['grey-7', 'primary', 'warning', 'positive', 'negative', 'info'].includes(statusColor)) {
@@ -1537,7 +1545,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="Labels">
         <description>Labels (design-projects.md §12): the organization's labels (WorkEffortCategory WcatLabel, owned by it or by
             no one) by name, each with its color, the count of work items that have it and whether the user changes it (canChange:
-            a label of no one, which all organizations share, only an administrator limited to no organization).</description>
+            a label of no one, which all organizations share, only one who changes what all share, WorkLabels.js).</description>
         <out-parameters><parameter name="labelList" type="List"/><parameter name="organizationPartyId"/></out-parameters>
         <actions><script><![CDATA[
             labelList = []

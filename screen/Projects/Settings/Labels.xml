@@ -14,8 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Labels (design-projects.md §12 Labels; style-guide §3.9 Settings): the organization's work item labels (WorkEffortCategory
     WcatLabel) with their color (of the theme's set) and the count of work items that have each; New label, Edit (name and color)
-    and Delete (taken off its items) on a row the user may change (a label all organizations share only for an administrator limited
-    to none), and Merge (MergeLabels: the items of one get the other, which stays). Service:
+    and Delete (taken off its items) on a row the user may change (a label all organizations share only for one who changes
+    what all share), and Merge (MergeLabels: the items of one get the other, which stays). Service:
     ironstone.projects.ProjectServices get#Labels and change#Label over the mantle.work.TaskServices label services. -->
 <!-- hemp: mr-boss:outline/WorkItemSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
