@@ -81,6 +81,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition-include name="applyGrants" location="component://tools/screen/System/Access/GroupDetail.xml"/>
     <transition-include name="storePreference" location="component://tools/screen/System/Access/GroupDetail.xml"/>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
 
     <actions>
         <!-- a refusal is shown as its reason (AdminCalls.read; ignore-error would clear it, F129) -->
@@ -101,6 +102,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="needGlobalIds" from="memberScope?.needGlobalUserIds || []"/>
     </actions>
     <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
         <section-include name="GroupPrepare" location="component://tools/screen/System/Access/GroupDetail.xml"/>
         <section-include name="GroupMissing" location="component://tools/screen/System/Access/GroupDetail.xml"/>
         <section-include name="GroupHeader" location="component://tools/screen/System/Access/GroupDetail.xml"/>
@@ -116,7 +118,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <label type="p" text="The member gets this group's permissions and app gates from the date given. Ending a membership keeps it on record."/>
                             <!-- hemp: mr-boss:outline/AccessRoles#ebcm9 -->
                             <form-single name="AddMember" extends="component://tools/screen/System/Access/GroupDetail.xml#AddMember" transition="addMember"
-                                    map="{userGroupId:userGroupId}">
+                                    map="{userGroupId:userGroupId}" recent-auth="true">
                                 <field name="memberUserId">
                                     <default-field title="User">
                                         <drop-down>

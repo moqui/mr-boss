@@ -36,6 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="contactFavorite" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactBooks" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactLink" location="component://mr-boss/template/ContactRecord.xml"/>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
     <transition-include name="contactDelete" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactExport" location="component://mr-boss/template/ContactRecord.xml"/>
     <transition-include name="contactAvatar" location="component://mr-boss/template/ContactRecord.xml"/>

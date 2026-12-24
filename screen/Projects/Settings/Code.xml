@@ -53,6 +53,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
 
     <actions>
         <script><![CDATA[
@@ -69,6 +70,7 @@ along with this software (see the LICENSE.md file). If not, see
     </actions>
 
     <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
         <container style="row items-center q-mb-sm">
             <label type="h5" text="Code" style="q-my-none"/>
         </container>
@@ -122,7 +124,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <section name="SshChangeable" condition="changeable"><widgets>
                                 <link url="setSsh" link-type="hidden-form-link" text="Revoke" icon="sym_o_block" condition="holds" confirmation="Revoke SSH access of ${description}?"
                                         parameter-map="{userGroupId:userGroupId, grant:'N'}"/>
-                                <link url="setSsh" link-type="hidden-form-link" text="Grant" icon="sym_o_key" condition="!holds" parameter-map="{userGroupId:userGroupId, grant:'Y'}"/>
+                                <link url="setSsh" link-type="hidden-form-link" text="Grant" icon="sym_o_key" condition="!holds" recent-auth="true" parameter-map="{userGroupId:userGroupId, grant:'Y'}"/>
                             </widgets><fail-widgets>
                                 <label text="Changed in Admin" style="text-caption m-muted"/>
                             </fail-widgets></section></default-field></field>

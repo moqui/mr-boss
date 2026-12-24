@@ -121,6 +121,9 @@ along with this software (see the LICENSE.md file). If not, see
         <notification-topic topic="WikiPageReview"/>
         <notification-topic topic="WikiPageReviewDecision"/>
         <notification-topic topic="FileShare"/>
+        <!-- a password, key or code of the user's that ends soon: its mail is the user's to turn off, where the notices of a
+            changed password or address (AccountSecurity) are not listed -->
+        <notification-topic topic="AccountReminder"/>
         <!-- the end of the duplicate scan a contact admin started, told to them alone -->
         <notification-topic topic="DuplicateScan"/>
         <!-- People's payslip notice and prompt (owner contract, impl-people P26): declared here too, since a self-service employee

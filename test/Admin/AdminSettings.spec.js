@@ -77,14 +77,20 @@ feature("the configuration administrator changes a preference and a translation;
                 })
             return directRows()
         }
+        const store = () =>
+            page(
+                "Settings/InstanceSettings/storePreference",
+                {settingKey: "instance.displayName", value: "Biziwork", reason: "Spec"},
+                "html"
+            )
         return {
-            stored: asUser(users.configure, () =>
-                page(
-                    "Settings/InstanceSettings/storePreference",
-                    {settingKey: "instance.displayName", value: "Biziwork", reason: "Spec"},
-                    "html"
-                )
-            ),
+            // a change of a setting asks for a recent sign-in, which the login of asUser is
+            asked: asUser(users.configure, () => {
+                signedInAgo(6)
+                return store()
+            }),
+            unasked: preference("instance.displayName").value,
+            stored: asUser(users.configure, store),
             name: preference("instance.displayName").value,
             unregistered: asUser(users.configure, () =>
                 page("Settings/InstanceSettings/storePreference", {settingKey: "instance.unknown", value: "x"}, "html")
@@ -125,6 +131,8 @@ feature("the configuration administrator changes a preference and a translation;
         }
     },
     then({
+        asked,
+        unasked,
         stored,
         name,
         unregistered,
@@ -141,6 +149,7 @@ feature("the configuration administrator changes a preference and a translation;
         directRows,
         keptRow
     }) {
+        asked.errors.join(" ").includes("Confirm it is you") && unasked != "Biziwork"
         stored.errors.length == 0 && name == "Biziwork"
         // refused with its reason, nothing written
         unregistered.errors.length == 0 && unknownRows == 0

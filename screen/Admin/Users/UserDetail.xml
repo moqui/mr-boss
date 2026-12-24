@@ -289,6 +289,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="/"/>
         <error-response url="."/>
     </transition>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
 
     <actions>
         <!-- a refusal is shown as its reason (AdminCalls.read; ignore-error would clear it, F129) -->
@@ -416,6 +417,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
     </actions>
     <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
         <section name="UserMissing" condition="!account">
             <widgets>
                 <container-box type="warning">
@@ -607,7 +609,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 title="Give ${account.userFullName} access" condition="canManageAccess">
                             <label type="p" text="A registered bundle you may assign, from a date. Ending a membership keeps it on record."/>
                             <!-- hemp: mr-boss:outline/StaffAccount#e318s -->
-                            <form-single name="AddMembership" transition="addMembership" map="{userId:userId}">
+                            <form-single name="AddMembership" transition="addMembership" map="{userId:userId}" recent-auth="true">
                                 <field name="userId"><default-field><hidden/></default-field></field>
                                 <field name="userGroupId">
                                     <default-field title="Bundle">

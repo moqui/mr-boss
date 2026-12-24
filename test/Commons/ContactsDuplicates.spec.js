@@ -105,6 +105,33 @@ feature("Duplicates groups the pairs by reason and leaves out personal contacts,
     },
 })
 
+feature("Compare's Merge asks for a recent sign-in when one of the two has a bank account, in a browser before it is sent, in a terminal by a form", {
+    when() {
+        const pair = { partyId: QUINN_ORG, otherPartyId: QUINN_LLC }
+        const page = (mode) => {
+            const str = ec.screen.makeTest().rootScreen(commons).renderMode(mode).render("Contacts/Compare", pair, null)
+            ec.message.clearErrors()
+            return String(str.output || "")
+        }
+        const plain = page("html").includes("data-recent-auth")
+        const paymentMethodId = sys(() => ec.service.sync().name("mantle.account.PaymentMethodServices.create#BankAccount").parameters({ ownerPartyId: QUINN_LLC,
+            bankName: "Twin Bank", routingNumber: "021000021", accountNumber: "0700800900", typeEnumId: "BatChecking" }).call()).paymentMethodId
+        const asks = page("html").includes("data-recent-auth")
+        signedInAgo(6)
+        const refused = post("Contacts/Compare/mergeContacts", Object.assign({ keepPartyId: QUINN_ORG }, pair))
+        const terminal = page("tui")
+        login("john.doe")
+        const kept = one("mantle.party.Party", { partyId: QUINN_LLC }).disabled
+        sys(() => { for (const name of ["BankAccount", "PaymentMethod"]) ec.entity.find("mantle.account.method." + name).condition({ paymentMethodId }).deleteAll() })
+        return { plain, asks, refused, terminal, kept }
+    },
+    then({ plain, asks, refused, terminal, kept }) {
+        !plain && asks
+        refused.errors.includes("Confirm it is you") && kept != "Y"
+        terminal.includes("needs a sign-in of the last five minutes")
+    },
+})
+
 feature("Compare shows both side by side with the field choice, never another user's contact; Merge keeps Pat Quinn with Patricia's first name and her address", {
     when() {
         const stranger = render("apps/Commons/Contacts/Compare", { partyId: SAM, otherPartyId: PAT })
