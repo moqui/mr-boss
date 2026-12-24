@@ -62,7 +62,9 @@ list exports as CSV. Open it from Capabilities with groups or an app chosen, or 
 
 ### Rules every change follows
 
-- Grants come only from registered bundles you may assign.
+- Grants come only from registered bundles you may assign. The bundles of Admin, each app's administrator bundle, and
+  those that open pay, personnel records, cases, people reports, or paying, approving or reporting money are assigned by
+  an access administrator, who also changes the sign-in of the people who hold them.
 - A sealed permission is granted only by someone who holds it; a privileged group's membership only by its members.
 - A change that would leave no administrator who can still sign in, now or at a date it names, is refused.
 - A grant changed by someone else since you opened it is refused; open it again.
