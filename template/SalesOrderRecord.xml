@@ -29,7 +29,10 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box type="warning">
                             <box-header title="Order not available"/>
                             <box-body>
-                                <label type="p" text="Order ${orderId} is not available: ${orderPage.unavailableText}"/>
+                                <label type="p" text="Order ${orderId} is not available: ${orderPage.unavailableText}" condition="orderPage.unavailableText"/>
+                                <!-- the read of the page failed -->
+                                <label type="p" condition="!orderPage.unavailableText"
+                                        text="Order ${orderId} could not be read now. Load the page again, and tell your administrator if it happens again."/>
                                 <link url="${sharedLinks['Orders/Orders']}" text="Back to orders" link-type="anchor"/>
                             </box-body>
                         </container-box>

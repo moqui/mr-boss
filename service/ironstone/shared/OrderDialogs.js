@@ -415,17 +415,24 @@ const nextOf = {
     GROUP_PAYMENT: "Accounting changes it",
     PAYMENT_UNAVAILABLE: "Close this to see the order's payments"
 }
-// Calls a save in a transaction of its own: {out}, or {code, message} of its refusal in the reader's words. A fault, and a sign-in or
-// an authorization the server asks for, stay the errors they are.
-function attempt(service, parameters) {
+const faultText = "Something went wrong on the server. Try again, and tell your administrator if it happens again"
+// Calls a save in a transaction of its own: {out}, or {code, message} of its refusal in the reader's words, of several the first. A
+// fault, and a sign-in or an authorization the server asks for, stay the errors they are; what a fault says goes to the log.
+function attemptOnce(service, parameters) {
     ec.message.pushErrors()
     try {
         const out = ec.service.sync().name(service).parameters(parameters).requireNewTransaction(true).call() || {}
         if (!ec.message.hasError()) return {out}
-        const said = ec.message.getErrorsString().replace(/^(?:Error: )+/, "")
+        const [said] = ec.message
+            .getErrorsString()
+            .replace(/^(?:Error: )+/, "")
+            .split("\n")
         const code = /^([A-Z][A-Z0-9_]+): /.exec(said)?.[1] || ""
         const errorClass = ec.message.errorClass()
-        if (errorClass === "fault") return {code: "FAULT", message: said, errorClass}
+        if (errorClass === "fault") {
+            ec.logger.error("An action of the order page failed in " + service + ": " + ec.message.getErrorsString())
+            return {code: "FAULT", message: L(faultText), errorClass}
+        }
         const own = said.slice(code ? code.length + 2 : 0).trim()
         const words = Object.hasOwn(nextOf, code) ? own + ". " + L(nextOf[code]) : own
         return {code: code || "REFUSED", message: Object.hasOwn(wordsOf, code) ? L(wordsOf[code]) : words, errorClass}
@@ -433,6 +440,13 @@ function attempt(service, parameters) {
         ec.message.clearErrors()
         ec.message.popErrors()
     }
+}
+// Two equal posts at the same moment, which the operation's key tells: the one that waited for the other finds the order or its
+// payments changed, by the other. Asked again it has the other's answer, or the same refusal when someone else made the change.
+const overtakenCodes = staleCodes.concat("PAYMENTS_CHANGED", "OPERATION_KEY_CONFLICT")
+function attempt(service, parameters) {
+    const first = attemptOnce(service, parameters)
+    return parameters.operationKey && overtakenCodes.includes(first.code) ? attemptOnce(service, parameters) : first
 }
 const refuse = refused => {
     if (refused.errorClass) ec.message.addError(refused.message, refused.errorClass)

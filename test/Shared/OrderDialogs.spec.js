@@ -230,3 +230,25 @@ feature(
         }
     }
 )
+
+feature("a refusal is one sentence, and what breaks on the server is said in the page's own words", {
+    when() {
+        const orderId = repOrder("Dialogs spec refusals")
+        const act = (transition, values) => post(transition, Object.assign({orderId}, values), users.approver)
+        const hold = {orderRevision: revisionOf(orderId), holdTypeEnumId: "OhtManual"}
+        const broken = act("salesHoldOrder", Object.assign({holdComment: "Spec\u0000"}, hold))
+        const held = act("salesHoldOrder", Object.assign({holdComment: "Spec"}, hold))
+        const [{orderHoldReasonId}] = rows("mantle.order.OrderHoldReason", {orderId})
+        const release = () => act("salesReleaseHold", {orderHoldReasonId, releaseComment: "Spec"})
+        // the page itself, for an ID the database cannot read
+        const unread = asUser(users.rep, () => page("Orders/OrderDetail", {orderId: "ODL\u0000"})).output
+        return {broken, held, first: release(), again: release(), unread}
+    },
+    then(r) {
+        r.broken.errors == "Something went wrong on the server. Try again, and tell your administrator if it happens again"
+        r.held.errors == ""
+        r.first.errors == ""
+        r.again.errors == "The hold is already released"
+        r.unread.includes("could not be read now") && !r.unread.includes("undefined")
+    }
+})

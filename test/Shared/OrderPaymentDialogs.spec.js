@@ -156,6 +156,50 @@ feature(
     }
 )
 
+// One dialog posted twice at the same moment, as by a double click: a third thread holds the order until both wait.
+feature("a payment posted twice at the same moment is made once, and both are told it is saved", {
+    when() {
+        const orderId = repOrder("Dialogs spec payment twice")
+        const {values} = open("Payment", {orderId})
+        const told = parallel(
+            3,
+            (index, {orderId, values, rep}) => {
+                login(index < 2 ? rep : "john.doe")
+                ec.artifactExecution.disableAuthz()
+                const count = (from, where) =>
+                    Number(ec.entity.runSqlStatement("transactional", `SELECT count(*) FROM ${from} WHERE ${where}`, 1).records[0][0])
+                const until = test => {
+                    for (let waited = 0; !test(); waited += 10) {
+                        if (waited > 10000) throw new Error("The other posts did not come to wait")
+                        sleep(10)
+                    }
+                }
+                const mark = "locktype = 'advisory' AND classid = 20712 AND granted"
+                if (index === 2)
+                    return ec.transaction.runRequireNew(60, "Error in a race", () => {
+                        ec.entity.find("mantle.order.OrderHeader").condition({orderId}).forUpdate(true).one()
+                        ec.entity.runSqlStatement("transactional", "SELECT pg_advisory_xact_lock(20712, 1)", 1)
+                        until(() => count("pg_stat_activity", "wait_event_type = 'Lock' AND datname = current_database()") >= 2)
+                        return null
+                    })
+                until(() => count("pg_locks", mark) > 0)
+                const out = ec.resource
+                    .script("component://mr-boss/service/ironstone/shared/OrderDialogs.js")
+                    .save("payment", Object.assign({appRoot: "Sales", orderId}, values))
+                return {paymentId: out?.paymentId, said: Array.from(ec.message.messages).join(), errors: Array.from(ec.message.errors).join()}
+            },
+            {orderId, values: Object.assign({}, values, {payBy: "method:" + state.approves}), rep: users.rep}
+        ).slice(0, 2)
+        return {told, payments: paymentsOf(orderId).map(row => row.paymentId)}
+    },
+    then(r) {
+        r.payments.length == 1
+        r.told.map(row => row.errors) == ["", ""]
+        r.told.map(row => row.paymentId) == [r.payments[0], r.payments[0]]
+        r.told.every(row => row.said.includes("Payment saved"))
+    }
+})
+
 feature("two dialogs on one order make one payment; one that was not sent says why, or that it is authorized already; no answer yet is said", {
     when() {
         const authorize = {authorize: "Save and authorize"}
