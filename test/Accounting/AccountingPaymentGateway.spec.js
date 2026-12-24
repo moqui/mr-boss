@@ -331,6 +331,15 @@ feature("a payment held for review is asked of its gateway, and recorded by hand
 feature("gateway transactions list a payment's answers with their outcome and refund payment", {
     when() {
         const paymentId = promised("30")
+        // sent for a payment that was never saved
+        const send = {paymentGatewayConfigId: gatewayId, paymentOperationEnumId: "PgoAuthorize", amount: 35, amountUomId: "USD"}
+        call("create#mantle.account.method.PaymentGatewaySend", {
+            ...send,
+            paymentId: "BOSS-UNSAVED",
+            toPartyId: org,
+            referenceNum: "BOSS-UNSAVED-REF",
+            sentDate: new Date(Date.now() - 600000)
+        })
         return app.asUser("finance.treasury", () => {
             act(paymentId, "authorize")
             act(paymentId, "capture")
@@ -359,7 +368,9 @@ feature("gateway transactions list a payment's answers with their outcome and re
             asSystem(() => app.call("create#mantle.account.method.PaymentGatewaySend", open))
             const listed = screen().execute("gatewayTransactions", {organizationPartyId: org, paymentId}),
                 accepted = screen().execute("gatewayTransactions", {organizationPartyId: org, paymentId, outcome: "accepted"}),
-                pages = ["qvt", "tui", "html"].map(mode => app.page("Payments/GatewayTransactions", {paymentId}, mode))
+                pages = ["qvt", "tui", "html"].map((mode, i) =>
+                    app.page("Payments/GatewayTransactions", i ? {paymentId} : {}, mode)
+                )
             asSystem(() => ec.entity.find("mantle.account.method.PaymentGatewaySend").condition({paymentId}).deleteAll())
             // the review of a gateway refund: its refund amounts and its answer's refund payment
             const refundReview = app.page("Payments/PaymentDetail/Review", {
@@ -386,6 +397,7 @@ feature("gateway transactions list a payment's answers with their outcome and re
             listed.openSends[0].outcomeText == "No answer yet"
         pages.every(page => page.status === 200 && !page.errors.length && page.output.includes(refund.refundPaymentId))
         pages.every(page => page.output.includes("spec-open-send") && page.output.includes("Sent, with no answer recorded"))
+        pages[0].output.includes("BOSS-UNSAVED-REF") && pages[0].output.includes("Not saved here")
         refundReview.status == 200
         refundReview.errors == []
         refundReview.output.includes("Refund through the gateway")

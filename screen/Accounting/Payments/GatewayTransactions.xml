@@ -77,7 +77,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box type="warning">
                             <box-header title="Sent, with no answer recorded"/>
                             <box-body>
-                                <label text="The gateway may have done these. It is asked every few minutes; look for the reference there when one stays."
+                                <label text="The gateway may have done these. It is asked every few minutes; look for the reference there when one stays, and release or refund there what was for a payment not saved here."
                                         type="p"/>
                                 <!-- hemp: mr-boss:outline/Payments#etse7 -->
                                 <form-list name="OpenGatewaySendList" list="openSends" skip-form="true" paginate="false">

@@ -520,7 +520,7 @@ function detailContext(parameters) {
             result.gatewayActions?.reasonCode &&
                 (gatewayReasonMessages[result.gatewayActions.reasonCode] || ec.l10n.localize("Gateway actions are unavailable.")),
             voidedThere &&
-                ec.l10n.localize("The gateway voided this payment and no refund here says so; correct the payment") +
+                ec.l10n.localize("The gateway voided this payment and no refund here says so; record a refund with its reference") +
                     ": " +
                     [money(voidedThere.amount, voidedThere.amountUomId || currency), voidedThere.referenceNum]
                         .filter(Boolean)

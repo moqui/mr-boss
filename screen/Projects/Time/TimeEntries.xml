@@ -362,7 +362,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <!-- the columns -->
                 <field name="edit"><default-field title="">
-                    <dynamic-dialog id="EditEntryDialog" button-text="" icon="sym_o_edit" transition="EditEntry" width="640" title="Time entry ${timeEntryId}"
+                    <dynamic-dialog id="EditEntryDialog" button-text="" icon="sym_o_edit" tooltip="Edit time entry ${timeEntryId}" transition="EditEntry" width="640" title="Time entry ${timeEntryId}"
                             parameter-map="{workEffortId:(fixedProjectId || null), timeEntryId:timeEntryId}"/>
                 </default-field></field>
                 <field name="fromDate"><header-field title="Day" show-order-by="true"/><default-field title="Day">

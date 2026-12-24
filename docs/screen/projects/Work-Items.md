@@ -66,7 +66,8 @@ The views show the same find:
 - **Board**, by status along each item's flow, or grouped by assignee, priority, sprint, milestone or release; a drag
   sets that field. It shows the first 500 items: narrow the find when there are more.
 - **Calendar**, by due date; a drag moves the due date.
-- **Tree**, the work breakdown with each branch's roll-ups; a parent the find leaves out is shown muted. A drag, or
+- **Tree**, the work breakdown with each branch's roll-ups; a parent the find leaves out is shown muted, and an item under one you may not see
+  stands at the top. A drag, or
   Tab and Shift+Tab on a row you clicked or reached with the arrow keys, moves an item under another or back up.
 
 A change in a row or a drag follows the rules of the item's own page. A due date before the start is refused, and an
@@ -75,14 +76,14 @@ value since your list showed it, nothing is saved and the message says who.
 
 **Peek** opens a row beside the list on a wide screen, with **Open full** for the whole detail.
 
-Selected rows take **Edit**, **Assign**, **Status**, **Move to project** and **Delete** (the item's owner or a manager), 200 items at once at most. **Edit** has the
+Selected rows take **Edit**, **Assign**, **Status**, **Move to project**, **Copy** and **Delete** (the item's owner or a manager), 200 items at once at most. **Edit** has the
 fields that several items can share: one left empty stays as it is on each item, **None** or **Clear** empties it, and a note
 goes on every item. People are set, added, taken off or all taken off; labels are added or taken off. An item that moves
-takes its sub-items along. Each item changes on its own: the message counts those changed and names the others with why, and a link lists
+takes its sub-items along. **Copy** puts a copy of each beside it, or in the project you choose, as the item's own Copy does. Each item changes on its own: the message counts those changed and names the others with why, and a link lists
 those. A change of more than 25 items runs on by itself: the list shows how far it is, and you may leave it.
 Those who are on the items get one notice for all.
 
-The menu at the end of a row has **Edit** (the item's own dialog), **Log time**, **Add sub-item** and **Start timer**; each comes
+The menu at the end of a row has **Edit** (the item's own dialog), **Log time**, **Add sub-item**, **Start timer** and **Copy**; each comes
 back to the list as it was. A project's Work items tab is this list with the project fixed.
 
 ### New work item
@@ -93,6 +94,10 @@ description and files. It fills in what the page is of: the list's project, rele
 **Current sprint** as they are now; in a find of several projects, the first of them you may add to), the release or
 milestone it is opened from (**New**), or the item (**Add sub-item** in a row's menu, **All fields** in the item's **Sub-item**).
 You need to be on the project, or to manage projects.
+
+The description starts with the text that Settings › Work item types has for the type (**Template**); choosing another type
+changes it as long as you have not typed in it. With a component and no assignee, the item is its lead's, if they still work on
+the project, and the message says so.
 
 **Create** opens the new item. **Create and add another** keeps the form open, with the project, type, milestone, release,
 sprint, component, parent and labels of the last one. When something is refused, nothing is made and what you typed stays. An
@@ -112,8 +117,13 @@ fields** shows the empty ones too, so that you can fill them in; the page stays 
   changed meanwhile, and you did not, stays as they left it; one you both changed opens the dialog again with what you typed and
   who changed it to what. **Log time** and **Start timer** or **Stop timer** are beside it.
 - **More** has **Repeat**, **Create branch** (when the project uses code), **Move to project** (with its sub-items),
-  **Clone**, **Convert to request** and **Delete**. **Clone** gives the copy the project's next number, and is for those who
-  may add items to the project.
+  **Copy**, **Convert to request** and **Delete**.
+- **Copy** makes a new item with the title, in the project you choose of those you may add to, and opens it. It has the original's
+  description, type, priority, dates, estimate, points, budget and labels; in the same project also its parent, its visibility and the milestone,
+  release, sprint and component that are still open. You choose what comes with it: the **Sub-items**, each copied the same way, the **Files**, the
+  **People**, who each get one notice of what is theirs, and a **Link to the original**. It starts in the first status with you as its reporter.
+  Notes, time and history stay with the original, cancelled sub-items and those you may not see are left out, and those on the
+  original are told nothing. A copy has 200 items at most.
 - **Delete** is for the owner or the project's manager. The item's links and labels go with it, and its logged time moves to an
   open item of the same project that you choose. An item with sub-items, comments, files, requests, branches, commits or merge
   requests is not deleted: cancel it instead.

@@ -806,52 +806,6 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
 
-    <service verb="clone" noun="Task">
-        <description>A copy of the task for the user (mantle.work.WorkEffortServices.clone#WorkEffort): In Planning, the same name
-            with "(copy)", description, purpose, priority, due date, estimate, project and parent, with its files and notes but
-            no time, no actual dates and no parties; the user's party owns it and is its assignee; on the same records. In a
-            project it takes the project's next number (KEY-n, as mantle.work.TaskServices.create#Task), by one who may put
-            tasks in the project (check#Project).</description>
-        <in-parameters>
-            <parameter name="workEffortId" required="true"/>
-            <parameter name="app" default-value="commons"><description>commons or projects (get#TaskAccess)</description></parameter>
-        </in-parameters>
-        <out-parameters><parameter name="newWorkEffortId"/><parameter name="url"/><parameter name="message"/></out-parameters>
-        <actions>
-            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'view', app:app}" out-map="access"/>
-            <if condition="ec.message.hasError()"><return/></if>
-            <set field="base" from="access.workEffort"/>
-            <if condition="base.rootWorkEffortId">
-                <entity-find-one entity-name="mantle.work.effort.WorkEffort" value-field="baseRoot" disable-authz="true">
-                    <field-map field-name="workEffortId" from="base.rootWorkEffortId"/></entity-find-one>
-                <if condition="baseRoot?.workEffortTypeEnumId == 'WetProject'">
-                    <service-call name="ironstone.commons.TaskServices.check#Project" in-map="{rootWorkEffortId:base.rootWorkEffortId}"/>
-                    <if condition="ec.message.hasError()"><return/></if>
-                </if>
-            </if>
-            <set field="cloneName" from="ec.resource.expand('${name} (copy)', '', {name:(base.workEffortName || workEffortId)})"/>
-            <service-call name="mantle.work.WorkEffortServices.clone#WorkEffort" out-map="cloneOut" in-map="{baseWorkEffortId:workEffortId,
-                    workEffortName:cloneName, statusId:'WeInPlanning', resolutionEnumId:'WerUnresolved', clearDates:true,
-                    estimatedStartDate:base.estimatedStartDate, estimatedCompletionDate:base.estimatedCompletionDate,
-                    ownerPartyId:ec.user.userAccount?.partyId, actualWorkTime:0, remainingWorkTime:base.estimatedWorkTime,
-                    actualCost:0, actualClientCost:0, copyParty:false, copyAssetAssign:false}"/>
-            <if condition="ec.message.hasError()"><return/></if>
-            <set field="newWorkEffortId" from="cloneOut.workEffortId"/>
-            <service-call name="mantle.work.WorkEffortServices.add#WorkEffortParty" in-map="{workEffortId:newWorkEffortId,
-                    partyId:ec.user.userAccount?.partyId, roleTypeId:'Assignee', statusId:'WeptAssigned'}"/>
-            <script><![CDATA[
-                // on the same records as the original
-                for (const link of ec.entity.find('mantle.request.RequestWorkEffort').condition('workEffortId', workEffortId).list())
-                    ec.service.sync().name('create#mantle.request.RequestWorkEffort').parameters({requestId: link.requestId, workEffortId: newWorkEffortId}).call()
-                for (const link of ec.entity.find('mantle.work.effort.WorkEffortRecord').condition('workEffortId', workEffortId).list())
-                    ec.service.sync().name('create#mantle.work.effort.WorkEffortRecord').parameters({workEffortId: newWorkEffortId,
-                        recordEntityName: link.recordEntityName, recordId: link.recordId, linkedByUserId: ec.user.userId, linkedDate: ec.user.nowTimestamp}).call()
-            ]]></script>
-            <set field="url" from="'/qapps/Commons/Tasks/TaskDetail?workEffortId=' + encodeURIComponent(newWorkEffortId)"/>
-            <set field="message" from="ec.resource.expand('Copied as ${name}', '', {name:cloneName})"/>
-        </actions>
-    </service>
-
     <service verb="convert" noun="TaskToRequest">
         <description>Convert to request: a draft request filed by the user with the task's name, description and priority
             (mantle.request.RequestServices.create#Request), its customer the party the task is on when it is on one and the user

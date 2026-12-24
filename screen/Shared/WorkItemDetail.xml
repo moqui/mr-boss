@@ -370,17 +370,6 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
-    <transition name="cloneTask" method="post">
-        <actions>
-            <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'clone'}"/>
-            <service-call name="ironstone.commons.TaskServices.clone#Task" out-map="cloneOut" in-map="{workEffortId, app:itemContext.app}"/>
-            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(cloneOut.message, 'success')</script></if>
-        </actions>
-        <conditional-response url="." condition="cloneOut?.newWorkEffortId"><parameter name="workEffortId" from="cloneOut.newWorkEffortId"/></conditional-response>
-        <default-response url="."/>
-        <error-response url="."/>
-    </transition>
-    <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
     <transition name="convertToRequest" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'request'}"/>
@@ -440,7 +429,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             roleOptions = [...(may.edit ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').roles(workItem.app) : []),
                 ...(may.watch ? [{key: 'Follower', text: ec.l10n.localize('Follower')}] : [])]
-            moreShown = ['repeat', 'branch', 'move', 'clone', 'request', 'delete'].some((name) => may[name])
+            moreShown = ['repeat', 'branch', 'move', 'copy', 'request', 'delete'].some((name) => may[name])
             typeOptions = may.addSubItem ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').types() : []
             relatedShown = workItem.requests.length > 0 || workItem.records.length > 0
             timeShown = shows.time && !!workItem.time && !!(workItem.time.running || workItem.time.count)
@@ -573,7 +562,8 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>
-                                <link url="cloneTask" link-type="hidden-form-link" text="Clone" icon="sym_o_content_copy" condition="may.clone" parameter-map="{workEffortId}"/>
+                                <dynamic-dialog id="WorkItemCopyDialog" button-text="Copy" icon="sym_o_content_copy" title="Copy ${workEffortId}" transition="Copy" width="560" condition="may.copy"
+                                        parameter-map="{workEffortId}"/>
                                 <link url="convertToRequest" link-type="hidden-form-link" text="Convert to request" icon="sym_o_support" condition="may.request"
                                         confirmation="Draft a request from ${item.name}?" parameter-map="{workEffortId}"/>
                                 <dynamic-dialog id="WorkItemDeleteDialog" button-text="Delete" icon="sym_o_delete" transition="Delete" width="520" condition="may.delete"

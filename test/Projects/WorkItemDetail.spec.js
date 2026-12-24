@@ -96,7 +96,7 @@ feature("an app shows its own items and the sections and actions it has; the scr
         }
     },
     then({ projects, peek, timer, few, commons, client, others, none, hidden, screens, mine, fields }) {
-        projects == ["activity,development,files,issue,links,path,people,records,requests,requirements,subItems,time", "addSubItem,branch,clone,delete,edit,link,logTime,move,repeat,request,timer,watch"]
+        projects == ["activity,development,files,issue,links,path,people,records,requests,requirements,subItems,time", "addSubItem,branch,copy,delete,edit,link,logTime,move,repeat,request,timer,watch"]
         peek == ["activity,links,subItems", "edit,timer"]
         timer == [true, false]
         commons[0] == "activity,files,people,records,subItems,time"
@@ -164,7 +164,7 @@ feature("in the other apps an item has its row's sections and actions, one who m
         }
     },
     then({ follow, joe, followers, hr, cases, two, sales, reads, does, watcher, may, deleted, left, panels, order }) {
-        cases == ["activity,files,people,records,subItems,time", "addSubItem,clone,edit,logTime,request,timer,today,watch", "success"]
+        cases == ["activity,files,people,records,subItems,time", "addSubItem,copy,edit,logTime,request,timer,today,watch", "success"]
         // no one choice in the place of both
         two[0] == "form" && two[1].includes("Several people are assigned")
         sales == ["activity,files,people,records", "edit,watch"]
@@ -175,11 +175,11 @@ feature("in the other apps an item has its row's sections and actions, one who m
         followers == [hr]
         joe[0] == "" && joe[1].includes("Bob Developer")
         panels.every((error) => error.includes("Notes and files of this record are not available") && !error.includes("authorized"))
-        watcher == ["activity,files,people,records,subItems,time", "clone,request,watch"]
+        watcher == ["activity,files,people,records,subItems,time", "copy,request,watch"]
         // on the task, not its owner: no delete
         order == ["activity,files,people,records,subItems,time", "addSubItem,edit,logTime,request,timer,watch"]
         // its owner deletes a follow-up task, and the page of its work order then says so
-        may.delete && !may.clone
+        may.delete && !may.copy
         left == null
         deleted.screenUrl == "/apps/Maintenance/WorkOrders/WorkOrderDetail?workEffortId=BOSS_MNT_WO_AHU"
         deleted.messageInfos.some(({ message }) => message.includes("BOSS_TEST follow-up"))
