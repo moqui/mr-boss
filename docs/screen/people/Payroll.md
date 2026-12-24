@@ -45,6 +45,9 @@ to a live pay group.
 run again. Nothing in these steps pays or posts anything. The run's **Finalize** step says why its pay group is not
 live, so the run stays a preview.
 
+Approving or finalizing a run, approving a pay adjustment and changing a payroll bank account ask for your password when you
+signed in more than five minutes ago.
+
 ### Payslips
 
 **Payslips** lists the slips of approved runs: **Preview** (what the run would pay; payroll's alone), **Withdrawn** (a

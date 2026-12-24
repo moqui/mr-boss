@@ -60,7 +60,8 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
-    <!-- an adjustment approved or refused (with a reason) by its approver -->
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
+    <!-- an adjustment approved (with a recent sign-in) or refused (with a reason) by its approver -->
     <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
     <transition name="decideAdjustment" method="post">
         <actions>
@@ -80,6 +81,8 @@ along with this software (see the LICENSE.md file). If not, see
                 let approved = 0
                 const refused = []
                 const decided = new Set()
+                // asked once for them all, not told for each (each asks too)
+                if (inputIds.length) UserSecurityChecks.assertRecentAuth()
                 for (const inputId of inputIds) {
                     const input = ec.entity.find('mantle.humanres.payroll.PayrollInput').condition('payrollInputId', inputId).disableAuthz().one()
                     const leadId = input?.seriesInputId || inputId
@@ -129,6 +132,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
     </actions>
     <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
         <container style="row items-center q-col-gutter-sm">
             <container style="col">
                 <label text="Pay adjustments" type="h5"/>
@@ -252,7 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
                                 <form-list name="AdjustmentList" list="adjustmentRows" skip-form="true" paginate="true">
                                     <row-selection id-field="payrollInputId" parameter="selectedIds" list-mode="true" condition="showing == 'decide'">
-                                        <action><!-- hemp: mr-boss:outline/PayrollInputs#eegwp --><form-single name="ApproveSelected" transition="approveSelected">
+                                        <action><!-- hemp: mr-boss:outline/PayrollInputs#eegwp --><form-single name="ApproveSelected" transition="approveSelected" recent-auth="true">
                                             <field name="show" from="'decide'"><default-field><hidden/></default-field></field>
                                             <field name="submitButton"><default-field title="Approve selected"><submit icon="sym_o_done_all"
                                                     confirmation="Approve the selected adjustments?"/></default-field></field>
@@ -274,7 +278,8 @@ along with this software (see the LICENSE.md file). If not, see
                                     <field name="actions">
                                         <default-field title="">
                                             <link url="decideAdjustment" link-type="hidden-form" btn-type="primary" text="Approve" icon="sym_o_task_alt"
-                                                    parameter-map="{payrollInputId:leadInputId, decision:'approve', show:showing}" condition="canDecide"/>
+                                                    parameter-map="{payrollInputId:leadInputId, decision:'approve', show:showing}" condition="canDecide"
+                                                    recent-auth="true"/>
                                             <container-dialog id="RefuseAdjustment_${payrollInputId}" button-text="Refuse" icon="sym_o_block" width="480"
                                                     title="Refuse the adjustment of ${personName}" condition="canDecide">
                                                 <!-- hemp: mr-boss:outline/PayrollInputs#eegwp -->
