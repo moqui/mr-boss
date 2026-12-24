@@ -81,6 +81,38 @@ feature(
     }
 )
 
+// Copy as a new order by the rep, whose reads are limited to the orders assigned to them or their team: the copy is theirs, whole.
+feature("a rep copies an order of theirs as a new one", {
+    when() {
+        const copied = asUser(users.rep, () => page("Orders/OrderDetail/salesCloneOrder", {orderId}))
+        const find = (entity, values) => Array.from(ec.entity.find(entity).condition(values).disableAuthz().list())
+        const copy = find("mantle.order.OrderHeader", {parentOrderId: orderId})[0]
+        const partsOf = id => find("mantle.order.OrderPart", {orderId: id})
+        const linesOf = id =>
+            find("mantle.order.OrderItem", {orderId: id, productId: "DEMO_1_1"}).map(
+                line => line.quantity.toNumber() + " at " + line.unitAmount.toNumber()
+            )
+        const seen = asUser(users.rep, () => lib.system(() => invoke(O + "get#SalesOrder", {orderId: copy?.orderId || "NONE"})))
+        return {
+            errors: copied.errors,
+            status: copy?.statusId,
+            parts: copy ? partsOf(copy.orderId).length : 0,
+            total: copy ? partsOf(copy.orderId)[0].partTotal.toNumber() : 0,
+            lines: copy ? linesOf(copy.orderId) : [],
+            baseLines: linesOf(orderId),
+            found: seen.orderFound
+        }
+    },
+    then(r) {
+        r.errors == []
+        r.status == "OrderOpen"
+        r.parts == 1
+        r.total > 0
+        r.lines.length == 1 && r.lines == r.baseLines
+        r.found == true
+    }
+})
+
 // The rep's direct edits of the placed order and its record, with artifact authorization on, so by the Sales groups' own grants; the
 // approver, who sees the order only to decide it, is refused the same edit. The rules are Mantle's SalesOrderEdits.
 feature("the rep edits the placed order's part and lines; the approver reads the order record and may not", {
