@@ -74,6 +74,19 @@ Rules of the framework's git server that a user of Projects, Code may notice fro
   its commit. For another commit start a new run on the branch.
 - The repository of a drive or of a wiki space runs no pipelines until an operator with `GIT_CI_ADMIN` turns them on for it
   (Tools, Git repository, or `pipelinesEnabled` of `update#GitRepository`).
-- An import from an address that a user gives goes to public addresses only, for `http` as for `https`. For a git server in the
-  own network set `git-server@webhook-private-network` (mr-moqui `docs/security/Attack-Surface-Git.md`).
-- The sizes in the list of drives are left empty where a tree is too large to add up in a few seconds.
+- Any import over `http` or `https` goes to public addresses only: one from an address that a user gives, one from the
+  repository's own stored address, and the update of a component from the address it came from, on a development or test server
+  too. Where the git server is in the server's own network, set `git-server@webhook-private-network` to true, which opens that
+  network to webhooks and mirrors as well (mr-moqui `docs/security/Attack-Surface-Git.md`).
+- A fetch from another server (an import, a mirror, a component) ends with an error after two hours or 8 GiB. For a larger
+  repository, whose first fetch takes it whole, raise `git-server@remote-fetch-max-seconds` and `remote-fetch-max-bytes`.
+- The first run of each pipeline on a protected branch after the upgrade, and the first of an untrusted merge request, builds
+  its caches again: a cache stored before says nothing of what may be in it.
+- A job of a protected run is run again only while the branch or tag still has the run's commit.
+
+Drives:
+
+- One copy, or move to another drive, takes at most 100,000 files and folders, 32 deep, and 4 GB. Past that nothing is copied,
+  and a message names the limit; copy a larger tree in parts.
+- The sizes in the list of drives are left empty where a tree is too large to add up in a few seconds. A drive with a quota
+  takes no new files while its size cannot be counted, as with over a million files and folders: divide it, or take off its quota.
