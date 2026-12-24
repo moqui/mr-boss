@@ -922,7 +922,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
-    <service verb="check" noun="StaffRelationship" allow-remote="false">
+    <service verb="check" noun="StaffRelationship" authz-action="view" allow-remote="false">
         <description>Whether a relationship is a staff relationship (SEC-BOS-89): an agent, employee, member or representative
             (PrtAgent, PrtEmployee, PrtMember, PrtRepresentative) of a party that is an internal organization (OrgInternal) or a unit
             whose PrtOrgRollup root is one (a department, a team), either way round, or a PrtOrgRollup that touches such a party
