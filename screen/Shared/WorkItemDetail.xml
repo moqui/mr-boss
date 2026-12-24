@@ -52,14 +52,29 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="tasks" method="get"><default-response url="../List" parameter-map="taskListReturn.findMap"/></transition>
 
     <!-- ========== the status and the fields ========== -->
+    <!-- an item that lacks only fields its flow requires in the new status opens in Edit at that status, with them marked -->
     <!-- hemp: mr-boss:outline/WorkItemRecord#ewexs -->
     <transition name="changeStatus" method="post">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'edit'}"/>
+            <script><![CDATA[
+                const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
+                const needed = stopRepeating === 'Y' ? [] : edit.neededFor(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one(),
+                    toStatusId, itemContext.app, resolutionEnumId)
+                fill = needed.length > 0
+                if (fill) {
+                    const neededText = ec.resource.expand('For status ${status} it needs: ${fields}', '', {status: edit.textOf('status', toStatusId), fields: needed.map((entry) => entry.label).join(', ')})
+                    ec.message.addMessage(neededText, 'warning')
+                    ec.web.sessionAttributes.workItemEdit = JSON.stringify({workEffortId, typed: {status: toStatusId, ...(resolutionEnumId ? {resolution: resolutionEnumId} : {})}, neededText,
+                        needed: needed.map((entry) => entry.field)})
+                }
+            ]]></script>
+            <if condition="fill"><return/></if>
             <service-call name="ironstone.commons.TaskServices.set#TaskStatus" out-map="answer" in-map="{workEffortId, toStatusId,
                     resolutionEnumId:(resolutionEnumId || null), stopRepeating:(stopRepeating || null), app:itemContext.app}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
         </actions>
+        <conditional-response url="." condition="fill"><parameter name="workEffortId"/><parameter name="_openDialog" value="WorkItemEditDialog"/></conditional-response>
         <default-response url="."/>
         <error-response url="."/>
     </transition>
@@ -608,6 +623,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <section name="FactRead" condition="!fact.widget"><widgets>
                                                 <link url="${fact.url}" url-type="plain" link-type="anchor" text="${fact.text}" condition="fact.url"/>
                                                 <label text="${fact.text}" type="span" condition="!fact.url"/>
+                                                <label text="${fact.readOnly}" type="span" style="q-ml-sm text-caption m-muted" condition="fact.readOnly"/>
                                             </widgets></section>
                                             <link url="${fact.url}" url-type="plain" link-type="anchor" text="" icon="sym_o_open_in_new" tooltip="Open ${fact.text}" style="q-ml-xs"
                                                     condition="fact.widget &amp;&amp; fact.url"/>
@@ -625,10 +641,11 @@ along with this software (see the LICENSE.md file). If not, see
                                         <container style="row inline items-center no-wrap">
                                             <status-chip text="${labelEntry.label}" color="${labelEntry.colorName}"/>
                                             <link url="removeLabel" link-type="hidden-form-link" icon="sym_o_close" text="" tooltip="Take ${labelEntry.label} off" style="m-btn-flat"
-                                                    condition="may.edit" parameter-map="{workEffortId, labelId:labelEntry.labelId}"/>
+                                                    condition="may.edit &amp;&amp; !rules.labels.readOnly" parameter-map="{workEffortId, labelId:labelEntry.labelId}"/>
                                         </container>
                                     </widgets></section-iterate>
                                     <section-include name="WorkItemAddLabel" location="component://mr-boss/template/WorkItemParts.xml"/>
+                                    <label text="${rules.labels.readOnly}" type="span" style="q-ml-sm text-caption m-muted" condition="may.edit &amp;&amp; rules.labels.readOnly"/>
                                 </container>
                             </container>
                         </widgets></section>
