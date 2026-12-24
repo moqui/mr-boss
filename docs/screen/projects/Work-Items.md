@@ -66,7 +66,8 @@ The views show the same find:
 - **Board**, by status along each item's flow, or grouped by assignee, priority, sprint, milestone or release; a drag
   sets that field. It shows the first 500 items: narrow the find when there are more.
 - **Calendar**, by due date; a drag moves the due date.
-- **Tree**, the work breakdown with each branch's roll-ups; a parent the find leaves out is shown muted. A drag, or
+- **Tree**, the work breakdown with each branch's roll-ups; a parent the find leaves out is shown muted, and an item under one you may not see
+  stands at the top. A drag, or
   Tab and Shift+Tab on a row you clicked or reached with the arrow keys, moves an item under another or back up.
 
 A change in a row or a drag follows the rules of the item's own page. A due date before the start is refused, and an

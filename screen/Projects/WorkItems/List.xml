@@ -153,6 +153,11 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="moveWorkItem" method="post">
         <actions><script><![CDATA[
             ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'update', app: 'projects'}).call()
+            // an item under one the user may not see is shown at the top level: a move there would take it out unseen
+            const under = parentWorkEffortId || ec.message.hasError() ? null
+                : ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one()?.parentWorkEffortId
+            if (under && !ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').mayName(under))
+                ec.message.addError(ec.resource.expand('${id} is under an item you may not see: choose another parent, or edit it to take it out', '', {id: workEffortId}))
             if (!ec.message.hasError()) ec.service.sync().name('mantle.work.TaskServices.move#Task').parameters({workEffortId: workEffortId,
                 parentWorkEffortId: parentWorkEffortId || null, previousSiblingId: previousSiblingId || null}).call()
             ec.web.sendJsonResponse(ec.message.hasError() ? {} : {messageInfos: [{type: 'success',

@@ -230,11 +230,18 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // the projects, parents and plan items by name
             const names = {}
-            const otherIds = Array.from(new Set(tasks.flatMap((task) => [wants('rootWorkEffortId', 'projectName') ? task.rootWorkEffortId : null,
-                wants('parentWorkEffortId', 'parentName') ? task.parentWorkEffortId : null]).concat(Object.values(plans).flatMap((entry) => Object.values(entry))).filter((id) => id)))
+            const otherIds = Array.from(new Set(tasks.flatMap((task) => [wants('rootWorkEffortId', 'projectName') ? task.rootWorkEffortId : null])
+                .concat(Object.values(plans).flatMap((entry) => Object.values(entry))).filter((id) => id)))
             if (otherIds.length) for (const row of ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js')
                     .without(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', otherIds), vis)
                     .selectField('workEffortId').selectField('workEffortName').list()) names[row.workEffortId] = row.workEffortName || row.workEffortId
+            // a parent the user does not see is not named: its item stands at the top level
+            const parents = {}
+            const parentIds = !wants('parentWorkEffortId', 'parentName') ? [] : Array.from(new Set(tasks.map((task) => task.parentWorkEffortId).filter((id) => id)))
+            const parentSeen = parentIds.length ? ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').seen(vis) : null
+            if (parentSeen) for (const row of ec.entity.find('mantle.work.effort.WorkEffort').condition(cf.makeCondition(parentSeen, 'and'))
+                    .condition('workEffortId', 'in', parentIds).selectField('workEffortId,workEffortName').disableAuthz().list())
+                parents[row.workEffortId] = row.workEffortName || row.workEffortId
             const labels = {}
             if (wants('labelText', 'labelList')) for (const [id, onItem] of ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js').onItems(tasks))
                 labels[id] = onItem.map((label) => ({labelId: label.workEffortCategoryId, label: label.description || label.workEffortCategoryId,
@@ -274,7 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                     statusId: task.statusId || null, statusLabel: statusLabel(task.statusId), statusColor: colors[task.statusId] || 'grey-7',
                     isDone: isDone, isOpen: isOpen, canUpdate: !!canUpdate,
                     rootWorkEffortId: task.rootWorkEffortId || null, projectName: task.rootWorkEffortId ? (names[task.rootWorkEffortId] || task.rootWorkEffortId) : '',
-                    parentWorkEffortId: task.parentWorkEffortId || null, parentName: task.parentWorkEffortId ? (names[task.parentWorkEffortId] || task.parentWorkEffortId) : '',
+                    parentWorkEffortId: parents[task.parentWorkEffortId] ? task.parentWorkEffortId : null, parentName: parents[task.parentWorkEffortId] || '',
                     priority: task.priority ?? null, priorityText: task.priority != null ? (task.priority <= 3 ? L('High') : task.priority <= 6 ? L('Normal') : L('Low')) + ' (' + task.priority + ')' : '',
                     assigneePartyId: (assignees[id] || [])[0] || null, assigneeCount: others.length, assigneeText: others.join(', '),
                     milestoneId: plan.WeatMilestone || null, milestoneName: plan.WeatMilestone ? names[plan.WeatMilestone] : '',
