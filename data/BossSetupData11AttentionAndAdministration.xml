@@ -480,4 +480,8 @@ along with this software (see the LICENSE.md file). If not, see
         notify#NewDeviceSignIn; design-admin §4 Sessions): its link opens Commons Account, where the account's owner signs that
         session out ("Where you are signed in"; design-drawers-commons Account). Only the link is set here. -->
     <moqui.security.user.NotificationTopic topic="AccountSignIn" linkTemplate="/qapps/Commons/Settings/Account"/>
+    <!-- The notices of attempts, changed sign-in details and credentials that end soon (the framework's AccountNotice.js,
+        docs/security/Account-Notices.md): the page where the owner changes them; the mails link to it too. -->
+    <moqui.security.user.NotificationTopic topic="AccountSecurity" linkTemplate="/qapps/Commons/Settings/Account"/>
+    <moqui.security.user.NotificationTopic topic="AccountReminder" linkTemplate="/qapps/Commons/Settings/Account"/>
 </entity-facade-xml>
