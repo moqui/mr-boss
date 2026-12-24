@@ -768,7 +768,9 @@ along with this software (see the LICENSE.md file). If not, see
                 }
             }
             const status = excluded ? statusLabels.WeCancelled : (statusLabels[row.statusId] || [row.statusId || '', 'grey-7'])
-            const visibilityLabels = {WevAllUsers: 'Everyone', WevWorkGroup: 'Work group', WevRestricted: "Private: the people on it and its calendar's editors"}
+            // for all users: its organization's people, everyone when it has none (mr-mantle WorkScope.js allUsers)
+            const allUsersLabel = row.organizationPartyId ? 'Everyone in its organization' : 'Everyone on this server'
+            const visibilityLabels = {WevAllUsers: allUsersLabel, WevWorkGroup: 'Work group', WevRestricted: "Private: the people on it and its calendar's editors"}
             // an instance changed on its own: the start the series' rule gives it, a day for an all-day series (mr-mantle RecurrenceKeys.js)
             const linkedStart = () => {
                 const keys = ec.resource.script('component://mr-mantle/service/mantle/work/RecurrenceKeys.js')
@@ -783,7 +785,7 @@ along with this software (see the LICENSE.md file). If not, see
                 homeZoneLabel: homeWhenText ? zones.zoneLabel(homeZone) : null, homeWhenText: homeWhenText, isRecurring: isRecurring, rrule: recurrence?.rrule || null, recurrenceText: recurrenceText,
                 location: row.location || null, joinUrl: joinUrl, infoUrl: row.infoUrl || null, description: row.description || null,
                 purposeEnumId: row.purposeEnumId || null, visibilityEnumId: row.visibilityEnumId || null,
-                visibilityLabel: L(visibilityLabels[row.visibilityEnumId] || 'Its people and calendars'),
+                visibilityLabel: L(visibilityLabels[row.visibilityEnumId] || 'Its people and calendars'), allUsersLabel: L(allUsersLabel),
                 calendars: calendars, calendar: calendars[0] || null, organizer: row.ownerPartyId ? {partyId: row.ownerPartyId, name: shownName(row.ownerPartyId),
                     isMe: row.ownerPartyId === myPartyId} : null,
                 attendees: attendees, attendeeCount: attendees.filter((party) => !party.isOrganizer).length, rooms: rooms, equipment: equipment,
