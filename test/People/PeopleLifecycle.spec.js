@@ -301,9 +301,21 @@ feature(
                     )[0]
             )
             const workItem = asUser(users.hr, () => page("Tasks/WorkItemDetail", {workEffortId: task?.workEffortId}))
-            return {checklists, equipment, workItem}
+            // the task's notes, which its page asks for under this root
+            const panel = (user, recordId) =>
+                asUser(user, () => {
+                    const out = ec.screen
+                        .makeTest()
+                        .rootScreen("component://webroot/screen/webroot.xml")
+                        .render("apps/People/Chatter/chatterData", {recordEntity: "mantle.work.effort.WorkEffort", recordId}, "get")
+                    ec.message.clearErrors()
+                    return Array.from(out.errorMessages || []).join("\n")
+                })
+            const panels = [panel(users.hr, task?.workEffortId), panel(users.reader, task?.workEffortId), panel(users.hr, "BOSS_DEMO_TASK")]
+            return {checklists, equipment, workItem, panels}
         },
-        then({checklists, equipment, workItem}) {
+        then({checklists, equipment, workItem, panels}) {
+            panels[0] == "" && panels.slice(1).every(errors => errors.includes("RECORD_PANEL_UNAVAILABLE"))
             checklists.errors.length == 0
             checklists.output.includes("New starter")
             checklists.output.includes("Leaver")

@@ -77,7 +77,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="counts" type="Map"/>
             <parameter name="keyMatch"><description>The id of the item the text named by its key</description></parameter>
             <parameter name="totals" type="Map"><description>The estimate, remaining and actual hours of every row of the find
-                (estimatedText, remainingText, actualText), not only the page's</description></parameter>
+                (estimatedText, remainingText, actualText), not only the page's; for a client contact the actual ones of the projects
+                that share their hours with it, empty when none does</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const lists = ['open', 'mine', 'reported', 'watching', 'unassigned', 'week', 'overdue', 'recent', 'done', 'all']
@@ -210,21 +211,23 @@ along with this software (see the LICENSE.md file). If not, see
 
             const condition = cf.makeCondition(base.concat(conds), 'and')
             rowCount = ec.entity.find('mantle.work.effort.WorkEffort').condition(condition).count()
-            // the sums below the list: every row of the find (up to 5000), not the page; the hours logged, as on the rows, only of
-            // the projects that share them with a client contact
-            const sharedHours = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').sharedHours()
+            // the sums below the list: every row of the find (up to 5000), not the page; the hours worked only of the projects whose
+            // hours the user may see
+            const hoursShared = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').hoursShared(vis)
+            const sharesHours = (projectId) => !hoursShared || hoursShared.has(projectId)
             const sums = {estimated: 0, remaining: 0, actual: 0}
             if (!parentWorkEffortId) for (const row of ec.entity.find('mantle.work.effort.WorkEffort').condition(condition).selectField('estimatedWorkTime')
                     .selectField('remainingWorkTime').selectField('actualWorkTime').selectField('rootWorkEffortId').limit(5000).list()) {
                 sums.estimated += Number(String(row.estimatedWorkTime ?? 0)); sums.remaining += Number(String(row.remainingWorkTime ?? 0))
-                if (!sharedHours || sharedHours.has(row.rootWorkEffortId)) sums.actual += Number(String(row.actualWorkTime ?? 0))
+                if (sharesHours(row.rootWorkEffortId)) sums.actual += Number(String(row.actualWorkTime ?? 0))
             }
             const hoursText = (value) => ec.l10n.format(Math.round(value * 100) / 100, '#,##0.##')
-            totals = {estimatedText: hoursText(sums.estimated), remainingText: hoursText(sums.remaining), actualText: hoursText(sums.actual)}
+            totals = {estimatedText: hoursText(sums.estimated), remainingText: hoursText(sums.remaining),
+                actualText: !hoursShared || hoursShared.size ? hoursText(sums.actual) : ''}
             const sortable = ['workEffortId', 'workEffortName', 'statusId', 'priority', 'estimatedCompletionDate', 'sequenceNum', 'lastUpdatedStamp',
                 'rootWorkEffortId', 'purposeEnumId', 'estimatedWorkTime', 'remainingWorkTime']
-            // the list has no column of the hours logged for a client contact, so no order by them either
-            if (!sharedHours) sortable.push('actualWorkTime')
+            // an order by hours the user may not see would tell them
+            if (visibleIds.every(sharesHours)) sortable.push('actualWorkTime')
             const orderField = orderByField ? String(orderByField).replace(/^[+^]/, '') : ''
             let orderBy
             if (orderField && sortable.includes(orderField.replace(/^-/, ''))) orderBy = [orderField, 'workEffortId']
@@ -250,7 +253,8 @@ along with this software (see the LICENSE.md file). If not, see
             (purpose) label and icon, the status (label and color), the project, the parent, the assignees (assigneePartyId the
             first, the board's group), the milestone and release (milestoneId, releaseId), the labels, the due date as text and
             as a day (the calendar's), the hours and points, the roll-up of the subtree (mantle.work.ProjectServices
-            get#WorkItemTree: childCount, totalEstimatedWorkTime, totalRemainingWorkTime, totalActualWorkTime, doneOfTotal),
+            get#WorkItemTree: childCount, totalEstimatedWorkTime, totalRemainingWorkTime, totalActualWorkTime, doneOfTotal; rows
+            that come from it, with a childCount, bring theirs),
             whether it repeats, and whether the user may change it (canUpdate, as get#TaskAccess with app projects has it).</description>
         <in-parameters>
             <parameter name="taskList" type="List"/>
@@ -332,7 +336,9 @@ along with this software (see the LICENSE.md file). If not, see
                     .condition('workEffortId', 'in', ids).list()) recurring.add(link.workEffortId)
             // the roll-ups of the subtrees
             const rollups = {}
-            try {
+            const summed = tasks.every((task) => task.childCount != null)
+            if (summed) for (const task of tasks) rollups[task.workEffortId] = task
+            else try {
                 for (const row of ec.service.sync().name('mantle.work.ProjectServices.get#WorkItemTree').parameters({workEffortIds: ids}).call()?.workItemList || [])
                     rollups[row.workEffortId] = row
             } catch (err) {
@@ -362,7 +368,7 @@ along with this software (see the LICENSE.md file). If not, see
                     rootWorkEffortId: task.rootWorkEffortId || null, projectName: task.rootWorkEffortId ? (names[task.rootWorkEffortId] || task.rootWorkEffortId) : '',
                     parentWorkEffortId: task.parentWorkEffortId || null, parentName: task.parentWorkEffortId ? (names[task.parentWorkEffortId] || task.parentWorkEffortId) : '',
                     priority: task.priority ?? null, priorityText: task.priority != null ? (task.priority <= 3 ? L('High') : task.priority <= 6 ? L('Normal') : L('Low')) + ' (' + task.priority + ')' : '',
-                    assigneePartyId: (assignees[id] || [])[0] || null, assigneeText: others.join(', '),
+                    assigneePartyId: (assignees[id] || [])[0] || null, assigneeCount: others.length, assigneeText: others.join(', '),
                     milestoneId: plan.WeatMilestone || null, milestoneName: plan.WeatMilestone ? names[plan.WeatMilestone] : '',
                     releaseId: plan.WeatRelease || null, releaseName: plan.WeatRelease ? names[plan.WeatRelease] : '',
                     sprintId: plan.WeatSprint || null, sprintName: plan.WeatSprint ? names[plan.WeatSprint] : '',
@@ -388,9 +394,11 @@ along with this software (see the LICENSE.md file). If not, see
                     estimatedWorkTime_display: row.estimatedText, remainingWorkTime_display: row.remainingText, actualWorkTime_display: row.actualText})
             }
             // a client contact (impl-projects.md P10b): the hours logged only on a project that shares its hours with it
-            const sharedHours = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').sharedHours()
-            if (sharedHours) for (const row of rowList) if (!sharedHours.has(row.rootWorkEffortId)) Object.assign(row, {actualWorkTime: null,
-                actualText: '', actualWorkTime_display: '', totalActualWorkTime: null, totalActualText: ''})
+            const hoursShared = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').hoursShared(vis)
+            if (hoursShared) {
+                for (const row of rowList) if (!hoursShared.has(row.rootWorkEffortId)) Object.assign(row, {actualWorkTime: null, actualText: '',
+                    actualWorkTime_display: '', totalActualWorkTime: null, totalActualText: '', hoursShared: false})
+            }
         ]]></script></actions>
     </service>
 
@@ -487,7 +495,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId, need: 'check', app: 'projects'}).call()
                 if (!access?.visible) return
                 const item = access.workEffort
-                if (use === 'moveTime') conditions.push(ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemTime.js').takers(item))
+                if (use === 'moveTime') conditions.push(ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemDelete.js').takers(item))
                 else if (use !== 'link') conditions.push(cf.makeCondition('rootWorkEffortId', 'equals', item.rootWorkEffortId || '_NONE_'),
                     cf.makeCondition('statusId', 'not-in', ['WeClosed', 'WeCancelled']))
                 const left = new Set([workEffortId])
@@ -616,7 +624,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script><![CDATA[
                 const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
                 const ruled = {assignee: 'assignees', label: 'labels', unlabel: 'labels'}[field] || field
-                if (!edit.FIELDS[ruled]) { ec.message.addError(ec.resource.expand('${field} is not a field of a work item', '', {field})); return }
+                if (!edit.isField(ruled)) { ec.message.addError(ec.resource.expand('${field} is not a field of a work item', '', {field})); return }
                 if (!edit.allowed(access.workEffort, {[ruled]: value}, app)) return
                 const text = value == null ? '' : String(value).trim()
                 if (field !== 'description' && text.includes('<')) {
@@ -660,10 +668,10 @@ along with this software (see the LICENSE.md file). If not, see
                     if (!update({description: value == null ? null : String(value)})) return
                     valueText = text; message = ec.l10n.localize('Description saved')
                 } else if (field === 'type') {
-                    const purpose = ec.entity.find('moqui.basic.Enumeration').condition('enumId', text).useCache(true).one()
-                    if (purpose == null || purpose.enumTypeId !== 'WorkEffortPurpose') { ec.message.addError(ec.resource.expand('${text} is not a work item type', '', {text})); return }
+                    const purpose = edit.types().find(({key}) => key === text)
+                    if (!purpose) { ec.message.addError(ec.resource.expand('${text} is not a work item type', '', {text})); return }
                     if (!update({purposeEnumId: text})) return
-                    valueText = purpose.description; message = ec.resource.expand('${name}: ${type}', '', {name, type: purpose.description})
+                    valueText = purpose.text; message = ec.resource.expand('${name}: ${type}', '', {name, type: purpose.text})
                 } else if (field === 'resolution') {
                     const resolution = ec.entity.find('moqui.basic.Enumeration').condition('enumId', text).useCache(true).one()
                     if (resolution == null || resolution.enumTypeId !== 'WorkEffortResolution') { ec.message.addError(ec.resource.expand('${text} is not a resolution', '', {text})); return }
@@ -719,6 +727,90 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
 
+    <service verb="get" noun="WorkItemPage" allow-remote="false" transaction="ignore">
+        <description>What the page of a work item shows in the app of appRoot (screen/Shared/WorkItemDetail.xml; WorkItemPage.js,
+            WorkItemContexts.js): the header and its status bar, the facts, and what is in each section. available false: missing
+            says why and where to go. shows and may are the sections and the actions the user has there.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="appRoot" required="true"/>
+            <parameter name="peek" type="Boolean" default="false"><description>For the Peek pane: fewer sections</description></parameter>
+            <parameter name="allSubItems" type="Boolean" default="false"><description>Every sub-item, not the first ten</description></parameter>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="available" type="Boolean"/>
+            <parameter name="readOnly" type="Boolean"><description>Not available but for the app's own box, read only</description></parameter>
+            <parameter name="missing" type="Map"/>
+            <parameter name="app"><description>commons or projects: whose rule and fields the page has</description></parameter>
+            <parameter name="client" type="Boolean"/>
+            <parameter name="back" type="Map"/>
+            <parameter name="own" type="Map"/>
+            <parameter name="shows" type="Map"/>
+            <parameter name="may" type="Map"/>
+            <parameter name="item" type="Map"/>
+            <parameter name="statusBar" type="Map"/>
+            <parameter name="path" type="List"/>
+            <parameter name="factGroups" type="List"/>
+            <parameter name="rules" type="Map"><description>By field whether the app shows it, requires it, or why it is only read</description></parameter>
+            <parameter name="allFacts" type="Map"><description>Whether the user has the page show the empty facts too: on, and the
+                preferenceKey that keeps it; null when there are none</description></parameter>
+            <parameter name="labels" type="List"/>
+            <parameter name="people" type="List"/>
+            <parameter name="isFollowing" type="Boolean"/>
+            <parameter name="followKinds" type="List"><description>What the user, as a follower, is told of: messages, notes, activities, changes</description></parameter>
+            <parameter name="subItems" type="Map"/>
+            <parameter name="links" type="List"/>
+            <parameter name="time" type="Map"/>
+            <parameter name="requests" type="List"/>
+            <parameter name="records" type="List"/>
+            <parameter name="hasRequirements" type="Boolean"/>
+            <parameter name="hasFiles" type="Boolean"/>
+            <parameter name="hasCode" type="Boolean"/>
+            <parameter name="recurrence" type="Map"/>
+            <parameter name="issue" type="Map"/>
+        </out-parameters>
+        <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemPage.js')
+                .page({workEffortId, appRoot, peek, allSubItems}))</script></actions>
+    </service>
+    <service verb="check" noun="WorkItemContext" allow-remote="false" read-only="true" transaction="ignore">
+        <description>Whether the current user has a work item in the app of appRoot, and there the part named: a section or an action
+            of its page (WorkItemContexts.js). Refused otherwise, in the same words for an item that does not exist
+            (RECORD_UNAVAILABLE). Each screen under the page asks it, and the root of an app for the item's Chatter and files.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="appRoot" required="true"/>
+            <parameter name="part"/>
+            <parameter name="itemId"><description>A sub-item the caller goes on with: one that is not under the work item, at any
+                depth, is refused in the same words</description></parameter>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="recordId"/>
+            <parameter name="app"><description>commons or projects: whose rule and fields the item has there</description></parameter>
+            <parameter name="shows" type="Map"/>
+            <parameter name="may" type="Map"/>
+            <parameter name="back" type="Map"><description>Where the page came from</description></parameter>
+        </out-parameters>
+        <actions><script>
+            const context = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemContexts.js').required(workEffortId, appRoot, part, itemId)
+            recordId = workEffortId
+            ;({app, shows, may, back} = context)
+        </script></actions>
+    </service>
+    <service verb="get" noun="WorkItemFieldValue" allow-remote="false">
+        <description>A field of a work item as the page edits it in its place, for one who may change the item: answer has the value
+            and allowEmpty, or for a field with a list the options and the one selected.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="field" required="true"/>
+            <parameter name="app" default-value="projects"><description>commons or projects</description></parameter>
+        </in-parameters>
+        <out-parameters><parameter name="answer" type="Map"/></out-parameters>
+        <actions>
+            <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId, need:'update', app}" out-map="access"/>
+            <if condition="ec.message.hasError()"><return/></if>
+            <script>answer = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemPage.js').fieldValue(access.workEffort, field, app)</script>
+        </actions>
+    </service>
     <service verb="get" noun="WorkItemEdit">
         <description>The values the Edit form of a work item is opened with, by the field names of update#WorkItem, for one who may
             change it: the form posts them back in readValues, so update#WorkItem can tell what changed meanwhile.</description>
@@ -730,6 +822,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="values" type="Map"/>
             <parameter name="fieldRules" type="Map"><description>What the form does with each field in the app: {shown, required,
                 readOnly (why it is only read)} (WorkItemEdit.js)</description></parameter>
+            <parameter name="options" type="Map"><description>The options of each field that has a list of them, {key, text}</description></parameter>
         </out-parameters>
         <actions>
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
@@ -737,6 +830,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>
                 const edit = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js')
                 values = edit.values(workEffortId)
+                options = edit.formOptions(access.workEffort, app, values)
                 fieldRules = edit.fieldRules(access.workEffort, access.workEffort.purposeEnumId, app)
             </script>
         </actions>
@@ -806,7 +900,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const posted = edit.mapOf('values', values)
                 const read = posted && edit.mapOf('readValues', readValues)
                 if (!read) return
-                const unknown = Object.keys(posted).filter((field) => !edit.FIELDS[field])
+                const unknown = Object.keys(posted).filter((field) => !edit.isField(field))
                 if (unknown.length) { ec.message.addError(ec.resource.expand('${field} is not a field of a work item', '', {field: unknown.join(', ')})); return }
                 // two saves at once: the second waits here, then sees what the first wrote; a person's lock goes before the item's
                 const [periods, work] = ['PeriodGuard.js', 'work/WorkPeriods.js'].map((file) => ec.resource.script('component://mr-mantle/service/mantle/' + file))
@@ -820,7 +914,7 @@ along with this software (see the LICENSE.md file). If not, see
                         {changes: conflicts.map((row) => row.label + ' (' + row.text + ')').join(', ')})
                     return
                 }
-                if (!edit.complete(workEffortId, changes, {hours, timeWorkTypeEnumId, timeComments})) return
+                if (!edit.complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeComments})) return
                 const call = (name, parameters) => {
                     const out = ec.service.sync().name(name).parameters(Object.assign({workEffortId: workEffortId}, parameters)).call()
                     return ec.message.hasError() ? null : (out || {})
@@ -865,7 +959,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // one notice a user for the changes and the note
                 if (!ec.resource.script('component://mr-mantle/service/mantle/work/WorkNotices.js').together(write)) return
                 const after = changedFields.length ? edit.values(workEffortId) : {}
-                valueTexts = Object.fromEntries(changedFields.map((field) => [field, edit.textOf(field, after[field])]))
+                valueTexts = Object.fromEntries(changedFields.map((field) => [field, edit.textOf(field, after[field], workEffortId)]))
                 saved = true
                 message = changedFields.length || communicationEventId || timeEntryId ? ec.l10n.localize('Work item saved') : ec.l10n.localize('Nothing changed')
             ]]></script>
@@ -972,161 +1066,6 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- ========== The detail ========== -->
 
-    <service verb="get" noun="WorkItemDetail">
-        <description>What Projects' WorkItemDetail shows (design-projects.md §5 WorkItemDetail): the task detail of
-            ironstone.commons.TaskServices.get#TaskDetail with app projects (the flow's stages, the people, the records it is on, time),
-            and the item's path (the project, then each ancestor from the top: breadcrumbs), its type icon, the plan items
-            (milestone, release, sprint, component), labels, the roll-up of its subtree with its own numbers, its sub-items (one
-            level, get#WorkItemTree), its relations (WorkEffortAssoc of the relation kinds, both ways, with the other item's
-            status and the lag of a dependency), the requests it serves, and its repeat rule in words. For a task that is an
-            issue of a repository (Smithy; mr-pass plan/design-smithy.md §8.1, N-BOSS-ISSUE): issue, with its number in the
-            repository, the address of its public page (mantle.smithy.SmithyIssueServices.get#TaskIssue) and its
-            outward conversation, the posts of the issue's topic that Mantle's forum lets this user read
-            (mantle.forum.ForumServices.get#Posts; no rule is added here). Chatter stays the internal notes.</description>
-        <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
-        <out-parameters>
-            <parameter name="detail" type="Map"/>
-            <parameter name="breadcrumbList" type="List"/>
-            <parameter name="planItems" type="Map"/>
-            <parameter name="labelList" type="List"/>
-            <parameter name="rollup" type="Map"/>
-            <parameter name="subItemList" type="List"/>
-            <parameter name="subItemTotals" type="Map"/>
-            <parameter name="relationList" type="List"/>
-            <parameter name="requestList" type="List"/>
-            <parameter name="recurrence" type="Map"/>
-            <parameter name="typeIcon"/>
-            <parameter name="issue" type="Map"/>
-        </out-parameters>
-        <actions>
-            <service-call name="ironstone.commons.TaskServices.get#TaskDetail" out-map="detail"
-                    in-map="{workEffortId:workEffortId, app:'projects', detailPath:'/qapps/Projects/WorkItems/WorkItemDetail'}"/>
-            <if condition="!detail.visible"><return/></if>
-            <script><![CDATA[
-                const cf = ec.entity.conditionFactory
-                const find = (id) => id ? ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', id).one() : null
-                const item = find(workEffortId)
-                const path = '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId='
-                const hours = (value) => value == null || value === '' ? '' : ec.l10n.format(value, '#,##0.##')
-                const icons = {WepTask: 'sym_o_task_alt', WepFix: 'sym_o_bug_report', WepNewFeature: 'sym_o_new_releases', WepFeatureEnhance: 'sym_o_trending_up',
-                    WepFeatureTest: 'sym_o_science', WepDocument: 'sym_o_description', WepSupport: 'sym_o_support_agent', WepResearch: 'sym_o_travel_explore',
-                    WepDeployment: 'sym_o_rocket_launch', WepDevelopment: 'sym_o_code', WepToDo: 'sym_o_check_box', WepCommunication: 'sym_o_forum', WepPlaceholder: 'sym_o_crop_free'}
-                typeIcon = icons[item.purposeEnumId] || 'sym_o_task_alt'
-                // the path: the project, then the ancestors from the top
-                breadcrumbList = []
-                const chain = []
-                let at = find(item.parentWorkEffortId)
-                for (let guard = 0; at && guard < 200; guard++) { chain.unshift(at); at = find(at.parentWorkEffortId) }
-                const project = find(item.rootWorkEffortId)
-                if (project) breadcrumbList.push({workEffortId: project.workEffortId, label: project.workEffortName || project.workEffortId,
-                    url: '/qapps/Projects/Projects/ProjectDetail?workEffortId=' + encodeURIComponent(project.workEffortId), isProject: true})
-                for (const ancestor of chain) breadcrumbList.push({workEffortId: ancestor.workEffortId, label: ancestor.workEffortId + ' ' + (ancestor.workEffortName || ''),
-                    url: path + encodeURIComponent(ancestor.workEffortId), isProject: false})
-                // plan items, labels
-                planItems = {}
-                for (const assoc of ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', workEffortId)
-                        .condition('workEffortAssocTypeEnumId', 'in', ['WeatMilestone', 'WeatRelease', 'WeatSprint', 'WeatComponent'])
-                        .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list()) {
-                    const plan = find(assoc.workEffortId)
-                    const key = {WeatMilestone: 'milestone', WeatRelease: 'release', WeatSprint: 'sprint', WeatComponent: 'component'}[assoc.workEffortAssocTypeEnumId]
-                    planItems[key] = {workEffortId: assoc.workEffortId, name: plan?.workEffortName || assoc.workEffortId}
-                }
-                labelList = []
-                for (const label of ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js').onItems([item]).get(workEffortId) || [])
-                    labelList.push({labelId: label.workEffortCategoryId, label: label.description || label.workEffortCategoryId, colorName: label.colorName || 'grey'})
-                // the roll-up and the sub-items
-                const tree = (parameters) => ec.service.sync().name('mantle.work.ProjectServices.get#WorkItemTree').parameters(parameters).call() || {}
-                const own = Array.from(tree({workEffortIds: [workEffortId]}).workItemList || [])[0] || {}
-                rollup = {childCount: own.childCount || 0, estimatedText: hours(item.estimatedWorkTime), remainingText: hours(item.remainingWorkTime),
-                    actualText: hours(item.actualWorkTime), pointsText: hours(item.estimatedPoints), budgetText: hours(item.totalTimeAllowed),
-                    totalEstimatedText: hours(own.totalEstimatedWorkTime), totalRemainingText: hours(own.totalRemainingWorkTime), totalActualText: hours(own.totalActualWorkTime),
-                    totalBudgetText: hours(own.totalBudget), itemCount: own.itemCount || 0, doneCount: own.doneCount || 0, percentDone: own.percentDone}
-                // a client contact (impl-projects.md P10b): the hours logged only when the project shares its hours with it
-                const sharedHours = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').sharedHours()
-                const hoursKept = sharedHours && !sharedHours.has(item.rootWorkEffortId)
-                if (hoursKept) Object.assign(rollup, {actualText: '', totalActualText: '', budgetText: '', totalBudgetText: ''})
-                const level = tree({parentWorkEffortId: workEffortId})
-                const decorated = {}
-                const rows = Array.from(level.workItemList || [])
-                if (rows.length) for (const row of ec.service.sync().name('ironstone.projects.WorkItemServices.decorate#WorkItemRows').parameters({taskList: rows}).call()?.rowList || [])
-                    decorated[row.workEffortId] = row
-                subItemList = rows.map((row) => Object.assign({}, decorated[row.workEffortId] || {}, {parentWorkEffortId: row.parentWorkEffortId}))
-                subItemTotals = Object.assign({}, level.totals || {}, {totalEstimatedText: hours(level.totals?.totalEstimatedWorkTime),
-                    totalRemainingText: hours(level.totals?.totalRemainingWorkTime), totalActualText: hours(level.totals?.totalActualWorkTime)},
-                    hoursKept ? {totalActualWorkTime: null, totalActualText: '', totalBudget: null} : null)
-                // relations both ways: the kind as this item reads it
-                const kinds = {WeatDependsOn: ['Blocked by', 'Blocks'], WeatRelatesTo: ['Relates to', 'Relates to'], WeatDuplicates: ['Duplicates', 'Duplicated by'],
-                    WeatCausedBy: ['Caused by', 'Causes'], WeatClone: ['Clones', 'Cloned by'], WeatBasedOn: ['Based on', 'Basis of'], WeatIndependentOf: ['Independent of', 'Independent of']}
-                relationList = []
-                const statusLabel = (id) => id ? (ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one()?.description || id) : ''
-                const hiddenItems = ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js')
-                const addRelation = (assoc, otherId, outward) => {
-                    // a relation to a confidential issue's task the user is no Owner of is not shown
-                    const other = hiddenItems.shown(otherId) ? find(otherId) : null
-                    if (other == null) return
-                    // fromWorkEffortId, not workEffortId: a row field of that name would stand in for the screen's own item in the list's links
-                    relationList.push({workEffortAssocId: assoc.workEffortAssocId, fromWorkEffortId: assoc.workEffortId, toWorkEffortId: assoc.toWorkEffortId, workEffortAssocTypeEnumId: assoc.workEffortAssocTypeEnumId,
-                        fromDate: assoc.fromDate, kindText: ec.l10n.localize(kinds[assoc.workEffortAssocTypeEnumId][outward ? 0 : 1]),
-                        otherId: otherId, otherName: other.workEffortName || otherId, otherStatus: statusLabel(other.statusId),
-                        otherUrl: other.workEffortTypeEnumId === 'WetTask' ? path + encodeURIComponent(otherId) : null,
-                        lagText: assoc.workEffortAssocTypeEnumId === 'WeatDependsOn' && assoc.lagDays != null ? hours(assoc.lagDays) : ''})
-                }
-                for (const assoc of ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', workEffortId)
-                        .condition('workEffortAssocTypeEnumId', 'in', Object.keys(kinds)).condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list())
-                    addRelation(assoc, assoc.toWorkEffortId, true)
-                for (const assoc of ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', workEffortId)
-                        .condition('workEffortAssocTypeEnumId', 'in', Object.keys(kinds)).condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list())
-                    addRelation(assoc, assoc.workEffortId, false)
-                // the requests it serves
-                requestList = []
-                for (const link of ec.entity.find('mantle.request.RequestWorkEffort').condition('workEffortId', workEffortId).list()) {
-                    const request = ec.entity.find('mantle.request.Request').condition('requestId', link.requestId).one()
-                    // a confidential case is not shown on its task (impl-people P21)
-                    if (request && request.requestTypeEnumId !== 'RqtHrCase') requestList.push({requestId: request.requestId, requestName: request.requestName || request.requestId, statusText: statusLabel(request.statusId),
-                        url: '/qapps/Projects/Requests/RequestDetail?requestId=' + encodeURIComponent(request.requestId)})
-                }
-                // the repeat rule: the item's, or its series'
-                recurrence = null
-                let seriesId = workEffortId
-                let rule = ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', workEffortId).one()
-                if (rule == null) {
-                    const link = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
-                    if (link) { seriesId = link.seriesWorkEffortId; rule = ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', seriesId).one() }
-                }
-                if (rule?.rrule) recurrence = {seriesWorkEffortId: seriesId, rrule: rule.rrule, recurFromCompletion: rule.recurFromCompletion === 'Y',
-                    text: ec.service.sync().name('ironstone.projects.WorkItemServices.describe#RepeatRule').parameters({rrule: rule.rrule,
-                        recurFromCompletion: rule.recurFromCompletion}).call()?.text || rule.rrule}
-                // a task that is an issue of a repository: its number, its public page and its outward conversation
-                issue = null
-                // (Mantle's get#TaskIssue: empty for a task that is no issue's, and for a confidential one the user is no Owner of)
-                const taskIssue = ec.service.sync().name('mantle.smithy.SmithyIssueServices.get#TaskIssue').parameters({workEffortId: workEffortId}).call() || {}
-                if (taskIssue.issueNumber) {
-                    const number = Number(taskIssue.issueNumber)
-                    issue = {issueNumber: number, numberText: '#' + number, repositoryPath: taskIssue.repositoryPath, confidential: !!taskIssue.confidential,
-                        pageUrl: taskIssue.publicUrl || null, postList: [], hasMore: false, readable: false}
-                    // the posts Mantle's forum lets this user read of the issue's topic; a refusal leaves the box empty
-                    ec.message.pushErrors()
-                    try {
-                        const posts = ec.service.sync().name('mantle.forum.ForumServices.get#Posts')
-                                .parameters({input: {siteId: taskIssue.siteId, rootCommEventId: taskIssue.rootCommEventId, limit: 50}}).call()?.result
-                        if (!ec.message.hasError() && posts) {
-                            issue.readable = true
-                            issue.hasMore = !!posts.nextCursor
-                            issue.postList = Array.from(posts.postList || []).map((post) => ({postId: post.postId,
-                                authorName: post.author?.displayName || (post.author?.handle ? '@' + post.author.handle : ec.l10n.localize('Community member')),
-                                dateText: post.entryDate ? ec.l10n.format(post.entryDate, 'yyyy-MM-dd HH:mm') : '',
-                                markText: post.postKind === 'event' ? ec.l10n.localize('state change') : post.visibility === 'staff' ? ec.l10n.localize('Owners only')
-                                    : post.visibility === 'pending' ? ec.l10n.localize('waiting for review') : post.hasHistory ? ec.l10n.localize('edited') : '',
-                                bodyHtml: post.body || ''}))
-                        }
-                    } catch (err) {
-                        issue.readable = false
-                    } finally { ec.message.clearErrors(); ec.message.popErrors() }
-                }
-            ]]></script>
-        </actions>
-    </service>
-
     <service verb="describe" noun="RepeatRule">
         <description>A work item's repeat rule in words: "Every month on the 2nd; next made on completion" (an RRULE of FREQ,
             INTERVAL, BYDAY, BYMONTHDAY, COUNT and UNTIL; the rest is shown as it is).</description>
@@ -1156,7 +1095,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="change" noun="WorkItemPerson">
         <description>Puts a person on a work item in a role, or takes them off it (remove), by one who may change the item: as an
             assignee, and in Projects as its manager or reporter too (WorkItemEdit.js roles). A follower is no such role
-            (shared.ChatterServices follow#Record).</description>
+            (add#WorkItemFollower).</description>
         <in-parameters>
             <parameter name="workEffortId" required="true"/>
             <parameter name="partyId" required="true"/>
@@ -1175,6 +1114,22 @@ along with this software (see the LICENSE.md file). If not, see
             else edit.assign(workEffortId, partyId, roleTypeId)
             if (ec.message.hasError()) return
             message = ec.resource.expand(remove ? '${name} is not ${role} any more' : '${name} added as ${role}', '', {name: edit.partyName(partyId), role: role.text})
+        ]]></script></actions>
+    </service>
+    <service verb="add" noun="WorkItemFollower">
+        <description>A person who may open a work item follows it from now on, by their user account (shared.ChatterServices
+            add#Followers), put on it by anyone who sees it.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="partyId" required="true"/>
+        </in-parameters>
+        <out-parameters><parameter name="message"/></out-parameters>
+        <actions><script><![CDATA[
+            const userIds = Array.from(ec.entity.find('moqui.security.UserAccount').condition('partyId', partyId).selectField('userId,disabled')
+                    .disableAuthz().list()).filter((account) => account.disabled !== 'Y').map((account) => account.userId)
+            if (!userIds.length) { ec.message.addError(ec.l10n.localize('Choose who to add')); return }
+            message = ec.service.sync().name('ironstone.shared.ChatterServices.add#Followers')
+                    .parameters({recordEntityName: 'mantle.work.effort.WorkEffort', recordId: workEffortId, userIds}).call()?.message
         ]]></script></actions>
     </service>
     <service verb="add" noun="WorkItemLink">

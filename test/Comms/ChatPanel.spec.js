@@ -3,7 +3,8 @@
 // it, each loading it in its best client mode, qvue, its only one; it answers its component, which refreshes in place when the
 // tray asks (shellRefresh) and loads the room view from Comms/Chat (chat-room); the light room list it asks
 // for (chatData with a limit) has john.doe's rooms with their counts; New message finds the direct room there is or makes
-// one; Mark all read clears every count. On the chat demo (data/demo/12CalendarChatAndConsent.xml), loaded again here.
+// one; Mark all read clears every count. The shell data also gives every BOSS app root its Chatter and RecordFiles panels, whose
+// own spec is Chatter.spec.js. On the chat demo (data/demo/12CalendarChatAndConsent.xml), loaded again here.
 // Run: ./moq test mr-boss --spec ChatPanel
 const webroot = "component://webroot/screen/webroot.xml"
 const comms = "component://mr-boss/screen/Comms.xml"
@@ -28,7 +29,7 @@ spec({
     },
 })
 
-feature("the shell names the tab and the + menu kind without an extension; the screen answers its component, in qvue only", {
+feature("the shell names the tab and the + menu kind without an extension, and each app root's record panels; the screen answers its component, in qvue only", {
     when() {
         const str = ec.screen.makeTest().rootScreen(webroot).render("shellData", {}, null)
         let shell = null
@@ -37,11 +38,17 @@ feature("the shell names the tab and the + menu kind without an extension; the s
         const qvt = ec.screen.makeTest().rootScreen(comms).renderMode("qvt").withStaticData().render("Panel/Chat", { lastStandalone: "-2" }, null)
         ec.message.clearErrors()
         const commsApp = ((shell || {}).apps || []).find((app) => app.name === "Comms") || {}
-        return { trayChat: shell && shell.shell ? shell.shell.trayChat : null,
+        // the apps every internal user opens (BOSS_USERS); the others are opened by their own groups
+        const boss = ((shell || {}).apps || []).filter((app) => /^\/qapps\/(Commons|Comms)$/.test(app.path))
+        return { trayChat: shell && shell.shell ? shell.shell.trayChat : null, names: [shell?.shell?.chatterScreen, shell?.shell?.recordFilesScreen], boss,
             kind: ((commsApp.providers || {}).quickCreate || []).find((item) => item.kind === "chatMessage") || {},
             comp: { status: comp.status, output: String(comp.output || "") }, qvt: { status: qvt.status } }
     },
-    then({ trayChat, kind, comp, qvt }) {
+    then({ trayChat, names, boss, kind, comp, qvt }) {
+        names == ["Chatter", "RecordFiles"]
+        boss.length >= 2
+        boss.every((app) => app.recordScreens.chatter.url === app.path + "/Chatter" && app.recordScreens.chatter.renderModes.includes("qvue"))
+        boss.every((app) => app.recordScreens.recordFiles.url === app.path + "/RecordFiles")
         trayChat == "/qapps/Comms/Panel/Chat"
         kind.url == "/qapps/Comms/Panel/Chat"
         comp.status == 200

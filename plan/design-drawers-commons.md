@@ -1222,14 +1222,14 @@ them in bulk are Projects' (work items, boards, plans) and Customer Service's (c
 
 ### TaskDetail (Context passed)
 
-| App | Tabs or panes shown | Filters fixed | Action set | Emphasis |
+| App | Sections | Filters fixed | Action set | Emphasis |
 | --- | --- | --- | --- | --- |
-| Commons | Overview (name, status bar, due, priority, assignees, description, linked records), Sub-tasks, Time (my entries, clock in), Files, Chatter | tasks I am assigned to, created or watch | complete, reassign, set due, clone, convert to request, add to today, delete own | due and assignees; the project planning fields of Projects (estimates, milestone, billing) are hidden |
+| Commons | name, status bar, priority, assignees, due, description, People, Sub-items, Time (my entries, the timer), Files, Related, Chatter | tasks I am assigned to, created or watch | status, Edit, log time, timer, add to today, clone, convert to request, delete own | due and assignees; the project planning fields of Projects (estimates, milestone, billing) are hidden |
 
 Services: `mantle.work.TaskServices.update#Task`, `add#TaskComment` (a Chatter comment),
 `add#TaskTime`, `mantle.work.TimeServices.create#TimeEntryClockIn`, `mantle.work.WorkEffortServices.clone#WorkEffort`,
 `create#WorkEffortContent` and `save#WorkEffortContentFile` through RecordFiles. Baseline forms
-covered: `TaskDetail` `UpdateEvent`, `TimeEntries` `TimeEntryList` (the Time tab), `Task/TaskSummary`
+covered: `TaskDetail` `UpdateEvent`, `TimeEntries` `TimeEntryList` (Time), `Task/TaskSummary`
 `ClockInForm`, `AddCommentForm`, `NewChildTaskForm`, `NewContentForm`, `UpdateContentForm`,
 `TaskCommentReply` and `TaskCommentUpdate` `ReplyCommentForm` (Chatter).
 
@@ -2078,7 +2078,7 @@ everyone only when it was linked to them.
 - **Layout:** panel as `.qvue`; the right column of a detail or 360 from 1440 px, a tab below.
   Top: the compose bar with three tabs **Send message** (email to the record's parties, or an
   internal message to users), **Log note** (internal), **Schedule activity**; a followers line
-  (avatars, count, Follow or Unfollow, Add followers); the **planned activities** block (each
+  (avatars, count, Follow or Unfollow, Add followers: those who may open the record); the **planned activities** block (each
   with type icon, summary, due with overdue in warning, assignee, Mark done, Edit, Cancel); the
   attachments strip (the record's files, Add); then the timeline newest first with filter chips
   All, Messages, Notes, Activities, Changes, Files (a work item's: All, Comments, Changes, Time, Commits;
