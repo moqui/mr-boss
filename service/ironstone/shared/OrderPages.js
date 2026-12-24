@@ -500,7 +500,6 @@ function filesOf(orderId) {
         return {count: 0, canUpload: false}
     }
 }
-// The parts as the page draws them: what each action is, the delivery's facts, and what a line's menu has.
 // What a part's own menu has: its terms, which the order's menu has where there is one part, and its shipment and its invoice.
 function partMenu(offers, several) {
     const open = {
@@ -510,6 +509,7 @@ function partMenu(offers, several) {
     }
     return Object.assign(open, {any: Object.values(open).some(Boolean)})
 }
+// The parts as the page draws them: what each action is, the delivery's facts, and what a line's menu has.
 function pageParts(record, parts, can) {
     const orderReason = can.edit.reason
     const open = record.parts.flatMap(part => part.lines).filter(line => line.openText)
@@ -539,8 +539,8 @@ function pageParts(record, parts, can) {
             title: several ? partTitle(part, index, record.parts.length) : "",
             deliveryTitle: deliveryTitle(index, record.parts.length),
             headed: several,
-            facts: deliveryOf(record, part, index)
             menu: partMenu(offers, several),
+            facts: deliveryOf(record, part, index)
         })
     })
 }
