@@ -225,7 +225,6 @@ feature(
             }
             const cancelled = edit(users.orderDesk, "cancel#SalesOrder", orderId, {reason: "Entered twice"})
             const after = record(users.orderDesk, orderId)
-            const detail = asUser(users.orderDesk, () => invoke(orders + "get#OrderDetail", {orderId}).detail)
             return {
                 orderId,
                 added,
@@ -242,8 +241,7 @@ feature(
                 copied,
                 choices,
                 cancelled,
-                after,
-                detail
+                after
             }
         },
         then(r) {
@@ -296,8 +294,8 @@ feature(
             r.deskSales.every(text => !text.includes("Order desk filters"))
             r.cancelled == ""
             r.after.order.statusId == "OrderCancelled"
-            r.detail.itemRows[0].cancelledText == "2"
-            r.detail.itemRows[0].amountText == "$0.00"
+            r.after.parts[0].lines[0].cancelledText == "2"
+            r.after.parts[0].lines[0].totalText == "$0.00"
         }
     }
 )

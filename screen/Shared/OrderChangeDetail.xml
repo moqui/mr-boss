@@ -233,14 +233,7 @@ along with this software (see the LICENSE.md file). If not, see
                 operationKey:'apply-' + ec.user.randomString(24)} : null"/>
         <set field="withdrawValue" from="change ? {requestId:requestId, reason:''} : null"/>
         <!-- the confirmation's recipients and the mailboxes the user sends from, once the change is applied -->
-        <set field="confirmOptions" from="{recipients: [], senders: []}"/>
-        <if condition="change?.actions?.confirm?.allowed">
-            <service-call name="ironstone.customerservice.OrderServices.get#OrderDetail" out-map="orderOut" transaction="force-new"
-                    ignore-error="true" in-map="{appRoot:appRoot, orderId:change.orderId}"/>
-            <script>ec.message.clearErrors()</script>
-            <set field="confirmOptions" from="{recipients: orderOut?.detail?.recipientOptions || [],
-                    senders: orderOut?.detail?.senderOptions || []}"/>
-        </if>
+        <set field="confirmOptions" from="{recipients: change?.confirmRecipients || [], senders: change?.confirmSenders || []}"/>
         <set field="confirmValue" from="change ? {requestId:requestId, toAddress:confirmOptions.recipients[0]?.value || '',
                 emailAccountId:confirmOptions.senders[0]?.value || '', note:'', operationKey:'confirm-' + ec.user.randomString(24)} : null"/>
     </actions>
