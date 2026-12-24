@@ -152,7 +152,7 @@ fields** shows the empty ones too, so that you can fill them in; the page stays 
 - **Edit** has every field, the time you spent and a note in one dialog, saved together. A field someone else
   changed meanwhile, and you did not, stays as they left it; one you both changed opens the dialog again with what you typed and
   who changed it to what. **Log time** and **Start timer** or **Stop timer** are beside it.
-- **More** has **Repeat**, **Create branch** (when the project uses code), **Move to project** (with its sub-items),
+- **More** has **Repeat**, **Create branch** (when the project uses code), **Move to project** (with its sub-items; to a project of its own organization),
   **Copy**, **Convert to request** and **Delete**.
 - **Copy** makes a new item with the title, in the project you choose of those you may add to, and opens it. It has the original's
   description, type, priority, dates, estimate, points, budget and labels; in the same project also its parent, its visibility and the milestone,

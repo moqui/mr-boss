@@ -364,7 +364,7 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="projectOptions" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.projects.WorkItemServices.get#ProjectOptions" in-map="{memberOnly:true}" out-map="found"/>
+            <service-call name="ironstone.projects.WorkItemServices.get#ProjectOptions" in-map="{memberOnly:true, forWorkEffortId:workEffortId}" out-map="found"/>
             <script>ec.web.sendJsonResponse((found.projectList || []).map(({key, text}) => ({value:key, label:text})))</script>
         </actions>
         <default-response type="none"/>
@@ -558,7 +558,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     <form-single name="WorkItemMove" transition="moveToProject">
                                         <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
                                         <field name="rootWorkEffortId" from="''"><default-field title="Project">
-                                            <drop-down><dynamic-options transition="projectOptions"/></drop-down></default-field></field>
+                                            <drop-down><dynamic-options transition="projectOptions" parameter-map="{workEffortId}"/></drop-down></default-field></field>
                                         <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>

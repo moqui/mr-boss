@@ -90,6 +90,12 @@ function move(workEffortId, {rootWorkEffortId, elsewhere}, item) {
         call("ironstone.commons.TaskServices.check#Project", {rootWorkEffortId: project})
         if (ec.message.hasError()) return false
     }
+    // an item keeps its organization (mr-mantle OrganizationScope.js), so it goes to a project of the same one only
+    const {organizationPartyId} = item
+    if (organizationPartyId && one(WORK, {workEffortId: rootWorkEffortId})?.organizationPartyId !== organizationPartyId) {
+        ec.message.addError(L("the project is of another organization"))
+        return false
+    }
     call("mantle.work.TaskServices.update#Task", {workEffortId, rootWorkEffortId})
     return true
 }

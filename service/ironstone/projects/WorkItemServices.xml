@@ -332,7 +332,11 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="ProjectOptions">
         <description>The projects of the work item drop-downs: the open projects the user sees (get#VisibleProjectInfo), not
             templates, by name; with memberOnly those the user may add work to (a member, a manager, ADMIN).</description>
-        <in-parameters><parameter name="memberOnly" type="Boolean" default="false"/></in-parameters>
+        <in-parameters>
+            <parameter name="memberOnly" type="Boolean" default="false"/>
+            <parameter name="forWorkEffortId"><description>Only those this work item may move to: the projects of its
+                organization</description></parameter>
+        </in-parameters>
         <out-parameters><parameter name="projectList" type="List"><description>key, text</description></parameter></out-parameters>
         <actions><script><![CDATA[
             projectList = []
@@ -344,6 +348,9 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!ids.length) return
                 find = find.condition('workEffortId', 'in', ids)
             }
+            const itemOrganizationId = forWorkEffortId ? ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', forWorkEffortId)
+                    .one()?.organizationPartyId : null
+            if (itemOrganizationId) find = find.condition('organizationPartyId', itemOrganizationId)
             for (const row of find.orderBy('workEffortName').limit(500).list()) {
                 if (row.isTemplate === 'Y') continue
                 projectList.push({key: row.workEffortId, text: (row.workEffortName || row.workEffortId) + ' (' + row.workEffortId + ')'})
