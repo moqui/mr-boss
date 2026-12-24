@@ -443,7 +443,7 @@ along with this software (see the LICENSE.md file). If not, see
             moreShown = ['repeat', 'branch', 'move', 'clone', 'request', 'delete'].some((name) => may[name])
             typeOptions = may.addSubItem ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').types() : []
             relatedShown = workItem.requests.length > 0 || workItem.records.length > 0
-            timeShown = !!workItem.time && !!(workItem.time.running || workItem.time.count)
+            timeShown = shows.time && !!workItem.time && !!(workItem.time.running || workItem.time.count)
             recordCardsHtml = workItem.records.map((record) => '<m-record-card record-entity="' + enc(record.recordEntityName) + '" record-id="' + enc(record.recordId)
                     + '" card-url="/apps/Commons/Chatter/recordCard" class="q-mb-xs"></m-record-card>').join('')
             // the terminal names each record by its card (get#RecordCard: its type and title, the id alone for a record the user may

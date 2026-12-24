@@ -77,9 +77,14 @@ feature("an app shows its own items and the sections and actions it has; the scr
         const open = (path, parameters) => { const shown = render(path, { workEffortId: "IRON-3", ...parameters }); return [shown.status, shown.output, shown.errors].join(" ") }
         const field = (root, path, parameters) => rootOf(root)(path + "/fieldValue", { workEffortId: "IRON-1", field: "due", ...parameters })
         const peeked = pageOf("IRON-3", "Projects", { peek: true })
+        // the pane's timer button starts one, then stops it
+        const timer = ["startTimer", "stopTimer"].map((name) => {
+            const { errors } = rootOf("Projects")("WorkItems/WorkItemDetail/" + name, { workEffortId: "IRON-3" })
+            return errors || !!pageOf("IRON-3", "Projects", { peek: true }).time.running
+        })
         const acme = as("sheldon.acme", () => sys(() => call("ironstone.projects.WorkItemServices.get#WorkItemPage", { workEffortId: "ACME-1", appRoot: "Projects" })))
         return {
-            projects: flags(pageOf("IRON-3")), peek: flags(peeked), few: [peeked, acme].map((page) => [page.allFacts, emptyOf(page).length]), commons: flags(pageOf("IRON-3", "Commons")),
+            projects: flags(pageOf("IRON-3")), peek: flags(peeked), timer, few: [peeked, acme].map((page) => [page.allFacts, emptyOf(page).length]), commons: flags(pageOf("IRON-3", "Commons")),
             client: as("sheldon.acme", () => [...flags(acme), inApp("Projects", "IRON-3")]),
             others: apps.map((app) => [inApp(app, "IRON-3"), inApp(app, "NOPE-1")]), none: inApp("Projects", "NOPE-1"),
             hidden: as("joe.developer", () => inApp("Projects", "HIRE-1")),
@@ -90,9 +95,10 @@ feature("an app shows its own items and the sections and actions it has; the scr
             fields: [{}, { itemId: "IRON-3" }, { itemId: "IRON-10" }].map((more) => field("Projects", "WorkItems/WorkItemDetail", more)).map(({ json, errors }) => json.value || errors),
         }
     },
-    then({ projects, peek, few, commons, client, others, none, hidden, screens, mine, fields }) {
+    then({ projects, peek, timer, few, commons, client, others, none, hidden, screens, mine, fields }) {
         projects == ["activity,development,files,issue,links,path,people,records,requests,requirements,subItems,time", "addSubItem,branch,clone,delete,edit,link,logTime,move,repeat,request,timer,watch"]
         peek == ["activity,links,subItems", "edit,timer"]
+        timer == [true, false]
         commons[0] == "activity,files,people,records,subItems,time"
         !commons[1].includes("branch") && !commons[1].includes("link") && !commons[1].includes("move")
         // neither the peek pane nor the client's view has the empty facts

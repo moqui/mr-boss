@@ -47,7 +47,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="DeleteNot" condition="hinderText"><widgets>
             <label type="p" text="${workEffortId} has ${hinderText}, so it is not deleted: cancel it instead" style="q-mb-none"/>
         </widgets><fail-widgets>
-            <label type="p" text="${goesText} go with it" condition="goesText"/>
+            <label type="p" text="Also deleted: ${goesText}" condition="goesText"/>
             <label type="p" text="${time.text}" condition="time"/>
             <section name="DeleteForm" condition="!time?.running"><widgets>
             <label type="p" text="This cannot be undone." style="m-muted"/>

@@ -586,7 +586,8 @@ function page({workEffortId, appRoot, peek, allSubItems}) {
                 isDone: DONE.includes(other.statusId)
             }
         }),
-        time: shows.time ? time(workEffortId, app, vis) : null,
+        // the peek pane has no Time box, but its timer button says whether one runs
+        time: shows.time || may.timer ? time(workEffortId, app, vis) : null,
         requests: shows.requests ? requests : [],
         records: shows.records ? recordsOf(workEffortId, shows.requests ? [] : requests) : [],
         hasRequirements:
