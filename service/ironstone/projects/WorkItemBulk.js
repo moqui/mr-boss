@@ -1,8 +1,10 @@
 /* A change of several work items at once (WorkItemServices.xml bulk#WorkItems): each in its own transaction by the service that
  * changes it alone, so one that is refused is named with its reason and the others go on; who is on them is told once for all. */
-const {text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
+const {one, text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
+const copying = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCopy.js")
 const closing = ec.resource.script("component://mr-mantle/service/mantle/work/WorkClosing.js")
+const WORK = "mantle.work.effort.WorkEffort"
 const MOST = 200
 // the ids and the reasons that the message names; the answer's failures has them all
 const NAMED = 5
@@ -37,7 +39,9 @@ function posted(get) {
         removeLabels: text(get("removeLabels")) || null,
         note: get("note") || null,
         notePrivate: get("notePrivate") === "true",
-        rootWorkEffortId: get("toProjectId") || null
+        rootWorkEffortId: get("toProjectId") || null,
+        parts: edit.listOf(get("copyParts")),
+        operationKey: get("operationKey") || null
     }
 }
 
@@ -51,7 +55,9 @@ function save(workEffortId, {values, sets, note, notePrivate}) {
         const read = {}
         const wanted = {...values}
         // in a transaction of its own: the request's keeps what it read before, on the next try too
-        const now = sets.length ? ec.transaction.runRequireNew(null, "Error reading a work item", () => edit.values(workEffortId)) : {}
+        const now = sets.length
+            ? ec.transaction.runRequireNew(null, "Error reading a work item", () => edit.values(workEffortId))
+            : {}
         for (const {field, add, remove} of sets) {
             read[field] = now[field]
             wanted[field] = edit
@@ -90,10 +96,26 @@ function remove(workEffortId) {
     call("ironstone.commons.TaskServices.delete#OwnTask", {workEffortId, app: "projects"})
     return true
 }
-const ACTIONS = {edit: save, move, delete: remove}
+// Copies an item with the parts asked; one that went along with its parent just now (copied, a map of ids to whether that was new) is copied. told adds up the
+// sub-items that were not.
+function copy(workEffortId, {rootWorkEffortId, parts, operationKey, copied, told}) {
+    if (copied.has(workEffortId)) return copied.get(workEffortId)
+    const out = call("ironstone.projects.WorkItemServices.copy#WorkItem", {
+        workEffortId,
+        rootWorkEffortId,
+        parts,
+        // of its own for each item, 40 characters at most
+        operationKey: operationKey && (operationKey + ":" + workEffortId).slice(0, 40)
+    })
+    if (ec.message.hasError()) return false
+    Array.from(out.copiedIds || []).forEach(id => copied.set(id, !out.alreadyMade))
+    told.hidden += out.hiddenCount || 0
+    return !out.alreadyMade
+}
+const ACTIONS = {edit: save, move, copy, delete: remove}
 
 // Runs the action on one item: {changed, reason (why not, or null)}. Its errors are its own and mark no other item.
-function one(workEffortId, action, asked) {
+function runOne(workEffortId, action, asked) {
     ec.message.pushErrors()
     try {
         const access =
@@ -103,10 +125,18 @@ function one(workEffortId, action, asked) {
                 .parameters({workEffortId, need: "check", app: "projects"})
                 .call() || {}
         if (!access.visible) return {reason: L("not available")}
-        if (!access.canUpdate || (action === "delete" && !access.canManage && !access.isOwner))
+        if ((action !== "copy" && !access.canUpdate) || (action === "delete" && !access.canManage && !access.isOwner))
             return {reason: L("you may not change it")}
         const changed = ACTIONS[action](workEffortId, asked, access.workEffort)
-        return {changed, reason: ec.message.hasError() ? ec.message.getErrorsString().trim().replace(/\s*\n\s*/g, "; ") : null}
+        return {
+            changed,
+            reason: ec.message.hasError()
+                ? ec.message
+                      .getErrorsString()
+                      .trim()
+                      .replace(/\s*\n\s*/g, "; ")
+                : null
+        }
     } catch (error) {
         return {reason: String(error?.message || error)}
     } finally {
@@ -125,15 +155,19 @@ function reasonsOf(failures) {
     })
     return parts.slice(0, NAMED).join(". ") + (parts.length > NAMED ? L(", and other reasons") : "")
 }
+const SAME_TEXT = ["${count} was so already", "${count} were so already"]
+const COPIED_TEXT = ["${count} was copied already", "${count} were copied already"]
 const DONE_TEXT = {
     edit: ["${count} work item changed", "${count} work items changed"],
     move: ["${count} work item moved", "${count} work items moved"],
+    copy: ["${count} work item copied", "${count} work items copied"],
     delete: ["${count} work item deleted", "${count} work items deleted"]
 }
 function messageOf(action, doneCount, sameCount, failures) {
     const parts = []
-    if (doneCount || (!sameCount && !failures.length)) parts.push(L(DONE_TEXT[action][doneCount === 1 ? 0 : 1], {count: doneCount}))
-    if (sameCount) parts.push(L(sameCount === 1 ? "${count} was so already" : "${count} were so already", {count: sameCount}))
+    if (doneCount || (!sameCount && !failures.length))
+        parts.push(L(DONE_TEXT[action][doneCount === 1 ? 0 : 1], {count: doneCount}))
+    if (sameCount) parts.push(L((action === "copy" ? COPIED_TEXT : SAME_TEXT)[sameCount === 1 ? 0 : 1], {count: sameCount}))
     if (failures.length) parts.push(L("${count} not: ${reasons}", {count: failures.length, reasons: reasonsOf(failures)}))
     return parts.join("; ")
 }
@@ -170,7 +204,9 @@ function askedOf(p) {
         ].filter(({field, add, remove}) => !(field in given) && (add.length || remove.length)),
         note: text(p.note) ? p.note : null,
         notePrivate: !!p.notePrivate,
-        rootWorkEffortId: p.rootWorkEffortId || null
+        rootWorkEffortId: p.rootWorkEffortId || null,
+        parts: p.parts == null ? null : edit.listOf(p.parts),
+        operationKey: p.operationKey || null
     }
     const action = p.action || "edit"
     return valid(action, ids, asked) ? {action, ids, asked} : null
@@ -189,6 +225,17 @@ const placedElsewhere = (ids, rootWorkEffortId) =>
             row => row.workEffortId
         )
     )
+// The items in their order, but each after those of them that it is under.
+function parentsFirst(ids) {
+    const above = id => one(WORK, {workEffortId: id})?.parentWorkEffortId
+    const depths = new Map()
+    for (const id of ids) {
+        const met = new Set()
+        for (let at = above(id); at && !met.has(at); at = above(at)) met.add(at)
+        depths.set(id, ids.filter(other => met.has(other)).length)
+    }
+    return ids.slice().sort((left, right) => depths.get(left) - depths.get(right))
+}
 // Makes the change of each item; progress(how many are done) is told after each.
 function change({action, ids, asked}, progress = () => {}) {
     // sub-items and blockers first, so an item closes after those that hold it open, and goes after its sub-items
@@ -201,11 +248,16 @@ function change({action, ids, asked}, progress = () => {}) {
         ordered = order
         asked = {...asked, elsewhere}
     }
+    if (action === "copy") {
+        // parents first, which take their sub-items along
+        ordered = parentsFirst(ids)
+        asked = {...asked, copied: new Map(), told: {hidden: 0}}
+    }
     const failures = []
     let [doneCount, sameCount] = [0, 0]
     closing.together(() => {
         ordered.forEach((workEffortId, index) => {
-            const {changed, reason} = one(workEffortId, action, asked)
+            const {changed, reason} = runOne(workEffortId, action, asked)
             if (reason) failures.push({workEffortId, reason})
             else if (changed) doneCount++
             else sameCount++
@@ -214,7 +266,8 @@ function change({action, ids, asked}, progress = () => {}) {
     })
     if (failures.length)
         ec.logger.info(`Work items bulk ${action}: ${doneCount} done, not ${failures.map(row => row.workEffortId).join(", ")}`)
-    const message = messageOf(action, doneCount, sameCount, failures)
+    const hidden = asked.told?.hidden ? "; " + copying.hiddenText(asked.told.hidden) : ""
+    const message = messageOf(action, doneCount, sameCount, failures) + hidden
     return {doneCount, sameCount, failedCount: failures.length, failures, message}
 }
 /* The change of p (bulk#WorkItems), now, or with background, when it has more items than a request should wait for, as a job of its
@@ -309,7 +362,11 @@ function runOn(runId, wanted) {
         told({status: "done", done: total, message: out.message, notChanged: out.failures.map(row => row.workEffortId)})
     } catch (error) {
         ec.logger.error(`A change of ${total} work items stopped after ${reached}: ${error}`)
-        told({status: "failed", done: reached, message: L("The change stopped after ${done} of ${total} work items", {done: reached, total})})
+        told({
+            status: "failed",
+            done: reached,
+            message: L("The change stopped after ${done} of ${total} work items", {done: reached, total})
+        })
     }
 }
 

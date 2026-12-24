@@ -632,4 +632,4 @@ function fieldValue(item, field, app) {
     }
 }
 
-;({page, fieldValue, factText: (field, value) => edit.textOf(field, value) || "–"})
+;({page, visibleOf, fieldValue, factText: (field, value) => edit.textOf(field, value) || "–"})

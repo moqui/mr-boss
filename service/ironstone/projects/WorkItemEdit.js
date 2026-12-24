@@ -148,11 +148,16 @@ function partyName(partyId) {
     if (!party || (party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId)) return L("Someone")
     return party.organizationName || [party.firstName, party.lastName].filter(Boolean).join(" ") || partyId
 }
+// The party when the user may put them on a work item, else null.
+function choosable(partyId) {
+    const party = ec.entity.find("mantle.party.PartyDetail").condition("partyId", partyId).one()
+    const own = !party?.privateOwnerUserId || party.privateOwnerUserId === ec.user.userId
+    return party && party.disabled !== "Y" && own ? party : null
+}
 // The party to assign a work item to; null, with an error, for one the user may not choose.
 function assignable(partyId) {
-    const party = ec.entity.find("mantle.party.PartyDetail").condition("partyId", partyId).one()
-    if (party && party.disabled !== "Y" && (!party.privateOwnerUserId || party.privateOwnerUserId === ec.user.userId))
-        return party
+    const party = choosable(partyId)
+    if (party) return party
     ec.message.addError(ec.resource.expand("${partyId} is not someone a work item can be assigned to", "", {partyId}))
     return null
 }
@@ -239,7 +244,8 @@ function statusBar(item, app, canUpdate) {
             allowed: canUpdate ? Array.from(flow.transitionList || [], move => move.toStatusId) : []
         }
     }
-    const {statusFlowId} = (!item.statusFlowId && item.rootWorkEffortId && one(WORK, {workEffortId: item.rootWorkEffortId})) || item
+    const {statusFlowId} =
+        (!item.statusFlowId && item.rootWorkEffortId && one(WORK, {workEffortId: item.rootWorkEffortId})) || item
     // the review and the testing of a task of a development project
     const tested = ["WeInReview", "WeInTesting"].includes(item.statusId) ? ["WeInReview", "WeInTesting"] : []
     return {
@@ -291,7 +297,10 @@ function optionsOf(field, item, app, value) {
                 .sort((left, right) => (right.key === me) - (left.key === me) || left.text.localeCompare(right.text))
             const found = rootWorkEffortId
                 ? []
-                : optionList("ironstone.commons.TaskServices.search#Assignees", {}).map(({value: key, label: text}) => ({key, text}))
+                : optionList("ironstone.commons.TaskServices.search#Assignees", {}).map(({value: key, label: text}) => ({
+                      key,
+                      text
+                  }))
             return [...people, ...found.filter(({key}) => !ids.includes(key))]
         }
     }
@@ -301,7 +310,9 @@ function optionsOf(field, item, app, value) {
                 ? optionList("ironstone.projects.WorkItemServices.get#PlanItemOptions", {rootWorkEffortId, workEffortTypeEnumId})
                 : []
     const options = lists[field]?.() || []
-    return blank(value) || options.some(({key}) => key === value) ? options : [{key: value, text: textOf(field, value, workEffortId)}, ...options]
+    return blank(value) || options.some(({key}) => key === value)
+        ? options
+        : [{key: value, text: textOf(field, value, workEffortId)}, ...options]
 }
 // The options of each field of the Edit form that has a list, with each of the several values that one may have.
 function formOptions(item, app, now) {
@@ -416,7 +427,8 @@ function saver(workEffortId, changes, now, app) {
                 app
             }),
         // with a status that closes it, the resolution went along
-        resolution: value => ("status" in changes && DONE.includes(changes.status)) || one("resolution", value || "WerUnresolved"),
+        resolution: value =>
+            ("status" in changes && DONE.includes(changes.status)) || one("resolution", value || "WerUnresolved"),
         assignees: () =>
             added("assignees").every(id => assign(workEffortId, id, "Assignee")) &&
             removed("assignees")
@@ -462,7 +474,10 @@ function complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeCo
     const {start, due} = {...now, ...changes}
     if (("start" in changes || "due" in changes) && [start, due].every(day => /^\d{4}-\d{2}-\d{2}$/.test(day)) && due < start)
         ec.message.addError(
-            ec.resource.expand("It would be due ${due}, before it starts ${start}", "", {due: shortDay(due), start: shortDay(start)})
+            ec.resource.expand("It would be due ${due}, before it starts ${start}", "", {
+                due: shortDay(due),
+                start: shortDay(start)
+            })
         )
     if (blank(hours) && (!blank(timeWorkTypeEnumId) || !blank(timeComments)))
         ec.message.addError(L("Enter the hours of the time to log"))
@@ -481,6 +496,7 @@ function complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeCo
     mapOf,
     values,
     assignable,
+    choosable,
     roles,
     assign,
     types,
