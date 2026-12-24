@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="GatewayTransactionsUnavailable"
                 condition="gatewayTransactions.ready &amp;&amp; !gatewayTransactions.available">
             <widgets>
-                <container-box type="warning">
+                <container-box id="gateway-transactions-unavailable" type="warning">
                     <box-header title="Gateway transactions not available"/>
                     <box-body>
                         <label text="Treasury access is required to see the gateway's answers." type="p"/>
@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="gatewayTransactions.providerLabelsUnavailable"/>
                 <section name="OpenGatewaySends" condition="(openSends || []).length">
                     <widgets>
-                        <container-box type="warning">
+                        <container-box id="gateway-sends-unanswered" type="warning">
                             <box-header title="Sent, with no answer recorded"/>
                             <box-body>
                                 <label text="The gateway may have done these. It is asked every few minutes; look for the reference there when one stays, and release or refund there what was for a payment not saved here."
@@ -116,7 +116,7 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-box>
                     </widgets>
                 </section>
-                <container-box>
+                <container-box id="gateway-transactions">
                     <box-header title="Gateway transactions"/>
                     <box-body-nopad>
                         <!-- hemp: mr-boss:outline/Payments#etse7 -->
