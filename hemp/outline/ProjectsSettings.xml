@@ -51,7 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="e4zk2" kind="form" label="Repository defaults, Conventions, Words in commits, SSH access">
             <interaction>the main branch and its rule for new repositories, how branches are named, the words that
-                give a task a status from a commit, and which groups may use SSH</interaction>
+                give a task a status from a commit, whether a commit logs time, and which groups may use SSH</interaction>
             <response>SSH is given to the groups who work on projects, never to customers; with several
                 organizations only by the administrator</response>
             <link type="designs" ref="story/SetUpApp#ayorb"/>

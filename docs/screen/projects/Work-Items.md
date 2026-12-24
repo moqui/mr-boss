@@ -35,6 +35,13 @@ settings. A commit acts once on an item, also after a rebase, and a revert does 
 not change, or whose flow has no such move, stays as it is, and a notice tells you, and nobody else, why. A push or a merge that
 an agent makes for you changes no item either, and tells you what it asked.
 
+**Time in commits:** where the organization has it on (**Settings › Code**), **IRON-12 @2h** in a commit logs two hours on the item, on
+the day the commit was written; **@1h30**, **@90m** and **@1.5h** work too. It is your time, so it is logged when you push a
+commit that you wrote, by the address of your account, and not when you push someone else's. It is logged once, when the
+commit first arrives, on any branch; changing the commit afterwards changes no time, which you correct in **My time**. A submitted week or a
+closed project takes none, and you are told. If you squash commits by hand and keep their lines in the new message, their time is
+logged again: take the **@** out.
+
 An item is not completed while a sub-item is open or an item it is blocked by is, and not cancelled while a sub-item is
 open: the message names them, and only counts those you may not see. This holds wherever the status is changed. A bulk
 change takes the selected sub-items and blockers first, so a parent and its sub-items can be completed together.

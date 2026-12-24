@@ -1068,7 +1068,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="CodeSettings">
         <description>CodeSettings (design-projects.md §12): the organization's repository defaults (mantle.work.GitServices
             get#RepositoryDefaults, with the defaults filled in), its commit and branch conventions (the setting
-            ProjConventions: keywordComplete, branchPattern, mergeRequestMoves), the words of its commits (wordList, each {word,
+            ProjConventions: keywordComplete, branchPattern, mergeRequestMoves, commitTime and commitWorkType), the words of its commits (wordList, each {word,
             statusId, status}; mr-mantle's CommitWords.js) with the statuses they may ask for, and the user groups with whether they hold
             SSH_GIT: the Projects staff groups, which a Projects manager changes (changeable; never the client group), and any
             other group that holds it, which changes in Admin. With more than one top-level internal organization a group's grant
@@ -1080,6 +1080,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="conventions" type="Map"/>
             <parameter name="wordList" type="List"/>
             <parameter name="statusOptions" type="List"><description>key, text</description></parameter>
+            <parameter name="workTypeOptions" type="List"><description>key, text</description></parameter>
             <parameter name="groupList" type="List"/>
             <parameter name="sharedByOrganizations" type="Boolean"><description>More than one top-level internal organization: a
                 group's SSH access is every organization's, changed only by an administrator of every project</description></parameter>
@@ -1096,7 +1097,10 @@ along with this software (see the LICENSE.md file). If not, see
             let conv = {}
             if (organizationPartyId)
                 conv = ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('setting', {organizationPartyId, settingTypeId: 'ProjConventions'}).setting || {}
-            conventions = {keywordComplete: yn(conv.keywordComplete, 'Y'), branchPattern: conv.branchPattern || '<id>-<words>', mergeRequestMoves: yn(conv.mergeRequestMoves, 'N')}
+            conventions = {keywordComplete: yn(conv.keywordComplete, 'Y'), branchPattern: conv.branchPattern || '<id>-<words>', mergeRequestMoves: yn(conv.mergeRequestMoves, 'N'),
+                commitTime: yn(conv.commitTime, 'N'), commitWorkType: conv.commitWorkType || ''}
+            workTypeOptions = organizationPartyId ? Array.from(ec.service.sync().name('mantle.work.TimesheetServices.get#WorkTypes').parameters({organizationPartyId}).call()?.offeredList || [])
+                    .map((type) => ({key: type.enumId, text: type.label || type.enumId})) : []
             const words = ec.resource.script('component://mr-mantle/service/mantle/work/CommitWords.js')
             const statusName = (statusId) => ec.l10n.localize(ec.entity.find('moqui.basic.StatusItem').condition('statusId', statusId).useCache(true).one()?.description || statusId)
             wordList = words.wordsOf(organizationPartyId).map(({word, statusId}) => ({word, statusId, status: statusName(statusId)}))
@@ -1174,11 +1178,14 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="store" noun="Conventions">
         <description>The organization's commit and branch conventions (the setting ProjConventions, which the projects' own
-            WstKeywordComplete, WstBranchPattern and WstMergeRequestMoves fall back to), for the Projects managers.</description>
+            WstKeywordComplete, WstBranchPattern and WstMergeRequestMoves fall back to) and whether its commits log time (PROJ-12 @2h)
+            and as which work type, for the Projects managers.</description>
         <in-parameters>
             <parameter name="keywordComplete" default-value="N"/>
             <parameter name="branchPattern" allow-html="any"><description>Names the item with &lt;id&gt; or &lt;KEY&gt;-&lt;n&gt;; kept as text, shown escaped</description></parameter>
             <parameter name="mergeRequestMoves" default-value="N"/>
+            <parameter name="commitTime" default-value="N"/>
+            <parameter name="commitWorkType"/>
         </in-parameters>
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -1188,9 +1195,13 @@ along with this software (see the LICENSE.md file). If not, see
             if (!orgId) { ec.message.addError(ec.l10n.localize('You belong to no organization, so there is nowhere to keep the setting')); return }
             const pattern = String(branchPattern || '').trim() || '<id>-<words>'
             if (pattern.length > 120 || !/<(id|n)>/.test(pattern)) { ec.message.addError(ec.l10n.localize('A branch pattern names the work item: <id>, or <KEY>-<n>')); return }
+            const type = String(commitWorkType || '').trim()
+            if (type && ec.entity.find('moqui.basic.Enumeration').condition('enumId', type).useCache(true).one()?.enumTypeId !== 'WorkType') {
+                ec.message.addError(ec.resource.expand('${type} is not a work type', '', {type})); return }
             const yn = (value) => value === 'Y' || value === true || value === 'true' ? 'Y' : 'N'
             ec.resource.script('component://mr-mantle/service/mantle/work/ProjectPolicy.js').execute('store', {organizationPartyId: orgId, settingTypeId: 'ProjConventions',
-                setting: {keywordComplete: yn(keywordComplete), branchPattern: pattern, mergeRequestMoves: yn(mergeRequestMoves)}, changeReason: 'Conventions'})
+                setting: {keywordComplete: yn(keywordComplete), branchPattern: pattern, mergeRequestMoves: yn(mergeRequestMoves),
+                    commitTime: yn(commitTime), commitWorkType: type || null}, changeReason: 'Conventions'})
             if (!ec.message.hasError()) message = ec.l10n.localize('Conventions saved')
         ]]></script></actions>
     </service>
