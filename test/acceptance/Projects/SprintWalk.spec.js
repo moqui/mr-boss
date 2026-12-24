@@ -150,7 +150,7 @@ feature("joe makes Sprint 1, plans three items into it by a drag and starts it; 
 feature("the team finishes two items and puts one in through the work item's Edit, a scope change with who made it", {
     when() {
         for (const id of ["SPW-2", "SPW-3"]) as("joe.developer", () => post("WorkItems/WorkItemDetail/changeStatus", { workEffortId: id, toStatusId: "WeComplete" }))
-        const edit = as("joe.developer", () => post("WorkItems/WorkItemDetail/saveWorkItem", { workEffortId: "SPW-4", sprintId: sprint1 }))
+        const edit = as("joe.developer", () => post("WorkItems/WorkItemDetail/Edit/save", { workEffortId: "SPW-4", sprint: sprint1, readValues: JSON.stringify({ sprint: "" }) }))
         const detail = as("joe.developer", () => sys(() => call("ironstone.projects.PlanningServices.get#SprintDetail", { workEffortId: sprint1 }).detail))
         return { edit, detail }
     },

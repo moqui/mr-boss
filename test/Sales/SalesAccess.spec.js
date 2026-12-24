@@ -465,7 +465,10 @@ feature(
                     recordEntity: "mantle.party.Party",
                     recordId: ids.accounts.fabrikam
                 }),
-                chatter: panelRequest("apps/Sales/Chatter/chatterData")
+                chatter: panelRequest("apps/Sales/Chatter/chatterData"),
+                // an activity of a deal of the representative's, and a task of no deal
+                activity: panelRequest("apps/Sales/Chatter/chatterData", {recordEntity: "mantle.work.effort.WorkEffort", recordId: ids.wingtipActivity}),
+                task: panelRequest("apps/Sales/Chatter/chatterData", {recordEntity: "mantle.work.effort.WorkEffort", recordId: "BOSS_DEMO_TASK"})
             }))
             // PRD-UI-039: a product's notes are Products', which Sales' Chatter refuses, so its Product360 has none; Products' has it
             const productParameters = {productId: "DEMO_1_1", organizationPartyId: ids.organizationId, lastStandalone: "true"}
@@ -504,6 +507,7 @@ feature(
             unauthorized(repReports)
             panels.files.errors.includes("RECORD_PANEL_UNAVAILABLE")
             !panels.chatter.errors.includes("RECORD_PANEL_UNAVAILABLE")
+            panels.activity.errors == "" && panels.task.errors.includes("RECORD_PANEL_UNAVAILABLE")
             panels.account.errors == ""
             panels.otherAccount.errors.includes("RECORD_PANEL_UNAVAILABLE")
             repProduct.errors.length == 0

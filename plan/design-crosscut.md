@@ -1474,14 +1474,16 @@ machine runtime is separate from the one active person timer.
 
 **Per-app context.** The base table is in [Projects §5](design-projects.md#5-work-items)
 (WorkItemDetail). The core-app rows are listed here: the Customer Service row updates Projects §5's
-row, and the Manufacturing row is new.
+row, and the Manufacturing row is new. The page has no tabs; the sections and actions each app has are the rows of
+`WorkItemContexts.js`, and an app that is not among them shows no work item. An app's root admits an item's Chatter and files by
+the same table (`check#WorkItemContext`), so the panels show in every app that has the page.
 
-| App | Tabs or panes shown | Filters fixed | Action set | Emphasis |
+| App | Sections | Filters fixed | Action set | Emphasis |
 | --- | --- | --- | --- | --- |
-| Customer Service | Overview, linked case, Conversation, Files | work items linked to a case, feedback follow-up or article review | read; status change by the assignee; comment; open in Projects | what the customer is waiting for |
-| Manufacturing | Overview, linked run or operation, source evidence, Time, Files | corrective-action and maintenance tasks of authorized plants | update and complete the task; no production transition | follow-up of production findings |
-| Maintenance | Follow-up task overview, parent work, time and files | authorized maintenance-linked tasks | ordinary follow-up actions; process steps require ProcessServices response/completion guard and link to WorkOrderDetail | no generic task completion bypass of checklist requirements |
-| Sales (`Sales/Pipeline/WorkItemDetail`) | Overview, Activity, Files, linked opportunity/quote/order | authorized Sales host and organization | complete, reschedule, reassign within team; no qualify or close | next commercial step |
+| Customer Service | the case (the way back), Commons' sections | work items linked to a case, feedback follow-up or article review | as in Commons, by the owner and the assignees; no Delete, as the work of a request is not deleted | what the customer is waiting for |
+| Manufacturing | the linked run or operation and source evidence, Commons' sections | corrective-action and maintenance tasks of authorized plants | update and complete the task; no Delete, as in Customer Service; no production transition | follow-up of production findings |
+| Maintenance | the work orders it follows up, Commons' sections | authorized maintenance-linked tasks | ordinary follow-up actions; no Clone, as a copy would follow up no work order; after Delete, the work order; process steps require ProcessServices response/completion guard and link to WorkOrderDetail | no generic task completion bypass of checklist requirements |
+| Sales (`Sales/Pipeline/WorkItemDetail`) | the deals, People, Files, Related, Chatter; no sub-items or time | authorized Sales host and organization | complete, reschedule, reassign within team; no qualify or close | next commercial step |
 
 ### 3.13 Calendar and schedules
 
@@ -1513,7 +1515,9 @@ attachments retain their typed record links. Internal notes remain internal in c
 supplier contexts; financial permissions apply before a linked record title or amount is returned.
 Both are `qvue` panels (`Shared/Chatter.qvue`, `Shared/RecordFiles.qvue`) with XML terminal twins
 (`ChatterTui.xml`, `RecordFilesTui.xml`); an app's screen table gives them Impl `qvue`, as the
-registry does (R-MNT-09).
+registry does (R-MNT-09). A page that shows a record's followers or files itself leaves that part out of Chatter with
+`hide` (`followers` takes Follow and the adding of followers with them, so the page has its own), and the timeline shows a
+field changed in its place on the page at once.
 
 Sales adds the SalesOpportunity host, proposed SalesOpportunityContent and scoped Agreement
 registration, following [Sales §12.2](design-sales.md#122-shared-screen-and-shell-contexts).

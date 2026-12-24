@@ -572,7 +572,7 @@ feature(
             const joeRates = as("joe.developer", () =>
                 post("Projects/Projects/ProjectDetail/Time/updateRates", {workEffortId: PROJECT})
             )
-            // WorkItemDetail's All time box, by the service it calls (WorkItemDetail.spec.js renders the screen)
+            // WorkItemDetail's All time, by the service it calls
             const itemTime = as("bob.developer", () =>
                 sys(() => call("ironstone.projects.TimeServices.get#ItemTime", {workEffortId: "TEW-1"}).itemTime)
             )
