@@ -98,7 +98,8 @@ function returnContext(parameters) {
     const billingRows = billings.map(row =>
         Object.assign(policy.display(row), {
             productName: products[items.find(item => item.returnItemSeqId === row.returnItemSeqId)?.productId] || "",
-            lineAmount: toDecimal(row.quantity ?? 1).multiply(row.amount ?? 0),
+            // what a part of a box came to is kept, as its quantity at the price may miss it by a cent (LineUnits.js)
+            lineAmount: row.partAmount ?? toDecimal(row.quantity ?? 1).multiply(row.amount ?? 0),
             currencyUomId,
             creditPath: invoiceRoute(row.invoiceId),
             // each names its invoice under invoiceId too: InvoiceDetail declares it, so a link would otherwise take the row's

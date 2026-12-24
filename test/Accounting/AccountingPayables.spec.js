@@ -251,9 +251,35 @@ feature("a held bill: AP asks for a release, the approver sees it in Approvals, 
 })
 
 // The bill's term from the supplier and the refusal of a second bill are mr-mantle's AccountingPayables.
-feature("AP bills an approved purchase order; the order lists the bill and offers no second one", {
+feature("AP bills an approved purchase order; the order lists the bill and offers no second one, and shows what was received in the line's unit", {
     when() {
-        return lib().asUser("finance.ap", () => {
+        // its line is of a product stocked by the piece and ordered in a pack of two, and one pack is in
+        const stored = work => {
+            login("john.doe")
+            ec.artifactExecution.disableAuthz()
+            ec.artifactExecution.disableEntityEca()
+            try {
+                work(ec.entity.find("mantle.order.OrderItem").condition("orderId", "BOSS_ACCT_PO").condition("productId", "is-not-null", null).list()[0])
+            } finally {
+                ec.artifactExecution.enableEntityEca()
+                ec.artifactExecution.enableAuthz()
+            }
+        }
+        const put = (entity, values) => ec.entity.makeValue(entity).setAll(values).create()
+        let was
+        stored(line => {
+            const {orderId, orderItemSeqId, productId, quantityUomId} = line
+            was = {productId, quantityUomId}
+            put("moqui.basic.Uom", {uomId: "BOSS_ACCT_2", abbreviation: "pk2", uomTypeEnumId: "UT_OTHER_MEASURE"})
+            put("moqui.basic.UomConversion", {uomConversionId: "BOSS_ACCT_2", uomId: "BOSS_ACCT_2", toUomId: "OTH_ea", conversionFactor: 2})
+            put("mantle.product.Product", {productId: "BOSS_ACCT_2", productName: "Piece", productTypeEnumId: "PtAsset", amountUomId: "OTH_ea"})
+            put("mantle.product.receipt.AssetReceipt", {
+                ...{assetReceiptId: "BOSS_ACCT_PO", organizationPartyId: org},
+                ...{orderId, orderItemSeqId, productId: "BOSS_ACCT_2", quantityAccepted: 2}
+            })
+            line.setAll({productId: "BOSS_ACCT_2", quantityUomId: "BOSS_ACCT_2"}).update()
+        })
+        const found = lib().asUser("finance.ap", () => {
             const made = lib().call("mantle.account.InvoiceServices.create#InvoiceFromSource", {
                 orderId: "BOSS_ACCT_PO",
                 organizationPartyId: org
@@ -264,10 +290,16 @@ feature("AP bills an approved purchase order; the order lists the bill and offer
             }).orderDetail
             return {made, order}
         })
+        stored(line => {
+            line.setAll(was).update()
+            ec.entity.find("mantle.product.receipt.AssetReceipt").condition("assetReceiptId", "BOSS_ACCT_PO").deleteAll()
+        })
+        return found
     },
     then({made, order}) {
         order.invoices.some(row => row.invoiceId == made.invoiceId)
         order.canInvoice == false
+        order.lines.some(row => toDecimal(row.acceptedQuantity).toNumber() == 1)
     }
 })
 
