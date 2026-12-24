@@ -886,13 +886,16 @@ along with this software (see the LICENSE.md file). If not, see
             (WorkItemCopy.js).
 
             It has the title given (else the original's, with "(copy)" in the same project), the description, type, priority, dates,
-            estimate, points and budget, the labels the user may put there, and in the same project the parent, the visibility and the
-            plan items that are still open. Its status is the first, its remaining the estimate. parts says what goes along: subItems
-            (those the user sees, at any depth, each copied the same way; no cancelled one), files (each a file of its own), people
-            (the assignees and those in other roles who may be on it there) and link (it "clones" the original). Notes, time, history,
+            estimate, points and budget, the custom fields the user may change, the labels the user may put
+            there, and in the same project the parent and the plan items that are still open. An item its client sees is seen in another
+            project as that one shows new items; an internal or limited one stays so, and the message says it where new items are shared.
+            Its status is the first, its remaining the estimate. parts says what goes along: subItems (those the user sees, at any depth,
+            each copied the same way; no cancelled one), files (each a file of its own), people (the assignees and those in other roles
+            who are on the project of the copy now; the message names the others) and link (it "clones" the original). Notes, time, history,
             requests, code and other links stay with the original; out of Projects the copy is on the same records.
 
-            All in one transaction, 200 items at most: one part refused refuses the whole. Each assignee is told once of all that is
+            All in one transaction, 200 items at most: one part refused refuses the whole. One of more than 100 is refused, or with
+            background in Projects runs on as its user's job, as bulk#WorkItems says. Each assignee is told once of all that is
             theirs, and the people of the original are told nothing. A repeat with the same operationKey, project, parent and title
             answers the first copy (alreadyMade).</description>
         <in-parameters>
@@ -901,19 +904,28 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="rootWorkEffortId"><description>The project of the copy</description></parameter>
             <parameter name="parts" type="Object"><description>A list or comma text of subItems, files, people and link; an empty list for none
                 of them. All but people when it is left out</description></parameter>
+            <parameter name="parentWorkEffortId"><description>What the copy goes under, an item of its project that the user may change;
+                else in the same project the original's parent</description></parameter>
             <parameter name="app" default-value="projects"><description>commons or projects (get#TaskAccess)</description></parameter>
+            <parameter name="background" type="Boolean" default="false"/>
+            <parameter name="isJob" type="Boolean" default="false"><description>The call is of the job of run#BulkChange</description></parameter>
             <parameter name="operationKey"><description>At most 40 characters, made with the form</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="workEffortId"/>
             <parameter name="url"/>
-            <parameter name="copiedIds" type="List"><description>The items that were copied, the item first</description></parameter>
+            <parameter name="copies" type="Map"><description>The id of each copy by that of its original; empty for a sub-item with
+                alreadyMade</description></parameter>
+            <parameter name="running" type="Boolean"/>
+            <parameter name="runId"/>
             <parameter name="hiddenCount" type="Integer"><description>For staff: the sub-items not copied, as the user may not see them</description></parameter>
+            <parameter name="internalCount" type="Integer"><description>The items that stay internal in a project that shares new ones</description></parameter>
+            <parameter name="offProjectPartyIds" type="List"><description>The people left out, as they are not on the project</description></parameter>
             <parameter name="alreadyMade" type="Boolean"/>
             <parameter name="message"/>
         </out-parameters>
         <actions><script>workEffortId = Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCopy.js')
-            .copy({workEffortId, title, rootWorkEffortId, parts, app, operationKey}) || {}).workEffortId</script></actions>
+            .copy({workEffortId, title, rootWorkEffortId, parentWorkEffortId, parts, app, background, isJob, operationKey}) || {}).workEffortId</script></actions>
     </service>
     <service verb="get" noun="WorkItemCopyOptions" allow-remote="false" read-only="true">
         <description>What the Copy dialog of a work item has: its title, project and the projects to choose from, and which parts there are to
@@ -937,13 +949,14 @@ along with this software (see the LICENSE.md file). If not, see
             fields of values as update#WorkItem takes them (empty clears one, one left out stays), people and labels added to those of
             each item or taken off, and a note, a private one with notePrivate. move puts each with its sub-items into rootWorkEffortId.
             copy makes a copy of each as copy#WorkItem does, with the parts asked, in rootWorkEffortId or beside the original; it
-            needs only that the user sees the item, and one that went along as a sub-item is not copied again. delete is for the item's owner or a manager, of items with no time, sub-items, comments or files.
+            needs only that the user sees the item. One that went along as a sub-item is not copied again, and one chosen with its
+            parent goes under its parent's copy. delete is for the item's owner or a manager, of items with no time, sub-items, comments or files.
 
             A status goes to sub-items and blockers first, whatever the order chosen. Each item has its own transaction: one that the
             user may not change, or whose change is refused, is in failures with its reason, and the others go on. Those on the
             items are told once for all of them.
 
-            With background, a change of more than 25 items runs on as its user's job (run#BulkChange), one at a time: running and runId
+            With background, a change of more than 25 items, or a copy of more than 100 with their sub-items, runs on as its user's job (run#BulkChange), one at a time: running and runId
             are then all that is answered, and the user is told how far it is on the topic workItemBulkProgress.</description>
         <in-parameters>
             <parameter name="background" type="Boolean" default="false"/>

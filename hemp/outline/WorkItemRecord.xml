@@ -61,8 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/WorkItemDetail.xml#WorkItemRepeat"/>
         </element>
         <element id="ercco" kind="button" label="Copy, Convert to request, Delete, Watch">
-            <response>a copy has the sub-items, files, people and link to the original that are asked for, never the notes, time or
-                history, and no one on the original is told; a deleted task takes its links and labels along; time logged on it goes to another item of the project;
+            <response>a copy has the sub-items, files, people on the project and link to the original that are asked for, never the notes, time or
+                history, stays internal when the original is, and no one on the original is told; a deleted task takes its links and labels along; time logged on it goes to another item of the project;
                 one with parts, requests, a branch or a timer running on it is not deleted</response>
             <link type="designs" ref="story/WorkOnRecord#ax7ii"/>
             <link type="designs" ref="story/WorkOnRecord#ajskw"/>

@@ -8,6 +8,7 @@ const WORK = "mantle.work.effort.WorkEffort"
 const MOST = 200
 // the ids and the reasons that the message names; the answer's failures has them all
 const NAMED = 5
+const KEY_LENGTH = 40
 // two saves of a set of people or labels at once: the second reads what the first wrote and puts its own to it
 const TRIES = 3
 const NONE = "_none"
@@ -96,21 +97,33 @@ function remove(workEffortId) {
     call("ironstone.commons.TaskServices.delete#OwnTask", {workEffortId, app: "projects"})
     return true
 }
-// Copies an item with the parts asked; one that went along with its parent just now (copied, a map of ids to whether that was new) is copied. told adds up the
-// sub-items that were not.
-function copy(workEffortId, {rootWorkEffortId, parts, operationKey, copied, told}) {
-    if (copied.has(workEffortId)) return copied.get(workEffortId)
+// A key of its own for each item, of the 40 characters a key may have.
+function keyOf(operationKey, workEffortId) {
+    const key = operationKey + ":" + workEffortId
+    return key.length <= KEY_LENGTH ? key : ec.resource.digestText(key).slice(0, KEY_LENGTH)
+}
+// Copies an item with the parts asked, under the copy of its parent when that was chosen too; one that went along with its parent just
+// now is copied. copied has {copyId, isNew} by the id of the original, and told adds up what the message says of them all.
+function copy(workEffortId, {rootWorkEffortId, title, parts, operationKey, isJob, copied, told}, item) {
+    if (copied.has(workEffortId)) return copied.get(workEffortId).isNew
     const out = call("ironstone.projects.WorkItemServices.copy#WorkItem", {
         workEffortId,
+        title,
         rootWorkEffortId,
+        parentWorkEffortId: copied.get(item.parentWorkEffortId)?.copyId || null,
         parts,
-        // of its own for each item, 40 characters at most
-        operationKey: operationKey && (operationKey + ":" + workEffortId).slice(0, 40)
+        isJob,
+        operationKey: operationKey && keyOf(operationKey, workEffortId)
     })
     if (ec.message.hasError()) return false
-    Array.from(out.copiedIds || []).forEach(id => copied.set(id, !out.alreadyMade))
-    told.hidden += out.hiddenCount || 0
-    return !out.alreadyMade
+    const isNew = !out.alreadyMade
+    for (const [id, copyId] of Object.entries(out.copies || {})) copied.set(id, {copyId, isNew})
+    told.message = out.message
+    if (!isNew) return false
+    told.hiddenCount += out.hiddenCount || 0
+    told.internalCount += out.internalCount || 0
+    told.offProjectPartyIds = Array.from(new Set([...told.offProjectPartyIds, ...Array.from(out.offProjectPartyIds || [])]))
+    return true
 }
 const ACTIONS = {edit: save, move, copy, delete: remove}
 
@@ -205,6 +218,7 @@ function askedOf(p) {
         note: text(p.note) ? p.note : null,
         notePrivate: !!p.notePrivate,
         rootWorkEffortId: p.rootWorkEffortId || null,
+        title: p.title || null,
         parts: p.parts == null ? null : edit.listOf(p.parts),
         operationKey: p.operationKey || null
     }
@@ -251,7 +265,7 @@ function change({action, ids, asked}, progress = () => {}) {
     if (action === "copy") {
         // parents first, which take their sub-items along
         ordered = parentsFirst(ids)
-        asked = {...asked, copied: new Map(), told: {hidden: 0}}
+        asked = {...asked, copied: new Map(), told: {hiddenCount: 0, internalCount: 0, offProjectPartyIds: []}}
     }
     const failures = []
     let [doneCount, sameCount] = [0, 0]
@@ -261,13 +275,16 @@ function change({action, ids, asked}, progress = () => {}) {
             if (reason) failures.push({workEffortId, reason})
             else if (changed) doneCount++
             else sameCount++
-            progress(index + 1)
+            progress(asked.copied ? asked.copied.size + failures.length : index + 1)
         })
     })
     if (failures.length)
         ec.logger.info(`Work items bulk ${action}: ${doneCount} done, not ${failures.map(row => row.workEffortId).join(", ")}`)
-    const hidden = asked.told?.hidden ? "; " + copying.hiddenText(asked.told.hidden) : ""
-    const message = messageOf(action, doneCount, sameCount, failures) + hidden
+    // one item says by itself what became of it
+    const message =
+        asked.told?.message && ids.length === 1
+            ? asked.told.message
+            : [messageOf(action, doneCount, sameCount, failures), ...(asked.told ? copying.notesOf(asked.told) : [])].join("; ")
     return {doneCount, sameCount, failedCount: failures.length, failures, message}
 }
 /* The change of p (bulk#WorkItems), now, or with background, when it has more items than a request should wait for, as a job of its
@@ -275,7 +292,10 @@ function change({action, ids, asked}, progress = () => {}) {
 function run(p) {
     const wanted = askedOf(p)
     if (!wanted) return {}
-    return p.background && wanted.ids.length > AT_ONCE ? start(wanted) : change(wanted)
+    if (!p.background) return change(wanted)
+    // a copy counts what goes along with the items
+    wanted.total = wanted.action === "copy" ? copying.sizeOf(wanted.ids, wanted.asked.parts) : wanted.ids.length
+    return wanted.ids.length > AT_ONCE || wanted.total > copying.AT_ONCE ? start(wanted) : change(wanted)
 }
 
 // ===== a change that runs on =====
@@ -323,7 +343,7 @@ function state(runId) {
 }
 function start(wanted) {
     const runId = StringUtilities.getRandomString(20)
-    const total = wanted.ids.length
+    const {total} = wanted
     const started = ec.transaction.runRequireNew(null, "The change of work items was not started", () => {
         // two starts at once: the second waits here and finds the first
         ec.entity.find("moqui.security.UserAccount").condition("userId", ec.user.userId).forUpdate(true).disableAuthz().one()
@@ -336,11 +356,17 @@ function start(wanted) {
         return {}
     }
     ec.service.async().name("ironstone.projects.WorkItemServices.run#BulkChange").parameters({runId, wanted}).call()
-    return {running: true, runId, message: L("${total} work items are being changed; you may go on meanwhile", {total})}
+    const message = L(
+        wanted.action === "copy"
+            ? "${total} work items are being copied; you may go on meanwhile"
+            : "${total} work items are being changed; you may go on meanwhile",
+        {total}
+    )
+    return {running: true, runId, message}
 }
 // Runs the change that start left, telling its user how far it is.
 function runOn(runId, wanted) {
-    const total = wanted.ids.length
+    const {total} = wanted
     const told = saved => {
         keep({runId, total, ...saved})
         const {done, status} = saved
@@ -353,11 +379,13 @@ function runOn(runId, wanted) {
             ec.logger.warn(`Progress of a change of work items not told to ${ec.user.userId}: ${error}`)
         }
     }
-    let reached = 0
+    let [reached, toldAt] = [0, 0]
     try {
-        const out = change(wanted, done => {
+        const out = change({...wanted, asked: {...wanted.asked, isJob: true}}, done => {
             reached = done
-            if (done % 10 === 0 && done < total) told({status: "running", done})
+            if (done - toldAt < 10 || done >= total) return
+            toldAt = done
+            told({status: "running", done})
         })
         told({status: "done", done: total, message: out.message, notChanged: out.failures.map(row => row.workEffortId)})
     } catch (error) {

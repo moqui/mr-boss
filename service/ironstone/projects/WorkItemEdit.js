@@ -100,30 +100,39 @@ function normal(field, value) {
     return kind === "day" ? text.slice(0, 10) : text
 }
 // The values of the work item now, as the form is opened with them and posts them back in readValues.
-function values(workEffortId) {
-    const item = one(WORK, {workEffortId})
+const values = workEffortId => valuesOf([one(WORK, {workEffortId})]).get(workEffortId)
+// Those of several items (rows of WorkEffort), a map by their ids, with these fields only.
+function valuesOf(items, fields = Object.keys(FIELDS)) {
     const now = ec.user.nowTimestamp
-    const planned = {}
-    for (const row of find(WORK + "Assoc", {toWorkEffortId: workEffortId})
-        .condition("workEffortAssocTypeEnumId", "in", ["WeatMilestone", "WeatRelease", "WeatComponent", "WeatSprint"])
-        .conditionDate("fromDate", "thruDate", now)
-        .orderBy("fromDate")
-        .list())
-        planned[row.workEffortAssocTypeEnumId] = row.workEffortId
+    const has = wanted => fields.some(field => FIELDS[field][1] === wanted)
+    const by = new Map(items.map(item => [item.workEffortId, {item, planned: {}, labels: [], parties: []}]))
+    const ids = Array.from(by.keys())
+    if (has("plan"))
+        for (const row of find(WORK + "Assoc")
+            .condition("toWorkEffortId", "in", ids)
+            .condition("workEffortAssocTypeEnumId", "in", ["WeatMilestone", "WeatRelease", "WeatComponent", "WeatSprint"])
+            .conditionDate("fromDate", "thruDate", now)
+            .orderBy("fromDate")
+            .list())
+            by.get(row.toWorkEffortId).planned[row.workEffortAssocTypeEnumId] = row.workEffortId
+    if (has("labels"))
+        for (const [id, rows] of workLabels().onItems(items)) by.get(id).labels = rows.map(row => row.workEffortCategoryId)
+    if (has("parties"))
+        for (const row of find(WORK + "Party", {roleTypeId: "Assignee"})
+            .condition("workEffortId", "in", ids)
+            .conditionDate("fromDate", "thruDate", now)
+            .list())
+            if (!AWAY.includes(row.statusId)) by.get(row.workEffortId).parties.push(row.partyId)
+    return new Map(Array.from(by, ([id, found]) => [id, valuesFrom(found, fields)]))
+}
+function valuesFrom({item, planned, labels, parties}, fields) {
     const out = {}
-    for (const [field, [, kind, name]] of Object.entries(FIELDS)) {
+    for (const field of fields) {
+        const [, kind, name] = FIELDS[field]
         let value
         if (kind === "plan") value = planned[name]
-        else if (kind === "labels")
-            value = (workLabels().onItems([item]).get(workEffortId) || []).map(row => row.workEffortCategoryId)
-        else if (kind === "parties")
-            value = Array.from(
-                find(WORK + "Party", {workEffortId, roleTypeId: "Assignee"})
-                    .conditionDate("fromDate", "thruDate", now)
-                    .list()
-            )
-                .filter(row => !AWAY.includes(row.statusId))
-                .map(row => row.partyId)
+        else if (kind === "labels") value = labels
+        else if (kind === "parties") value = parties
         else if (kind === "day") value = item[name] == null ? "" : ec.l10n.format(new Date(toMillis(item[name])), "yyyy-MM-dd")
         else if (kind === "work") value = item[name] && !mayName(item[name]) ? HIDDEN : item[name]
         else value = item[name]
@@ -495,6 +504,7 @@ function complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeCo
     listOf,
     mapOf,
     values,
+    valuesOf,
     assignable,
     choosable,
     roles,

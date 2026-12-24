@@ -14,7 +14,8 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Copy, the dialog that copies a work item (screen/Shared/WorkItemDetail.xml; copy#WorkItem, WorkItemCopy.js): its title and project,
     and what goes along: sub-items, files, people and a link to the original, those there are. Then it opens the copy, or from a row of
-    Projects' list (listFind, the find it has; listProjectId in the tab of a project) goes back there. -->
+    Projects' list (listFind, the find it has; listProjectId in the tab of a project) goes back there, as it does with a copy so large
+    that it runs on, which the list shows. -->
 <!-- hemp: mr-boss:outline/WorkItemRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Copy" default-menu-include="false">
@@ -29,12 +30,15 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
     <transition name="copyItem" method="post">
         <actions><script><![CDATA[
-            back = listFind && itemContext.app === 'projects' ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').backTo(listFind, listProjectId)
-                : {url: '..', parameters: {workEffortId}}
+            const listOf = () => ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').backTo(listFind || '{}', listProjectId)
+            back = listFind && itemContext.app === 'projects' ? listOf() : {url: '..', parameters: {workEffortId}}
             const posted = ec.web.requestParameters
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.copy#WorkItem').parameters({workEffortId, title: posted.title, rootWorkEffortId: posted.rootWorkEffortId || null,
-                parts: ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').listOf(posted.copyParts), app: itemContext.app, operationKey: posted.operationKey || null}).call() || {}
+                parts: ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').listOf(posted.copyParts), app: itemContext.app, background: true,
+                // of its own: this one holds its writes, which each find of so many items would go through
+                operationKey: posted.operationKey || null}).requireNewTransaction(true).call() || {}
             if (ec.message.hasError()) return
+            if (out.running) { back = listOf(); back.parameters = {...back.parameters, bulkRun: out.runId}; return }
             ec.message.addMessage(out.message, 'success')
             if (back.url === '..') back.parameters = {workEffortId: out.workEffortId}
         ]]></script></actions>

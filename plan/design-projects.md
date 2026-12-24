@@ -1073,8 +1073,12 @@ options of a field, the Edit form, all time, Development) is read when it is ope
   one who sees the item copies it where they may add. It has the original's fields and usable labels, in the same project its
   open plan items and its parent; the user reports it, and it starts in the first status with its estimate remaining. Each
   sub-item the user sees goes the same way; staff are told how many they may not see. A file is copied as one of its own. Of the people those
-  who may be on it there. Out of Projects the copy stays on the original's records, by which those apps admit it. Notes, time,
+  who are on the project of the copy now; the message names the others. The custom fields the user may change go along, as their
+  definitions have them. An internal or limited item stays so, also in a project that shares its new items, where the message
+  says that it is shared by hand; one its client sees is in another project as that one shows new items. Out of Projects the copy stays on the original's records, by which those apps admit it. Notes, time,
   history, requests, code and other links are never copied. All in one transaction; the original's people are told nothing.
+  A copy of more than 100 items, or a bulk copy of more than 100 with their sub-items, runs on as the user's job, which Projects'
+  list shows; one has 200 items at most, and in Commons 100. A sub-item chosen with its parent goes under the parent's copy.
 - **Time of a deleted item:** with `moveTimeTo` every entry goes to another item and the item is deleted, in one transaction. Only
   an open item of the same project takes it, as rates and billing are the project's (`WorkItemDelete.js` `takers`). Nothing is moved
   or deleted when one entry is invoiced, paid by payroll, in a submitted week, running or not the user's to change; the message

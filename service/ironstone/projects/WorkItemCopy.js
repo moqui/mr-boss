@@ -1,16 +1,18 @@
 /* A copy of a work item (WorkItemServices.xml copy#WorkItem) and what its dialog offers. Each copy is made as a new item is, by
  * create#WorkItem's code, so it has what the user may give a new item there; its people, files, labels and plan items only where
- * they may be. Notes, time, history, requests and code stay with the original. */
+ * they may be. Notes, time, history, requests and code stay with the original. A large copy runs on as a job (WorkItemBulk.js). */
 const {find, one, text, blank} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
 const creating = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCreate.js")
 const {visibleOf} = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemPage.js")
 const {DONE: ENDED, employed} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
-const access = ec.resource.script("component://mr-mantle/service/mantle/work/WorkAccess.js")
 const labels = ec.resource.script("component://mr-mantle/service/mantle/work/WorkLabels.js")
 const notices = ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js")
 const WORK = "mantle.work.effort.WorkEffort"
+// the most items of a copy, which is made in one transaction, and the most that a request waits for
 const MOST = 200
+const AT_ONCE = 100
+const NAMED = 5
 // what goes along with the item when it is asked for, and what does when nothing is said: people are told of an assignment
 const PARTS = ["subItems", "files", "people", "link"]
 const USUAL = ["subItems", "files", "link"]
@@ -30,14 +32,15 @@ const mayUpdate = workEffortId =>
 const rankOf = ({sequenceNum}) => (blank(sequenceNum) ? Infinity : Number(String(sequenceNum)))
 const numberOf = ({workEffortId}) => Number(/(\d+)$/.exec(workEffortId)?.[1] ?? Infinity)
 const byRank = (one, other) => rankOf(one) - rankOf(other) || numberOf(one) - numberOf(other) || 0
-/* The sub-items of the item that the user sees, at any depth, parents first and each level in its order, and how many the user does
+/* The sub-items of the items that the user sees, at any depth, parents first and each level in its order, and how many the user does
  * not see. A cancelled one is left out with what is under it, as in the sums of the tree. */
-function below(item) {
+function below(...items) {
     const vis = call("mantle.work.ProjectServices.get#VisibleProjectInfo", {})
     const rows = []
     let hiddenCount = 0
-    const met = new Set([item.workEffortId])
-    for (let level = [item.workEffortId]; level.length;) {
+    const met = new Set(items.map(item => item.workEffortId))
+    const roots = new Map(items.map(item => [item.workEffortId, item.rootWorkEffortId || null]))
+    for (let level = Array.from(met); level.length;) {
         const found = []
         for (let at = 0; at < level.length; at += 500)
             found.push(
@@ -49,15 +52,25 @@ function below(item) {
             row =>
                 !met.has(row.workEffortId) &&
                 row.statusId !== "WeCancelled" &&
-                (row.rootWorkEffortId || null) === (item.rootWorkEffortId || null)
+                (row.rootWorkEffortId || null) === roots.get(row.parentWorkEffortId)
         )
-        under.forEach(row => met.add(row.workEffortId))
+        for (const row of under) {
+            met.add(row.workEffortId)
+            roots.set(row.workEffortId, row.rootWorkEffortId || null)
+        }
         const seen = visibleOf(under, vis).sort(byRank)
         hiddenCount += under.length - seen.length
         rows.push(...seen)
         level = seen.map(row => row.workEffortId)
     }
     return {rows, hiddenCount}
+}
+/* How many items a copy of the items with these parts has, of those the user sees. */
+function sizeOf(workEffortIds, parts) {
+    const rows = find(WORK).condition("workEffortId", "in", workEffortIds).list()
+    const items = visibleOf(rows, call("mantle.work.ProjectServices.get#VisibleProjectInfo", {}))
+    if (!(parts || USUAL).includes("subItems") || !items.length) return items.length
+    return items.length + below(...items).rows.length
 }
 // files that prove what was done on a work order, and stay with it
 const PROOFS = ["WectCompletedChecklist", "WectCheckEvidence", "WectInterventionReport", "WectAcknowledgment"]
@@ -79,6 +92,8 @@ const peopleOf = workEffortIds =>
             .orderBy("fromDate")
             .list()
     ).filter(row => !["WeptDeclined", "WeptUnassigned"].includes(row.statusId))
+// The people of the project now, by their ids: only they are put on an item that is copied into it.
+const onProject = projectId => new Set(peopleOf([projectId]).map(row => row.partyId))
 // Whether the copy may be linked to the item: both are in projects, where links are.
 const linkable = item =>
     isProject(item.rootWorkEffortId) &&
@@ -125,22 +140,24 @@ const titleOf = (item, beside) => {
 const COLUMNS = ["type", "description", "priority", "start", "due", "estimate", "points", "budget", "visibility"]
 const PLANNED = ["milestone", "release", "sprint", "component"]
 const GUARDED = ["WevRestricted", "WevConfidential"]
-/* The values of a new item in the project (none: a task of no project) that is a copy of the row. */
-function valuesOf(row, project, {people, app}) {
-    const now = edit.values(row.workEffortId)
+const SHARED = ["WevGeneral", "WevAllUsers"]
+const isShared = row => SHARED.includes(row.visibilityEnumId)
+/* The values of a new item in the project (none: a task of no project) that is a copy of the row, whose own are now. */
+function valuesOf(row, project, {now, people, app, shared}) {
     const beside = (row.rootWorkEffortId || null) === project
     const values = Object.fromEntries(COLUMNS.map(field => [field, now[field]]))
-    if (!edit.types().some(({key}) => key === values.type)) values.type = ""
+    if (!creating.once(shared, "types", edit.types).some(({key}) => key === values.type)) values.type = ""
     if (values.start && values.due && values.due < values.start) values.start = ""
-    // who sees it in another project is as that project has it, unless few saw it here
-    if (!beside && !GUARDED.includes(values.visibility)) values.visibility = ""
+    // one that its client saw is seen in another project as that one has it; an internal one stays internal wherever it goes
+    if (!beside && (isShared(row) || !project) && !GUARDED.includes(values.visibility)) values.visibility = ""
+    else if (project && !values.visibility) values.visibility = "WevWorkGroup"
     if (!project) return values
     if (beside)
         for (const plan of PLANNED)
-            if (now[plan] && !ENDED.includes(one(WORK, {workEffortId: now[plan]})?.statusId)) values[plan] = now[plan]
+            if (now[plan] && creating.once(shared, "open|" + now[plan], () => isOpen(now[plan]))) values[plan] = now[plan]
     values.labels = edit
         .listOf(now.labels)
-        .filter(id => labels.usable(id, project))
+        .filter(id => creating.once(shared, "label|" + id, () => !!labels.usable(id, project)))
         .join(",")
     values.assignees = people
         .filter(({roleTypeId}) => roleTypeId === "Assignee")
@@ -149,6 +166,28 @@ function valuesOf(row, project, {people, app}) {
     // in Commons and the apps like it a user's own copy is on their list
     if (!values.assignees && app === "commons") values.assignees = me()
     return values
+}
+const isOpen = workEffortId => !ENDED.includes(one(WORK, {workEffortId})?.statusId)
+/* Gives the copy of a row the custom fields that the user sees and may change on both, each as its definition has it: an option that
+ * is offered no more stays behind, and another value that its field takes no more refuses the copy. */
+function copyCustomFields(row, workEffortId) {
+    if (!Object.keys(row.customFields || {}).length) return
+    const fieldsOf = id =>
+        Array.from(
+            call("org.moqui.impl.CustomFieldServices.get#CustomFieldValues", {entityName: WORK, primaryKey: {workEffortId: id}})
+                .fieldList || []
+        ).filter(field => field.mayChange)
+    const there = new Set(fieldsOf(workEffortId).map(field => field.key))
+    const values = {}
+    for (const {name, key, type, value, options} of fieldsOf(row.workEffortId)) {
+        if (blank(value) || !there.has(key)) continue
+        const offered = one => Array.from(options).some(option => option.value === one)
+        const kept =
+            type === "CftChoices" ? Array.from(value).filter(offered) : type !== "CftChoice" || offered(value) ? value : null
+        if (kept != null && kept.length !== 0) values[name] = kept
+    }
+    if (!Object.keys(values).length || ec.message.hasError()) return
+    call("org.moqui.impl.CustomFieldServices.store#CustomFieldValues", {entityName: WORK, primaryKey: {workEffortId}, values})
 }
 // Copies the files of an item: the names of those that are no longer stored.
 function copyFiles(rows, workEffortId) {
@@ -160,8 +199,9 @@ function copyFiles(rows, workEffortId) {
     }
     return missing
 }
-/* Copies the item of p.workEffortId for a user who sees it in the app: {workEffortId, url, message, copiedIds (the items that were
- * copied), hiddenCount, alreadyMade}. Sub-items the user does not see are not copied, which only staff are told. */
+/* Copies the item of p.workEffortId for a user who sees it in the app: {workEffortId, url, message, copies (the id of each copy by
+ * that of its original), hiddenCount, internalCount, offProjectPartyIds, alreadyMade}, or with running and runId how a large one goes
+ * on. Sub-items the user does not see are not copied, which only staff are told. */
 function copy(p) {
     const app = p.app || "projects"
     const parts = new Set(p.parts == null ? USUAL : edit.listOf(p.parts))
@@ -173,6 +213,23 @@ function copy(p) {
     const project = p.rootWorkEffortId || own
     if (project && !creating.mayAdd(project)) return refuse("You may not add work items to project ${project}", {project})
     const {rows, hiddenCount} = parts.has("subItems") ? below(item) : {rows: [], hiddenCount: 0}
+    if (rows.length >= AT_ONCE && rows.length < MOST && !p.isJob) {
+        // Projects' list shows how far a job is
+        if (p.background && app === "projects")
+            return ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemBulk.js").run({
+                action: "copy",
+                workEffortIds: [item.workEffortId],
+                title: p.title,
+                rootWorkEffortId: p.rootWorkEffortId,
+                parts: Array.from(parts),
+                operationKey: p.operationKey,
+                background: true
+            })
+        return refuse("${workEffortId} has ${count} sub-items, too many to copy at once: copy it without them", {
+            workEffortId: item.workEffortId,
+            count: rows.length
+        })
+    }
     if (rows.length >= MOST)
         return refuse("${workEffortId} has ${count} sub-items, and a copy has ${most} work items at most: copy it without them", {
             workEffortId: item.workEffortId,
@@ -189,33 +246,47 @@ function copy(p) {
     }
     const files = grouped(parts.has("files") ? filesOf(allIds) : [])
     // of the people, those who may be on the new items
-    const allowed = list => (project ? access.copiedParties(list, item.workEffortId, project) : list)
-    const people = grouped(parts.has("people") ? allowed(peopleOf(allIds)).filter(row => edit.choosable(row.partyId)) : [])
+    const onItems = parts.has("people") ? peopleOf(allIds) : []
+    const there = project && onItems.length ? onProject(project) : null
+    const offProjectPartyIds = Array.from(new Set(onItems.map(row => row.partyId))).filter(id => there && !there.has(id))
+    const shared = new Map()
+    const mayBeOn = ({partyId}) =>
+        !offProjectPartyIds.includes(partyId) && creating.once(shared, "party|" + partyId, () => edit.choosable(partyId))
+    const people = grouped(onItems.filter(mayBeOn))
+    const now = edit.valuesOf(all, [...COLUMNS, ...PLANNED, "labels"])
+    const internalCount = project && creating.sharesNew(project) ? all.filter(row => !isShared(row)).length : 0
     const made = new Map()
     const lost = []
     const leadTexts = []
     // the item stays under its parent beside the original, where the user may add to that and it is open
     const parentOf = ({parentWorkEffortId: id}) => {
         if (!id || project !== own) return null
-        return !ENDED.includes(one(WORK, {workEffortId: id})?.statusId) && mayUpdate(id) ? id : null
+        return isOpen(id) && mayUpdate(id) ? id : null
     }
+    const {parentWorkEffortId: givenParent} = p
+    if (
+        givenParent &&
+        (one(WORK, {workEffortId: givenParent})?.rootWorkEffortId !== project || !project || !mayUpdate(givenParent))
+    )
+        return refuse("${parent} cannot be the parent of the copy", {parent: givenParent})
     const makeOne = row => {
         const {workEffortId: id} = row
         const isTop = id === item.workEffortId
         const values = {
-            ...valuesOf(row, project, {people: people.get(id), app}),
-            title: isTop ? text(p.title) || titleOf(row, project === own) : row.workEffortName || id,
-            parent: isTop ? parentOf(row) : made.get(row.parentWorkEffortId)
+            ...valuesOf(row, project, {now: now.get(id), people: people.get(id), app, shared}),
+            title: isTop ? text(p.title) || titleOf(row, project === own && !givenParent) : row.workEffortName || id,
+            parent: isTop ? givenParent || parentOf(row) : made.get(row.parentWorkEffortId)
         }
         const times = {
             estimatedStartDate: values.start && row.estimatedStartDate,
             estimatedCompletionDate: values.due && row.estimatedCompletionDate
         }
-        const out = creating.make({project, values, times, operationKey: isTop ? p.operationKey : null})
+        const out = creating.make({project, values, times, operationKey: isTop ? p.operationKey : null, shared})
         if (ec.message.hasError() || out.alreadyMade) return out
         const {workEffortId} = out
         made.set(id, workEffortId)
         if (out.leadText) leadTexts.push(out.leadText)
+        copyCustomFields(row, workEffortId)
         lost.push(...copyFiles(files.get(id), workEffortId))
         for (const {partyId, roleTypeId} of people.get(id))
             if (roleTypeId !== "Assignee" && !ec.message.hasError()) edit.assign(workEffortId, partyId, roleTypeId)
@@ -260,8 +331,12 @@ function copy(p) {
             (project ? "/qapps/Projects/WorkItems/WorkItemDetail" : "/qapps/Commons/Tasks/TaskDetail") +
             "?workEffortId=" +
             encodeURIComponent(workEffortId),
-        copiedIds: alreadyMade ? allIds : Array.from(made.keys()),
+        copies: alreadyMade
+            ? {...Object.fromEntries(allIds.map(id => [id, ""])), [item.workEffortId]: workEffortId}
+            : Object.fromEntries(made),
         hiddenCount: told,
+        internalCount,
+        offProjectPartyIds,
         alreadyMade: !!alreadyMade,
         message: [
             L(words, {workEffortId, title, count}),
@@ -270,20 +345,36 @@ function copy(p) {
                 : leadTexts.length
                   ? L("${count} assigned to who leads their component", {count: leadTexts.length})
                   : "",
-            told && !alreadyMade ? hiddenText(told) : "",
+            ...(alreadyMade ? [] : notesOf({hiddenCount: told, internalCount, offProjectPartyIds})),
             lost.length ? L("not copied, as they are no longer stored: ${names}", {names: lost.join(", ")}) : ""
         ]
             .filter(Boolean)
             .join("; ")
     }
 }
-const hiddenText = count =>
-    L(
-        count === 1
-            ? "1 sub-item that you may not see was not copied"
-            : "${count} sub-items that you may not see were not copied",
-        {count}
-    )
+/* What a user is told of a copy beside its number: what was left behind, and what stays internal where new items are shared. */
+function notesOf({hiddenCount, internalCount, offProjectPartyIds}) {
+    const counted = (count, single, several) => (count ? L(count === 1 ? single : several, {count}) : "")
+    const names = offProjectPartyIds.slice(0, NAMED).map(edit.partyName).join(", ")
+    const more = offProjectPartyIds.length - NAMED
+    return [
+        counted(
+            hiddenCount,
+            "1 sub-item that you may not see was not copied",
+            "${count} sub-items that you may not see were not copied"
+        ),
+        counted(
+            internalCount,
+            "1 work item stays internal, though the project shares new items: share it by hand if its client is to see it",
+            "${count} work items stay internal, though the project shares new items: share by hand those its client is to see"
+        ),
+        !names
+            ? ""
+            : more > 0
+              ? L("not put on it, as they are not on the project: ${names} and ${more} more", {names, more})
+              : L("not put on it, as not on the project: ${names}", {names})
+    ].filter(Boolean)
+}
 // The records an item is on, but one that the user may not see.
 function copyRecords(fromId, workEffortId) {
     const REQUEST = "mantle.request.Request"
@@ -306,4 +397,4 @@ function copyRecords(fromId, workEffortId) {
     }
 }
 
-;({copy, offer, parts, hiddenText})
+;({copy, offer, parts, sizeOf, notesOf, AT_ONCE})

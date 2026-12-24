@@ -21,6 +21,9 @@ function mayAdd(projectId) {
         (Array.from(seen.visibleProjectIds || []).includes(projectId) && ec.user.hasPermission("PROJECT_MANAGE"))
     )
 }
+// Whether a new item of the project is shared with its client.
+const sharesNew = projectId =>
+    call("mantle.work.ProjectServices.get#ProjectSettings", {workEffortId: projectId}).settings?.WstShareNewItems === "Y"
 // The task, or a refusal when its key made another one, as from a form that was changed after it was saved.
 function created(fields) {
     const made = call("mantle.work.TaskServices.create#Task", fields)
@@ -39,19 +42,33 @@ function rankOf(rootWorkEffortId, parentWorkEffortId) {
     if (last) return Number(String(last.sequenceNum)) + 1000
     return siblings().list().length ? null : 1000
 }
+// The same after a rank that make gave there: shared has the last of each parent.
+function nextRank(rootWorkEffortId, parentWorkEffortId, shared) {
+    const key = "rank|" + (parentWorkEffortId || "")
+    const last = shared.get(key)
+    const rank = last === undefined ? rankOf(rootWorkEffortId, parentWorkEffortId) : last && last + 1000
+    shared.set(key, rank)
+    return rank
+}
+// What read gives, read once for all the items that are made with the map.
+function once(shared, key, read) {
+    if (!shared.has(key)) shared.set(key, read())
+    return shared.get(key)
+}
 /* Makes an item in a project the user may add to, or with none a task of the user's own, of values {field: text} with the parent
  * checked: {workEffortId, title, alreadyMade, leadText}. times has columns of dates that are to keep their time of the day. With a
- * component and no assignee it goes to the component's lead, as leadText says. */
-function make({project, values: given, times = {}, operationKey}) {
+ * component and no assignee it goes to the component's lead, as leadText says. Several of one project, made one after the other in
+ * a transaction, are given one map as shared. */
+function make({project, values: given, times = {}, operationKey, shared = new Map()}) {
     const values = Object.fromEntries(Object.entries(given).filter(([, value]) => text(value)))
     const {parent} = values
-    const lead = project && !values.assignees ? leadFor(values.component) : null
+    const lead =
+        project && !values.assignees ? once(shared, "lead|" + (values.component || ""), () => leadFor(values.component)) : null
     if (lead) values.assignees = lead.partyId
     const first = {type: "WepTask", priority: "5"}
     if (project) {
-        const {settings} = call("mantle.work.ProjectServices.get#ProjectSettings", {workEffortId: project})
         first.status = "WeInPlanning"
-        first.visibility = settings?.WstShareNewItems === "Y" ? "WevGeneral" : "WevWorkGroup"
+        first.visibility = once(shared, "sharesNew", () => sharesNew(project)) ? "WevGeneral" : "WevWorkGroup"
     }
     const changes = {...first, ...values}
     if (!edit.allowed({}, changes, "projects") || !edit.complete(null, {status: "WeInPlanning", ...changes}, {}, {})) return {}
@@ -74,7 +91,7 @@ function make({project, values: given, times = {}, operationKey}) {
         ...fields,
         rootWorkEffortId: project || null,
         parentWorkEffortId: parent || null,
-        sequenceNum: project ? rankOf(project, parent || null) : null,
+        sequenceNum: project ? nextRank(project, parent || null, shared) : null,
         ownerPartyId: me,
         assignToPartyId: project ? null : me,
         operationKey: operationKey || null
@@ -230,4 +247,4 @@ function options(projectId, field, term) {
     return [...found, ...more.filter(({value}) => !found.some(option => option.value === value))]
 }
 
-;({create, make, mayAdd, options, posted, keep, kept, next, backTo})
+;({create, make, mayAdd, once, sharesNew, options, posted, keep, kept, next, backTo})
