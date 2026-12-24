@@ -331,13 +331,24 @@ feature("a payment held for review is asked of its gateway, and recorded by hand
 feature("gateway transactions list a payment's answers with their outcome and refund payment", {
     when() {
         const paymentId = promised("30")
+        // sent for a payment that was never saved
+        const send = {paymentGatewayConfigId: gatewayId, paymentOperationEnumId: "PgoAuthorize", amount: 35, amountUomId: "USD"}
+        call("create#mantle.account.method.PaymentGatewaySend", {
+            ...send,
+            paymentId: "BOSS-UNSAVED",
+            toPartyId: org,
+            referenceNum: "BOSS-UNSAVED-REF",
+            sentDate: new Date(Date.now() - 600000)
+        })
         return app.asUser("finance.treasury", () => {
             act(paymentId, "authorize")
             act(paymentId, "capture")
             const refund = act(paymentId, "refund", {amount: "10"}),
                 listed = screen().execute("gatewayTransactions", {organizationPartyId: org, paymentId}),
                 accepted = screen().execute("gatewayTransactions", {organizationPartyId: org, paymentId, outcome: "accepted"}),
-                pages = ["qvt", "tui", "html"].map(mode => app.page("Payments/GatewayTransactions", {paymentId}, mode)),
+                pages = ["qvt", "tui", "html"].map((mode, i) =>
+                    app.page("Payments/GatewayTransactions", i ? {paymentId} : {}, mode)
+                ),
                 // the review of a gateway refund: its refund amounts and its answer's refund payment
                 refundReview = app.page("Payments/PaymentDetail/Review", {
                     paymentId,
@@ -359,6 +370,8 @@ feature("gateway transactions list a payment's answers with their outcome and re
         listed.records.every(row => row.providerName == "Demonstration test gateway")
         accepted.records.every(row => row.outcomeText == "Accepted")
         pages.every(page => page.status === 200 && !page.errors.length && page.output.includes(refund.refundPaymentId))
+        pages[0].output.includes("Sent for payments that were not saved") && pages[0].output.includes("BOSS-UNSAVED-REF")
+        !listed.gatewayTransactions.unsavedSends.length
         refundReview.status == 200
         refundReview.errors == []
         refundReview.output.includes("Refund through the gateway")

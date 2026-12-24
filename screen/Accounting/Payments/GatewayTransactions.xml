@@ -72,6 +72,67 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p"
                         style="text-warning"
                         condition="gatewayTransactions.providerLabelsUnavailable"/>
+                <section name="UnsavedSends" condition="gatewayTransactions.unsavedSends.length">
+                    <widgets>
+                        <container-box type="warning">
+                            <box-header title="Sent for payments that were not saved"/>
+                            <box-body>
+                                <label text="Look for each at the gateway by its reference, and release or refund it there."
+                                        type="p"/>
+                            </box-body>
+                            <box-body-nopad>
+                                <!-- hemp: mr-boss:outline/Payments#etse7 -->
+                                <form-list name="UnsavedGatewaySends"
+                                        list="gatewayTransactions.unsavedSends"
+                                        skip-form="true"
+                                        paginate="false">
+                                    <field name="sentDateText">
+                                        <default-field title="Date">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="partyName">
+                                        <default-field title="Counterparty">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="providerName">
+                                        <default-field title="Provider">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="actionText">
+                                        <default-field title="Action">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <field name="amount" align="right">
+                                        <default-field title="Amount">
+                                            <display currency-unit-field="currencyUomId"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="referenceNum">
+                                        <default-field title="Reference">
+                                            <display/>
+                                        </default-field>
+                                    </field>
+                                    <columns type="mobile">
+                                        <column>
+                                            <field-ref name="partyName"/>
+                                            <field-ref name="actionText"/>
+                                            <field-ref name="sentDateText"/>
+                                        </column>
+                                        <column>
+                                            <field-ref name="amount"/>
+                                            <field-ref name="providerName"/>
+                                            <field-ref name="referenceNum"/>
+                                        </column>
+                                    </columns>
+                                </form-list>
+                            </box-body-nopad>
+                        </container-box>
+                    </widgets>
+                </section>
                 <container-box>
                     <box-header title="Gateway transactions"/>
                     <box-body-nopad>

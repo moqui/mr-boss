@@ -166,7 +166,8 @@ function gatewayTransactionsContext(parameters) {
         }
     }
     const nativeRows = result.complete === true ? array(result.rows) : [],
-        providerIds = [...new Set(nativeRows.map(row => row.paymentGatewayConfigId).filter(Boolean))]
+        unsavedSends = array(result.unsavedSends),
+        providerIds = [...new Set([...nativeRows, ...unsavedSends].map(row => row.paymentGatewayConfigId).filter(Boolean))]
     let providerNames = {},
         providerLabelsUnavailable = false
     if (providerIds.length) {
@@ -198,6 +199,13 @@ function gatewayTransactionsContext(parameters) {
             ready: !!scope.organizationPartyId,
             available: result.complete === true,
             errors: array(result.errors),
+            // what was sent for payments that were never saved, to be looked for at the gateway
+            unsavedSends: rows(unsavedSends).map(row => ({
+                ...row,
+                currencyUomId: row.amountUomId,
+                actionText: gatewayActionTexts[row.action] || row.action || "",
+                providerName: providerNames[row.paymentGatewayConfigId] || row.paymentGatewayConfigId || ""
+            })),
             providerLabelsUnavailable
         }
     })
