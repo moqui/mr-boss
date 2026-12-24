@@ -48,6 +48,10 @@ Under **More**, what you may do with this order:
 
 ### Commercial changes
 
+The menu of an approved part has **Create shipment** for who makes shipments in Warehouse and **Create invoice** for who
+invoices in Accounting. Each takes what is left of the part, once: Warehouse picks and packs the shipment, and the invoice
+is a draft until Accounting finalizes it.
+
 A change proposal changes a placed, approved or held order: a new unit price, a higher quantity or a new line, a new
 ship date, ship-to address, ship method or carrier. Customer Service may file it from a case or an order; Sales files it
 with **Propose change** on the order or **New change** on Changes. A proposal records the customer's agreement and the

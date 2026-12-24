@@ -56,9 +56,15 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="part.offers.edit == 'open'"/>
                 <link url="." text="Edit" icon="sym_o_edit" condition="part.offers.edit == 'why'" disable-condition="true"
                         disable-message="${part.can.edit.reason}"/>
-                <button-menu text="" icon="more_vert" tooltip="Actions on this part" condition="part.headed &amp;&amp; part.offers.terms == 'open'">
+                <button-menu text="" icon="more_vert" tooltip="Actions on this part" condition="part.menu.any">
                     <dynamic-dialog id="OrderPartTerms" button-text="Terms and reference" icon="sym_o_contract" transition="Edit" width="700"
-                            title="Edit order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}" condition="part.offers.terms == 'open'"/>
+                            title="Edit order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}" condition="part.menu.terms"/>
+                    <link url="salesShipPart" link-type="hidden-form" text="Create shipment" icon="sym_o_local_shipping" condition="part.menu.ship"
+                            parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, operationKey:'ship-' + tryKey + part.orderPartSeqId}"
+                            confirmation="Create a shipment of what is left to ship of this part? Warehouse picks and packs it."/>
+                    <link url="salesInvoicePart" link-type="hidden-form" text="Create invoice" icon="sym_o_request_quote" condition="part.menu.invoice"
+                            parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, operationKey:'invoice-' + tryKey + part.orderPartSeqId}"
+                            confirmation="Create an invoice of what is not invoiced yet of this part, shipped or not? It is a draft until Accounting finalizes it."/>
                 </button-menu>
             </widgets>
         </section>

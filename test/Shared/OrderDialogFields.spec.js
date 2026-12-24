@@ -139,6 +139,8 @@ feature("another team's rep changes nothing of the order: every save answers as 
             ["salesPromoCode", {promoCode: "SAVE"}],
             ["salesCheckAddress", {}],
             ["salesUpdateOrderFacility", Object.assign({facilityId: "ZIRET_WH"}, part)],
+            ["salesShipPart", Object.assign({operationKey: "other-team-ship"}, part)],
+            ["salesInvoicePart", Object.assign({operationKey: "other-team-invoice"}, part)],
             ["resendConfirmation", {toAddress: "dana.morales@wingtip.example", operationKey: "other-team-send"}]
         ]
         const missing = "ODL_NONE"

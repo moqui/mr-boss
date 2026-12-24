@@ -1029,7 +1029,8 @@ again. The apps differ in what they offer, not in how the page looks:
 | Proposes a change | agents, managers, the order desk | the representative, a change operator | no one |
 | Holds and releases | the order desk: a Change hold, and releases a Manual one of an order not approved before | an approver: Manual; a change operator: Change | reads who releases |
 | Takes and authorizes a payment | the order desk | the order's representative | no one |
-| Ships, bills, captures, refunds | links to Warehouse and Accounting for who has them | the same | the same |
+| Ships, bills | in the menu of an approved part, for who has Warehouse's or Accounting's right to | the same | the same |
+| Captures, refunds | links to Accounting for who has it | the same | the same |
 
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
 | --- | --- | --- | --- | --- | --- | --- |

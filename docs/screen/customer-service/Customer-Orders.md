@@ -56,6 +56,12 @@ accounts on file, or another way such as a check. **Save and authorize** also as
 
 The payments of an order never come to more than its total. Capturing, voiding and refunding are Accounting's.
 
+### Shipping and invoicing
+
+The menu of an approved part has **Create shipment** for who makes shipments in Warehouse and **Create invoice** for who
+invoices in Accounting. Each takes what is left of the part, once: Warehouse picks and packs the shipment, and the invoice
+is a draft until Accounting finalizes it.
+
 ### Holding and cancelling
 
 **Hold**, under More, keeps an order from going on, with a reason all can read. **Release**, beside the hold, ends it

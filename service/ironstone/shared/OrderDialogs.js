@@ -760,6 +760,28 @@ function proposeChange(p) {
     return out
 }
 
+// A part's shipment and its invoice are Warehouse's and Accounting's own services, which ask for their permissions; a second press
+// of the same try is answered with the first one's.
+const partTry = (p, kind) => ({
+    orderId: p.orderId,
+    orderPartSeqId: p.orderPartSeqId || "01",
+    operationKey: p.operationKey || kind + "-" + ec.user.randomString(20)
+})
+const shipPart = p =>
+    act(
+        "mantle.shipment.WarehouseTaskServices.create#OutgoingShipment",
+        partTry(p, "ship"),
+        out => [L("Shipment") + " " + out.result.shipmentId + " " + L("is created; Warehouse picks and packs it")],
+        {RECORD_UNAVAILABLE: "No shipment was created: this part has no facility, or one you do not ship from"}
+    )
+const invoicePart = p =>
+    act(
+        "mantle.account.InvoiceServices.create#InvoiceFromSource",
+        partTry(p, "invoice"),
+        out => [L("Invoice") + " " + out.invoiceId + " " + L("is created; Accounting finalizes it")],
+        {ORDER_UNAVAILABLE: wordsOf.PERMISSION_DENIED, ORGANIZATION_DENIED: wordsOf.PERMISSION_DENIED}
+    )
+
 const saves = {
     order(p) {
         const changed = changedIn(p, ["orderName", "otherPartyOrderId", "settlementTermId"])
@@ -821,6 +843,8 @@ const saves = {
     },
     payment: savePayment,
     proposeChange,
+    shipPart,
+    invoicePart,
     authorize: authorizePayment,
     place: p =>
         act(

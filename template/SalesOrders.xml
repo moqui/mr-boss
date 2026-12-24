@@ -18,7 +18,8 @@ along with this software (see the LICENSE.md file). If not, see
     OrderDetail), applyOrderBatch (OrderBatch on Orders' selection: approve or close remainders, each order on its own), and the
     page's own: salesPlaceOrder, salesApproveOrder (with an operation key the form makes, so a double submit answers the first),
     salesHoldOrder, salesReleaseHold, salesCancelOrder, salesCancelRemainder, salesCloneOrder, salesDeleteOrderLine and
-    salesCloseOrderLine, salesAuthorizePayment, salesPromoCode, salesPrintOrder, salesUpdateOrderFacility (the facility an order or
+    salesCloseOrderLine, salesAuthorizePayment, salesShipPart and salesInvoicePart (a shipment and an invoice of what is left of a part,
+    by the services of Warehouse and Accounting), salesPromoCode, salesPrintOrder, salesUpdateOrderFacility (the facility an order or
     a quote draft ships from), salesCheckAddress (the ship-to checked by the order's own carrier gateway, which changes nothing of
     the order; a correction the carrier answers is an alert of the page) and salesConfirmAddress (that correction put on the order and
     its shipments not yet shipped).
@@ -117,6 +118,16 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="salesAuthorizePayment" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('authorize', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesShipPart" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('shipPart', context)</script></actions>
+        <default-response url="."><parameter name="orderId"/></default-response>
+        <error-response url="."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition name="salesInvoicePart" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('invoicePart', context)</script></actions>
         <default-response url="."><parameter name="orderId"/></default-response>
         <error-response url="."><parameter name="orderId"/></error-response>
     </transition>

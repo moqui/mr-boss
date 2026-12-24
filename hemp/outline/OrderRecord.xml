@@ -120,6 +120,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/PayBills#aa969"/>
             <link type="designs" ref="mr-mantle:story/PayBills#ak4ev"/>
         </element>
+        <element id="e6qts" kind="button" label="Create shipment, Create invoice">
+            <interaction>of an approved part of a sales order, by who makes shipments in the warehouse or invoices in
+                Accounting</interaction>
+            <response>what is left of the part is on a shipment for the warehouse, or on a draft invoice for Accounting; a
+                second try is told which there is</response>
+            <link type="designs" ref="mr-mantle:story/FulfillOrder#ajuc2"/>
+            <link type="designs" ref="mr-mantle:story/BillCustomers#ajso4"/>
+        </element>
         <element id="e8031" kind="link" label="In Sales">
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
             <link type="designs" ref="mr-mantle:story/QuotePrices#aw1hv"/>
