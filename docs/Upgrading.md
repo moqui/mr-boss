@@ -15,18 +15,25 @@ bulk assign names each request it left. Nothing is to load; a project's lead who
 
 ## A project's Requirements tab, and outside access on accounting's pages (December 2026)
 
-With the server stopped, load the two files:
+With the server stopped, load the four files:
 
 ```
 moqui load location=runtime/components/addon/mr-boss/data/BossSetupData02Projects.xml
 moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupData.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupOperationGrantsData.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData14PeopleAccess.xml
 ```
 
 - `BossSetupData02Projects.xml` keeps the Requirements tab of a project to its staff (`BOSS_PROJECTS_INTERNAL`). Until it is
   loaded a client's contacts still open the tab.
 - `BossAccountingSetupData.xml` opens to accounting (`BOSS_ACCOUNTING_ACCESS`) the services of Outside access on a customer's
   and a supplier's page: the list of the contacts who sign in for the record, and End access. Until it is loaded somebody whose
-  only access is accounting's does not see the list there.
+  only access is accounting's does not see the list there. It also opens the approval of a payment by a second person, and
+  the notice of a payment that waits for one.
+- `BossSetupOperationGrantsData.xml` lets the approver of a payment approve it. An organization that sets no amount for the
+  second person's approval does not need it yet.
+- `BossSetupData14PeopleAccess.xml` gives the notice of the groups a person lost with a move to another organization its
+  link to the account. Until it is loaded that notice opens a page without a record.
 
 Each load writes the file's groups, permissions and grants as shipped, so redo a deployment's own changes to those rows
 afterwards. The rows with the earlier names stay beside the new ones and do no harm.
@@ -35,9 +42,9 @@ afterwards. The rows with the earlier names stay beside the new ones and do no h
 
 Nothing to load; what staff and administrators see changes.
 
-- Commons › Settings › Account offers "Also end my keys, app passwords, connected AI clients and mesh radios" ticked when a
-  person changes their password. Whoever wants to keep them unticks it; otherwise their apps, sync clients and radios
-  are signed in or linked again.
+- Commons › Settings › Account offers, ticked, to end a person's login keys, app passwords, connected AI clients and
+  mesh radios when they change their password. Whoever wants to keep them unticks it; otherwise their apps, sync clients
+  and radios are signed in or linked again. SSH keys and desk phones stay either way.
 - Admin › Users, "Revoke all access" ends, with the sign-ins and keys of the account, the monitoring ingest keys it made
   and every file link, chat invite and call link it shared. A server that reports with such a key goes silent until it
   has a new one, and guests lose the links. The question names them before, and the answer counts them after.
