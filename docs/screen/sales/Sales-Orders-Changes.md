@@ -40,17 +40,19 @@ Under **More**, what you may do with this order:
   hold ends one with a comment. Sales releases Manual and Change holds only; a credit or payment
   hold is Accounting's.
 - **Cancel order** cancels all of it, with a reason; **Cancel what is left** what has not shipped, and what was shipped
-  and billed stays. Payments stay as they are, for Accounting.
-- **Change ships from** sets another warehouse, store or plant of the seller while nothing is reserved or shipped.
+  and billed stays. Payments stay as they are, for Accounting. An approved order nothing has shipped of is cancelled by a
+  proposed change.
+- **Change ships from** sets another warehouse, store or plant of the seller until the order is approved or its stock is
+  reserved. Afterwards Warehouse moves it.
 - **Copy as a new order** starts a new draft; **Make recurring** starts a recurring order from an approved one.
 - **Print as it is now (PDF)** is neither stored nor sent. **Confirmation** says when the confirmation was sent and to
   whom; who approves orders has **Resend confirmation**. **Changes log** says who changed what, when and why.
 
-### Commercial changes
-
 The menu of an approved part has **Create shipment** for who makes shipments in Warehouse and **Create invoice** for who
 invoices in Accounting. Each takes what is left of the part, once: Warehouse picks and packs the shipment, and the invoice
 is a draft until Accounting finalizes it.
+
+### Commercial changes
 
 A change proposal changes a placed, approved or held order: a new unit price, a higher quantity or a new line, a new
 ship date, ship-to address, ship method or carrier. Customer Service may file it from a case or an order; Sales files it

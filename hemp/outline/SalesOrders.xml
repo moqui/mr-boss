@@ -68,8 +68,8 @@ along with this software (see the LICENSE.md file). If not, see
             <shows>the address as the carrier would write it</shows>
             <interaction>the correction confirmed</interaction>
             <response>until the order is approved, it and its shipments not on their way yet go to the corrected
-                address; afterwards a change of the order is needed. Where it ships from changes only while nothing is
-                reserved</response>
+                address; afterwards a change of the order is needed. Where it ships from changes only until the order is
+                approved or its stock reserved</response>
             <link type="designs" ref="mr-mantle:story/PlaceOrder#ahnp8"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
         </element>

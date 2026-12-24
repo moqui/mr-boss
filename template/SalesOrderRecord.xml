@@ -254,7 +254,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                                     condition="can.recurring.allowed"/>
                                                             <container-dialog id="SalesOrderCancelRemainder" button-text="Cancel what is left" icon="sym_o_block" width="600"
                                                                     title="Cancel what is left of order ${orderId}" condition="can.cancelRemainder.allowed">
-                                                                <label type="p" text="What has not shipped is cancelled; what was shipped and billed stays. With nothing shipped the whole order is cancelled. Payments stay as they are, for Accounting to void or refund."/>
+                                                                <label type="p" text="What has not shipped is cancelled; what was shipped and billed stays. Payments stay as they are, for Accounting to void or refund."/>
                                                                 <form-single name="SalesOrderCancelRemainderForm" transition="salesCancelRemainder" map="orderState">
                                                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                                                     <field name="orderRevision"><default-field><hidden/></default-field></field>

@@ -423,13 +423,19 @@ function alertsOf(record, primary, elsewhere) {
         const nowhere = !url && ["createShipment", "lookup", "recordOutcome"].includes(alert.action)
         const action = alert.action === primary || repeated || nowhere ? null : alert.action
         const partIndex = Math.max(record.parts.findIndex(row => row.orderPartSeqId === alert.orderPartSeqId), 0)
+        const {confirmAddress} = record.parts[partIndex].can
+        const notes = {
+            hold: hold?.releaserText,
+            approval: record.can.approve.allowed ? "" : approver,
+            address: confirmAddress.allowed ? "" : confirmAddress.reason
+        }
         return Object.assign({}, alert, {
             action,
             url,
             hold,
             part: record.parts[partIndex],
             payment: payment || (action === "authorize" ? record.payments.find(row => row.can.authorize.allowed) : null),
-            note: alert.key === "hold" ? hold?.releaserText || "" : alert.key === "approval" && !record.can.approve.allowed ? approver : "",
+            note: notes[alert.key] || ""
         })
     })
 }

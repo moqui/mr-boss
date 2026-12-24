@@ -255,6 +255,17 @@ feature("the rep confirms the carrier's correction of the ship-to; the approver 
             })
             return {corrected: id, partyContactMechId: link.partyContactMechId}
         })
+        // the page of the order as if it were approved: the correction with why it takes a proposed change
+        const statusOf = statusId =>
+            lib.system(() => {
+                for (const entity of ["OrderHeader", "OrderPart"])
+                    ec.entity.find("mantle.order." + entity).condition({orderId}).updateAll({statusId})
+            })
+        statusOf("OrderApproved")
+        const shown = asUser(users.rep, () =>
+            lib.system(() => invoke("ironstone.shared.OrderPageServices.get#OrderPage", {orderId, appRoot: "Sales"}))
+        )
+        statusOf("OrderPlaced")
         const post = user =>
             asUser(user, () =>
                 page("Orders/OrderDetail/salesConfirmAddress", {orderId, contactMechId: corrected}).errors.join(" | ")
@@ -263,7 +274,15 @@ feature("the rep confirms the carrier's correction of the ship-to; the approver 
             const approver = post(users.approver)
             const unchanged = partOf().postalContactMechId
             const rep = post(users.rep)
-            return {before, corrected, approver, unchanged, rep, after: partOf().postalContactMechId}
+            return {
+                before,
+                corrected,
+                approver,
+                unchanged,
+                rep,
+                after: partOf().postalContactMechId,
+                alert: shown.alerts.find(row => row.key == "address")
+            }
         } finally {
             // The order keeps its corrected address. Later quotes for Wingtip must still use its demo ship-to.
             lib.system(() => call("delete#mantle.party.contact.PartyContactMech", {partyContactMechId}))
@@ -272,6 +291,7 @@ feature("the rep confirms the carrier's correction of the ship-to; the approver 
     then(r) {
         r.approver.includes("not authorized for AT_SERVICE [mantle.order.SalesOrderServices.confirm#SalesOrderAddress]")
         r.unchanged == r.before
+        r.alert.text.includes("9 Corrected Way") && r.alert.action == null && r.alert.note.includes("propose a change")
         r.rep == ""
         r.after == r.corrected
     }
