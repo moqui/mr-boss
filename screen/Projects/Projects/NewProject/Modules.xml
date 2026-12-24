@@ -49,6 +49,7 @@ along with this software (see the LICENSE.md file). If not, see
             modulesValue = {workEffortId: workEffortId, modules: String(settings.modules || '').split(',').filter((key) => key),
                 estimateUnit: settings.WstEstimateUnit || 'hours', statusFlowId: draftProject.statusFlowId || 'Default', repositoryChoice: 'none',
                 repositoryId: String(workEffortId).toLowerCase(), docsChoice: 'none'}
+            flowOptions = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js').flowOptions(draftProject.statusFlowId)
             // the repositories the user may view, to link one (none without git hosting in the build)
             repositoryOptions = []
             ec.message.pushErrors()
@@ -78,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <option key="docs" text="Docs"/><option key="time" text="Time"/><option key="money" text="Money"/><option key="client" text="Client access"/></check></default-field></field>
                     <field name="estimateUnit"><default-field title="Estimates in"><radio><option key="hours" text="Hours"/><option key="points" text="Story points"/></radio></default-field></field>
                     <field name="statusFlowId"><default-field title="Work item flow">
-                        <radio><option key="Default" text="Default"/><option key="WorkEffortDevelopment" text="Development (with In Review and In Testing)"/></radio></default-field></field>
+                        <drop-down><list-options list="flowOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                     <field name="repositoryChoice"><default-field title="Repository">
                         <radio><option key="none" text="None"/><option key="local" text="A new one on disk (code)"/><option key="db" text="A new one in the database"/>
                             <option key="link" text="Link one"/></radio></default-field></field>

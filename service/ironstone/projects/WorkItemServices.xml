@@ -332,7 +332,11 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="get" noun="ProjectOptions">
         <description>The projects of the work item drop-downs: the open projects the user sees (get#VisibleProjectInfo), not
             templates, by name; with memberOnly those the user may add work to (a member, a manager, ADMIN).</description>
-        <in-parameters><parameter name="memberOnly" type="Boolean" default="false"/></in-parameters>
+        <in-parameters>
+            <parameter name="memberOnly" type="Boolean" default="false"/>
+            <parameter name="forWorkEffortId"><description>Only those this work item may move to: the projects of its
+                organization</description></parameter>
+        </in-parameters>
         <out-parameters><parameter name="projectList" type="List"><description>key, text</description></parameter></out-parameters>
         <actions><script><![CDATA[
             projectList = []
@@ -344,6 +348,9 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!ids.length) return
                 find = find.condition('workEffortId', 'in', ids)
             }
+            const itemOrganizationId = forWorkEffortId ? ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', forWorkEffortId)
+                    .one()?.organizationPartyId : null
+            if (itemOrganizationId) find = find.condition('organizationPartyId', itemOrganizationId)
             for (const row of find.orderBy('workEffortName').limit(500).list()) {
                 if (row.isTemplate === 'Y') continue
                 projectList.push({key: row.workEffortId, text: (row.workEffortName || row.workEffortId) + ' (' + row.workEffortId + ')'})
@@ -822,6 +829,12 @@ along with this software (see the LICENSE.md file). If not, see
                     return
                 }
                 if (!edit.complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeComments})) return
+                // a type and a status in one save: the status is one that the flow of either type goes to
+                if ('type' in changes && 'status' in changes) {
+                    const item = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one()
+                    const refusal = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRules.js').refusal(item, {purposeEnumId: changes.type, statusId: changes.status})
+                    if (refusal) { ec.message.addError(refusal); return }
+                }
                 const call = (name, parameters) => {
                     const out = ec.service.sync().name(name).parameters(Object.assign({workEffortId: workEffortId}, parameters)).call()
                     return ec.message.hasError() ? null : (out || {})

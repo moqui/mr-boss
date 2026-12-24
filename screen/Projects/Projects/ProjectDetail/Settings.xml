@@ -53,6 +53,24 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."><parameter name="workEffortId"/></default-response>
         <error-response url="."/>
     </transition>
+    <!-- the flow of a type, edited in its row -->
+    <!-- hemp: mr-boss:outline/ProjectSettings#eovph -->
+    <transition name="saveTypeFlow" method="post">
+        <actions>
+            <service-call name="ironstone.projects.ProjectServices.save#ProjectSettingValues" out-map="saveOut" in-map="{workEffortId, typeFlows:{[purposeEnumId]:(value || '')}}"/>
+            <if condition="!ec.message.hasError()"><service-call name="ironstone.projects.ProjectServices.get#ProjectTypeFlow" out-map="flowOut" in-map="{workEffortId, purposeEnumId}"/></if>
+            <script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valueText: flowOut.text, messageInfos: [{type: 'success', message: saveOut.message}]})</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- hemp: mr-boss:outline/ProjectSettings#eovph -->
+    <transition name="typeFlowValue" method="post" read-only="true">
+        <actions>
+            <service-call name="ironstone.projects.ProjectServices.get#ProjectTypeFlow" out-map="flowOut" in-map="{workEffortId, purposeEnumId}"/>
+            <script>ec.web.sendJsonResponse(ec.message.hasError() ? {} : {selected: flowOut.value, options: flowOut.options})</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
     <!-- hemp: mr-boss:outline/ProjectSettings#en2gw -->
     <transition name="setTemplate" method="post">
         <actions>
@@ -187,6 +205,8 @@ along with this software (see the LICENSE.md file). If not, see
             clientAccessValue = Object.assign({workEffortId: workEffortId, box: 'clientAccess'}, info.clientAccess || {})
             codeValue = Object.assign({workEffortId: workEffortId, box: 'code'}, info.code || {})
             typeOptions = info.typeOptions || []
+            flowOptions = info.flowOptions || []
+            typeFlows = info.typeFlows || []
             programOptions = (ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').call()?.projectList || []).filter((option) => option.key !== workEffortId)
             canManageSettings = !!info.canManage
             canChangeSettings = !!info.canChange
@@ -294,8 +314,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="box"><default-field><hidden/></default-field></field>
                         <field name="workItemTypes"><default-field title="Types offered (in this order)">
                             <drop-down allow-multiple="true"><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
-                        <field name="statusFlowId"><default-field title="Work item flow">
-                            <radio><option key="Default" text="Default"/><option key="WorkEffortDevelopment" text="Development (with In Review and In Testing)"/></radio></default-field></field>
+                        <field name="statusFlowId"><default-field title="Work item flow" tooltip="The statuses an item goes through, and from which to which">
+                            <drop-down><list-options list="flowOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                         <field name="estimateUnit"><default-field title="Estimates in"><radio><option key="hours" text="Hours"/><option key="points" text="Points"/></radio></default-field></field>
                         <field name="severalSprints"><default-field title=" "><check><option key="Y" text="Several active sprints (teams sharing the project)"/></check></default-field></field>
                         <field name="shareNewItems"><default-field title=" "><check><option key="Y" text="New work items are shared with the client"/></check></default-field></field>
@@ -305,6 +325,17 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-single>
                     <label type="p" text="${orgDefaultsText}" style="text-caption m-muted q-mb-none" condition="orgDefaultsText"/>
                 </box-body></container-box>
+
+                <container-box><box-header title="Flow of each type"/><box-body-nopad>
+                    <label type="p" text="A type may go through other statuses than the project's items do, such as a review for bug fixes alone." style="m-muted q-pa-sm q-mb-none"/>
+                    <!-- hemp: mr-boss:outline/ProjectSettings#eovph -->
+                    <form-list name="TypeFlows" list="typeFlows" skip-form="true" paginate="false">
+                        <field name="typeText"><default-field title="Type"><display/></default-field></field>
+                        <field name="flowText"><default-field title="Flow">
+                            <editable id="TypeFlow_${purposeEnumId}" text="${flowText}" transition="saveTypeFlow" widget-type="select" parameter-map="{workEffortId, purposeEnumId}">
+                                <editable-load transition="typeFlowValue" parameter-map="{workEffortId, purposeEnumId}"/></editable></default-field></field>
+                    </form-list>
+                </box-body-nopad></container-box>
 
                 <container-box><box-header title="Components"/><box-toolbar>
                     <container-dialog id="AddComponentDialog" button-text="Component" icon="sym_o_add" width="480" title="A component of ${project.workEffortName}">

@@ -535,13 +535,14 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.user.NotificationTopic topic="WorkItemChanged" linkTemplate="/apps/Commons/openRecord?docType=MantleWorkEffort&amp;id=${workEffortId}"/>
     <!-- and of ProjectStatusUpdate (mantle.work.ProjectServices.post#ProjectUpdate): the project's overview -->
     <moqui.security.user.NotificationTopic topic="ProjectStatusUpdate" linkTemplate="/qapps/Projects/Projects/ProjectDetail?workEffortId=${workEffortId}"/>
-    <!-- and of the code topics (mantle.work.GitServices notify#MergeRequest, notify#CommitStatusFailed): a merge request opens its
-        detail (impl-projects.md P3b2), a failed check its commit -->
+    <!-- and of the code topics (mantle.work.GitServices notify#MergeRequest, notify#CommitStatusFailed; WorkCommits.js): a merge request opens its
+        detail (impl-projects.md P3b2), a failed check and a command not done the commit -->
     <moqui.security.user.NotificationTopic topic="MergeRequestReview" linkTemplate="/qapps/Projects/Code/MergeRequestDetail?mergeRequestId=${mergeRequestId}"/>
     <moqui.security.user.NotificationTopic topic="MergeRequestUpdate" linkTemplate="/qapps/Projects/Code/MergeRequestDetail?mergeRequestId=${mergeRequestId}"/>
     <!-- and of ReleasePublished (mantle.work.ProjectServices.publish#ReleaseNotes): the release (impl-projects.md P4b) -->
     <moqui.security.user.NotificationTopic topic="ReleasePublished" linkTemplate="/qapps/Projects/Projects/ReleaseDetail?workEffortId=${workEffortId}"/>
     <moqui.security.user.NotificationTopic topic="CommitStatusFailed" linkTemplate="/qapps/Projects/Code/CommitDetail?repositoryId=${repositoryId}&amp;commitId=${commitId}"/>
+    <moqui.security.user.NotificationTopic topic="CommitCommandRefused" linkTemplate="/qapps/Projects/Code/CommitDetail?repositoryId=${repositoryId}&amp;commitId=${commitId}"/>
     <!-- and of the request topics (mantle.request.RequestServices notify#RequestTriage, complete#RequestFromWork): the request
         (impl-projects.md P5) -->
     <moqui.security.user.NotificationTopic topic="RequestTriage" linkTemplate="/qapps/${typeLabel == 'Maintenance' ? 'Maintenance' : 'Projects'}/Requests/RequestDetail?requestId=${requestId}"/>
