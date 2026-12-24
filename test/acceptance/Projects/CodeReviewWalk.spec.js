@@ -169,7 +169,8 @@ feature("john comments on a line of the diff and approves; the merge waits for c
         const line = changes.fileList.find((file) => file.path == "src/threads.js").hunkList[0].lineList.find((one) => one.tag == "insert")
         const comment = json("Code/MergeRequestDetail/Changes/comment", { mergeRequestId, body: "Sort the threads by line?", path: "src/threads.js",
             newLine: line.newNo, lineText: line.text }, "post")
-        const approved = json("Code/MergeRequestDetail/Changes/submitReview", { mergeRequestId, decision: "approve", note: "Good, with the one question" }, "post")
+        const approved = json("Code/MergeRequestDetail/Changes/submitReview", { mergeRequestId, decision: "approve", note: "Good, with the one question",
+            expectedHeadCommitId: sys(() => ec.entity.find("moqui.resource.GitMergeRequest").condition("mergeRequestId", mergeRequestId).one()).headCommitId }, "post")
         const detail = as("joe.developer", () => sys(() => call("ironstone.projects.CodeServices.get#MergeRequestDetail", { mergeRequestId, parts: "threads" }).detail))
         return { changes, line, comment, approved, detail }
     },

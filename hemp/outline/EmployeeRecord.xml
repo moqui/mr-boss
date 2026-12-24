@@ -48,7 +48,8 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="spt6t" title="Employment">
         <element id="enji8" kind="table" label="Employment changes">
-            <shows>each change with its day, what changes, why and for whom it waits</shows>
+            <shows>each change with its day, what changes, why and for whom it waits; for a separation also that the person's
+                access is still open and which administrators it waits for</shows>
             <interaction>Transfer, Manager change, Leave of absence, Return from leave or Separation started; a
                 change approved, refused with a reason or withdrawn; the letter about it issued</interaction>
             <response>who asked for a change, or whom it is about, does not decide on it; the last approval makes

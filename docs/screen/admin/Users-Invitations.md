@@ -22,7 +22,8 @@ IronStone BOSS users, the group that opens Commons and Comms, is always included
 
 **Invite users** takes the **Email**, the **First name** and **Last name** of a new person, the **Organization**, what
 they **Works as** (Employee, Agent or Member), the **Access** (the registered bundles you may assign; privileged and
-sealed access is never offered), when the **Link expires after** (3, 7, 14 or 30 days; 7 by default) and a **Note in the
+sealed access is never offered, and pay, HR, case handling, treasury and approval bundles only to an access
+administrator), when the **Link expires after** (3, 7, 14 or 30 days; 7 by default) and a **Note in the
 email**. **Send invitation** mails a link that works once. A second invitation of the same address to the same
 organization is refused while one is pending: resend that one. **Invite from a file**, on Invitations, invites many from
 a file and needs data import access too.
@@ -56,6 +57,8 @@ see it.
 
 ### Sign-in problems
 
+- For someone who holds access only an access administrator gives (payroll, HR, treasury, an app's administrator), an
+  access administrator with identity management does what is below.
 - **Send password reset** mails a reset password that can only set a new one; the current password stays valid.
 - **Reset** on a factor ends it; the user enrols a new one at the next sign-in.
 - **Release sign-in lock** appears when failed sign-ins locked the account.

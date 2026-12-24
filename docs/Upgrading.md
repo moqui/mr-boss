@@ -5,6 +5,29 @@ BOSS's groups and what they open (`data/BossSetup*.xml`, `data/BossAccountingSet
 changed gets the change only by loading its file. A new database needs nothing. See also Mantle's notes (mr-mantle
 `docs/Upgrading.md`) and Marble's (mr-marble `docs/Upgrading.md`).
 
+## Bundles only an access administrator gives (December 2026)
+
+These bundles are given, and the sign-in of who holds them (email address, username, password reset, second factor, end of
+access) is changed, only by somebody with the access management permission (`ADMIN_ACCESS_MANAGE`), no longer by an identity
+operator: `BOSS_ACCOUNTING_AP`, `_PAYROLL`, `_TREASURY`, `_TAX` and `_APPROVE`; `BOSS_PEOPLE_MANAGER`, `_HR`, `_PAYROLL`,
+`_PAYROLL_APPROVE`, `_DEVELOP`, `_CASE` and `_INSIGHTS`. `BOSS_PEOPLE_INSIGHTS` counts as sensitive too: an access
+administrator does not give it to their own account.
+
+- Decide who gives these before you upgrade: an identity operator's proposal or invitation with one of them is refused, and
+  so is the operator's help to a payroll or HR user who cannot sign in. The memberships people have stay.
+- An invitation sent before the change with one of these bundles by an operator without the permission is refused when it is
+  accepted: send it again as an access administrator.
+- With the server stopped, load the three files:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData08CapabilityRegistry.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData14PeopleAccess.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupPeopleReportData.xml
+```
+
+A bundle of your own that opens such work gets the same with `delegablePermissionId="ADMIN_ACCESS_MANAGE"` on its
+`CapabilityBundle`.
+
 ## A project's purchase requests (December 2026)
 
 In Projects, an organization's purchase request is given its assignee, or none, by its requester or a buyer (`PURCHASE_ORDER_EDIT`),
@@ -84,3 +107,31 @@ In an environment with machine access, a Docker host or image repository that ch
 of managed credentials: only those of the database or search server there wait, and one approval lets them go on. The administrators
 are told once, not each night. The next start adds the column that keeps this; the notification's topic, `InstanceRotationWaiting`,
 is seed data (`moqui load types=seed`; mr-moqui `docs/Run-Deploy.md`, Rotation).
+
+## Repositories: who merges, runs made again, and pipelines of drives (December 2026)
+
+Rules of the framework's git server that a user of Projects, Code may notice from the day of the upgrade. No data has to change.
+
+- A branch rule with a user group that pushes directly and no required approval: only a member of the group merges into the
+  branch. To let others merge, ask for an approval in the rule, or add them to the group.
+- A pipeline run made again gets the protected secrets only when the first run was protected and its branch or tag still leads to
+  its commit. For another commit start a new run on the branch.
+- The repository of a drive or of a wiki space runs no pipelines until an operator with `GIT_CI_ADMIN` turns them on for it
+  (Tools, Git repository, or `pipelinesEnabled` of `update#GitRepository`).
+- Any import over `http` or `https` goes to public addresses only: one from an address that a user gives, one from the
+  repository's own stored address, and the update of a component from the address it came from, on a development or test server
+  too. Where the git server is in the server's own network, set `git-server@webhook-private-network` to true, which opens that
+  network to webhooks and mirrors as well (mr-moqui `docs/security/Attack-Surface-Git.md`).
+- A fetch from another server (an import, a mirror, a component) ends with an error after two hours or 8 GiB. For a larger
+  repository, whose first fetch takes it whole, raise `git-server@remote-fetch-max-seconds` and `remote-fetch-max-bytes`.
+- Each pipeline builds its caches once more after the upgrade: a trusted run that finds none stores them again. An untrusted
+  run of a merge request stores none, so it builds without them until a run on an unprotected branch, which found none to
+  restore, has stored one. In a repository with a protected `main` untrusted runs mostly build without caches.
+- A job of a protected run is run again only while the branch or tag still has the run's commit.
+
+Drives:
+
+- One copy, or move to another drive, takes at most 100,000 files and folders, 32 deep, and 4 GB. Past that nothing is copied,
+  and a message names the limit; copy a larger tree in parts.
+- The sizes in the list of drives are left empty where a tree is too large to add up in a few seconds. A drive with a quota
+  takes no new files while its size cannot be counted, as with over a million files and folders: divide it, or take off its quota.
