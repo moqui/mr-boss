@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- A move of a status flow (design-projects.md §12 Workflows), the dialog of Add a move and Edit on Workflows: from and to (chosen for a
+    new one), its name, which is the button's, and in a flow of the projects' own the roles it is kept for; none chosen: whoever may
+    change the item. Services: ironstone.projects.ProjectServices get#FlowMove; saved by the page's storeTransition. -->
+<!-- hemp: mr-boss:outline/WorkItemSettings -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Move" default-menu-include="false">
+
+    <parameter name="statusFlowId" required="true"/>
+    <parameter name="statusId"/>
+    <parameter name="toStatusId"/>
+
+    <actions>
+        <service-call name="ironstone.projects.ProjectServices.get#FlowMove" in-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId}" out-map="move"/>
+        <script><![CDATA[
+            isNew = !statusId || !toStatusId
+            moveValue = {statusFlowId, statusId, toStatusId, transitionName: move.transitionName, roles: Array.from(move.roles || []), withRoles: move.flowIsOwn ? 'Y' : 'N'}
+        ]]></script>
+    </actions>
+
+    <widgets>
+        <label text="${move.lockedText}" type="p" style="m-muted" condition="move.lockedText"/>
+        <section name="MoveSection" condition="!move.lockedText"><widgets>
+            <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+            <form-single name="FlowMove" transition="../storeTransition" map="moveValue">
+                <field name="statusFlowId"><default-field><hidden/></default-field></field>
+                <field name="withRoles"><default-field><hidden/></default-field></field>
+                <field name="statusId"><conditional-field condition="isNew" title="From">
+                    <drop-down allow-empty="true"><list-options list="move.statusOptions" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><hidden/></default-field></field>
+                <field name="toStatusId"><conditional-field condition="isNew" title="To">
+                    <drop-down allow-empty="true"><list-options list="move.statusOptions" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><hidden/></default-field></field>
+                <field name="transitionName"><default-field title="Name (the button: Approve, Begin, Hold)"><text-line size="24" maxlength="60"/></default-field></field>
+                <field name="roles"><conditional-field condition="move.flowIsOwn" title="Who may (none: anyone who may change the item)"
+                        tooltip="The managers of the project may always. The others are told who may.">
+                    <drop-down allow-empty="true" allow-multiple="true"><list-options list="move.roleOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                    <default-field><ignored/></default-field></field>
+                <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+            </form-single>
+            <section name="WhoHelp" condition="move.flowIsOwn"><widgets>
+                <label type="p" text="This is about the one move, not about the status it goes to." style="text-caption m-muted q-mb-xs"/>
+                <label type="p" text="${move.openText}" style="text-caption m-muted q-mb-xs" condition="move.openText"/>
+                <label type="p" text="Anyone who may change an item can make themselves its assignee. While a move is kept for the reporter or the owner, a manager of the project says who that is." style="text-caption m-muted q-mb-none"/>
+            </widgets></section>
+        </widgets></section>
+    </widgets>
+</screen>

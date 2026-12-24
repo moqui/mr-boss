@@ -50,61 +50,61 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- the tree: Work items (an epic of epics) holds the tree view (an epic) and the board; Time holds the timer and the grid -->
     <mantle.work.effort.WorkEffort workEffortId="IRON-1" workEffortTypeEnumId="WetTask" purposeEnumId="WepNewFeature" statusId="WeInProgress"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="2" sequenceNum="1000"
+            resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="2" sequenceNum="1000"
             rootWorkEffortId="IRON" ownerPartyId="EX_JOHN_DOE" workEffortName="Work items" timeUomId="TF_hr"
             description="One work item record with a list, board, calendar and tree."/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-2" workEffortTypeEnumId="WetTask" purposeEnumId="WepNewFeature" statusId="WeInProgress"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="3" sequenceNum="1000"
+            resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="3" sequenceNum="1000"
             rootWorkEffortId="IRON" parentWorkEffortId="IRON-1" ownerPartyId="EX_JOHN_DOE" workEffortName="Work item tree view" timeUomId="TF_hr"
             estimatedCompletionDate="2026-11-13 17:00:00" estimatedStartDate="2026-10-12 09:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-3" workEffortTypeEnumId="WetTask" purposeEnumId="WepNewFeature" statusId="WeInReview"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="3" sequenceNum="1000"
+            resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="3" sequenceNum="1000"
             rootWorkEffortId="IRON" parentWorkEffortId="IRON-2" ownerPartyId="EX_JOHN_DOE" workEffortName="Expand and collapse rows"
             estimatedWorkTime="6" remainingWorkTime="1" actualWorkTime="5" estimatedPoints="3" timeUomId="TF_hr" estimatedStartDate="2026-10-19 09:00:00" estimatedCompletionDate="2026-11-02 17:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-4" workEffortTypeEnumId="WetTask" purposeEnumId="WepNewFeature" statusId="WeApproved"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="4" sequenceNum="2000"
+            resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="4" sequenceNum="2000"
             rootWorkEffortId="IRON" parentWorkEffortId="IRON-2" ownerPartyId="EX_JOHN_DOE" workEffortName="Drag to re-parent"
             estimatedWorkTime="8" remainingWorkTime="8" estimatedPoints="5" timeUomId="TF_hr" estimatedStartDate="2026-11-03 09:00:00" estimatedCompletionDate="2026-11-06 17:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-5" workEffortTypeEnumId="WetTask" purposeEnumId="WepFeatureEnhance" statusId="WeComplete"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerCompleted" visibilityEnumId="WevWorkGroup" priority="4" sequenceNum="2000"
+            resolutionEnumId="WerCompleted" visibilityEnumId="WevWorkGroup" priority="4" sequenceNum="2000"
             rootWorkEffortId="IRON" parentWorkEffortId="IRON-1" ownerPartyId="EX_JOHN_DOE" workEffortName="Board grouped by assignee"
             estimatedWorkTime="5" remainingWorkTime="0" actualWorkTime="4.5" estimatedPoints="3" timeUomId="TF_hr"
             actualCompletionDate="2026-10-16 15:00:00" estimatedStartDate="2026-10-12 09:00:00" estimatedCompletionDate="2026-10-16 17:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-6" workEffortTypeEnumId="WetTask" purposeEnumId="WepNewFeature" statusId="WeApproved"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="3" sequenceNum="2000"
+            resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="3" sequenceNum="2000"
             rootWorkEffortId="IRON" ownerPartyId="EX_JOHN_DOE" workEffortName="Time" timeUomId="TF_hr"
             description="Time against work items, a weekly grid with a timer."/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-7" workEffortTypeEnumId="WetTask" purposeEnumId="WepNewFeature" statusId="WeInProgress"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="3" sequenceNum="1000"
+            resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="3" sequenceNum="1000"
             rootWorkEffortId="IRON" parentWorkEffortId="IRON-6" ownerPartyId="EX_JOHN_DOE" workEffortName="Timer in the header"
             estimatedWorkTime="4" remainingWorkTime="2" actualWorkTime="2" estimatedPoints="2" timeUomId="TF_hr" estimatedCompletionDate="2026-11-06 17:00:00" estimatedStartDate="2026-10-21 09:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-8" workEffortTypeEnumId="WetTask" purposeEnumId="WepNewFeature" statusId="WeInPlanning"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="4" sequenceNum="2000"
+            resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="4" sequenceNum="2000"
             rootWorkEffortId="IRON" parentWorkEffortId="IRON-6" ownerPartyId="EX_JOHN_DOE" workEffortName="Weekly timesheet grid"
             estimatedWorkTime="12" remainingWorkTime="12" estimatedPoints="8" timeUomId="TF_hr" estimatedCompletionDate="2026-12-11 17:00:00" estimatedStartDate="2026-11-09 09:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-9" workEffortTypeEnumId="WetTask" purposeEnumId="WepFix" statusId="WeInTesting"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="2" sequenceNum="3000"
+            resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="2" sequenceNum="3000"
             rootWorkEffortId="IRON" ownerPartyId="ORG_ZIZI_BD" workEffortName="The date picker closes on phones"
             estimatedWorkTime="2" remainingWorkTime="0.5" actualWorkTime="1.5" estimatedPoints="1" timeUomId="TF_hr" estimatedCompletionDate="2026-10-23 17:00:00" estimatedStartDate="2026-10-21 09:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-10" workEffortTypeEnumId="WetTask" purposeEnumId="WepDocument" statusId="WeInPlanning"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="5" sequenceNum="4000"
+            resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="5" sequenceNum="4000"
             rootWorkEffortId="IRON" ownerPartyId="EX_JOHN_DOE" workEffortName="Write the getting started guide"
             estimatedWorkTime="3" remainingWorkTime="3" estimatedPoints="2" timeUomId="TF_hr"/>
     <!-- under Time: two items done in Sprint 1, two in the backlog -->
     <mantle.work.effort.WorkEffort workEffortId="IRON-11" workEffortTypeEnumId="WetTask" purposeEnumId="WepNewFeature" statusId="WeComplete"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerCompleted" visibilityEnumId="WevWorkGroup" priority="4" sequenceNum="3000"
+            resolutionEnumId="WerCompleted" visibilityEnumId="WevWorkGroup" priority="4" sequenceNum="3000"
             rootWorkEffortId="IRON" parentWorkEffortId="IRON-6" ownerPartyId="EX_JOHN_DOE" workEffortName="Time entry list on a work item"
             estimatedWorkTime="4" remainingWorkTime="0" actualWorkTime="3.5" estimatedPoints="2" timeUomId="TF_hr" actualCompletionDate="2026-10-09 16:00:00" estimatedStartDate="2026-10-05 09:00:00" estimatedCompletionDate="2026-10-09 17:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-12" workEffortTypeEnumId="WetTask" purposeEnumId="WepNewFeature" statusId="WeComplete"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerCompleted" visibilityEnumId="WevWorkGroup" priority="4" sequenceNum="4000"
+            resolutionEnumId="WerCompleted" visibilityEnumId="WevWorkGroup" priority="4" sequenceNum="4000"
             rootWorkEffortId="IRON" parentWorkEffortId="IRON-6" ownerPartyId="EX_JOHN_DOE" workEffortName="Hours on the work item detail"
             estimatedWorkTime="5" remainingWorkTime="0" actualWorkTime="6" estimatedPoints="3" timeUomId="TF_hr" actualCompletionDate="2026-10-14 15:00:00" estimatedStartDate="2026-10-07 09:00:00" estimatedCompletionDate="2026-10-14 17:00:00"/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-13" workEffortTypeEnumId="WetTask" purposeEnumId="WepNewFeature" statusId="WeInPlanning"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="5" sequenceNum="5000"
+            resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="5" sequenceNum="5000"
             rootWorkEffortId="IRON" parentWorkEffortId="IRON-6" ownerPartyId="EX_JOHN_DOE" workEffortName="Approve submitted time"
             estimatedWorkTime="10" remainingWorkTime="10" estimatedPoints="5" timeUomId="TF_hr"/>
     <mantle.work.effort.WorkEffort workEffortId="IRON-14" workEffortTypeEnumId="WetTask" purposeEnumId="WepFeatureEnhance" statusId="WeInPlanning"
-            statusFlowId="WorkEffortDevelopment" resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="5" sequenceNum="6000"
+            resolutionEnumId="WerUnresolved" visibilityEnumId="WevWorkGroup" priority="5" sequenceNum="6000"
             rootWorkEffortId="IRON" parentWorkEffortId="IRON-6" ownerPartyId="EX_JOHN_DOE" workEffortName="Import time from a CSV file"
             estimatedWorkTime="6" remainingWorkTime="6" estimatedPoints="3" timeUomId="TF_hr"/>
     <mantle.work.effort.WorkEffortParty workEffortPartyId="BOSS_WEP_30_005" workEffortId="IRON-3" partyId="ORG_ZIZI_JD" roleTypeId="Assignee" fromDate="2026-10-19 09:00:00" statusId="WeptAssigned"/>

@@ -238,29 +238,18 @@ const types = () =>
 const PLANS = {milestone: "WetMilestone", release: "WetRelease", component: "WetComponent"}
 // The roles on a project of those who do not work on it.
 const {OUTSIDE} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkComponents.js")
+// The statuses that a task is given in Projects alone.
+const PROJECTS_ONLY = ["WeApproved", "WeClosed"]
 // The status bar: the stages of the item's flow and the moves the user may make of it.
 function statusBar(item, app, canUpdate) {
-    if (app === "projects") {
-        const flow =
-            ec.service
-                .sync()
-                .name("mantle.work.TaskServices.get#TaskStatusFlow")
-                .parameters({workEffortId: item.workEffortId})
-                .call() || {}
-        return {
-            statusFlowId: flow.statusFlowId || "Default",
-            stages: Array.from(flow.flowStatusIds || []).filter(id => !["WeOnHold", "WeCancelled", "WeClosed"].includes(id)),
-            allowed: canUpdate ? Array.from(flow.transitionList || [], move => move.toStatusId) : []
-        }
-    }
-    const {statusFlowId} =
-        (!item.statusFlowId && item.rootWorkEffortId && one(WORK, {workEffortId: item.rootWorkEffortId})) || item
-    // the review and the testing of a task of a development project
-    const tested = ["WeInReview", "WeInTesting"].includes(item.statusId) ? ["WeInReview", "WeInTesting"] : []
+    const flow =
+        ec.service.sync().name("mantle.work.TaskServices.get#TaskStatusFlow").parameters({workEffortId: item.workEffortId}).call() || {}
+    // approving and closing are the Projects app's
+    const here = id => app === "projects" || id === item.statusId || !PROJECTS_ONLY.includes(id)
     return {
-        statusFlowId: statusFlowId || "Default",
-        stages: ["WeInPlanning", "WeInProgress", ...tested, "WeComplete"],
-        allowed: canUpdate ? ["WeInPlanning", "WeInProgress", ...tested, "WeOnHold", "WeComplete", "WeCancelled"] : []
+        statusFlowId: flow.statusFlowId || "Default",
+        stages: Array.from(flow.flowStatusIds || []).filter(id => here(id) && !["WeOnHold", "WeCancelled", "WeClosed"].includes(id)),
+        allowed: canUpdate ? Array.from(flow.transitionList || [], move => move.toStatusId).filter(here) : []
     }
 }
 
@@ -513,6 +502,7 @@ function complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeCo
     optionsOf,
     formOptions,
     statusBar,
+    PROJECTS_ONLY,
     shortDay,
     partyName,
     priorityText,

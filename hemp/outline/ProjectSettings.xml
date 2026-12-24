@@ -28,12 +28,15 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#clientSearch:get"/>
         </element>
         <element id="eovph" kind="form" label="Modules, Work items">
-            <interaction>the kinds of work item and their steps, estimates in hours or points, whether several
+            <interaction>the kinds of work item, the steps of all or of one kind, estimates in hours or points, whether several
                 sprints run at once, and whether new items are shared with the customer</interaction>
             <link type="designs" ref="story/SetUpApp#apvo3"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectModules"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#ProjectWorkItemSettings"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#TypeFlows"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveValues:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#saveTypeFlow:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Settings.xml#typeFlowValue:post"/>
         </element>
         <element id="ecmpn" kind="table" label="Components">
             <shows>each part of what the project makes, who leads it, its description and how many open items it has</shows>
