@@ -44,9 +44,9 @@ and actual hours of the find show above the rows.
 
 The views show the same find:
 
-- **List**, with columns to choose, CSV and XLSX export, and due and priority changed in place.
+- **List**, with columns to choose, CSV and XLSX export of every item of the find, and due and priority changed in place.
 - **Board**, by status along each item's flow, or grouped by assignee, priority, sprint, milestone or release; a drag
-  sets that field.
+  sets that field. It shows the first 500 items: narrow the find when there are more.
 - **Calendar**, by due date; a drag moves the due date.
 - **Tree**, the work breakdown with each branch's roll-ups; a parent the find leaves out is shown muted. A drag, or
   Tab and Shift+Tab on a row you clicked or reached with the arrow keys, moves an item under another or back up.
@@ -85,7 +85,8 @@ fields** shows the empty ones too, so that you can fill them in; the page stays 
   completed; **Stop repeating** keeps the items made.
 
 Under the facts are the description and what the item has: **Sub-items** (the tree with its roll-ups, where status, priority,
-assignee and due date change in place, and a drag moves an item), **Links** (blocks, is blocked by, relates to, duplicates and
+assignee and due date change in place, and a drag moves an item; ten show, the open ones first, then a hundred more at a
+time), **Links** (blocks, is blocked by, relates to, duplicates and
 others; a dependency has a lag in working days), **Requirements** and **Files**. What it has not yet is a row of buttons:
 **Sub-item**, **Link**, **Description**, **File**, **Branch**, **Requirement**. **Find** beside **Sub-item** puts an item that
 is there under this one. In a search you type a key or some words.

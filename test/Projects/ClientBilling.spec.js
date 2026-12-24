@@ -728,6 +728,9 @@ feature("the hours worked on a project are in no row, total, order or list of a 
                 ordered: items.rowList[0].workEffortId != itemsBy("actualWorkTime").rowList[0].workEffortId,
                 item: items.rowList.find(row => row.workEffortId == "ACME-1").actualText,
                 project: projects.rowList.find(row => row.workEffortId == "ACME"),
+                // the people on the items, whom a client is not told
+                assigned: service("ironstone.projects.WorkItemServices.find#WorkItems", {list: "all", assigneePartyId: "ORG_ZIZI_JD"}).rowCount,
+                unassigned: items.counts.open - items.counts.unassigned,
                 // more projects at risk than those with such a health
                 atRisk: projects.counts.atRisk > projects.rowList.filter(row => ["WehAtRisk", "WehOffTrack"].includes(row.healthEnumId)).length
             }
@@ -780,6 +783,7 @@ feature("the hours worked on a project are in no row, total, order or list of a 
         own.exports[0].includes("Sign-in page")
         own.exports[1].includes("Acme customer portal")
         own.told == []
+        [own.assigned, own.unassigned] == [0, 0]
     }
 })
 

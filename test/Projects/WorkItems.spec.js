@@ -7,7 +7,7 @@
 // bulk changes, each item on its own; QuickCreate's work item and the managers' QuickProject (F8, F10). The save of the whole
 // form and the sprints are WorkItemSaves' to test. Authorization stays on.
 // Run: ./moq test mr-boss --spec WorkItems
-const {render, post, sys, as, one, all, current, rows, idsOf, keep, dayOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
+const {render, post, sys, ask, pageOf, as, one, all, current, rows, idsOf, keep, dayOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const made = {}
 
 spec({
@@ -136,12 +136,70 @@ feature("the smart lists and the find narrow the work items, each row with its t
     },
 })
 
+feature("counts, sums and rows are of every item of the find the user sees, an item with two assignees once; an export has them all and the board 500", {
+    when() {
+        const FIND = "projects.WorkItemServices.find#WorkItems"
+        const projectId = "BCNT"
+        // straight to the tables: an item each through its service is slow
+        const sql = (text) => sys(() => ec.entity.runSqlStatement("transactional", text, 1))
+        const effort = "INSERT INTO work_effort (work_effort_id, root_work_effort_id, work_effort_name, work_effort_type_enum_id, status_id, visibility_enum_id, last_updated_stamp"
+        sql(`${effort}, organization_party_id) VALUES ('${projectId}', '${projectId}', 'BOSS_TEST counts', 'WetProject', 'WeInProgress', 'WevWorkGroup', now(), 'ORG_ZIZI_SERVICES')`)
+        sql(`${effort}, parent_work_effort_id, priority, estimated_work_time, remaining_work_time, actual_work_time, estimated_completion_date) SELECT '${projectId}-' || i, '${projectId}',
+            'BOSS_TEST counted ' || i, 'WetTask', CASE WHEN i <= 10 THEN 'WeComplete' ELSE 'WeInProgress' END, CASE WHEN i = 20 THEN 'WevRestricted' ELSE 'WevWorkGroup' END, now(),
+            CASE WHEN i > 400 THEN '${projectId}-1' END, 5, 1.5, 0.5, 1, CASE WHEN i IN (15, 16) THEN now() - interval '3 days' END FROM generate_series(1, 510) i`)
+        // the last two have none: one declined, the other is off it
+        sql(`INSERT INTO work_effort_party (work_effort_party_id, work_effort_id, party_id, role_type_id, from_date, status_id, thru_date) SELECT '${projectId}' || n, '${projectId}' || item, party,
+            role, now() - interval '1 day', status, thru FROM (VALUES (1, '', 'EX_JOHN_DOE', 'ProjectManager', 'WeptAssigned', NULL), (2, '', 'ORG_ZIZI_JD', 'Programmer', 'WeptAssigned', NULL),
+            (3, '-11', 'EX_JOHN_DOE', 'Assignee', 'WeptAssigned', NULL), (4, '-11', 'ORG_ZIZI_JD', 'Assignee', 'WeptAssigned', NULL), (5, '-12', 'ORG_ZIZI_JD', 'Assignee', NULL, NULL),
+            (6, '-13', 'ORG_ZIZI_JD', 'Assignee', 'WeptDeclined', NULL), (7, '-14', 'ORG_ZIZI_JD', 'Assignee', 'WeptAssigned', now() - interval '1 hour')) people (n, item, party, role, status, thru)`)
+        const told = (parameters) => {
+            const out = ask(FIND, {rootWorkEffortId: projectId, ...parameters})
+            return {rows: out.rowCount, given: out.rowList.length, ...out.totals, ...out.counts, first: out.rowList.map((row) => row.workEffortId)}
+        }
+        try {
+            const csv = render("apps/Projects/WorkItems", {rootWorkEffortId: projectId, list: "all", orderByField: "-workEffortName", renderMode: "csv", pageNoLimit: "true"}, "csv").output
+            return {
+                manager: told({}), all: told({list: "all"}), mine: told({list: "mine"}),
+                parts: pageOf(projectId + "-1", "Projects", {shownSubItems: 100}).subItems,
+                board: told({list: "all", pageNoLimit: true, maxRows: 500, fields: "workEffortName"}),
+                lines: csv.split("\n").filter((line) => line.startsWith(projectId)).map((line) => line.split(",")[0]),
+                ...as("joe.developer", () => ({joe: told({}), joesOwn: told({list: "mine"}), joeAssigned: told({assigneePartyId: "ORG_ZIZI_JD,EX_JOHN_DOE"})})),
+                stranger: as("bob.developer", () => told({list: "all"})),
+            }
+        } finally {
+            sql(`DELETE FROM work_effort_party WHERE work_effort_id LIKE '${projectId}%'`)
+            sql(`DELETE FROM work_effort WHERE root_work_effort_id = '${projectId}'`)
+        }
+    },
+    then({manager, all, mine, parts, board, lines, joe, joesOwn, joeAssigned, stranger}) {
+        // 500 open and 10 done; Joe does not see the restricted one
+        manager.rows == 500
+        manager.given == 25
+        [manager.all, manager.open, manager.done, manager.mine, manager.unassigned, manager.overdue] == [510, 500, 10, 1, 498, 2]
+        [manager.estimatedText, manager.remainingText, manager.actualText] == ["750", "250", "500"]
+        [all.rows, all.estimatedText] == [510, "765"]
+        mine.first == ["BCNT-11"]
+        [joe.all, joe.open, joe.mine, joe.unassigned, joe.estimatedText] == [509, 499, 2, 497, "748.5"]
+        joesOwn.first == ["BCNT-11", "BCNT-12"]
+        [joeAssigned.rows, joeAssigned.estimatedText] == [2, "3"]
+        [stranger.rows, stranger.all, stranger.given] == [0, 0, 0]
+        [board.rows, board.given] == [510, 500]
+        [parts.total, parts.list.length, parts.next, parts.moreText] == [110, 100, 200, "Show all 110"]
+        [lines.length, new Set(lines).size, lines[0], lines[509]] == [510, 510, "BCNT-99", "BCNT-1"]
+    },
+})
+
 feature("Employees see their member and organization-visible projects; the Work group project HIRE stays private", {
     when() {
         return { joe: as("joe.developer", () => idsOf(rows({ list: "all" }))), bob: as("bob.developer", () => idsOf(rows({ list: "all" }))),
-            joeOptions: as("joe.developer", () => sys(() => call("ironstone.projects.WorkItemServices.get#ProjectOptions", {}).projectList.map((option) => option.key))) }
+            // the drop-downs of the find, and the names of what a link's find holds
+            ...as("joe.developer", () => {
+                const options = (kind, more) => ask("projects.WorkItemServices.search#WorkItemFindOptions", {kind, ...more}).optionList
+                return {joeOptions: options("project").map((option) => option.value), joeWords: options("project", {term: "ironstone"}), joePlans: options("milestone", {rootWorkEffortId: "HIRE"}),
+                    joeChosen: ["IRON", "HIRE"].map((rootWorkEffortId) => ask("projects.WorkItemServices.find#WorkItems", {rootWorkEffortId, releaseId: "IRON-REL-1", list: "all"}).chosen)}
+            }) }
     },
-    then({ joe, bob, joeOptions }) {
+    then({ joe, bob, joeOptions, joeWords, joePlans, joeChosen }) {
         joe.includes("IRON-3")
         joe.includes("ACME-3")
         !joe.includes("HIRE-1")
@@ -150,6 +208,10 @@ feature("Employees see their member and organization-visible projects; the Work 
         !bob.includes("HIRE-1")
         joeOptions.includes("IRON")
         !joeOptions.includes("HIRE")
+        joeWords.map((option) => option.value).sort() == ["IRON", "SUPP"]
+        joePlans == []
+        joeChosen[0].rootWorkEffortId == [{key: "IRON", text: "IronStone Projects"}]
+        joeChosen[1].rootWorkEffortId == [{key: "HIRE", text: "HIRE"}]
     },
 })
 

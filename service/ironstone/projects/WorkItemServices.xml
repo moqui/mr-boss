@@ -62,7 +62,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="orderByField"/>
             <parameter name="pageIndex" type="Integer" default="0"/>
             <parameter name="pageSize" type="Integer" default="25"/>
-            <parameter name="pageNoLimit" type="Boolean" default="false"/>
+            <parameter name="pageNoLimit" type="Boolean" default="false"><description>Every row up to maxRows, in one page</description></parameter>
+            <parameter name="maxRows" type="Integer" default="2000"/>
+            <parameter name="fields"><description>The fields of the rows, as decorate#WorkItemRows takes them</description></parameter>
             <parameter name="withCounts" type="Boolean" default="true"/>
         </in-parameters>
         <out-parameters>
@@ -79,172 +81,52 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="totals" type="Map"><description>The estimate, remaining and actual hours of every row of the find
                 (estimatedText, remainingText, actualText), not only the page's; for a client contact the actual ones of the projects
                 that share their hours with it, empty when none does</description></parameter>
+            <parameter name="chosen" type="Map"><description>By parameter the projects, milestones, releases, sprints and labels the find
+                names, as options (key, text): only those the user sees</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
-            const lists = ['open', 'mine', 'reported', 'watching', 'unassigned', 'week', 'overdue', 'recent', 'done', 'all']
-            if (!lists.includes(list)) list = 'open'
-            rowList = []; rowCount = 0; pageMaxIndex = 0; pageRangeLow = 0; pageRangeHigh = 0; counts = {}; keyMatch = null; totals = {}
-            for (const key of lists) counts[key] = 0
-            const cf = ec.entity.conditionFactory
+            const finds = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js')
+            if (!finds.LISTS.includes(list)) list = 'open'
+            rowList = []; rowCount = 0; pageMaxIndex = 0; pageRangeLow = 0; pageRangeHigh = 0; keyMatch = null; totals = {}; chosen = {}
+            counts = Object.fromEntries(finds.LISTS.map((name) => [name, 0]))
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-            const all = !!vis.allProjects
-            const visibleIds = Array.from(vis.visibleProjectIds || [])
-            if (!all && !visibleIds.length) return
-            const me = vis.userPartyId || null
-            const split = (value) => value == null || value === '' ? [] : (Array.isArray(value) ? value : String(value).split(',')).map((id) => String(id).trim()).filter((id) => id)
-            const toMillis = (value) => {
-                if (value == null || value === '') return null
-                if (typeof value === 'number') return value
-                const text = String(value)
-                if (/^-?\d+$/.test(text)) return Number(text)
-                const parsed = Date.parse(text)
-                return Number.isNaN(parsed) ? null : parsed
-            }
-            const pattern = 'yyyy-MM-dd HH:mm:ss.SSS'
-            const nowMillis = toMillis(ec.user.nowTimestamp)
-            const dayText = (millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd')
-            const dayStart = (text) => toMillis(ec.l10n.parseTimestamp(text + ' 00:00:00.000', pattern))
-            const todayStart = dayStart(dayText(nowMillis))
-            let weekEnd = todayStart
-            for (let i = 0; i < 7; i++) weekEnd = dayStart(dayText(weekEnd + 30 * 3600000))
-            const current = () => cf.makeConditionDate('fromDate', 'thruDate', null)
-            const idsOf = (rows, field) => Array.from(new Set(Array.from(rows).map((row) => row[field || 'workEffortId'])))
-            const partyIdsOf = (role, partyIds) => idsOf(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('partyId', 'in', partyIds)
-                    .condition('roleTypeId', role).condition(current()).condition(cf.makeCondition('statusId', 'not-in', ['WeptDeclined', 'WeptUnassigned'], true))
-                    .selectField('workEffortId').list())
-
-            // the base: the visible items of projects that are not templates
-            const base = ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').seen(vis, rootWorkEffortId || null)
-            if (!base) return
-
-            // the smart lists' conditions
-            const openCond = cf.makeCondition('statusId', 'not-in', ['WeComplete', 'WeClosed', 'WeCancelled'])
-            const doneCond = cf.makeCondition('statusId', 'in', ['WeComplete', 'WeClosed'])
-            const none = cf.makeCondition('workEffortId', 'equals', '_NONE_')
-            const inIds = (ids) => ids.length ? cf.makeCondition('workEffortId', 'in', ids) : none
-            const mine = me ? partyIdsOf('Assignee', [me]) : []
-            const reported = me ? Array.from(new Set(partyIdsOf('Reporter', [me]).concat(idsOf(ec.entity.find('mantle.work.effort.WorkEffort')
-                    .condition('ownerPartyId', me).condition('workEffortTypeEnumId', 'WetTask').selectField('workEffortId').list())))) : []
-            const watching = me ? Array.from(new Set(partyIdsOf('Watcher', [me]).concat(idsOf(ec.entity.find('mantle.record.RecordFollower')
-                    .condition('recordEntityName', 'mantle.work.effort.WorkEffort').condition('userId', ec.user.userId).selectField('recordId').list(), 'recordId')))) : []
-            const listConds = {
-                open: [openCond], all: [], done: [doneCond],
-                mine: [openCond, inIds(mine)], reported: [openCond, inIds(reported)], watching: [openCond, inIds(watching)],
-                week: [openCond, cf.makeCondition('estimatedCompletionDate', 'greater-equals', new Date(todayStart)),
-                    cf.makeCondition('estimatedCompletionDate', 'less-than', new Date(weekEnd))],
-                overdue: [openCond, cf.makeCondition('estimatedCompletionDate', 'less-than', new Date(todayStart))],
-                recent: [cf.makeCondition('lastUpdatedStamp', 'greater-equals', new Date(nowMillis - 7 * 86400000))],
-            }
-            const unassignedCond = () => {
-                const assigned = idsOf(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('roleTypeId', 'Assignee').condition(current())
-                        .condition(cf.makeCondition('statusId', 'not-in', ['WeptDeclined', 'WeptUnassigned'], true))
-                        .condition('workEffortId', 'in', idsOf(ec.entity.find('mantle.work.effort.WorkEffort').condition(cf.makeCondition(base.concat([openCond]), 'and'))
-                            .selectField('workEffortId').list())).selectField('workEffortId').list())
-                return assigned.length ? cf.makeCondition('workEffortId', 'not-in', assigned) : null
-            }
-            const unassigned = unassignedCond()
-            listConds.unassigned = [openCond].concat(unassigned ? [unassigned] : [])
-            const countOf = (conds) => ec.entity.find('mantle.work.effort.WorkEffort').condition(cf.makeCondition(base.concat(conds), 'and')).count()
-            if (withCounts) for (const key of lists) counts[key] = countOf(listConds[key])
-
-            // the find
-            const find = []
-            const statusIds = split(statusId)
-            if (statusIds.length) find.push(cf.makeCondition('statusId', 'in', statusIds))
-            const conds = (statusIds.length ? listConds[list].filter((cond) => cond !== openCond && cond !== doneCond) : listConds[list]).concat(find)
-            const words = text ? String(text).trim() : ''
-            if (words) {
-                const key = words.toUpperCase()
-                const exact = /^[A-Z0-9]{1,8}-\d+$/.test(key) ? ec.entity.find('mantle.work.effort.WorkEffort').condition(cf.makeCondition(base, 'and'))
-                        .condition('workEffortId', key).one() : null
-                if (exact) { keyMatch = exact.workEffortId; conds.push(cf.makeCondition('workEffortId', 'equals', exact.workEffortId)) }
-                else conds.push(cf.makeCondition([cf.makeCondition('workEffortName', 'like', `%${words}%`, false, true),
-                    cf.makeCondition('workEffortId', 'like', `%${words}%`, false, true), cf.makeCondition('description', 'like', `%${words}%`, false, true)], 'or'))
-            }
-            const purposes = split(purposeEnumId)
-            if (purposes.length) conds.push(cf.makeCondition('purposeEnumId', 'in', purposes))
-            const bands = {high: [1, 3], normal: [4, 6], low: [7, 9]}
-            if (bands[priorityBand]) {
-                conds.push(cf.makeCondition('priority', 'greater-equals', bands[priorityBand][0]))
-                conds.push(cf.makeCondition('priority', 'less-equals', bands[priorityBand][1]))
-            }
-            const assignees = split(assigneePartyId)
-            if (assignees.length) conds.push(inIds(partyIdsOf('Assignee', assignees)))
-            if (reporterPartyId) conds.push(cf.makeCondition([cf.makeCondition('ownerPartyId', 'equals', reporterPartyId),
-                inIds(partyIdsOf('Reporter', [reporterPartyId]))], 'or'))
-            const memberOf = (planId, type) => idsOf(ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', planId)
-                    .condition('workEffortAssocTypeEnumId', type).condition(current()).selectField('toWorkEffortId').list(), 'toWorkEffortId')
-            if (milestoneId) conds.push(inIds(memberOf(milestoneId, 'WeatMilestone')))
-            if (releaseId) conds.push(inIds(memberOf(releaseId, 'WeatRelease')))
-            if (sprintId) {
-                let sprintIds = split(sprintId)
-                if (sprintIds.includes('current')) {
-                    let active = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortTypeEnumId', 'WetSprint').condition('statusId', 'WeInProgress')
-                    if (rootWorkEffortId) active = active.condition('rootWorkEffortId', rootWorkEffortId)
-                    else if (!all) active = active.condition('rootWorkEffortId', 'in', visibleIds)
-                    sprintIds = sprintIds.filter((id) => id !== 'current').concat(idsOf(active.selectField('workEffortId').list()))
-                }
-                conds.push(inIds(Array.from(new Set(sprintIds.flatMap((id) => memberOf(id, 'WeatSprint'))))))
-            }
-            if (labelId) conds.push(inIds(idsOf(ec.entity.find('mantle.work.effort.WorkEffortCategoryAppl').condition('workEffortCategoryId', 'in', split(labelId))
-                    .selectField('workEffortId').list())))
-            if (parentWorkEffortId) conds.push(cf.makeCondition('parentWorkEffortId', 'equals', parentWorkEffortId))
-            else if (topLevel === 'Y' || topLevel === 'true' || topLevel === true) conds.push(cf.makeCondition('parentWorkEffortId', 'is-null', null))
-            if (underWorkEffortId) {
-                const under = []
-                const queue = [underWorkEffortId]
-                for (let i = 0; i < queue.length && i < 20000; i++) for (const child of ec.entity.find('mantle.work.effort.WorkEffort')
-                        .condition('parentWorkEffortId', queue[i]).selectField('workEffortId').list()) {
-                    if (under.includes(child.workEffortId)) continue
-                    under.push(child.workEffortId); queue.push(child.workEffortId)
-                }
-                conds.push(inIds(under))
-            }
-            if (visibilityEnumId) conds.push(cf.makeCondition('visibilityEnumId', 'equals', visibilityEnumId))
-            if (recurring === 'Y') {
-                const series = idsOf(ec.entity.find('mantle.work.effort.WorkEffortRecurrence').selectField('workEffortId').list())
-                const instances = idsOf(ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').selectField('workEffortId').list())
-                conds.push(inIds(Array.from(new Set(series.concat(instances)))))
-            }
-            if (dueFrom != null) conds.push(cf.makeCondition('estimatedCompletionDate', 'greater-equals', dueFrom))
-            if (dueThru != null) conds.push(cf.makeCondition('estimatedCompletionDate', 'less-than', dueThru))
-
-            const condition = cf.makeCondition(base.concat(conds), 'and')
-            rowCount = ec.entity.find('mantle.work.effort.WorkEffort').condition(condition).count()
-            // the sums below the list: every row of the find (up to 5000), not the page; the hours worked only of the projects whose
-            // hours the user may see
+            if (!vis.allProjects && !vis.visibleProjectIds?.length) return
             const hoursShared = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').hoursShared(vis)
-            const sharesHours = (projectId) => !hoursShared || hoursShared.has(projectId)
-            const sums = {estimated: 0, remaining: 0, actual: 0}
-            if (!parentWorkEffortId) for (const row of ec.entity.find('mantle.work.effort.WorkEffort').condition(condition).selectField('estimatedWorkTime')
-                    .selectField('remainingWorkTime').selectField('actualWorkTime').selectField('rootWorkEffortId').limit(5000).list()) {
-                sums.estimated += Number(String(row.estimatedWorkTime ?? 0)); sums.remaining += Number(String(row.remainingWorkTime ?? 0))
-                if (sharesHours(row.rootWorkEffortId)) sums.actual += Number(String(row.actualWorkTime ?? 0))
-            }
-            const hoursText = (value) => ec.l10n.format(Math.round(value * 100) / 100, '#,##0.##')
-            totals = {estimatedText: hoursText(sums.estimated), remainingText: hoursText(sums.remaining),
-                actualText: !hoursShared || hoursShared.size ? hoursText(sums.actual) : ''}
-            const sortable = ['workEffortId', 'workEffortName', 'statusId', 'priority', 'estimatedCompletionDate', 'sequenceNum', 'lastUpdatedStamp',
-                'rootWorkEffortId', 'purposeEnumId', 'estimatedWorkTime', 'remainingWorkTime']
-            // an order by hours the user may not see would tell them
-            if (visibleIds.every(sharesHours)) sortable.push('actualWorkTime')
-            const orderField = orderByField ? String(orderByField).replace(/^[+^]/, '') : ''
-            let orderBy
-            if (orderField && sortable.includes(orderField.replace(/^-/, ''))) orderBy = [orderField, 'workEffortId']
-            else if (treeOrder || parentWorkEffortId) orderBy = ['sequenceNum', 'workEffortId']
-            else if (list === 'recent') orderBy = ['-lastUpdatedStamp', 'workEffortId']
-            else if (list === 'done') orderBy = ['-actualCompletionDate', 'workEffortId']
-            else orderBy = ['priority', 'estimatedCompletionDate', 'workEffortId']
-            const size = pageNoLimit ? Math.max(1, Math.min(rowCount, 2000)) : Math.max(1, Math.min(Number(pageSize) || 25, 200))
-            pageSize = size
-            pageMaxIndex = rowCount ? Math.floor((rowCount - 1) / size) : 0
-            pageIndex = pageNoLimit ? 0 : Math.min(Math.max(0, Number(pageIndex) || 0), pageMaxIndex)
-            let rows = ec.entity.find('mantle.work.effort.WorkEffort').condition(condition)
-            for (const field of orderBy) rows = rows.orderBy(field)
-            const page = Array.from(rows.offset(pageIndex * size).limit(size).list()).map((row) => row.getMap())
-            pageRangeLow = rowCount ? pageIndex * size + 1 : 0
-            pageRangeHigh = Math.min((pageIndex + 1) * size, rowCount)
-            rowList = ec.service.sync().name('ironstone.projects.WorkItemServices.decorate#WorkItemRows').parameters({taskList: page, visibleInfo: vis}).call()?.rowList || []
+            const pages = []
+            finds.freely(() => {
+                const search = finds.of({list, text, rootWorkEffortId, purposeEnumId, statusId, priorityBand, assigneePartyId, reporterPartyId, milestoneId, releaseId, sprintId,
+                    labelId, parentWorkEffortId, underWorkEffortId, topLevel, visibilityEnumId, recurring, dueFrom, dueThru}, vis)
+                if (!search) return
+                keyMatch = search.keyMatch
+                if (withCounts) chosen = search.chosen()
+                if (withCounts) counts = finds.counts(search)
+                if (parentWorkEffortId) rowCount = finds.count(search.conditions)
+                else {
+                    const sums = finds.totals(search.conditions, hoursShared)
+                    const hoursText = (value) => value == null ? '' : ec.l10n.format(Math.round(value * 100) / 100, '#,##0.##')
+                    rowCount = sums.count
+                    totals = {estimatedText: hoursText(sums.estimated), remainingText: hoursText(sums.remaining), actualText: hoursText(sums.actual)}
+                }
+                const sortable = ['workEffortId', 'workEffortName', 'statusId', 'priority', 'estimatedCompletionDate', 'sequenceNum', 'lastUpdatedStamp',
+                    'rootWorkEffortId', 'purposeEnumId', 'estimatedWorkTime', 'remainingWorkTime']
+                // an order by hours the user may not see would tell them
+                if (!hoursShared || Array.from(vis.visibleProjectIds).every((id) => hoursShared.has(id))) sortable.push('actualWorkTime')
+                const orderField = orderByField ? String(orderByField).replace(/^[+^]/, '') : ''
+                let orderBy
+                if (orderField && sortable.includes(orderField.replace(/^-/, ''))) orderBy = [orderField, 'workEffortId']
+                else if (treeOrder || parentWorkEffortId) orderBy = ['sequenceNum', 'workEffortId']
+                else if (list === 'recent') orderBy = ['-lastUpdatedStamp', 'workEffortId']
+                else if (list === 'done') orderBy = ['-actualCompletionDate', 'workEffortId']
+                else orderBy = ['priority', 'estimatedCompletionDate', 'workEffortId']
+                pageSize = pageNoLimit ? Math.max(1, Math.min(rowCount, Number(maxRows) || 2000)) : Math.max(1, Math.min(Number(pageSize) || 25, 200))
+                pageMaxIndex = rowCount ? Math.floor((rowCount - 1) / pageSize) : 0
+                pageIndex = pageNoLimit ? 0 : Math.min(Math.max(0, Number(pageIndex) || 0), pageMaxIndex)
+                if (rowCount) finds.read(search.conditions, orderBy, pageIndex * pageSize, pageSize, (rows) => pages.push(rows))
+            })
+            pageRangeLow = rowCount ? pageIndex * pageSize + 1 : 0
+            pageRangeHigh = Math.min((pageIndex + 1) * pageSize, rowCount)
+            for (const rows of pages) for (const row of ec.service.sync().name('ironstone.projects.WorkItemServices.decorate#WorkItemRows')
+                    .parameters({taskList: rows, visibleInfo: vis, fields: fields}).call()?.rowList || []) rowList.push(row)
         ]]></script></actions>
     </service>
 
@@ -259,6 +141,8 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="taskList" type="List"/>
             <parameter name="visibleInfo" type="Map"/>
+            <parameter name="fields"><description>A comma list of the fields the rows are to have, the key always; each with its _display
+                where the text differs. Every field when empty. What no field needs is not read.</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="rowList" type="List"/></out-parameters>
         <actions><script><![CDATA[
@@ -266,8 +150,12 @@ along with this software (see the LICENSE.md file). If not, see
             const tasks = Array.from(taskList || [])
             if (!tasks.length) return
             const cf = ec.entity.conditionFactory
-            const L = (text) => ec.l10n.localize(text)
+            // a text of a value, asked for once: the rows of a list have few different ones
+            const once = (textOf) => { const texts = new Map(); return (value) => { if (!texts.has(value)) texts.set(value, textOf(value)); return texts.get(value) } }
+            const L = once((text) => ec.l10n.localize(text))
             const vis = visibleInfo || ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
+            const wanted = fields ? new Set(String(fields).split(',').map((name) => name.trim()).concat('workEffortId')) : null
+            const wants = (...names) => !wanted || names.some((name) => wanted.has(name))
             const me = vis.userPartyId || null
             const members = new Set(Array.from(vis.memberProjectIds || []))
             const managed = new Set(Array.from(vis.managedProjectIds || []))
@@ -283,51 +171,56 @@ along with this software (see the LICENSE.md file). If not, see
             }
             const fmt = (millis, format) => ec.l10n.format(new Date(Number(millis)), format)
             const nowMillis = toMillis(ec.user.nowTimestamp)
-            const dayText = (millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd')
+            const dayText = once((millis) => ec.l10n.format(String(millis), 'yyyy-MM-dd'))
             const todayStart = toMillis(ec.l10n.parseTimestamp(dayText(nowMillis) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))
             const tomorrowStart = toMillis(ec.l10n.parseTimestamp(dayText(todayStart + 30 * 3600000) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))
             const thisYear = fmt(nowMillis, 'yyyy')
-            const hours = (value) => value == null || value === '' ? '' : ec.l10n.format(value, '#,##0.##')
+            const number = once((text) => ec.l10n.format(Number(text), '#,##0.##'))
+            const hours = (value) => value == null || value === '' ? '' : number(String(value))
+            const dayName = once((millis) => fmt(millis, 'MMM d'))
+            const dueName = once((millis) => millis >= todayStart && millis < tomorrowStart ? L('Today')
+                    : fmt(millis, 'yyyy') === thisYear ? dayName(millis) : fmt(millis, 'MMM d, yyyy'))
             const icons = {WepTask: 'sym_o_task_alt', WepFix: 'sym_o_bug_report', WepNewFeature: 'sym_o_new_releases', WepFeatureEnhance: 'sym_o_trending_up',
                 WepFeatureTest: 'sym_o_science', WepDocument: 'sym_o_description', WepSupport: 'sym_o_support_agent', WepResearch: 'sym_o_travel_explore',
                 WepDeployment: 'sym_o_rocket_launch', WepDevelopment: 'sym_o_code', WepToDo: 'sym_o_check_box', WepCommunication: 'sym_o_forum',
                 WepPlaceholder: 'sym_o_crop_free'}
-            const enumLabel = (id) => id ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one()?.description || id) : ''
-            const statusLabel = (id) => id ? (ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one()?.description || id) : ''
-            const colors = ec.service.sync().name('org.moqui.ui.StatusServices.get#StatusColors').parameters({statusIdList: Array.from(new Set(tasks.map((task) => task.statusId).filter((id) => id)))}).call()?.colors || {}
+            const enumLabel = once((id) => id ? (ec.entity.find('moqui.basic.Enumeration').condition('enumId', id).useCache(true).one()?.description || id) : '')
+            const statusLabel = once((id) => id ? (ec.entity.find('moqui.basic.StatusItem').condition('statusId', id).useCache(true).one()?.description || id) : '')
+            const colors = !wants('statusColor') ? {} : ec.service.sync().name('org.moqui.ui.StatusServices.get#StatusColors').parameters({statusIdList: Array.from(new Set(tasks.map((task) => task.statusId).filter((id) => id)))}).call()?.colors || {}
             const partyName = (party) => party ? (party.organizationName || [party.firstName, party.lastName].filter((name) => name).join(' ') || party.pseudoId || party.partyId) : null
 
-            // the projects and parents by name
-            const names = {}
-            const otherIds = Array.from(new Set(tasks.map((task) => task.rootWorkEffortId).concat(tasks.map((task) => task.parentWorkEffortId)).filter((id) => id)))
-            if (otherIds.length) for (const row of ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').without(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', otherIds), vis)
-                    .selectField('workEffortId').selectField('workEffortName').list()) names[row.workEffortId] = row.workEffortName || row.workEffortId
             // the assignees
             const assignees = {}
             const partyIds = new Set()
-            for (const wep of ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', 'in', ids).condition('roleTypeId', 'Assignee')
+            if (wants('assigneePartyId', 'assigneeText', 'assigneeCount', 'canUpdate')) for (const wep of ec.entity.find('mantle.work.effort.WorkEffortParty')
+                    .condition('workEffortId', 'in', ids).condition('roleTypeId', 'Assignee')
                     .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).condition(cf.makeCondition('statusId', 'not-in', ['WeptDeclined', 'WeptUnassigned'], true))
-                    .orderBy('fromDate').list()) {
+                    .orderBy('partyId').list()) {
                 const list = assignees[wep.workEffortId] || (assignees[wep.workEffortId] = [])
                 if (!list.includes(wep.partyId)) list.push(wep.partyId)
                 partyIds.add(wep.partyId)
             }
             const partyNames = {}
-            if (partyIds.size) for (const party of ec.entity.find('mantle.party.PartyDetail').condition('partyId', 'in', Array.from(partyIds)).list())
+            if (partyIds.size && wants('assigneePartyId', 'assigneeText')) for (const party of ec.entity.find('mantle.party.PartyDetail').condition('partyId', 'in', Array.from(partyIds)).list())
                 partyNames[party.partyId] = party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId ? party.partyId : partyName(party)
             // the milestone and release (current memberships), the labels
             const plans = {}
-            for (const assoc of ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', 'in', ids)
-                    .condition('workEffortAssocTypeEnumId', 'in', ['WeatMilestone', 'WeatRelease', 'WeatSprint', 'WeatComponent'])
+            const planTypes = ['Milestone', 'Release', 'Sprint', 'Component'].filter((kind) => wants(kind.toLowerCase() + 'Id', kind.toLowerCase() + 'Name'))
+            if (planTypes.length) for (const assoc of ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', 'in', ids)
+                    .condition('workEffortAssocTypeEnumId', 'in', planTypes.map((kind) => 'Weat' + kind))
                     .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).list()) {
                 const entry = plans[assoc.toWorkEffortId] || (plans[assoc.toWorkEffortId] = {})
                 entry[assoc.workEffortAssocTypeEnumId] = assoc.workEffortId
             }
-            const planIds = Array.from(new Set(Object.values(plans).flatMap((entry) => Object.values(entry))))
-            if (planIds.length) for (const row of ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', planIds)
+            // the projects, parents and plan items by name
+            const names = {}
+            const otherIds = Array.from(new Set(tasks.flatMap((task) => [wants('rootWorkEffortId', 'projectName') ? task.rootWorkEffortId : null,
+                wants('parentWorkEffortId', 'parentName') ? task.parentWorkEffortId : null]).concat(Object.values(plans).flatMap((entry) => Object.values(entry))).filter((id) => id)))
+            if (otherIds.length) for (const row of ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js')
+                    .without(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', otherIds), vis)
                     .selectField('workEffortId').selectField('workEffortName').list()) names[row.workEffortId] = row.workEffortName || row.workEffortId
             const labels = {}
-            const appls = Array.from(ec.entity.find('mantle.work.effort.WorkEffortCategoryAppl').condition('workEffortId', 'in', ids).list())
+            const appls = !wants('labelText', 'labelList') ? [] : Array.from(ec.entity.find('mantle.work.effort.WorkEffortCategoryAppl').condition('workEffortId', 'in', ids).list())
             const labelRows = {}
             const labelIds = Array.from(new Set(appls.map((appl) => appl.workEffortCategoryId)))
             if (labelIds.length) for (const row of ec.entity.find('mantle.work.effort.WorkEffortCategory').condition('workEffortCategoryId', 'in', labelIds)
@@ -339,14 +232,16 @@ along with this software (see the LICENSE.md file). If not, see
                     colorName: label.colorName || 'grey'})
             }
             // repeating: a series or an instance of one
-            const recurring = new Set(Array.from(ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', 'in', ids).list()).map((row) => row.workEffortId))
-            for (const link of ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance')
+            const recurring = new Set()
+            if (wants('isRecurring')) for (const link of ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', 'in', ids).list()) recurring.add(link.workEffortId)
+            if (wants('isRecurring')) for (const link of ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance')
                     .condition('workEffortId', 'in', ids).list()) recurring.add(link.workEffortId)
             // the roll-ups of the subtrees
             const rollups = {}
             const summed = tasks.every((task) => task.childCount != null)
             if (summed) for (const task of tasks) rollups[task.workEffortId] = task
-            else try {
+            else if (wants('childCount', 'percentDone', 'doneOfTotal', 'totalEstimatedText', 'totalRemainingText', 'totalActualText',
+                    'totalEstimatedWorkTime', 'totalRemainingWorkTime', 'totalActualWorkTime')) try {
                 for (const row of ec.service.sync().name('mantle.work.ProjectServices.get#WorkItemTree').parameters({workEffortIds: ids}).call()?.workItemList || [])
                     rollups[row.workEffortId] = row
             } catch (err) {
@@ -358,10 +253,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const isDone = ['WeComplete', 'WeClosed'].includes(task.statusId)
                 const isOpen = !isDone && task.statusId !== 'WeCancelled'
                 const due = toMillis(task.estimatedCompletionDate)
-                let dueText = ''
-                if (due != null) {
-                    dueText = due >= todayStart && due < tomorrowStart ? L('Today') : fmt(due, fmt(due, 'yyyy') === thisYear ? 'MMM d' : 'MMM d, yyyy')
-                }
+                const dueText = due == null || !wants('dueText', 'estimatedCompletionDate') ? '' : dueName(due)
                 const plan = plans[id] || {}
                 const others = (assignees[id] || []).map((partyId) => partyNames[partyId] || partyId)
                 const rollup = rollups[id] || {}
@@ -393,13 +285,14 @@ along with this software (see the LICENSE.md file). If not, see
                     totalEstimatedText: hours(rollup.totalEstimatedWorkTime), totalRemainingText: hours(rollup.totalRemainingWorkTime),
                     totalActualText: hours(rollup.totalActualWorkTime), percentDone: rollup.percentDone ?? null,
                     doneOfTotal: rollup.itemCount ? rollup.doneCount + '/' + rollup.itemCount : '',
-                    updatedText: task.lastUpdatedStamp ? fmt(toMillis(task.lastUpdatedStamp), 'MMM d') : ''})
-                // the text a view shows for a field (m-list-views reads field_display): a tree row fetched later has no cells
+                    updatedText: task.lastUpdatedStamp && wants('updatedText') ? dayName(toMillis(task.lastUpdatedStamp)) : ''})
+                // the text a view shows for a field where it is not the value (m-list-views reads field_display): a row fetched later has no cells
                 const row = rowList[rowList.length - 1]
-                Object.assign(row, {purposeEnumId_display: row.purposeLabel, statusId_display: row.statusLabel, assigneePartyId_display: row.assigneeText,
-                    rootWorkEffortId_display: row.projectName, parentWorkEffortId_display: row.parentWorkEffortId ? row.parentWorkEffortId + ' ' + row.parentName : '',
-                    milestoneId_display: row.milestoneName, releaseId_display: row.releaseName, sprintId_display: row.sprintName, estimatedCompletionDate_display: row.dueText,
-                    estimatedWorkTime_display: row.estimatedText, remainingWorkTime_display: row.remainingText, actualWorkTime_display: row.actualText})
+                const texts = {purposeEnumId: row.purposeLabel, statusId: row.statusLabel, assigneePartyId: row.assigneeText, rootWorkEffortId: row.projectName,
+                    parentWorkEffortId: row.parentWorkEffortId ? row.parentWorkEffortId + ' ' + row.parentName : '', milestoneId: row.milestoneName, releaseId: row.releaseName,
+                    sprintId: row.sprintName, estimatedCompletionDate: row.dueText, estimatedWorkTime: row.estimatedText, remainingWorkTime: row.remainingText,
+                    actualWorkTime: row.actualText}
+                for (const name of Object.keys(texts)) if (texts[name] && texts[name] !== String(row[name])) row[name + '_display'] = texts[name]
             }
             // a client contact (impl-projects.md P10b): the hours logged only on a project that shares its hours with it
             const hoursShared = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').hoursShared(vis)
@@ -407,6 +300,7 @@ along with this software (see the LICENSE.md file). If not, see
                 for (const row of rowList) if (!hoursShared.has(row.rootWorkEffortId)) Object.assign(row, {actualWorkTime: null, actualText: '',
                     actualWorkTime_display: '', totalActualWorkTime: null, totalActualText: '', hoursShared: false})
             }
+            if (wanted) for (const row of rowList) for (const name of Object.keys(row)) if (!wanted.has(name.replace(/_display$/, ''))) delete row[name]
         ]]></script></actions>
     </service>
 
@@ -470,6 +364,32 @@ along with this software (see the LICENSE.md file). If not, see
                     .concat(orgIds.length ? [cf.makeCondition('ownerPartyId', 'in', orgIds)] : []), 'or'))
             for (const row of find.orderBy('description').limit(300).list())
                 optionList.push({key: row.workEffortCategoryId, text: row.description || row.workEffortCategoryId, colorName: row.colorName || 'grey'})
+        ]]></script></actions>
+    </service>
+    <service verb="search" noun="WorkItemFindOptions" allow-remote="false">
+        <description>The options (value, label) of a drop-down of the list's find or of its bulk changes, narrowed by term: kind is project (those
+            the user sees), addProject (those the user may add work to), milestone, release, component, sprint (with the sprints in
+            progress first), bulkSprint, or label. Plan items are of rootWorkEffortId, or of every project the user sees.</description>
+        <in-parameters>
+            <parameter name="kind" required="true"/>
+            <parameter name="term"/>
+            <parameter name="rootWorkEffortId"/>
+        </in-parameters>
+        <out-parameters><parameter name="optionList" type="List"/></out-parameters>
+        <actions><script><![CDATA[
+            optionList = []
+            const ask = (noun, parameters) => ec.service.sync().name('ironstone.projects.WorkItemServices.get#' + noun).parameters(parameters).call() || {}
+            const plan = (type) => ask('PlanItemOptions', {rootWorkEffortId: rootWorkEffortId || null, workEffortTypeEnumId: type}).optionList
+            const lists = {
+                project: () => ask('ProjectOptions', {}).projectList, addProject: () => ask('ProjectOptions', {memberOnly: true}).projectList,
+                milestone: () => plan('WetMilestone'), release: () => plan('WetRelease'), component: () => plan('WetComponent'), bulkSprint: () => plan('WetSprint'),
+                sprint: () => [{key: 'current', text: ec.l10n.localize('Current sprint (in progress)')}].concat(Array.from(plan('WetSprint') || [])),
+                label: () => ask('LabelOptions', {}).optionList
+            }
+            if (!Object.hasOwn(lists, kind)) { ec.message.addError(ec.resource.expand('${kind} is not a kind of option', '', {kind})); return }
+            const words = String(term || '').trim().toLowerCase()
+            optionList = Array.from(lists[kind]() || []).filter((option) => !words || String(option.text).toLowerCase().includes(words))
+                    .map((option) => ({value: option.key, label: option.text}))
         ]]></script></actions>
     </service>
     <service verb="search" noun="WorkItemOptions">
@@ -738,7 +658,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId" required="true"/>
             <parameter name="appRoot" required="true"/>
             <parameter name="peek" type="Boolean" default="false"><description>For the Peek pane: fewer sections</description></parameter>
-            <parameter name="allSubItems" type="Boolean" default="false"><description>Every sub-item, not the first ten</description></parameter>
+            <parameter name="shownSubItems" type="Integer"><description>The most sub-items to list: ten without it</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="available" type="Boolean"/>
@@ -773,7 +693,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="issue" type="Map"/>
         </out-parameters>
         <actions><script>ec.context.putAll(ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemPage.js')
-                .page({workEffortId, appRoot, peek, allSubItems}))</script></actions>
+                .page({workEffortId, appRoot, peek, shownSubItems}))</script></actions>
     </service>
     <service verb="check" noun="WorkItemContext" allow-remote="false" read-only="true" transaction="ignore">
         <description>Whether the current user has a work item in the app of appRoot, and there the part named: a section or an action

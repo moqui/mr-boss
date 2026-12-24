@@ -62,6 +62,7 @@ const LABELS = {
 const labelOf = field => L(LABELS[field] || edit.FIELDS[field][0])
 // The most sub-items a page opens with, and the user's own time entries.
 const SUB_ITEMS = 10
+const SUB_ITEMS_MORE = 100
 const ENTRIES = 3
 
 const hours = value => (blank(value) || Number(String(value)) === 0 ? "" : ec.l10n.format(toDecimal(value), "#,##0.##") + " h")
@@ -484,7 +485,7 @@ function factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll, vis}
 }
 
 // What get#WorkItemPage answers.
-function page({workEffortId, appRoot, peek, allSubItems}) {
+function page({workEffortId, appRoot, peek, shownSubItems}) {
     const vis = visibleProjects()
     const context = contexts.open(workEffortId, appRoot, {peek, visibleProjectInfo: vis})
     const {available, access, app, client, shows, may} = context
@@ -496,8 +497,9 @@ function page({workEffortId, appRoot, peek, allSubItems}) {
     // the item, the sub-items shown and the linked items are decorated together
     const under = shows.subItems ? subItems(item, app, vis) : []
     const isOpen = row => !DONE.includes(row.statusId)
-    const all = allSubItems || under.length <= SUB_ITEMS
-    const shown = all ? under : [...under.filter(isOpen), ...under.filter(row => !isOpen(row))].slice(0, SUB_ITEMS)
+    const most = Math.max(SUB_ITEMS, Number(shownSubItems) || 0)
+    const shown = under.length <= most ? under : [...under.filter(isOpen), ...under.filter(row => !isOpen(row))].slice(0, most)
+    const nextSubItems = under.length > most ? Math.floor(most / SUB_ITEMS_MORE + 1) * SUB_ITEMS_MORE : null
     const {links, rows: linked} = shows.links && app === "projects" ? linksOf(workEffortId, vis) : {links: [], rows: []}
     const total = rollUp(item, under)
     const plain = linked.filter(row => row.workEffortTypeEnumId === "WetTask").map(row => ({...row, childCount: 0}))
@@ -556,7 +558,14 @@ function page({workEffortId, appRoot, peek, allSubItems}) {
         followKinds: onIt.followKinds,
         subItems: {
             total: under.length,
-            all,
+            // how many Show more shows, null when all of them are
+            next: nextSubItems,
+            moreText:
+                nextSubItems &&
+                ec.resource.expand(nextSubItems >= under.length ? "Show all ${total}" : "Show ${next} of ${total}", "", {
+                    total: under.length,
+                    next: nextSubItems
+                }),
             itemCount: total.itemCount,
             doneCount: total.doneCount,
             hoursText: [

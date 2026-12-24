@@ -59,7 +59,7 @@ feature("a work item renders with its path, key, the development flow's stages, 
         three.output.includes('<m-chatter id="TaskChatter" record-entity="mantle.work.effort.WorkEffort" record-id="IRON-3"')
         three.output.includes("_openDialog=LinkWorkRequirement")
         // a parent: how much of it is done, and the hours with its sub-items
-        two.subItems == { ...two.subItems, total: 2, all: true, itemCount: 2, doneCount: 0 }
+        two.subItems == { ...two.subItems, total: 2, next: null, itemCount: 2, doneCount: 0 }
         two.subItems.hoursText.startsWith("14 h estimated")
         two.subItems.list.map((row) => row.subItemId) == ["IRON-3", "IRON-4"]
         // a project on the Default flow: its work effort stages only (the Default flow holds every status type's moves)

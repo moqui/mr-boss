@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
         default-menu-title="Work item" default-menu-include="false">
 
     <parameter name="workEffortId" required="true"/>
-    <parameter name="allSubItems"/>
+    <parameter name="shownSubItems"/>
     <parameter name="requirements"/>
     <parameter name="peek"/>
     <parameter name="taskListFind"/>
@@ -78,7 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const again = itemId ? field === 'status' : ['assignees', 'status'].includes(field)
                 ec.web.sendJsonResponse(ec.message.hasError() ? {} : {valueText: saveOut.valueTexts?.[field] || '–',
                     messageInfos: [{type: 'success', message: saveOut.message}],
-                    screenUrl: again ? sri.buildUrl('.').addParameters({workEffortId, allSubItems, taskListFind}).getUrlWithParams() : null})
+                    screenUrl: again ? sri.buildUrl('.').addParameters({workEffortId, shownSubItems, taskListFind}).getUrlWithParams() : null})
             ]]></script>
         </actions>
         <default-response type="none"/>
@@ -404,7 +404,7 @@ along with this software (see the LICENSE.md file). If not, see
     <condition><expression>appRoot != 'Insights'</expression></condition>
     <actions>
         <service-call name="ironstone.projects.WorkItemServices.get#WorkItemPage" out-map="workItem" in-map="{workEffortId, appRoot,
-                peek:(peek == 'true'), allSubItems:(allSubItems == 'true')}"/>
+                peek:(peek == 'true'), shownSubItems}"/>
         <script><![CDATA[
             ;({item, shows, may, subItems, rules} = workItem)
             compact = peek === 'true'
@@ -521,7 +521,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="${compact ? 'col-12' : 'col-12 col-md-auto m-record-status m-status-with-actions'}">
                         <status-bar id="WorkItemStatusBar" status-id="${item.statusId}" status-flow-id="${workItem.statusBar.statusFlowId}" stages="${workItem.statusBar.stages}"
                                 allowed-status-ids="${workItem.statusBar.allowed}" transition="changeStatus" parameter-name="toStatusId"
-                                parameter-map="{workEffortId, allSubItems, taskListFind}" title="${item.name}"/>
+                                parameter-map="{workEffortId, shownSubItems, taskListFind}" title="${item.name}"/>
                         <section name="WorkItemActions" condition="may.edit || may.today || moreShown"><widgets>
                         <container style="row items-center m-row-gap m-record-foot m-record-actions">
                             <section name="WorkItemTimer" condition="may.timer"><widgets>
@@ -599,7 +599,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <label type="span" text="${fact.label}" style="m-field-text-label"/>
                                         <container style="m-field-text-value ${fact.warn ? 'text-warning text-weight-medium' : ''}">
                                             <section name="FactSelect" condition="fact.widget == 'select'"><widgets>
-                                                <editable id="Fact_${fact.field}" text="${fact.text}" transition="saveField" widget-type="select" parameter-map="{workEffortId, field:fact.field, allSubItems, taskListFind}">
+                                                <editable id="Fact_${fact.field}" text="${fact.text}" transition="saveField" widget-type="select" parameter-map="{workEffortId, field:fact.field, shownSubItems, taskListFind}">
                                                     <editable-load transition="fieldValue" parameter-map="{workEffortId, field:fact.field}"/></editable>
                                             </widgets></section>
                                             <section name="FactDate" condition="fact.widget == 'date'"><widgets>
@@ -656,7 +656,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body></container-box>
                 </widgets></section>
 
-                <!-- ===== the sub-items: ten, the open ones first, or all of them; in Projects a tree with roll-ups, to be moved by drag ===== -->
+                <!-- ===== the sub-items: ten, the open ones first, then a hundred more at a time; in Projects a tree with roll-ups, to be moved by drag ===== -->
                 <section name="WorkItemSubItems" condition="shows.subItems &amp;&amp; subItems.total"><widgets>
                     <container-box id="WorkItemSubItemsBox"><box-header title="Sub-items · ${subItems.doneCount} of ${subItems.itemCount} done${subItems.hoursText ? ' · ' + subItems.hoursText : ''}"/>
                         <box-toolbar>
@@ -671,7 +671,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="workEffortName"><default-field title="Item">
                                     <link url="${url}" url-type="plain" text="${subItemId} ${workEffortName}" style="${isDone ? 'm-muted' : ''}"/></default-field></field>
                                 <field name="statusLabel"><conditional-field condition="canUpdate" title="Status">
-                                        <editable id="SubItemStatus_${subItemId}" text="${statusLabel}" transition="saveField" widget-type="select" parameter-map="{workEffortId, itemId:subItemId, field:'status', allSubItems, taskListFind}">
+                                        <editable id="SubItemStatus_${subItemId}" text="${statusLabel}" transition="saveField" widget-type="select" parameter-map="{workEffortId, itemId:subItemId, field:'status', shownSubItems, taskListFind}">
                                             <editable-load transition="fieldValue" parameter-map="{workEffortId, itemId:subItemId, field:'status'}"/></editable></conditional-field>
                                     <default-field title="Status"><status-chip text="${statusLabel ?? ''}" color="${statusColor}"/></default-field></field>
                                 <field name="priorityText"><conditional-field condition="canUpdate" title="Priority">
@@ -707,7 +707,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </widgets></section>
                             </container>
                             <container style="q-pa-sm">
-                                <link url="." text="Show all ${subItems.total}" link-type="anchor" condition="!subItems.all" parameter-map="{workEffortId, allSubItems:'true', taskListFind}"/>
+                                <link url="." text="${subItems.moreText}" link-type="anchor" condition="subItems.next" parameter-map="{workEffortId, shownSubItems:subItems.next, taskListFind}"/>
                             </container>
                         </box-body-nopad></container-box>
                 </widgets></section>
