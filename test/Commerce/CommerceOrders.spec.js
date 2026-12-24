@@ -86,6 +86,29 @@ spec({
     }
 })
 
+feature("each attention filter's count is of the rows it has, within the rest of the find; a payment filter has none", {
+    when() {
+        const find = values => as(users.operator, "find#StoreOrders", values)
+        const counted = more => {
+            const {counts} = find({withCounts: true, ...more})
+            return Object.entries(counts)
+                .map(([name, count]) => [
+                    name,
+                    count,
+                    find({attention: name === "all" ? "" : name, pageSize: 1000, ...more}).orders.length
+                ])
+                .filter(([, count, rows]) => count !== rows)
+                .concat(counts.all > 0 ? [] : ["nothing"])
+        }
+        const none = find({withCounts: true, payment: "unpaid"}).counts
+        return {wrong: JSON.stringify([...counted({}), ...counted({statusId: "OrderHold"})]), none: none || null}
+    },
+    then({wrong, none}) {
+        wrong == "[]"
+        none == null
+    }
+})
+
 feature("the demo store's held order by store scope: the operator reads its hold and cannot release it, others are refused", {
     when() {
         const link = user =>
@@ -97,13 +120,11 @@ feature("the demo store's held order by store scope: the operator reads its hold
             ).url || null
         return {
             held: as(users.operator, "find#StoreOrders", {attention: "paymentHold", pageSize: 100}).orders || [],
-            detail: as(users.operator, "get#StoreOrder", {orderId}),
             release: refused(users.operator, "mantle.order.OrderServices.release#OrderHold", {
                 orderHoldReasonId: holdId,
                 releaseComment: "Released from Commerce"
             }),
             reader: refused(users.read, O + "find#StoreOrders", {}),
-            other: refused(users.operator, O + "get#StoreOrder", {orderId: otherOrderId}),
             operatorLink: link(users.operator),
             serviceLink: link("customerservice.orderdesk"),
             otherLink: link(users.services),
@@ -119,12 +140,8 @@ feature("the demo store's held order by store scope: the operator reads its hold
     },
     then(r) {
         r.held.some(row => row.orderId == orderId && row.paymentHold)
-        r.detail.holds[0].payment == true
-        r.detail.items[0].cancelledText == "1"
-        r.detail.items[0].amountText == "$25.00"
         code(r.release) == "PERMISSION_DENIED"
         code(r.reader) == "PERMISSION_DENIED"
-        code(r.other) == "RECORD_UNAVAILABLE"
         r.operatorLink == "/qapps/Commerce/Orders/OrderDetail?orderId=" + orderId
         r.serviceLink.startsWith("/qapps/CustomerService/")
         r.otherLink == null
@@ -177,6 +194,7 @@ feature("the order record in Commerce: the operator reads their store's order an
         r.own.order.storeName != ""
         r.own.order.held == true
         r.own.parts[0].lines[0].totalText == "$25.00"
+        r.own.parts[0].lines[0].cancelledText == "1"
         r.own.holds[0].typeText == "Payment"
         r.own.holds[0].placedByName == ""
         r.own.parts[0].lines[0].priceHistory == []
@@ -241,7 +259,6 @@ feature("a store manager reads the orders of their own stores with amounts and c
                 link: link(orderId).url || "",
                 own: asUser(user, () => invoke(page, {orderId, appRoot: "Commerce"}), false),
                 other: asUser(user, () => invoke(page, {orderId: otherOrderId, appRoot: "Commerce"}), false),
-                otherStore: refused(user, O + "get#StoreOrder", {orderId: otherOrderId}),
                 named: refused(user, O + "find#StoreOrders", {productStoreId: ids.otherStoreId})
             }
         }
@@ -273,7 +290,6 @@ feature("a store manager reads the orders of their own stores with amounts and c
         manager.own.primary == "" && manager.own.second == ""
         Object.entries(manager.own.can).filter(([key, row]) => row.allowed && !["print", "changesLog"].includes(key)) == []
         manager.other.orderFound == false && manager.other.order == null
-        code(manager.otherStore) == "RECORD_UNAVAILABLE"
         manager.named != ""
         writes == []
         services.orderIds == [otherOrderId]

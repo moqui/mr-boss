@@ -61,5 +61,11 @@ const cardAt = gateway =>
         invoke("update#mantle.account.method.PaymentMethod", {paymentMethodId, paymentGatewayConfigId: gateway})
         return paymentMethodId
     })
+// Ends the addresses that a spec gave Wingtip, for its cleanup: a later spec's new order goes to the demo's own
+const endAddresses = () =>
+    system(() => {
+        for (const row of rows("mantle.party.contact.PartyContactMech", {partyId: ids.accounts.wingtip}))
+            if (/^\d+$/.test(row.contactMechId) && one("mantle.party.contact.PostalAddress", {contactMechId: row.contactMechId})) row.delete()
+    })
 
-;({S, P, product, one, rows, revisionOf, partOf, paymentsOf, repOrder, open, post, cardAt})
+;({S, P, product, one, rows, revisionOf, partOf, paymentsOf, repOrder, open, post, cardAt, endAddresses})

@@ -19,6 +19,14 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Sales/Orders/QuoteSend.xml"/>
     <link type="code" file="template/SalesOrderDetail.xml"/>
     <link type="code" file="template/SalesQuotes.xml"/>
+    <link type="code" file="service/ironstone/sales/QuotePages.js"/>
+    <section id="sq7hd" title="Head">
+        <element id="eq2fa" kind="label" label="Facts, stages, what stands out">
+            <shows>its total, how long it is valid, when it was sent and at which revision; Draft, Proposed, Accepted or how
+                it ended; that it expired, waits for approval, was declined and why, or a mail that failed</shows>
+            <link type="designs" ref="story/WorkOnRecord#akxu7"/>
+        </element>
+    </section>
     <section id="slycj" title="Write">
         <element id="e8gh1" kind="table" label="Items">
             <shows>each line with its price, where the price comes from, the calculated one beside another that was
@@ -81,7 +89,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="mr-mantle:story/QuotePrices#a353a"/>
             <link type="designs" ref="mr-mantle:story/PlaceOrder#amfx4"/>
         </element>
-        <element id="ea5yq" kind="table" label="History">
+        <element id="ea5yq" kind="table" label="Changes log">
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
         </element>
     </section>

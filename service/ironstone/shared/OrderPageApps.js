@@ -66,4 +66,9 @@ const apps = {
 }
 const appOf = appRoot => (Object.hasOwn(apps, String(appRoot || "")) ? apps[appRoot] : null)
 
-;({appOf})
+// What stands against a proposed change (preview#OrderChange conflicts) as an app says it: whose the order is, is told in another app
+// than its owner's, Sales.
+const conflictsOf = (appRoot, conflicts) =>
+    Array.from(conflicts || []).filter(row => appRoot !== "Sales" || row.code !== "FORBIDDEN")
+
+;({appOf, conflictsOf})

@@ -67,11 +67,8 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <widgets>
-        <section name="PurchasingOrderBills" condition="appRoot == 'Purchasing' &amp;&amp; po">
+        <section name="PurchasingOrderBills" condition="ob">
             <actions>
-                <service-call name="ironstone.purchasing.BillServices.get#OrderBills" out-map="orderBillsOut"
-                        in-map="{appRoot:appRoot, orderId:orderId}" transaction="force-new" ignore-error="true"/>
-                <set field="ob" from="orderBillsOut?.orderBills || null"/>
                 <set field="billKey" from="'po-bill-' + ec.user.randomString(20)"/>
                 <set field="draftValue" from="{orderId:orderId, basis:'received', operationKey:billKey}"/>
                 <set field="uploadValue" from="{orderId:orderId, organizationPartyId:ob?.organizationPartyId,
@@ -82,80 +79,12 @@ along with this software (see the LICENSE.md file). If not, see
                         ignore-error="true"/>
             </actions>
             <widgets>
-                <section name="PurchasingOrderBillsFound" condition="ob">
+                <section name="PurchasingOrderBillsFound" condition="ob.billRows.length">
                     <widgets>
                         <container-box>
                             <box-header title="Bills and match · ${ob.billRows.length}"/>
                             <box-toolbar>
-                                <container-dialog id="PurchaseOrderUploadBill" button-text="Upload supplier bill"
-                                        icon="sym_o_upload_file" width="560" title="Upload the supplier's bill for order ${orderId}"
-                                        condition="ob.actions.uploadBill">
-                                    <form-single name="PurchaseOrderUploadBillForm" transition="orderUploadBill" map="uploadValue">
-                                        <field name="orderId"><default-field><hidden/></default-field></field>
-                                        <field name="organizationPartyId"><default-field><hidden/></default-field></field>
-                                        <field name="supplierPartyId"><default-field><hidden/></default-field></field>
-                                        <field name="operationKey"><default-field><hidden/></default-field></field>
-                                        <field name="referenceNumber">
-                                            <default-field title="Supplier's bill number" required="true">
-                                                <text-line/>
-                                            </default-field>
-                                        </field>
-                                        <field name="invoiceDate">
-                                            <default-field title="Bill date">
-                                                <date-time type="date"/>
-                                            </default-field>
-                                        </field>
-                                        <field name="amount">
-                                            <default-field title="Amount">
-                                                <text-line size="12"/>
-                                            </default-field>
-                                        </field>
-                                        <field name="contentFile">
-                                            <default-field title="Bill file">
-                                                <file/>
-                                            </default-field>
-                                        </field>
-                                        <field name="readBill">
-                                            <conditional-field title="Read the bill" condition="billReader?.available">
-                                                <check>
-                                                    <option key="true" text="Fill the empty values from the file, read by the documents model, to check before approval"/>
-                                                </check>
-                                            </conditional-field>
-                                            <default-field title="Read the bill">
-                                                <display text="${billReader?.message || ''}"/>
-                                            </default-field>
-                                        </field>
-                                        <field name="submitButton">
-                                            <default-field title="Upload bill">
-                                                <submit/>
-                                            </default-field>
-                                        </field>
-                                    </form-single>
-                                </container-dialog>
-                                <container-dialog id="PurchaseOrderDraftBill" button-text="Create draft bill"
-                                        icon="sym_o_receipt" width="560" title="A draft bill of order ${orderId}"
-                                        condition="ob.actions.draftBill">
-                                    <form-single name="PurchaseOrderDraftBillForm" transition="orderDraftBill" map="draftValue">
-                                        <field name="orderId"><default-field><hidden/></default-field></field>
-                                        <field name="operationKey"><default-field><hidden/></default-field></field>
-                                        <field name="basis">
-                                            <default-field title="Bill">
-                                                <radio>
-                                                    <option key="received" text="Accepted receipts only"/>
-                                                    <option key="ordered" text="What was ordered and is not billed"/>
-                                                </radio>
-                                            </default-field>
-                                        </field>
-                                        <field name="submitButton">
-                                            <default-field title="Create draft bill">
-                                                <submit confirmation="Create the draft bill of order ${orderId}?"/>
-                                            </default-field>
-                                        </field>
-                                    </form-single>
-                                    <label type="p" style="text-caption m-muted"
-                                            text="The order's payments apply when the bill is approved. A bill takes the supplier's
-                                                payment terms; quantity held in inspection is not billed."/>
-                                </container-dialog>
+                                <section-include name="PurchasingOrderBillButtons" location="component://mr-boss/template/PurchasingOrderBillForms.xml"/>
                             </box-toolbar>
                             <box-body-nopad>
                                 <form-list name="PurchaseOrderBillList" list="ob.billRows" skip-form="true" paginate="false">
@@ -205,83 +134,67 @@ along with this software (see the LICENSE.md file). If not, see
                                         </column>
                                     </columns>
                                 </form-list>
-                                <label type="p" style="m-muted q-pa-sm q-mb-none" condition="!ob.billRows.length"
-                                        text="No bill is matched to this order yet."/>
                             </box-body-nopad>
                         </container-box>
-                        <section name="PurchasingOrderMoney" condition="ob.paymentsVisible">
-                            <widgets>
-                                <container-box>
-                                    <box-header title="Money · payments ${ob.paymentRows.length}"/>
-                                    <box-toolbar>
-                                        <container-dialog id="PurchaseOrderPrepayment" button-text="Request supplier prepayment"
-                                                icon="sym_o_payments" width="520" title="Ask to pay the supplier of order ${orderId} ahead of its bill"
-                                                condition="ob.actions.prepayment">
-                                            <form-single name="PurchaseOrderPrepaymentForm" transition="orderPrepayment"
-                                                    map="prepaymentValue">
-                                                <field name="orderId"><default-field><hidden/></default-field></field>
-                                                <field name="operationKey"><default-field><hidden/></default-field></field>
-                                                <field name="amount">
-                                                    <default-field title="Amount" tooltip="Empty asks for what the order leaves after its payments">
-                                                        <text-line size="12"/>
-                                                    </default-field>
-                                                </field>
-                                                <field name="comments">
-                                                    <default-field title="Why">
-                                                        <text-line size="40"/>
-                                                    </default-field>
-                                                </field>
-                                                <field name="submitButton">
-                                                    <default-field title="Request prepayment">
-                                                        <submit confirmation="Ask finance to pay the supplier of order ${orderId} ahead of its bill?"/>
-                                                    </default-field>
-                                                </field>
-                                            </form-single>
-                                        </container-dialog>
-                                    </box-toolbar>
-                                    <box-body-nopad>
-                                        <form-list name="PurchaseOrderPayments" list="ob.paymentRows" skip-form="true"
-                                                paginate="false">
-                                            <field name="paymentId">
-                                                <default-field title="Payment">
-                                                    <display/>
-                                                    <label text="${comments}" type="div" style="text-caption m-muted"
-                                                            condition="comments"/>
-                                                </default-field>
-                                            </field>
-                                            <field name="statusText">
-                                                <default-field title="Status">
-                                                    <display/>
-                                                </default-field>
-                                            </field>
-                                            <field name="dateText">
-                                                <default-field title="Date">
-                                                    <display/>
-                                                </default-field>
-                                            </field>
-                                            <field name="amountText" align="right">
-                                                <default-field title="Amount">
-                                                    <display/>
-                                                </default-field>
-                                            </field>
-                                            <columns type="mobile">
-                                                <column>
-                                                    <field-ref name="paymentId"/>
-                                                    <field-ref name="statusText"/>
-                                                </column>
-                                                <column>
-                                                    <field-ref name="amountText"/>
-                                                </column>
-                                            </columns>
-                                        </form-list>
-                                        <label type="p" style="m-muted q-pa-sm q-mb-none" condition="!ob.paymentRows.length"
-                                                text="No payment is linked to this order."/>
-                                    </box-body-nopad>
-                                </container-box>
-                            </widgets>
-                        </section>
                     </widgets>
                 </section>
+            </widgets>
+        </section>
+        <section name="PurchasingOrderMoney" condition="ob?.paymentsVisible &amp;&amp; ob.paymentRows.length">
+            <widgets>
+                <container-box>
+                    <box-header title="Payments · ${ob.paymentRows.length}"/>
+                    <box-toolbar>
+                        <section-include name="PurchasingOrderPrepay" location="component://mr-boss/template/PurchasingOrderBillForms.xml"/>
+                    </box-toolbar>
+                    <box-body-nopad>
+                        <container style="m-name-wraps"><form-list name="PurchaseOrderPayments" list="ob.paymentRows" skip-form="true"
+                                paginate="false">
+                            <field name="paymentId">
+                                <default-field title="Payment">
+                                    <display/>
+                                    <label text="${comments}" type="div" style="text-caption m-muted"
+                                            condition="comments"/>
+                                </default-field>
+                            </field>
+                            <field name="statusText">
+                                <default-field title="Status">
+                                    <display/>
+                                </default-field>
+                            </field>
+                            <field name="dateText">
+                                <default-field title="Date">
+                                    <display/>
+                                </default-field>
+                            </field>
+                            <field name="amountText" align="right">
+                                <default-field title="Amount">
+                                    <display/>
+                                </default-field>
+                            </field>
+                            <columns>
+                                <column>
+                                    <field-ref name="paymentId"/>
+                                    <field-ref name="statusText"/>
+                                </column>
+                                <column>
+                                    <field-ref name="amountText"/>
+                                </column>
+                            </columns>
+                        </form-list></container>
+                    </box-body-nopad>
+                </container-box>
+            </widgets>
+        </section>
+        <!-- what the boxes above offer, for their toolbars or, while the order has no bill or payment, for the row below them -->
+        <section name="PurchasingOrderFirstBill" condition="ob">
+            <widgets>
+                <section name="PurchasingOrderNoBill" condition="!ob.billRows.length"><widgets>
+                    <section-include name="PurchasingOrderBillButtons" location="component://mr-boss/template/PurchasingOrderBillForms.xml"/>
+                </widgets></section>
+                <section name="PurchasingOrderNoPayment" condition="ob.paymentsVisible &amp;&amp; !ob.paymentRows.length"><widgets>
+                    <section-include name="PurchasingOrderPrepay" location="component://mr-boss/template/PurchasingOrderBillForms.xml"/>
+                </widgets></section>
             </widgets>
         </section>
     </widgets>

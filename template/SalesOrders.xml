@@ -54,7 +54,12 @@ along with this software (see the LICENSE.md file). If not, see
                     keptFind = Object.fromEntries(Object.entries(JSON.parse(keep || '{}') || {}).filter(([, value]) => typeof value == 'string'))
                 } catch (error) { ec.logger.info('A find to return to is not a map: ' + error.message) }
             ]]></script>
-            <set field="orderKeys" from="Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean)"/>
+            <!-- the revision of each order the list showed (orderRevisionsText), so that one changed since is refused -->
+            <script><![CDATA[
+                const revisions = JSON.parse(orderRevisionsText || '{}')
+                orderKeys = (Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean))
+                        .map(key => revisions[key] ? key + '@' + revisions[key] : key)
+            ]]></script>
             <service-call name="mantle.order.SalesOrderServices.apply#SalesOrderBatch" out-map="batchOut"
                     in-map="{operation:batch, orderKeys:orderKeys, reason:(reason || null), operationKey:('batch-' + ec.user.randomString(24))}"/>
             <script><![CDATA[

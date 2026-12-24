@@ -15,7 +15,6 @@ const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/ot
 const orderText = (statusId, context) => statusLabels.statusLabel(statusId, "salesOrder", context)
 // what one order's reads share in every app: its facts, and the record of its page (OrderRecords.js)
 const orderFacts = ec.resource.script("component://mr-mantle/service/mantle/order/OrderFacts.js")
-const lineUnits = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js")
 const orderRecords = ec.resource.script("component://mr-mantle/service/mantle/order/OrderRecords.js")
 const orderFinds = ec.resource.script("component://mr-mantle/service/mantle/order/OrderFinds.js")
 const {recipientOptions, senderOptions} = orderRecords
@@ -287,95 +286,6 @@ const paymentText = (orderId, parts) =>
     )
 
 // ===== OrderDetail's Customer Service branch (crosscut §3.6) =====
-function orderDetail(p) {
-    const userScope = cs.required()
-    cs.recordOf(userScope, "order", p.orderId)
-    const orderId = String(p.orderId)
-    const order = one("mantle.order.OrderHeader", {orderId})
-    const parts = rows("mantle.order.OrderPart", {orderId})
-    const customerIds = Array.from(new Set(parts.map(part => part.customerPartyId).filter(Boolean)))
-    const currencyUomId = order.currencyUomId
-    const amounts = amountRead()
-    const shipments = shipmentsOf(orderId)
-    const sources = rows("mantle.shipment.ShipmentItemSource", {orderId})
-    const issued = rows("mantle.product.issuance.AssetIssuance", {orderId})
-    const itemRows = rows("mantle.order.OrderItem", {orderId})
-        .sort((a, b) => String(a.orderItemSeqId).localeCompare(String(b.orderItemSeqId)))
-        .map(item => {
-            const shippedQuantity = issued
-                .filter(row => row.orderItemSeqId === item.orderItemSeqId)
-                .reduce((total, row) => total.add(toDecimal(row.quantity ?? 0)), toDecimal(0))
-            const cancelled = toDecimal(item.quantityCancelled ?? 0)
-            return {
-                orderItemSeqId: item.orderItemSeqId,
-                productId: item.productId,
-                description: item.productId ? productName(item.productId) : item.itemDescription || "",
-                quantityText: quantityText(item.quantity),
-                cancelledText: cancelled.isZero() ? "" : quantityText(cancelled),
-                // issued in the product's stock unit, shown in the line's
-                shippedText: item.productId ? quantityText(lineUnits.of(item).line(shippedQuantity)) : "",
-                priceText: amounts ? money(item.unitAmount ?? 0, currencyUomId) : withheld(),
-                amountText: amounts ? money(orderFacts.lineTotal(item, currencyUomId), currencyUomId) : withheld(),
-                productUrl: item.productId
-                    ? "/qapps/CustomerService/Availability/Product360?productId=" + encodeURIComponent(item.productId)
-                    : null
-            }
-        })
-    const shipmentRows = shipments.map(shipment => shipmentRow(userScope, shipment, sources))
-    const invoiceRows = invoiceIdsOf(orderId)
-        .map(invoiceId => find("mantle.account.invoice.InvoiceAndOrganization", {invoiceId, direction: "receivable"})
-            .condition("organizationPartyId", "in", cs.vendorIds(userScope)).one())
-        .filter(Boolean)
-        .map(invoice => invoiceRow(userScope, invoice))
-    const confirmation = orderRecords.confirmationOf(orderId, textOf)
-    const holds = holdRows(userScope, orderId)
-    const recipients = recipientOptions(customerIds)
-    return {
-        order: {
-            orderId,
-            orderName: order.orderName || "",
-            customerPartyId: customerIds[0] || null,
-            customerName: customerIds.map(cs.partyName).join(", "),
-            customerUrl: customerIds[0] ? linkOf(userScope, "customer", customerIds[0]) : null,
-            organizationName: Array.from(new Set(parts.map(part => part.vendorPartyId)))
-                .map(cs.partyName)
-                .join(", "),
-            statusId: order.statusId,
-            statusText: orderText(order.statusId, {orderId: order.orderId}),
-            held: order.statusId === "OrderHold" || holds.length > 0,
-            entryText: textOf(order.entryDate),
-            placedText: textOf(order.placedDate),
-            placed: !!order.placedDate,
-            customerReference: parts
-                .map(part => part.otherPartyOrderId)
-                .filter(Boolean)
-                .join(", "),
-            totalText: amounts ? money(order.grandTotal ?? 0, currencyUomId) : withheld(),
-            currencyUomId,
-            fulfillmentText: fulfillmentText(order, shipments),
-            paymentText: paymentText(orderId, parts)
-        },
-        holds,
-        itemRows,
-        shipmentRows,
-        invoiceRows,
-        moneyRead: moneyRead(),
-        amountRead: amounts,
-        historyRows: statusHistory(orderId),
-        caseRows: casesOf(userScope, "mantle.order.OrderHeader", orderId),
-        confirmation,
-        recipientOptions: recipients,
-        senderOptions: senderOptions(),
-        canResend: !!userScope.capabilities.caseEdit && !!order.placedDate && recipients.length > 0,
-        canLinkCase: !!userScope.capabilities.caseEdit,
-        newCaseUrl: customerIds[0]
-            ? "/qapps/CustomerService/Cases/NewCase?customerPartyId=" +
-              encodeURIComponent(customerIds[0]) +
-              "&orderId=" +
-              encodeURIComponent(orderId)
-            : null
-    }
-}
 // An order's open holds; a credit hold's type and reason only for a credit reader (that it is a credit hold is a credit
 // fact), as find#Customers says "On hold".
 function holdRows(userScope, orderId) {
@@ -391,21 +301,6 @@ function holdRows(userScope, orderId) {
         })
 }
 // The order's status changes (the audit log), newest first.
-function statusHistory(orderId) {
-    return Array.from(
-        find("moqui.entity.EntityAuditLog")
-            .condition("changedEntityName", "mantle.order.OrderHeader")
-            .condition("changedFieldName", "statusId")
-            .condition("pkPrimaryValue", orderId)
-            .orderBy("-changedDate")
-            .limit(30)
-            .list()
-    ).map(row => ({
-        dateText: textOf(row.changedDate),
-        fromText: row.oldValueText ? orderText(row.oldValueText) : "",
-        toText: orderText(row.newValueText)
-    }))
-}
 // The cases the user sees that are linked to a record (RequestRecord).
 function casesOf(userScope, recordEntityName, recordId) {
     const out = []
@@ -460,25 +355,6 @@ const trackingOf = shipmentId =>
         .trackingOf([shipmentId])
         .get(shipmentId)
         .map(({arrivalDate, ...row}) => Object.assign(row, {arrivalText: dayText(arrivalDate)}))
-function shipmentRow(userScope, shipment, sources) {
-    const tracking = trackingOf(shipment.shipmentId)
-    return {
-        shipmentId: shipment.shipmentId,
-        statusText: cs.statusText(shipment.statusId),
-        quantityText: quantityText(
-            sources
-                .filter(row => row.shipmentId === shipment.shipmentId)
-                .reduce((total, row) => total.add(toDecimal(row.quantity ?? 0)), toDecimal(0))
-        ),
-        trackingText: tracking
-            .map(row => row.trackingText)
-            .filter(Boolean)
-            .join(", "),
-        trackingUrl: tracking.find(row => row.trackingUrl)?.trackingUrl || null,
-        arrivalText: dayText(shipment.estimatedArrivalDate),
-        url: linkOf(userScope, "shipment", shipment.shipmentId)
-    }
-}
 // ShipmentDetail's Customer Service branch (crosscut §3.8): items, tracking, packages, the orders and returns it carries
 // and the cases linked; no stock action.
 function shipmentDetail(p) {
@@ -622,7 +498,7 @@ function invoiceDetail(p) {
     }
 }
 
-const operations = {serviceOrders, orderDetail, orderRecord, orderPrint, shipmentDetail, invoiceDetail}
+const operations = {serviceOrders, orderRecord, orderPrint, shipmentDetail, invoiceDetail}
 ;({
     orderRow,
     shipmentsOf,

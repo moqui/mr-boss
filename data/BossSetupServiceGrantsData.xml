@@ -79,7 +79,6 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <artifactGroups artifactGroupId="BOSS_SVC_COMMERCE_ORDER_VIEW">
         <artifacts artifactName="mantle.order.StoreOperationsServices.find#StoreOrders" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
-        <artifacts artifactName="mantle.order.StoreOperationsServices.get#StoreOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.StoreOperationsServices.reorder#StoreOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.StoreOperationsServices.find#StoreCarts" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.StoreOperationsServices.get#StoreCart" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
@@ -650,6 +649,7 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle.order.SalesOrderServices.cancel#SalesOrderRemainder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.clone#SalesOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.add#SalesOrderLines" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.order.SalesOrderServices.move#SalesOrderLines" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.close#SalesOrderLine" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.update#SalesOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.update#SalesOrderPart" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>

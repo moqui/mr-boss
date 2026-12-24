@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Parts of the sales order page and its dialogs (Shared/OrderDetail; OrderPages.js, OrderDialogs.js). RecordFacts: the facts of the
-    header, of the order pages of the other apps too. OrderPartFacts and
+    header, and LinkedRecords, of the order pages of the other apps too. OrderPartFacts and
     OrderPartActions: of the page's facts and of a part of it (SalesOrderRecord.xml). OrderLineFacts: below the form of the Line dialog,
     all that became of a line, for reading: found.line and found.part. -->
 <!-- hemp: mr-boss:outline/OrderRecord -->
@@ -54,7 +54,22 @@ along with this software (see the LICENSE.md file). If not, see
                 </container>
             </widgets>
         </section>
-        <!-- a part of the page's Customer and delivery: its facts, and what may be done with it, which its menu keeps room for -->
+        <!-- the saved lists over a list of orders, in every app: listChips [{label, icon, on, onPhone, params}], the one shown filled; a phone
+            has those it says -->
+        <section name="OrderListChips">
+            <widgets>
+                <container style="row q-gutter-xs q-mb-sm m-task-chips">
+                    <section-iterate name="OrderListChip" list="listChips" entry="chip"><widgets>
+                        <section name="OrderListChipOn" condition="chip.on"><widgets>
+                            <link url="." link-type="anchor-button" btn-type="primary" text="${chip.label}" icon="${chip.icon}" parameter-map="chip.params"/>
+                        </widgets><fail-widgets>
+                            <link url="." link-type="anchor-button" text="${chip.label}" icon="${chip.icon}" style="${chip.onPhone ? '' : 'gt-xs'}" parameter-map="chip.params"/>
+                        </fail-widgets></section>
+                    </widgets></section-iterate>
+                </container>
+            </widgets>
+        </section>
+        <!-- a part's delivery and its customer: its facts, and what may be done with it, which its menu keeps room for -->
         <section name="OrderPartFacts">
             <widgets>
                 <section-iterate name="OrderPartFactRows" list="part.facts" entry="fact">
@@ -76,6 +91,47 @@ along with this software (see the LICENSE.md file). If not, see
                         condition="!part.index &amp;&amp; part.can.checkAddress.allowed" parameter-map="{orderId:orderId}"/>
             </widgets>
         </section>
+        <!-- the records an order comes from or led to, in the pages that list them: linkedKinds [{title, total, rows, all}], each row {text, url,
+            note, statusText} -->
+        <section name="LinkedRecords" condition="linkedKinds?.length">
+            <widgets>
+                <container-box>
+                    <box-header title="Linked records"/>
+                    <box-body-nopad>
+                        <section-iterate name="OrderLinkedKinds" list="linkedKinds" entry="kind">
+                            <widgets>
+                                <label type="div" text="${kind.title} · ${kind.total}" style="text-weight-medium q-px-sm q-pt-sm"/>
+                                <container style="m-name-wraps">
+                                    <form-list name="OrderLinkedRows" list="kind.rows" skip-form="true" skip-header="true" paginate="false">
+                                        <field name="text">
+                                            <default-field title="Record">
+                                                <link url="${url}" url-type="plain" text="${text}" link-type="anchor" condition="url"/>
+                                                <label text="${text}" type="span" condition="!url"/>
+                                                <label text="${note}" type="div" style="text-caption m-muted" condition="note"/>
+                                            </default-field>
+                                        </field>
+                                        <field name="statusText" align="right"><default-field title="State"><display/></default-field></field>
+                                    </form-list>
+                                </container>
+                                <container-dialog id="OrderLinkedAll" button-text="All ${kind.total}" icon="sym_o_list" button-style="m-btn-flat" width="700"
+                                        title="${kind.title} of order ${orderId}" condition="kind.total &gt; kind.rows.length">
+                                    <form-list name="OrderLinkedAllRows" list="kind.all" skip-form="true" paginate="false">
+                                        <field name="text">
+                                            <default-field title="Record">
+                                                <link url="${url}" url-type="plain" text="${text}" link-type="anchor" condition="url"/>
+                                                <label text="${text}" type="span" condition="!url"/>
+                                            </default-field>
+                                        </field>
+                                        <field name="note"><default-field title="About"><display/></default-field></field>
+                                        <field name="statusText"><default-field title="State"><display/></default-field></field>
+                                    </form-list>
+                                </container-dialog>
+                            </widgets>
+                        </section-iterate>
+                    </box-body-nopad>
+                </container-box>
+            </widgets>
+        </section>
         <section name="OrderPartActions">
             <widgets>
                 <dynamic-dialog id="OrderPartDelivery" button-text="Edit" icon="sym_o_edit" transition="Delivery" width="900"
@@ -86,6 +142,10 @@ along with this software (see the LICENSE.md file). If not, see
                 <button-menu text="" icon="more_vert" tooltip="Actions on this part" condition="part.menu.any">
                     <dynamic-dialog id="OrderPartTerms" button-text="Terms and reference" icon="sym_o_contract" transition="Edit" width="700"
                             title="Edit order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}" condition="part.menu.terms"/>
+                    <dynamic-dialog id="OrderPartSend" button-text="Send lines to another address" icon="sym_o_alt_route" transition="MoveLines" width="900"
+                            title="Send lines of order ${orderId} to another address" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId}" condition="part.menu.send"/>
+                    <dynamic-dialog id="OrderPartMove" button-text="Move lines to another part" icon="sym_o_move_down" transition="MoveLines" width="700"
+                            title="Move lines of order ${orderId}" parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, to:'part'}" condition="part.menu.move"/>
                     <link url="salesShipPart" link-type="hidden-form" text="Create shipment" icon="sym_o_local_shipping" condition="part.menu.ship"
                             parameter-map="{orderId:orderId, orderPartSeqId:part.orderPartSeqId, operationKey:'ship-' + tryKey + part.orderPartSeqId}"
                             confirmation="${part.menu.shipText}"/>

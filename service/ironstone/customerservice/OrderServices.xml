@@ -19,21 +19,6 @@ along with this software (see the LICENSE.md file). If not, see
     invoice amounts and payments only for ACCOUNTING_VIEW or RECEIVABLE_VIEW, a credit hold's type and reason only for
     CUSTOMER_CREDIT_VIEW, never a payment's details. The actions are Mantle's, called by the screens after check#Record. -->
 <services xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-service-definition.xsd">
-    <service verb="get" noun="OrderDetail" allow-remote="false">
-        <description>Shared/OrderDetail's Customer Service branch: the header (customer, seller, states, total), the open
-            holds read only, the items with what shipped (prices and the total withheld without PRICE_VIEW, ACCOUNTING_VIEW or
-            RECEIVABLE_VIEW: amountRead), the shipments with tracking, the invoices (amounts withheld without
-            ACCOUNTING_VIEW
-            or RECEIVABLE_VIEW), the status history, the linked cases the user sees, the stored confirmation and its sends, the
-            recipients a resend may go to (Mantle's check), the accounts the user sends from, and whether the user may resend
-            (SUPPORT_CASE_EDIT, a placed order) and link a case.</description>
-        <implements service="ironstone.customerservice.AccessServices.define#Parameters"/>
-        <in-parameters><parameter name="orderId" required="true"/></in-parameters>
-        <out-parameters><parameter name="detail" type="Map"/></out-parameters>
-        <actions>
-            <set field="detail" from="ec.resource.script('component://mr-boss/service/ironstone/customerservice/Orders.js').execute('orderDetail', context)"/>
-        </actions>
-    </service>
     <service verb="get" noun="OrderRecord" allow-remote="false" read-only="true">
         <description>The order record of Customer Service's order page (mantle.order.OrderRecordServices.define#OrderRecord): an order
             of the user's organizations for a customer they serve, else orderFound false. Prices and totals only for PRICE_VIEW,
