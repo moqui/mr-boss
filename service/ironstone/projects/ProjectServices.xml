@@ -1494,6 +1494,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="canChangeStatuses" type="Boolean"/>
             <parameter name="flowList" type="List"/>
             <parameter name="transitionList" type="List"/>
+            <parameter name="fieldRuleList" type="List"><description>The rules of fields of a flow of the projects' own, workFieldRuleId, text (a
+                sentence) and note (what keeps it from holding)</description></parameter>
             <parameter name="statusList" type="List"/>
         </out-parameters>
         <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
@@ -1519,7 +1521,7 @@ along with this software (see the LICENSE.md file). If not, see
                 .move({statusFlowId, statusId, toStatusId}))</script></actions>
     </service>
     <service verb="create" noun="WorkFlow">
-        <description>Makes a status flow for projects with the moves, the roles and the first statuses of another that projects take
+        <description>Makes a status flow for projects with the moves, the roles, the rules of fields and the first statuses of another that projects take
             (fromFlowId, Default when none is given), for the Projects managers who change what all organizations share. A
             project then chooses it in its settings.</description>
         <in-parameters><parameter name="description" required="true"/><parameter name="fromFlowId"/></in-parameters>
@@ -1552,6 +1554,44 @@ along with this software (see the LICENSE.md file). If not, see
         <out-parameters><parameter name="message"/></out-parameters>
         <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
                 .storeMove({statusFlowId, statusId, toStatusId, transitionName, roles, remove}))</script></actions>
+    </service>
+    <service verb="get" noun="FieldRuleOptions">
+        <description>What a new rule of a field of a flow is made of, lists of {key, text}: the fields that a project's forms show, the
+            flow's statuses, the types of work item and the roles a rule may leave out; or lockedText, why the user adds none.</description>
+        <in-parameters><parameter name="statusFlowId" required="true"/></in-parameters>
+        <out-parameters>
+            <parameter name="lockedText"/>
+            <parameter name="fieldOptions" type="List"/>
+            <parameter name="statusOptions" type="List"/>
+            <parameter name="typeOptions" type="List"/>
+            <parameter name="roleOptions" type="List"/>
+        </out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .ruleOptions(statusFlowId))</script></actions>
+    </service>
+    <service verb="create" noun="WorkFieldRule">
+        <description>Adds a rule of a field to a flow of the projects' own (WorkFieldRule; mr-mantle's WorkFieldRules.js holds the items to
+            it): fieldName (a name of update#WorkItem, or custom: and the key of a custom field) is required (WfrRequired) or read
+            only (WfrReadOnly) in a status of the flow and for a type of work item, for all when none is given, but not for the
+            holders of roles (as store#FlowTransition takes them). By whom create#WorkFlow says; Default has no rules.</description>
+        <in-parameters>
+            <parameter name="statusFlowId" required="true"/>
+            <parameter name="fieldName" required="true"/>
+            <parameter name="ruleEnumId" required="true"/>
+            <parameter name="statusId"/>
+            <parameter name="purposeEnumId"/>
+            <parameter name="roles" type="Object"/>
+        </in-parameters>
+        <out-parameters><parameter name="workFieldRuleId"/><parameter name="message"/></out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .createRule({statusFlowId, statusId, purposeEnumId, fieldName, ruleEnumId, roles}))</script></actions>
+    </service>
+    <service verb="delete" noun="WorkFieldRule">
+        <description>Takes a rule of a field out of its flow, by whom create#WorkFlow says.</description>
+        <in-parameters><parameter name="workFieldRuleId" required="true"/></in-parameters>
+        <out-parameters><parameter name="message"/></out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkFlows.js')
+                .deleteRule({workFieldRuleId}))</script></actions>
     </service>
     <service verb="set" noun="FlowFirstStatus">
         <description>Whether new items start in a status of a flow of the projects' own (StatusFlowItem.isInitial; isFirst Y or N). A person

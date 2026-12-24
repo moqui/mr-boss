@@ -43,6 +43,8 @@ Settings › Workflows (managers) shows the flows that projects take, with how m
 - **Add a move**, **Edit** and **Remove** change its moves. **Who may** keeps a move for roles on the project (a quality lead) or
   on the item (its reporter, assignee or owner). The managers of the project may make every move of the flow. Others are not
   offered the move, and a commit or merge request of theirs does not make it. The flow itself holds for everybody.
+- **Rules of fields** are sentences such as "In Review, Estimate is required, but not for Owner of the item": a field is required or read
+  only in a status, or in every one, and for a type, or for every one. See [Required and read-only fields](#required-and-read-only-fields).
 - **New status** adds a status of open work, such as one waiting for a supplier; done work is always Complete, Closed or
   Cancelled. A status that no flow and no work has can be deleted.
 - **New items start here** marks the statuses that a person may make an item in, all of the open ones until one is taken off. An
@@ -50,8 +52,24 @@ Settings › Workflows (managers) shows the flows that projects take, with how m
 
 All organizations on the server share the statuses and flows, and the labels of no organization: where there are several, a
 Projects administrator who is not limited to one of them makes and changes them, and the pages leave the buttons out for
-others. The Default flow is other work's too: an administrator of Projects changes its moves, and it has no roles or first
-statuses of its own. The flows of another app are changed in Tools.
+others. The Default flow is other work's too: an administrator of Projects changes its moves, and it has no roles, rules of
+fields or first statuses of its own. The flows of another app are changed in Tools.
+
+### Required and read-only fields
+
+A flow made for projects may have rules of fields (Settings › Workflows, **Add a rule**). Each holds for everyone, the managers of the
+project too, but for the roles named on it.
+
+- **Required.** An item does not go to the status while the field is empty, and is not made in it so. From the stages of the page the
+  Edit form opens at the new status with the field marked with *, and one save fills it and moves the item. Elsewhere the message names
+  the field: the board puts the card back, a bulk change or an import names each item it left, a commit leaves its item as it is
+  with the reason in the server's log, and a phone's task list gets its change back. An item that was in the status before the rule can
+  be read, commented, moved on and changed in one field at a time; the Edit form asks for the field, and nobody empties it.
+- **Read only.** The page and the Edit form show the value as text with the reason, and a change of it is refused while the item is in
+  the status. What is worked out goes on: the hours left as time is logged, or a sprint or a release that carries its items over.
+- Where one rule requires a field and another has it read only, it is read only; Settings says so beside the rule. A rule of a custom
+  field that has ended does nothing, which it says too. Nobody is asked for a custom field that they may not change.
+- A rule reads the status the item has before a save for what is read only, and the one it has after it for what is required.
 
 ### Finding work
 
