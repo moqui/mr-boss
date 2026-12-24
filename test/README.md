@@ -42,7 +42,7 @@ factors the proofs change.
 | Accounting | `Accounting/` | `AccountingReceivablesWalk` | `AccountingServerStatic`, `AccountingAccessWalk`; the area walks in `acceptance/client/Accounting/` |
 | Admin | `Admin/` | `AdminUsersWalk` | `AdminTui`, `AdminServerStatic`, the access review walk `AdminReviewWalk`, scenario walks in `acceptance/Admin/` |
 | Commerce | `Commerce/` | `CommerceThemesWalk` | `CommerceTui`, `CommerceServerStatic`, `CommerceIsolationWalk`; `ThemeEditorWalk` in `acceptance/client/Commerce/` |
-| Commons, Comms | `Commons/`, `Comms/` | `NotesResponses` (a client regression) | `acceptance/Commons/` |
+| Commons, Comms | `Commons/`, `Comms/` | Client regressions: `NotesResponses`, `KnowledgeLive` | `acceptance/Commons/`; `EntityWatchWalk`, two people at one record, form and page, in `acceptance/client/Commons/` |
 | Customer Service | `CustomerService/` | `CustomerServiceCasesWalk` | `CustomerServiceServerStatic`, `CustomerServiceAccessWalk`, scenario walks in `acceptance/CustomerService/` |
 | Insights | `Insights/` | `InsightsDashboardsWalk` | `InsightsTui`, `InsightsServerStatic`, the review walk `InsightsReviewWalk`; `InsightsDashboardsUsable` in `acceptance/client/Insights/` |
 | Maintenance | `Maintenance/` | `MaintenanceWorkOrdersWalk` | `MaintenanceTui`, `MaintenanceServerStatic`, `MaintenanceAccessWalk`, scenario walks in `acceptance/Maintenance/`; the phone walk `MaintenancePhoneWalk` in `acceptance/client/Maintenance/` |
