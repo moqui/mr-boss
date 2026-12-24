@@ -133,8 +133,10 @@ is a draft until Accounting finalizes it.
 with a comment. The order desk places and releases a Change hold, and releases a Manual one of an order that was not
 approved before; other holds say who releases them.
 
-**Cancel order** cancels all of it, with the reason; **Cancel what is left** only what has not shipped. Payments stay as
-they are, for Accounting to void or refund, and the page says so while there is one.
+**Cancel order** cancels all of it, with the reason; **Cancel what is left** only what has not shipped. The window
+says what becomes of a card's authorization: it is released right after the whole order is cancelled, or once what
+was shipped is billed and paid another way. Money already taken stays, for Accounting to refund. The page says so
+while there is a payment left.
 
 ### Confirmation, print and cases
 

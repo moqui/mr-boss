@@ -240,7 +240,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                                     condition="can.recurring.allowed"/>
                                                             <container-dialog id="SalesOrderCancelRemainder" button-text="Cancel what is left" icon="sym_o_block" width="600"
                                                                     title="Cancel what is left of order ${orderId}" condition="can.cancelRemainder.allowed">
-                                                                <label type="p" text="What has not shipped is cancelled; what was shipped and billed stays. A card's authorization that nothing left on the order needs is released. Money already taken stays, for Accounting to refund."/>
+                                                                <label type="p" text="What has not shipped is cancelled; what was shipped and billed stays. Money already taken stays, for Accounting to refund."/>
+                                                                <label type="p" text="${can.cancelRemainder.releaseText}" condition="can.cancelRemainder.releaseText"/>
                                                                 <form-single name="SalesOrderCancelRemainderForm" transition="salesCancelRemainder" map="orderState">
                                                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                                                     <field name="orderRevision"><default-field><hidden/></default-field></field>

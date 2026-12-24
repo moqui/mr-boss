@@ -50,14 +50,18 @@ Under **More**, what you may do with this order:
 - **Hold**, with a reason, which ends with the order: a Manual hold by a sales approver, a Change hold by a change operator. **Release** beside the
   hold ends one with a comment. Sales releases Manual and Change holds only; a credit or payment
   hold is Accounting's.
-- **Cancel order** cancels all of it, with a reason; **Cancel what is left** what has not shipped, and what was shipped
-  and billed stays. Nothing is charged or refunded by it. A card's
-  authorization that nothing left on the order needs is released at its gateway right after; one the gateway does not release
-  stays, with an alert, is tried again each day a few times and is then Accounting's. Money already taken that is left
-  over pays the order's unpaid invoices that are not disputed, and the page says what no invoice has. Money that waits, as its
-  posting is in the error journal, a person took it off an invoice or it is in another currency, pays nothing yet, and no other card is charged for what it covers. A payment
-  authorized for a cancelled part is never charged. An approved order nothing has shipped of is cancelled by a
-  proposed change.
+- **Cancel order** cancels all of it, with a reason; **Cancel what is left** what has not shipped, and what
+  was shipped and billed stays. Nothing is charged or refunded by it, and the window says what becomes of a
+  card's authorization. **Cancel order** releases it at its gateway right after. After **Cancel what is left**
+  it is released once everything shipped is billed and paid another way: a card payment captured or a check
+  received counts, one only promised or authorized does not. Until then it stays, with an alert when nothing
+  on the order needs it. The gateway is asked first, and a card charged there by hand is recorded, not
+  released. One the gateway does not release is tried again each day a few times and is then Accounting's; so
+  is one whose gateway has no release here. Money already taken that is left over pays the order's unpaid
+  invoices that are not disputed, and the page says what no invoice has. Money that waits, as its posting is
+  in the error journal, a person took it off an invoice or it is in another currency, pays nothing yet, and no
+  other card is charged for what it covers. A payment authorized for a cancelled part is never charged. An
+  approved order nothing has shipped of is cancelled by a proposed change.
 - **Change ships from** sets another warehouse, store or plant of the seller until the order is approved or its stock is
   reserved. Afterwards Warehouse moves it.
 - **Copy as a new order** starts a new draft, which is placed once a line of a product not sold any more, named on the copy,
