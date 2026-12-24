@@ -36,5 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
                 text="A field of an employee belongs to the employment: the employer's HR reads and changes it, and employees do not see it on their own page."/>
         <label type="p" style="text-caption m-muted q-mb-none" condition="['Accounting', 'Admin'].includes(appRoot)"
                 text="A custom field is a note of your own and no agreed term: it can be changed on an issued invoice too, with who and when in the history."/>
+        <label type="p" style="text-caption m-muted q-mb-none" condition="['Projects', 'Admin'].includes(appRoot)"
+                text="A project's client contacts see none of the custom fields of work items."/>
     </widgets>
 </screen>

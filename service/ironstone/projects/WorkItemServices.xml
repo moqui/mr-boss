@@ -63,11 +63,13 @@ along with this software (see the LICENSE.md file). If not, see
                 (name_not Y): also resolutionEnumId, componentId and without (due, start or estimate: items that have none);
                 assigneePartyId and reporterPartyId take me, releaseId next (of each project the open release due first), priorityBand
                 a priority too. workEffortName and description are texts (_op, _not, _ic); due, start, created, updated and closed are
-                periods (_period, _poffset, _pdate) or days (_from, _thru); estimate and percent are ranges (_from, _thru).</description></parameter>
+                periods (_period, _poffset, _pdate) or days (_from, _thru); estimate and percent are ranges (_from, _thru). A custom
+                field is found as a search form has it, customFields.severity; one that the user does not see is no filter.</description></parameter>
             <parameter name="groupBy"><description>rootWorkEffortId, purposeEnumId, statusId, priority, assigneePartyId, milestoneId, releaseId,
                 sprintId or componentId: the rows are in the order of the groups. Not by assignee for a client contact.</description></parameter>
             <parameter name="treeOrder" type="Boolean" default="false"/>
-            <parameter name="orderByField"><description>Up to three fields, a comma list, - before one that descends</description></parameter>
+            <parameter name="orderByField"><description>Up to three fields, a comma list, - before one that descends, custom ones too
+                (customFields.severity)</description></parameter>
             <parameter name="pageIndex" type="Integer" default="0"/>
             <parameter name="pageSize" type="Integer" default="25"/>
             <parameter name="pageNoLimit" type="Boolean" default="false"><description>Every row up to maxRows, in one page</description></parameter>
@@ -105,12 +107,14 @@ along with this software (see the LICENSE.md file). If not, see
             if (!vis.allProjects && !vis.visibleProjectIds?.length) return
             const hoursShared = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').hoursShared(vis)
             const pages = []
+            let custom = null
             finds.freely(() => {
                 const own = {text, rootWorkEffortId, purposeEnumId, statusId, priorityBand, assigneePartyId, reporterPartyId, milestoneId, releaseId, sprintId,
                     labelId, underWorkEffortId, topLevel, visibilityEnumId, recurring}
-                const search = finds.of({...finds.given((name) => own[name] ?? filters?.[name]), list, parentWorkEffortId, dueFrom, dueThru}, vis)
+                const search = finds.of({...finds.given((name) => own[name] ?? filters?.[name], Object.keys(filters || {})), list, parentWorkEffortId, dueFrom, dueThru}, vis)
                 if (!search) return
                 keyMatch = search.keyMatch
+                custom = search.custom
                 if (withCounts) chosen = search.chosen()
                 if (withCounts) counts = finds.counts(search)
                 if (parentWorkEffortId) rowCount = finds.count(search.find)
@@ -125,7 +129,7 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 // an order by hours the user may not see would tell them
                 const orderBy = finds.order(orderByField, list, treeOrder || !!parentWorkEffortId,
-                    !hoursShared || Array.from(vis.visibleProjectIds).every((id) => hoursShared.has(id)))
+                    !hoursShared || Array.from(vis.visibleProjectIds).every((id) => hoursShared.has(id)), custom)
                 pageSize = pageNoLimit ? Math.max(1, Math.min(rowCount, Number(maxRows) || 2000)) : Math.max(1, Math.min(Number(pageSize) || 25, 500))
                 pageMaxIndex = rowCount ? Math.floor((rowCount - 1) / pageSize) : 0
                 pageIndex = pageNoLimit ? 0 : Math.min(Math.max(0, Number(pageIndex) || 0), pageMaxIndex)
@@ -136,8 +140,14 @@ along with this software (see the LICENSE.md file). If not, see
             groupBy = groupList.length ? groupBy : null
             pageRangeLow = rowCount ? pageIndex * pageSize + 1 : 0
             pageRangeHigh = Math.min((pageIndex + 1) * pageSize, rowCount)
-            for (const rows of pages) for (const row of ec.service.sync().name('ironstone.projects.WorkItemServices.decorate#WorkItemRows')
-                    .parameters({taskList: rows, visibleInfo: vis, fields: fields}).call()?.rowList || []) rowList.push(row)
+            // the custom fields that the list has as columns; a card of the board and an entry of the calendar have none
+            const withCustom = fields === finds.CARD_FIELDS ? null : custom
+            for (const rows of pages) {
+                const shown = Array.from(ec.service.sync().name('ironstone.projects.WorkItemServices.decorate#WorkItemRows')
+                    .parameters({taskList: rows, visibleInfo: vis, fields: fields}).call()?.rowList || [])
+                if (withCustom) withCustom.onto(shown, 'workEffortId', fields === finds.TREE_FIELDS)
+                rowList.push(...shown)
+            }
         ]]></script></actions>
     </service>
 
@@ -509,6 +519,8 @@ along with this software (see the LICENSE.md file). If not, see
         <in-parameters>
             <parameter name="rootWorkEffortId"/>
             <parameter name="values" type="Object" allow-html="any" required="true"><description>A map, or its JSON text</description></parameter>
+            <parameter name="custom" type="Map" allow-html="any"><description>The custom fields as the New form posts them (WorkItemCustom.js posted): a
+                required one is asked for. Without it they get their defaults</description></parameter>
             <parameter name="followers" type="Object"><description>The party ids of who follows it: a list, or one text with commas</description></parameter>
             <parameter name="files" type="Object"><description>An uploaded file or a list of them</description></parameter>
             <parameter name="recordEntity"><description>With recordId, a record that the item is linked to</description></parameter>
@@ -517,7 +529,7 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="workEffortId"/><parameter name="url"/><parameter name="message"/></out-parameters>
         <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCreate.js')
-            .create({rootWorkEffortId, values, followers, files, recordEntity, recordId, operationKey}))</script></actions>
+            .create({rootWorkEffortId, values, custom, followers, files, recordEntity, recordId, operationKey}))</script></actions>
     </service>
     <service verb="get" noun="NewWorkItemOptions">
         <description>The options of a field of the New form for a project the user may add to, none for another: the types that the project
@@ -774,6 +786,9 @@ along with this software (see the LICENSE.md file). If not, see
             assignment when it ends, since their right to change the item may end with it. A note is refused when the visibility
             saved with it keeps the user from the item.
 
+            The custom fields (custom) are saved with the rest, after the type and before the status, by the same rules of the flow
+            (WorkItemCustom.js). One that someone else changed meanwhile is refused with who changed it, and nothing is saved.
+
             What a save would drop is refused too: a resolution for an item whose status is open, and a work type or comment
             of time with no hours.
         </description>
@@ -781,6 +796,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffortId" required="true"/>
             <parameter name="values" type="Object" allow-html="any"><description>A map, or its JSON text</description></parameter>
             <parameter name="readValues" type="Object" allow-html="any"><description>A map, or its JSON text</description></parameter>
+            <parameter name="custom" type="Map" allow-html="any"><description>The custom fields as a form posts them, with what they started from
+                (WorkItemCustom.js posted), or customFields.key alone</description></parameter>
             <parameter name="note" allow-html="app"/>
             <parameter name="notePrivate" type="Boolean" default="false"><description>The note is a private one (log#Note's isPrivate)</description></parameter>
             <parameter name="hours" type="BigDecimal"/>
@@ -802,6 +819,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <parameter name="yourValue"/><parameter name="yourText"/>
                 <parameter name="changedByUserId"/><parameter name="changedByName"/><parameter name="changedDate" type="Timestamp"/>
             </parameter></parameter>
+            <parameter name="customValues" type="Map"><description>With a conflict, what custom would have changed, by key: the form that opens
+                again shows them</description></parameter>
             <parameter name="communicationEventId"/>
             <parameter name="timeEntryId"/>
             <parameter name="message"/>
@@ -822,9 +841,13 @@ along with this software (see the LICENSE.md file). If not, see
                 if ('assignees' in posted) periods.lockParties(...edit.listOf(edit.values(workEffortId).assignees), ...edit.listOf(posted.assignees))
                 work.lockWork(workEffortId)
                 const {changes, conflicts, current: now} = edit.compare(workEffortId, posted, read)
-                if (!edit.allowed(access.workEffort, changes, app, {now, saved: Object.keys(posted)})) return
+                const customs = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCustom.js')
+                const typeId = changes.type || now.type
+                const own = customs.checked(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).disableAuthz().one(), custom, typeId)
+                if (!own || !edit.allowed(access.workEffort, changes, app, {now, saved: Object.keys(posted), custom: own})) return
                 if (conflicts.length) {
                     conflictList = conflicts
+                    customValues = own.values
                     message = ec.resource.expand('Not saved, as this changed meanwhile: ${changes}', '',
                         {changes: conflicts.map((row) => row.label + ' (' + row.text + ')').join(', ')})
                     return
@@ -851,7 +874,11 @@ along with this software (see the LICENSE.md file). If not, see
                     }
                     // the visibility after the people, which it may keep the user from changing
                     const order = changedFields.filter((field) => field !== 'visibility').concat('visibility' in changes ? ['visibility'] : [])
-                    if (!order.every(saver.save)) return false
+                    // the type first, which says what custom fields there are, and those before the status
+                    const first = order.filter((field) => field === 'type')
+                    if (!first.every(saver.save)) return false
+                    customNames = customs.store(workEffortId, custom, own, typeId)
+                    if (!customNames || !order.filter((field) => !first.includes(field)).every(saver.save)) return false
                     if (note != null && String(note).trim()) {
                         if ('visibility' in changes && !edit.mayName(workEffortId)) {
                             ec.message.addError(ec.l10n.localize('With this visibility you may not open the item yourself: save the note first, or without it')); return false }
@@ -863,11 +890,13 @@ along with this software (see the LICENSE.md file). If not, see
                     return saver.last()
                 }
                 changedFields = Object.keys(changes)
+                let customNames = []
                 // one notice a user for the changes and the note; the field rules were asked for all of them above
                 const together = () => ec.resource.script('component://mr-mantle/service/mantle/work/WorkNotices.js').together(write)
                 if (!ec.resource.script('component://mr-mantle/service/mantle/work/WorkFieldRules.js').settled(workEffortId, together)) return
                 const after = changedFields.length ? edit.values(workEffortId) : {}
                 valueTexts = Object.fromEntries(changedFields.map((field) => [field, edit.textOf(field, after[field], workEffortId)]))
+                changedFields = changedFields.concat(customNames)
                 saved = true
                 message = changedFields.length || communicationEventId || timeEntryId ? ec.l10n.localize('Work item saved') : ec.l10n.localize('Nothing changed')
             ]]></script>
@@ -983,6 +1012,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="action" default-value="edit"><description>edit, move, copy or delete</description></parameter>
             <parameter name="workEffortIds" type="Object"/>
             <parameter name="values" type="Object"><description>A map, or its JSON text</description></parameter>
+            <parameter name="custom" type="Map" allow-html="any"><description>Custom fields by name (customFields.severity); empty clears
+                one, one left out stays</description></parameter>
             <parameter name="addAssignees" type="Object"><description>Party ids, a list or comma text</description></parameter>
             <parameter name="removeAssignees" type="Object"/>
             <parameter name="addLabels" type="Object"><description>Label ids, a list or comma text</description></parameter>
@@ -1004,7 +1035,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             ec.context.putAll({running: false, doneCount: 0, sameCount: 0, failedCount: 0, failures: [], ...ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemBulk.js')
-                .run({action, workEffortIds, values, addAssignees, removeAssignees, addLabels, removeLabels, note, notePrivate, rootWorkEffortId, parts, operationKey, background})})
+                .run({action, workEffortIds, values, custom, addAssignees, removeAssignees, addLabels, removeLabels, note, notePrivate, rootWorkEffortId, parts, operationKey, background})})
         ]]></script></actions>
     </service>
     <service verb="run" noun="BulkChange" allow-remote="false" transaction="ignore">

@@ -44,6 +44,8 @@ along with this software (see the LICENSE.md file). If not, see
         projects scope, on only in this app (the global c creates the first kind here, a work item); the Code palette group and
         the notification topics of the phases built (impl-projects.md P3b). The Today source: mantle.work.ProjectServices.get#ProjectTodayItems. -->
     <shell-providers>
+        <!-- whose custom fields the user defines, in Settings › Custom fields -->
+        <custom-field-screens name="boss.recordFields" service="ironstone.shared.RecordFieldServices.get#ManagedScreens"/>
         <quick-create kind="workItem" label="Work item" icon="sym_o_add_task" screen="Projects/QuickCreate" sequence="80">
             <parameter name="kind" value="workItem"/></quick-create>
         <quick-create kind="time" label="Log time" icon="sym_o_more_time" screen="Projects/QuickCreate" sequence="81">

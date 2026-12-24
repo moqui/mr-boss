@@ -10,6 +10,7 @@ const {find, one, blank, unique, toMillis, nowMillis, enumText, statusText} = ec
 const {openable, visibleProjects, DONE} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
 const contexts = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemContexts.js")
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
+const customs = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCustom.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const L = text => ec.l10n.localize(text)
 const PATHS = {projects: "/qapps/Projects/WorkItems/WorkItemDetail", commons: "/qapps/Commons/Tasks/TaskDetail"}
@@ -425,7 +426,7 @@ function issueOf(taskIssue) {
 // The facts, group by group: {field, label, text, empty, url, warn, widget}. One that is empty (and not always shown) is there only
 // for a page that may show all of them (mayShowAll); allFacts, null when none is, has the user's choice, on, and its preference.
 // row is the item as its lists decorate it.
-function factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll, vis}) {
+function factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll, vis, place}) {
     const text = {
         priority: row.priorityText,
         assignees: row.assigneeText,
@@ -477,6 +478,8 @@ function factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll, vis}
             return {facts, empty: facts.every(({empty}) => empty)}
         })
         .filter(({facts}) => facts.length)
+    const custom = customs.facts(item, {place, mayEdit: !!may.edit, mayShowAll})
+    if (custom.length) factGroups.push({facts: custom, empty: custom.every(({empty}) => empty)})
     const addLabels = mayShowAll && mayEdit("labels") && !row.labelList?.length
     const allFacts =
         addLabels || factGroups.some(({facts}) => facts.some(({empty}) => empty))
@@ -552,7 +555,7 @@ function page({workEffortId, appRoot, peek, shownSubItems}) {
         statusBar: edit.statusBar(item, app, canUpdate && !client),
         path: shows.path ? pathOf(item, row.projectName, vis) : [],
         rules,
-        ...factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll: !peek && !client, vis}),
+        ...factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll: !peek && !client, vis, place: customs.placeIn(appRoot)}),
         labels: app === "projects" ? row.labelList : [],
         people: onIt.groups,
         isFollowing: onIt.isFollowing,

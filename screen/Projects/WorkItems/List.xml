@@ -60,10 +60,15 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/WorkItemList#er8sa -->
     <transition name="quickAdd" method="post">
         <actions>
-            <script>keptFind = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').kept(keep)</script>
-            <service-call name="ironstone.projects.WorkItemServices.create#WorkItem" out-map="addOut" in-map="{
-                    rootWorkEffortId:(ec.context.get('projectTabId') || projectId || null),
-                    values:{title:workEffortName, type:purposeEnumId, assignees:assignToPartyId, sprint:addSprintId}}"/>
+            <script><![CDATA[
+                keptFind = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').kept(keep)
+                asked = {rootWorkEffortId: ec.context.get('projectTabId') || projectId || null, values: {title: workEffortName, type: purposeEnumId, assignees: assignToPartyId, sprint: addSprintId}}
+                // with a custom field that a new item needs it goes on in the New form
+                goesOn = workEffortName ? ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCreate.js').goesOn(asked) : null
+                if (goesOn) { ec.message.addMessage(goesOn, 'warning'); keptFind = {...keptFind, _openDialog: 'NewWorkItemDialog'} }
+            ]]></script>
+            <if condition="goesOn"><return/></if>
+            <service-call name="ironstone.projects.WorkItemServices.create#WorkItem" out-map="addOut" in-map="asked"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(addOut.message, 'success')</script></if>
         </actions>
         <default-response url="." parameter-map="keptFind"/>
@@ -86,7 +91,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="bulkAction" method="post">
         <actions>
             <script>keptFind = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').kept(keep)</script>
-            <script>asked = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemBulk.js').posted((name) =&gt; ec.web.requestParameters[name])
+            <script>asked = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemBulk.js').posted((name) =&gt; ec.web.requestParameters[name], ec.web.requestParameters)
                 asked.background = true</script>
             <service-call name="ironstone.projects.WorkItemServices.bulk#WorkItems" out-map="bulkOut" in-map="asked"/>
             <script><![CDATA[
@@ -206,6 +211,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="." parameter-map="keptFind"/>
         <error-response url="." parameter-map="keptFind"/>
     </transition>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <!-- the people of the assignee drop-downs of a change -->
     <transition name="assigneeSearch" method="get" read-only="true">
         <actions>
@@ -229,7 +235,8 @@ along with this software (see the LICENSE.md file). If not, see
             const param = (name) => { const value = ec.web.parameters[name]; return value == null || value === '' ? null : String(value) }
             const ctx = (name) => { const value = ec.context.get(name); return value == null || value === '' ? null : String(value) }
             const finds = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js')
-            const filters = finds.given(ctx)
+            const filters = finds.given(ctx, Array.from(ec.context.keySet()))
+            customPlace = finds.PLACE
             let dueFrom = null
             let dueThru = null
             // the dates of the calendar (view-calendar range-find, epoch millis, thru inclusive)
@@ -292,6 +299,10 @@ along with this software (see the LICENSE.md file). If not, see
                 statusOptions = Array.from(ec.entity.find('moqui.basic.StatusItem').condition('statusTypeId', 'WorkEffort').useCache(true).orderBy('sequenceNum').list(),
                     ({statusId, description}) => ({key: statusId, text: description}))
                 doneStatusIds = edit.DONE
+                // the custom fields of the bulk Edit: those of every type, and of the one type that the find is of
+                const oneType = filters.purposeEnumId && !filters.purposeEnumId_not && !filters.purposeEnumId.includes(',') ? filters.purposeEnumId : ''
+                bulkValues = {workEffortId: '_many', purposeEnumId: oneType}
+                clearCustomOptions = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCustom.js').clearOptions(oneType)
                 ;({partOptions: copyPartOptions, parts: copyParts} = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCopy.js').parts())
                 canNotePrivately = ec.user.hasPermission('RECORD_NOTE_PRIVATE_ADD')
                 const partyId = ec.user.userAccount?.partyId
@@ -463,7 +474,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <row-selection id-field="workEffortId" parameter="selectedIds" list-mode="true" condition="!clientUser">
                     <action><dialog button-text="Edit" button-icon="sym_o_edit" title="Edit the selected work items: a field left empty stays as it is"/>
                         <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
-                        <form-single name="BulkEdit" transition="bulkAction">
+                        <form-single name="BulkEdit" transition="bulkAction" map="bulkValues">
                             <field name="bulk" from="'edit'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="type"><default-field title="Type"><drop-down allow-empty="true"><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
@@ -489,6 +500,9 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="dueClear"><default-field title=" "><check><option key="Y" text="Clear"/></check></default-field></field>
                             <field name="estimate"><default-field title="Estimate (h)"><text-line size="6" input-type="number"/></default-field></field>
                             <field name="estimateClear"><default-field title=" "><check><option key="Y" text="Clear"/></check></default-field></field>
+                            <auto-fields-custom entity-name="mantle.work.effort.WorkEffort" screen-path="${customPlace}" options-transition="recordFieldOptions" after="estimateClear" per-row="2"/>
+                            <field name="clearCustom"><conditional-field condition="clearCustomOptions.length" title="Clear these"><drop-down allow-empty="true" allow-multiple="true">
+                                <list-options list="clearCustomOptions" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
                             <field name="note"><default-field title="Note"><text-area rows="2" cols="80" editor-type="rich-light"/></default-field></field>
                             <field name="notePrivate"><conditional-field condition="canNotePrivately" title=" "><check><option key="true" text="Private: only you and those who may read private notes"/></check></conditional-field>
                                 <default-field><ignored/></default-field></field>
@@ -504,7 +518,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field-row><field-ref name="start"/><field-ref name="startClear"/></field-row>
                                 <field-row><field-ref name="due"/><field-ref name="dueClear"/></field-row>
                                 <field-row><field-ref name="estimate"/><field-ref name="estimateClear"/></field-row>
-                                <field-ref name="note"/><field-ref name="notePrivate"/><field-ref name="submitButton"/>
+                                <field-ref name="clearCustom"/><field-ref name="note"/><field-ref name="notePrivate"/><field-ref name="submitButton"/>
                             </field-layout>
                         </form-single></action>
                     <action><dialog button-text="Assign" button-icon="sym_o_person_add" title="Assign the selected work items"/>
@@ -729,6 +743,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="totalRemainingText" align="right"><default-field title="Total rem."><hidden/></default-field></field>
                 <field name="totalActualText" align="right"><default-field title="Total act."><hidden/></default-field></field>
                 <field name="doneOfTotal" align="right"><default-field title="Done"><hidden/></default-field></field>
+                <auto-fields-custom entity-name="mantle.work.effort.WorkEffort" screen-path="${customPlace}" options-transition="recordFieldOptions" condition="!clientUser" after="actualWorkTime"/>
                 <field name="findButton"><header-field title="Find"><submit/></header-field></field>
 
                 <!-- the key first and alone: the tree is drawn in the first field of each column (style-guide §3.15, §4.4) -->

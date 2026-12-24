@@ -3,6 +3,7 @@ const {find, one, text} = ec.resource.script("component://framework/service/org/
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
 const {leadFor} = ec.resource.script("component://mr-boss/service/ironstone/projects/ProjectComponents.js")
 const rules = ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js")
+const customs = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCustom.js")
 const {settled} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
 const notices = ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js")
 const WORK = "mantle.work.effort.WorkEffort"
@@ -61,8 +62,9 @@ function once(shared, key, read) {
 /* Makes an item in a project the user may add to, or with none a task of the user's own, of values {field: text} with the parent
  * checked: {workEffortId, title, alreadyMade, leadText}. times has columns of dates that are to keep their time of the day. With a
  * component and no assignee it goes to the component's lead, as leadText says. Several of one project, made one after the other in
- * a transaction, are given one map as shared. */
-function make({project, values: given, times = {}, operationKey, shared = new Map()}) {
+ * a transaction, are given one map as shared. custom is what a form posts of its custom fields; with none they get their defaults, but
+ * for a caller that gives them itself (customDefaults false). */
+function make({project, values: given, times = {}, operationKey, shared = new Map(), custom = null, customDefaults = !custom}) {
     const values = Object.fromEntries(Object.entries(given).filter(([, value]) => text(value)))
     const {parent} = values
     const lead =
@@ -76,7 +78,8 @@ function make({project, values: given, times = {}, operationKey, shared = new Ma
     const changes = {...first, ...values}
     const me = ec.user.userAccount?.partyId || null
     const item = {rootWorkEffortId: project || null, ownerPartyId: me}
-    if (!edit.allowed(item, changes, "projects") || !edit.complete(null, {status: first.status || "WeInPlanning", ...changes}, {}, {})) return {}
+    const ofRules = custom || customDefaults ? customs.ofNew(custom, changes.type) : {}
+    if (!edit.allowed(item, changes, "projects", {custom: {changes: ofRules, saved: []}}) || !edit.complete(null, {status: first.status || "WeInPlanning", ...changes}, {}, {})) return {}
 
     // the columns are written with the item, the rest each by its own service
     const columns = Object.keys(changes).filter(
@@ -98,10 +101,14 @@ function make({project, values: given, times = {}, operationKey, shared = new Ma
         sequenceNum: project ? nextRank(project, parent || null, shared) : null,
         ownerPartyId: me,
         assignToPartyId: project ? null : me,
-        operationKey: operationKey || null
+        operationKey: operationKey || null,
+        customDefaults
     })
     const made = {workEffortId, title: text(values.title), alreadyMade: !!alreadyApplied, leadText: lead?.text || null}
-    if (ec.message.hasError() || alreadyApplied || !project) return made
+    if (ec.message.hasError() || alreadyApplied) return made
+    if (custom) settled(workEffortId, () => customs.storeNew(workEffortId, custom, changes.type))
+    if (ec.message.hasError()) return {}
+    if (!project) return made
     if (me)
         call("mantle.work.WorkEffortServices.add#WorkEffortParty", {
             workEffortId,
@@ -141,7 +148,7 @@ function create(p) {
         return refuse("You may not add work items to project ${project}", {project})
     const notes = []
     const {workEffortId} = notices.together(() => {
-        const made = make({project, values, operationKey: p.operationKey})
+        const made = make({project, values, operationKey: p.operationKey, custom: p.custom || null})
         if (ec.message.hasError() || made.alreadyMade) return made
         const {workEffortId} = made
         if (made.leadText) notes.push(made.leadText)
@@ -212,6 +219,14 @@ const keep = draft => {
     ec.web.sessionAttributes[DRAFT] = JSON.stringify(draft)
 }
 const kept = () => JSON.parse(ec.web?.sessionAttributes?.remove(DRAFT) || "null")
+/* Where a quick way to add an item goes on in the New form, as that asks for a custom field: the words for its user, the form's next opening
+ * having what was asked; null when the item can be made as it is. */
+function goesOn(asked) {
+    const labels = customs.askedOfNew(text(asked.values.type) || "WepTask")
+    if (!labels.length) return null
+    keep(asked)
+    return L("Not added yet, as a work item needs: ${fields}", {fields: labels.join(", ")})
+}
 const next = ({rootWorkEffortId, values}) =>
     keep({rootWorkEffortId, values: Object.fromEntries(KEPT.map(field => [field, values[field]]))})
 // The page the form was opened from: Projects' list with its find, an item, a release or a milestone.
@@ -251,4 +266,4 @@ function options(projectId, field, term) {
     return [...found, ...more.filter(({value}) => !found.some(option => option.value === value))]
 }
 
-;({create, make, mayAdd, once, sharesNew, options, posted, keep, kept, next, backTo})
+;({create, make, mayAdd, once, sharesNew, options, posted, keep, kept, next, goesOn, backTo})

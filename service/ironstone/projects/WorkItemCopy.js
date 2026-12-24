@@ -297,7 +297,7 @@ function copy(p) {
             estimatedStartDate: values.start && row.estimatedStartDate,
             estimatedCompletionDate: values.due && row.estimatedCompletionDate
         }
-        const out = creating.make({project, values, times, operationKey: isTop ? p.operationKey : null, shared})
+        const out = creating.make({project, values, times, operationKey: isTop ? p.operationKey : null, shared, customDefaults: false})
         if (ec.message.hasError() || out.alreadyMade) return out
         const {workEffortId} = out
         made.set(id, workEffortId)

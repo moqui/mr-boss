@@ -2,6 +2,7 @@
  * changes it alone, so one that is refused is named with its reason and the others go on; who is on them is told once for all. */
 const {one, text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
+const customs = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCustom.js")
 const copying = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCopy.js")
 const closing = ec.resource.script("component://mr-mantle/service/mantle/work/WorkClosing.js")
 const WORK = "mantle.work.effort.WorkEffort"
@@ -18,8 +19,9 @@ const L = (words, values) => ec.resource.expand(words, "", values || {})
 
 const PLAIN = "type,status,resolution,priority,milestone,release,sprint,component,parent,start,due,estimate,visibility".split(",")
 // The parameters of bulk#WorkItems from those the forms of the list post (get(name)): a field left empty stays as it is on each
-// item, None or its Clear box empties it, and the people are set, added or taken off as peopleMode says.
-function posted(get) {
+// item, None or its Clear box empties it, and the people are set, added or taken off as peopleMode says. parameters is the request, for its
+// custom fields, of which clearCustom names those that are emptied.
+function posted(get, parameters = {}) {
     const values = {}
     for (const field of PLAIN) {
         const value = text(get(field))
@@ -34,6 +36,7 @@ function posted(get) {
         action: get("bulk"),
         workEffortIds: get("selectedIds"),
         values,
+        custom: customs.postedOfMany(parameters, edit.listOf(get("clearCustom"))),
         addAssignees: mode === "add" ? people : null,
         removeAssignees: mode === "remove" ? people : null,
         addLabels: text(get("addLabels")) || null,
@@ -51,7 +54,7 @@ function posted(get) {
 const call = (name, parameters) => ec.service.sync().name(name).parameters(parameters).requireNewTransaction(true).call() || {}
 
 // Saves the fields and the note of an item: true when something changed.
-function save(workEffortId, {values, sets, note, notePrivate}) {
+function save(workEffortId, {values, custom, sets, note, notePrivate}) {
     for (let tries = 1; ; tries++) {
         const read = {}
         const wanted = {...values}
@@ -71,6 +74,7 @@ function save(workEffortId, {values, sets, note, notePrivate}) {
             workEffortId,
             values: wanted,
             readValues: read,
+            custom,
             note,
             notePrivate
         })
@@ -194,7 +198,7 @@ function messageOf(action, doneCount, sameCount, failures) {
 }
 
 // Whether what is asked is a change at all; an error when it is not.
-function valid(action, ids, {values, sets, note, rootWorkEffortId}) {
+function valid(action, ids, {values, custom, sets, note, rootWorkEffortId}) {
     const wrong = message => {
         ec.message.addError(message)
         return false
@@ -205,7 +209,7 @@ function valid(action, ids, {values, sets, note, rootWorkEffortId}) {
         return wrong(L("${count} work items are selected: change ${most} at most at once", {count: ids.length, most: MOST}))
     const unknown = Object.keys(values).filter(field => !edit.isField(field))
     if (unknown.length) return wrong(L("${field} is not a field of a work item", {field: unknown.join(", ")}))
-    if (action === "edit" && !Object.keys(values).length && !sets.length && !note) return wrong(L("Choose what to change"))
+    if (action === "edit" && !Object.keys(values).length && !Object.keys(custom).length && !sets.length && !note) return wrong(L("Choose what to change"))
     if (action === "move" && !rootWorkEffortId) return wrong(L("Choose the project to move to"))
     return true
 }
@@ -218,6 +222,7 @@ function askedOf(p) {
     const ids = Array.from(new Set(listed.map(text).filter(Boolean)))
     const asked = {
         values: given,
+        custom: p.custom || {},
         // what is set whole is not added to besides
         sets: [
             {field: "assignees", add: edit.listOf(p.addAssignees), remove: edit.listOf(p.removeAssignees)},

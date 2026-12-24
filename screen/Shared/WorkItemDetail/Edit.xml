@@ -13,7 +13,8 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- The Edit dialog of a work item (screen/Shared/WorkItemDetail.xml): the fields the app offers (WorkItemEdit.js fieldRules), then a
-    note and time, saved together by update#WorkItem in one transaction. With fields (a comma list) it has those alone.
+    note and time, saved together by update#WorkItem in one transaction. With fields (a comma list) it has those alone, and with focus it
+    opens at that one. The custom fields that the app's page of the item has follow the others (WorkItemCustom.js).
 
     The form posts what each field held when it was opened (readValues), so a save writes only what the user changed. A field that
     both the user and someone else changed meanwhile is a conflict: nothing is saved, and the dialog opens again with what the user
@@ -31,6 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <parameter name="workEffortId" required="true"/>
     <parameter name="fields"/>
+    <parameter name="focus"/>
     <parameter name="listFind"/>
     <parameter name="listProjectId"/>
 
@@ -46,6 +48,10 @@ along with this software (see the LICENSE.md file). If not, see
                 : {url: '..', parameters: {workEffortId}}
             const read = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').mapOf('readValues', posted.readValues)
             if (!read) return
+            const customs = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCustom.js')
+            const custom = customs.posted(posted)
+            // the form that opened again after a conflict shows what was typed, over what the item had (customStart)
+            if (posted.customStart) custom.customFieldsRead = posted.customStart
             const EXTRA = ['note', 'notePrivate', 'hours', 'timeDay', 'timeWorkTypeEnumId', 'timeBillable', 'timeComments']
             const typed = {}
             for (const field of Object.keys(read)) {
@@ -54,14 +60,14 @@ along with this software (see the LICENSE.md file). If not, see
                 typed[field] = value == null ? (['assignees', 'labels'].includes(field) ? '' : undefined) : Array.isArray(value) ? value.join(',') : String(value)
             }
             const extra = Object.fromEntries(EXTRA.map((name) => [name, posted[name] || null]))
-            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.update#WorkItem').parameters({...extra, workEffortId, values: typed, readValues: read,
+            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.update#WorkItem').parameters({...extra, workEffortId, values: typed, readValues: read, custom,
                 notePrivate: extra.notePrivate === 'true', timeBillable: extra.timeBillable || 'Y', recordUrl: sri.buildUrl('..').path + '?workEffortId=' + encodeURIComponent(workEffortId),
                 app: itemContext.app}).call() || {}
             if (ec.message.hasError()) return
             again = !out.saved
             if (again) {
                 ec.message.addMessage(out.message, 'warning')
-                ec.web.sessionAttributes.workItemEdit = JSON.stringify({workEffortId, typed, extra, fields: fields || null,
+                ec.web.sessionAttributes.workItemEdit = JSON.stringify({workEffortId, typed, extra, fields: fields || null, customValues: out.customValues || null,
                     conflicts: Array.from(out.conflictList, ({field, label, text}) => ({field, label, text}))})
             } else ec.message.addMessage(out.message, 'success')
         ]]></script></actions>
@@ -80,14 +86,21 @@ along with this software (see the LICENSE.md file). If not, see
             conflicts = again?.conflicts || []
             // what a move to the status chosen lacks (the page's changeStatus)
             neededText = again?.neededText || null
-            focusField = again?.needed?.[0] || ''
+            const customs = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCustom.js')
+            const firstNeeded = again?.needed?.[0] || ''
+            focusField = customs.isRuled(firstNeeded) ? customs.nameOf(firstNeeded) : firstNeeded || focus || ''
             options = editOut.options
             // each field that the app offers; of one that is only read, its value as text and the reason at the head of the form
             offered = {}; shown = {}; readOnlyText = {}
             reasons = []
             const read = {}
             const item = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one().getMap()
-            titles = edit.titlesOf({...item, statusId: again?.typed?.status || item.statusId, purposeEnumId: again?.typed?.type || item.purposeEnumId})
+            const opensAt = {...item, statusId: again?.typed?.status || item.statusId, purposeEnumId: again?.typed?.type || item.purposeEnumId}
+            titles = edit.titlesOf(opensAt)
+            // the custom fields of the app's page of the item: read only by the status it has, marked by the one the form opens at
+            customPlace = customs.placeIn(appRoot)
+            customMarks = {required: customs.marksOf(opensAt, customPlace).required, readOnly: customs.marksOf(item, customPlace, again?.needed || []).readOnly}
+            if (!only) reasons.push(...customs.marksOf(item, customPlace, again?.needed || []).reasons)
             for (const [field, rule] of Object.entries(editOut.fieldRules)) {
                 if (!rule.shown || (only && !only.has(field))) continue
                 offered[field] = true
@@ -106,7 +119,11 @@ along with this software (see the LICENSE.md file). If not, see
                 ({enumId, label}) => ({key: enumId, text: label})) : []
             // an item that is not done has no resolution
             doneStatusIds = edit.DONE
-            editValues = {timeDay: ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd'), timeBillable: 'Y', ...(again?.extra || {}), ...values, workEffortId, listFind: listFind || '', listProjectId: listProjectId || '', fields: only ? Array.from(only).join(',') : '', readValues: JSON.stringify(read)}
+            // those the user is told of alone: these go to the browser
+            const typedCustom = again?.customValues || null
+            const toldValues = customs.toldValues(item)
+            withCustom = allFields && customs.tells()
+            editValues = {customFields: {...toldValues, ...typedCustom}, customStart: typedCustom ? JSON.stringify(toldValues) : '', purposeEnumId: opensAt.purposeEnumId, timeDay: ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd'), timeBillable: 'Y', ...(again?.extra || {}), ...values, workEffortId, listFind: listFind || '', listProjectId: listProjectId || '', fields: only ? Array.from(only).join(',') : '', readValues: JSON.stringify(read)}
         ]]></script>
     </actions>
 
@@ -128,6 +145,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="fields"><default-field><hidden/></default-field></field>
             <field name="listFind"><default-field><hidden/></default-field></field>
             <field name="listProjectId"><default-field><hidden/></default-field></field>
+            <field name="customStart"><conditional-field condition="customStart"><hidden/></conditional-field><default-field><ignored/></default-field></field>
             <field name="title"><conditional-field condition="shown.title" title="Title"><text-line size="80"/></conditional-field><default-field><ignored/></default-field></field>
             <field name="type"><conditional-field condition="shown.type" title="${titles.type}"><drop-down><list-options list="options.type" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
             <field name="status"><conditional-field condition="shown.status" title="${titles.status}"><drop-down><list-options list="options.status" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
@@ -161,6 +179,8 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="timeBillable"><conditional-field condition="canLogTime" title="Billable"><radio><option key="Y" text="Billable"/><option key="N" text="Not billable"/></radio></conditional-field>
                 <default-field><ignored/></default-field></field>
             <field name="timeComments"><conditional-field condition="canLogTime" title="What was done"><text-line size="60"/></conditional-field><default-field><ignored/></default-field></field>
+            <auto-fields-custom entity-name="mantle.work.effort.WorkEffort" screen-path="${customPlace}" condition="withCustom" options-transition="../recordFieldOptions"
+                    type-field="type" required-fields="${customMarks.required}" read-only-fields="${customMarks.readOnly}" after="budget" per-row="3"/>
             <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
             <field-layout>
                 <field-ref name="title"/>

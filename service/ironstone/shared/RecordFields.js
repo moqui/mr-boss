@@ -15,6 +15,7 @@ const PRODUCT = "mantle.product.Product"
 const INVOICE = "mantle.account.invoice.Invoice"
 const REQUEST = "mantle.request.Request"
 const EMPLOYMENT = "mantle.humanres.employment.Employment"
+const WORK = "mantle.work.effort.WorkEffort"
 
 // What people call a record of each
 const RECORD_LABELS = {
@@ -22,7 +23,8 @@ const RECORD_LABELS = {
     [PRODUCT]: "Product",
     [INVOICE]: "Invoice",
     [REQUEST]: "Case",
-    [EMPLOYMENT]: "Employee"
+    [EMPLOYMENT]: "Employee",
+    [WORK]: "Work item"
 }
 
 const denied = (reason, message) =>
@@ -73,6 +75,12 @@ function customerOrganization(customerPartyId, organizationPartyId) {
 // what the page's address needs, of the record and of what the form posted (its key when left out); requireChange(id, inSave, values),
 // which refuses who may not change the record there. With inSave it checks that the user sees the record in the app too, and locks it;
 // a page that asks has checked that. values are what the form posted.
+// The page of a work item has no box: its fields are among its facts and in its Edit form, and are saved with its own (WorkItemCustom.js).
+const workPlace = (records = "Work items") => ({
+    entityName: WORK,
+    records,
+    requireChange: () => denied("PLACE_UNAVAILABLE", "This page has no fields to save")
+})
 const PLACES = {
     "Sales/Accounts/Customer360": {
         entityName: PARTY,
@@ -135,7 +143,14 @@ const PLACES = {
             if (!asked("mantle.humanres.PeopleServices.check#EmploymentAccess", {partyRelationshipId}).canEdit)
                 denied("PERMISSION_DENIED", "Changing an employment needs HR editing at its employer")
         }
-    }
+    },
+    "Projects/WorkItems/WorkItemDetail": workPlace(),
+    "Commons/Tasks/TaskDetail": workPlace("Tasks"),
+    "CustomerService/Cases/WorkItemDetail": workPlace(),
+    "Sales/Pipeline/WorkItemDetail": workPlace(),
+    "People/Tasks/WorkItemDetail": workPlace("Tasks"),
+    "Manufacturing/WorkCenters/WorkItemDetail": workPlace(),
+    "Maintenance/WorkOrders/WorkItemDetail": workPlace()
 }
 const appOf = path => String(path).split("/")[0]
 // Product 360 in each app that shows it; the catalog's own check knows the apps that change it
@@ -209,13 +224,16 @@ function shownAt(path, id) {
 const shown = (entityName, appRoot, id) => shownAt(placeOf(entityName, appRoot), id)
 
 // What the list of the app's records passes to its find (Mantle's CustomFieldFind.js) and has as the screen-path of its fields:
-// {place, values, filtered}, whether the find has one of them. An app with no place for them shows the shared fields.
+// {place, values, filtered, kept}, whether the find has one of them. An app with no place for them shows the shared fields.
 function finds(entityName, appRoot) {
     // the context has the request's parameters, and those of a saved find in place of them
     const names = Array.from(ec.context.keySet()).filter(name => name.startsWith("customFields.") || name === "orderByField")
     const values = Object.fromEntries(names.map(name => [name, ec.context.get(name)]))
     const place = placeOf(entityName, appRoot) || appRoot + "/-"
-    return {place, values, filtered: Object.keys(values).some(name => name.startsWith("customFields.") && !blank(values[name]))}
+    // kept: those of the find by their names, for a link of the list and what comes back to it
+    const {asked: askedOf} = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
+    const kept = Object.fromEntries(askedOf(names, name => values[name]).map(name => [name, String(values[name])]))
+    return {place, values, filtered: Object.keys(kept).length > 0, kept}
 }
 
 // Saves what the box's form posted, for one who may change the record at the place the form was on: {back}, the parameters of
@@ -311,20 +329,28 @@ function recordOptions({type, term}) {
 
 // ===== who defines the fields of an app =====
 
-// The apps with a place: their title, and the permission that changes the app's settings
+// The apps with a place: their title, and the permission that changes the app's settings; none for Projects, which knows its managers
+// itself, and for Commons, whose tasks only a general administrator gives fields
 const APPS = {
     Accounting: ["Accounting", "ACCOUNTING_ADMIN"],
     Commerce: ["Commerce", "COMMERCE_STORE_EDIT"],
+    Commons: ["Commons", null],
     CustomerService: ["Customer Service", "SUPPORT_POLICY_EDIT"],
     Maintenance: ["Maintenance", "MAINTENANCE_SETTINGS_EDIT"],
+    Manufacturing: ["Manufacturing", "PRODUCTION_POLICY_EDIT"],
     People: ["People", "PEOPLE_CONFIGURE"],
     Products: ["Products", "PRODUCT_CATALOG_ADMIN"],
+    Projects: ["Projects", null],
     Sales: ["Sales", "SALES_CONFIGURE"]
 }
 const appAccess = () => ec.resource.script("component://mr-boss/service/ironstone/shared/AppAccess.js")
 const holds = permission => ec.resource.script("component://mr-mantle/service/mantle/Access.js").has(permission)
 // Whether the user changes the app's settings, or every custom field: Settings shows them the tab
-const changesSettings = app => ec.user.hasPermission("CUSTOM_FIELD_ADMIN") || holds(APPS[app][1])
+const managesProjects = () =>
+    ec.resource.script("component://mr-boss/service/ironstone/projects/ProjectAccess.js").manager("Settings")
+const changesSettings = app =>
+    ec.user.hasPermission("CUSTOM_FIELD_ADMIN") ||
+    (app === "Projects" ? managesProjects() : !!APPS[app][1] && holds(APPS[app][1]))
 // What get#ManagedScreens answers for every app of BOSS at once, whichever app asks: the places the user may define fields for,
 // all of them for a general administrator, each one they can open, and the groups that Admin has for those apps.
 function managedScreens() {
@@ -370,5 +396,6 @@ const operations = {store, storeNew, recordOptions, managedScreens}
     shown,
     finds,
     changesSettings,
+    requireReach,
     execute: (op, parameters) => operations[op](parameters)
 })
