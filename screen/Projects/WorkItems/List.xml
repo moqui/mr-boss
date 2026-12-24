@@ -401,7 +401,7 @@ along with this software (see the LICENSE.md file). If not, see
             </container>
         </widgets></section>
         <label text="${bulkRun?.message}" type="p" style="q-mb-none q-px-sm" condition="bulkRun?.finished"/>
-        <link url="." link-type="anchor" text="${notChanged?.text}" icon="sym_o_warning" condition="notChanged" parameter-map="notChanged.params"/>
+        <link url="." link-type="anchor" text="${notChanged?.text}" icon="sym_o_warning" condition="notChanged" parameter-map="notChanged?.params"/>
         <section name="ClearFilters" condition="filtered"><widgets>
             <container style="q-mb-xs row items-center q-gutter-x-sm">
                 <section name="KeyMatch" condition="keyMatch"><widgets>
@@ -420,7 +420,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <section-iterate name="GroupChip" list="groupChips" entry="group"><widgets>
                         <link url="." link-type="anchor-button" text="${group.text}" tooltip="${group.hoursText}" parameter-map="group.params"/>
                     </widgets></section-iterate>
-                    <link url="." link-type="anchor" text="${groupsLink?.text}" condition="groupsLink" parameter-map="groupsLink.params"/>
+                    <link url="." link-type="anchor" text="${groupsLink?.text}" condition="groupsLink" parameter-map="groupsLink?.params"/>
                 </container>
             </widgets></section>
             <label text="The board shows the first 500 of ${ec.l10n.format(workItemRowsCount, '#,##0')} work items: narrow the find to see the others there."
