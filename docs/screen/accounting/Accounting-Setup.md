@@ -37,7 +37,9 @@ field's tooltip says what it does. Save preferences records the change with the 
 
 Once entries are posted, a change to the base currency, fiscal year or costing basis is refused: these are the basis of
 the posted history. Self approval lets the person who drafted a record approve it, with each such approval marked; only
-an administrator given that right may turn it on, and everyone else sees who did.
+an administrator given that right may turn it on, and everyone else sees who did. The same right is needed to raise or
+remove the amount above which a payment needs another person's approval; several payments to one payee on a day are not
+added up.
 
 ### Copy from another organization
 
