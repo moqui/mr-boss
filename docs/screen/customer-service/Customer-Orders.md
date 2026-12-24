@@ -59,6 +59,30 @@ accounts on file, or another way such as a check. **Save and authorize** also as
 
 The payments of an order never come to more than its total. Capturing, voiding and refunding are Accounting's.
 
+**New card**, under the form, adds a card the customer gives you, for example on the phone:
+
+1. Choose what the customer agreed to: to keep the card for later orders, or to use it for this order only. A card for one
+   order pays for no other and is removed once the order is paid.
+2. **Enter the card** opens a small window of the payment gateway. Type the card there and save it. On a phone it opens as a tab.
+3. The window closes and the card is chosen in the payment, with its last four digits. What you typed in the form is still
+   there. Save the payment.
+
+If the browser blocks the window, allow pop-ups for the site and press the button again. If you close the window before you
+save, no card is added. If the gateway does not answer, do not type the card again: it is added to the customer's cards as soon
+as the gateway says it has it. A card the customer already has there is not added twice.
+
+Where no card can be added, the form says why: the store's gateway keeps no cards or is not set up, or BOSS is not open at its
+https address. In the desktop and phone apps, open the order in the browser for this.
+
+What to know about card numbers:
+
+- The number goes from your browser to the payment gateway. BOSS never has it, and shows the last four digits only.
+- Type it only in that window: never in a comment, a note, a message or a file, and do not write it down.
+- Do not let the browser save the card when it offers to.
+- The computer or phone you type it on, and its network, handle the number, and so does a recording of the call. The card
+  companies' security rules apply to them. Whoever answers for your payments asks the payment processor which rules those
+  are, before staff take cards this way.
+
 ### Shipping and invoicing
 
 The menu of an approved part has **Create shipment** for who makes shipments in Warehouse and **Create invoice** for who

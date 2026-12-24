@@ -111,6 +111,7 @@ feature(
             const store = token => card("storeCard", Object.assign({paymentToken: JSON.stringify(token)}, entry)).json
             return {
                 ready,
+                orderId,
                 disabled,
                 refused,
                 other,
@@ -133,6 +134,9 @@ feature(
             r.ready.ready == true && r.ready.payerOptions.length == 1
             r.ready.payerOptions[0].keepText.includes("later orders") &&
                 r.ready.payerOptions[0].orderText.includes("this order only")
+            // the order at this server's https address, for the apps
+            r.ready.browserUrl.startsWith("https://") && r.ready.browserUrl.endsWith("/OrderDetail?orderId=" + r.orderId)
+            r.ready.browserUrl.includes("/qapps/")
             !r.disabled.ready && r.disabled.reasonText.includes("not fully set up") && r.disabled.adminText == ""
             !r.refused.hidden.ready && !r.refused.hidden.gatewayName && r.refused.hidden.reasonText != ""
             r.refused.approver.output == "" && r.refused.approver.errors.includes("not authorized")
