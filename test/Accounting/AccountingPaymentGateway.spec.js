@@ -221,16 +221,20 @@ feature("the outcome of an authorization that was not answered is recorded on th
             const before = read(paymentId)
             const other = read(asked)
             const tab = app.page("Payments/PaymentDetail/Gateway", {paymentId})
-            const recorded = app.page("Payments/PaymentDetail/Gateway/recordGatewayOutcome", {
-                ...before.outcomeValue,
-                outcome: "done",
-                referenceNum: "BOSS-REF",
-                reason: "Seen in the gateway's portal"
-            })
-            return {reader, before, other, tab, recorded, after: read(paymentId)}
+            const record = value =>
+                app.page("Payments/PaymentDetail/Gateway/recordGatewayOutcome", {
+                    ...value,
+                    outcome: "done",
+                    reason: "Seen in the gateway's portal"
+                })
+            const recorded = record({...before.outcomeValue, referenceNum: "BOSS-REF"})
+            const after = read(paymentId)
+            // this gateway captures nothing either: the capture is recorded too
+            const captured = record(after.outcomeValue)
+            return {reader, before, other, tab, recorded, after, captured, delivered: read(paymentId)}
         })
     },
-    then({reader, before, other, tab, recorded, after}) {
+    then({reader, before, other, tab, recorded, after, captured, delivered}) {
         reader.canRecordGatewayOutcome == false
         before.canRecordGatewayOutcome == true
         before.canGatewayLookup == false
@@ -245,8 +249,12 @@ feature("the outcome of an authorization that was not answered is recorded on th
         tab.output.includes("answer to the last operation is not known")
         recorded.errors == []
         after.statusId == "PmntAuthorized"
-        after.canRecordGatewayOutcome == false
-        after.openOperation == null
+        after.canRecordGatewayOutcome == true
+        after.openOperation.authorized == true
+        captured.errors == []
+        delivered.statusId == "PmntDelivered"
+        delivered.canRecordGatewayOutcome == false
+        delivered.openOperation == null
     }
 })
 
