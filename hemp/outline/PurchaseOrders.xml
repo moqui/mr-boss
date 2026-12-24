@@ -30,7 +30,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#PurchaseOrderList"/>
         </element>
         <element id="e280c" kind="form" label="New purchase order">
-            <interaction>buying organization, supplier and where it is received</interaction>
+            <interaction>buying organization, supplier, where it is received and by when</interaction>
             <response>a draft opens for its lines</response>
             <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Purchasing/Orders/PurchaseOrders.xml#CreatePurchaseOrder"/>

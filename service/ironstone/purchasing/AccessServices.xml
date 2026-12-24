@@ -98,6 +98,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="choice" required="true"/>
             <parameter name="term"/>
             <parameter name="selected"/>
+            <!-- the product whose units an order line chooses from (lineUnits) -->
+            <parameter name="productId"/>
             <!-- P5: the receipt whose facility's locations a receiver chooses from (receiptLocations) -->
             <parameter name="shipmentId"/>
             <!-- P6: the supplier a choice is narrowed to (billOrders) -->

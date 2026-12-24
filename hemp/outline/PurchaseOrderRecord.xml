@@ -35,7 +35,8 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="ev0y8" kind="table" label="Lines">
             <shows>each line with what is ordered, cancelled, received and billed</shows>
-            <interaction>in a draft, lines added with the supplier's price or another; later, a service accepted as
+            <interaction>in a draft, lines added with the supplier's price or another, bought as goods, a fixed asset or
+                supplies, and the supplier's charges for shipping and fees; later, a service accepted as
                 done</interaction>
             <link type="designs" ref="mr-mantle:story/BuyProducts#at2n4"/>
             <link type="designs" ref="mr-mantle:story/BuyProducts#awzbs"/>

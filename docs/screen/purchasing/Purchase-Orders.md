@@ -32,8 +32,13 @@ to it, such as **Upload supplier bill**, **Expected receipt (ASN)** or **Return 
 ### From draft to sent
 
 A draft's lines are added with **Add line** (an empty unit price takes the supplier's price), changed with **Edit** and
-removed with **Remove**; **Edit order** sets the reference, receiving facility, delivery date, payment term and
-Incoterm. A product not usable for buying is refused.
+removed with **Remove**. **Bought as** says whether the product is goods or a service, a fixed asset or supplies, and
+**Unit** offers the units that convert to the product's own. A product not usable for buying is refused. **Edit order**
+sets the reference, receiving facility, delivery date, payment term and Incoterm.
+
+**Add charge** puts the supplier's shipping, a fee or another charge on the draft, with an amount and what it is for.
+Nothing is received for it and it does not keep the order open; its bill is matched by the amount, also when the
+supplier bills it in parts.
 
 - **Place** needs at least one line, and is refused for a supplier the buying policy stops. The order waits for
   approval and its approvers are notified.

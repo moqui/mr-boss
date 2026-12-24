@@ -38,7 +38,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.order.PurchaseServices.create#PurchaseOrder" out-map="created"
                     in-map="{organizationPartyId:organizationPartyId, vendorPartyId:vendorPartyId, orderName:orderName,
-                        facilityId:facilityId, currencyUomId:currencyUomId}"/>
+                        facilityId:facilityId, currencyUomId:currencyUomId, estimatedDeliveryDate:estimatedDeliveryDate || null}"/>
             <set field="orderId" from="created.orderId"/>
         </actions>
         <default-response url="../OrderDetail">
@@ -130,6 +130,9 @@ along with this software (see the LICENSE.md file). If not, see
                                 </drop-down>
                             </default-field>
                         </field>
+                        <field name="estimatedDeliveryDate">
+                            <default-field title="Delivery by"><date-time type="date"/></default-field>
+                        </field>
                         <field name="submitButton">
                             <default-field title="Create draft">
                                 <submit/>
@@ -143,6 +146,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-row>
                                 <field-ref name="orderName"/>
                                 <field-ref name="facilityId"/>
+                                <field-ref name="estimatedDeliveryDate"/>
                             </field-row>
                             <field-ref name="submitButton"/>
                         </field-layout>

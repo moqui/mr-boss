@@ -39,7 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'order', recordId:orderId, capability:'buy'}"/>
             <service-call name="mantle.order.PurchaseServices.store#PurchaseOrderItem"
                     in-map="{orderId:orderId, orderItemSeqId:orderItemSeqId || null, productId:productId, quantity:quantity,
-                        unitAmount:unitAmount || null, itemDescription:itemDescription, requiredByDate:requiredByDate || null,
+                        quantityUomId:quantityUomId || null, itemTypeEnumId:itemTypeEnumId || null, unitAmount:unitAmount || null, itemDescription:itemDescription, requiredByDate:requiredByDate || null,
                         costCenterId:costCenterId || null, lastUpdatedStamp:lastUpdatedStamp || null}"/>
             <message type="success">Line saved</message>
         </actions>
@@ -536,7 +536,25 @@ along with this software (see the LICENSE.md file). If not, see
                                                             </drop-down>
                                                         </default-field>
                                                     </field>
+                                                    <field name="itemTypeEnumId">
+                                                        <default-field title="Bought as">
+                                                            <drop-down allow-empty="false" no-current-selected-key="ItemProduct">
+                                                                <option key="ItemProduct" text="Goods or a service"/>
+                                                                <option key="ItemInventory" text="Inventory"/>
+                                                                <option key="ItemAsset" text="Fixed asset"/>
+                                                                <option key="ItemExpSupplies" text="Supplies"/>
+                                                            </drop-down>
+                                                        </default-field>
+                                                    </field>
                                                     <field name="quantity"><default-field title="Quantity"><text-line size="8"/></default-field></field>
+                                                    <field name="quantityUomId">
+                                                        <default-field title="Unit" tooltip="Empty takes the product's own unit">
+                                                            <drop-down allow-empty="true">
+                                                                <dynamic-options transition="purchaseChoices" parameter-map="{choice:'lineUnits'}">
+                                                                    <depends-on field="productId"/></dynamic-options>
+                                                            </drop-down>
+                                                        </default-field>
+                                                    </field>
                                                     <field name="unitAmount">
                                                         <default-field title="Unit price" tooltip="Empty takes the supplier's price">
                                                             <text-line size="10"/>
@@ -554,9 +572,13 @@ along with this software (see the LICENSE.md file). If not, see
                                                     <field name="itemDescription"><default-field title="Description"><text-line/></default-field></field>
                                                     <field name="submitButton"><default-field title="Add line"><submit/></default-field></field>
                                                     <field-layout>
-                                                        <field-ref name="productId"/>
+                                                        <field-row>
+                                                            <field-ref name="productId"/>
+                                                            <field-ref name="itemTypeEnumId"/>
+                                                        </field-row>
                                                         <field-row>
                                                             <field-ref name="quantity"/>
+                                                            <field-ref name="quantityUomId"/>
                                                             <field-ref name="unitAmount"/>
                                                         </field-row>
                                                         <field-row>
@@ -565,6 +587,39 @@ along with this software (see the LICENSE.md file). If not, see
                                                         </field-row>
                                                         <field-ref name="itemDescription"/>
                                                         <field-ref name="submitButton"/>
+                                                    </field-layout>
+                                                </form-single>
+                                            </container-dialog>
+                                            <container-dialog id="PurchaseOrderAddCharge" button-text="Add charge" icon="sym_o_add_card" width="560"
+                                                    title="Add a charge to ${orderId}" condition="act.edit">
+                                                <form-single name="AddPurchaseOrderCharge" transition="storeLine" map="lineValue">
+                                                    <field name="orderId"><default-field><hidden/></default-field></field>
+                                                    <field name="itemTypeEnumId">
+                                                        <default-field title="Charge">
+                                                            <drop-down allow-empty="false" no-current-selected-key="ItemShipping">
+                                                                <option key="ItemShipping" text="Shipping"/>
+                                                                <option key="ItemFee" text="Fee"/>
+                                                                <option key="ItemMiscCharge" text="Other charge"/>
+                                                            </drop-down>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="unitAmount"><default-field title="Amount"><text-line size="10"/></default-field></field>
+                                                    <field name="itemDescription"><default-field title="What it is for"><text-line/></default-field></field>
+                                                    <field name="costCenterId">
+                                                        <default-field title="Cost centre">
+                                                            <drop-down allow-empty="true">
+                                                                <dynamic-options transition="purchaseChoices" server-search="true" min-length="0"
+                                                                        parameter-map="{choice:'costCenters'}"/>
+                                                            </drop-down>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="submitButton"><default-field title="Add charge"><submit/></default-field></field>
+                                                    <field-layout>
+                                                        <field-row>
+                                                            <field-ref name="itemTypeEnumId"/>
+                                                            <field-ref name="unitAmount"/>
+                                                        </field-row>
+                                                        <fields-not-referenced/>
                                                     </field-layout>
                                                 </form-single>
                                             </container-dialog>
@@ -577,6 +632,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                         <label text="${productText || description}" type="div"/>
                                                         <label text="${description}" type="div" style="text-caption m-muted"
                                                                 condition="productText &amp;&amp; description"/>
+                                                        <label text="${kindText}" type="div" style="text-caption m-muted" condition="kindText"/>
                                                         <label text="Cost centre: ${costCenterText}" type="div" style="text-caption m-muted"
                                                                 condition="costCenterText"/>
                                                     </default-field>
@@ -603,12 +659,31 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="actions">
                                                     <default-field title="">
                                                         <container-dialog id="EditLine_${orderItemSeqId}" button-text="Edit" icon="sym_o_edit"
-                                                                width="560" title="Edit line ${orderItemSeqId}" condition="act.edit">
+                                                                width="560" title="Edit line ${orderItemSeqId}" condition="act.edit &amp;&amp; !isCharge">
                                                             <form-single name="EditPurchaseOrderLine" transition="storeLine">
                                                                 <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
                                                                 <field name="orderItemSeqId"><default-field><hidden/></default-field></field>
                                                                 <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
+                                                                <field name="productId"><default-field><hidden/></default-field></field>
+                                                                <field name="itemTypeEnumId">
+                                                                    <default-field title="Bought as">
+                                                                        <drop-down allow-empty="false" no-current-selected-key="ItemProduct">
+                                                                            <option key="ItemProduct" text="Goods or a service"/>
+                                                                            <option key="ItemInventory" text="Inventory"/>
+                                                                            <option key="ItemAsset" text="Fixed asset"/>
+                                                                            <option key="ItemExpSupplies" text="Supplies"/>
+                                                                        </drop-down>
+                                                                    </default-field>
+                                                                </field>
                                                                 <field name="quantity"><default-field title="Quantity"><text-line size="8"/></default-field></field>
+                                                                <field name="quantityUomId">
+                                                                    <default-field title="Unit" tooltip="Empty takes the product's own unit">
+                                                                        <drop-down allow-empty="true">
+                                                                            <dynamic-options transition="purchaseChoices" parameter-map="{choice:'lineUnits', selected:quantityUomId}">
+                                                                                <depends-on field="productId"/></dynamic-options>
+                                                                        </drop-down>
+                                                                    </default-field>
+                                                                </field>
                                                                 <field name="unitAmount"><default-field title="Unit price"><text-line size="10"/></default-field></field>
                                                                 <field name="requiredByDate"><default-field title="Required by"><date-time type="date"/></default-field></field>
                                                                 <field name="costCenterId">
@@ -621,6 +696,36 @@ along with this software (see the LICENSE.md file). If not, see
                                                                 </field>
                                                                 <field name="itemDescription" from="description">
                                                                     <default-field title="Description"><text-line/></default-field>
+                                                                </field>
+                                                                <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+                                                            </form-single>
+                                                        </container-dialog>
+                                                        <container-dialog id="EditCharge_${orderItemSeqId}" button-text="Edit" icon="sym_o_edit"
+                                                                width="560" title="Edit charge ${orderItemSeqId}" condition="act.edit &amp;&amp; isCharge">
+                                                            <form-single name="EditPurchaseOrderCharge" transition="storeLine">
+                                                                <field name="orderId" from="orderId"><default-field><hidden/></default-field></field>
+                                                                <field name="orderItemSeqId"><default-field><hidden/></default-field></field>
+                                                                <field name="lastUpdatedStamp"><default-field><hidden/></default-field></field>
+                                                                <field name="itemTypeEnumId">
+                                                                    <default-field title="Charge">
+                                                                        <drop-down allow-empty="false" no-current-selected-key="ItemShipping">
+                                                                            <option key="ItemShipping" text="Shipping"/>
+                                                                            <option key="ItemFee" text="Fee"/>
+                                                                            <option key="ItemMiscCharge" text="Other charge"/>
+                                                                        </drop-down>
+                                                                    </default-field>
+                                                                </field>
+                                                                <field name="unitAmount"><default-field title="Amount"><text-line size="10"/></default-field></field>
+                                                                <field name="itemDescription" from="description">
+                                                                    <default-field title="What it is for"><text-line/></default-field>
+                                                                </field>
+                                                                <field name="costCenterId">
+                                                                    <default-field title="Cost centre">
+                                                                        <drop-down allow-empty="true">
+                                                                            <dynamic-options transition="purchaseChoices" server-search="true" min-length="0"
+                                                                                    parameter-map="{choice:'costCenters', selected:costCenterId}"/>
+                                                                        </drop-down>
+                                                                    </default-field>
                                                                 </field>
                                                                 <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                                                             </form-single>

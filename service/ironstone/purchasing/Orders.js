@@ -174,7 +174,7 @@ function findOrders(p) {
         ? Array.from(find("mantle.order.OrderItemBilling").condition("orderId", "in", orderIds).list())
         : []
     const ordered = sumBy(
-        items.filter(item => !item.parentItemSeqId),
+        items.filter(item => item.productId && !item.parentItemSeqId),
         row => row.orderId,
         row => dec(row.quantity)
     )
@@ -215,7 +215,7 @@ function findOrders(p) {
             statusText: orderLabel(row.statusId, {inRevision: inRevision.has(row.orderId)}),
             statusColor: statusColors[row.statusId] || "grey-8",
             entryText: lib.dateText(row.entryDate),
-            dueText: due[row.orderId] ? lib.dateText(due[row.orderId]) : "",
+            dueText: lib.dateText(due[row.orderId] || row.estimatedDeliveryDate) || "",
             orderedText: quantityText(ordered[row.orderId] || 0),
             receivedText: quantityText(received[row.orderId] || 0),
             totalText: showAmounts ? money(row.grandTotal, currency) : ec.l10n.localize("Withheld"),
@@ -351,7 +351,13 @@ function detail(p) {
             quantityUomId: item.quantityUomId || "",
             cancelledText:
                 item.quantityCancelled && !dec(item.quantityCancelled).isZero() ? quantityText(item.quantityCancelled) : "",
-            receivedText: service ? "" : quantityText(receivedQuantity),
+            itemTypeEnumId: item.itemTypeEnumId || "ItemProduct",
+            // a charge of the supplier's (freight, a fee): nothing is received for it
+            isCharge: !item.productId,
+            kindText: ["ItemProduct", "ItemInventory", "ItemServiceProduct"].includes(item.itemTypeEnumId || "ItemProduct")
+                ? ""
+                : enumText(item.itemTypeEnumId),
+            receivedText: service || !item.productId ? "" : quantityText(receivedQuantity),
             acceptedText: service ? quantityText(acceptedQuantity) : "",
             billedText: quantityText(billedQuantity),
             billedQuantity,
@@ -791,6 +797,24 @@ function productChoices(userScope, term, selected) {
 }
 // The cost centres of the user's organizations: each organization and the internal organizations that roll up to it (as
 // Accounting's; a department or team rolling up to it is People's unit, impl-people P3, F49).
+// The units a product may be bought in: its own and those that convert to it. The ones in effect now, either way round.
+function lineUnitChoices(p) {
+    const stockUnit = p.productId ? one("mantle.product.Product", {productId: p.productId})?.amountUomId : null
+    const ids = new Set([stockUnit, p.selected].filter(Boolean))
+    if (stockUnit)
+        for (const [field, other] of [
+            ["toUomId", "uomId"],
+            ["uomId", "toUomId"]
+        ])
+            for (const row of rows("moqui.basic.UomConversion", {[field]: stockUnit})) if (lib.active(row)) ids.add(row[other])
+    if (!ids.size) return []
+    return Array.from(
+        find("moqui.basic.Uom")
+            .condition("uomId", "in", [...ids])
+            .orderBy("description")
+            .list()
+    ).map(row => ({value: row.uomId, label: row.description || row.uomId}))
+}
 function costCenterChoices(userScope, term, selected) {
     const buyers = buyerIdsOf(userScope)
     const ids = new Set(buyers)
@@ -869,6 +893,7 @@ const operations = {findOrders, detail, bulk, callContext}
     homeCounts,
     workRows,
     productChoices,
+    lineUnitChoices,
     costCenterChoices,
     views,
     execute: (op, parameters) => {
