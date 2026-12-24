@@ -251,7 +251,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <button-menu text="" icon="more_vert" tooltip="Actions on order ${orderId}">
                                 <link url="${url}" url-type="plain" text="Open" icon="sym_o_open_in_new" link-type="anchor"/>
                                 <link url="${sharedLinks['Orders/OrderDetail']}/salesCloneOrder" link-type="hidden-form" text="Copy as a new order"
-                                        icon="sym_o_content_copy" parameter-map="{orderId:orderId, operationKey:'copy-' + tryKey + orderId}" condition="found?.canCreate"
+                                        icon="sym_o_content_copy" parameter-map="{orderId:orderId, operationKey:'copy-' + tryKey + orderId.slice(-23)}" condition="found?.canCreate"
                                         confirmation="Copy order ${orderId} into a new draft?"/>
                                 <link url="${sharedLinks['Cases/NewCase']}" text="New case" icon="sym_o_add" link-type="anchor"
                                         parameter-map="{customerPartyId:customerPartyId, orderId:orderId}"
