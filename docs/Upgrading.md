@@ -15,18 +15,25 @@ bulk assign names each request it left. Nothing is to load; a project's lead who
 
 ## A project's Requirements tab, and outside access on accounting's pages (December 2026)
 
-With the server stopped, load the two files:
+With the server stopped, load the four files:
 
 ```
 moqui load location=runtime/components/addon/mr-boss/data/BossSetupData02Projects.xml
 moqui load location=runtime/components/addon/mr-boss/data/BossAccountingSetupData.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupOperationGrantsData.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData14PeopleAccess.xml
 ```
 
 - `BossSetupData02Projects.xml` keeps the Requirements tab of a project to its staff (`BOSS_PROJECTS_INTERNAL`). Until it is
   loaded a client's contacts still open the tab.
 - `BossAccountingSetupData.xml` opens to accounting (`BOSS_ACCOUNTING_ACCESS`) the services of Outside access on a customer's
   and a supplier's page: the list of the contacts who sign in for the record, and End access. Until it is loaded somebody whose
-  only access is accounting's does not see the list there.
+  only access is accounting's does not see the list there. It also opens the approval of a payment by a second person, and
+  the notice of a payment that waits for one.
+- `BossSetupOperationGrantsData.xml` lets the approver of a payment approve it. An organization that sets no amount for the
+  second person's approval does not need it yet.
+- `BossSetupData14PeopleAccess.xml` gives the notice of the groups a person lost with a move to another organization its
+  link to the account. Until it is loaded that notice opens a page without a record.
 
 Each load writes the file's groups, permissions and grants as shipped, so redo a deployment's own changes to those rows
 afterwards. The rows with the earlier names stay beside the new ones and do no harm.

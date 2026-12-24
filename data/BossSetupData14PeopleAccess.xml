@@ -167,9 +167,10 @@ along with this software (see the LICENSE.md file). If not, see
             linkTemplate="/qapps/People/Employees/Employee360?partyId=${partyId}"/>
     <!-- impl-people P7 review (the user's call, Nov 11): a People hire's provisioning or a separation's access end waiting for an
         identity operator (Mantle's IdentityOperatorRequest topic, sent to the employer's operators) opens the operation in Admin's
-        LifecycleDetail, where the operator runs its steps under Admin's delegation rules -->
+        LifecycleDetail, where the operator runs its steps under Admin's delegation rules; the groups a person who moved to another
+        organization lost (accountUserId) open the account, to give what is still needed -->
     <moqui.security.user.NotificationTopic topic="IdentityOperatorRequest"
-            linkTemplate="/qapps/Admin/Users/LifecycleDetail?operationId=${operationId}"/>
+            linkTemplate="/qapps/Admin/Users/${accountUserId ? 'UserDetail?userId=' + accountUserId : 'LifecycleDetail?operationId=' + operationId}"/>
     <!-- impl-people P6 (design-people §4 HireEmployee and EmploymentChange, §1.4's quick create "Hire employee for HR"): the hire and
         employment change wizards are HR's: denied to the root user group, opened to the HR officers (ALWAYS, as the Products
         price areas are) and to the People administrator and ADMIN through their ALWAYS on the root. Mantle's PeopleServices check
