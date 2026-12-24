@@ -153,6 +153,7 @@ along with this software (see the LICENSE.md file). If not, see
             // a booking's time where its resource is, when that is another zone than the user's (the room's facility, the
             // equipment's facility; TimeZones.js)
             const zones = ec.resource.script('component://mr-mantle/service/mantle/party/TimeZones.js')
+            const shownToAll = ec.resource.script('component://mr-mantle/service/mantle/work/WorkScope.js').allUsers()
             for (const key of keyList) {
                 const at = key.indexOf('|')
                 const type = key.substring(0, at)
@@ -175,12 +176,12 @@ along with this software (see the LICENSE.md file). If not, see
                     if (ec.message.hasError()) throw new Error(ec.message.getErrorsString())
                     for (const event of Array.from(out?.eventList || [])) {
                         if (!rows.has(event.workEffortId)) rows.set(event.workEffortId, eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', event.workEffortId)
-                                .selectField('workEffortId,ownerPartyId,visibilityEnumId').one())
+                                .selectField('workEffortId,ownerPartyId,organizationPartyId,visibilityEnumId').one())
                         const row = rows.get(event.workEffortId)
                         const mine = !!partyId && row?.ownerPartyId === partyId
                         const onIt = mine || (!!partyId && eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', event.workEffortId)
                                 .condition('partyId', partyId).condition(cf.makeConditionDate('fromDate', 'thruDate', null)).count() > 0)
-                        const seen = onIt || row?.visibilityEnumId === 'WevAllUsers'
+                        const seen = onIt || shownToAll.sees(row)
                         const info = statusInfo[event.bookingStatusId] || ['Booked', 'primary']
                         if (!seen) hidden.set(event.workEffortId, event.title)
                         bookingList.push({resourceKey: key, key: key + '|' + event.workEffortId + '|' + event.startMillis, workEffortId: event.workEffortId,

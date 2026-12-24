@@ -730,7 +730,9 @@ effort that is neither a project the user sees nor part of one as not available.
 
 Work of no project is of the organization of the record it was made for (a request, an order, an opportunity, a collection
 case); with no organization either it is its owner's, its people's and an unlimited administrator's (`managesUnprojected`). The
-work of a bulk time entry is stored by one who may change it, or make it (`requireBulkWork`). The rows a service has
+work of a bulk time entry is stored by one who may change it, or make it (`requireBulkWork`). Work of
+no project marked for all users is its organization's people's, or everyone's when it has none: `WorkScope.js` `allUsers`
+says so for the calendar, `check#EventAccess`, record links and look-ups. The rows a service has
 answered for by a check of its own (an event by its calendar, a load by its shipments, People's checklists) are read and
 written past the filters of the user's grant, in the smallest block after that check (`WorkRows.js`, `uncheckedCall`).
 
