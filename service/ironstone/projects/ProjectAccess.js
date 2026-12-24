@@ -28,4 +28,15 @@ function hoursShared(vis) {
         ec.message.popErrors()
     }
 }
-;({manager, hoursShared})
+/* Of the projects of a drop-down (key, text) those that a move of the work items may name: an item stays in its organization, and
+ * one of none goes to any. Items of several organizations have the projects of each; the move refuses the others. */
+function forItems(options, workEffortIds) {
+    const [itemIds, projectIds] = [Array.from(workEffortIds || []), Array.from(options || [], ({key}) => key)]
+    if (!itemIds.length || !projectIds.length) return Array.from(options || [])
+    const rows = ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "in", itemIds.concat(projectIds))
+        .selectField("workEffortId,organizationPartyId").disableAuthz().list()
+    const organizationOf = new Map(Array.from(rows, row => [row.workEffortId, row.organizationPartyId || null]))
+    const organizationIds = new Set(itemIds.map(id => organizationOf.get(id) || null))
+    return organizationIds.has(null) ? Array.from(options) : Array.from(options).filter(({key}) => organizationIds.has(organizationOf.get(key)))
+}
+;({manager, hoursShared, forItems})
