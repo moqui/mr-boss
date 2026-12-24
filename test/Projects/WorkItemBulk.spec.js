@@ -111,6 +111,29 @@ feature("a change of many items runs on as the user's own job, one at a time, an
     },
 })
 
+// its first sub-item has points that no new item may have, so the job ends there
+feature("an item with its sub-items over a hundred in all is copied as a job of the user's, and in Commons or by a call that waits for it refused", {
+    allowMessageErrors: true,
+    when() {
+        const WORK = "mantle.work.effort.WorkEffort"
+        const top = sys(() => make({ workEffortName: "BOSS_TEST Large" }))
+        sys(() => { for (let index = 0; index < 100; index++) ec.entity.makeValue(WORK).setAll({ workEffortId: "BOSS_LARGE-" + index, workEffortTypeEnumId: "WetTask", workEffortName: "BOSS_TEST part", rootWorkEffortId: "IRON", parentWorkEffortId: top, statusId: "WeInPlanning", sequenceNum: index + 1, estimatedPoints: index ? null : -1 }).create() })
+        const refused = [{}, { background: true, app: "commons" }].map((more) => ask("projects.WorkItemServices.copy#WorkItem", { workEffortId: top, ...more }).errors)
+        const alone = ask("projects.WorkItemServices.copy#WorkItem", { workEffortId: top, title: "BOSS_TEST Large alone", parts: [] }).errors
+        const { location } = post("WorkItems/WorkItemDetail/Copy/copyItem", { workEffortId: top, title: "BOSS_TEST Large copy", copyParts: "subItems" })
+        assert(ec.factory.waitWorkerPoolEmpty(300), "The copy still runs")
+        const ended = post("WorkItems/BulkProgress/state", { importId: /bulkRun=([^&]+)/.exec(location)?.[1] }, "get").json
+        return { refused, alone, top, ended, copies: all(WORK, { workEffortName: "BOSS_TEST Large copy" }).length }
+    },
+    then({ refused, alone, top, ended, copies }) {
+        refused.filter((errors) => !errors.includes("has 100 sub-items, too many to copy at once: copy it without them")) == []
+        alone == ""
+        [ended.finished, ended.failed, ended.total] == [true, false, 101]
+        ended.message.startsWith(`1 not: ${top}: Nothing was copied, as BOSS_LARGE-0 cannot be: `)
+        copies == 0
+    },
+})
+
 feature("a label of another organization is not named, found, offered, put on or taken off by one who does not see it", {
     allowMessageErrors: true,
     when() {

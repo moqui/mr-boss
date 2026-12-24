@@ -294,7 +294,7 @@ along with this software (see the LICENSE.md file). If not, see
             hasAttendees = otherAttendees.length > 0
             notifyDefault = hasAttendees ? 'Y' : 'N'
             myStatusId = event.myStatusId || ''
-            visibilityOptions = [{key: '', text: L('Its people and calendars')}, {key: 'WevAllUsers', text: L('Everyone')}, {key: 'WevWorkGroup', text: L('Its work group')},
+            visibilityOptions = [{key: '', text: L('Its people and calendars')}, {key: 'WevAllUsers', text: event.allUsersLabel}, {key: 'WevWorkGroup', text: L('Its work group')},
                 {key: 'WevRestricted', text: L("Private: the people on it and its calendar's editors")}]
             scopeOptions = [{key: 'this', text: L('This event')}, {key: 'following', text: L('This and following events')}, {key: 'all', text: L('All events')}]
             // the header: the calendar's color chip, the status, when and the facts

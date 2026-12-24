@@ -30,7 +30,8 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="service/ironstone/accounting/Payments.js"/>
     <section id="sdji7" title="Head">
         <element id="eare7" kind="button" label="Validate, Record delivery, Confirm settlement, Cancel, Void">
-            <shows>only the steps the payment can take now, by who may take them</shows>
+            <shows>only the steps the payment can take now, by who may take them; no Cancel or Void of money a gateway took,
+                which is refunded</shows>
             <interaction>the day, a reference, a reason or the files that prove it, as the step needs</interaction>
             <link type="designs" ref="mr-mantle:story/CollectPayments#a931t"/>
             <link type="designs" ref="mr-mantle:story/PayBills#am20v"/>
@@ -94,7 +95,9 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eq0ya" kind="table" label="Gateway">
             <interaction>Check with the gateway, if an answer is still to come; Record the outcome, with the reason, if the gateway
-                cannot be asked or still cannot tell after a day</interaction>
+                cannot be asked, still cannot tell after a day, or can do nothing more with an authorized payment</interaction>
+            <shows>who recorded an outcome, and why; what was recorded as not done and the gateway did later: an
+                approval to be released there, or a refund of more than was left</shows>
             <response>what became of it is recorded</response>
             <link type="designs" ref="story/KeepAccounts#aplbo"/>
             <link type="designs" ref="mr-mantle:story/BusinessByTheClock#anu15"/>

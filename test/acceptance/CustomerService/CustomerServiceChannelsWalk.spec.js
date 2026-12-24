@@ -372,6 +372,7 @@ feature(
             const site = system(() => {
                 const siteId = forum("mantle.public.SiteServices.create#Site", {
                     name: "Retail community",
+                    ownerOrganizationId: "ORG_ZIZI_RETAIL",
                     ownerPartyId: "BOSS_CS_AGENT"
                 }).siteId
                 forum("mantle.public.SiteServices.update#Site", {siteId, state: "published", expectedRevision: 1})

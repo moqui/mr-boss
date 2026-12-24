@@ -53,7 +53,8 @@ along with this software (see the LICENSE.md file). If not, see
             <interaction>its subject, kind, queue and priority</interaction>
             <response>for who has the case, or a service manager: the first case keeps everything and stays open;
                 the time of the new one runs from the earliest message chosen, or from the time a service manager gives
-                with a reason</response>
+                with a reason; the queue may be another team's, and who does not see the new case then stays on the first,
+                which says where the part went</response>
             <link type="designs" ref="mr-mantle:story/HandleRequests#axfst"/>
             <link type="designs" ref="mr-mantle:story/HandleRequests#a4net"/>
             <link type="implements" artifact="form:component://mr-boss/screen/CustomerService/Cases/SplitCase.xml#SplitNewCase"/>
@@ -63,11 +64,13 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sunsk" title="Afterwards">
         <element id="ercig" kind="form" label="Open a follow-up case">
             <shows>on a case that is closed, or can no longer be reopened</shows>
-            <response>a new case of the same customer opens, linked to the earlier one</response>
+            <response>a new case of the same customer opens, linked to the earlier one, in its queue or another of the
+                organization, another team's too; a queue that does not take the case's type asks for one of its own</response>
             <link type="designs" ref="mr-mantle:story/HandleRequests#a6xid"/>
         </element>
         <element id="elrdb" kind="table" label="Lineage">
-            <shows>the cases it was merged with, split from or follows, when, by whom and why</shows>
+            <shows>the cases it was merged with, split from or follows, when, by whom and why; one the reader does not see
+                by its number and queue alone</shows>
             <link type="designs" ref="story/WorkOnRecord#agb5p"/>
             <link type="designs" ref="story/WorkOnRecord#aql4n"/>
         </element>

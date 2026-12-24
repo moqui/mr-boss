@@ -11,15 +11,15 @@ const WORK = "mantle.work.effort.WorkEffort"
 const PROJECTS = {
     app: "projects",
     shows: "path,people,subItems,links,files,time,development,requests,requirements,records,issue,activity",
-    may: "edit,logTime,timer,addSubItem,link,repeat,branch,move,clone,request,delete,watch"
+    may: "edit,logTime,timer,addSubItem,link,repeat,branch,move,copy,request,delete,watch"
 }
 const COMMONS = {
     app: "commons",
     shows: "people,subItems,files,time,records,activity",
-    may: "edit,logTime,timer,addSubItem,today,clone,request,delete,watch"
+    may: "edit,logTime,timer,addSubItem,today,copy,request,delete,watch"
 }
 // the work of a request, which is not deleted while it serves one (WorkItemDelete.js)
-const REQUEST_WORK = {...COMMONS, may: "edit,logTime,timer,addSubItem,today,clone,request,watch"}
+const REQUEST_WORK = {...COMMONS, may: "edit,logTime,timer,addSubItem,today,copy,request,watch"}
 // a follow-up task of a work order, whose copy would be none
 const ORDER_WORK = {...COMMONS, may: "edit,logTime,timer,addSubItem,today,request,delete,watch"}
 // a task that another record of the app is followed up with: no sub-items, no time and nothing made of it

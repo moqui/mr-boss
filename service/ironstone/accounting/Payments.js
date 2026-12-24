@@ -72,6 +72,14 @@ const gatewayReasonMessages = {
     ),
     GATEWAY_ACTION_UNAVAILABLE: ec.l10n.localize("No gateway action is available for this payment in its status.")
 }
+// What the gateway did or did not do, by the operation recorded by hand.
+const outcomeTexts = {
+    PgoAuthorize: {done: ec.l10n.localize("Approved it"), notDone: ec.l10n.localize("Did not approve it")},
+    PgoAuthAndCapture: {done: ec.l10n.localize("Captured it"), notDone: ec.l10n.localize("Did not capture it")},
+    PgoCapture: {done: ec.l10n.localize("Captured it"), notDone: ec.l10n.localize("Did not capture it")},
+    PgoRelease: {done: ec.l10n.localize("Released it"), notDone: ec.l10n.localize("Did not release it")},
+    PgoRefund: {done: ec.l10n.localize("Refunded it"), notDone: ec.l10n.localize("Did not refund it")}
+}
 // The state actions of a payment, in the order of its flow; cancel and void end it.
 const stateTitles = {
     validate: ec.l10n.localize("Validate payment"),
@@ -158,7 +166,8 @@ function gatewayTransactionsContext(parameters) {
         }
     }
     const nativeRows = result.complete === true ? array(result.rows) : [],
-        providerIds = [...new Set(nativeRows.map(row => row.paymentGatewayConfigId).filter(Boolean))]
+        unsavedSends = array(result.unsavedSends),
+        providerIds = [...new Set([...nativeRows, ...unsavedSends].map(row => row.paymentGatewayConfigId).filter(Boolean))]
     let providerNames = {},
         providerLabelsUnavailable = false
     if (providerIds.length) {
@@ -190,6 +199,13 @@ function gatewayTransactionsContext(parameters) {
             ready: !!scope.organizationPartyId,
             available: result.complete === true,
             errors: array(result.errors),
+            // what was sent for payments that were never saved, to be looked for at the gateway
+            unsavedSends: rows(unsavedSends).map(row => ({
+                ...row,
+                currencyUomId: row.amountUomId,
+                actionText: gatewayActionTexts[row.action] || row.action || "",
+                providerName: providerNames[row.paymentGatewayConfigId] || row.paymentGatewayConfigId || ""
+            })),
             providerLabelsUnavailable
         }
     })
@@ -354,6 +370,7 @@ function detailContext(parameters) {
     const sourceVersion = result.sourceVersion || null
     const gatewayList = array(result.gatewayActions?.actionList)
     const openOperation = result.gatewayActions?.openOperation || null
+    const approvedLater = array(result.gatewayActions?.approvedLater)
     const gatewayPrimary = ["authorize", "capture"].find(action => gatewayList.includes(action)) || null
     const statePrimary = gatewayPrimary
         ? null
@@ -465,15 +482,29 @@ function detailContext(parameters) {
             : null,
         // the operation as it is recorded by hand, where asking the gateway does not tell
         canRecordGatewayOutcome: cap.canRecordGatewayOutcome === true,
+        outcomeTexts: outcomeTexts[openOperation?.paymentOperationEnumId] || outcomeTexts.PgoAuthorize,
         outcomeValue: {
             organizationPartyId,
             paymentId,
             sentDate: openOperation ? String(Number(openOperation.sentDate)) : "",
             referenceNum: openOperation?.referenceNum || ""
         },
-        gatewayReasonRows: result.gatewayActions?.reasonCode
-            ? [{message: gatewayReasonMessages[result.gatewayActions.reasonCode] || ec.l10n.localize("Gateway actions are unavailable.")}]
-            : [],
+        gatewayReasonRows: [
+            result.gatewayActions?.reasonCode &&
+                (gatewayReasonMessages[result.gatewayActions.reasonCode] || ec.l10n.localize("Gateway actions are unavailable.")),
+            ...approvedLater.map(
+                row =>
+                    (row.refund
+                        ? ec.l10n.localize("The gateway gave back more than is left of this payment; correct its refunds")
+                        : ec.l10n.localize(
+                              "The gateway approved this payment after it was recorded as not done; release it at the gateway"
+                          )) +
+                    ": " +
+                    [money(row.amount, row.amountUomId || currency), row.referenceNum].filter(Boolean).join(" · ")
+            )
+        ]
+            .filter(Boolean)
+            .map(message => ({message})),
         gatewayRows: rows(result.gatewayRows).map(row => {
             const outcome =
                 row.resultSuccess === "Y"
@@ -485,6 +516,8 @@ function detailContext(parameters) {
                         : "pending"
             return Object.assign(row, {
                 currencyUomId: row.amountUomId || currency,
+                // who recorded it, and why
+                reasonCode: row.reasonCode === "RECORDED_BY_HAND" ? row.reasonMessage : row.reasonCode,
                 outcomeText: outcome === "pending" ? row.transactionStatus || "Pending" : gatewayOutcomeText[outcome],
                 outcomeColor: gatewayOutcomeColors[outcome] || "warning"
             })

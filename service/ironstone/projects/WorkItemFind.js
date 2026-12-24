@@ -315,9 +315,22 @@ function of(p, vis) {
     }
     const lacking = split(p.without).filter(name => Object.hasOwn(WITHOUT, name))
     if (lacking.length) find.push(...(not("without") ? lacking.map(name => notNull(WITHOUT[name])) : [or(lacking.map(name => isNull(WITHOUT[name])))]))
-    if (p.parentWorkEffortId) find.push(is("parentWorkEffortId", p.parentWorkEffortId))
-    else if (isYes(p.topLevel)) find.push(isNull("parentWorkEffortId"))
-    if (p.underWorkEffortId) {
+    // an item under one the user does not see stands at the top level, and is not found by it
+    const seenOf = found => ids(found.length ? ec.entity.find(VIEW).condition(and(base)).condition("workEffortId", "in", found).selectField("workEffortId").list() : [])
+    const unseenParents = () => {
+        if (vis.allProjects && !vis.hiddenItemIds?.length) return []
+        const under = ec.entity.find(VIEW).condition(and(base)).condition(notNull("parentWorkEffortId"))
+        const parents = ids(under.selectField("parentWorkEffortId").distinct(true).list(), "parentWorkEffortId")
+        const seen = new Set(seenOf(parents))
+        return parents.filter(id => !seen.has(id))
+    }
+    if (p.parentWorkEffortId) find.push(seenOf([p.parentWorkEffortId]).length ? is("parentWorkEffortId", p.parentWorkEffortId) : nobody)
+    else if (isYes(p.topLevel)) {
+        const unseen = unseenParents()
+        find.push(unseen.length ? or([isNull("parentWorkEffortId"), within("parentWorkEffortId", unseen)]) : isNull("parentWorkEffortId"))
+    }
+    if (p.underWorkEffortId && !seenOf([p.underWorkEffortId]).length) find.push(nobody)
+    else if (p.underWorkEffortId) {
         const under = new Set()
         for (let level = [p.underWorkEffortId]; level.length; ) {
             const found = []

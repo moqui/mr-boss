@@ -1,6 +1,7 @@
 /* A new work item (WorkItemServices.xml create#WorkItem) and what the New form offers for one. */
 const {find, one, text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
+const {leadFor} = ec.resource.script("component://mr-boss/service/ironstone/projects/ProjectComponents.js")
 const notices = ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const L = (words, values) => ec.resource.expand(words, "", values || {})
@@ -20,6 +21,9 @@ function mayAdd(projectId) {
         (Array.from(seen.visibleProjectIds || []).includes(projectId) && ec.user.hasPermission("PROJECT_MANAGE"))
     )
 }
+// Whether a new item of the project is shared with its client.
+const sharesNew = projectId =>
+    call("mantle.work.ProjectServices.get#ProjectSettings", {workEffortId: projectId}).settings?.WstShareNewItems === "Y"
 // The task, or a refusal when its key made another one, as from a form that was changed after it was saved.
 function created(fields) {
     const made = call("mantle.work.TaskServices.create#Task", fields)
@@ -38,6 +42,72 @@ function rankOf(rootWorkEffortId, parentWorkEffortId) {
     if (last) return Number(String(last.sequenceNum)) + 1000
     return siblings().list().length ? null : 1000
 }
+// The same after a rank that make gave there: shared has the last of each parent.
+function nextRank(rootWorkEffortId, parentWorkEffortId, shared) {
+    const key = "rank|" + (parentWorkEffortId || "")
+    const last = shared.get(key)
+    const rank = last === undefined ? rankOf(rootWorkEffortId, parentWorkEffortId) : last && last + 1000
+    shared.set(key, rank)
+    return rank
+}
+// What read gives, read once for all the items that are made with the map.
+function once(shared, key, read) {
+    if (!shared.has(key)) shared.set(key, read())
+    return shared.get(key)
+}
+/* Makes an item in a project the user may add to, or with none a task of the user's own, of values {field: text} with the parent
+ * checked: {workEffortId, title, alreadyMade, leadText}. times has columns of dates that are to keep their time of the day. With a
+ * component and no assignee it goes to the component's lead, as leadText says. Several of one project, made one after the other in
+ * a transaction, are given one map as shared. */
+function make({project, values: given, times = {}, operationKey, shared = new Map()}) {
+    const values = Object.fromEntries(Object.entries(given).filter(([, value]) => text(value)))
+    const {parent} = values
+    const lead =
+        project && !values.assignees ? once(shared, "lead|" + (values.component || ""), () => leadFor(values.component)) : null
+    if (lead) values.assignees = lead.partyId
+    const first = {type: "WepTask", priority: "5"}
+    if (project) {
+        first.status = "WeInPlanning"
+        first.visibility = once(shared, "sharesNew", () => sharesNew(project)) ? "WevGeneral" : "WevWorkGroup"
+    }
+    const changes = {...first, ...values}
+    if (!edit.allowed({}, changes, "projects") || !edit.complete(null, {status: "WeInPlanning", ...changes}, {}, {})) return {}
+
+    // the columns are written with the item, the rest each by its own service
+    const columns = Object.keys(changes).filter(
+        field => ["text", "number", "day"].includes(edit.FIELDS[field][1]) || ["type", "visibility"].includes(field)
+    )
+    const fields = Object.fromEntries(columns.map(field => [edit.FIELDS[field][2], edit.parsed(field, changes[field])]))
+    if (ec.message.hasError()) return {}
+    for (const [name, time] of Object.entries(times)) if (time) fields[name] = time
+    const others = Object.keys(changes).filter(
+        field => !columns.includes(field) && field !== "parent" && changes[field] !== first[field]
+    )
+    const me = ec.user.userAccount?.partyId || null
+    // two presses at once: the second waits here, then finds the item of the first by its key
+    if (operationKey)
+        find("moqui.security.UserAccount", {userId: ec.user.userId}).selectField("userId").forUpdate(true).disableAuthz().one()
+    const {workEffortId, alreadyApplied} = created({
+        ...fields,
+        rootWorkEffortId: project || null,
+        parentWorkEffortId: parent || null,
+        sequenceNum: project ? nextRank(project, parent || null, shared) : null,
+        ownerPartyId: me,
+        assignToPartyId: project ? null : me,
+        operationKey: operationKey || null
+    })
+    const made = {workEffortId, title: text(values.title), alreadyMade: !!alreadyApplied, leadText: lead?.text || null}
+    if (ec.message.hasError() || alreadyApplied || !project) return made
+    if (me)
+        call("mantle.work.WorkEffortServices.add#WorkEffortParty", {
+            workEffortId,
+            partyId: me,
+            roleTypeId: "Reporter",
+            statusId: "WeptAssigned"
+        })
+    if (!ec.message.hasError()) others.every(edit.saver(workEffortId, changes, {}, "projects").save)
+    return ec.message.hasError() ? {} : made
+}
 function create(p) {
     const given = edit.mapOf("values", p.values)
     if (!given) return {}
@@ -53,7 +123,11 @@ function create(p) {
     const {parent} = values
     let project = p.rootWorkEffortId || null
     if (parent) {
-        const {workEffort} = call("mantle.work.TaskServices.get#TaskAccess", {workEffortId: parent, need: "update", app: "projects"})
+        const {workEffort} = call("mantle.work.TaskServices.get#TaskAccess", {
+            workEffortId: parent,
+            need: "update",
+            app: "projects"
+        })
         if (ec.message.hasError()) return {}
         if (project && workEffort.rootWorkEffortId !== project) return refuse("${parent} is in another project", {parent})
         project = workEffort.rootWorkEffortId
@@ -61,51 +135,13 @@ function create(p) {
     if (!project) return refuse("Choose the project of the work item")
     if (one(WORK, {workEffortId: project})?.workEffortTypeEnumId !== "WetProject" || !mayAdd(project))
         return refuse("You may not add work items to project ${project}", {project})
-    const {settings} = call("mantle.work.ProjectServices.get#ProjectSettings", {workEffortId: project})
-    const first = {
-        type: "WepTask",
-        priority: "5",
-        status: "WeInPlanning",
-        visibility: settings?.WstShareNewItems === "Y" ? "WevGeneral" : "WevWorkGroup"
-    }
-    const changes = {...first, ...values}
-    if (!edit.allowed({}, changes, "projects") || !edit.complete(null, changes, {}, {})) return {}
-
-    // the columns are written with the item, the rest each by its own service
-    const columns = Object.keys(changes).filter(
-        field => ["text", "number", "day"].includes(edit.FIELDS[field][1]) || ["type", "visibility"].includes(field)
-    )
-    const fields = Object.fromEntries(columns.map(field => [edit.FIELDS[field][2], edit.parsed(field, changes[field])]))
-    if (ec.message.hasError()) return {}
-    const others = Object.keys(changes).filter(
-        field => !columns.includes(field) && field !== "parent" && changes[field] !== first[field]
-    )
-    const me = ec.user.userAccount?.partyId || null
     const notes = []
-    const make = () => {
-        // two presses at once: the second waits here, then finds the item of the first by its key
-        if (p.operationKey)
-            find("moqui.security.UserAccount", {userId: ec.user.userId}).selectField("userId").forUpdate(true).disableAuthz().one()
-        const made = created({
-            ...fields,
-            rootWorkEffortId: project,
-            parentWorkEffortId: parent || null,
-            sequenceNum: rankOf(project, parent || null),
-            ownerPartyId: me,
-            operationKey: p.operationKey || null
-        })
+    const {workEffortId} = notices.together(() => {
+        const made = make({project, values, operationKey: p.operationKey})
+        if (ec.message.hasError() || made.alreadyMade) return made
         const {workEffortId} = made
-        if (ec.message.hasError() || made.alreadyApplied) return workEffortId
+        if (made.leadText) notes.push(made.leadText)
         const steps = [
-            () =>
-                !me ||
-                call("mantle.work.WorkEffortServices.add#WorkEffortParty", {
-                    workEffortId,
-                    partyId: me,
-                    roleTypeId: "Reporter",
-                    statusId: "WeptAssigned"
-                }),
-            () => others.every(edit.saver(workEffortId, changes, {}, "projects").save),
             () =>
                 edit
                     .listOf(p.followers)
@@ -134,25 +170,25 @@ function create(p) {
         ]
         for (const step of steps) {
             step()
-            if (ec.message.hasError()) return null
+            if (ec.message.hasError()) return {}
         }
-        return workEffortId
-    }
-    const workEffortId = notices.together(make)
+        return made
+    })
     if (ec.message.hasError() || !workEffortId) return {}
     const added = L("Work item ${workEffortId} added: ${name}", {workEffortId, name: text(values.title)})
     return {
         workEffortId,
         url: "/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=" + encodeURIComponent(workEffortId),
-        message: [added, ...notes].join(". ")
+        message: [added, ...notes].join("; ")
     }
 }
 
 // ===== the New form =====
 
-const FORM = "title,type,priority,assignees,milestone,release,sprint,component,parent,labels,start,due,points,estimate,budget,visibility,description".split(
-    ","
-)
+const FORM =
+    "title,type,priority,assignees,milestone,release,sprint,component,parent,labels,start,due,points,estimate,budget,visibility,description".split(
+        ","
+    )
 // what the next of several items keeps of the one before it
 const KEPT = ["type", "milestone", "release", "sprint", "component", "parent", "labels"]
 const joined = value => (Array.isArray(value) ? value.join(",") : value)
@@ -202,13 +238,13 @@ function options(projectId, field, term) {
                   call("ironstone.projects.ProjectServices.get#WorkItemTypes", {rootWorkEffortId: projectId}).offeredList || [],
                   ({enumId, label}) => ({value: enumId, label})
               )
-            : edit.optionsOf(field === "followers" ? "assignees" : field, {rootWorkEffortId: projectId}, "projects", "").map(
-                  ({key, text: label}) => ({value: key, label})
-              )
+            : edit
+                  .optionsOf(field === "followers" ? "assignees" : field, {rootWorkEffortId: projectId}, "projects", "")
+                  .map(({key, text: label}) => ({value: key, label}))
     const found = listed().filter(({label}) => !words || label.toLowerCase().includes(words))
     if (!["assignees", "followers"].includes(field)) return found
     const more = all("ironstone.commons.TaskServices.search#Assignees", {term})
     return [...found, ...more.filter(({value}) => !found.some(option => option.value === value))]
 }
 
-;({create, options, posted, keep, kept, next, backTo})
+;({create, make, mayAdd, once, sharesNew, options, posted, keep, kept, next, backTo})

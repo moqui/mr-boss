@@ -230,11 +230,18 @@ along with this software (see the LICENSE.md file). If not, see
             }
             // the projects, parents and plan items by name
             const names = {}
-            const otherIds = Array.from(new Set(tasks.flatMap((task) => [wants('rootWorkEffortId', 'projectName') ? task.rootWorkEffortId : null,
-                wants('parentWorkEffortId', 'parentName') ? task.parentWorkEffortId : null]).concat(Object.values(plans).flatMap((entry) => Object.values(entry))).filter((id) => id)))
+            const otherIds = Array.from(new Set(tasks.flatMap((task) => [wants('rootWorkEffortId', 'projectName') ? task.rootWorkEffortId : null])
+                .concat(Object.values(plans).flatMap((entry) => Object.values(entry))).filter((id) => id)))
             if (otherIds.length) for (const row of ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js')
                     .without(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', otherIds), vis)
                     .selectField('workEffortId').selectField('workEffortName').list()) names[row.workEffortId] = row.workEffortName || row.workEffortId
+            // a parent the user does not see is not named: its item stands at the top level
+            const parents = {}
+            const parentIds = !wants('parentWorkEffortId', 'parentName') ? [] : Array.from(new Set(tasks.map((task) => task.parentWorkEffortId).filter((id) => id)))
+            const parentSeen = parentIds.length ? ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').seen(vis) : null
+            if (parentSeen) for (const row of ec.entity.find('mantle.work.effort.WorkEffort').condition(cf.makeCondition(parentSeen, 'and'))
+                    .condition('workEffortId', 'in', parentIds).selectField('workEffortId,workEffortName').disableAuthz().list())
+                parents[row.workEffortId] = row.workEffortName || row.workEffortId
             const labels = {}
             if (wants('labelText', 'labelList')) for (const [id, onItem] of ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js').onItems(tasks))
                 labels[id] = onItem.map((label) => ({labelId: label.workEffortCategoryId, label: label.description || label.workEffortCategoryId,
@@ -274,7 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                     statusId: task.statusId || null, statusLabel: statusLabel(task.statusId), statusColor: colors[task.statusId] || 'grey-7',
                     isDone: isDone, isOpen: isOpen, canUpdate: !!canUpdate,
                     rootWorkEffortId: task.rootWorkEffortId || null, projectName: task.rootWorkEffortId ? (names[task.rootWorkEffortId] || task.rootWorkEffortId) : '',
-                    parentWorkEffortId: task.parentWorkEffortId || null, parentName: task.parentWorkEffortId ? (names[task.parentWorkEffortId] || task.parentWorkEffortId) : '',
+                    parentWorkEffortId: parents[task.parentWorkEffortId] ? task.parentWorkEffortId : null, parentName: parents[task.parentWorkEffortId] || '',
                     priority: task.priority ?? null, priorityText: task.priority != null ? (task.priority <= 3 ? L('High') : task.priority <= 6 ? L('Normal') : L('Low')) + ' (' + task.priority + ')' : '',
                     assigneePartyId: (assignees[id] || [])[0] || null, assigneeCount: others.length, assigneeText: others.join(', '),
                     milestoneId: plan.WeatMilestone || null, milestoneName: plan.WeatMilestone ? names[plan.WeatMilestone] : '',
@@ -345,7 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="get" noun="PlanItemOptions">
         <description>The milestones, releases, components or sprints (workEffortTypeEnumId) of a project the user sees, of several (a
-            comma list) or of all of them, by date then name, as drop-down options (key, text); open ones unless includeClosed (a sprint that is complete is not open).</description>
+            comma list) or of all of them, by date then name, as drop-down options (key, text); open ones unless includeClosed (a sprint or component that is complete is not open).</description>
         <in-parameters>
             <parameter name="rootWorkEffortId"/>
             <parameter name="workEffortTypeEnumId" default-value="WetMilestone"/>
@@ -362,7 +369,7 @@ along with this software (see the LICENSE.md file). If not, see
             let find = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortTypeEnumId', workEffortTypeEnumId)
             if (allowed.length) find = find.condition('rootWorkEffortId', 'in', allowed)
             if (!includeClosed) find = find.condition(ec.entity.conditionFactory.makeCondition('statusId', 'not-in',
-                    workEffortTypeEnumId === 'WetSprint' ? ['WeComplete', 'WeClosed', 'WeCancelled'] : ['WeClosed', 'WeCancelled'], true))
+                    ['WetSprint', 'WetComponent'].includes(workEffortTypeEnumId) ? ['WeComplete', 'WeClosed', 'WeCancelled'] : ['WeClosed', 'WeCancelled'], true))
             for (const row of find.orderBy('estimatedCompletionDate').orderBy('workEffortName').limit(200).list())
                 optionList.push({key: row.workEffortId, text: (row.workEffortName || row.workEffortId) + (given.length === 1 ? '' : ' (' + row.rootWorkEffortId + ')')})
         ]]></script></actions>
@@ -873,21 +880,92 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
+    <service verb="copy" noun="WorkItem">
+        <description>A copy of a work item for a user who sees it (get#TaskAccess in app), in a project they may add to: rootWorkEffortId,
+            else the item's own; of an item of no project, a task of the user's own. The user is its reporter, or in Commons its assignee
+            (WorkItemCopy.js).
+
+            It has the title given (else the original's, with "(copy)" in the same project), the description, type, priority, dates,
+            estimate, points and budget, the custom fields the user may change (the message names the others they see; an option that
+            is offered no more stays behind too), the labels the user may put there, and in the same project the parent and the plan
+            items that are still open. An item its client sees is seen in another project as that one shows new items; an internal or
+            limited one stays so, and the message says it where new items are shared.
+            Its status is the first, its remaining the estimate. parts says what goes along: subItems (those the user sees, at any depth,
+            each copied the same way; no cancelled one), files (each a file of its own), people (the assignees and those in other roles
+            who are on the project of the copy now; the message names the others) and link (it "clones" the original). Notes, time, history,
+            requests, code and other links stay with the original; out of Projects the copy is on the same records.
+
+            All in one transaction, 200 items at most: one part refused refuses the whole. One of more than 100 is refused, or with
+            background in Projects runs on as its user's job, as bulk#WorkItems says. Each assignee is told once of all that is
+            theirs, and the people of the original are told nothing. A repeat with the same operationKey, project, parent and title
+            answers the first copy (alreadyMade).</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="title" allow-html="any"/>
+            <parameter name="rootWorkEffortId"><description>The project of the copy</description></parameter>
+            <parameter name="parts" type="Object"><description>A list or comma text of subItems, files, people and link; an empty list for none
+                of them. All but people when it is left out</description></parameter>
+            <parameter name="parentWorkEffortId"><description>What the copy goes under, an item of its project that the user may change;
+                else in the same project the original's parent</description></parameter>
+            <parameter name="app" default-value="projects"><description>commons or projects (get#TaskAccess)</description></parameter>
+            <parameter name="background" type="Boolean" default="false"/>
+            <parameter name="isJob" type="Boolean" default="false"><description>The call is of the job of run#BulkChange</description></parameter>
+            <parameter name="operationKey"><description>At most 40 characters, made with the form</description></parameter>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="workEffortId"/>
+            <parameter name="url"/>
+            <parameter name="copies" type="Map"><description>The id of each copy by that of its original; empty for a sub-item with
+                alreadyMade</description></parameter>
+            <parameter name="running" type="Boolean"/>
+            <parameter name="runId"/>
+            <parameter name="hiddenCount" type="Integer"><description>For staff: the sub-items not copied, as the user may not see them</description></parameter>
+            <parameter name="internalCount" type="Integer"><description>The items that stay internal in a project that shares new ones</description></parameter>
+            <parameter name="offProjectPartyIds" type="List"><description>The people left out, as they are not on the project</description></parameter>
+            <parameter name="leftFields" type="List"><description>The labels of the custom fields the user sees that an item has and its
+                copy has not, or not in full</description></parameter>
+            <parameter name="hiddenFieldCount" type="Integer"><description>For staff: the custom field values not copied, as the user may
+                not see them</description></parameter>
+            <parameter name="alreadyMade" type="Boolean"/>
+            <parameter name="message"/>
+        </out-parameters>
+        <actions><script>workEffortId = Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCopy.js')
+            .copy({workEffortId, title, rootWorkEffortId, parentWorkEffortId, parts, app, background, isJob, operationKey}) || {}).workEffortId</script></actions>
+    </service>
+    <service verb="get" noun="WorkItemCopyOptions" allow-remote="false" read-only="true">
+        <description>What the Copy dialog of a work item has: its title, project and the projects to choose from, and which parts there are to
+            copy, each with its number.</description>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="app" default-value="projects"/>
+        </in-parameters>
+        <out-parameters>
+            <parameter name="title"/>
+            <parameter name="rootWorkEffortId"/>
+            <parameter name="projectOptions" type="List"/>
+            <parameter name="projectNeeded" type="Boolean"/>
+            <parameter name="partOptions" type="List"/>
+            <parameter name="parts" type="List"/>
+        </out-parameters>
+        <actions><script>Object.assign(context, ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCopy.js').offer(workEffortId, app))</script></actions>
+    </service>
     <service verb="bulk" noun="WorkItems">
         <description>A change of the items of workEffortIds (a list or comma text, 200 at most), by WorkItemBulk.js. action edit saves the
             fields of values as update#WorkItem takes them (empty clears one, one left out stays), people and labels added to those of
             each item or taken off, and a note, a private one with notePrivate. move puts each with its sub-items into rootWorkEffortId.
-            delete is for the item's owner or a manager, of items with no time, sub-items, comments or files.
+            copy makes a copy of each as copy#WorkItem does, with the parts asked, in rootWorkEffortId or beside the original; it
+            needs only that the user sees the item. One that went along as a sub-item is not copied again, and one chosen with its
+            parent goes under its parent's copy. delete is for the item's owner or a manager, of items with no time, sub-items, comments or files.
 
             A status goes to sub-items and blockers first, whatever the order chosen. Each item has its own transaction: one that the
             user may not change, or whose change is refused, is in failures with its reason, and the others go on. Those on the
             items are told once for all of them.
 
-            With background, a change of more than 25 items runs on as its user's job (run#BulkChange), one at a time: running and runId
+            With background, a change of more than 25 items, or a copy of more than 100 with their sub-items, runs on as its user's job (run#BulkChange), one at a time: running and runId
             are then all that is answered, and the user is told how far it is on the topic workItemBulkProgress.</description>
         <in-parameters>
             <parameter name="background" type="Boolean" default="false"/>
-            <parameter name="action" default-value="edit"><description>edit, move or delete</description></parameter>
+            <parameter name="action" default-value="edit"><description>edit, move, copy or delete</description></parameter>
             <parameter name="workEffortIds" type="Object"/>
             <parameter name="values" type="Object"><description>A map, or its JSON text</description></parameter>
             <parameter name="addAssignees" type="Object"><description>Party ids, a list or comma text</description></parameter>
@@ -896,7 +974,9 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="removeLabels" type="Object"/>
             <parameter name="note" allow-html="app"/>
             <parameter name="notePrivate" type="Boolean" default="false"/>
-            <parameter name="rootWorkEffortId"><description>The project to move to</description></parameter>
+            <parameter name="rootWorkEffortId"><description>The project to move or copy to</description></parameter>
+            <parameter name="parts" type="Object"><description>What goes along with a copy (copy#WorkItem)</description></parameter>
+            <parameter name="operationKey"><description>Made with the form: a repeat copies nothing twice</description></parameter>
         </in-parameters>
         <out-parameters>
             <parameter name="running" type="Boolean"/>
@@ -909,7 +989,7 @@ along with this software (see the LICENSE.md file). If not, see
         </out-parameters>
         <actions><script><![CDATA[
             ec.context.putAll({running: false, doneCount: 0, sameCount: 0, failedCount: 0, failures: [], ...ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemBulk.js')
-                .run({action, workEffortIds, values, addAssignees, removeAssignees, addLabels, removeLabels, note, notePrivate, rootWorkEffortId, background})})
+                .run({action, workEffortIds, values, addAssignees, removeAssignees, addLabels, removeLabels, note, notePrivate, rootWorkEffortId, parts, operationKey, background})})
         ]]></script></actions>
     </service>
     <service verb="run" noun="BulkChange" allow-remote="false" transaction="ignore">

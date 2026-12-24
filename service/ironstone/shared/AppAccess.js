@@ -17,6 +17,7 @@
 // (PROJECT_CLIENT) opens nothing but Projects, whose shared part is their whole BOSS, and a PASS public account holds no BOSS group.
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
 const {find, rows} = lib
+const {rowsIn} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const access = lib.access
 
 const SCREEN = "AT_XML_SCREEN"
@@ -150,9 +151,22 @@ function mayOpen(path, authzRows = null) {
     )
 }
 
+// The sets and those they include (EntityFilterSet.includeFilterSetId), whose filters are theirs too.
+function withIncluded(setIds) {
+    const all = []
+    let more = setIds
+    while (more.length) {
+        all.push(...more)
+        more = rowsIn("moqui.security.EntityFilterSet", "entityFilterSetId", more)
+            .map(set => set.includeFilterSetId)
+            .filter(setId => setId && !all.includes(setId))
+    }
+    return all
+}
+
 // The records among allowed whose filter sets name MANTLE_ACTIVE_ORG (an app administrator's: with the app's every-organization
-// permission, they work in every organization, the active one when there is one); withoutFilterOn: only those whose sets also
-// filter no record of that entity (Warehouse's and Manufacturing's every facility).
+// permission, they work in every organization, the active one when there is one); withoutFilterOn: only those whose other
+// sets filter no record of that entity (Warehouse's and Manufacturing's every facility).
 function activeOrganizationRows(allowed, {withoutFilterOn = null} = {}) {
     return allowed.filter(row => {
         const setIds = rows("moqui.security.ArtifactAuthzFilter", {artifactAuthzId: row.artifactAuthzId}).map(
@@ -162,7 +176,7 @@ function activeOrganizationRows(allowed, {withoutFilterOn = null} = {}) {
         return (
             !withoutFilterOn ||
             find("moqui.security.EntityFilter")
-                .condition("entityFilterSetId", "in", setIds)
+                .condition("entityFilterSetId", "in", withIncluded(setIds.filter(setId => setId !== "MANTLE_ACTIVE_ORG")))
                 .condition("entityName", withoutFilterOn)
                 .count() === 0
         )

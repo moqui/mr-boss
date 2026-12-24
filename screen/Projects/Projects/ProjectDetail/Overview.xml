@@ -19,8 +19,8 @@ along with this software (see the LICENSE.md file). If not, see
     their subtrees' estimate, actual and remaining as a bar: warning past the estimate, danger past the hours budget; a row opens
     the Work items tab's tree under it) and, for managers, Time and budget. Right: Description (edited in place by managers),
     Members, Repositories (with their HTTPS clone URLs, as text: a copy button wants a framework helper; empty without git
-    hosting in the build) and Recent activity (status changes,
-    comments, updates and commits). Every box is read by ironstone.projects.ProjectServices.get#ProjectOverview, each on its own. -->
+    hosting in the build) and Recent activity (the last ten entries of
+    the Activity tab). Every box is read by ironstone.projects.ProjectServices.get#ProjectOverview, each on its own. -->
 <!-- hemp: mr-boss:outline/ProjectRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Overview" default-menu-index="1" menu-image="sym_o_dashboard" menu-image-type="icon">
@@ -217,14 +217,18 @@ along with this software (see the LICENSE.md file). If not, see
                         </box-body-nopad></container-box>
                         </widgets></section>
 
-                        <container-box><box-header title="Recent activity"/><box-body-nopad>
+                        <container-box><box-header title="Recent activity"/><box-toolbar>
+                            <link url="../Activity" text="All activity" link-type="anchor" parameter-map="{workEffortId:workEffortId}"/>
+                        </box-toolbar><box-body-nopad>
                             <!-- hemp: mr-boss:outline/ProjectRecord#ev0z3 -->
                             <form-list name="RecentActivity" list="activityList" skip-form="true" skip-header="true" paginate="false">
                                 <field name="title"><default-field>
                                     <render-mode><text type="qvt"><![CDATA[<div class="row no-wrap items-start"><q-icon name="${icon}" size="xs" class="q-mr-sm q-mt-xs m-muted"></q-icon><div>]]></text><text type="tui" template="false">[]</text></render-mode>
                                     <section name="ActivityItemLink" condition="itemUrl"><widgets>
-                                        <link url="${itemUrl}" url-type="plain" text="${workEffortId}" link-type="anchor" style="text-mono q-mr-xs"/>
-                                    </widgets></section>
+                                        <link url="${itemUrl}" url-type="plain" text="${itemKey}" link-type="anchor" style="text-mono q-mr-xs"/>
+                                    </widgets><fail-widgets>
+                                        <label text="${itemKey}" type="span" style="text-mono m-muted q-mr-xs" condition="itemKey"/>
+                                    </fail-widgets></section>
                                     <label text="${title}" type="span"/>
                                     <label text="${text}" type="div" style="text-caption m-muted ellipsis" condition="text"/>
                                     <label text="${[authorName, whenText].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/>

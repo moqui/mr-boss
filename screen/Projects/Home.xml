@@ -531,7 +531,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <form-list name="RecentChanges" list="activityList" skip-form="true" skip-header="true" paginate="false">
                         <field name="title"><default-field>
                             <render-mode><text type="qvt"><![CDATA[<div class="row no-wrap items-start"><q-icon name="${icon}" size="xs" class="q-mr-sm q-mt-xs m-muted"></q-icon><div>]]></text><text type="tui" template="false">[]</text></render-mode>
-                            <link url="${url}" url-type="plain" text="${workEffortId}" link-type="anchor" style="text-mono q-mr-xs"/>
+                            <link url="${url}" url-type="plain" text="${itemKey || projectName}" link-type="anchor" style="text-mono q-mr-xs"/>
                             <label text="${title}" type="span"/>
                             <label text="${[projectName, authorName, whenText].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/>
                             <render-mode><text type="qvt"><![CDATA[</div></div>]]></text><text type="tui" template="false">[]</text></render-mode>

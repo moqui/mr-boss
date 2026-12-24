@@ -78,6 +78,7 @@ spec({
                     .call()
             make("mantle.public.PublicSite", {
                 siteId: SITE,
+                ownerPartyId: ids.organizationId,
                 name: "Feeds walk " + stamp,
                 statusId: "PsiPublished",
                 locale: "en",

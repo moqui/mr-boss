@@ -81,13 +81,19 @@ feature("the settings index and each page render for a manager; the team is deni
     },
 })
 
-feature("the work item types: stop offering one, move one up, set an icon and add a type of our own, which QuickCreate offers", {
+feature("the work item types: stop offering one, move one up, set an icon and a description template and add a type of our own, which QuickCreate offers", {
     when() {
         const before = types().offeredList.map((row) => row.enumId)
         const stopped = post("Settings/WorkItemTypes/changeType", { enumId: "WepSupport", change: "stop" })
         const up = post("Settings/WorkItemTypes/changeType", { enumId: "WepDocument", change: "up" })
         const icon = post("Settings/WorkItemTypes/changeType", { enumId: "WepTask", change: "icon", icon: "sym_o_check_circle" })
         const made = post("Settings/WorkItemTypes/createType", { label: "BOSS_TEST Spike", icon: "sym_o_science" })
+        const template = (text) => post("Settings/WorkItemTypes/saveTemplate", { enumId: "WepFix", template: text })
+        const offered = (type) => post("WorkItems/NewItem/template", { type }).output
+        const texts = [template("Steps:\n\n1. <first>\n").errors, offered("WepFix")]
+        // another change of the types keeps it
+        post("Settings/WorkItemTypes/changeType", { enumId: "WepTask", change: "icon", icon: "sym_o_check_circle" })
+        texts.push(offered("WepFix"), offered("WepTask"), template("").errors, offered("WepFix"))
         const after = types()
         // QuickCreate is server-static (impl-projects.md P11): its qvt template holds every kind's form, so the offered types are
         // read from the server's merge (html)
@@ -96,9 +102,10 @@ feature("the work item types: stop offering one, move one up, set an icon and ad
             catch (e) { ec.message.clearErrors(); return String(e.message) } }))
         // back: the organization's setting as the demo had it (none)
         sys(() => call("mantle.work.ProjectPolicyServices.store#ProjectSetting", { organizationPartyId: "ORG_ZIZI_SERVICES", settingTypeId: "ProjWorkItemTypes", setting: {} }))
-        return { before, stopped, up, icon, made, after, quick, byJoe, restored: types().offeredList.map((row) => row.enumId) }
+        return { texts, before, stopped, up, icon, made, after, quick, byJoe, restored: types().offeredList.map((row) => row.enumId) }
     },
-    then({ before, stopped, up, icon, made, after, quick, byJoe, restored }) {
+    then({ texts, before, stopped, up, icon, made, after, quick, byJoe, restored }) {
+        texts == ["", "Steps:\n\n1. <first>", "Steps:\n\n1. <first>", "", "", ""]
         before == ["WepTask", "WepFix", "WepNewFeature", "WepFeatureEnhance", "WepDocument", "WepSupport"]
         stopped.errors == ""
         up.errors == ""
@@ -151,29 +158,35 @@ feature("a move of the Development flow added and removed, and a status's color 
     },
 })
 
-feature("a project manager changes the projects' own flow; the Default flow is an administrator's, and another app's flow is changed in Tools", {
+feature("statuses, flows and shared labels are changed by who is limited to no organization; the Default flow by an administrator, another app's flow in Tools", {
     when() {
         const move = (statusFlowId, more) => Object.assign({ statusFlowId, statusId: "WeInTesting", toStatusId: "WeOnHold", transitionName: "Park" }, more)
         const change = (parameters) => post("Settings/Workflows/storeTransition", parameters).errors
-        const locked = (statusFlowId) => sys(() => call("ironstone.projects.ProjectServices.get#Workflows", { statusFlowId }).lockedText) || null
-        const admin = { added: change(move("Default")), removed: change(move("Default", { remove: "Y" })), locked: locked("Default") }
+        const workflows = (statusFlowId) => sys(() => call("ironstone.projects.ProjectServices.get#Workflows", { statusFlowId }))
+        const locked = (statusFlowId) => !!workflows(statusFlowId).lockedText
+        const admin = { added: change(move("Default")), removed: change(move("Default", { remove: "Y" })), locked: locked("Default"),
+            statuses: workflows("Default").canChangeStatuses, run: change(move("WorkEffortProduction")),
+            kept: change({ statusFlowId: "WorkEffortDevelopment", statusId: "WeApproved", toStatusId: "WeInPlanning" }) }
         sys(() => call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD", fromDate: 0 }))
         try {
-            return as("joe.developer", () => ({ admin, added: change(move("WorkEffortDevelopment")), removed: change(move("WorkEffortDevelopment", { remove: "Y" })),
-                inDefault: change(move("Default")), run: change(move("WorkEffortProduction")),
-                kept: change({ statusFlowId: "WorkEffortDevelopment", statusId: "WeApproved", toStatusId: "WeInPlanning" }),
-                locked: ["WorkEffortDevelopment", "Default", "WorkEffortProduction"].map((id) => !!locked(id)) }))
+            // Joe manages projects in one of the demo's organizations
+            return as("joe.developer", () => ({ admin, locked: ["WorkEffortDevelopment", "Default", "WorkEffortProduction"].map(locked),
+                statuses: workflows("Default").canChangeStatuses,
+                own: post("Settings/Labels/changeLabel", { action: "create", description: "BOSS_TEST Own", colorName: "teal" }).errors }))
         } finally {
-            sys(() => ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD" }).deleteAll())
+            sys(() => {
+                ec.entity.find("mantle.work.effort.WorkEffortCategory").condition("description", "BOSS_TEST Own").deleteAll()
+                ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD" }).deleteAll()
+            })
         }
     },
-    then({ admin, added, removed, inDefault, run, kept, locked }) {
-        [admin.added, admin.removed, admin.locked] == ["", "", null]
-        added == "" && removed == ""
-        inDefault.includes("an administrator changes it")
-        run.includes("not one of the projects' own")
-        kept.includes("kept for a permission")
-        locked == [false, true, true]
+    then({ admin, locked, statuses, own }) {
+        [admin.added, admin.removed, admin.locked, admin.statuses] == ["", "", false, true]
+        admin.run.includes("not one of the projects' own")
+        admin.kept.includes("kept for a permission")
+        locked == [true, true, true]
+        !statuses
+        own == ""
     },
 })
 

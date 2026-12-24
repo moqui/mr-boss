@@ -51,6 +51,12 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="${back.url}" parameter-map="back.parameters"/>
     </transition>
     <!-- hemp: mr-boss:outline/WorkItemList#enew1 -->
+    <transition name="template" method="post" read-only="true">
+        <actions><script>ec.web.sendTextResponse(Array.from(ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').call()?.typeList || [])
+            .find((row) =&gt; row.enumId === type)?.template || '')</script></actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- hemp: mr-boss:outline/WorkItemList#enew1 -->
     <transition name="options" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.projects.WorkItemServices.get#NewWorkItemOptions" in-map="{rootWorkEffortId, field:(field || ''), term}" out-map="found"/>
@@ -121,7 +127,7 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="visibility"><conditional-field condition="shown.visibility" title="Visibility (empty: the project's)"><drop-down allow-empty="true"><list-options list="visibilityOptions" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
             <field name="followers"><default-field title="Followers"><drop-down allow-empty="true" allow-multiple="true"><list-options list="chosen.followers" key="${value}" text="${label}"/>
                     <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'followers'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></default-field></field>
-            <field name="description"><conditional-field condition="shown.description" title="Description"><text-area rows="6" cols="80" editor-type="md"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="description"><conditional-field condition="shown.description" title="Description"><text-area rows="6" cols="80" editor-type="md" default-transition="template"><depends-on field="type"/></text-area></conditional-field><default-field><ignored/></default-field></field>
             <field name="files"><default-field title="Files"><file multiple="true"/></default-field></field>
             <field name="createItem"><default-field title="Create"><submit/></default-field></field>
             <field name="addAnother"><default-field title="Create and add another"><submit type="default"/></default-field></field>

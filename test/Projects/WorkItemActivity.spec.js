@@ -121,9 +121,9 @@ feature("the hours that remained when time was logged are in the time's entry, w
 
 feature("the filters of a work item: comments, changes, time and commits, as the user chose last for all of them", {
     when() {
-        for (const [repositoryId, commitId, summary] of [
-            ["iron", "aaaaaaaaaaaa1", "BOSS_TEST a commit"],
-            ["acme-portal", "bbbbbbbbbbbb2", "BOSS_TEST elsewhere"]
+        for (const [repositoryId, commitId, summary, ago] of [
+            ["iron", "aaaaaaaaaaaa1", "BOSS_TEST a commit", 1000],
+            ["acme-portal", "bbbbbbbbbbbb2", "BOSS_TEST elsewhere", 0]
         ])
             sys(() =>
                 call("create#mantle.work.effort.WorkEffortGitCommit", {
@@ -132,7 +132,7 @@ feature("the filters of a work item: comments, changes, time and commits, as the
                     commitId,
                     summary,
                     authorName: "Ann Author",
-                    commitDate: ec.user.nowTimestamp,
+                    commitDate: new Date(Date.now() - ago),
                     refName: "refs/heads/main",
                     linkSourceEnumId: "WglsMessage"
                 })

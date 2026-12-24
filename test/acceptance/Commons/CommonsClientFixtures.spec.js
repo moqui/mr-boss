@@ -301,7 +301,7 @@ feature("Wave 7 moderation review fixtures", {
                     if (one("moqui.security.UserAccount", {username: actor.username}) || one("mantle.party.Party", {partyId: actor.id}))
                         throw new Error("Wave 7 partial actor fixture requires inspection: " + actor.username)
                 const at = Date.now()
-                siteId = run(S + "create#Site", {name: siteName, ownerPartyId: ec.user.userAccount.partyId}).siteId
+                siteId = run(S + "create#Site", {name: siteName, ownerOrganizationId: "ORG_ZIZI_SERVICES", ownerPartyId: ec.user.userAccount.partyId}).siteId
                 run(S + "update#Site", {siteId, state: "published", expectedRevision: 1})
                 run(S + "store#Mounts", {siteId, expectedRevision: 2,
                     hosts: [{hostname: "wave7-forum.localhost", canonical: true}],

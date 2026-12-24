@@ -236,6 +236,8 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="meetingList" type="List"/></out-parameters>
         <actions><script><![CDATA[
+            // the meetings get#FullCalendarData answered, past the user's filters (mr-mantle WorkRows.js)
+            const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
             const L = (text) => ec.l10n.localize(text)
             meetingList = []
             const partyId = ec.user.userAccount?.partyId || null
@@ -254,7 +256,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!events.length) return
             const ids = Array.from(new Set(events.map((event) => event.workEffortId)))
             const rows = {}
-            for (const row of ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', ids)
+            for (const row of eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', ids)
                     .selectField('workEffortId,infoUrl,location,description').list()) rows[row.workEffortId] = row
             const urlIn = (text) => { const match = /https?:\/\/[^\s<>"')]+/i.exec(String(text || '')); return match ? match[0] : null }
             for (const event of events) {

@@ -50,8 +50,8 @@ and to what. **Show all fields** shows the facts that have no value too, until *
   work; one timer runs at a time, so starting it here stops it on another task.
 - **Add to Today** shows it on your Today panel, clearing a snooze, and makes it due today when it had no due date or
   a later one (which only its owner or an assignee may do).
-- Under **More**: **Clone** makes a copy for you, In Planning, with its files and notes but no time or other people; in
-  a project it takes the project's next number, and you must be on the project.
+- Under **More**: **Copy** makes a copy for you, In Planning, with its sub-items and files if you want them, and the other people
+  when you say so, but no notes or time. You may put it in a project you are on, whose next number it then takes.
   **Convert to request** drafts a request from the task, linked to it; the task stays. **Delete** is for the task's
   owner, and only for one with no sub-items, comments, files or requests: otherwise cancel it. Its links go with it. Logged
   time moves to another open task of the same project, so a task with time that is in no project is not deleted.

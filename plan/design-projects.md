@@ -516,11 +516,11 @@ project with sub-projects (`parentWorkEffortId`); there is no separate portfolio
   report (a sibling screen `Projects/Projects/StatusReport` in `html-print`); Post update stays beside the primary
   outside In Progress; New work item is the Work items tab's and the shell's quick create, which takes the project
   from the screen context; Log time comes with Time.
-- **Sections and tabs:** `subscreens-panel type="tab"`: Overview, Work items, Backlog, Plan (Timeline and Calendar
+- **Sections and tabs:** `subscreens-panel type="tab"`: Overview, Activity, Work items, Backlog, Plan (Timeline and Calendar
   as a toggle), Roadmap, Requests, Code, Docs, Team, Time, Money, Files, Settings. A module that is off has no tab;
   a tab is left out until its phase builds it, while ProjectSettings already keeps the modules (`ProjectProfile.modules`: backlog,
   requests, code, docs, time, money, client).
-  Clients see Overview, Work items, Plan (Timeline only), Roadmap and Requests, plus Time when the project shares
+  Clients see Overview, Activity, Work items, Plan (Timeline only), Roadmap and Requests, plus Time when the project shares
   hours with the client and Code when a repository is shared with them.
 - **Navigation:** from Projects, Home, the palette, a work item's project link, a notification. Every tab is a
   screen of its own whose context is the project, so quick create, Chatter and Assist link to the project from any
@@ -550,7 +550,7 @@ project with sub-projects (`parentWorkEffortId`); there is no separate portfolio
 | `Description` | single | The project's description | description | `text-area editor-type="md"`, edited in place by managers | `update#Project` | `EditProject` `EditProject` |
 | `Members` | list | Who is on it | avatar, name, role | `m-avatar` | `WorkEffortParty` (`entity`) | `ProjectSummary` `ViewUserAssignForm` |
 | `RepositoriesBox` | list | Its repositories | repository, default branch, last push, clone | copy buttons for the clone URLs | `org.moqui.git.GitServices.get#GitCloneUrls`; `WorkEffortGitRepository` (`entity`) | `ProjectSummary` `ViewGitRepositoryList` |
-| `RecentActivity` | list | The last changes across its work items | item, what changed, by, when | load more | `get#ProjectActivity` (new) | Redmine project activity; OpenProject activity |
+| `RecentActivity` | list | The last ten entries of the Activity tab | item, what changed, by, when | All activity, a link to the tab | `get#ProjectActivity` | Redmine project activity; OpenProject activity |
 | `Chatter` | component | The project's timeline | | `chatter` | Shared/Chatter (design-drawers-commons §15) | Odoo chatter |
 
 - **States:** clients see Status (the updates posted for them), Next milestones, Work counts of the items shared
@@ -563,6 +563,24 @@ project with sub-projects (`parentWorkEffortId`); there is no separate portfolio
 - **Source:** research §3 BOSS implications (header facts, health, timeline, next milestone, budget against actual,
   overdue, activity); baseline `ProjectSummary`.
 - **Needs:** Project health; Project activity; `chatter` (exists); Chatter for client users.
+
+### ProjectActivity (Context passed)
+
+- **Layout:** the tab after Overview: a filter line and one list, newest first, with a heading for each day.
+- **Forms:**
+
+| Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ActivityFilter` | single | What to show | kind (Changes, Comments, Updates, Commits, Time; several), person (who is or was on the project), until a day | `transition="."`, so a filtered page has its own address | | Redmine project activity |
+| `ActivityList` | list | What moved in the project | item, what was done, by, when; the several changes of a save as its text | Load older, Newest | `get#ProjectActivity` | Redmine project activity; OpenProject activity |
+
+- **Rules:** one save of one item is one entry, as in the item's own Activity. A page is fifty entries, and "Load older"
+  asks for what is before the last one's time, so an old page costs what the first one costs and nothing is missed or shown
+  twice when something new happens. Sub-projects are not in it; Home has several projects. There is no count of the
+  entries, and an item, a note or time the user may not see is left out without a word. When a save only changed the hours
+  that remain because time was logged, the time is the entry.
+- **States:** a client contact has the status changes of what is shared with it and the updates posted for it, and no
+  person filter. A source that cannot be read is named above the list, and the rest is shown.
 
 ### ProjectWorkItems (Context passed)
 
@@ -771,7 +789,7 @@ The `record-files` element over the project (design-drawers-commons §9 RecordFi
 | `ProjectGeneral` | single | The project's record | name, purpose, priority, visibility, status flow, client, vendor, program, start and target dates, description | client and vendor `server-search`; status through the flow | `update#Project` | `EditProject` `EditProject` |
 | `ProjectModules` | single | Tabs on or off | Backlog and sprints, Requests, Code, Docs, Time, Money, Client access | | `store#ProjectSetting` (new) | Redmine project modules |
 | `ProjectWorkItemSettings` | single | How work items behave | types offered, work item flow, estimate unit (hours, points), several active sprints (off; for teams sharing a project), new items shared with the client (yes, no), Fixes keywords complete items (on), a request completes when its work does (on) | | `store#ProjectSetting` | OpenProject per-project work-package settings; Redmine trackers per project |
-| `ProjectComponents` | list, editable rows | Components | name, lead (their default assignee for new items of it), description | | `mantle.work.ProjectServices.create#Component` (new); `WorkEffort` (`entity`) | Redmine issue categories; Jira components |
+| `ComponentList`, `AddComponent` | list, editable rows; dialog | Components | name, lead (someone who works on the project; a new item of it with no assignee is theirs), description, open items (the list), Close or Open again (a closed one is offered no more and stays on its items) | name, lead and description edited in place | `ironstone.projects.PlanningServices.get#ProjectComponents`, `add#ProjectComponent`, `update#ProjectComponent` over `mantle.work.ProjectServices.create#Component` and `update#Milestone` (`leadPartyId`, a `WorkEffortParty` `DefaultAssignee` of the component) | Redmine issue categories; Jira components |
 | `ProjectIntake` | single | How requests arrive | mail account and plus tag, public form on and its link (rotate), triage assignee, default request type, new requests become (requests, work items for internal senders) | | `store#ProjectSetting`; `mantle.request.RequestServices.create#IntakeToken` (new) | Odoo project email alias; Redmine mail handler |
 | `ProjectCodeSettings` | single | Code conventions | branch name pattern (`<KEY>-<n>-<words>`), merge request opened moves items to In Review, merged moves them to Complete, require a work item in commits to protected branches | | `store#ProjectSetting` | Git-Hosting "Projects and tasks" |
 | `ProjectBilling` | single | How it is billed | billing basis, invoice grouping (per entry, per worker, one line), time detail attached to invoices, hours shared with the client | | `store#ProjectSetting`; `update#Project` | `FindInvoice` `ProjectInvoice` grouping |
@@ -951,7 +969,7 @@ otherwise), Restricted keeps it to its parties and the project's managers.
 | `QuickAddWorkItem` | list, first row | Add without leaving | type, title, assignee, project, sprint | a form row at the top of the card, as Commons Tasks | `create#Task`; `set#TaskSprint` (new) | `FindTask` `NewTaskForm`; Commons `NewTask`; OpenProject inline create |
 | `WorkItemTree` | list, `view-tree` | The work item tree | as `WorkItemList`, plus for a parent its subtree's roll-up: estimate, remaining, actual, hours budget, % done (estimate less remaining over estimate), done of total items | `view-tree` (new) on `parentWorkEffortId`: indent, expand and collapse (children fetched on open), Expand to level 1, 2 or 3 and Expand all; estimate, remaining and hours budget edited in place; drag to reorder or re-parent; Add sub-item (+) on a row's hover | `mantle.work.ProjectServices.get#WorkItemTree` (new); `update#Task`; `mantle.work.TaskServices.move#Task` (new) | SimpleScreens and HiveMind `ProjectSummary` `TaskTree`; OpenProject hierarchy mode; Redmine subtasks; MS Project outline |
 | `NewWorkItemForm` | dialog, 900 px, the whole screen on a phone | A new item with every field; from the list, a project, a release, a milestone, an item (under it) and Quick create | the fields of the Edit form in its order (`WorkItemEdit.js` `fieldRules`), followers, files | Create opens the item; Create and add another opens the form again and keeps project, type, plan items, parent and labels; a refusal keeps the form | `create#WorkItem`, one transaction, once for each form (`operationKey`) | `FindTask` `NewTaskForm` |
-| `BulkEdit`, `BulkAssign`, `BulkStatus`, `BulkMoveToProject`, `BulkDelete` | list, bulk | On the selected items, 200 at most | Edit: type, priority, status, resolution, people (set, add, take off, nobody), milestone, release, sprint, component, under, visibility, labels to add and to take off, start, due, estimate, a note; Move to project; Delete (the owner or a manager; items with no time, sub-items, comments or files) | each a dialog, empty fields staying as they are; each item in its own transaction, those refused named with the reason and linked; one notice a user | `ironstone.projects.WorkItemServices.bulk#WorkItems` over `update#WorkItem`; `update#Task`; `delete#OwnTask` | `FindTask` `AssignTaskSelected`, `UnAssignTaskSelected`, `UpdateTaskSelected`; Redmine bulk edit |
+| `BulkEdit`, `BulkAssign`, `BulkStatus`, `BulkMoveToProject`, `BulkCopy`, `BulkDelete` | list, bulk | On the selected items, 200 at most | Edit: type, priority, status, resolution, people (set, add, take off, nobody), milestone, release, sprint, component, under, visibility, labels to add and to take off, start, due, estimate, a note; Move to project; Copy (beside each, or in a project, with the parts chosen); Delete (the owner or a manager; items with no time, sub-items, comments or files) | each a dialog, empty fields staying as they are; each item in its own transaction, those refused named with the reason and linked; one notice a user | `ironstone.projects.WorkItemServices.bulk#WorkItems` over `update#WorkItem`; `update#Task`; `copy#WorkItem`; `delete#OwnTask` | `FindTask` `AssignTaskSelected`, `UnAssignTaskSelected`, `UpdateTaskSelected`; Redmine bulk edit |
 
 - **Actions:** New work item (quick add, or `NewWorkItemForm` for every field); bulk as above; per row, in its menu: Edit,
   Log time, Add sub-item, Start or Stop timer, each back to the list with its find.
@@ -1044,13 +1062,23 @@ options of a field, the Edit form, all time, Development) is read when it is ope
 | AllTime (`ItemTime`) | dialog screen | Everyone's time on it (Projects) or the user's own | date, person, hours, work type, billable, client and vendor amount (those who manage money), the week's status, comment; Edit | the latest 100, a link to Time entries | `ironstone.projects.TimeServices.get#ItemTime` | `Task/EditTimeEntries` `TimeEntryList`; `MyAccount/User/TimeEntries` `TimeEntryList` |
 | LogTime | dialog screen | An entry added or changed | person (managers), date, from and to or hours, break, billable, work type, position class, comment, remaining work | the Time box has the user's last three entries, and says when a timer runs here or on another item | `store#TimeEntry`, `mantle.work.TimeServices.delete#TimeEntry` | `EditTimeEntries` `AddTaskTime`; `PartyTimeEntries/EditTimeEntry` `AddTimeForm` |
 | Timer | actions | Start or stop | elapsed in the header | `m-elapsed` | `ironstone.commons.TaskServices.clockIn#Task`, `clockOut#Task` | `TaskSummary` `ClockInForm`; `EditTimeEntries` `ClockInForm` |
+| Copy | dialog screen | Copy it | title, project; with its sub-items, files, people and a link to the original, those there are, with their number | all but people chosen first; a second press makes nothing | `ironstone.projects.WorkItemServices.copy#WorkItem`, `get#WorkItemCopyOptions` | Jira and GitLab clone, Redmine copy |
 | Delete | dialog screen | Delete it | what goes with it; the item that takes its time; whose timer keeps it from being deleted | refused with the reasons, the item chosen kept; then the page the item was opened from in the app (its list, or the work order) | `ironstone.commons.TaskServices.delete#OwnTask` | |
 | `Chatter`, `RecordFiles` | component | Timeline and files | | `chatter`, `record-files` | Shared/Chatter, Shared/RecordFiles | `TaskSummary` `AddCommentForm`, `NewContentForm`, `UpdateContentForm`; `TaskCommentReply` and `TaskCommentUpdate` `ReplyCommentForm` |
 
 - **Actions:** the next status (primary); Edit; Log time; the timer; Repeat and Stop repeating (`set#WorkItemRecurrence`); Create
-  branch; Move to project (`bulk#WorkItems`, which takes its plan items off and its subtree along); Clone
-  (`ironstone.commons.TaskServices.clone#Task`); Convert to request (Commons'); Delete, which takes the item's links, labels
+  branch; Move to project (`bulk#WorkItems`, which takes its plan items off and its subtree along); Copy; Convert to request (Commons'); Delete, which takes the item's links, labels
   and followers with it and is refused for one with sub-items, time of a task of no project, comments, files, requests, branches, commits or merge requests.
+- **Copy** (`WorkItemCopy.js`): each item is made by the code of `create#WorkItem`, as the user may make one in the target project:
+  one who sees the item copies it where they may add. It has the original's fields and usable labels, in the same project its
+  open plan items and its parent; the user reports it, and it starts in the first status with its estimate remaining. Each
+  sub-item the user sees goes the same way; staff are told how many they may not see. A file is copied as one of its own. Of the people those
+  who are on the project of the copy now; the message names the others. The custom fields the user may change go along, as their
+  definitions have them. An internal or limited item stays so, also in a project that shares its new items, where the message
+  says that it is shared by hand; one its client sees is in another project as that one shows new items. Out of Projects the copy stays on the original's records, by which those apps admit it. Notes, time,
+  history, requests, code and other links are never copied. All in one transaction; the original's people are told nothing.
+  A copy of more than 100 items, or a bulk copy of more than 100 with their sub-items, runs on as the user's job, which Projects'
+  list shows; one has 200 items at most, and in Commons 100. A sub-item chosen with its parent goes under the parent's copy.
 - **Time of a deleted item:** with `moveTimeTo` every entry goes to another item and the item is deleted, in one transaction. Only
   an open item of the same project takes it, as rates and billing are the project's (`WorkItemDelete.js` `takers`). Nothing is moved
   or deleted when one entry is invoiced, paid by payroll, in a submitted week, running or not the user's to change; the message
@@ -1148,7 +1176,8 @@ changes is quoted in it to those who may read the note; a follower of notes who 
 notice, and someone the note mentions is told of that too. A whole bulk change, import,
 or sprint or release completed is one notice too (`WorkNotices.js` `together`). A notice of several items has their
 number and the first five. A user's own follow decides for them, so an assignee who follows the item with changes off is
-not told. One the save assigns is told by `WorkItemAssigned` alone, and a user who may not open the item is told
+not told. One the save assigns is told by `WorkItemAssigned` alone, once for all that a bulk change or a copy assigns to them
+(`WorkAssigned.js`); the link to a copy is no change of its original; and a user who may not open the item is told
 nothing. The duplicates completed with an item have a notice of their own; those completed with the items of a bulk
 change or an import are in its one notice. A new item, and logged time, tell no one. A change with no user (a mirror's
 commit) is told with no author. Who may open the item is asked under the screens that open work items and, for the staff
@@ -1172,7 +1201,7 @@ people mentioned who may read it, the others told nothing. Work items only.
 | --- | --- | --- | --- | --- |
 | Projects | every field, People, Sub-items, Links, Requirements, Development, Time (everyone's, rates for managers), Files, Related, Chatter | items of the projects the user sees | all of the above | planning and delivery |
 | Projects, client users | the fields with a value, description, Sub-items (the shared ones), Chatter as messages; no People, Links, Development, Time or Files and no actions | items shared with the client in their projects | comment (Send message to the team, Reply) | progress of what they asked for |
-| Commons | the fields without those of planning, People, Sub-items (a plain list), Time (mine), Files, Related, Chatter | tasks I am on, own or watch | complete, reassign, set due, repeat, clone, convert to request, add to Today, delete own | my next step (design-drawers-commons §8) |
+| Commons | the fields without those of planning, People, Sub-items (a plain list), Time (mine), Files, Related, Chatter | tasks I am on, own or watch | complete, reassign, set due, repeat, copy, convert to request, add to Today, delete own | my next step (design-drawers-commons §8) |
 | Customer Service, Manufacturing, Maintenance | as Commons, with the app's own box | the work of a case, of a maintenance request or of a work order the user sees (design-customer-service, design-manufacturing, design-maintenance) | as Commons | the case or order it serves |
 | Sales | Deals, the fields of Commons, People, Files, Related, Chatter | follow-ups on opportunities, quotes and orders (design-sales) | status, Edit, Add to Today, Watch | the deal |
 | People | the checklist's box, the fields of Commons, People, Files, Related, Chatter; no Time | lifecycle and development tasks assigned to or readable by the user (design-people §13) | start, complete, comment, attach, through the process guard; a task permission alone opens no confidential source | the sanitized lifecycle or goal link and the next step |
@@ -2464,7 +2493,7 @@ ProjectSettings. Global configuration defines and a project chooses among it, as
 
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
 | --- | --- | --- | --- | --- | --- | --- |
-| `TypeList` | list, editable rows | Types offered | purpose, label, icon, offered, sequence | icon from a fixed list of symbols | `PartySetting` `ProjWorkItemTypes` (new type, `entity`): a JSON object with `offered` (the types in order, a comma list) and `icons` (only those not the standard one); with no setting Task, Bug Fix, New Feature, Feature Enhancement, Document and Support | OpenProject types; Redmine trackers |
+| `TypeList` | list, editable rows | Types offered | purpose, label, icon, template, offered, sequence | icon from a fixed list of symbols | `PartySetting` `ProjWorkItemTypes` (new type, `entity`): a JSON object with `offered` (the types in order, a comma list), `icons` (only those not the standard one) and `templates` (the text the description of a new item of the type starts with, in Markdown; the organization's, the same in every project); with no setting Task, Bug Fix, New Feature, Feature Enhancement, Document and Support | OpenProject types; Redmine trackers |
 | `NewType` | dialog | A type of the organization's own | label, icon | | `Enumeration` of `WorkEffortPurpose` with `parentEnumId` `WetTask` (`entity`), id `WepOrg` and a number, offered at the end | Redmine new tracker |
 
 ### Workflows
@@ -2741,7 +2770,7 @@ record is read through a service that checks the repository's rights (R21).
 | Milestone approval | service type + seed data | `request#MilestoneApproval`, `approve#MilestoneApproval`, `refuse#MilestoneApproval` (the requirement and the approver in the milestone's `WorkEffortSetting`); topic `MilestoneApproval` naming the two decision services; `mantle.work.ProjectServices.send#EstimateForApproval` (the estimate's `html-print` saved as a `WorkEffortContent` file of the project's Estimate milestone, made first when missing with its gate and the client approver, then `request#MilestoneApproval`). As built (P8b): the requests are `mantle.work.effort.WorkEffortApproval` (Requested, Approved, Refused, Cancelled; `recordedFor` when a manager records the approver's decision); `get#MilestoneApprovalAccess`, `store#MilestoneGate`, `cancel#MilestoneApproval`; the approval reaches the milestone (`update#Milestone` refuses it before); permission `MILESTONE_APPROVE`; topics `MilestoneApproval` (decision services `approve#`, `refuse#MilestoneApprovalNotice`) and `MilestoneDecision`; the Estimate milestone is the project's `ProjectProfile.estimateMilestoneId`, the file content type `WectEstimate`; its approval moves the project from In Planning to Approved and its open or proposed orders to Approved | MilestoneDetail, ProjectMoney, the tray's Approvals | |
 | Recurring work items | data model + service type | `WorkEffortRecurrence` (built for Calendar) gains `recurFromCompletion` (text-indicator: count the next dates from the completion day rather than the due date); `mantle.work.TaskServices.set#TaskRecurrence(workEffortId, rrule, recurFromCompletion)` (an empty rule stops it) and `make#NextRecurringTask`, a SECA on the task's move to Complete, or to Cancelled when skipped: the copy of §5, start and due from the rule through the ICalendar tool's expansion, linked from the series by `WeatRecurrenceInstance` with its date; nothing is made past the rule's end | WorkItemDetail, WorkItems, Commons TaskDetail | Odoo recurring tasks |
 | Release notes | service type | `generate#ReleaseNotes` (markdown of the release's items by type with their keys, and its merged merge requests) and `publish#ReleaseNotes` (a page of the project's docs space, a `CHANGELOG.md` commit through `commit#GitFiles`, an email to its followers). As built (P4b): the draft has the release's description, its done items as Features, Fixes and Other, and its merged merge requests of repositories the user may view (the open items are counted, not listed); `store#` and `get#ReleaseNotes` keep them as a `WorkEffortContent` `WectReleaseNotes`; `publish#ReleaseNotes` goes each way on its own (a failure is a warning naming it): the page `Releases/<version>` (Releases made when missing), the version's section at the top of `CHANGELOG.md` (replaced when there), and the topic `ReleasePublished` to the followers of the release and the project; `release#Release` completes it (unfinished items to the next open release or none, a tag, the notes) | ReleaseDetail | |
-| Project activity | service type | `mantle.work.ProjectServices.get#ProjectActivity`: the status changes (audit log), comments, commits and merges of the project's items, newest first, paged | ProjectOverview, Home | |
+| Project activity | service type | `mantle.work.ProjectServices.get#ProjectActivity`: the changes (audit log, one entry a save), comments, updates, commits and time of the project's items, newest first, paged by time | ProjectOverview, ProjectActivity, Home | |
 | Time in Chatter | service type | `get#RecordTimeline` gains a time-entry source for a work item (who logged how long, with the comment). As built (P6b): `mantle.work.TimeServices.get#TimeEntryTimeline`, registered as a `RecordTimelineSource` `ServiceRegister` (`TimeEntryTimeline`, Mantle seed): entries of kind `time` (the hours and work type as the title, with the hours that remained when logging it changed only those, which then has no entry of its own beside it; the comment as the body, no rates, a running timer left out), shown in every list but a filtered one; Chatter labels them Time logged | WorkItemDetail | design-drawers-commons §15, Projects' row |
 | Calendar project filter | service type | `mantle.work.EventServices.get#FullCalendarData` takes `rootWorkEffortId`: the project's events (by `WorkEffortRecord`), milestones, releases and sprints. As built (P4c): only the linked events, all of them for a current party of the project (or ADMIN), else those the user owns or is on; the milestones, releases, sprints and work items are read by the caller (`ironstone.projects.PlanningServices.get#ProjectCalendarEvents`) | ProjectCalendar | |
 | Timeline data | service type | `mantle.work.ProjectServices.get#TimelineData`: the find's items with start, due, progress, plan items and dependencies, and for each parent its subtree's span and roll-up progress; business days through `get#FutureBusinessDay`. As built (P4c): `workEffortIds` with their ancestors (`get#WorkItemTree`, so only items the user sees), `spanStartDay` and `spanDueDay` (cancelled items aside), progress 100 when done, else the roll-up's estimate less remaining, else the done of the sub-items; the dependencies between them with `violated`; the projects' milestones, releases and sprints with their progress (`get#PlanItemSummary`) | Timeline | |
