@@ -32,9 +32,11 @@ repeats, or that you may not change stays open, and the message names it as a du
 tracker, is told only that other work is still open.
 
 Settings › Workflows (managers) shows each flow with the projects using it, its moves (**Add or rename a move**,
-**Remove**) and the work statuses with their sequence and color. The moves of the Default flow are an administrator's of
-Projects to change, those of another app's flow are changed in Tools, and a move that a flow keeps for a permission is not
-added without it.
+**Remove**) and the work statuses with their sequence and color. All organizations on the server share the statuses and flows,
+and the labels of no organization: where there are several, a Projects administrator who is not limited to one of them makes
+and changes them, and the pages leave the buttons out for others. The moves of the Default flow are an administrator's of
+Projects to change in any case, those of another app's flow are changed in Tools, and a move that a flow keeps for a
+permission is not added without it.
 
 ### Finding work
 

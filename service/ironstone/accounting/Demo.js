@@ -1658,6 +1658,7 @@ function portal() {
         "mantle.public.PublicSite",
         {siteId},
         {
+            ownerPartyId: org,
             name: "Biziwork customers and suppliers",
             statusId: "PsiPublished",
             registrationModeEnumId: "PrmInvitation",

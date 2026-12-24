@@ -958,7 +958,8 @@ along with this software (see the LICENSE.md file). If not, see
                     ec.message.addError(L('The worker rate of an employee\'s time is their pay: only payroll sets it')); return }
                 delete changes.vendorHourRate
             }
-            ec.service.sync().name('update#mantle.work.time.TimeEntry').parameters(changes).call()
+            // past the user's filters: managesMoney and find#TimeEntryRows above have answered for the entry
+            ec.service.sync().name('update#mantle.work.time.TimeEntry').parameters(changes).disableAuthz().call()
             if (!ec.message.hasError()) message = L('Rates saved')
         ]]></script></actions>
     </service>

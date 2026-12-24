@@ -390,7 +390,9 @@ along with this software (see the LICENSE.md file). If not, see
                 const calendarsOf = new Map()
                 // the calendars that make their editors the event's: not one it was only put in to be seen (viewOnly)
                 const editCalendarsOf = new Map()
-                for (const link of ec.entity.find('mantle.work.calendar.CalendarWorkEffort').condition(cf.makeCondition('workEffortId', 'in', ids)).list()) {
+                // the rows of the events get#FullCalendarData answered, past the user's filters (mr-mantle WorkRows.js)
+                const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
+                for (const link of eventRows.find('mantle.work.calendar.CalendarWorkEffort').condition(cf.makeCondition('workEffortId', 'in', ids)).list()) {
                     if (!calendarsOf.has(link.workEffortId)) { calendarsOf.set(link.workEffortId, []); editCalendarsOf.set(link.workEffortId, []) }
                     calendarsOf.get(link.workEffortId).push(link.calendarId)
                     if (link.viewOnly !== 'Y') editCalendarsOf.get(link.workEffortId).push(link.calendarId)
@@ -404,7 +406,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (permissionIds.length) for (const calendar of ec.entity.find('mantle.work.calendar.Calendar').condition(cf.makeCondition('calendarId', 'in', permissionIds))
                         .selectField('calendarId,calendarKindEnumId').list()) kinds.set(calendar.calendarId, calendar.calendarKindEnumId)
                 const others = new Map()
-                for (const party of ec.entity.find('mantle.work.effort.WorkEffortParty').condition(cf.makeCondition('workEffortId', 'in', ids))
+                for (const party of eventRows.find('mantle.work.effort.WorkEffortParty').condition(cf.makeCondition('workEffortId', 'in', ids))
                         .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).selectField('workEffortId,partyId').list())
                     if (party.partyId !== partyId) others.set(party.workEffortId, (others.get(party.workEffortId) || 0) + 1)
                 for (const event of events) {
@@ -549,9 +551,11 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="workEffort" type="Map"/>
         </out-parameters>
         <actions><script><![CDATA[
+            // the event past the user's filters: check#EventAccess below answers for it (mr-mantle WorkRows.js)
+            const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
             found = false; visible = false; canEdit = false; canBook = false; isOrganizer = false; isAttendee = false; workEffort = null; managedBy = null
             const notAvailable = () => ec.resource.expand('Event ${workEffortId} is not available', '', {workEffortId: workEffortId})
-            const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
+            const row = eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             // a production run (WepProductionRun, a WetEvent) is no event: Manufacturing's services change and copy it, so
             // EventDetail, its edits and duplicate#Event refuse it (impl-manufacturing F39)
             if (row == null || row.workEffortTypeEnumId !== 'WetEvent' || row.purposeEnumId === 'WepProductionRun') {
@@ -597,6 +601,8 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="event" type="Map"/></out-parameters>
         <actions><script><![CDATA[
+            // the event's rows past the user's filters: the callers have asked get#EventAccessInfo (mr-mantle WorkRows.js)
+            const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
             const L = (text) => ec.l10n.localize(text)
             const cf = ec.entity.conditionFactory
             const pattern = 'yyyy-MM-dd HH:mm:ss.SSS'
@@ -623,19 +629,19 @@ along with this software (see the LICENSE.md file). If not, see
                 WeptOffered: ['Not answered', 'grey-7'], WeptUnassigned: ['Removed', 'grey-7']}
             const bookingInfo = {WefRequested: ['Pending approval', 'warning'], WefAssigned: ['Booked', 'positive'], WefRequestDenied: ['Request denied', 'negative'],
                 WeaaRequested: ['Pending approval', 'warning'], WeaaAssigned: ['Booked', 'positive'], WeaaRequestDenied: ['Request denied', 'negative']}
-            const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
+            const row = eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', workEffortId).one()
             if (row == null) { event = null; return }
             const myPartyId = ec.user.userAccount?.partyId || null
             // the series of an instance changed on its own
-            const instanceLink = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
+            const instanceLink = eventRows.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('workEffortId', workEffortId).one()
             const seriesId = instanceLink ? instanceLink.seriesWorkEffortId : workEffortId
-            const recurrence = ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', seriesId).one()
+            const recurrence = eventRows.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', seriesId).one()
             const isRecurring = !!(recurrence?.rrule || instanceLink)
             // when: the instance asked (a generated one has the series' fields), else the event's own dates
             const startMs = toMillis(row.actualStartDate || row.estimatedStartDate)
             let endMs = toMillis(row.actualCompletionDate || row.estimatedCompletionDate)
             if (startMs != null && endMs == null) {
-                const span = ec.service.sync().name('mantle.work.WorkEffortServices.get#WorkEffortStartEnd').parameters({workEffortId: workEffortId}).call()
+                const span = ec.service.sync().name('mantle.work.WorkEffortServices.get#WorkEffortStartEnd').parameters({workEffortId: workEffortId}).disableAuthz().call()
                 endMs = toMillis(span?.endDate)
             }
             const allDay = startMs == null && row.allDayStart != null
@@ -677,7 +683,7 @@ along with this software (see the LICENSE.md file). If not, see
             const urlIn = (text) => { const match = text ? /https?:\/\/[^\s<>"')]+/i.exec(String(text)) : null; return match ? match[0] : null }
             const joinUrl = row.infoUrl && /^https?:\/\//i.test(String(row.infoUrl)) ? String(row.infoUrl) : (urlIn(row.location) || urlIn(row.description))
             // people
-            const parties = Array.from(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId)
+            const parties = Array.from(eventRows.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', workEffortId)
                     .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).orderBy('fromDate').list())
             const partyIds = Array.from(new Set(parties.map((party) => party.partyId).concat(row.ownerPartyId ? [row.ownerPartyId] : [])))
             const details = new Map()
@@ -708,7 +714,7 @@ along with this software (see the LICENSE.md file). If not, see
             }
             attendees.sort((a, b) => (b.isOrganizer ? 1 : 0) - (a.isOrganizer ? 1 : 0) || String(a.name).localeCompare(String(b.name)))
             const rooms = []
-            for (const booking of ec.entity.find('mantle.work.effort.WorkEffortFacility').condition('workEffortId', workEffortId).list()) {
+            for (const booking of eventRows.find('mantle.work.effort.WorkEffortFacility').condition('workEffortId', workEffortId).list()) {
                 if (!booking.statusId && booking.typeEnumId) continue
                 const facility = ec.entity.find('mantle.facility.Facility').condition('facilityId', booking.facilityId).one()
                 const info = bookingInfo[booking.statusId] || [L('Booked'), 'positive']
@@ -720,7 +726,7 @@ along with this software (see the LICENSE.md file). If not, see
                 rooms.push({facilityId: row.facilityId, name: facility?.facilityName || row.facilityId, statusId: null, statusLabel: L('Place'), statusColor: 'grey-7', legacy: true})
             }
             const equipment = []
-            for (const assign of ec.entity.find('mantle.work.effort.WorkEffortAssetAssign').condition('workEffortId', workEffortId)
+            for (const assign of eventRows.find('mantle.work.effort.WorkEffortAssetAssign').condition('workEffortId', workEffortId)
                     .conditionDate('fromDate', 'thruDate', ec.user.nowTimestamp).orderBy('-fromDate').list()) {
                 if (equipment.some((item) => item.assetId === assign.assetId)) continue
                 const asset = ec.entity.find('mantle.product.asset.Asset').condition('assetId', assign.assetId).one()
@@ -729,7 +735,7 @@ along with this software (see the LICENSE.md file). If not, see
                     statusLabel: L(info[0]), statusColor: info[1], fromDate: assign.fromDate, comments: assign.comments || null})
             }
             const calendars = []
-            for (const link of ec.entity.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', seriesId).list()) {
+            for (const link of eventRows.find('mantle.work.calendar.CalendarWorkEffort').condition('workEffortId', seriesId).list()) {
                 const calendar = ec.entity.find('mantle.work.calendar.Calendar').condition('calendarId', link.calendarId).one()
                 if (calendar) calendars.push({calendarId: calendar.calendarId, calendarName: calendar.calendarName, color: calendar.color || null,
                     calendarKindEnumId: calendar.calendarKindEnumId, timeZone: calendar.timeZone || null})
@@ -762,11 +768,13 @@ along with this software (see the LICENSE.md file). If not, see
                 }
             }
             const status = excluded ? statusLabels.WeCancelled : (statusLabels[row.statusId] || [row.statusId || '', 'grey-7'])
-            const visibilityLabels = {WevAllUsers: 'Everyone', WevWorkGroup: 'Work group', WevRestricted: "Private: the people on it and its calendar's editors"}
+            // for all users: its organization's people, everyone when it has none (mr-mantle WorkScope.js allUsers)
+            const allUsersLabel = row.organizationPartyId ? 'Everyone in its organization' : 'Everyone on this server'
+            const visibilityLabels = {WevAllUsers: allUsersLabel, WevWorkGroup: 'Work group', WevRestricted: "Private: the people on it and its calendar's editors"}
             // an instance changed on its own: the start the series' rule gives it, a day for an all-day series (mr-mantle RecurrenceKeys.js)
             const linkedStart = () => {
                 const keys = ec.resource.script('component://mr-mantle/service/mantle/work/RecurrenceKeys.js')
-                const seriesAllDay = keys.isAllDay(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', seriesId).one())
+                const seriesAllDay = keys.isAllDay(eventRows.find('mantle.work.effort.WorkEffort').condition('workEffortId', seriesId).one())
                 return fmt(keys.startOf(instanceLink.recurrenceDate, seriesAllDay), seriesAllDay ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm')
             }
             event = {workEffortId: workEffortId, seriesId: seriesId, isInstance: !!instanceLink, instanceStart: instanceLink ? linkedStart()
@@ -777,7 +785,7 @@ along with this software (see the LICENSE.md file). If not, see
                 homeZoneLabel: homeWhenText ? zones.zoneLabel(homeZone) : null, homeWhenText: homeWhenText, isRecurring: isRecurring, rrule: recurrence?.rrule || null, recurrenceText: recurrenceText,
                 location: row.location || null, joinUrl: joinUrl, infoUrl: row.infoUrl || null, description: row.description || null,
                 purposeEnumId: row.purposeEnumId || null, visibilityEnumId: row.visibilityEnumId || null,
-                visibilityLabel: L(visibilityLabels[row.visibilityEnumId] || 'Its people and calendars'),
+                visibilityLabel: L(visibilityLabels[row.visibilityEnumId] || 'Its people and calendars'), allUsersLabel: L(allUsersLabel),
                 calendars: calendars, calendar: calendars[0] || null, organizer: row.ownerPartyId ? {partyId: row.ownerPartyId, name: shownName(row.ownerPartyId),
                     isMe: row.ownerPartyId === myPartyId} : null,
                 attendees: attendees, attendeeCount: attendees.filter((party) => !party.isOrganizer).length, rooms: rooms, equipment: equipment,
@@ -1067,6 +1075,8 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <out-parameters><parameter name="resultList" type="List"/></out-parameters>
         <actions><script><![CDATA[
+            // the user's own events and those of calendars they may view, past their filters (mr-mantle WorkRows.js)
+            const eventRows = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
             resultList = []
             const term = String(text || '').trim()
             if (term.length < 2) return
@@ -1078,14 +1088,14 @@ along with this software (see the LICENSE.md file). If not, see
                 cf.makeCondition('location', 'like', '%' + term + '%').ignoreCase()], 'or')
             const base = cf.makeCondition([cf.makeCondition('workEffortTypeEnumId', 'equals', 'WetEvent'), cf.makeCondition('statusId', 'not-equals', 'WeCancelled', true), like], 'and')
             if (partyId) {
-                for (const row of ec.entity.find('mantle.work.effort.WorkEffort').condition(base).condition('ownerPartyId', partyId).selectField('workEffortId').limit(200).list()) ids.add(row.workEffortId)
-                for (const row of ec.entity.find('mantle.work.effort.WorkEffortAndParty').condition(base).condition('partyId', partyId)
+                for (const row of eventRows.find('mantle.work.effort.WorkEffort').condition(base).condition('ownerPartyId', partyId).selectField('workEffortId').limit(200).list()) ids.add(row.workEffortId)
+                for (const row of eventRows.find('mantle.work.effort.WorkEffortAndParty').condition(base).condition('partyId', partyId)
                         .condition(cf.makeConditionDate('fromDate', 'thruDate', null)).selectField('workEffortId').limit(200).list()) ids.add(row.workEffortId)
             }
             if (calendarIdList.length) {
                 const access = ec.service.sync().name('mantle.work.CalendarServices.check#CalendarAccess').parameters({calendarIdList: calendarIdList}).call()
                 const viewable = calendarIdList.filter((id) => ['CalpView', 'CalpEdit', 'CalpManage'].includes(access?.permissionMap?.[id]))
-                if (viewable.length) for (const row of ec.entity.find('mantle.work.calendar.CalendarWorkEffortDetail').condition(base)
+                if (viewable.length) for (const row of eventRows.find('mantle.work.calendar.CalendarWorkEffortDetail').condition(base)
                         .condition(cf.makeCondition('calendarId', 'in', viewable)).selectField('workEffortId').limit(200).list()) ids.add(row.workEffortId)
             }
             if (!ids.size) return
@@ -1101,9 +1111,9 @@ along with this software (see the LICENSE.md file). If not, see
                             .call()?.canView
                 } catch (err) { return false } finally { ec.message.clearErrors(); ec.message.popErrors() }
             }
-            const rows = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition(cf.makeCondition('workEffortId', 'in', Array.from(ids))).list())
+            const rows = Array.from(eventRows.find('mantle.work.effort.WorkEffort').condition(cf.makeCondition('workEffortId', 'in', Array.from(ids))).list())
                     .filter(opens)
-            const recurring = new Set(Array.from(ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition(cf.makeCondition('workEffortId', 'in', Array.from(ids)))
+            const recurring = new Set(Array.from(eventRows.find('mantle.work.effort.WorkEffortRecurrence').condition(cf.makeCondition('workEffortId', 'in', Array.from(ids)))
                     .selectField('workEffortId').list()).map((row) => row.workEffortId))
             const items = rows.map((row) => {
                 const startMs = toMillis(row.actualStartDate || row.estimatedStartDate)

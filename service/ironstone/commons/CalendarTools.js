@@ -203,7 +203,7 @@ function roomFor(room, span) {
     const guarded = ec.resource.script('component://mr-mantle/service/mantle/work/ResourcePolicy.js').guard({facilityId, startMs, endMs, conflicts: []})
     if (guarded.refusal) throw refused('The room is refused: ' + quoted(guarded.refusal.message, 200))
     const approvers = guarded.approval ? list(guarded.approval.approverPartyIdList) : ec.entity.find('mantle.facility.FacilityParty').condition({facilityId, roleTypeId: 'BookingApprover'})
-        .conditionDate('fromDate', 'thruDate', ec.user.nowTimestamp).list().map((row) => row.partyId)
+        .conditionDate('fromDate', 'thruDate', ec.user.nowTimestamp).disableAuthz().list().map((row) => row.partyId)
     const asks = guarded.approval ? guarded.approval.requiresApproval : approvers.length > 0 && !approvers.includes(me())
     return asks ? `${name} is asked for: its approvers get a notice, and it is booked when one of them agrees` : `${name} is booked`
 }
@@ -381,9 +381,11 @@ function create(p) {
 const NO_EVENT = 'No event of that id is here for you: calendar_read gives the ids'
 const MAY_NOT = 'The user may not change this event: its organizer or an editor of its calendar may. Suggest a message to the organizer'
 const SCOPES = {this: 'this one alone', following: 'this one and those after it', all: 'all of them'}
+// the rows of an event the calendar has answered for, past the user's filters (mr-mantle WorkRows.js)
+const eventRows = () => ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js')
 // an instance the rule of the series makes at that start, not left out and not changed on its own
 function checkInstance(event, atMs) {
-    const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', event.seriesId).one()
+    const row = eventRows().find('mantle.work.effort.WorkEffort').condition('workEffortId', event.seriesId).one()
     const changed = keys.changedAt(event.seriesId, atMs, keys.isAllDay(row))
     if (changed) throw refused(`That one was changed on its own: its eventId is ${idOf(changed.workEffortId)}`)
     const made = list(call(EVENTS + 'get#EventInstances', {workEffortList: [row.getMap()], rangeStart: new Date(atMs - 60000), rangeEnd: new Date(atMs + 60000)}).instanceList)
@@ -460,7 +462,7 @@ function seriesWords({event, was, span, scope, keyMs}) {
     const lines = [`${scope === 'all' ? 'Every one' : 'Each from this one on'} goes from ${at(keyMs, from, !!was.first)} to ${at(start, to, !!span.first)}${theirs ? ` by the clock of ${clock}, which the series goes by` : ''}${days ? `, ${count(Math.abs(days), 'day')} ${days > 0 ? 'later' : 'earlier'}` : ''}.`]
     if (clock === zoneName() || span.first) return lines
     // the clocks of the two places change on other days
-    const row = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', event.seriesId).one()
+    const row = eventRows().find('mantle.work.effort.WorkEffort').condition('workEffortId', event.seriesId).one()
     const next = list(call(EVENTS + 'get#EventInstances', {workEffortList: [row.getMap()], rangeStart: new Date(keyMs), rangeEnd: new Date(keyMs + 366 * 86400000)}).instanceList)
         .filter((one) => one.workEffortId === event.seriesId).slice(0, 400).map((one) => parse(new Date(wall(Number(one.start), from) + shift).toISOString().slice(0, 16).replace('T', ' '), to))
     const changes = [], seen = () => changes.length ? changes[changes.length - 1].time : at(start)
@@ -481,7 +483,7 @@ function previewMove(p) {
     if (recurring && scope !== 'this') {
         lines.push(...seriesWords(made))
         if (apart) lines.push(`The one you named was changed on its own and stays as it is, ${inZone(apart)}.`)
-        const changed = ec.entity.find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('seriesWorkEffortId', event.seriesId).count()
+        const changed = eventRows().find('mantle.work.effort.WorkEffortRecurrenceInstance').condition('seriesWorkEffortId', event.seriesId).count()
         if (changed > (apart ? 1 : 0)) lines.push('Those that were changed on their own stay at their own time.')
     }
     const booked = bookingWords(made, p.allowClash)
