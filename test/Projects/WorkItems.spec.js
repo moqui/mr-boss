@@ -453,7 +453,7 @@ feature("the tree: a level through the form request, the ancestors of a match, a
         level.status == 200
         level.output.includes("IRON-7")
         level.output.includes("IRON-8")
-        !level.output.includes("IRON-3")
+        !/IRON-3\b/.test(level.output)
         ancestors.json.workItemRows.map((row) => row.workEffortId) == ["IRON-1", "IRON-2"]
         deepAncestors.json.workItemRows.map((row) => row.workEffortId) == ["IRON-1", "IRON-2", "IRON-3"]
         deepAncestors.json.workItemRows[0].totalEstimatedText == "19"
@@ -526,6 +526,25 @@ feature("the New form makes an item with all its fields once, whatever is presse
         history == 1
         form.errors == ""
         ["'title':''", "'type':'WepFix'", "'priority':'5'", "'milestone':'IRON-MS-2'", "'sprint':'IRON-SP-2'", "'parent':'IRON-2'", "'labels':['BOSS_DEMO_LBL_UI']", "'due':''", "NewItem/create"].filter((part) => !form.output.includes(part)) == []
+    },
+})
+
+feature("a member of the project makes an item that only its people and the managers see, and puts others and labels on it", {
+    when() {
+        const made = as("joe.developer", () => ask("projects.WorkItemServices.create#WorkItem", { rootWorkEffortId: "IRON", values: { title: "BOSS_TEST Restricted",
+            visibility: "WevRestricted", assignees: "ORG_ZIZI_BD", labels: "BOSS_DEMO_LBL_UI", sprint: "IRON-SP-2" }, followers: "EX_JOHN_DOE" }))
+        const on = made.workEffortId ? current("mantle.work.effort.WorkEffortParty", { workEffortId: made.workEffortId }).map((row) => row.roleTypeId + " " + row.partyId).sort() : []
+        const seen = as("joe.developer", () => ask("projects.WorkItemServices.get#WorkItemEdit", { workEffortId: made.workEffortId || "NONE" }).values)
+        return { made, on, seen, item: one("mantle.work.effort.WorkEffort", { workEffortId: made.workEffortId || "NONE" }) }
+    },
+    then({ made, on, seen, item }) {
+        made.errors == ""
+        item.visibilityEnumId == "WevRestricted"
+        item.ownerPartyId == "ORG_ZIZI_JD"
+        on.includes("Reporter ORG_ZIZI_JD")
+        on.includes("Assignee ORG_ZIZI_BD")
+        seen.labels == "BOSS_DEMO_LBL_UI"
+        seen.sprint == "IRON-SP-2"
     },
 })
 

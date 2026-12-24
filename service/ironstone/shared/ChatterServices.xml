@@ -1443,8 +1443,8 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="change" noun="Activity" allow-remote="false">
-        <description>Changes the fields given of an activity check#Activity has passed: a task as its own service says who may
-            (mantle.work.TaskServices.update#Task); a meeting (an event) is changed by its owner and assignees, which check#Activity
+        <description>Changes the fields given of an activity check#Activity has passed: a task as its own services say who may
+            (mantle.work.TaskServices.update#Task, and set#TaskStatus for its status); a meeting (an event) is changed by its owner and assignees, which check#Activity
             is, so through mantle.work.WorkEffortServices.update#WorkEffort with authorization off, in a project that is open; but
             one an application keeps is changed there (check#EventAccess managedBy).</description>
         <in-parameters>
@@ -1453,7 +1453,10 @@ along with this software (see the LICENSE.md file). If not, see
         </in-parameters>
         <actions><script><![CDATA[
             const parameters = Object.assign({}, fields, {workEffortId: workEffort.workEffortId})
-            if (workEffort.workEffortTypeEnumId !== 'WetEvent') { ec.service.sync().name('mantle.work.TaskServices.update#Task').parameters(parameters).call(); return }
+            if (workEffort.workEffortTypeEnumId !== 'WetEvent') {
+                ec.service.sync().name('mantle.work.TaskServices.' + (fields.statusId ? 'set#TaskStatus' : 'update#Task')).parameters(parameters).call()
+                return
+            }
             const {managedBy} = ec.service.sync().name('mantle.work.EventServices.check#EventAccess').parameters({workEffortId: workEffort.workEffortId, permission: 'check'}).call() || {}
             if (managedBy) { ec.message.addError(ec.resource.expand('${name} is changed on ${managedBy}', '', {name: workEffort.workEffortName || workEffort.workEffortId, managedBy})); return }
             ec.service.sync().name('mantle.work.WorkEffortServices.check#WorkEffortOpen').parameters({workEffortId: workEffort.workEffortId}).call()
