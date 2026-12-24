@@ -1,5 +1,6 @@
-/* The finds of work items (WorkItemServices find#WorkItems): the smart lists, their counts, the filters and the sums, as conditions
- * of Mantle's WorkItemFindView, so that the database selects and adds and no list of every item is read. HiddenItems.js seen gives
+/* The finds of work items (WorkItemServices find#WorkItems): the smart lists, their counts, the filters, the groups and the sums, as
+ * conditions of Mantle's WorkItemFindView, so that the database selects and adds and no list of every item is read. A search is
+ * {conditions, form}: form has the filters that searchFormMap reads, by the names of the view's fields. HiddenItems.js seen gives
  * the items the user may see and is in every find. Its rule is the whole of what the entity filters of the staff and of a client
  * hold for work items, so these finds run without them (they would read the user's projects again for each). What they read of
  * people a client contact does not see: people(...) gives it none. CC0 plus patent grant. */
@@ -13,7 +14,7 @@ const NOT_ON_IT = ["WeptDeclined", "WeptUnassigned"]
 const DAY = 86400000
 // what a row is shown from: every field the rows' decoration reads, never the text of the item
 const ROW_FIELDS =
-    "workEffortId,workEffortName,rootWorkEffortId,parentWorkEffortId,purposeEnumId,statusId,priority,ownerPartyId,visibilityEnumId,estimatedCompletionDate,estimatedWorkTime,remainingWorkTime,actualWorkTime,estimatedPoints,sequenceNum,lastUpdatedStamp".split(
+    "workEffortId,workEffortName,rootWorkEffortId,parentWorkEffortId,purposeEnumId,statusId,priority,ownerPartyId,visibilityEnumId,estimatedCompletionDate,estimatedWorkTime,remainingWorkTime,actualWorkTime,estimatedPoints,sequenceNum,lastUpdatedStamp,createdDate,estimatedStartDate,actualCompletionDate,resolutionEnumId,percentWorked".split(
         ","
     )
 // what a card of the board and an entry of the calendar show, and a row of the tree that is fetched
@@ -21,15 +22,16 @@ const CARD_FIELDS =
     "workEffortName,statusId,priority,assigneePartyId,estimatedCompletionDate,dueAllDay,sprintId,milestoneId,releaseId,estimatedWorkTime,parentWorkEffortId"
 const TREE_FIELDS =
     CARD_FIELDS +
-    ",purposeEnumId,rootWorkEffortId,labelText,remainingWorkTime,actualWorkTime,childCount,totalEstimatedText,totalRemainingText,totalActualText,doneOfTotal"
+    ",purposeEnumId,rootWorkEffortId,labelText,remainingWorkTime,actualWorkTime,childCount,totalEstimatedText,totalRemainingText,totalActualText,doneOfTotal,componentId,resolutionEnumId,reporterPartyId,estimatedStartDate,percentWorked,estimatedPoints,createdDate,lastUpdatedStamp,actualCompletionDate"
 const EXPORT_FIELDS =
-    "workEffortName,isDone,isRecurring,purposeLabel,statusLabel,priority,assigneeText,dueEditText,projectName,parentWorkEffortId,parentName,milestoneName,releaseName,sprintName,labelText,estimatedWorkTime,remainingWorkTime,actualWorkTime"
+    "workEffortName,isDone,isRecurring,purposeLabel,statusLabel,priority,assigneeText,dueEditText,projectName,parentWorkEffortId,parentName,milestoneName,releaseName,sprintName,labelText,estimatedWorkTime,remainingWorkTime,actualWorkTime,componentId,componentName,resolutionEnumId,reporterPartyId,estimatedStartDate,percentWorked,estimatedPoints,createdDate,lastUpdatedStamp,actualCompletionDate"
 const cf = ec.entity.conditionFactory
 const is = (field, value) => cf.makeCondition(field, "equals", value)
 const within = (field, values) => (values.length ? cf.makeCondition(field, "in", values) : cf.makeCondition("workEffortId", "equals", "_NONE_"))
 const and = conditions => cf.makeCondition(conditions, "and")
 const or = conditions => cf.makeCondition(conditions, "or")
 const isNull = field => cf.makeCondition(field, "is-null", null)
+const notNull = field => cf.makeCondition(field, "is-not-null", null)
 const split = value =>
     (value == null ? [] : Array.isArray(value) ? value : String(value).split(",")).map(id => String(id).trim()).filter(Boolean)
 const ids = (rows, field = "workEffortId") => Array.from(new Set(Array.from(rows, row => row[field])))
@@ -53,13 +55,90 @@ function dayStart(daysAhead = 0) {
     return new Date(at)
 }
 
-/* The find of the parameters of find#WorkItems for a user (vis, get#VisibleProjectInfo): its conditions, the smart lists' own and the
- * item its text named by the key. Null for one who sees no project. */
+// The filters of the find by their parameters, which a saved find holds. A VALUES one takes several values and Not (_not Y): ids,
+// _none for an item that has none, _any for one that has any, and the words of SPECIAL.
+const NONE = "_none"
+const ANY = "_any"
+const PLANS = {milestoneId: "WetMilestone", releaseId: "WetRelease", sprintId: "WetSprint", componentId: "WetComponent"}
+const VALUES = [
+    ...["rootWorkEffortId", "purposeEnumId", "statusId", "resolutionEnumId", "visibilityEnumId", "priorityBand"],
+    ...["assigneePartyId", "reporterPartyId", "labelId", "without", ...Object.keys(PLANS)]
+]
+const SPECIAL = {
+    assigneePartyId: {me: "Me", [NONE]: "Nobody", [ANY]: "Anybody"},
+    reporterPartyId: {me: "Me"},
+    milestoneId: {[NONE]: "No milestone", [ANY]: "Any milestone"},
+    releaseId: {next: "Next release", [NONE]: "No release", [ANY]: "Any release"},
+    sprintId: {current: "Current sprint (in progress)", [NONE]: "No sprint", [ANY]: "Any sprint"},
+    componentId: {[NONE]: "No component", [ANY]: "Any component"},
+    labelId: {[NONE]: "No label", [ANY]: "Any label"},
+    resolutionEnumId: {[NONE]: "No resolution", [ANY]: "Any resolution"}
+}
+const WORDS = ["workEffortName", "description"]
+const PERIODS = {
+    due: "estimatedCompletionDate",
+    start: "estimatedStartDate",
+    created: "createdDate",
+    updated: "lastUpdatedStamp",
+    closed: "actualCompletionDate"
+}
+const RANGES = {estimate: "estimatedWorkTime", percent: "percentWorked"}
+const WITHOUT = {due: "estimatedCompletionDate", start: "estimatedStartDate", estimate: "estimatedWorkTime"}
+const BANDS = {high: [1, 2, 3], normal: [4, 5, 6], low: [7, 8, 9]}
+const isSet = value => value != null && value !== ""
+const isYes = value => ["Y", "true"].includes(String(value))
+/* The filters that a request has, by parameter, without those that select nothing: get gives the value of a parameter. */
+function given(get) {
+    const out = {}
+    const take = (name, ...suffixes) => {
+        for (const suffix of suffixes) if (isSet(get(name + suffix))) out[name + suffix] = String(get(name + suffix)).trim()
+    }
+    for (const name of ["text", "underWorkEffortId", "topLevel", "recurring"]) take(name, "")
+    for (const name of VALUES) {
+        if (split(get(name)).length) out[name] = split(get(name)).join(",")
+        if (out[name] && isYes(get(name + "_not"))) out[name + "_not"] = "Y"
+    }
+    for (const name of WORDS) {
+        const op = get(name + "_op")
+        if (isSet(get(name)) || op === "empty") take(name, "", "_op", "_ic")
+        if ((out[name] || op === "empty") && isYes(get(name + "_not"))) out[name + "_not"] = "Y"
+    }
+    for (const name of Object.keys(PERIODS)) isSet(get(name + "_period")) ? take(name, "_period", "_poffset", "_pdate") : take(name, "_from", "_thru")
+    for (const name of Object.keys(RANGES)) take(name, "_from", "_thru")
+    return out
+}
+/* The find that the forms of the list post back (keep, JSON), as the parameters of the list: its filters, smart list, order, groups
+ * and page, and nothing else of what was posted. */
+function kept(json) {
+    let find = null
+    try {
+        find = JSON.parse(json || "{}")
+    } catch (error) {
+        find = null
+    }
+    if (find === null || typeof find !== "object") return {}
+    const out = given(name => find[name])
+    for (const name of ["list", "orderByField", "groupBy", "pageIndex"]) if (isSet(find[name])) out[name] = String(find[name])
+    return out
+}
+/* The find of the parameters of find#WorkItems for a user (vis, get#VisibleProjectInfo): find is its search, base that of every item
+ * the user sees in its project, list(name) that of a smart list, keyMatch the item its text named by the key, chosen() what it
+ * names, as options. Null for one who sees no project. */
 function of(p, vis) {
-    const base = ec.resource.script("component://mr-boss/service/ironstone/projects/HiddenItems.js").seen(vis, p.rootWorkEffortId || null)
+    const not = field => isYes(p[field + "_not"])
+    const projectIds = split(p.rootWorkEffortId)
+    // the one project of the find, whose items the counts are of
+    const projectId = projectIds.length === 1 && !not("rootWorkEffortId") ? projectIds[0] : null
+    const base = ec.resource.script("component://mr-boss/service/ironstone/projects/HiddenItems.js").seen(vis, projectId)
     if (!base) return null
     const me = vis.userPartyId || null
     const open = cf.makeCondition("statusId", "not-in", ENDED)
+    const nobody = within("workEffortId", [])
+    const ofProjects = found => {
+        if (projectId) found.condition("rootWorkEffortId", projectId)
+        else if (!vis.allProjects) found.condition(within("rootWorkEffortId", Array.from(vis.visibleProjectIds)))
+        return found
+    }
     // the items on which the people have the role now, ended ones only when asked for: a client contact is told of none
     const people = (role, partyIds, ended) => {
         if (vis.isClient || !partyIds.length) return []
@@ -70,11 +149,11 @@ function of(p, vis) {
             .conditionDate("fromDate", "thruDate", null)
             .condition(cf.makeCondition("partyStatusId", "not-in", NOT_ON_IT, true))
         if (!ended) found.condition(open)
-        if (p.rootWorkEffortId) found.condition("rootWorkEffortId", p.rootWorkEffortId)
+        if (projectId) found.condition("rootWorkEffortId", projectId)
         return ids(found.selectField("workEffortId").list())
     }
     const statusIds = split(p.statusId)
-    const reported = (partyId, ended) => or([is("ownerPartyId", partyId), within("workEffortId", people("Reporter", [partyId], ended))])
+    const reported = (partyIds, ended) => or([within("ownerPartyId", partyIds), within("workEffortId", people("Reporter", partyIds, ended))])
     const followed = () =>
         ids(
             ec.entity
@@ -84,14 +163,13 @@ function of(p, vis) {
                 .list(),
             "recordId"
         )
-    const nobody = within("workEffortId", [])
     // of each smart list: the statuses, which a status chosen in the find takes the place of, and the rest
     const lists = {
         open: () => [],
         all: () => [],
         done: () => [],
         mine: ended => [me ? within("workEffortId", people("Assignee", [me], ended)) : nobody],
-        reported: ended => [me ? reported(me, ended) : nobody],
+        reported: ended => [me ? reported([me], ended) : nobody],
         watching: ended => [me ? within("workEffortId", Array.from(new Set([...people("Watcher", [me], ended), ...followed()]))) : nobody],
         unassigned: () => (vis.isClient ? [] : [isNull("assigneePartyId")]),
         week: () => [
@@ -102,9 +180,11 @@ function of(p, vis) {
         recent: () => [cf.makeCondition("lastUpdatedStamp", "greater-equals", new Date(Number(String(ec.user.nowTimestamp)) - 7 * DAY))]
     }
     const statusOf = list => (list === "done" ? [within("statusId", DONE)] : ["all", "recent"].includes(list) ? [] : [open])
-    const listOf = (list, ended) => [...lists[list](ended)]
+    const ownStatus = statusIds.length > 0 && !not("statusId")
+    // whether items that are done or cancelled are in the find
+    const ended = ownStatus || ["all", "recent", "done"].includes(p.list)
 
-    const find = [...(statusIds.length ? [within("statusId", statusIds)] : statusOf(p.list)), ...listOf(p.list, statusIds.length > 0)]
+    const find = [...(ownStatus ? [] : statusOf(p.list)), ...lists[p.list](ended)]
     let keyMatch = null
     const words = p.text ? String(p.text).trim() : ""
     if (words) {
@@ -117,32 +197,86 @@ function of(p, vis) {
                 : or(["workEffortName", "workEffortId", "description"].map(field => cf.makeCondition(field, "like", `%${words}%`, false, true)))
         )
     }
-    if (split(p.purposeEnumId).length) find.push(within("purposeEnumId", split(p.purposeEnumId)))
-    const band = {high: [1, 3], normal: [4, 6], low: [7, 9]}[p.priorityBand]
-    if (band) find.push(cf.makeCondition("priority", "greater-equals", band[0]), cf.makeCondition("priority", "less-equals", band[1]))
-    if (split(p.assigneePartyId).length) find.push(within("workEffortId", people("Assignee", split(p.assigneePartyId), true)))
-    if (p.reporterPartyId) find.push(reported(p.reporterPartyId, true))
-    if (p.milestoneId) find.push(is("milestoneId", p.milestoneId))
-    if (p.releaseId) find.push(is("releaseId", p.releaseId))
-    const sprintIds = split(p.sprintId)
-    if (sprintIds.length) {
-        if (sprintIds.includes("current")) {
-            const active = ec.entity.find(WORK + "WorkEffort").condition({workEffortTypeEnumId: "WetSprint", statusId: "WeInProgress"})
-            if (p.rootWorkEffortId) active.condition("rootWorkEffortId", p.rootWorkEffortId)
-            else if (!vis.allProjects) active.condition("rootWorkEffortId", "in", Array.from(vis.visibleProjectIds))
-            sprintIds.push(...ids(active.selectField("workEffortId").list()))
-        }
-        find.push(within("sprintId", sprintIds.filter(id => id !== "current")))
+    // One of the values the filter has, or with Not none of them: isIn and isNot make the condition of its ids (null for every
+    // item), on is the field that is null when an item has none.
+    const filter = (field, on, isIn, isNot, idsOf = found => found) => {
+        const values = split(p[field])
+        if (!values.length) return
+        const special = [NONE, ANY].filter(value => values.includes(value))
+        const found = values.filter(value => !special.includes(value))
+        const some = found.length ? idsOf(found) : null
+        if (!not(field)) find.push(or([...(some ? [isIn(some)] : []), ...special.map(value => (value === NONE ? isNull(on) : notNull(on)))]))
+        else find.push(...(some ? [isNot(some)].filter(Boolean) : []), ...special.map(value => (value === NONE ? notNull(on) : isNull(on))))
     }
-    if (split(p.labelId).length)
-        find.push(
-            within(
-                "workEffortId",
-                ids(ec.entity.find(WORK + "WorkEffortCategoryAppl").condition("workEffortCategoryId", "in", split(p.labelId)).selectField("workEffortId").list())
-            )
+    const byField = (field, idsOf, on = field) =>
+        filter(
+            field,
+            on,
+            found => within(on, found),
+            found => (found.length ? cf.makeCondition(on, "not-in", found, true) : null),
+            idsOf
         )
+    const byItems = (field, on, idsOf) =>
+        filter(
+            field,
+            on,
+            found => within("workEffortId", found),
+            found => (found.length ? cf.makeCondition("workEffortId", "not-in", found) : null),
+            idsOf
+        )
+    if (!projectId) byField("rootWorkEffortId")
+    for (const field of ["purposeEnumId", "statusId", "resolutionEnumId", "visibilityEnumId", "milestoneId", "componentId"]) byField(field)
+    byField("priorityBand", values => values.flatMap(value => BANDS[value] || [Number(value)]).filter(value => value > 0), "priority")
+    // the sprints in progress, and the open release of each project that is due first
+    byField("sprintId", values => {
+        if (!values.includes("current")) return values
+        const active = ofProjects(ec.entity.find(WORK + "WorkEffort").condition({workEffortTypeEnumId: "WetSprint", statusId: "WeInProgress"}))
+        return [...values.filter(id => id !== "current"), ...ids(active.selectField("workEffortId").list())]
+    })
+    byField("releaseId", values => {
+        if (!values.includes("next")) return values
+        const next = new Map()
+        const releases = ofProjects(ec.entity.find(WORK + "WorkEffort").condition("workEffortTypeEnumId", "WetRelease").condition("statusId", "not-in", ENDED))
+        for (const row of releases.orderBy("estimatedCompletionDate,workEffortId").selectField("workEffortId,rootWorkEffortId").list())
+            if (!next.has(row.rootWorkEffortId)) next.set(row.rootWorkEffortId, row.workEffortId)
+        return [...values.filter(id => id !== "next"), ...next.values()]
+    })
+    const parties = values => values.map(id => (id === "me" ? me : id)).filter(Boolean)
+    if (vis.isClient && split(p.assigneePartyId).length) find.push(nobody)
+    else byItems("assigneePartyId", "assigneePartyId", values => people("Assignee", parties(values), ended))
+    if (split(p.reporterPartyId).length) {
+        const who = parties(split(p.reporterPartyId))
+        if (vis.isClient) find.push(nobody)
+        else if (!not("reporterPartyId")) find.push(who.length ? reported(who, ended) : nobody)
+        else if (who.length) {
+            find.push(cf.makeCondition("ownerPartyId", "not-in", who, true))
+            const theirs = people("Reporter", who, ended)
+            if (theirs.length) find.push(cf.makeCondition("workEffortId", "not-in", theirs))
+        }
+    }
+    const labelIds = split(p.labelId)
+    if (labelIds.length) {
+        const labelled = on => {
+            const found = ec.entity.find(WORK + "WorkEffortCategoryAppl")
+            if (on) found.condition("workEffortCategoryId", "in", on)
+            return ids(found.selectField("workEffortId").list())
+        }
+        const has = [NONE, ANY].some(value => labelIds.includes(value)) ? labelled(null) : []
+        const named = labelIds.filter(id => ![NONE, ANY].includes(id))
+        const some = [...(named.length ? labelled(named) : []), ...(labelIds.includes(ANY) ? has : [])]
+        const lacks = labelIds.includes(NONE) && has.length ? cf.makeCondition("workEffortId", "not-in", has) : null
+        if (!not("labelId")) {
+            // every item when none has a label
+            if (!labelIds.includes(NONE) || has.length) find.push(or([within("workEffortId", some), ...(lacks ? [lacks] : [])]))
+        } else {
+            if (some.length) find.push(cf.makeCondition("workEffortId", "not-in", some))
+            if (labelIds.includes(NONE)) find.push(within("workEffortId", has))
+        }
+    }
+    const lacking = split(p.without).filter(name => Object.hasOwn(WITHOUT, name))
+    if (lacking.length) find.push(...(not("without") ? lacking.map(name => notNull(WITHOUT[name])) : [or(lacking.map(name => isNull(WITHOUT[name])))]))
     if (p.parentWorkEffortId) find.push(is("parentWorkEffortId", p.parentWorkEffortId))
-    else if (["Y", "true"].includes(String(p.topLevel))) find.push(isNull("parentWorkEffortId"))
+    else if (isYes(p.topLevel)) find.push(isNull("parentWorkEffortId"))
     if (p.underWorkEffortId) {
         const under = new Set()
         for (let level = [p.underWorkEffortId]; level.length; ) {
@@ -154,7 +288,6 @@ function of(p, vis) {
         }
         find.push(within("workEffortId", Array.from(under)))
     }
-    if (p.visibilityEnumId) find.push(is("visibilityEnumId", p.visibilityEnumId))
     if (p.recurring === "Y")
         find.push(
             within("workEffortId", [
@@ -164,60 +297,170 @@ function of(p, vis) {
         )
     if (p.dueFrom != null) find.push(cf.makeCondition("estimatedCompletionDate", "greater-equals", p.dueFrom))
     if (p.dueThru != null) find.push(cf.makeCondition("estimatedCompletionDate", "less-than", p.dueThru))
-    // what the find names, by parameter, as options with their texts
+    const form = {}
+    for (const [name, on] of [...WORDS.map(name => [name, name]), ...Object.entries({...PERIODS, ...RANGES})])
+        for (const suffix of ["", "_op", "_not", "_ic", "_period", "_poffset", "_pdate", "_from", "_thru"])
+            if (isSet(p[name + suffix])) form[on + suffix] = p[name + suffix]
+
+    // what the find names, by parameter, as options with their texts: an id the user may not see is its own text
     const chosen = () => {
-        const planned = ["rootWorkEffortId", "milestoneId", "releaseId", "sprintId"].filter(field => p[field])
+        const planned = ["rootWorkEffortId", ...Object.keys(PLANS)]
         const wanted = planned.flatMap(field => split(p[field]))
-        const efforts = new Map()
+        const texts = new Map()
         if (wanted.length) {
             const named = ec.entity.find(WORK + "WorkEffort").condition("workEffortId", "in", wanted)
             const seen = Array.from(vis.visibleProjectIds || [])
             if (!vis.allProjects) named.condition(or([within("workEffortId", seen), within("rootWorkEffortId", seen)]))
-            for (const row of named.selectField("workEffortId").selectField("workEffortName").list()) efforts.set(row.workEffortId, row.workEffortName)
+            for (const row of named.selectField("workEffortId,workEffortName").list()) texts.set(row.workEffortId, row.workEffortName)
         }
-        const texts = {current: ec.l10n.localize("Current sprint (in progress)")}
-        const option = (key, text) => ({key, text: text || key})
-        const out = Object.fromEntries(planned.map(field => [field, split(p[field]).map(id => option(id, efforts.get(id) || texts[id]))]))
-        if (p.labelId) {
-            const labels = ec.entity.find(WORK + "WorkEffortCategory").condition("workEffortCategoryId", "in", split(p.labelId))
-            if (!vis.allProjects) labels.condition(or([isNull("ownerPartyId"), cf.makeCondition("ownerPartyId", "in", Array.from(vis.orgIds || []))]))
-            const names = new Map(Array.from(labels.list(), row => [row.workEffortCategoryId, row.description]))
-            out.labelId = split(p.labelId).map(id => option(id, names.get(id)))
+        if (p.underWorkEffortId) {
+            const row = ec.entity.find(VIEW).condition(and(base)).condition("workEffortId", p.underWorkEffortId).selectField("workEffortId,workEffortName").one()
+            if (row) texts.set(row.workEffortId, row.workEffortId + " " + (row.workEffortName || ""))
         }
-        return out
+        if (labelIds.length) {
+            const labels = ec.entity.find(WORK + "WorkEffortCategory").condition("workEffortCategoryId", "in", labelIds)
+            const owners = Array.from(vis.orgIds || [])
+            if (!vis.allProjects) labels.condition(or([isNull("ownerPartyId"), ...(owners.length ? [within("ownerPartyId", owners)] : [])]))
+            for (const row of labels.list()) texts.set(row.workEffortCategoryId, row.description)
+        }
+        const who = vis.isClient ? [] : [...split(p.assigneePartyId), ...split(p.reporterPartyId)].filter(id => !SPECIAL.assigneePartyId[id])
+        for (const [id, name] of names(who)) texts.set(id, name)
+        const option = (field, key) => ({key, text: (SPECIAL[field]?.[key] && ec.l10n.localize(SPECIAL[field][key])) || texts.get(key) || key})
+        return Object.fromEntries(
+            [...planned, "labelId", "assigneePartyId", "reporterPartyId", "underWorkEffortId"]
+                .filter(field => split(p[field]).length)
+                .map(field => [field, split(p[field]).map(key => option(field, key))])
+        )
     }
-    return {base, chosen, conditions: [...base, ...find], keyMatch, listConditions: list => [...base, ...statusOf(list), ...listOf(list, false)]}
+    return {
+        base: {conditions: base, form: {}},
+        find: {conditions: [...base, ...find], form},
+        list: name => ({conditions: [...base, ...statusOf(name), ...lists[name](false)], form: {}}),
+        chosen,
+        keyMatch
+    }
+}
+/* The names of people, by party: that of someone's private contact is its id for everybody else. */
+function names(partyIds) {
+    const out = new Map()
+    if (partyIds.length)
+        for (const party of ec.entity.find("mantle.party.PartyDetail").condition("partyId", "in", partyIds).list())
+            out.set(
+                party.partyId,
+                party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId
+                    ? party.partyId
+                    : party.organizationName || [party.firstName, party.lastName].filter(Boolean).join(" ") || party.pseudoId || party.partyId
+            )
+    return out
+}
+const start = (view, search, more = []) => {
+    const found = ec.entity.find(view).condition(and([...search.conditions, ...more]))
+    return Object.keys(search.form).length ? found.searchFormMap(search.form, null, null, null, false) : found
 }
 
-const count = conditions => ec.entity.find(VIEW).condition(and(conditions)).selectField("workEffortId").count()
+const count = search => start(VIEW, search).selectField("workEffortId").count()
 /* How many items each smart list has: open, done and all of one find by status, the rest a count each. */
 function counts(search) {
     const out = Object.fromEntries(LISTS.map(list => [list, 0]))
-    for (const row of ec.entity.find(TOTALS).condition(and(search.base)).selectField("statusId").selectField("itemCount").list()) {
+    for (const row of start(TOTALS, search.base).selectField("statusId").selectField("itemCount").list()) {
         out.all += number(row.itemCount)
         if (DONE.includes(row.statusId)) out.done += number(row.itemCount)
         else if (row.statusId && row.statusId !== "WeCancelled") out.open += number(row.itemCount)
     }
-    for (const list of LISTS) if (!["all", "done", "open"].includes(list)) out[list] = count(search.listConditions(list))
+    for (const list of LISTS) if (!["all", "done", "open"].includes(list)) out[list] = count(search.list(list))
     return out
 }
-/* The number and the hours of the items of the conditions; the hours worked only of the projects whose hours the user may see
- * (hoursShared of ProjectAccess.js), null when there is none. */
-function totals(conditions, hoursShared) {
+/* The number and the hours of the items of a search, by the value of a field when by is given; the hours worked only of the projects
+ * whose hours the user may see (hoursShared of ProjectAccess.js), null when there is none. */
+function sums(search, hoursShared, by) {
     const sum = (more, ...fields) => {
-        const found = ec.entity.find(TOTALS).condition(and([...conditions, ...more]))
-        for (const field of fields) found.selectField(field)
-        return found.list()[0] || {}
+        const found = start(TOTALS, search, more)
+        for (const field of by ? [by, ...fields] : fields) found.selectField(field)
+        return Array.from(found.list())
     }
     const all = sum([], "itemCount", "estimatedSum", "remainingSum", ...(hoursShared ? [] : ["actualSum"]))
-    const actual = !hoursShared ? all : hoursShared.size ? sum([within("rootWorkEffortId", Array.from(hoursShared))], "actualSum") : null
-    return {count: number(all.itemCount), estimated: number(all.estimatedSum), remaining: number(all.remainingSum), actual: actual ? number(actual.actualSum) : null}
+    const shared = !hoursShared ? all : hoursShared.size ? sum([within("rootWorkEffortId", Array.from(hoursShared))], "actualSum") : null
+    const actual = new Map((shared || []).map(row => [by ? row[by] : null, number(row.actualSum)]))
+    return all.map(row => ({
+        key: by ? (row[by] ?? null) : null,
+        count: number(row.itemCount),
+        estimated: number(row.estimatedSum),
+        remaining: number(row.remainingSum),
+        actual: shared ? actual.get(by ? row[by] : null) || 0 : null
+    }))
 }
-/* The rows of the conditions in the order given. More than a set of 500 are read by their ids, taken first, a set at a time: a change
+const totals = (search, hoursShared) => sums(search, hoursShared)[0] || {count: 0, estimated: 0, remaining: 0, actual: null}
+
+// What the list is grouped by: the field, the filter a group is chosen with, and the text of the items that have none.
+const GROUPS = {
+    rootWorkEffortId: ["rootWorkEffortId", "No project"],
+    purposeEnumId: ["purposeEnumId", "No type"],
+    statusId: ["statusId", "No status"],
+    priority: ["priorityBand", "No priority"],
+    assigneePartyId: ["assigneePartyId", "Nobody"],
+    milestoneId: ["milestoneId", "No milestone"],
+    releaseId: ["releaseId", "No release"],
+    sprintId: ["sprintId", "No sprint"],
+    componentId: ["componentId", "No component"]
+}
+/* The groups of a search by a field of GROUPS, in the order of the list: statuses as they follow each other, plan items by their due
+ * day, the rest by name, and last the items that have none. An item with several assignees is in the group of one of them, so that
+ * the groups add up to the whole. */
+function groups(search, field, hoursShared, vis) {
+    const found = sums(search, hoursShared, field)
+    const keys = found.map(({key}) => key).filter(isSet)
+    // the text of each, and what it is ordered by before that
+    const known = new Map()
+    if (field === "priority") for (const key of keys) known.set(key, [String(key), number(key)])
+    else if (field === "assigneePartyId") for (const [key, name] of names(keys)) known.set(key, [name, 0])
+    else if (field === "statusId" || field === "purposeEnumId") {
+        const [entity, id] = field === "statusId" ? ["moqui.basic.StatusItem", "statusId"] : ["moqui.basic.Enumeration", "enumId"]
+        for (const row of ec.entity.find(entity).condition(id, "in", keys).list())
+            known.set(row[id], [ec.l10n.localize(row.description || row[id]), field === "statusId" ? number(row.sequenceNum) : 0])
+    } else if (keys.length) {
+        const named = ec.entity.find(WORK + "WorkEffort").condition("workEffortId", "in", keys)
+        for (const row of ec.resource.script("component://mr-boss/service/ironstone/projects/HiddenItems.js").without(named, vis)
+            .selectField("workEffortId,workEffortName,estimatedCompletionDate").list())
+            known.set(row.workEffortId, [
+                row.workEffortName || row.workEffortId,
+                field === "rootWorkEffortId" ? 0 : isSet(row.estimatedCompletionDate) ? number(row.estimatedCompletionDate) : Infinity
+            ])
+    }
+    const [param, none] = GROUPS[field]
+    const order = ({key}) => (isSet(key) ? known.get(key)?.[1] ?? 0 : null)
+    return found
+        .map(group => ({...group, field, param, value: isSet(group.key) ? String(group.key) : NONE, text: isSet(group.key) ? known.get(group.key)?.[0] || String(group.key) : ec.l10n.localize(none)}))
+        .sort((left, right) => {
+            const [a, b] = [order(left), order(right)]
+            if (a === null || b === null) return (a === null) - (b === null)
+            return a === b ? left.text.localeCompare(right.text) : a < b ? -1 : 1
+        })
+}
+
+const SORTS = [
+    ...["workEffortId", "workEffortName", "statusId", "priority", "rootWorkEffortId", "purposeEnumId", "sequenceNum", "estimatedPoints", "percentWorked"],
+    ...["estimatedWorkTime", "remainingWorkTime", ...Object.values(PERIODS)]
+]
+/* The order of the rows: up to three of the fields asked for (a comma list, - for descending), the order of the list with none. */
+function order(orderByField, list, isTree, mayActual) {
+    const sortable = mayActual ? [...SORTS, "actualWorkTime"] : SORTS
+    const asked = []
+    for (const field of split(orderByField).map(name => name.replace(/^[+^]|(?<=^-)\^/, "")))
+        if (sortable.includes(field.replace(/^-/, "")) && !asked.some(other => other.replace(/^-/, "") === field.replace(/^-/, ""))) asked.push(field)
+    const own = isTree
+        ? ["sequenceNum"]
+        : list === "recent"
+          ? ["-lastUpdatedStamp"]
+          : list === "done"
+            ? ["-actualCompletionDate"]
+            : ["priority", "estimatedCompletionDate"]
+    return [...(asked.length ? asked.slice(0, 3) : own), "workEffortId"].filter((field, index, all) => all.findIndex(other => other.replace(/^-/, "") === field.replace(/^-/, "")) === index)
+}
+/* The rows of a search in the order given. More than a set of 500 are read by their ids, taken first, a set at a time: a change
  * by someone else meanwhile neither repeats a row nor leaves one out. each(rows) takes a set. */
-function read(conditions, orderBy, offset, limit, each) {
+function read(search, orderBy, offset, limit, each, conditions = []) {
     const find = (more, fields) => {
-        const found = ec.entity.find(VIEW).condition(and([...conditions, ...more]))
+        const found = start(VIEW, search, [...conditions, ...more])
         for (const field of fields) found.selectField(field)
         return found
     }
@@ -230,5 +473,20 @@ function read(conditions, orderBy, offset, limit, each) {
         each(set.map(id => rows.get(id)).filter(Boolean))
     }
 }
+/* As read, the rows of one group after those of another: only the groups that the rows are of are read. */
+function readGroups(search, groupList, orderBy, offset, limit, each) {
+    let [skip, left] = [offset, limit]
+    for (const {field, key, count: size} of groupList) {
+        if (left <= 0) return
+        if (skip >= size) {
+            skip -= size
+            continue
+        }
+        const take = Math.min(left, size - skip)
+        read(search, orderBy, skip, take, each, [isSet(key) ? is(field, key) : isNull(field)])
+        left -= take
+        skip = 0
+    }
+}
 
-;({LISTS, CARD_FIELDS, TREE_FIELDS, EXPORT_FIELDS, freely, of, counts, totals, count, read})
+;({LISTS, CARD_FIELDS, TREE_FIELDS, EXPORT_FIELDS, PLANS, SPECIAL, GROUPS, given, kept, names, freely, of, counts, totals, groups, order, count, read, readGroups})

@@ -257,9 +257,13 @@ A find and list screen over one record type; the entry to every detail.
 ```
 
 - Skeleton: `form-list` with its `header-field`s in Find Options (`header-dialog="true"` moves
-  every header field there; a list cannot mix inline and dialog finds) and, when two or three
-  filters are used constantly, a small find `form-single` with `field-row-big` above the list
-  posting to `.`; `saved-finds="true"`, `select-columns="true"`, `paginate`, `show-page-size`, the
+  every header field there; a list cannot mix inline and dialog finds) and, when a few filters are
+  used constantly, a find bar: a small `form-single` with `field-row-big` above the list, whose
+  drop-downs have `submit-on-select` and write the same parameters as the dialog. The bar shows a
+  filter of several values as one ("2 types") and an inverted one by its title ("Type is not");
+  on a phone it is the text field and Find. A list with **Group by** has a strip of groups above its
+  rows, each a button with its count and sum that narrows the find to it, twelve and then All groups;
+  `saved-finds="true"`, `select-columns="true"`, `paginate`, `show-page-size`, the
   export buttons (one dropdown); per-row actions as text links in a field, two at most; bulk
   actions as `multi="true"` with `row-selection` and its `action` children, which appear in the
   header's Row Actions menu; a `container-dialog` for New when creation is a short form, a link

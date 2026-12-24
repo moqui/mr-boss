@@ -24,6 +24,14 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="designs" ref="story/StartTheDay#aji6o"/>
             <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
         </element>
+        <element id="e3fbr" kind="form" label="Text or key, Project, Type, Assignee, Release, Group by">
+            <interaction>each choice narrows the list at once; every other filter is in the find dialog, where a filter
+                takes several values or all but them</interaction>
+            <response>with Group by, the groups with their counts and hours, each a way to its items</response>
+            <link type="designs" ref="mr-mantle:story/RunProjects#a0ta6"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/WorkItems/List.xml#WorkItemFindBar"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#narrow:post"/>
+        </element>
         <element id="er8sa" kind="form" label="Add a work item">
             <interaction>a kind, a title and who does it, in one line</interaction>
             <link type="designs" ref="mr-mantle:story/RunProjects#ae1g9"/>

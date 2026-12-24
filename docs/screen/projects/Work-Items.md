@@ -37,14 +37,28 @@ Settings › Workflows (managers) shows each flow with the projects using it, it
 ### Finding work
 
 The list's chips are **Open**, **Assigned to me**, **Reported by me**, **Watching**, **Unassigned**, **Due this
-week**, **Overdue**, **Recently changed**, **Done** and **All**. **Find** narrows by text or key, project, type,
-status, priority band, assignee, milestone, release, sprint, label, an item it is under, top-level only, due, visibility
-and repeating; saved finds keep a find, and typing a key offers to open that item. The totals of estimated, remaining
-and actual hours of the find show above the rows.
+week**, **Overdue**, **Recently changed**, **Done** and **All**. The bar under them has text or key, project, type,
+assignee, release and **Group by**, applied as you choose. Typing a key offers to open that item. On a phone the bar is
+the text alone.
+
+**Find Options** has every filter: what the item is (title, description, type, status, priority, resolution, label,
+visibility), who (assignee, reporter), where (project, milestone, release, sprint, component, an item it is under), when
+(due, start, created, updated, closed) and numbers (estimate, % done). Choose several values in one filter to find items
+with any of them, and turn on **Not** for all the others. **Me** follows whoever uses the find, **Next release** and
+**Current sprint** follow the project's plan, and **Nobody**, **No release** and **Has no** find what is missing.
+
+**Saved Finds** keeps a find with its filters, order and groups, for you or for a group. **My bugs, next release** is one
+that is there. How many rows a page shows is your own choice for every list.
+
+**Group by** shows the groups of the find with their counts and estimated hours; a click shows the items of one, and
+**All groups** goes back. The rows stand in the order of the groups. The totals of estimated, remaining and actual hours
+of the whole find show above the rows.
 
 The views show the same find:
 
-- **List**, with columns to choose, CSV and XLSX export of every item of the find, and due and priority changed in place.
+- **List**, with columns to choose (reporter, component, resolution, % done, points and the dates among them), CSV and XLSX
+  export of every item of the find, and status, priority, assignee and due changed in place. Several assignees are changed
+  on the item.
 - **Board**, by status along each item's flow, or grouped by assignee, priority, sprint, milestone or release; a drag
   sets that field. It shows the first 500 items: narrow the find when there are more.
 - **Calendar**, by due date; a drag moves the due date.
@@ -57,7 +71,7 @@ value since your list showed it, nothing is saved and the message says who.
 
 **Peek** opens a row beside the list on a wide screen, with **Open full** for the whole detail.
 
-The add row at the top takes type, title, assignee, project and sprint. Selected rows take **Assign**, **Unassign**,
+The add row at the top takes type, title, assignee, project and sprint; a phone has **New work item** instead. Selected rows take **Assign**, **Unassign**,
 **Status**, **Priority**, **Due**, **Milestone**, **Release**, **Sprint**, **Label**, **Unlabel**, **Visibility**,
 **Move to project**, **Move under** and **Delete** (the item's owner or a manager). Each item changes on its own: one
 refused is named and the others go on. A project's Work items tab is this list with the project fixed.

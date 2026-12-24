@@ -931,10 +931,11 @@ otherwise), Restricted keeps it to its parties and the project's managers.
 
 - **Layout:** list. A chip row of smart lists: Open (default), Assigned to me, Reported by me, Watching, Unassigned,
   Due this week, Overdue, Recently changed, Done; then the saved finds pinned for this app, the user's and those
-  shared with the user's groups, among them the seeded Open bugs, Blocked, In review and Current sprint. A search
-  line (text over the `MantleTask` index then the database, as `FindTask` does; a key jumps to the item). A
+  shared with the user's groups, among them the seeded Open bugs, Blocked, In review and Current sprint. A find
+  bar: text or key, project (when not fixed), type, assignee, release and Group by; the dialog has every filter. A
   quick-add row at the top of the table: type, title, assignee, project (when not fixed), and the sprint when the
-  Current sprint chip is on; Enter adds and stays. Sums of estimate, remaining and actual below the rows.
+  Current sprint chip is on; Enter adds and stays (not on a phone). Sums of estimate, remaining and actual of the whole find
+  above the rows, and, with Group by, a strip of the groups with their counts and hours; a click shows one of them.
   **Peek**, a toggle beside the view switch (kept per user): a row's click opens its WorkItemDetail in a wide pane
   on the right of a `container-split`, the list narrowing to its first columns and keeping its selection, find and
   scroll; the up and down keys move the pane through the rows, Open full goes to the detail, and
@@ -945,8 +946,8 @@ otherwise), Restricted keeps it to its parties and the project's managers.
 
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
 | --- | --- | --- | --- | --- | --- | --- |
-| `WorkItemFind` | find | Beyond the chips | text, key, project, type, status, resolution, priority band, assignee, reporter, team, milestone, release, sprint, component, label, parent, under (an item, at any depth), top-level only, due and updated periods, estimate range, visibility, recurring | `date-period`; `allow-multiple` on type, status and assignee | | `FindTask` `SearchOptions` and `ListTasks` header; Redmine issue query filters; OpenProject work-package filters |
-| `WorkItemList` | list | The work items | type icon, key (link), title (with a repeat mark when it recurs), status chip, priority, assignees, due, estimate, project, parent, top-level item, sprint, milestone, release, component, labels, remaining, actual, updated | `saved-finds`, `select-columns`, CSV and XLSX; `row-selection`; due and priority edited in place; `show-total` on the hours | `WorkEffortAndParty` (`entity`); `mantle.work.TaskServices.update#Task` | `FindTask` `ListTasks`; Redmine issue list; OpenProject work-package table |
+| `WorkItemFind` | find | Beyond the chips | text or key, title, description, type, status, priority, resolution, label, visibility, repeating, top-level only; assignee, reporter; project, milestone, release, sprint, component, under (an item, at any depth); due, start, created, updated and closed periods; estimate and % done ranges; has no due date, start date or estimate | several values and Not on each choice; Me, Nobody, Anybody, No and Any, Current sprint, Next release; `date-period`, `range-find`, `text-find` | | `FindTask` `SearchOptions` and `ListTasks` header; Redmine issue query filters; OpenProject work-package filters |
+| `WorkItemList` | list | The work items | type icon, key (link), title (with a repeat mark when it recurs), status chip, priority, assignees, due, estimate, project, parent, top-level item, sprint, milestone, release, component, labels, remaining, actual; to choose: resolution, reporter, start, created, updated, closed, % done, points | `saved-finds`, `select-columns`, CSV and XLSX; `row-selection`; status, assignee, due and priority edited in place; `show-total` on the hours | `WorkEffortAndParty` (`entity`); `mantle.work.TaskServices.update#Task` | `FindTask` `ListTasks`; Redmine issue list; OpenProject work-package table |
 | `QuickAddWorkItem` | list, first row | Add without leaving | type, title, assignee, project, sprint | a form row at the top of the card, as Commons Tasks | `create#Task`; `set#TaskSprint` (new) | `FindTask` `NewTaskForm`; Commons `NewTask`; OpenProject inline create |
 | `WorkItemTree` | list, `view-tree` | The work item tree | as `WorkItemList`, plus for a parent its subtree's roll-up: estimate, remaining, actual, hours budget, % done (estimate less remaining over estimate), done of total items | `view-tree` (new) on `parentWorkEffortId`: indent, expand and collapse (children fetched on open), Expand to level 1, 2 or 3 and Expand all; estimate, remaining and hours budget edited in place; drag to reorder or re-parent; Add sub-item (+) on a row's hover | `mantle.work.ProjectServices.get#WorkItemTree` (new); `update#Task`; `mantle.work.TaskServices.move#Task` (new) | SimpleScreens and HiveMind `ProjectSummary` `TaskTree`; OpenProject hierarchy mode; Redmine subtasks; MS Project outline |
 | `WorkItemBulk` | list, bulk | On the selected items | assign, unassign, status, move to project, move under an item (or to the top level), milestone, release, sprint or component, priority, due, add or remove a label, visibility, link to a request, delete (managers, items with no time or links) | each a dialog; each item in its own transaction, the failures counted and named | `mantle.work.WorkEffortServices.add#WorkEffortParty`, `remove#WorkEffortParty`; `update#Task`; `set#TaskMilestone`, `set#TaskRelease`, `set#TaskSprint`, `mantle.work.TaskServices.set#TaskComponent` (new); `WorkEffortCategoryAppl`, `RequestWorkEffort` (`entity`); `delete#WorkEffort` | `FindTask` `AssignTaskSelected`, `UnAssignTaskSelected`, `UpdateTaskSelected`; Redmine bulk edit |
@@ -969,7 +970,7 @@ otherwise), Restricted keeps it to its parties and the project's managers.
   quick-add row focused. Clients see the items shared with them, with no bulk actions, no quick add (they raise
   requests instead) and no estimate or time columns; in the tree an item not shared with them is left out and its
   shared children are shown under its nearest shared ancestor.
-- **Devices:** phone (the table scrolls in its card; the quick-add row stays; no Peek; the tree shows the key, title,
+- **Devices:** phone (the table scrolls in its card; New work item in place of the quick-add row; no Peek; the tree shows the key, title,
   status and roll-up estimate, indented at most four levels, with deeper levels opened one at a time).
 - **Source:** research §4 (OpenProject query model and split view, Redmine compact columns and filters, Odoo task
   views), §5 (boards as views with a column action); Ever Gauzy quick look for Peek; baseline `Task/FindTask`, and

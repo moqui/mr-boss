@@ -729,7 +729,10 @@ feature("the hours worked on a project are in no row, total, order or list of a 
                 item: items.rowList.find(row => row.workEffortId == "ACME-1").actualText,
                 project: projects.rowList.find(row => row.workEffortId == "ACME"),
                 // the people on the items, whom a client is not told
-                assigned: service("ironstone.projects.WorkItemServices.find#WorkItems", {list: "all", assigneePartyId: "ORG_ZIZI_JD"}).rowCount,
+                assigned: [{assigneePartyId: "ORG_ZIZI_JD"}, {assigneePartyId: "_none"}, {reporterPartyId: "ORG_ZIZI_JD"}, {reporterPartyId: "ORG_ZIZI_JD", reporterPartyId_not: "Y"}, {labelId: "BOSS_DEMO_LBL_UI"}]
+                    .map(filters => service("ironstone.projects.WorkItemServices.find#WorkItems", {list: "all", filters}).rowCount),
+                grouped: service("ironstone.projects.WorkItemServices.find#WorkItems", {list: "all", groupBy: "assigneePartyId"}).groupList.length,
+                people: service("ironstone.projects.WorkItemServices.search#WorkItemFindOptions", {field: "assigneePartyId"}).optionList.map(({value}) => value).filter(value => !/^(me|_none|_any)$/.test(value)),
                 unassigned: items.counts.open - items.counts.unassigned,
                 // more projects at risk than those with such a health
                 atRisk: projects.counts.atRisk > projects.rowList.filter(row => ["WehAtRisk", "WehOffTrack"].includes(row.healthEnumId)).length
@@ -783,7 +786,7 @@ feature("the hours worked on a project are in no row, total, order or list of a 
         own.exports[0].includes("Sign-in page")
         own.exports[1].includes("Acme customer portal")
         own.told == []
-        [own.assigned, own.unassigned] == [0, 0]
+        [own.assigned, own.unassigned, own.grouped, own.people] == [[0, 0, 0, 0, 0], 0, 0, []]
     }
 })
 

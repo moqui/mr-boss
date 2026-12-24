@@ -13,25 +13,19 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- WorkItems (design-projects.md §5 WorkItems; style-guide §3.2 List, §3.6 Board, §3.15 Tree list, §3.8 Split for the peek
-    pane): the work items of the projects the user sees (service/ironstone/projects/WorkItemServices.xml find#WorkItems, impl-projects.md
-    F1). A chip row of smart lists with their counts (Open, Assigned to me, Reported by me, Watching, Unassigned, Due this
-    week, Overdue, Recently changed, Done, All); the find in the list's dialog (text or a key, project, type, status, priority band,
-    assignee, milestone, release, label, under an item, top-level only, due period, visibility, repeating), whose saved finds
-    the user keeps and the seeded ones of the Projects groups (Open bugs, In review) appear beside it; the quick-add row
-    (type, of those the project offers, title, assignee, project); the bulk changes on the selected rows (assign, unassign, status, priority, due, milestone,
-    release, add or remove a label, visibility, move to a project, move under an item, delete for managers), each item on its
-    own; due and priority edited in place; the sums of estimate, remaining and actual of the find above the rows. The views are the
-    list, the board (by status along each item's flow, or grouped by assignee, priority, milestone or release, the first
+    pane): the work items of the projects the user sees (WorkItemServices.xml find#WorkItems, WorkItemFind.js). A chip row of smart
+    lists with their counts; the find bar, with the filters used all day and Group by; the list's own dialog with every filter, its
+    saved finds and those of the Projects groups; the groups of the find with their totals; the quick-add row; the bulk changes of the
+    selected rows; status, priority, assignee and due edited in place; the sums of the whole find above the rows. The views are the
+    list, the board (by status along each item's flow, or grouped by assignee, priority, sprint, milestone or release, the first
     500 of the find; a drag sets the field), the calendar by due date (the dates shown asked for, a drag moving the due date) and
-    the tree (the work breakdown: a row under its parent, the parents the find leaves out muted, a level fetched per open
-    in rank order, the roll-ups of each branch, a drag or Tab moving an item through mantle.work.TaskServices.move#Task).
+    the tree (a row under its parent, the parents the find leaves out muted, a level fetched per open in rank order, the
+    roll-ups of each branch, a drag or Tab moving an item through mantle.work.TaskServices.move#Task).
     Peek opens a row's WorkItemDetail compact beside the list from 1280 px. ProjectDetail mounts this screen as its Work items tab
     (design-projects.md §4 ProjectWorkItems): there the project is fixed (the detail's workEffortId), the project column and the
-    title are left out, and the detail and peek links are absolute so they open Projects/WorkItems/WorkItemDetail. Sprints
-    (impl-projects.md P4a): the sprint find (a sprint of the project, or current: the sprints in progress; the seeded Current sprint
-    saved find), the sprint column, the board's sprint group, the bulk Sprint change and the quick-add sprint (the project's open
-    sprints, the one in progress first when the find is of the current sprint). The list's state is in the URL; each change answers
-    this screen again with it (the keep field, a JSON of the find). -->
+    title are left out, and the detail and peek links are absolute so they open Projects/WorkItems/WorkItemDetail.
+    The list's state is in the URL; each change answers this screen again with it (the keep field, a JSON of the find, read by
+    WorkItemFind.js kept). -->
 <!-- hemp: mr-boss:outline/WorkItemList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Work items" default-menu-include="false">
@@ -66,44 +60,37 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/WorkItemList#er8sa -->
     <transition name="quickAdd" method="post">
         <actions>
+            <script>keptFind = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').kept(keep)</script>
             <service-call name="ironstone.projects.WorkItemServices.quickAdd#WorkItem" out-map="addOut" in-map="{workEffortName:(workEffortName || ''),
                     rootWorkEffortId:(ec.context.get('projectTabId') || rootWorkEffortId || projectId || null), purposeEnumId:(purposeEnumId || null), assignToPartyId:(assignToPartyId || null),
                     sprintWorkEffortId:(addSprintId || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(addOut.message, 'success')</script></if>
-            <script><![CDATA[
-                let kept = {}
-                try { kept = JSON.parse(keep || '{}') || {} } catch (err) { kept = {} }
-                ec.context.putAll(kept)
-            ]]></script>
         </actions>
-        <default-response url=".">
-            <parameter name="list"/><parameter name="text"/><parameter name="rootWorkEffortId"/><parameter name="purposeEnumId"/><parameter name="statusId"/>
-            <parameter name="priorityBand"/><parameter name="assigneePartyId"/><parameter name="milestoneId"/><parameter name="releaseId"/><parameter name="sprintId"/><parameter name="labelId"/>
-            <parameter name="underWorkEffortId"/><parameter name="topLevel"/><parameter name="visibilityEnumId"/><parameter name="recurring"/><parameter name="orderByField"/>
-            <parameter name="due_period"/><parameter name="due_poffset"/><parameter name="due_pdate"/><parameter name="due_from"/><parameter name="due_thru"/>
-        </default-response>
-        <error-response url="."/>
+        <default-response url="." parameter-map="keptFind"/>
+        <error-response url="." parameter-map="keptFind"/>
+    </transition>
+    <!-- the find bar: its filters in place of those of the find that is shown; a drop-down of it has several values as one, with | between -->
+    <!-- hemp: mr-boss:outline/WorkItemList#e3fbr -->
+    <transition name="narrow" method="post" read-only="true">
+        <actions><script><![CDATA[
+            const finds = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js')
+            const shown = finds.kept(keep)
+            const bar = {}
+            for (const name of ['text', 'rootWorkEffortId', 'purposeEnumId', 'assigneePartyId', 'releaseId', 'groupBy']) if (ec.web.parameters[name] !== undefined) bar[name] = String(ec.web.parameters[name] ?? '').replaceAll('|', ',')
+            keptFind = finds.kept(JSON.stringify({...shown, ...bar, pageIndex: null}))
+        ]]></script></actions>
+        <default-response url="." parameter-map="keptFind"/>
     </transition>
     <!-- the bulk changes: selectedIds (a comma list), the change and its value -->
     <!-- hemp: mr-boss:outline/WorkItemList#ecznf -->
     <transition name="bulkAction" method="post">
         <actions>
+            <script>keptFind = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').kept(keep)</script>
             <service-call name="ironstone.projects.WorkItemServices.bulk#WorkItems" out-map="bulkOut" in-map="{action:bulk, workEffortIds:(selectedIds || ''), value:(value || null)}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(bulkOut.message, bulkOut.failedCount ? 'warning' : 'success')</script></if>
-            <script><![CDATA[
-                let kept = {}
-                try { kept = JSON.parse(keep || '{}') || {} } catch (err) { kept = {} }
-                ec.context.putAll(kept)
-            ]]></script>
         </actions>
-        <default-response url=".">
-            <parameter name="list"/><parameter name="text"/><parameter name="rootWorkEffortId"/><parameter name="purposeEnumId"/><parameter name="statusId"/>
-            <parameter name="priorityBand"/><parameter name="assigneePartyId"/><parameter name="milestoneId"/><parameter name="releaseId"/><parameter name="sprintId"/><parameter name="labelId"/>
-            <parameter name="underWorkEffortId"/><parameter name="topLevel"/><parameter name="visibilityEnumId"/><parameter name="recurring"/><parameter name="orderByField"/>
-            <parameter name="pageIndex"/>
-            <parameter name="due_period"/><parameter name="due_poffset"/><parameter name="due_pdate"/><parameter name="due_from"/><parameter name="due_thru"/>
-        </default-response>
-        <error-response url="."/>
+        <default-response url="." parameter-map="keptFind"/>
+        <error-response url="." parameter-map="keptFind"/>
     </transition>
 
     <!-- ========== the in-place edits of a row (m-editable), as JSON: by the rules of the item's page, with currentValue what the
@@ -178,15 +165,23 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
 
-    <!-- the projects, plan items and labels of the find and of the bulk changes (kind), read when their drop-down opens -->
+    <!-- the projects, plan items, labels and people of the find and of the bulk changes (field, use), read when their drop-down opens -->
     <transition name="findOptions" method="get" read-only="true">
         <actions>
-            <service-call name="ironstone.projects.WorkItemServices.search#WorkItemFindOptions" in-map="{kind, term, rootWorkEffortId}" out-map="found"/>
+            <service-call name="ironstone.projects.WorkItemServices.search#WorkItemFindOptions" in-map="{field, use, term, rootWorkEffortId}" out-map="found"/>
             <script>ec.web.sendJsonResponse(found.optionList || [])</script>
         </actions>
         <default-response type="none"/>
     </transition>
-    <!-- the people of the assignee drop-downs -->
+    <!-- the items to look under -->
+    <transition name="itemSearch" method="get" read-only="true">
+        <actions>
+            <service-call name="ironstone.projects.WorkItemServices.search#WorkItemOptions" in-map="{term, rootWorkEffortId}" out-map="found"/>
+            <script>ec.web.sendJsonResponse(found.optionList || [])</script>
+        </actions>
+        <default-response type="none"/>
+    </transition>
+    <!-- the people of the assignee drop-downs of a change -->
     <transition name="assigneeSearch" method="get" read-only="true">
         <actions>
             <service-call name="ironstone.commons.TaskServices.search#Assignees" in-map="{term:term}" out-map="found"/>
@@ -208,37 +203,29 @@ along with this software (see the LICENSE.md file). If not, see
             if (!lists.some((entry) => entry[0] === list)) list = 'open'
             const param = (name) => { const value = ec.web.parameters[name]; return value == null || value === '' ? null : String(value) }
             const ctx = (name) => { const value = ec.context.get(name); return value == null || value === '' ? null : String(value) }
-            // the due period of the find (a date-period field), or its from and thru
+            const finds = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js')
+            const filters = finds.given(ctx)
             let dueFrom = null
             let dueThru = null
-            if (ctx('due_period')) {
-                const range = ec.user.getPeriodRange(ctx('due_period'), ctx('due_poffset') || '0', ctx('due_pdate'))
-                if (range) { dueFrom = range[0]; dueThru = range[1] }
-            } else {
-                if (ctx('due_from')) dueFrom = ec.l10n.parseTimestamp(ctx('due_from').substring(0, 10) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS')
-                if (ctx('due_thru')) dueThru = new Date(Number(String(ec.l10n.parseTimestamp(ctx('due_thru').substring(0, 10) + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))) + 86400000)
-            }
             // the dates of the calendar (view-calendar range-find, epoch millis, thru inclusive)
             const millisOf = (text) => text == null ? null : (/^-?\d+$/.test(text) ? Number(text) : (Number.isNaN(Date.parse(text)) ? null : Date.parse(text)))
             const rangeFrom = millisOf(param('estimatedCompletionDate_from'))
             const rangeThru = millisOf(param('estimatedCompletionDate_thru'))
-            if (rangeFrom != null && (dueFrom == null || rangeFrom > Number(String(dueFrom)))) dueFrom = new Date(rangeFrom)
-            if (rangeThru != null && (dueThru == null || rangeThru + 1 < Number(String(dueThru)))) dueThru = new Date(rangeThru + 1)
+            if (rangeFrom != null) dueFrom = new Date(rangeFrom)
+            if (rangeThru != null) dueThru = new Date(rangeThru + 1)
             // a level of the tree (view-tree children, impl-projects.md F13), and every row of the board or calendar, without the counts
             const treeParent = param('parentWorkEffortId')
             const noLimit = param('pageNoLimit') === 'true'
             // an export has every row; the calendar those of its dates; the board, which asks for them all, the first 500. The rows a
             // view asks for have only what the view shows
             const exporting = ['csv', 'xlsx'].includes(sri.getRenderMode())
-            const {CARD_FIELDS, TREE_FIELDS, EXPORT_FIELDS} = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js')
-            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.find#WorkItems').parameters({list: list, text: text || null,
-                rootWorkEffortId: rootWorkEffortId || null, purposeEnumId: purposeEnumId || null, statusId: statusId || null, priorityBand: priorityBand || null,
-                assigneePartyId: assigneePartyId || null, milestoneId: milestoneId || null, releaseId: releaseId || null, sprintId: sprintId || null, labelId: labelId || null,
-                parentWorkEffortId: treeParent, underWorkEffortId: underWorkEffortId || null, topLevel: topLevel || null, visibilityEnumId: visibilityEnumId || null,
-                recurring: recurring || null, dueFrom: dueFrom, dueThru: dueThru, treeOrder: param('view') === 'tree', orderByField: orderByField || null,
-                pageIndex: Number(pageIndex || 0) || 0, pageSize: 25, pageNoLimit: noLimit || exporting || !!treeParent, withCounts: !noLimit && !treeParent && !exporting,
+            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.find#WorkItems').parameters({list, filters, dueFrom, dueThru,
+                parentWorkEffortId: treeParent, treeOrder: param('view') === 'tree', orderByField: ctx('orderByField'),
+                groupBy: (noLimit && !exporting) || treeParent || param('view') === 'tree' ? null : ctx('groupBy'),
+                pageIndex: Number(pageIndex || 0) || 0, pageSize: Number(ctx('pageSize')) || 25, pageNoLimit: noLimit || exporting || !!treeParent,
+                withCounts: !noLimit && !treeParent && !exporting,
                 maxRows: exporting ? 100000 : rangeFrom != null || rangeThru != null || treeParent ? 2000 : 500,
-                fields: exporting ? EXPORT_FIELDS : treeParent ? TREE_FIELDS : noLimit ? CARD_FIELDS : null}).call() || {}
+                fields: exporting ? finds.EXPORT_FIELDS : treeParent ? finds.TREE_FIELDS : noLimit ? finds.CARD_FIELDS : null}).call() || {}
             workItemRows = Array.from(out.rowList || [])
             workItemRowsCount = out.rowCount || 0
             workItemRowsPageIndex = out.pageIndex || 0
@@ -248,20 +235,18 @@ along with this software (see the LICENSE.md file). If not, see
             workItemRowsPageRangeHigh = out.pageRangeHigh || 0
             const counts = out.counts || {}
             keyMatch = out.keyMatch || null
-            hoursTotals = out.totals || {}
+            const hoursOf = (sums) => [['${hours} h estimated', sums.estimatedText || '0'], ['${hours} h remaining', sums.remainingText || '0'], ['${hours} h actual', sums.actualText]]
+                    .filter(([, hours]) => hours).map(([text, hours]) => ec.resource.expand(text, '', {hours})).join(' · ')
+            hoursText = hoursOf(out.totals || {})
+            groupChips = []
             if (noLimit || exporting || treeParent) return
 
             // the find as it is, kept by every change of the list
-            const find = {text: text || null, rootWorkEffortId: rootWorkEffortId || null, purposeEnumId: purposeEnumId || null, statusId: statusId || null,
-                priorityBand: priorityBand || null, assigneePartyId: assigneePartyId || null, milestoneId: milestoneId || null, releaseId: releaseId || null,
-                sprintId: sprintId || null, labelId: labelId || null, underWorkEffortId: underWorkEffortId || null, topLevel: topLevel || null, visibilityEnumId: visibilityEnumId || null,
-                recurring: recurring || null, orderByField: orderByField || null, due_period: ctx('due_period'), due_poffset: ctx('due_poffset'),
-                due_pdate: ctx('due_pdate'), due_from: ctx('due_from'), due_thru: ctx('due_thru')}
-            Object.keys(find).forEach((key) => { if (find[key] == null) delete find[key] })
-            filtered = Object.keys(find).some((key) => key !== 'orderByField')
+            const find = {...filters, ...Object.fromEntries(['orderByField', 'groupBy'].filter((name) => ctx(name)).map((name) => [name, ctx(name)]))}
+            filtered = Object.keys(filters).some((key) => !(projectFixed && key === 'rootWorkEffortId'))
             // A screen URL inherits its declared parameters; empty values explicitly remove this find from the reset link.
             clearFindParams = Object.assign(Object.fromEntries(Object.keys(find).map((key) => [key, ''])),
-                {list: list, pageIndex: '', formListFindId: ''}, projectFixed ? {rootWorkEffortId: rootWorkEffortId} : {})
+                {list: list, pageIndex: '', formListFindId: '_clear'}, projectFixed ? {rootWorkEffortId: rootWorkEffortId} : {})
             const keepMap = Object.assign({list: list}, find, workItemRowsPageIndex ? {pageIndex: String(workItemRowsPageIndex)} : {})
             keepJson = JSON.stringify(keepMap)
             listChips = lists.map(([key, label, icon]) => ({key: key, label: L(label) + ' · ' + (counts[key] || 0), icon: icon, on: key === list,
@@ -269,6 +254,31 @@ along with this software (see the LICENSE.md file). If not, see
             listLabel = L(lists.find((entry) => entry[0] === list)[1])
             // the drop-downs: of the find what is chosen, the rest is read when one opens
             chosen = out.chosen || {}
+            typeOptions = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').types()
+            // the find bar: a filter of several values is one value there, how many
+            const several = {rootWorkEffortId: '${count} projects', purposeEnumId: '${count} types', assigneePartyId: '${count} people', releaseId: '${count} releases'}
+            const barTitle = {rootWorkEffortId: ['Project', 'Project is not'], purposeEnumId: ['Type', 'Type is not'], assigneePartyId: ['Assignee', 'Assignee is not'], releaseId: ['Release', 'Release is not']}
+            bar = {text: filters.text || '', groupBy: ctx('groupBy') || '', titles: {}, options: {}}
+            for (const [name, text] of Object.entries(several)) {
+                const values = filters[name] ? filters[name].split(',') : []
+                bar[name] = values.join('|')
+                bar.titles[name] = L(barTitle[name][filters[name + '_not'] ? 1 : 0])
+                bar.options[name] = values.length > 1 ? [{key: bar[name], text: ec.resource.expand(text, '', {count: values.length})}]
+                    : name === 'purposeEnumId' ? [] : Array.from(chosen[name] || [])
+            }
+            bar.options.purposeEnumId = bar.options.purposeEnumId.concat(typeOptions)
+            groupOptions = [['rootWorkEffortId', 'Project'], ['purposeEnumId', 'Type'], ['statusId', 'Status'], ['priority', 'Priority'], ['assigneePartyId', 'Assignee'],
+                ['milestoneId', 'Milestone'], ['releaseId', 'Release'], ['sprintId', 'Sprint'], ['componentId', 'Component']]
+                .filter(([key]) => !(projectFixed && key === 'rootWorkEffortId') && !(clientUser && key === 'assigneePartyId')).map(([key, text]) => ({key, text: L(text)}))
+            // the groups of the find, twelve or all of them; one chosen, a link back to them all
+            const groupList = Array.from(out.groupList || [])
+            const groupParam = groupList[0]?.param
+            const inGroup = groupParam && filters[groupParam]
+            const allGroups = ctx('allGroups') === 'Y'
+            groupChips = (allGroups ? groupList : groupList.slice(0, 12)).map((group) => ({text: group.text + ' · ' + group.count + (group.estimatedText && group.estimatedText !== '0' ? ' · ' + group.estimatedText + ' h' : ''),
+                hoursText: hoursOf(group), params: {...find, list: list, [groupParam]: group.value, [groupParam + '_not']: ''}}))
+            groupsLink = inGroup ? {text: L('All groups'), params: {...find, list: list, [groupParam]: projectFixed && groupParam === 'rootWorkEffortId' ? rootWorkEffortId : '', [groupParam + '_not']: ''}}
+                : groupList.length > groupChips.length ? {text: ec.resource.expand('All ${count} groups', '', {count: groupList.length}), params: {...find, list: list, allGroups: 'Y'}} : null
             addProjectOptions = ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').parameters({memberOnly: true}).call()?.projectList || []
             addProjectId = rootWorkEffortId ? (addProjectOptions.some((option) => option.key === rootWorkEffortId) ? rootWorkEffortId : '') : (addProjectOptions[0]?.key || '')
             // the quick-add types: those the project offers (Settings, Work item types)
@@ -315,6 +325,31 @@ along with this software (see the LICENSE.md file). If not, see
                 </fail-widgets></section>
             </widgets></section-iterate>
         </container>
+
+        <!-- the filters used all day; the rest are in the list's Find Options, which writes the same parameters -->
+        <!-- hemp: mr-boss:outline/WorkItemList#e3fbr -->
+        <form-single name="WorkItemFindBar" transition="narrow" map="bar">
+            <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
+            <field name="text"><default-field title="Text or key"><text-line size="20"/></default-field></field>
+            <field name="rootWorkEffortId" hide="projectFixed"><conditional-field condition="projectFixed"><ignored/></conditional-field>
+                <default-field title="${bar.titles.rootWorkEffortId}"><drop-down allow-empty="true" submit-on-select="true" style="gt-xs"><list-options list="bar.options.rootWorkEffortId" key="${key}" text="${text}"/>
+                    <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'rootWorkEffortId'}"/></drop-down></default-field></field>
+            <field name="purposeEnumId"><default-field title="${bar.titles.purposeEnumId}">
+                <drop-down allow-empty="true" submit-on-select="true" style="gt-xs"><list-options list="bar.options.purposeEnumId" key="${key}" text="${text}"/></drop-down></default-field></field>
+            <field name="assigneePartyId"><conditional-field condition="clientUser"><ignored/></conditional-field>
+                <default-field title="${bar.titles.assigneePartyId}"><drop-down allow-empty="true" submit-on-select="true" style="gt-xs"><list-options list="bar.options.assigneePartyId" key="${key}" text="${text}"/>
+                    <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'assigneePartyId'}"/></drop-down></default-field></field>
+            <field name="releaseId"><default-field title="${bar.titles.releaseId}">
+                <drop-down allow-empty="true" submit-on-select="true" style="gt-xs"><list-options list="bar.options.releaseId" key="${key}" text="${text}"/>
+                    <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'releaseId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
+            <field name="groupBy"><default-field title="Group by">
+                <drop-down allow-empty="true" submit-on-select="true" style="gt-xs"><list-options list="groupOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
+            <field name="findButton"><default-field title="Find"><submit icon="sym_o_search"/></default-field></field>
+            <field-layout>
+                <field-row-big><field-ref name="text"/><field-ref name="rootWorkEffortId"/><field-ref name="purposeEnumId"/><field-ref name="assigneePartyId"/>
+                    <field-ref name="releaseId"/><field-ref name="groupBy"/><field-ref name="findButton"/></field-row-big>
+            </field-layout>
+        </form-single>
         <section name="ClearFilters" condition="filtered"><widgets>
             <container style="q-mb-xs row items-center q-gutter-x-sm">
                 <section name="KeyMatch" condition="keyMatch"><widgets>
@@ -325,14 +360,22 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <container-box><box-header title="${listLabel} · ${workItemRowsCount}"/>
-            <box-toolbar><label text="${hoursTotals.estimatedText || '0'} h estimated · ${hoursTotals.remainingText || '0'} h remaining${hoursTotals.actualText ? ' · ' + hoursTotals.actualText + ' h actual' : ''}"
-                type="span" style="text-caption m-muted"/></box-toolbar>
+            <box-toolbar><label text="${hoursText}" type="span" style="text-caption m-muted"/></box-toolbar>
             <box-body-nopad>
+            <!-- the groups of the find with their totals: a click shows one of them -->
+            <section name="WorkItemGroups" condition="groupChips.length"><widgets>
+                <container style="row items-center q-gutter-xs q-px-sm q-pt-sm m-task-chips">
+                    <section-iterate name="GroupChip" list="groupChips" entry="group"><widgets>
+                        <link url="." link-type="anchor-button" text="${group.text}" tooltip="${group.hoursText}" parameter-map="group.params"/>
+                    </widgets></section-iterate>
+                    <link url="." link-type="anchor" text="${groupsLink?.text}" condition="groupsLink" parameter-map="groupsLink.params"/>
+                </container>
+            </widgets></section>
             <label text="The board shows the first 500 of ${ec.l10n.format(workItemRowsCount, '#,##0')} work items: narrow the find to see the others there."
                 type="p" style="text-caption m-muted q-px-sm q-pt-sm q-mb-none" condition="workItemRowsCount &gt; 500"/>
             <!-- the quick-add row: a work item in a project the user is on; Enter adds it and the cursor is back in the title -->
             <section name="QuickAddRow" condition="addProjectId"><widgets>
-                <container style="q-px-sm q-pt-sm m-task-quick-add">
+                <container style="q-px-sm q-pt-sm m-task-quick-add gt-xs">
                     <!-- hemp: mr-boss:outline/WorkItemList#er8sa -->
                     <form-single name="NewWorkItem" transition="quickAdd" focus-field="workEffortName">
                         <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
@@ -354,7 +397,7 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
 
             <!-- hemp: mr-boss:outline/WorkItemList#ebz3s -->
-            <form-list name="WorkItemList" list="workItemRows" skip-form="true" paginate="true" show-page-size="false" views="list,board,calendar,tree"
+            <form-list name="WorkItemList" list="workItemRows" skip-form="true" paginate="true" show-page-size="true" views="list,board,calendar,tree"
                     header-dialog="true" saved-finds="true" select-columns="true" show-csv-button="true" show-xlsx-button="true" peek-url="//Projects/WorkItems/WorkItemDetail">
                 <row-selection id-field="workEffortId" parameter="selectedIds" list-mode="true" condition="!clientUser">
                     <action><dialog button-text="Assign" button-icon="sym_o_person_add" title="Assign the selected work items to"/>
@@ -407,7 +450,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="bulk" from="'milestone'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Milestone (empty: none; of the items' project)">
-                                <drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{kind:'milestone', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
+                                <drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'milestoneId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Set milestone"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Release" button-icon="sym_o_new_releases" title="Release of the selected work items"/>
@@ -416,7 +459,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="bulk" from="'release'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Release (empty: none; of the items' project)">
-                                <drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{kind:'release', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
+                                <drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'releaseId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Set release"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Sprint" button-icon="sym_o_sprint" title="Sprint of the selected work items"/>
@@ -425,7 +468,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="bulk" from="'sprint'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Sprint (empty: the backlog; of the items' project)">
-                                <drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{kind:'bulkSprint', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
+                                <drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'sprintId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Set sprint"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Label" button-icon="sym_o_label" title="Add a label to the selected work items"/>
@@ -434,7 +477,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="bulk" from="'label'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Label">
-                                <drop-down><dynamic-options transition="findOptions" parameter-map="{kind:'label'}"/></drop-down></default-field></field>
+                                <drop-down><dynamic-options transition="findOptions" parameter-map="{field:'labelId', use:'change'}"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Add label"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Unlabel" button-icon="sym_o_label_off" title="Take a label off the selected work items"/>
@@ -443,7 +486,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="bulk" from="'unlabel'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Label">
-                                <drop-down><dynamic-options transition="findOptions" parameter-map="{kind:'label'}"/></drop-down></default-field></field>
+                                <drop-down><dynamic-options transition="findOptions" parameter-map="{field:'labelId', use:'change'}"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Take off"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Visibility" button-icon="sym_o_visibility" title="Visibility of the selected work items"/>
@@ -462,7 +505,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="bulk" from="'moveToProject'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
                             <field name="value"><default-field title="Project">
-                                <drop-down><dynamic-options transition="findOptions" parameter-map="{kind:'addProject'}"/></drop-down></default-field></field>
+                                <drop-down><dynamic-options transition="findOptions" parameter-map="{field:'rootWorkEffortId', use:'change'}"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Move under" button-icon="sym_o_subdirectory_arrow_right" title="Move the selected work items under an item of their project"/>
@@ -482,47 +525,42 @@ along with this software (see the LICENSE.md file). If not, see
                         </form-single></action>
                 </row-selection>
 
-                <!-- the find (the list's dialog): fields with a header widget only are find fields -->
-                <field name="text"><header-field title="Text or key"><text-line size="20"/></header-field></field>
+                <!-- the find (the list's dialog) and the columns, in the order of the dialog: what, who, where, when, numbers. A field with a
+                    header widget only is a find field, and one that is in no column below is shown when a user chooses it -->
                 <field name="list"><header-field><hidden/></header-field></field>
-                <field name="due"><header-field title="Due"><date-period allow-empty="true"/></header-field></field>
-                <field name="labelId"><header-field title="Label">
-                    <drop-down allow-empty="true"><list-options list="chosen.labelId" key="${key}" text="${text}"/>
-                        <dynamic-options transition="findOptions" parameter-map="{kind:'label'}"/></drop-down></header-field></field>
-                <field name="priorityBand"><header-field title="Priority">
-                    <drop-down allow-empty="true"><option key="high" text="High (1-3)"/><option key="normal" text="Normal (4-6)"/><option key="low" text="Low (7-9)"/></drop-down></header-field></field>
-                <field name="underWorkEffortId"><header-field title="Under (an item's key, any depth)"><text-line size="14"/></header-field></field>
-                <field name="topLevel"><header-field title="Top-level only"><check><option key="Y" text=" "/></check></header-field></field>
-                <field name="visibilityEnumId"><header-field title="Visibility">
-                    <drop-down allow-empty="true"><option key="WevGeneral" text="General"/><option key="WevWorkGroup" text="Work group"/>
-                        <option key="WevRestricted" text="Restricted"/></drop-down></header-field></field>
-                <field name="recurring"><header-field title="Repeating"><check><option key="Y" text=" "/></check></header-field></field>
-
-                <!-- the columns -->
+                <field name="groupBy"><header-field><hidden/></header-field></field>
+                <field name="text"><header-field title="Text or key"><text-line size="20"/></header-field></field>
                 <field name="workEffortId"><header-field title="Key" show-order-by="true"/><default-field>
                     <link url="workItemDetail" text="${workEffortId}" parameter-map="{workEffortId:workEffortId}" link-type="anchor" style="text-mono text-no-wrap"/>
                 </default-field></field>
+                <field name="workEffortName"><header-field title="Title" show-order-by="true"><text-find/></header-field><default-field>
+                    <link url="workItemDetail" text="${workEffortName}${isRecurring ? ' ↻' : ''}" parameter-map="{workEffortId:workEffortId}" link-type="anchor" style="${isDone ? 'm-muted' : ''}"/>
+                </default-field></field>
+                <field name="description"><header-field title="Description"><text-find/></header-field></field>
                 <field name="purposeEnumId"><header-field title="Type" show-order-by="true">
-                        <drop-down allow-empty="true" allow-multiple="true"><entity-options key="${enumId}" text="${description}">
-                            <entity-find entity-name="moqui.basic.Enumeration" cache="true">
-                                <econdition field-name="enumTypeId" value="WorkEffortPurpose"/><econdition field-name="parentEnumId" value="WetTask"/>
-                                <order-by field-name="description"/></entity-find></entity-options></drop-down></header-field>
+                        <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></header-field>
                     <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${purposeLabel || ''}"/></conditional-field>
                     <default-field title="Type">
                         <render-mode><text type="qvt"><![CDATA[<q-icon name="${WebUtilities.encodeHtml(typeIcon ?? '')}" size="xs" class="m-muted"><q-tooltip>${WebUtilities.encodeHtml(purposeLabel ?? '')}</q-tooltip></q-icon>]]></text>
                             <text type="tui"><![CDATA[{"t": "text", "text": ${JSON.stringify(purposeLabel ?? "")}}]]></text></render-mode>
                     </default-field></field>
-                <field name="workEffortName"><header-field title="Title" show-order-by="true"/><default-field>
-                    <link url="workItemDetail" text="${workEffortName}${isRecurring ? ' ↻' : ''}" parameter-map="{workEffortId:workEffortId}" link-type="anchor" style="${isDone ? 'm-muted' : ''}"/>
-                </default-field></field>
                 <field name="statusId"><header-field title="Status" show-order-by="true">
-                        <drop-down allow-empty="true" allow-multiple="true"><entity-options key="${statusId}" text="${description}">
+                        <drop-down allow-empty="true" allow-multiple="true" show-not="true"><entity-options key="${statusId}" text="${description}">
                             <entity-find entity-name="moqui.basic.StatusItem" cache="true"><econdition field-name="statusTypeId" value="WorkEffort"/>
                                 <order-by field-name="sequenceNum"/></entity-find></entity-options></drop-down></header-field>
                     <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${statusLabel || ''}"/></conditional-field>
+                    <conditional-field condition="canUpdate">
+                        <render-mode><text type="qvt"><![CDATA[<span @click.stop>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <editable id="WorkItemStatus" text="${statusLabel ?? ''}" transition="updateField" widget-type="select" parameter-map="{workEffortId:workEffortId, field:'status'}">
+                            <editable-load transition="fieldValue" parameter-map="{workEffortId:workEffortId, field:'status'}"/></editable>
+                        <render-mode><text type="qvt"><![CDATA[</span>]]></text><text type="tui" template="false">[]</text></render-mode>
+                    </conditional-field>
                     <default-field>
                         <status-chip text="${statusLabel ?? ''}" color="${statusColor}" status-id="${statusId}"/>
                     </default-field></field>
+                <field name="priorityBand"><header-field title="Priority">
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><option key="high" text="High (1-3)"/><option key="normal" text="Normal (4-6)"/><option key="low" text="Low (7-9)"/>
+                        <option key="1"/><option key="2"/><option key="3"/><option key="4"/><option key="5"/><option key="6"/><option key="7"/><option key="8"/><option key="9"/></drop-down></header-field></field>
                 <!-- the in-place edits keep their click (@click.stop), so on a board card they edit rather than open the item -->
                 <field name="priority"><header-field title="Priority" show-order-by="true"/>
                     <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${priority ?? ''}"/></conditional-field>
@@ -534,9 +572,63 @@ along with this software (see the LICENSE.md file). If not, see
                     </conditional-field>
                     <default-field><label text="${priorityText}" type="span"/></default-field>
                 </field>
-                <field name="assigneePartyId"><header-field title="Assignee">
-                        <drop-down allow-empty="true"><dynamic-options transition="assigneeSearch" server-search="true" min-length="0"/></drop-down></header-field>
+                <field name="resolutionEnumId"><header-field title="Resolution">
+                        <drop-down allow-empty="true" allow-multiple="true" show-not="true"><option key="_none" text="No resolution"/><option key="_any" text="Any resolution"/><entity-options key="${enumId}" text="${description}">
+                            <entity-find entity-name="moqui.basic.Enumeration" cache="true"><econdition field-name="enumTypeId" value="WorkEffortResolution"/>
+                                <order-by field-name="description"/></entity-find></entity-options></drop-down></header-field>
+                    <default-field title="Resolution"><display text="${resolutionEnumId_display ?? ''}"/></default-field></field>
+                <field name="labelId"><header-field title="Label">
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.labelId" key="${key}" text="${text}"/>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'labelId'}"/></drop-down></header-field></field>
+                <field name="labelText"><default-field title="Labels"><display/></default-field></field>
+                <field name="visibilityEnumId"><header-field title="Visibility">
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><option key="WevGeneral" text="General"/><option key="WevWorkGroup" text="Work group"/>
+                        <option key="WevRestricted" text="Restricted"/></drop-down></header-field></field>
+                <field name="recurring"><header-field title="Repeating"><check><option key="Y" text=" "/></check></header-field></field>
+                <field name="topLevel"><header-field title="Top-level only"><check><option key="Y" text=" "/></check></header-field></field>
+
+                <field name="assigneePartyId" hide="clientUser"><header-field title="Assignee">
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.assigneePartyId" key="${key}" text="${text}"/>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'assigneePartyId'}"/></drop-down></header-field>
+                    <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${assigneeText || ''}"/></conditional-field>
+                    <conditional-field condition="canUpdate &amp;&amp; isOpen &amp;&amp; !(assigneeCount &gt; 1)">
+                        <render-mode><text type="qvt"><![CDATA[<span @click.stop>]]></text><text type="tui" template="false">[]</text></render-mode>
+                        <editable id="WorkItemAssignee" text="${assigneeText || '—'}" transition="updateField" widget-type="select" parameter-map="{workEffortId:workEffortId, field:'assignees'}">
+                            <editable-load transition="fieldValue" parameter-map="{workEffortId:workEffortId, field:'assignees'}"/></editable>
+                        <render-mode><text type="qvt"><![CDATA[</span>]]></text><text type="tui" template="false">[]</text></render-mode>
+                    </conditional-field>
                     <default-field title="Assignees"><display text="${assigneeText || ''}"/></default-field></field>
+                <field name="reporterPartyId" hide="clientUser"><header-field title="Reporter">
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.reporterPartyId" key="${key}" text="${text}"/>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'reporterPartyId'}"/></drop-down></header-field>
+                    <default-field title="Reporter"><display text="${reporterPartyId_display ?? ''}"/></default-field></field>
+
+                <field name="rootWorkEffortId" hide="projectFixed"><header-field title="Project" show-order-by="true">
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.rootWorkEffortId" key="${key}" text="${text}"/>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'rootWorkEffortId'}"/></drop-down></header-field>
+                    <default-field title="Project"><display text="${projectName || ''}"/></default-field></field>
+                <field name="milestoneId"><header-field title="Milestone">
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.milestoneId" key="${key}" text="${text}"/>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'milestoneId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
+                    <default-field title="Milestone"><display text="${milestoneName || ''}"/></default-field></field>
+                <field name="releaseId"><header-field title="Release">
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.releaseId" key="${key}" text="${text}"/>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'releaseId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
+                    <default-field title="Release"><display text="${releaseName || ''}"/></default-field></field>
+                <field name="sprintId"><header-field title="Sprint">
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.sprintId" key="${key}" text="${text}"/>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'sprintId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
+                    <default-field title="Sprint"><display text="${sprintName || ''}"/></default-field></field>
+                <field name="componentId"><header-field title="Component">
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.componentId" key="${key}" text="${text}"/>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'componentId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
+                    <default-field title="Component"><display text="${componentName || ''}"/></default-field></field>
+                <field name="underWorkEffortId"><header-field title="Under an item, at any depth">
+                    <drop-down allow-empty="true"><list-options list="chosen.underWorkEffortId" key="${key}" text="${text}"/>
+                        <dynamic-options transition="itemSearch" server-search="true" min-length="0" parameter-map="{rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field></field>
+                <field name="parentWorkEffortId"><default-field title="Parent"><display text="${parentWorkEffortId ? parentWorkEffortId + ' ' + parentName : ''}"/></default-field></field>
+
+                <field name="due"><header-field title="Due"><date-period allow-empty="true"/></header-field></field>
                 <field name="estimatedCompletionDate"><header-field title="Due" show-order-by="true"/>
                     <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${dueEditText}"/></conditional-field>
                     <conditional-field condition="canUpdate &amp;&amp; isOpen">
@@ -549,25 +641,33 @@ along with this software (see the LICENSE.md file). If not, see
                     </conditional-field>
                     <default-field><label text="${dueText}" type="span" style="text-no-wrap ${overdue ? 'text-warning' : ''}"/></default-field>
                 </field>
-                <field name="rootWorkEffortId"><header-field title="Project" show-order-by="true">
-                        <drop-down allow-empty="true"><list-options list="chosen.rootWorkEffortId" key="${key}" text="${text}"/>
-                            <dynamic-options transition="findOptions" parameter-map="{kind:'project', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
-                    <conditional-field condition="projectFixed"><ignored/></conditional-field>
-                    <default-field title="Project"><display text="${projectName || ''}"/></default-field></field>
-                <field name="parentWorkEffortId"><default-field title="Parent"><display text="${parentWorkEffortId ? parentWorkEffortId + ' ' + parentName : ''}"/></default-field></field>
-                <field name="milestoneId"><header-field title="Milestone">
-                        <drop-down allow-empty="true"><list-options list="chosen.milestoneId" key="${key}" text="${text}"/>
-                            <dynamic-options transition="findOptions" parameter-map="{kind:'milestone', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
-                    <default-field title="Milestone"><display text="${milestoneName || ''}"/></default-field></field>
-                <field name="releaseId"><header-field title="Release">
-                        <drop-down allow-empty="true"><list-options list="chosen.releaseId" key="${key}" text="${text}"/>
-                            <dynamic-options transition="findOptions" parameter-map="{kind:'release', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
-                    <default-field title="Release"><display text="${releaseName || ''}"/></default-field></field>
-                <field name="sprintId"><header-field title="Sprint">
-                        <drop-down allow-empty="true"><list-options list="chosen.sprintId" key="${key}" text="${text}"/>
-                            <dynamic-options transition="findOptions" parameter-map="{kind:'sprint', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
-                    <default-field title="Sprint"><display text="${sprintName || ''}"/></default-field></field>
-                <field name="labelText"><default-field title="Labels"><display/></default-field></field>
+                <field name="start"><header-field title="Start"><date-period allow-empty="true"/></header-field></field>
+                <field name="estimatedStartDate"><header-field title="Start" show-order-by="true"/>
+                    <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${estimatedStartDate ?? ''}"/></conditional-field>
+                    <default-field title="Start"><display text="${estimatedStartDate_display ?? ''}"/></default-field></field>
+                <field name="created"><header-field title="Created"><date-period allow-empty="true"/></header-field></field>
+                <field name="createdDate"><header-field title="Created" show-order-by="true"/>
+                    <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${createdDate ?? ''}"/></conditional-field>
+                    <default-field title="Created"><display text="${createdDate_display ?? ''}"/></default-field></field>
+                <field name="updated"><header-field title="Updated"><date-period allow-empty="true"/></header-field></field>
+                <field name="lastUpdatedStamp"><header-field title="Updated" show-order-by="true"/>
+                    <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${lastUpdatedStamp ?? ''}"/></conditional-field>
+                    <default-field title="Updated"><display text="${lastUpdatedStamp_display ?? ''}"/></default-field></field>
+                <field name="closed"><header-field title="Closed"><date-period allow-empty="true"/></header-field></field>
+                <field name="actualCompletionDate"><header-field title="Closed" show-order-by="true"/>
+                    <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${actualCompletionDate ?? ''}"/></conditional-field>
+                    <default-field title="Closed"><display text="${actualCompletionDate_display ?? ''}"/></default-field></field>
+
+                <field name="estimate"><header-field title="Estimate (h)"><range-find size="6"/></header-field></field>
+                <field name="percent"><header-field title="% done"><range-find size="6"/></header-field></field>
+                <field name="without"><header-field title="Has no">
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><option key="due" text="Due date"/><option key="start" text="Start date"/><option key="estimate" text="Estimate"/></drop-down></header-field></field>
+                <field name="percentWorked" align="right"><header-field title="% done" show-order-by="true"/>
+                    <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${percentWorked ?? ''}"/></conditional-field>
+                    <default-field title="% done"><display text="${percentWorked_display ?? ''}"/></default-field></field>
+                <field name="estimatedPoints" align="right"><header-field title="Points" show-order-by="true"/>
+                    <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${estimatedPoints ?? ''}"/></conditional-field>
+                    <default-field title="Points"><display text="${estimatedPoints_display ?? ''}"/></default-field></field>
                 <field name="estimatedWorkTime" align="right"><header-field title="Est." show-order-by="true"/>
                     <default-field title="Est."><display format="#,##0.##"/></default-field></field>
                 <field name="remainingWorkTime" align="right"><header-field title="Rem." show-order-by="true"/>

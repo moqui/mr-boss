@@ -9,6 +9,7 @@
 // Run: ./moq test mr-boss --spec WorkItems
 const {render, post, sys, ask, pageOf, as, one, all, current, rows, idsOf, keep, dayOf} = ec.resource.script("component://mr-boss/test/Projects/WorkItemSpecLib.js")
 const made = {}
+const dayText = (days) => ec.l10n.format(new Date(Date.now() + days * 86400000), "yyyy-MM-dd")
 
 spec({
     setupSpec() { login("john.doe") },
@@ -136,7 +137,24 @@ feature("the smart lists and the find narrow the work items, each row with its t
     },
 })
 
-feature("counts, sums and rows are of every item of the find the user sees, an item with two assignees once; an export has them all and the board 500", {
+// the filters of the find, each with how many of the 510 items of the project below it finds; list all but where it is given
+const FILTERS = [
+    [{assigneePartyId: "me"}, 1], [{assigneePartyId: "me", assigneePartyId_not: "Y"}, 509], [{assigneePartyId: "_none"}, 508], [{assigneePartyId: "_any"}, 2],
+    [{assigneePartyId: "ORG_ZIZI_JD,_none"}, 510], [{reporterPartyId: "me"}, 1], [{reporterPartyId: "me", reporterPartyId_not: "Y"}, 509],
+    [{releaseId: "next"}, 5], [{releaseId: "BCNT-R1,BCNT-R2"}, 7], [{releaseId: "BCNT-R1", releaseId_not: "Y"}, 505], [{releaseId: "_none"}, 503], [{releaseId: "_any"}, 7],
+    [{releaseId: "_none", releaseId_not: "Y"}, 7], [{milestoneId: "_any"}, 0], [{statusId: "WeComplete", list: "open"}, 10], [{statusId: "WeInProgress", statusId_not: "Y", list: "open"}, 0],
+    [{resolutionEnumId: "WerCompleted"}, 3], [{resolutionEnumId: "WerCompleted", resolutionEnumId_not: "Y"}, 507], [{resolutionEnumId: "_none"}, 507],
+    [{labelId: "BOSS_DEMO_LBL_UI"}, 1], [{labelId: "_none"}, 509], [{labelId: "_any"}, 1], [{labelId: "_none", labelId_not: "Y"}, 1],
+    [{priorityBand: "normal"}, 510], [{priorityBand: "high,5"}, 510], [{priorityBand: "5", priorityBand_not: "Y"}, 0], [{visibilityEnumId: "WevRestricted"}, 1],
+    [{workEffortName: "counted 50", workEffortName_op: "contains"}, 11], [{workEffortName: "counted 50", workEffortName_op: "contains", workEffortName_not: "Y"}, 499],
+    [{workEffortName: "boss_test counted 5", workEffortName_op: "begins", workEffortName_ic: "Y"}, 22], [{workEffortName: "BOSS_TEST counted 5", workEffortName_op: "equals"}, 1],
+    [{description_op: "empty"}, 510], [{description_op: "empty", description_not: "Y"}, 0],
+    [{due_from: dayText(-4), due_thru: dayText(-2)}, 2], [{without: "due"}, 508], [{without: "due", without_not: "Y"}, 2], [{without: "start,estimate"}, 509],
+    [{start_from: dayText(0)}, 1], [{created_period: "30d", created_poffset: "-1"}, 1], [{updated_period: "7d"}, 510], [{closed_period: "7d", closed_poffset: "-1"}, 5], [{percent_from: "100"}, 10], [{percent_from: "50", percent_thru: "70"}, 500],
+    [{estimate_from: "2"}, 0], [{estimate_from: "1", estimate_thru: "1.5"}, 510], [{topLevel: "Y"}, 400], [{underWorkEffortId: "BCNT-1"}, 110], [{recurring: "Y"}, 0],
+    [{releaseId: "BCNT-R1", labelId: "BOSS_DEMO_LBL_UI", priorityBand: "5"}, 1],
+]
+feature("counts, sums, filters, groups and rows are of every item of the find the user sees, an item with two assignees once; an export has them all and the board 500", {
     when() {
         const FIND = "projects.WorkItemServices.find#WorkItems"
         const projectId = "BCNT"
@@ -147,6 +165,17 @@ feature("counts, sums and rows are of every item of the find the user sees, an i
         sql(`${effort}, parent_work_effort_id, priority, estimated_work_time, remaining_work_time, actual_work_time, estimated_completion_date) SELECT '${projectId}-' || i, '${projectId}',
             'BOSS_TEST counted ' || i, 'WetTask', CASE WHEN i <= 10 THEN 'WeComplete' ELSE 'WeInProgress' END, CASE WHEN i = 20 THEN 'WevRestricted' ELSE 'WevWorkGroup' END, now(),
             CASE WHEN i > 400 THEN '${projectId}-1' END, 5, 1.5, 0.5, 1, CASE WHEN i IN (15, 16) THEN now() - interval '3 days' END FROM generate_series(1, 510) i`)
+        sql(`UPDATE work_effort SET actual_completion_date = CASE WHEN work_effort_id <= '${projectId}-5' AND length(work_effort_id) = 6 THEN now() - interval '1 day' END,
+            resolution_enum_id = CASE WHEN work_effort_id IN ('${projectId}-1', '${projectId}-2', '${projectId}-3') THEN 'WerCompleted' END,
+            estimated_start_date = CASE WHEN work_effort_id = '${projectId}-30' THEN now() + interval '1 day' END, created_date = CASE WHEN work_effort_id = '${projectId}-50' THEN now() - interval '10 days' END,
+            owner_party_id = CASE WHEN work_effort_id = '${projectId}-60' THEN 'EX_JOHN_DOE' END WHERE root_work_effort_id = '${projectId}' AND work_effort_type_enum_id = 'WetTask'`)
+        // the release that is due first is not the first by its name or id; items 21 to 25 are in it, 26 and 27 in the other
+        sql(`${effort}, estimated_completion_date) VALUES ('${projectId}-R1', '${projectId}', 'BOSS_TEST z', 'WetRelease', 'WeInPlanning', NULL, now(), now() + interval '10 days'),
+            ('${projectId}-R2', '${projectId}', 'BOSS_TEST a', 'WetRelease', 'WeInPlanning', NULL, now(), now() + interval '40 days'),
+            ('${projectId}-R0', '${projectId}', 'BOSS_TEST b', 'WetRelease', 'WeComplete', NULL, now(), now() + interval '1 day')`)
+        sql(`INSERT INTO work_effort_assoc (work_effort_assoc_id, work_effort_id, to_work_effort_id, work_effort_assoc_type_enum_id, from_date) SELECT '${projectId}' || i, '${projectId}-R' || CASE WHEN i > 25 THEN 2 ELSE 1 END,
+            '${projectId}-' || i, 'WeatRelease', now() - interval '1 day' FROM generate_series(21, 27) i`)
+        sql(`INSERT INTO work_effort_category_appl (work_effort_id, work_effort_category_id) VALUES ('${projectId}-21', 'BOSS_DEMO_LBL_UI')`)
         // the last two have none: one declined, the other is off it
         sql(`INSERT INTO work_effort_party (work_effort_party_id, work_effort_id, party_id, role_type_id, from_date, status_id, thru_date) SELECT '${projectId}' || n, '${projectId}' || item, party,
             role, now() - interval '1 day', status, thru FROM (VALUES (1, '', 'EX_JOHN_DOE', 'ProjectManager', 'WeptAssigned', NULL), (2, '', 'ORG_ZIZI_JD', 'Programmer', 'WeptAssigned', NULL),
@@ -160,6 +189,11 @@ feature("counts, sums and rows are of every item of the find the user sees, an i
             const csv = render("apps/Projects/WorkItems", {rootWorkEffortId: projectId, list: "all", orderByField: "-workEffortName", renderMode: "csv", pageNoLimit: "true"}, "csv").output
             return {
                 manager: told({}), all: told({list: "all"}), mine: told({list: "mine"}),
+                found: FILTERS.map(([filters]) => told({list: "all", withCounts: false, pageSize: 1, fields: "workEffortName", ...(filters.list ? {list: filters.list} : {}), filters}).rows),
+                // a page that ends one group and begins the next, and the groups' own order
+                byRelease: ask(FIND, {rootWorkEffortId: projectId, list: "all", groupBy: "releaseId", orderByField: "-workEffortId", pageSize: 6}),
+                byAssignee: ask(FIND, {rootWorkEffortId: projectId, list: "all", groupBy: "assigneePartyId", pageSize: 3, pageIndex: 0}),
+                sorted: told({list: "all", orderByField: "statusId,-workEffortName,priority,workEffortId", pageSize: 2}).first,
                 parts: pageOf(projectId + "-1", "Projects", {shownSubItems: 100}).subItems,
                 board: told({list: "all", pageNoLimit: true, maxRows: 500, fields: "workEffortName"}),
                 lines: csv.split("\n").filter((line) => line.startsWith(projectId)).map((line) => line.split(",")[0]),
@@ -167,11 +201,11 @@ feature("counts, sums and rows are of every item of the find the user sees, an i
                 stranger: as("bob.developer", () => told({list: "all"})),
             }
         } finally {
-            sql(`DELETE FROM work_effort_party WHERE work_effort_id LIKE '${projectId}%'`)
+            for (const table of ["work_effort_party", "work_effort_assoc", "work_effort_category_appl"]) sql(`DELETE FROM ${table} WHERE work_effort_id LIKE '${projectId}%'`)
             sql(`DELETE FROM work_effort WHERE root_work_effort_id = '${projectId}'`)
         }
     },
-    then({manager, all, mine, parts, board, lines, joe, joesOwn, joeAssigned, stranger}) {
+    then({manager, all, mine, found, byRelease, byAssignee, sorted, parts, board, lines, joe, joesOwn, joeAssigned, stranger}) {
         // 500 open and 10 done; Joe does not see the restricted one
         manager.rows == 500
         manager.given == 25
@@ -179,6 +213,12 @@ feature("counts, sums and rows are of every item of the find the user sees, an i
         [manager.estimatedText, manager.remainingText, manager.actualText] == ["750", "250", "500"]
         [all.rows, all.estimatedText] == [510, "765"]
         mine.first == ["BCNT-11"]
+        FILTERS.map(([filters, count], index) => ({...filters, count: found[index]})).filter((entry, index) => entry.count !== FILTERS[index][1]) == []
+        byRelease.groupList.map(({text, count, value, param, estimatedText}) => [text, count, value, param, estimatedText]) ==
+            [["BOSS_TEST z", 5, "BCNT-R1", "releaseId", "7.5"], ["BOSS_TEST a", 2, "BCNT-R2", "releaseId", "3"], ["No release", 503, "_none", "releaseId", "754.5"]]
+        byRelease.rowList.map((row) => row.workEffortId) == ["BCNT-25", "BCNT-24", "BCNT-23", "BCNT-22", "BCNT-21", "BCNT-27"]
+        byAssignee.groupList.map(({text, count}) => [text, count]) == [["Joe Developer", 1], ["John Doe", 1], ["Nobody", 508]]
+        sorted == ["BCNT-9", "BCNT-8"]
         [joe.all, joe.open, joe.mine, joe.unassigned, joe.estimatedText] == [509, 499, 2, 497, "748.5"]
         joesOwn.first == ["BCNT-11", "BCNT-12"]
         [joeAssigned.rows, joeAssigned.estimatedText] == [2, "3"]
@@ -194,8 +234,8 @@ feature("Employees see their member and organization-visible projects; the Work 
         return { joe: as("joe.developer", () => idsOf(rows({ list: "all" }))), bob: as("bob.developer", () => idsOf(rows({ list: "all" }))),
             // the drop-downs of the find, and the names of what a link's find holds
             ...as("joe.developer", () => {
-                const options = (kind, more) => ask("projects.WorkItemServices.search#WorkItemFindOptions", {kind, ...more}).optionList
-                return {joeOptions: options("project").map((option) => option.value), joeWords: options("project", {term: "ironstone"}), joePlans: options("milestone", {rootWorkEffortId: "HIRE"}),
+                const options = (field, more) => ask("projects.WorkItemServices.search#WorkItemFindOptions", {field, ...more}).optionList
+                return {joeOptions: options("rootWorkEffortId").map((option) => option.value), joeWords: options("rootWorkEffortId", {term: "ironstone"}), joePlans: options("milestoneId", {rootWorkEffortId: "HIRE", use: "change"}).map(({value}) => value),
                     joeChosen: ["IRON", "HIRE"].map((rootWorkEffortId) => ask("projects.WorkItemServices.find#WorkItems", {rootWorkEffortId, releaseId: "IRON-REL-1", list: "all"}).chosen)}
             }) }
     },
@@ -209,7 +249,7 @@ feature("Employees see their member and organization-visible projects; the Work 
         joeOptions.includes("IRON")
         !joeOptions.includes("HIRE")
         joeWords.map((option) => option.value).sort() == ["IRON", "SUPP"]
-        joePlans == []
+        joePlans == ["_none"]
         joeChosen[0].rootWorkEffortId == [{key: "IRON", text: "IronStone Projects"}]
         joeChosen[1].rootWorkEffortId == [{key: "HIRE", text: "HIRE"}]
     },
@@ -227,12 +267,13 @@ feature("the list renders in qvt with the chips and counts, the four views, the 
         const exported = {status: csv.status, errors: csv.errorMessages.join(" | "), output: String(csv.output || "")}
         ec.message.clearErrors()
         sys(() => call("update#mantle.work.effort.WorkEffort", {workEffortId: exportId, statusId: "WeCancelled"}))
-        return { list: render("apps/Projects/WorkItems", {text: "IRON-3"}),
+        return { list: render("apps/Projects/WorkItems", {text: "IRON-3", groupBy: "statusId", releaseId: "IRON-REL-1,_any"}),
+            narrowed: post("WorkItems/List/narrow", {keep: keep({text: "tree", list: "mine", labelId: "BOSS_DEMO_LBL_UI", other: "x"}), purposeEnumId: "WepFix|WepTask", text: ""}).location,
             project: render("apps/Projects/Projects/ProjectDetail/WorkItems", {workEffortId: "IRON", text: "IRON-10", list: "all"}),
             joe: as("joe.developer", () => render("apps/Projects/WorkItems", { list: "all" })),
             menu: ec.screen.makeTest().rootScreen(webroot).render("menuData/apps/Projects/WorkItems", {}, null).output, exported }
     },
-    then({ list, project, joe, menu, exported }) {
+    then({ list, narrowed, project, joe, menu, exported }) {
         list.status == 200
         list.errors == ""
         !list.broken
@@ -241,6 +282,10 @@ feature("the list renders in qvt with the chips and counts, the four views, the 
         list.output.includes("Add a work item")
         list.output.includes("IRON-3")
         list.output.includes("Expand and collapse rows")
+        // the find bar, with several values as one, and the strip of groups
+        list.output.includes("2 releases")
+        list.output.includes("In Review · 1")
+        narrowed.split("?")[1].split("&").sort() == ["labelId=BOSS_DEMO_LBL_UI", "list=mine", "purposeEnumId=WepFix%2CWepTask"]
         // the views, the tree's parent and roll-ups, the board's group fields, the peek pane
         list.output.includes("'parentField':'parentWorkEffortId'")
         list.output.includes("'groupField':'statusId'")
@@ -266,6 +311,7 @@ feature("the list renders in qvt with the chips and counts, the four views, the 
         // the seeded saved finds of the Projects groups
         menu.includes("Open bugs")
         menu.includes("In review")
+        menu.includes("My bugs, next release")
         exported.status == 200
         exported.errors == ""
         exported.output.includes('BOSS_TEST_CSV_WORK,"BOSS_TEST ""quoted"", export",Task,In Planning,4,')
@@ -314,6 +360,9 @@ feature("in-place edits, the board's moves (the status along the flow, the assig
         const set = (field, value, currentValue) => post("WorkItems/List/updateField", { workEffortId: id, field, value, currentValue })
         const priority = set("priority", "2", String(one("mantle.work.effort.WorkEffort", { workEffortId: id }).priority))
         const loaded = post("WorkItems/List/fieldValue", { workEffortId: id, field: "priority" })
+        const begin = set("status", "WeInProgress", "WeInPlanning")
+        const hold = set("status", "WeOnHold", "WeInProgress")
+        const toJohn = set("assignees", "EX_JOHN_DOE", "ORG_ZIZI_JD")
         // from a page that showed another value
         const stale = set("priority", "9", "7").errors
         const begun = post("WorkItems/List/moveCard", { workEffortId: id, groupField: "statusId", statusId: "WeInProgress" })
@@ -327,13 +376,14 @@ feature("in-place edits, the board's moves (the status along the flow, the assig
             post("WorkItems/List/moveCard", { workEffortId: id, groupField: "assigneePartyId", assigneePartyId: "EX_JOHN_DOE" })].map(({ errors }) => errors)
         const both = current("mantle.work.effort.WorkEffortParty", { workEffortId: id, roleTypeId: "Assignee" }).length
         update({ start: "", assignees: "ORG_ZIZI_BD" })
-        return { priority, loaded, stale, begun, toBob, inBeta, due, refused, both, item: one("mantle.work.effort.WorkEffort", { workEffortId: id }),
+        return { priority, inPlace: [begin, hold, toJohn].map(({ errors, json }) => errors || json.valueText), loaded, stale, begun, toBob, inBeta, due, refused, both, item: one("mantle.work.effort.WorkEffort", { workEffortId: id }),
             assignees: current("mantle.work.effort.WorkEffortParty", { workEffortId: id, roleTypeId: "Assignee" }).map((row) => row.partyId),
             milestones: current("mantle.work.effort.WorkEffortAssoc", { toWorkEffortId: id, workEffortAssocTypeEnumId: "WeatMilestone" }).map((row) => row.workEffortId) }
     },
-    then({ priority, loaded, stale, begun, toBob, inBeta, due, refused, both, item, assignees, milestones }) {
+    then({ priority, inPlace, loaded, stale, begun, toBob, inBeta, due, refused, both, item, assignees, milestones }) {
         priority.errors == ""
         priority.json.valueText == "High (2)"
+        inPlace == ["In Progress", "On Hold", "John Doe"]
         refused.map((errors) => ["before it starts", "Several people are assigned"].filter((text) => errors.includes(text)).join()) ==
             ["before it starts", "before it starts", "Several people are assigned"]
         both == 2
