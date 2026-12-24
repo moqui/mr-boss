@@ -3,7 +3,8 @@
 Users holds the staff accounts of the organizations you administer. Its tabs are **Users**, **Invitations**,
 **Sessions** and **Lifecycle** (disabling and restoring accounts, in its own help). An account that also works for an
 organization you do not administer shows only your organizations, the others counted and never named; a change to the
-whole account (its email, username, sign-in or credentials) then needs instance-wide identity authority.
+whole account (its email, username, sign-in or credentials) then needs instance-wide identity authority, also for a person
+who starts there on a later date.
 
 ### Users
 
@@ -93,5 +94,5 @@ Users is for identity operators and the Admin administrator; inviting and changi
 access. Adding or ending group access needs access management. **Login as** shows only for an instance administrator
 given that right, which no Admin role includes; it needs a sign-in in the last few minutes and asks for confirmation. It
 is refused for an account in a privileged group you are not in, or holding a sealed permission you do not hold. For a
-person who also works for an organization you do not administer, both are for an administrator of every
+person who also works, or starts later, for an organization you do not administer, both are for an administrator of every
 organization that person works for, one who is limited to no organization, or a holder of `ADMIN_IDENTITY_GLOBAL`.
