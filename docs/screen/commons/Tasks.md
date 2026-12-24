@@ -25,7 +25,8 @@ task is on); **Clear filters** removes them.
 The line at the top of the list adds a task for you, with a name and a due date; Enter adds it and stays for the next.
 On each row, the check box marks the task done, or opens a done one again; the due date and priority change in place;
 **Add to Today** puts it on your Today panel. Selecting rows offers **Complete**, **Reassign**, **Set due**, **Set
-priority** and **Move to project**; each task is changed on its own, and one you may not change is named and skipped.
+priority** and **Move to project** (the projects of the listed tasks' organizations); each task is changed on its own, and one
+you may not change is named and skipped.
 
 ### Board and calendar
 
