@@ -426,14 +426,17 @@ function settlementDocuments(currency) {
             currencyUomId: currency,
             description
         })
-        policy.call("mantle.account.InvoiceServices.create#InvoiceItem", {
-            invoiceId,
-            quantity: "1",
-            amount,
-            description,
-            itemTypeEnumId: "ItemTimeEntry",
-            overrideGlAccountId: sourceAccount
-        })
+        const addLine = () =>
+            policy.call("mantle.account.InvoiceServices.create#InvoiceItem", {
+                invoiceId,
+                quantity: "1",
+                amount,
+                description,
+                itemTypeEnumId: "ItemTimeEntry",
+                overrideGlAccountId: sourceAccount
+            })
+        if (creditForInvoiceId) asClerk("finance.ar", addLine)
+        else addLine()
         const invoice = policy.one("mantle.account.invoice.Invoice", {invoiceId})
         policy.call("mantle.account.InvoiceServices.change#InvoiceState", {
             invoiceId,
@@ -849,6 +852,10 @@ function gatewayDraft(parameters) {
 // The payables demo: a supplier on 30-day terms, a bill it sent that awaits approval, a bill on hold, and an approved
 // purchase order the payables walk bills from its order.
 const supplierPartyId = "BOSS_ACCT_SUPPLIER"
+// A clerk's part of a demo document another user approves: done as the clerk where the demo's users are loaded.
+function asClerk(username, operation) {
+    return policy.one("moqui.security.UserAccount", {username}) ? asDemoUser(username, operation) : operation()
+}
 function supplierBill(currency, invoiceId, referenceNumber, amount) {
     createOnce(
         "mantle.account.invoice.Invoice",
@@ -867,14 +874,16 @@ function supplierBill(currency, invoiceId, referenceNumber, amount) {
         }
     )
     if (!policy.one("mantle.account.invoice.InvoiceItem", {invoiceId, invoiceItemSeqId: "00001"}))
-        policy.call("mantle.account.InvoiceServices.create#InvoiceItem", {
-            invoiceId,
-            invoiceItemSeqId: "00001",
-            itemTypeEnumId: "ItemExpense",
-            quantity: "1",
-            amount: ec.l10n.roundCurrency(toDecimal(amount), currency),
-            description: "Office supplies"
-        })
+        asClerk("finance.ap", () =>
+            policy.call("mantle.account.InvoiceServices.create#InvoiceItem", {
+                invoiceId,
+                invoiceItemSeqId: "00001",
+                itemTypeEnumId: "ItemExpense",
+                quantity: "1",
+                amount: ec.l10n.roundCurrency(toDecimal(amount), currency),
+                description: "Office supplies"
+            })
+        )
     return demoBill(invoiceId)
 }
 function payables(currency) {
@@ -1486,13 +1495,15 @@ function valuation(currency) {
         }
     )
     if (!policy.rows("mantle.account.invoice.InvoiceItem", {invoiceId}).length)
-        policy.call("mantle.account.InvoiceServices.create#InvoiceItem", {
-            invoiceId,
-            itemTypeEnumId: "ItemShipping",
-            quantity: "1",
-            amount: ec.l10n.roundCurrency(toDecimal("28"), currency),
-            description: "Freight in"
-        })
+        asClerk("finance.ap", () =>
+            policy.call("mantle.account.InvoiceServices.create#InvoiceItem", {
+                invoiceId,
+                itemTypeEnumId: "ItemShipping",
+                quantity: "1",
+                amount: ec.l10n.roundCurrency(toDecimal("28"), currency),
+                description: "Freight in"
+            })
+        )
     let bill = demoBill(invoiceId)
     if (bill.statusId === "InvoiceIncoming") {
         policy.call("mantle.account.InvoiceServices.change#InvoiceState", {

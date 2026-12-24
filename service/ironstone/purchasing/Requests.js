@@ -193,9 +193,11 @@ function findRequests(p) {
 function historyOf(requestId) {
     const fieldLabels = {
         productId: "Product",
+        description: "Description",
         quantity: "Quantity",
         quantityUomId: "Unit",
         requiredByDate: "Required by",
+        maximumAmount: "Maximum",
         supplierPartyId: "Supplier",
         costCenterId: "Cost centre",
         statusId: "Status"

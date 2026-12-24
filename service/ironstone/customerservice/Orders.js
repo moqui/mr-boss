@@ -15,6 +15,7 @@ const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/ot
 const orderText = (statusId, context) => statusLabels.statusLabel(statusId, "salesOrder", context)
 // what one order's reads share in every app: its facts, and the record of its page (OrderRecords.js)
 const orderFacts = ec.resource.script("component://mr-mantle/service/mantle/order/OrderFacts.js")
+const lineUnits = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js")
 const orderRecords = ec.resource.script("component://mr-mantle/service/mantle/order/OrderRecords.js")
 const {recipientOptions, senderOptions} = orderRecords
 const {find, one, rows, ms} = lib
@@ -294,7 +295,8 @@ function orderDetail(p) {
                 description: item.productId ? productName(item.productId) : item.itemDescription || "",
                 quantityText: quantityText(item.quantity),
                 cancelledText: cancelled.isZero() ? "" : quantityText(cancelled),
-                shippedText: item.productId ? quantityText(shippedQuantity) : "",
+                // issued in the product's stock unit, shown in the line's
+                shippedText: item.productId ? quantityText(lineUnits.of(item).line(shippedQuantity)) : "",
                 priceText: amounts ? money(item.unitAmount ?? 0, currencyUomId) : withheld(),
                 amountText: amounts ? money(orderFacts.lineTotal(item, currencyUomId), currencyUomId) : withheld(),
                 productUrl: item.productId

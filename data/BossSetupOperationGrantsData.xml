@@ -259,6 +259,7 @@ along with this software (see the LICENSE.md file). If not, see
     </artifactGroups>
     <artifactGroups artifactGroupId="BOSS_SVC_PAYMENT_RUN_APPROVE">
         <artifacts artifactName="mantle.account.PaymentRunServices.approve#Run" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.account.PaymentServices.approve#Payment" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <authz artifactAuthzId="SVC_PAYMENT_RUN_APPROVE_0" userGroupId="BOSS_ACCOUNTING" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
                 authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>

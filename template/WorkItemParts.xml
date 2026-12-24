@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The dialogs that add to a work item (screen/Shared/WorkItemDetail.xml), each a section that the page includes in the toolbar of
+    what it adds to, or in the row of buttons under the facts while there is none of it yet. They post to the page's own transitions
+    and read from its actions: workItem, may, typeOptions. -->
+<!-- hemp: mr-boss:outline/WorkItemBreakdown -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
+    <widgets>
+        <!-- stays open, so that several are added one after the other -->
+        <section name="WorkItemAddSubItem" condition="may.addSubItem"><widgets>
+            <container-dialog id="WorkItemSubItemDialog" button-text="Sub-item" icon="sym_o_add" button-style="m-btn-flat" width="640" title="Add a sub-item to ${workEffortId}"
+                    keep-open="true" keep-values="purposeEnumId,assignToPartyId,dueDate">
+                <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
+                <form-single name="NewSubItem" transition="addSubItem" focus-field="workEffortName">
+                    <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
+                    <field name="workEffortName" from="''"><default-field title="Title" required="true"><text-line size="50"/></default-field></field>
+                    <field name="purposeEnumId" from="'WepTask'"><conditional-field condition="workItem.app == 'projects'" title="Type">
+                            <drop-down><list-options list="typeOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
+                        <default-field><ignored/></default-field></field>
+                    <field name="assignToPartyId" from="''"><conditional-field condition="workItem.app == 'projects'" title="Assignee">
+                            <drop-down allow-empty="true"><dynamic-options transition="assigneeSearch" server-search="true" min-length="0"/></drop-down></conditional-field>
+                        <default-field><ignored/></default-field></field>
+                    <field name="estimatedWorkTime" from="''"><conditional-field condition="workItem.app == 'projects'" title="Estimate (h)">
+                            <text-line size="6" input-type="number"/></conditional-field>
+                        <default-field><ignored/></default-field></field>
+                    <field name="dueDate" from="''"><conditional-field condition="workItem.app != 'projects'" title="Due">
+                            <date-time type="date" format="yyyy-MM-dd"/></conditional-field>
+                        <default-field><ignored/></default-field></field>
+                    <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
+                    <field-layout><field-ref name="workEffortName"/>
+                        <field-row><field-ref name="purposeEnumId"/><field-ref name="assignToPartyId"/><field-ref name="estimatedWorkTime"/><field-ref name="dueDate"/></field-row>
+                        <field-ref name="submitButton"/></field-layout>
+                </form-single>
+            </container-dialog>
+        </widgets></section>
+        <!-- an item of the project that is there already becomes a sub-item -->
+        <section name="WorkItemFindSubItem" condition="may.addSubItem &amp;&amp; workItem.app == 'projects'"><widgets>
+            <container-dialog id="WorkItemFindSubItemDialog" button-text="Find" icon="sym_o_search" button-style="m-btn-flat" width="560" title="Put an item under ${workEffortId}">
+                <!-- hemp: mr-boss:outline/WorkItemBreakdown#etcpn -->
+                <form-single name="FindSubItem" transition="placeSubItem" focus-field="subItemId">
+                    <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
+                    <field name="subItemId" from="''"><default-field title="Item (key or words of its title)" required="true">
+                        <drop-down><dynamic-options transition="itemSearch" server-search="true" min-length="0" parameter-map="{workEffortId, use:'subItem'}"/></drop-down></default-field></field>
+                    <field name="submitButton"><default-field title="Put under this item"><submit/></default-field></field>
+                </form-single>
+            </container-dialog>
+        </widgets></section>
+        <section name="WorkItemAddLink" condition="may.link"><widgets>
+            <container-dialog id="WorkItemLinkDialog" button-text="Link" icon="sym_o_add_link" button-style="m-btn-flat" width="600" title="Link ${workEffortId} to another item">
+                <!-- hemp: mr-boss:outline/WorkItemBreakdown#e4fvz -->
+                <form-single name="WorkItemNewLink" transition="addLink">
+                    <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
+                    <field name="kind" from="'relatesTo'"><default-field title="This item">
+                        <drop-down><option key="blockedBy" text="is blocked by"/><option key="blocks" text="blocks"/><option key="relatesTo" text="relates to"/>
+                            <option key="duplicates" text="duplicates"/><option key="duplicatedBy" text="is duplicated by"/><option key="causes" text="causes"/>
+                            <option key="causedBy" text="is caused by"/><option key="clones" text="clones"/><option key="clonedBy" text="is cloned by"/>
+                            <option key="basedOn" text="is based on"/></drop-down></default-field></field>
+                    <field name="otherWorkEffortId" from="''"><default-field title="Item (key or words of its title)" required="true">
+                        <drop-down><dynamic-options transition="itemSearch" server-search="true" min-length="0" parameter-map="{workEffortId, use:'link'}"/></drop-down></default-field></field>
+                    <field name="lagDays" from="''"><default-field title="Lag (working days)"><text-line size="4" input-type="number"/>
+                        <visible-when field="kind" from="['blockedBy', 'blocks']"/></default-field></field>
+                    <field name="submitButton"><default-field title="Link"><submit/></default-field></field>
+                </form-single>
+            </container-dialog>
+        </widgets></section>
+        <section name="WorkItemAddLabel" condition="may.edit"><widgets>
+            <container-dialog id="WorkItemLabelDialog" button-text="Label" icon="sym_o_new_label" button-style="m-btn-flat" width="420" title="Label ${workEffortId}">
+                <!-- hemp: mr-boss:outline/WorkItemRecord#elj15 -->
+                <form-single name="WorkItemNewLabel" transition="addLabel">
+                    <field name="workEffortId" from="workEffortId"><default-field><hidden/></default-field></field>
+                    <field name="labelId" from="''"><default-field title="Label" required="true"><drop-down><dynamic-options transition="labelOptions"/></drop-down></default-field></field>
+                    <field name="submitButton"><default-field title="Add"><submit/></default-field></field>
+                </form-single>
+            </container-dialog>
+        </widgets></section>
+    </widgets>
+</screen>

@@ -274,7 +274,10 @@ along with this software (see the LICENSE.md file). If not, see
                 if (entry.thruDate == null) { ec.message.addError(L('The timer runs on this entry: stop it first')); return }
             }
             const person = entry ? entry.partyId : (partyId || me)
-            const theDay = /^\d{4}-\d{2}-\d{2}$/.test(String(day || '')) ? String(day) : ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
+            const theDay = String(day || '').trim() || ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd')
+            const start = /^\d{4}-\d{2}-\d{2}$/.test(theDay) ? ec.l10n.parseTimestamp(theDay + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS') : null
+            if (start == null || ec.l10n.format(start, 'yyyy-MM-dd') !== theDay) {
+                ec.message.addError(ec.resource.expand('Not a date: ${text}; use yyyy-MM-dd', '', {text: theDay})); return }
             // the week the entry leaves and the one it goes to
             if (entry) {
                 ec.service.sync().name('ironstone.projects.TimeServices.check#WeekEdit').parameters({partyId: person, day: ec.l10n.format(String(Number(String(entry.fromDate))), 'yyyy-MM-dd')}).call()
@@ -295,7 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
                 if (!/^\d{1,2}:\d{2}$/.test(text)) return null
                 const [h, m] = text.split(':').map(Number)
                 if (h > 24 || m > 59) return null
-                return Number(String(ec.l10n.parseTimestamp(theDay + ' 00:00:00.000', 'yyyy-MM-dd HH:mm:ss.SSS'))) + (h * 60 + m) * 60000
+                return Number(String(start)) + (h * 60 + m) * 60000
             }
             const num = (value) => value == null || String(value).trim() === '' ? null : Number(String(value).replace(',', '.'))
             const left = num(remaining)
@@ -1055,7 +1058,8 @@ along with this software (see the LICENSE.md file). If not, see
             projectTime = {hours: totals.hours, hoursText: n(totals.hours), billableText: n(totals.billableHours), nonBillableText: n(totals.nonBillableHours),
                 billablePct: pct(totals.billableHours, totals.hours), estimateText: estimate == null ? '' : n(estimate), estimatePct: estimate ? pct(totals.hours, estimate) : null,
                 overEstimate: estimate != null && totals.hours > estimate, entryCount: totals.entryCount || 0,
-                ratesShown: !!out.ratesShown, clientAmountText: out.ratesShown ? money(totals.clientAmount) : '', vendorAmountText: out.ratesShown ? money(totals.vendorAmount) : '',
+                ratesShown: !!out.ratesShown, clientAmountText: out.ratesShown ? money(totals.clientAmount) : '', vendorAmountText: !out.ratesShown ? ''
+                    : totals.vendorAmountHidden ? L("not shown: employees' pay is in it") : money(totals.vendorAmount),
                 byPerson: Array.from(totals.byPerson || []).map((row) => Object.assign({}, row, {hoursText: n(row.hours), billableText: n(row.billableHours), pct: pct(row.hours, totals.hours)})),
                 byWorkType: Array.from(totals.byWorkType || []).map((row) => Object.assign({}, row, {hoursText: n(row.hours), pct: pct(row.hours, totals.hours)})),
                 byItem: Array.from(totals.byItem || []).slice(0, 15).map((row) => Object.assign({}, row, {hoursText: n(row.hours), estimateText: row.estimate == null ? '' : n(row.estimate),
@@ -1083,21 +1087,25 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
 
     <service verb="get" noun="ItemTime">
-        <description>WorkItemDetail's All time box in Projects (design-projects.md §5 WorkItemDetail: everyone's time, rates for those
-            who manage money): every entry on a work item the user sees (mantle.work.TaskServices.get#TaskAccess app projects), the
-            latest first (100 at most), with who, the day, hours, work type, billable and the comment, the week's status, and the
+        <description>The time logged on a work item the user sees (design-projects.md §5 WorkItemDetail, AllTime): in Projects
+            everyone's (app projects of mantle.work.TaskServices.get#TaskAccess), in Commons (app commons) the user's own; the
+            latest entries first (100 at most), with who, the day, hours, work type, billable and the comment, the week's status, and the
             client and worker amounts for the Projects managers and ADMIN (the worker amount of an employee's time, employed on its
             date or now, is pay: only with PAYROLL_VIEW, mantle.humanres.EmploymentServices.get#PayRateAccess); the totals by person. Nothing for a client (PROJECT_CLIENT:
             impl-projects.md P10b): its hours are ProjectDetail's Hours (get#ClientHours), without names, comments or rates.</description>
-        <in-parameters><parameter name="workEffortId" required="true"/></in-parameters>
+        <in-parameters>
+            <parameter name="workEffortId" required="true"/>
+            <parameter name="app" default-value="projects"><description>commons or projects</description></parameter>
+        </in-parameters>
         <out-parameters><parameter name="itemTime" type="Map"/></out-parameters>
         <actions><script><![CDATA[
             itemTime = null
             if (!ec.user.userId || ec.user.hasPermission('PROJECT_CLIENT')) return
             const L = (text) => ec.l10n.localize(text)
-            const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'check', app: 'projects'}).call() || {}
+            const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId: workEffortId, need: 'check', app: app}).call() || {}
             if (!access.visible) return
-            const money = ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
+            const all = app === 'projects'
+            const money = all && ec.resource.script('component://mr-mantle/service/mantle/Access.js').managesMoney()
             const n = (value) => value == null ? '' : ec.l10n.format(value, '#,##0.##')
             const money2 = (value) => value == null ? '' : ec.l10n.format(value, '#,##0.00')
             const fmt = (millis, pattern) => millis == null ? '' : ec.l10n.format(String(millis), pattern)
@@ -1115,7 +1123,8 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 const sheets = {}
                 const sheetOf = (id) => { if (!id) return null; if (!(id in sheets)) sheets[id] = ec.entity.find('mantle.work.time.Timesheet').condition('timesheetId', id).one(); return sheets[id] }
-                const entries = Array.from(ec.entity.find('mantle.work.time.TimeEntry').condition('workEffortId', workEffortId).orderBy('-fromDate').limit(1000).list())
+                const entries = Array.from(ec.entity.find('mantle.work.time.TimeEntry').condition('workEffortId', workEffortId)
+                        .condition(all ? {} : {partyId: ec.user.userAccount?.partyId || '_NONE_'}).orderBy('-fromDate').limit(1000).list())
                 // the worker amount of an employee's time (employed on its date or now) is pay: only with PAYROLL_VIEW, asked once
                 const payHidden = new Set(money ? Array.from(ec.service.sync().name('mantle.humanres.EmploymentServices.get#PayRateAccess')
                         .parameters({entryList: entries.slice(0, 100).map((entry) => ({key: entry.timeEntryId, partyId: entry.partyId,
@@ -1139,7 +1148,7 @@ along with this software (see the LICENSE.md file). If not, see
             } finally { if (!wasDisabled) ec.artifactExecution.enableAuthz() }
             itemTime = {rowList: rows, ratesShown: money, totalText: n(Math.round(total * 100) / 100), count: count, more: count > rows.length,
                 peopleText: Object.values(people).sort((a, b) => b.hours - a.hours).map((person) => person.name + ' ' + n(Math.round(person.hours * 100) / 100) + ' h').join(' · '),
-                listUrl: '/qapps/Projects/Time/TimeEntries?list=all&itemId=' + encodeURIComponent(workEffortId)}
+                listUrl: all ? '/qapps/Projects/Time/TimeEntries?list=all&itemId=' + encodeURIComponent(workEffortId) : null}
         ]]></script></actions>
     </service>
 

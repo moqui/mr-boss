@@ -51,8 +51,9 @@ Who approves is the organization's choice in the time settings: the managers of 
 (the default), the person's line manager, or any project manager who may approve time. Nobody approves their own
 week. Where one installation keeps several organizations, a project's manager approves the weeks of the people of their
 own or the project's organization, and of contractors; a person lent from another organization has their week approved
-there, and the project's manager sees and corrects their time on the project. The person and their approvers are told by notification when a week waits, is returned or is approved, and
-people are reminded of weeks not submitted.
+there, by the manager of a project of their own organization in that week, else by their line manager, and the project's
+manager sees and corrects their time on the project. The person and their approvers are told by notification when a week
+waits, is returned or is approved, and people are reminded of weeks not submitted.
 
 ### Time entries
 

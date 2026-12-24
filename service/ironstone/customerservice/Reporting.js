@@ -834,6 +834,10 @@ function returnAnalysis(p) {
         if (settled != null && settled > period.asOf) continue
         billingsOf.set(keyOf(row), (billingsOf.get(keyOf(row)) || []).concat([row]))
     }
+    // credits and prices are in the order line's unit, the rest in stock units
+    const lineUnits = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js")
+    const unitsOf = lineUnits.ofReturnItems(items),
+        creditedOf = lineUnits.creditedOf(items, [...billingsOf.values()].flat())
     const offered = ["reason", "product", "response", "customer", "disposition", "month"]
     const by = offered.includes(p.groupBy) ? p.groupBy : "reason"
     const productNames = new Map()
@@ -900,10 +904,10 @@ function returnAnalysis(p) {
         target.accepted = target.accepted.add(accepted)
         target.rejected = target.rejected.add(rejected)
         target.replaced = target.replaced.add(dec(item.replacedQuantity))
-        target.credited = target.credited.add(sum(billed, "quantity"))
+        target.credited = target.credited.add(creditedOf(item))
         const currency = header.currencyUomId || "_NA_"
         const amounts = target.amounts.get(currency) || {requested: dec(0), credited: dec(0), open: dec(0)}
-        const requested = dec(item.returnQuantity).multiply(dec(item.returnPrice))
+        const requested = unitsOf(item).line(item.returnQuantity).multiply(dec(item.returnPrice))
         amounts.requested = amounts.requested.add(requested)
         if (open) amounts.open = amounts.open.add(requested)
         for (const row of billed) amounts.credited = amounts.credited.add(dec(row.quantity || 1).multiply(dec(row.amount)))

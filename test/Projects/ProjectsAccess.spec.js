@@ -36,7 +36,8 @@ feature("who opens what: a client opens Projects alone, refused the internal scr
                 quickKinds: (projects?.providers?.quickCreate || []).map((kind) => kind.kind),
                 paletteActions: (projects?.providers?.paletteActions || []).map((action) => action.label),
                 // a refused render's status: a section, a ProjectDetail tab mounted elsewhere, a Shared screen at its mount, Compare
-                refused: [render("Time"), render("Projects/ProjectDetail/Money", { workEffortId: "ACME" }), render("Billing/OrderDetail", {}),
+                refused: [render("Time"), render("Projects/ProjectDetail/Money", { workEffortId: "ACME" }), render("Projects/ProjectDetail/Requirements", { workEffortId: "ACME" }),
+                    render("Billing/OrderDetail", {}),
                     render("Code/Compare", { repositoryId: REPO }), render("WorkItems/Backlog", { rootWorkEffortId: "ACME" }, "qvue")].map((out) => out.refused),
                 commonsHome: hit("Commons/Home").refused,
                 // the entity and Mantle REST APIs
@@ -69,7 +70,7 @@ feature("who opens what: a client opens Projects alone, refused the internal scr
         // no quick-create kind or palette action of an internal screen
         client.quickKinds == []
         client.paletteActions == []
-        client.refused == [true, true, true, true, true]
+        client.refused == [true, true, true, true, true, true]
         client.commonsHome
         client.rest.map((out) => out.status != 200) == [true, true, true, true]
         leaksOf(client.rest.map((out) => out.output).join("\n") + client.myInfo, ACME_SECRETS.concat(["Bluth Corp"])) == []
@@ -151,7 +152,7 @@ feature("a client reads no record of another client nor an internal one: by its 
                 groups,
                 pickers: [hit("Projects/Projects/List/clientSearch", { term: "B" }), hit("Projects/Projects/List/peopleSearch", { term: "o" }),
                     hit("Projects/Requests/List/customerSearch", { term: "Bluth" }), hit("Projects/Chatter/searchRecords", { term: "Bluth" }),
-                    hit("Projects/Chatter/searchUsers", { term: "Gob" }), hit("Projects/WorkItems/WorkItemDetail/parentSearch", { workEffortId: "ACME-1", term: "a" })]
+                    hit("Projects/Chatter/searchUsers", { term: "Gob" }), hit("Projects/WorkItems/WorkItemDetail/itemSearch", { workEffortId: "ACME-1", term: "a", use: "parent" })]
                     .map((found) => found.output).join("\n"),
             }
         })

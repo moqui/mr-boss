@@ -73,7 +73,8 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Projects/ProjectDetail/Overview.xml#saveDescription:post"/>
         </element>
         <element id="elos8" kind="table" label="Requirements">
-            <shows>what the project must meet, such as a standard, and the work items that see to each</shows>
+            <shows>for those who work on the project and not its customer: what it must meet, such as a standard, and the
+                work items that see to each; one the reader may not open is only counted</shows>
             <response>a requirement is met when all of its work is done; those who work on the project add or
                 withdraw one</response>
             <link type="designs" ref="mr-mantle:story/RunProjects#anguk"/>

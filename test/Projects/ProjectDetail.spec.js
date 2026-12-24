@@ -349,10 +349,9 @@ feature("clone and save as template make projects from ACME; an empty project is
     },
 })
 
-feature("the Requirements tab shows the project's requirements with the work items that meet each; one added there is linked from a work item", {
+feature("the Requirements tab shows a member the project's requirements with the work items that meet each, a restricted one only counted; one added there is linked from a work item", {
     when() {
         const REQUIREMENT = "mantle.request.requirement.Requirement", LINK = "mantle.request.requirement.WorkRequirementFulfillment"
-        const tab = render("apps/Projects/Projects/ProjectDetail/Requirements", { workEffortId: "IRON" })
         const added = post("Projects/ProjectDetail/Requirements/storeWorkRequirement", { workEffortId: "IRON", wrqSubject: "rootWorkEffortId:IRON",
             description: "BOSS_TEST The guide covers time", reason: "Support" })
         const made = one(REQUIREMENT, { rootWorkEffortId: "IRON", description: "BOSS_TEST The guide covers time" })
@@ -360,7 +359,13 @@ feature("the Requirements tab shows the project's requirements with the work ite
             requirementId: made?.requirementId, fulfillmentTypeEnumId: "WrfDelivers" })
         const links = sys(() => Array.from(ec.entity.find(LINK).condition("requirementId", made?.requirementId || "_NA_").list()))
             .map((row) => row.workEffortId + ":" + row.fulfillmentTypeEnumId)
+        // joe is on the project's team, and neither its manager nor a party of the item
+        const setVisibility = (visibilityEnumId) => sys(() => ec.entity.find("mantle.work.effort.WorkEffort").condition("workEffortId", "IRON-10")
+            .updateAll({ visibilityEnumId }))
+        setVisibility("WevRestricted")
+        const tab = as("joe.developer", () => render("apps/Projects/Projects/ProjectDetail/Requirements", { workEffortId: "IRON" }))
         // the demo as it was
+        setVisibility("WevWorkGroup")
         sys(() => {
             ec.entity.find(LINK).condition("requirementId", made?.requirementId || "_NA_").deleteAll()
             ec.entity.find(REQUIREMENT).condition("requirementId", made?.requirementId || "_NA_").deleteAll()
@@ -375,6 +380,9 @@ feature("the Requirements tab shows the project's requirements with the work ite
         tab.output.includes("Time entry list on a work item (Implements, Complete)")
         tab.output.includes("Every screen works at phone width")
         tab.output.includes("Add requirement")
+        tab.output.includes("BOSS_TEST The guide covers time")
+        tab.output.includes("1 not shown to you")
+        !tab.output.includes("Write the getting started guide")
         added.errors == ""
         made.statusId == "RqmtStApproved"
         made.requirementTypeEnumId == "RqTpWork"

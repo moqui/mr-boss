@@ -74,7 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/MergeRequestRecord#e3twj -->
     <transition name="submitReview" method="post">
         <actions>
-            <service-call name="ironstone.projects.CodeServices.submit#Review" out-map="reviewOut" in-map="{mergeRequestId:mergeRequestId, decision:decision, note:note}"/>
+            <service-call name="ironstone.projects.CodeServices.submit#Review" out-map="reviewOut" in-map="{mergeRequestId:mergeRequestId, decision:decision, note:note, expectedHeadCommitId:expectedHeadCommitId}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(reviewOut.message, 'success')</script></if>
         </actions>
         <default-response url="."><parameter name="mergeRequestId"/></default-response>
@@ -228,6 +228,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <!-- hemp: mr-boss:outline/MergeRequestRecord#e3twj -->
                                 <form-single name="SubmitReview" transition="submitReview">
                                     <field name="mergeRequestId"><default-field><hidden/></default-field></field>
+                                    <!-- the head this page shows: an approval is of that commit -->
+                                    <field name="expectedHeadCommitId" from="mr.headCommitId"><default-field><hidden/></default-field></field>
                                     <field name="decision" from="'comment'"><conditional-field condition="detail.canApprove" title="Your review">
                                         <radio><option key="comment" text="Comment: feedback without a decision"/><option key="approve" text="Approve: ready to merge"/>
                                             <option key="request_changes" text="Request changes: to be fixed before it merges"/></radio></conditional-field>

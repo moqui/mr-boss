@@ -88,6 +88,7 @@ along with this software (see the LICENSE.md file). If not, see
         <!-- P2: the record panels serve People's HR hosts only (design §13 Chatter and RecordFiles; F66); a panel request with no
             record (a person search, an avatar) names none -->
         <script><![CDATA[
+            panelWorkItem = false
             const pathNames = Array.from(sri.getScreenUrlInfo().fullPathNameList || []).map(String)
             const panelName = pathNames[pathNames.indexOf('People') + 1]
             const wanted = ec.context.recordEntity
@@ -102,11 +103,16 @@ along with this software (see the LICENSE.md file). If not, see
                 // P26: a payslip's files (its content host, payroll's alone: Mantle's check#PayslipAccess); no notes, which would reach
                 // the person once the slip is issued
                 const payslipFiles = panelName === 'RecordFiles' && entityName === 'mantle.humanres.payroll.Payslip'
-                if (!confidentialCase && !payslipFiles && !['mantle.humanres.employment.Employment', 'mantle.humanres.employment.EmploymentApplication',
+                // a checklist task the user works on, as its page here admits it
+                panelWorkItem = entityName === 'mantle.work.effort.WorkEffort'
+                if (!panelWorkItem && !confidentialCase && !payslipFiles && !['mantle.humanres.employment.Employment', 'mantle.humanres.employment.EmploymentApplication',
                         'mantle.humanres.ability.PartyQualification', 'mantle.humanres.ability.PerformanceReview'].includes(entityName))
                     throw new Error('RECORD_PANEL_UNAVAILABLE: Notes and files of this record are kept in the app that owns it')
             }
         ]]></script>
+        <if condition="panelWorkItem">
+            <script>if (!ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemContexts.js').panel(String(ec.context.recordId || ''), 'People').recordId) throw new Error('RECORD_PANEL_UNAVAILABLE: Notes and files of this record are not available')</script>
+        </if>
     </always-actions>
 
     <subscreens default-item="Home" always-use-full-path="true">

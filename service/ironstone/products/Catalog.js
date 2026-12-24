@@ -161,7 +161,10 @@ function run(op, parameters) {
                       .filter(row => visible(row.toProductId))
                       .map(withDates)
                 : []
-        result.historyRows = list("moqui.entity.EntityAuditLog", {changedEntityName: P + "Product", pkPrimaryValue: p.productId})
+        // not the changes of a custom field the user does not see
+        const changes = find("moqui.entity.EntityAuditLog", {changedEntityName: P + "Product", pkPrimaryValue: p.productId})
+            .condition(ec.entity.customFieldAuditCondition(P + "Product"))
+        result.historyRows = Array.from(changes.list())
             .sort((a, b) => ms(b.changedDate) - ms(a.changedDate))
             .map(withDates)
         result.contentRows = list(P + "ProductContent", {productId: p.productId}).map(withDates)
@@ -421,7 +424,11 @@ function run(op, parameters) {
                 if (!ec.search.isAvailable()) throw new Error(ec.l10n.localize("Search backend is unavailable"))
                 const request = {
                     documentType: ["MantleProduct"],
-                    query: ec.search.parseQuery(String(p.keyword)),
+                    // no product is found by a price the user is not shown
+                    query: ec.resource
+                        .script("component://mr-mantle/service/mantle/search/SearchScope.js")
+                        .amountScope()
+                        .withhold(ec.search.parseQuery(String(p.keyword))),
                     limit: 10000,
                     offset: 0
                 }

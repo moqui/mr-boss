@@ -59,6 +59,11 @@ along with this software (see the LICENSE.md file). If not, see
                                     <dynamic-dialog id="LocalMapDialog" button-text="View map" icon="sym_o_map" title="${customerDetail.customerName}" width="760"
                                             condition="ec.resource.script('component://mr-boss/service/ironstone/shared/MapLinks.js').placeShown('party', {partyId: customerPartyId})"
                                             transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'party', recordKey: JSON.stringify({partyId: customerPartyId})}"/>
+                                    <!-- the contacts who see the record on the public pages, and End access (template/OutsideContacts.xml) -->
+                                    <section name="ServiceOutsideContacts">
+                                        <actions><set field="outsideContactsFor" from="{outsidePartyId: customerPartyId}"/></actions>
+                                        <widgets><section-include name="OutsideContacts" location="component://mr-boss/template/OutsideContacts.xml"/></widgets>
+                                    </section>
                                     <button-menu text="More" icon="more_horiz">
                                         <link url="${customerDetail.contactUrl}" url-type="plain" text="Contact record"/>
                                         <link url="${sharedLinks['Orders/Orders']}" text="Find orders"

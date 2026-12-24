@@ -62,6 +62,8 @@ feature("a rep captures a lead, qualifies it on an account, moves it a stage and
         waitForText(name)
         waitForText("No account yet")
         waitForStatus("Open")
+        // Chatter opens in a window from its own title bar
+        page.waitFor(() => !!document.querySelector(".m-chatter-panel .m-box-head .m-record-panel-float"))
 
         page.getByRole("button", {name: "Qualify", exact: true}).first().click()
         const qualify = page.getByRole("dialog")

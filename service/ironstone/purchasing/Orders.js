@@ -7,6 +7,7 @@
 // organization again. An amount (a supplier's price) shows only to a user who works the orders or reads supplier prices or
 // the books; anyone else sees it withheld (§2).
 const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
+const lineUnits = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js")
 const purchasing = ec.resource.script("component://mr-boss/service/ironstone/purchasing/Purchasing.js")
 // a purchase order's status in Purchasing's words, the same on its chip, its views, its history and its progress
 // (mr-mantle StatusLabels.js purchaseOrder): Draft, Awaiting approval, On hold or In revision, never "Placed by Customer"
@@ -177,10 +178,13 @@ function findOrders(p) {
         row => row.orderId,
         row => dec(row.quantity)
     )
+    // receipts are in stock units, the lines each in their own
+    const itemOf = new Map(items.map(item => [item.orderId + ":" + item.orderItemSeqId, item]))
     const received = sumBy(
         receipts,
         row => row.orderId,
-        row => dec(row.quantityAccepted).add(dec(row.quantityRejected))
+        row => lineUnits.of(itemOf.get(row.orderId + ":" + row.orderItemSeqId))
+            .line(dec(row.quantityAccepted).add(dec(row.quantityRejected)))
     )
     const billed = sumBy(
         billings,
@@ -317,9 +321,12 @@ function detail(p) {
     const stockTypes = ["PtAsset", "PtDigitalAsset", "PtAssetUse", "PtPickAssembly"]
     const itemRows = items.map(item => {
         const product = item.productId ? products[item.productId] : null
-        const receivedQuantity = receipts
-            .filter(row => row.orderItemSeqId === item.orderItemSeqId)
-            .reduce((sum, row) => sum.add(dec(row.quantityAccepted)).add(dec(row.quantityRejected)), toDecimal(0))
+        // receipts are in stock units, the line in its own
+        const receivedQuantity = lineUnits.of(item).line(
+            receipts
+                .filter(row => row.orderItemSeqId === item.orderItemSeqId)
+                .reduce((sum, row) => sum.add(dec(row.quantityAccepted)).add(dec(row.quantityRejected)), toDecimal(0))
+        )
         const acceptedQuantity = acceptances
             .filter(row => row.orderItemSeqId === item.orderItemSeqId)
             .reduce((sum, row) => sum.add(dec(row.acceptedQuantity)), toDecimal(0))

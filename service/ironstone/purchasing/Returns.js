@@ -96,11 +96,12 @@ function progressOf(returnIds) {
               ).map(row => row.invoiceId)
             : []
     )
-    for (const billing of billings.filter(row => !cancelled.has(row.invoiceId))) {
-        const row = progress.get(billing.returnId)
-        row.credited += number(billing.quantity)
-        row.creditAmount += number(billing.quantity) * number(billing.amount)
-    }
+    const standing = billings.filter(row => !cancelled.has(row.invoiceId))
+    for (const billing of standing)
+        progress.get(billing.returnId).creditAmount += number(billing.quantity) * number(billing.amount)
+    // a credit is in the order line's unit, a return in stock units
+    const creditedOf = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js").creditedOf(items, standing)
+    for (const item of items) progress.get(item.returnId).credited += number(creditedOf(item))
     const sources = Array.from(find("mantle.shipment.ShipmentItemSource").condition("returnId", "in", returnIds).list())
     const sourceReturn = new Map(sources.map(row => [row.shipmentItemSourceId, row.returnId]))
     if (sources.length)
@@ -341,6 +342,7 @@ function returnDetail(p) {
     const finance = financeReader(can)
     const preview = settlementPreview(header.returnId, can)
     const previewItems = new Map(Array.from(preview?.itemRows || []).map(row => [row.returnItemSeqId, row]))
+    const creditedOf = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js").creditedOf(items, billings)
     const itemRows = items.map(item => {
         const mySources = sources.filter(row => row.returnItemSeqId === item.returnItemSeqId).map(row => row.shipmentItemSourceId)
         const sent = sumOf(
@@ -348,7 +350,7 @@ function returnDetail(p) {
             "quantity"
         )
         const myBillings = billings.filter(row => row.returnItemSeqId === item.returnItemSeqId)
-        const credited = sumOf(myBillings, "quantity")
+        const credited = number(creditedOf(item))
         const creditAmount = myBillings.reduce((total, row) => total + number(row.quantity) * number(row.amount), 0)
         const asset = assets.get(item.assetId || receipts.get(item.assetReceiptId))
         const open = Math.max(0, number(item.returnQuantity) - credited - number(item.replacedQuantity))

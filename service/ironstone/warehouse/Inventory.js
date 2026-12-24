@@ -332,6 +332,8 @@ function assetAudit(p) {
     const {financialRead} = listScope({})
     let query = find("moqui.entity.EntityAuditLog", {changedEntityName: ASSET, pkPrimaryValue: p.assetId})
     if (!financialRead) query = query.condition("changedFieldName", "not-in", costFields)
+    // not the changes of a custom field the user does not see
+    query = query.condition(ec.entity.customFieldAuditCondition(ASSET))
     const rows = Array.from(query.orderBy("-changedDate").limit(200).list())
     const users = namesOf(
         "moqui.security.UserAccount",

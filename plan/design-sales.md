@@ -556,9 +556,9 @@ WorkEffort ID and activity emphasis. Creation uses Commons' task/activity servic
 does not qualify or close a deal. Normal task access and assignment checks remain authoritative.
 Mounted at `Sales/Pipeline/WorkItemDetail`; crosscut §3.12 row:
 
-| App | Tabs or panes shown | Filters fixed | Action set | Emphasis |
+| App | Sections | Filters fixed | Action set | Emphasis |
 | --- | --- | --- | --- | --- |
-| Sales | Overview, Activity, Files, linked opportunity/quote/order | authorized Sales host and organization | complete, reschedule, reassign within team; no qualify or close | next commercial step |
+| Sales | the deals, the fields, People, Files, Related, Chatter; no sub-items or time | authorized Sales host and organization | complete, reschedule, reassign within team; no qualify or close | next commercial step |
 
 ## 4. Accounts and contacts
 

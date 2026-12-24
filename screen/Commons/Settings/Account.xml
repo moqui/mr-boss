@@ -61,13 +61,14 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/><error-response url="."/>
     </transition>
     <!-- sign out everywhere and end my keys and app passwords (SEC-WEB-06): every session (this one at its next request),
-        the login and device keys and the app passwords, after a sign-in or confirmation in the last five minutes
+        the login and device keys, the app passwords and the linked mesh radios, after a sign-in or confirmation in the last five minutes
         (org.moqui.admin.IdentityServices.revoke#OwnAccess; its reauthRequired answer asks the browser to confirm) -->
     <!-- hemp: mr-boss:outline/OwnAccount#e7t9i -->
     <transition name="signOutEverywhere" method="post">
-        <service-call name="org.moqui.admin.IdentityServices.revoke#OwnAccess" out-map="ownOut"/>
+        <service-call name="org.moqui.admin.IdentityServices.revoke#OwnAccess" out-map="ownOut" transaction="force-new"/>
         <actions><if condition="!ec.message.hasError() &amp;&amp; !ownOut.reasonCode">
-            <script>ec.message.addMessage('Signed out everywhere; your keys and app passwords are ended', 'success')</script>
+            <script>if (!ec.resource.script('component://mr-boss/template/AccessEnded.js').warnOfFailed(ownOut.failedKinds))
+                ec.message.addMessage('Signed out everywhere; your keys, app passwords and mesh radios are ended', 'success')</script>
         </if></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
@@ -342,8 +343,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="newPassword"><default-field title="New password"><password size="20"/></default-field></field>
                         <field name="newPasswordVerify"><default-field title="New password again"><password size="20"/></default-field></field>
                         <field name="code"><conditional-field condition="secondFactorRequired" title="Authentication code"><text-line size="10"/></conditional-field></field>
-                        <field name="endCredentials"><default-field title=""><check><option key="true"
-                                text="Also end my keys, app passwords and connected AI clients"/></check></default-field></field>
+                        <field name="endCredentials"><default-field title=""><check no-current-selected-key="true"><option key="true"
+                                text="Also end my login keys, app passwords, connected AI clients and mesh radios. My SSH keys and desk phones stay."/></check></default-field></field>
                         <field name="submitButton"><default-field title="Change password"><submit/></default-field></field>
                     </form-single>
                     <section name="SecondFactorSection" condition="secondFactorRequired"><widgets>
@@ -468,7 +469,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <container style="q-pa-sm">
                         <link url="signOutEverywhere" link-type="hidden-form-link" text="Sign out everywhere and end my keys and app passwords"
                                 icon="sym_o_logout" btn-type="danger"
-                                confirmation="Sign out of every session, this one included, and end your login keys, device keys and app passwords? Apps and scripts that use them stop working until you sign them in again."/>
+                                confirmation="Sign out of every session, this one included, and end your login keys, device keys, app passwords and linked mesh radios? Apps and scripts that use them stop working until you sign them in again."/>
                     </container>
                 </box-body-nopad></container-box>
 
