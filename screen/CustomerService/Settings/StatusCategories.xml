@@ -16,7 +16,7 @@ along with this software (see the LICENSE.md file). If not, see
     impl-customer-service P2): the workflow's statuses with the agent's and the customer's labels and their categories, and
     the moves it allows (ironstone.customerservice.ConfigurationServices.get#ServiceSettings), each edited from now over
     mantle.request.SupportCaseServices.save#CaseStatusMapping and save#CaseWorkflow. Workflows are shared settings, as
-    status flows are. -->
+    status flows are, so an administrator limited to one of several organizations reads them only. -->
 <!-- hemp: mr-boss:outline/CaseTypes -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Status categories" default-menu-index="5" server-static="qvt">
@@ -66,6 +66,8 @@ along with this software (see the LICENSE.md file). If not, see
             <widgets>
                 <label text="Status categories" type="h5"/>
                 <label text="${workflowName}" type="p" style="text-caption m-muted"/>
+                <label type="p" style="m-muted" condition="can.policyEdit &amp;&amp; !cfg.canChangeWorkflows"
+                        text="All organizations share these statuses and moves. A Customer Service administrator of all of them changes them, with all organizations chosen."/>
                 <section name="OrganizationPicker" condition="cfgOrganizations.length &gt; 1">
                     <widgets>
                         <form-single name="SettingsOrganization" transition="chooseOrganization" map="{organizationPartyId:cfgOrganizationPartyId}">
@@ -90,7 +92,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="actions">
                                 <default-field title="">
                                     <container-dialog id="EditMapping_${statusId}" button-text="Edit" icon="sym_o_edit" width="560"
-                                            title="The status ${statusText}" condition="can.policyEdit">
+                                            title="The status ${statusText}" condition="cfg.canChangeWorkflows">
                                         <!-- hemp: mr-boss:outline/CaseTypes#eyctc -->
                                         <form-single name="EditMappingForm" transition="saveMapping"
                                                 map="{caseWorkflowId:caseWorkflowId, statusId:statusId, agentLabel:agentLabel,
@@ -135,7 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <box-header title="Moves"/>
                     <box-toolbar>
                         <container-dialog id="NewMove" button-text="Add move" icon="sym_o_add" width="560" title="Add a move"
-                                condition="can.policyEdit">
+                                condition="cfg.canChangeWorkflows">
                             <!-- hemp: mr-boss:outline/CaseTypes#ehn85 -->
                             <form-single name="NewMoveForm" transition="saveMove" map="{caseWorkflowId:caseWorkflowId, organizationPartyId:cfgOrganizationPartyId}">
                                 <field name="caseWorkflowId"><default-field><hidden/></default-field></field>
@@ -172,7 +174,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="actions">
                                 <default-field title="">
                                     <link url="saveMove" text="Remove" icon="sym_o_block" link-type="hidden-form-link" btn-type="danger"
-                                            condition="can.policyEdit"
+                                            condition="cfg.canChangeWorkflows"
                                             parameter-map="{caseWorkflowId:caseWorkflowId, statusId:statusId, toStatusId:toStatusId, end:'Y',
                                                 organizationPartyId:cfgOrganizationPartyId}"
                                             confirmation="Remove the move from ${fromText} to ${toText}?"/>

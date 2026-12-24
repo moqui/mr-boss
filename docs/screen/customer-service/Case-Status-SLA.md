@@ -65,7 +65,8 @@ of a case received at a given time. With no policy, cases have no clocks and Hom
 
 Settings › Status categories lists each status with what agents and customers see and its category (its **Edit** also
 sets whether it needs a reason and its order on the board), and the moves allowed between statuses, each needing a
-resolution, a reason or a manager. The administrator changes them from now; managers read them.
+resolution, a reason or a manager. All organizations share them, so where there are several an administrator of all of
+them changes them, from now and with all organizations chosen; other administrators and managers read them.
 
 ### Reports
 

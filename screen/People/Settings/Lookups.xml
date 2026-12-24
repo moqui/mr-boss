@@ -17,7 +17,8 @@ along with this software (see the LICENSE.md file). If not, see
     phases add theirs) over mantle.humanres.PeopleServices find#Lookups and store#Lookup. The family chosen lists its values in order with how many
     records hold each; Add value (the one primary), each value's Edit (name, code, order) and End (a danger dialog naming the
     value: it stays for the records that hold it and is offered for no new one). Nothing is deleted. The People
-    administrator's (PEOPLE_CONFIGURE, which Mantle checks on every change). -->
+    administrator's (PEOPLE_CONFIGURE, which Mantle checks on every change); all organizations share the values, so one limited to
+    one of several organizations reads them only. -->
 <!-- hemp: mr-boss:outline/PeopleSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Lookups" default-menu-index="3">
@@ -43,6 +44,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>ec.message.clearErrors()</script>
         </if>
         <set field="lookupFound" from="!!found?.families"/>
+        <set field="canEditLookups" from="!!found?.canEdit"/>
         <set field="familyList" from="found?.families || []"/>
         <set field="values" from="found?.values || []"/>
         <set field="enumTypeId" from="found?.enumTypeId || enumTypeId || 'TerminationReason'"/>
@@ -67,7 +69,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </container>
                     <container style="col-auto">
                         <container-dialog id="AddValueDialog" button-text="Add value" icon="sym_o_add" type="primary" width="560"
-                                title="Add a value to ${familyTitle}" condition="lookupFound">
+                                title="Add a value to ${familyTitle}" condition="lookupFound &amp;&amp; canEditLookups">
                             <!-- hemp: mr-boss:outline/PeopleSettings#e8pft -->
                             <form-single name="AddValue" transition="storeLookup" map="newValue">
                                 <field name="enumTypeId"><default-field><hidden/></default-field></field>
@@ -79,6 +81,9 @@ along with this software (see the LICENSE.md file). If not, see
                         </container-dialog>
                     </container>
                 </container>
+
+                <label type="p" style="m-muted" condition="lookupFound &amp;&amp; !canEditLookups"
+                        text="All organizations share these values. A People administrator of all of them changes them, with all organizations chosen."/>
 
                 <!-- hemp: mr-boss:outline/PeopleSettings#e8pft -->
                 <form-single name="FindLookups" transition="." map="findValues">
@@ -154,7 +159,7 @@ along with this software (see the LICENSE.md file). If not, see
                             </widgets>
                         </section>
                         <label type="p" style="q-pa-md m-muted" condition="lookupFound &amp;&amp; !values.length"
-                                text="No value yet. Add the first with Add value."/>
+                                text="${canEditLookups ? 'No value yet. Add the first with Add value.' : 'No value yet.'}"/>
                         <label type="p" style="q-pa-md text-negative" condition="!lookupFound"
                                 text="This vocabulary is not available just now."/>
                     </box-body-nopad>
