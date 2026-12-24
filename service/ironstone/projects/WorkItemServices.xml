@@ -77,7 +77,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="counts" type="Map"/>
             <parameter name="keyMatch"><description>The id of the item the text named by its key</description></parameter>
             <parameter name="totals" type="Map"><description>The estimate, remaining and actual hours of every row of the find
-                (estimatedText, remainingText, actualText), not only the page's</description></parameter>
+                (estimatedText, remainingText, actualText), not only the page's; for a client contact the actual ones of the projects
+                that share their hours with it, empty when none does</description></parameter>
         </out-parameters>
         <actions><script><![CDATA[
             const lists = ['open', 'mine', 'reported', 'watching', 'unassigned', 'week', 'overdue', 'recent', 'done', 'all']
@@ -210,17 +211,23 @@ along with this software (see the LICENSE.md file). If not, see
 
             const condition = cf.makeCondition(base.concat(conds), 'and')
             rowCount = ec.entity.find('mantle.work.effort.WorkEffort').condition(condition).count()
-            // the sums below the list: every row of the find (up to 5000), not the page
+            // the sums below the list: every row of the find (up to 5000), not the page; the hours worked only of the projects whose
+            // hours the user may see
+            const hoursShared = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').hoursShared(vis)
+            const sharesHours = (projectId) => !hoursShared || hoursShared.has(projectId)
             const sums = {estimated: 0, remaining: 0, actual: 0}
             if (!parentWorkEffortId) for (const row of ec.entity.find('mantle.work.effort.WorkEffort').condition(condition).selectField('estimatedWorkTime')
-                    .selectField('remainingWorkTime').selectField('actualWorkTime').limit(5000).list()) {
+                    .selectField('remainingWorkTime').selectField('actualWorkTime').selectField('rootWorkEffortId').limit(5000).list()) {
                 sums.estimated += Number(String(row.estimatedWorkTime ?? 0)); sums.remaining += Number(String(row.remainingWorkTime ?? 0))
-                sums.actual += Number(String(row.actualWorkTime ?? 0))
+                if (sharesHours(row.rootWorkEffortId)) sums.actual += Number(String(row.actualWorkTime ?? 0))
             }
             const hoursText = (value) => ec.l10n.format(Math.round(value * 100) / 100, '#,##0.##')
-            totals = {estimatedText: hoursText(sums.estimated), remainingText: hoursText(sums.remaining), actualText: hoursText(sums.actual)}
+            totals = {estimatedText: hoursText(sums.estimated), remainingText: hoursText(sums.remaining),
+                actualText: !hoursShared || hoursShared.size ? hoursText(sums.actual) : ''}
             const sortable = ['workEffortId', 'workEffortName', 'statusId', 'priority', 'estimatedCompletionDate', 'sequenceNum', 'lastUpdatedStamp',
-                'rootWorkEffortId', 'purposeEnumId', 'estimatedWorkTime', 'remainingWorkTime', 'actualWorkTime']
+                'rootWorkEffortId', 'purposeEnumId', 'estimatedWorkTime', 'remainingWorkTime']
+            // an order by hours the user may not see would tell them
+            if (visibleIds.every(sharesHours)) sortable.push('actualWorkTime')
             const orderField = orderByField ? String(orderByField).replace(/^[+^]/, '') : ''
             let orderBy
             if (orderField && sortable.includes(orderField.replace(/^-/, ''))) orderBy = [orderField, 'workEffortId']
@@ -395,12 +402,9 @@ along with this software (see the LICENSE.md file). If not, see
                     estimatedWorkTime_display: row.estimatedText, remainingWorkTime_display: row.remainingText, actualWorkTime_display: row.actualText})
             }
             // a client contact (impl-projects.md P10b): the hours logged only on a project that shares its hours with it
-            if (vis.isClient) {
-                let shareHours = []
-                ec.message.pushErrors()
-                try { shareHours = Array.from(ec.service.sync().name('mantle.work.ProjectServices.get#ClientProjectInfo').call()?.shareHoursProjectIds || []) }
-                catch (err) { shareHours = [] } finally { ec.message.clearErrors(); ec.message.popErrors() }
-                for (const row of rowList) if (!shareHours.includes(row.rootWorkEffortId)) Object.assign(row, {actualWorkTime: null, actualText: '',
+            const hoursShared = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js').hoursShared(vis)
+            if (hoursShared) {
+                for (const row of rowList) if (!hoursShared.has(row.rootWorkEffortId)) Object.assign(row, {actualWorkTime: null, actualText: '',
                     actualWorkTime_display: '', totalActualWorkTime: null, totalActualText: '', hoursShared: false})
             }
         ]]></script></actions>
