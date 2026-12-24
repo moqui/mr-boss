@@ -137,8 +137,8 @@ has the contracts). Mantle decides every financial question; BOSS shapes its ans
 - **Settlement.** ReceivablesWorkbench keeps its selection in Mantle behind a `draftId` (`store#`/`get#SettlementDraft`)
   and confirms a review by its id, fingerprint and the operation key Mantle's preview returned.
 - **Payments.** The detail's dialogs review and confirm through Mantle's preview and confirm services: state changes,
-  unapplication, gateway actions, manual refunds and transfers. GatewayTransactions lists
-  PaymentGatewayResponse rows, and above them what was sent for payments that were never saved.
+  unapplication, gateway actions, manual refunds and transfers. GatewayTransactions lists PaymentGatewayResponse rows and,
+  above them, what was sent and has no recorded answer.
   Payment files are read and locked through Mantle (`get#PaymentAccess`), and the shared Files screens ask
   `get#RecordContentPolicy` what a record's files allow. The transfer form names who is paid the fee.
 - **Settings and demo.** AccountingPreferences shows the posting guard (`postingGuardEnabled`), required dimensions
