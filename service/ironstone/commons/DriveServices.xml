@@ -611,9 +611,9 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
-    <service verb="create" noun="TextFile">
-        <description>A new text or markdown file in a folder (FileServices.save#Text), refused when something by that name is
-            there; or with replace an edit of a text file, as a new version with its note.</description>
+    <service verb="create" noun="TextFile" transaction="ignore">
+        <description>A new text or markdown file in a folder (FileServices.save#Text, which has the transaction), refused when
+            something by that name is there; or with replace an edit of a text file, as a new version with its note.</description>
         <in-parameters>
             <parameter name="driveId" required="true"/>
             <parameter name="path"><description>The folder of a new file, or the file itself to edit (with replace)</description></parameter>
