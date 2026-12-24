@@ -55,11 +55,19 @@ a second account or invitation.
 
 With **Close their account** ticked, the person's account closes on the date too: it is disabled, and its sessions, keys,
 app passwords, SSH keys and phones end. Untick it for somebody who goes on signing in, such as a customer's contact: then
-only their access ends, and they are signed out. A person who still works for another of your organizations keeps the
-account and its access either way. When whoever records or approves the separation may not disable accounts, the request
-waits for an identity operator, who is told. Withdrawing a separation before its date gives the account back. An account
-that has closed is opened by an administrator (**Restore**), also when the person is hired again; keys and app passwords
-are made anew.
+only their access ends, and they are signed out.
+
+A person who already works for another of your organizations when the separation is recorded keeps the account and its access
+either way. One who moves, hired by another organization after the separation was recorded, keeps the account too, with the
+access the new hire asks for; other groups end on the separation's date, and the identity operators of the new organization
+are told which, to give what is still needed. When they are separated there too, the separation that takes effect last closes
+the account, whichever was entered first. When the account of a person who works on was closed for another reason, it stays
+closed, and the identity operators there are told. An employment that ends on its own date, with no separation, closes no account.
+
+When whoever records or approves the separation may not disable accounts, the request waits for an identity operator, who is
+told; so they are when the account was restored before the date, or a step fails on it. Withdrawing a separation before its
+date gives the account back, unless another separation closes it. An account that has closed is opened by an administrator
+(**Restore**), also when the person is hired again; keys and app passwords are made anew.
 
 ### Checklists
 
