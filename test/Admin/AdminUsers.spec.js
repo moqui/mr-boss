@@ -147,7 +147,7 @@ feature("Revoke all access ends a Retail user's access after a recent sign-in an
     then({text, key}) {
         text.errors.length == 0
         key.revoked == "Y"
-        text.messages.includes("Monitoring ingest keys 1")
+        text.messages.includes("Access revoked: ") && text.messages.includes("Monitoring ingest keys 1")
     }
 })
 
