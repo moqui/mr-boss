@@ -577,7 +577,10 @@ function preview(p) {
 function options(p) {
     const a = access(),
         storeIds = storeIdsFor(p),
-        catalog = call(C + "get#CatalogOptions").options
+        // the lists its screens read (categories, features, the product list): the parties' alone can be thousands
+        catalog = call(C + "get#CatalogOptions", {
+            optionNames: ["owners", "units", "categories", "features", "productTypes"]
+        }).options
     const groups = rows(E.group)
         .filter(row => a.capabilities.systemAdmin || a.ownerPartyIds.includes(row.ownerPartyId || "_NA_"))
         .map(row => ({value: row.productFeatureGroupId, label: row.description || row.productFeatureGroupId}))

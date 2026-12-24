@@ -236,9 +236,11 @@ along with this software (see the LICENSE.md file). If not, see
             listChips = lists.map(([key, label, icon]) => ({key: key, label: L(label) + ' · ' + (counts[key] || 0), icon: icon, on: key === list,
                 params: Object.assign({}, find, {list: key})}))
             listLabel = L(lists.find((entry) => entry[0] === list)[1])
-            // the find filters by every project of the list; the move dialog offers only those the user may put tasks in
+            // the find filters by every project of the list; the move dialog offers only those the user may put tasks in,
+            // of the organizations of the tasks listed
             const projects = ec.service.sync().name('ironstone.commons.TaskServices.get#ProjectOptions').call() || {}
-            projectOptions = projects.projectList || []
+            projectOptions = ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js')
+                .forItems(projects.projectList, taskRows.map((row) => row.workEffortId))
             findProjectOptions = projects.findProjectList || []
             // the board's columns: the stages of design §8 and any other status a row of the page has, in the flow's order
             const shownStatuses = new Set(taskRows.map((row) => row.statusId).filter((id) => id))

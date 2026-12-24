@@ -237,7 +237,8 @@ feature("an approved run's results are preview slips: payroll reads each line ex
             flow,
             slip: [slipOf(state.runId, emp.tomas)?.statusId, slipOf(state.runId, emp.ines)?.statusId],
             listed: ["Tomas", "Ines", "Preview"].every(text => list.output.includes(text)),
-            explained: ["workedHours * hourlyRate", "240.00", "Preview: payroll's alone", "Correct pay"].every(text =>
+            // as text of the page: the state's chip escapes its apostrophe
+            explained: ["workedHours * hourlyRate", "240.00", "Preview: payroll&#39;s alone", "Correct pay"].every(text =>
                 detail.output.includes(text)
             ),
             noCard: !selfService.output.includes("My payslips"),

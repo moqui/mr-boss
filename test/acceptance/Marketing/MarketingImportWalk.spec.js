@@ -150,9 +150,9 @@ feature("a CSV of six contacts imports four pending by their evidence and names 
         staged.errors == "" && !!importId
         preview.output.includes("6 rows") && preview.output.includes("1 excluded")
         applied.errors == ""
-        Object.values(outcomes).filter(item => item.outcome == "pending").length == 4
-        outcomes[5].outcome == "invalid" && outcomes[5].reasonCode == "INVALID_ADDRESS"
-        outcomes[6].outcome == "refused" && outcomes[6].reasonCode == "WITHDRAWN"
+        Object.values(outcomes).filter(item => item.outcomeCode == "pending").length == 4
+        outcomes[5].outcomeCode == "invalid" && outcomes[5].reasonCode == "INVALID_ADDRESS"
+        outcomes[6].outcomeCode == "refused" && outcomes[6].reasonCode == "WITHDRAWN"
         statusOf(listId, "BOSS_MKT_CON_OLIVE") == "CLPT_UNSUBSCRIBED"
         results.output.includes("The address is not valid") && results.output.includes("Withdrawn after the evidence")
     }

@@ -360,6 +360,9 @@ along with this software (see the LICENSE.md file). If not, see
             newItemParams = {rootWorkEffortId: addProjectId || null, release: place.release, milestone: place.milestone, sprint: addSprintId || null,
                 listFind: keepJson, listProjectId: listProjectId}
             addProjectIds = new Set(addProjectOptions.map((option) => option.key))
+            // where the selected items may move to
+            moveProjectOptions = exporting ? [] : ec.resource.script('component://mr-boss/service/ironstone/projects/ProjectAccess.js')
+                .forItems(addProjectOptions, workItemRows.map((row) => row.workEffortId))
         ]]></script>
     </actions>
 
@@ -548,7 +551,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <form-single name="BulkMoveToProject" transition="bulkAction">
                             <field name="bulk" from="'move'"><default-field><hidden/></default-field></field>
                             <field name="keep" from="keepJson"><default-field><hidden/></default-field></field>
-                            <field name="toProjectId"><default-field title="Project"><drop-down><dynamic-options transition="findOptions" parameter-map="{field:'rootWorkEffortId', use:'change'}"/></drop-down></default-field></field>
+                            <field name="toProjectId"><default-field title="Project"><drop-down><list-options list="moveProjectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                             <field name="submitButton"><default-field title="Move"><submit/></default-field></field>
                         </form-single></action>
                     <action><dialog button-text="Copy" button-icon="sym_o_content_copy" title="Copy the selected work items, each beside its original or to a project"/>

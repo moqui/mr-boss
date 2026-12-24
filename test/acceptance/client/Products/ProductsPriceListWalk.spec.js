@@ -40,7 +40,7 @@ feature("an editor drafts a policy, adds a fixed rule, publishes the reviewed sc
         }) == true
         page.getByRole("button", {name: "Publish reviewed list", exact: true}).click()
         page.settle()
-        page.evaluate(() => document.getElementById("PriceList_stateText_display").value) === "published"
+        page.evaluate(() => document.getElementById("PriceList_stateText_display").value) === "Published"
         page.goto(
             "/qapps/Products/Prices/PriceExplain?productId=BOSS_PRD_OWN&organizationPartyId=ORG_ZIZI_SERVICES&priceListId=" + id
         )

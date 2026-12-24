@@ -34,6 +34,8 @@ const demoParameters = {
     "Projects/List": { list: "all" },
     "Projects/ProjectDetail": { workEffortId: "IRON" },
     "Projects/ProjectDetail/Overview": { workEffortId: "IRON" },
+    "Projects/ProjectDetail/Activity": { workEffortId: "IRON" },
+    "Projects/ProjectDetail/Requirements": { workEffortId: "IRON" },
     "Projects/ProjectDetail/Team": { workEffortId: "IRON" },
     "Projects/ProjectDetail/Files": { workEffortId: "IRON" },
     "Projects/ProjectDetail/Settings": { workEffortId: "IRON" },
@@ -83,6 +85,9 @@ const demoParameters = {
     "Resources/PersonDetail/Capacity": { partyId: "ORG_ZIZI_JD" },
     "Billing/Unbilled/CreateInvoice": { workEffortId: "SUPP" },
     "Billing/Invoices": { list: "all" },
+    // the dialogs of a flow, each a level the page loads alone
+    "Settings/Workflows/Move": { statusFlowId: "WorkEffortDevelopment", statusId: "WeInReview", toStatusId: "WeComplete", lastStandalone: "true" },
+    "Settings/Workflows/FieldRule": { statusFlowId: "WorkEffortDevelopment", lastStandalone: "true" },
 }
 
 // the error nodes of a TUI document, and every text it shows, walking its nodes (as TuiRender.spec.js)

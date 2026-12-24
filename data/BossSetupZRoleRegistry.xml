@@ -1631,6 +1631,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PURCHASING_ADMIN" artifactGroupId="BOSS_SVC_PURCHASE_POLICY_EDIT" description="Purchase policy edit" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_ADMIN" artifactGroupId="BOSS_SVC_PURCHASE_POLICY_EDIT" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_ADMIN" artifactGroupId="BOSS_SVC_PURCHASE_POLICY_EDIT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PURCHASING_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" description="Products stock policy" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRICES"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PURCHASING_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" description="Stock policy plan" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -1690,6 +1694,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PURCHASING_PLANNER" artifactGroupId="BOSS_PUR_REPLENISHMENT" description="Pur replenishment" authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_PLANNER" artifactGroupId="BOSS_PUR_REPLENISHMENT" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_PLANNER" artifactGroupId="BOSS_PUR_REPLENISHMENT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PURCHASING_PLANNER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" description="Products stock policy" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_PLANNER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRICES"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_PLANNER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_PLANNER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_PURCHASING_PLANNER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" description="Stock policy plan" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_PLANNER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_PURCHASING_PLANNER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -1916,6 +1924,10 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_MANAGE" description="Stock policy manage" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_MANAGE" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_MANAGE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" description="Products stock policy" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRICES"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" description="Stock policy plan" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_ACTIVE_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -1963,6 +1975,11 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_MANAGE" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_MANAGE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_MANAGE" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" description="Products stock policy" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRICES"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" description="Stock policy plan" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -1979,6 +1996,11 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_MANAGER" artifactGroupId="BOSS_SVC_STOCK_POLICY_MANAGE" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_MANAGER" artifactGroupId="BOSS_SVC_STOCK_POLICY_MANAGE" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_MANAGER" artifactGroupId="BOSS_SVC_STOCK_POLICY_MANAGE" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE_MANAGER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" description="Products stock policy" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_MANAGER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRICES"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_MANAGER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_MANAGER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_MANAGER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE_MANAGER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" description="Stock policy plan" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_MANAGER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_MANAGER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
@@ -2044,6 +2066,11 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_IMPORT" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+    <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" description="Products stock policy" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRICES"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_USER_ORG"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+    <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" entityFilterSetId="MANTLE_STOCK_FACILITY"/>
     <moqui.security.CapabilityBundleArtifact userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" description="Stock policy plan" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_USER_ORG"/>
     <moqui.security.CapabilityBundleArtifactFilter userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" artifactGroupId="BOSS_SVC_STOCK_POLICY_PLAN" entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>

@@ -31,6 +31,14 @@ const compensation = (user, partyId) => as(user, P + "get#Compensation", {partyI
 // has passed in the operator's zone starts at its approval, after the assignment's day
 const today = () => asUser(users.payroll, () => ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"))
 const state = {}
+// the payroll approver's Approve on the person's Employee360: its errors
+const approveChange = (partyId, partyRelationshipId, employmentChangeId) =>
+    request(
+        users.payApprover,
+        "apps/People/Employees/Employee360/decideChange",
+        {partyId, partyRelationshipId, employmentChangeId, decision: "approve"},
+        "post"
+    ).errors
 
 spec({
     setupSpec() {
@@ -138,12 +146,10 @@ feature(
                 expectedRevision: compensation(payroll, leonId).payRevision
             })
             const leonChange = Array.from(compensation(payroll, leonId).payChanges || [])[0]
-            if (leonChange)
-                as(users.payApprover, "mantle.humanres.PeopleServices.decide#EmploymentChange", {
-                    employmentChangeId: leonChange.employmentChangeId,
-                    decision: "approve"
-                })
-            else problems.push("Leon's first salary is not waiting for approval")
+            if (leonChange) {
+                const refused = approveChange(leonId, leonEmploymentId, leonChange.employmentChangeId)
+                if (refused) problems.push(`the approval of Leon's first salary: ${refused}`)
+            } else problems.push("Leon's first salary is not waiting for approval")
             const assign = preview =>
                 post("Payroll/PayAssignments/assignPay", {
                     organizationPartyId: ids.organizationId,
@@ -238,11 +244,10 @@ feature(
                     partyId: ids.employeePartyId
                 }).changes
                 const waiting = Array.from(changes || []).find(row => row.isPayChange && row.canDecide)
-                if (waiting)
-                    as(users.payApprover, "mantle.humanres.PeopleServices.decide#EmploymentChange", {
-                        employmentChangeId: waiting.employmentChangeId,
-                        decision: "approve"
-                    })
+                if (waiting) {
+                    const refused = approveChange(ids.employeePartyId, ids.employmentId, waiting.employmentChangeId)
+                    if (refused) problems.push(`the approval of ${waiting.salaryText}: ${refused}`)
+                }
                 return waiting || null
             }
             change("2800", "2026-01-01", "Starting salary")

@@ -194,16 +194,19 @@ feature("a refused purchase order is Rejected, with the reason on its decision",
             orderRevision: revisionOf(orderId),
             reason: "Wrong supplier for this part"
         })
-        const approval = rows("mantle.approval.Approval", {approvalKindEnumId: "PasOrder", recordId: orderId})[0]
-        const decision = approval ? rows("mantle.approval.ApprovalDecision", {approvalId: approval.approvalId})[0] : null
-        return {noReason, refused, decision, status: statusOf(orderId), waiting: !!waitingMessage(users.approve, orderId)}
+        // the decisions of all of the order's approvals: rejecting the order raises its revision, which has an approval of its own,
+        // superseded with no decision
+        const decisions = rows("mantle.approval.Approval", {approvalKindEnumId: "PasOrder", recordId: orderId}).flatMap(approval =>
+            rows("mantle.approval.ApprovalDecision", {approvalId: approval.approvalId})
+        )
+        return {noReason, refused, decisions, status: statusOf(orderId), waiting: !!waitingMessage(users.approve, orderId)}
     },
     then(r) {
         r.noReason.errors.includes("REASON_REQUIRED")
         r.refused.errors == ""
         r.status == "OrderRejected"
-        r.decision.decisionEnumId == "AdrRefused"
-        r.decision.reason == "Wrong supplier for this part"
+        r.decisions.map(row => row.decisionEnumId) == ["AdrRefused"]
+        r.decisions[0].reason == "Wrong supplier for this part"
         r.waiting == false
     }
 })
@@ -249,7 +252,8 @@ feature(
                 false
             )
             const supplierPartyId = created.partyId
-            const notified = !!waitingMessage(users.approve, supplierPartyId)
+            // a supplier's approval is of its buying profile: the notice's record is the profile, not the party
+            const notified = waitingMessage(users.approve, created.supplierProfileId)?.topic === "PurchaseSupplierApproval"
             const create = () =>
                 asUser(
                     users.buyer,

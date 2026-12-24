@@ -204,14 +204,21 @@ feature("a signed-in shopper turns on cart reminders and leaves a cart; a guest 
 feature("past the delay the job sends the shopper one notice and the guest none; a second run sends nothing more", {
     when() {
         capture.clear()
-        const run = () =>
-            system(() =>
-                ec.service
-                    .sync()
-                    .name(O + "run#CartRecovery")
-                    .parameters({productStoreIds: [ids.storeId]})
-                    .call()
-            )
+        // as its job runs it: nobody signed in
+        const run = () => {
+            logout()
+            try {
+                return system(() =>
+                    ec.service
+                        .sync()
+                        .name(O + "run#CartRecovery")
+                        .parameters({productStoreIds: [ids.storeId]})
+                        .call()
+                )
+            } finally {
+                login("john.doe")
+            }
+        }
         const first = run()
         const mails = capture.getMessages()
         const second = run()

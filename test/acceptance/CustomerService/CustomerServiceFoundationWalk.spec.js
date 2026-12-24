@@ -22,7 +22,14 @@ feature("the menu renders for each group, its areas open, the others are refused
             const offered = (found.providers?.quickCreate || [])
                 .filter(item => String(item.kind || "").startsWith("customerService"))
                 .map(item => item.kind)
-            const mayCreate = [users.agent, users.manager, users.admin, users.agentWarehouse, users.services].includes(user)
+            const mayCreate = [
+                users.agent,
+                users.manager,
+                users.admin,
+                users.agentWarehouse,
+                users.services,
+                users.orderDesk
+            ].includes(user)
             // P9: a return for the Returns area's groups (the agent, manager, return authorizer and administrator)
             const mayReturn = [
                 users.agent,

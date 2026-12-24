@@ -52,6 +52,8 @@ function shop(username, operation, input) {
 // the photo as the Review page's next call adds it (a FileItem keeps its methods only in process)
 function addPhoto(username, review) {
     login(username)
+    // the module called without its service, whose own access (a visitor's too) a page's call has
+    const disabled = ec.artifactExecution.disableAuthz()
     try {
         return ec.resource.script("component://mr-mantle/service/mantle/product/StoreReviews.js").execute("submitReview", {
             siteId: SITE,
@@ -71,6 +73,7 @@ function addPhoto(username, review) {
             }
         })
     } finally {
+        if (!disabled) ec.artifactExecution.enableAuthz()
         login("john.doe")
     }
 }
@@ -236,7 +239,10 @@ feature("the merchandiser approves and replies; the product page shows the reply
     then(r) {
         r.reviews.errors.length == 0
         r.replied.errors.length == 0
-        r.reader.errors.join(" ").includes("COMMERCE_MERCHANDISE")
+        // refused before the service runs: its grant is denied to who holds no COMMERCE_MERCHANDISE
+        r.reader.errors
+            .join(" ")
+            .includes("not authorized for AT_SERVICE [mantle.product.StoreMerchandisingServices.moderate#Review]")
         one(R, {productReviewId: walk.otherId}).statusId == "PrvwPending"
         r.page.errors.length == 0
         r.page.html.includes("The mug I wanted, and it arrived well packed.")

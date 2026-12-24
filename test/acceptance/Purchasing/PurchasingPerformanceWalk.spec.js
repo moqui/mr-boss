@@ -258,7 +258,7 @@ feature(
             // the rule ends, so the walk's later orders are not warned
             const actionId = rows("mantle.party.supplier.SupplierScorecardAction", {
                 organizationPartyId: ids.organizationId
-            }).find(row => row.thruDate == null)?.scorecardActionId
+            }).find(row => row.thruDate == null)?.supplierScorecardActionId
             const ended = post(users.admin, "Settings/ScorecardPolicies/storeAction", {
                 organizationPartyId: ids.organizationId,
                 scorecardActionId: actionId,
