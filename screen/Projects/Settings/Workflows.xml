@@ -14,12 +14,13 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- Workflows (design-projects.md §12 Workflows; style-guide §3.9 Settings): the status flows that projects take, Default and those made
     for projects, with how many projects have each; New flow, from one that is there. The chosen flow's moves: from, to, name and
-    who makes it, each changed in a dialog (Workflows/Move.xml); its name, and whether it is still offered. The work statuses with
+    who makes it, each changed in a dialog (Workflows/Move.xml); its rules of fields, each a sentence, added in a dialog
+    (Workflows/FieldRule.xml) and deleted; its name, and whether it is still offered. The work statuses with
     their sequence and color, whether the flow has each, and in which new items start; New status, Edit, Delete of one that nothing
     uses (Workflows/Status.xml). All organizations share these, so where there are several a Projects administrator limited to none changes them; others
     read them, and choose among the flows in a project's Settings. The flows of other work and other status types are changed in
     the Tools app's Status Flows. Services: ironstone.projects.ProjectServices get#Workflows, create#WorkFlow, update#WorkFlow,
-    store#FlowTransition, set#FlowFirstStatus, store#WorkStatus, delete#WorkStatus (WorkFlows.js). -->
+    store#FlowTransition, create#WorkFieldRule, delete#WorkFieldRule, set#FlowFirstStatus, store#WorkStatus, delete#WorkStatus (WorkFlows.js). -->
 <!-- hemp: mr-boss:outline/WorkItemSettings -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Workflows" default-menu-index="2" menu-image="sym_o_account_tree" menu-image-type="icon">
@@ -28,6 +29,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     <subscreens>
         <subscreens-item name="Move" location="component://mr-boss/screen/Projects/Settings/Workflows/Move.xml" menu-include="false"/>
+        <subscreens-item name="FieldRule" location="component://mr-boss/screen/Projects/Settings/Workflows/FieldRule.xml" menu-include="false"/>
         <subscreens-item name="Status" location="component://mr-boss/screen/Projects/Settings/Workflows/Status.xml" menu-include="false"/>
     </subscreens>
 
@@ -50,6 +52,21 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.projects.ProjectServices.store#FlowTransition" in-map="{statusFlowId:statusFlowId, statusId:statusId, toStatusId:toStatusId,
                 transitionName:transitionName, roles:(withRoles == 'Y' ? (roles || []) : null), remove:remove}" out-map="moveOut"/>
         <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(moveOut.message, 'success')</script></if></actions>
+        <default-response url="."><parameter name="statusFlowId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+    <transition name="createFieldRule" method="post">
+        <service-call name="ironstone.projects.ProjectServices.create#WorkFieldRule" in-map="{statusFlowId:statusFlowId, statusId:statusId, purposeEnumId:purposeEnumId,
+                fieldName:fieldName, ruleEnumId:ruleEnumId, roles:roles}" out-map="ruleOut"/>
+        <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(ruleOut.message, 'success')</script></if></actions>
+        <default-response url="."><parameter name="statusFlowId"/></default-response>
+        <error-response url="."/>
+    </transition>
+    <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+    <transition name="deleteFieldRule" method="post">
+        <service-call name="ironstone.projects.ProjectServices.delete#WorkFieldRule" in-map="{workFieldRuleId:workFieldRuleId}" out-map="ruleOut"/>
+        <actions><if condition="!ec.message.hasError()"><script>ec.message.addMessage(ruleOut.message, 'success')</script></if></actions>
         <default-response url="."><parameter name="statusFlowId"/></default-response>
         <error-response url="."/>
     </transition>
@@ -80,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
         <service-call name="ironstone.projects.ProjectServices.get#Workflows" in-map="{statusFlowId:statusFlowId}" out-map="info"/>
         <script><![CDATA[
             for (const key of ['statusFlowId', 'flowName', 'flowIsOwn', 'flowEnded', 'lockedText', 'stopText', 'canChangeStatuses']) context[key] = info[key] ?? null
-            for (const key of ['flowList', 'transitionList', 'statusList']) context[key] = Array.from(info[key] || [])
+            for (const key of ['flowList', 'transitionList', 'fieldRuleList', 'statusList']) context[key] = Array.from(info[key] || [])
             canChangeFlow = flowIsOwn && !lockedText
             offeredFlows = flowList.filter((flow) => !flow.ended)
             offeredText = offeredFlows.map((flow) => flow.description).join(' · ')
@@ -159,6 +176,25 @@ along with this software (see the LICENSE.md file). If not, see
                         <label type="p" text="No moves between work statuses" style="m-muted q-pa-sm q-mb-none"/>
                     </widgets></section>
                 </box-body-nopad></container-box>
+                <section name="FieldRules" condition="flowIsOwn"><widgets>
+                    <container-box><box-header title="Rules of fields"/>
+                        <box-toolbar><section name="AddRuleSection" condition="!lockedText"><widgets>
+                            <dynamic-dialog id="AddFieldRuleDialog" button-text="Add a rule" icon="sym_o_add" transition="FieldRule" width="520" title="A rule of a field in ${flowName}"
+                                    parameter-map="{statusFlowId:statusFlowId}"/>
+                        </widgets></section></box-toolbar>
+                        <box-body-nopad>
+                        <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
+                        <form-list name="FieldRuleList" list="fieldRuleList" skip-form="true" paginate="false">
+                            <field name="text"><default-field title="Rule"><display/><label text="${note}" type="div" style="text-caption text-warning" condition="note"/></default-field></field>
+                            <field name="deleteLink" hide="!!lockedText"><default-field title="">
+                                <link url="deleteFieldRule" link-type="hidden-form-link" text="Delete" confirmation="Delete the rule: ${text}?"
+                                        parameter-map="{statusFlowId:context.get('statusFlowId'), workFieldRuleId:workFieldRuleId}"/></default-field></field>
+                        </form-list>
+                        <section name="NoFieldRules" condition="!fieldRuleList.length"><widgets>
+                            <label type="p" text="None: an item moves with any of its fields empty, and each is changed in every status." style="m-muted q-pa-sm q-mb-none"/>
+                        </widgets></section>
+                    </box-body-nopad></container-box>
+                </widgets></section>
             </row-col>
             <row-col md="5">
                 <container-box><box-header title="Work statuses"/>

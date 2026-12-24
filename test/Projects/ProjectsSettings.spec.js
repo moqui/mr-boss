@@ -264,6 +264,70 @@ feature("a flow made for projects from another: its moves kept for roles, a stat
     },
 })
 
+feature("rules of fields in a flow for projects: added and listed as sentences, one that does nothing or gives way says so, copied with the flow, deleted; and what is refused", {
+    when() {
+        const go = (transition, parameters) => post("Settings/Workflows/" + transition, parameters)
+        const page = (statusFlowId) => sys(() => call("ironstone.projects.ProjectServices.get#Workflows", { statusFlowId }))
+        const flowOf = (description) => sys(() => ec.entity.find("moqui.basic.StatusFlow").condition("description", description).one()).statusFlowId
+        go("createFlow", { description: "BOSS_TEST Ruled", fromFlowId: "WorkEffortDevelopment" })
+        const statusFlowId = flowOf("BOSS_TEST Ruled")
+        sys(() => call("create#moqui.entity.CustomField", { customFieldId: "BOSS_TEST_CF", entityName: "mantle.work.effort.WorkEffort", fieldKey: "bossTestSeverity", label: "Severity", fieldTypeEnumId: "CftText" }))
+        const add = (fieldName, ruleEnumId, more) => go("createFieldRule", { statusFlowId, fieldName, ruleEnumId, ...more }).errors
+        const errors = [add("estimate", "WfrRequired", { statusId: "WeInReview", purposeEnumId: "WepFix", roles: ["WrrItem|Owner"] }), add("estimate", "WfrReadOnly"),
+            add("custom:bossTestSeverity", "WfrReadOnly", { statusId: "WeInReview" }), add("points", "WfrReadOnly", { statusId: "WeInProgress" }), add("points", "WfrRequired", { statusId: "WeInReview" })]
+        const custom = add("custom:bossTestSeverity", "WfrRequired")
+        const form = render("apps/Projects/Settings/Workflows/FieldRule", { statusFlowId })
+        sys(() => ec.entity.find("moqui.entity.CustomField").condition("customFieldId", "BOSS_TEST_CF").one().set("thruDate", ec.user.nowTimestamp).update())
+        const all = Array.from(page(statusFlowId).fieldRuleList).map(({ text, note }) => [text, note])
+        const [listed, [inProgress, points]] = [false, true].map((isPoints) => all.filter(([text]) => text.includes("Points") === isPoints))
+        const refused = { custom, resolution: add("resolution", "WfrRequired", { statusId: "WeInProgress" }), again: add("estimate", "WfrReadOnly"), field: add("title", "WfrRequired"), status: add("due", "WfrRequired", { statusId: "OrderOpen" }), kind: add("due", "WfrOther"),
+            type: add("due", "WfrRequired", { purposeEnumId: "WepProductionRun" }), role: add("due", "WfrRequired", { roles: ["WrrProject|Customer"] }), always: add("priority", "WfrRequired"),
+            onDefault: go("createFieldRule", { statusFlowId: "Default", fieldName: "due", ruleEnumId: "WfrRequired" }).errors }
+        const ruleId = page(statusFlowId).fieldRuleList[0].workFieldRuleId
+        sys(() => call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD", fromDate: 0 }))
+        let joe
+        try {
+            joe = as("joe.developer", () => [add("due", "WfrRequired"), go("deleteFieldRule", { workFieldRuleId: ruleId }).errors])
+        } finally {
+            sys(() => ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD" }).deleteAll())
+        }
+        go("createFlow", { description: "BOSS_TEST Ruled too", fromFlowId: statusFlowId })
+        const copy = flowOf("BOSS_TEST Ruled too")
+        const copied = Array.from(page(copy).fieldRuleList).map(({ text }) => text)
+        const deleted = go("deleteFieldRule", { workFieldRuleId: ruleId }).errors
+        const left = page(statusFlowId).fieldRuleList.length
+        sys(() => {
+            const ids = Array.from(ec.entity.find("mantle.work.effort.WorkFieldRule").condition("statusFlowId", "in", [statusFlowId, copy]).list()).map((row) => row.workFieldRuleId)
+            ec.entity.find("mantle.work.effort.WorkFieldRuleRole").condition("workFieldRuleId", "in", ids).deleteAll()
+            for (const entity of ["mantle.work.effort.WorkFieldRule", "mantle.work.effort.WorkFlow", "moqui.basic.StatusFlowTransition", "moqui.basic.StatusFlowItem", "moqui.basic.StatusFlow"])
+                ec.entity.find(entity).condition("statusFlowId", "in", [statusFlowId, copy]).deleteAll()
+            ec.entity.find("moqui.entity.CustomField").condition("customFieldId", "BOSS_TEST_CF").deleteAll()
+        })
+        return { errors, form, listed, inProgress, points, refused, joe, copied, deleted, left }
+    },
+    then({ errors, form, listed, inProgress, points, refused, joe, copied, deleted, left }) {
+        errors == ["", "", "", "", ""]
+        !form.broken && form.output.includes("Hours budget") && form.output.includes("Severity") && form.output.includes("Owner of the item")
+        listed == [["In every status, Estimate is read only", null], ["In Review (Bug Fix), Estimate is required, but not for Owner of the item", "Another rule has this field read only: where both hold, it is read only and not required"],
+            ["In Review, Severity is read only", "The field has ended, so this rule does nothing"]]
+        [inProgress, points] == [["In Progress, Points is read only", null],
+            ["In Review, Points is required", "The field is read only in In Progress: an item that comes from there without it is given it in the move alone"]]
+        refused.custom.includes("Severity is on no form of a work item")
+        refused.again.includes("There is such a rule")
+        refused.field.includes("not a field that a rule is made for")
+        refused.status.includes("is not a status of the flow")
+        refused.kind.includes("required or read only")
+        refused.type.includes("not a type of work item")
+        refused.role.includes("not a role that a rule leaves out")
+        refused.resolution.includes("has no resolution")
+        refused.always.includes("Priority always has a value")
+        refused.onDefault.includes("no rules of fields")
+        joe.every((error) => error.includes("All organizations share"))
+        copied.length == 5
+        [deleted, left] == ["", 4]
+    },
+})
+
 feature("statuses, flows and shared labels are changed by who is limited to no organization; the Default flow by an administrator, another app's flow in Tools", {
     when() {
         const move = (statusFlowId, more) => Object.assign({ statusFlowId, statusId: "WeInTesting", toStatusId: "WeOnHold", transitionName: "Park" }, more)

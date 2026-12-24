@@ -75,7 +75,11 @@ along with this software (see the LICENSE.md file). If not, see
             const types = making.options(projectId, 'type')
             const values = {priority: '5', release, milestone, sprint, parent, ...(draft.values || {})}
             if (!types.some((type) => type.value === values.type)) values.type = types.some((type) => type.value === 'WepTask') ? 'WepTask' : types[0]?.value
-            shown = Object.fromEntries(Object.entries(edit.fieldRules({}, values.type, 'projects')).map(([field, rule]) => [field, rule.shown]))
+            // the marks are for the project and type that the form opens with: for another chosen here the save says what is missing
+            const flow = {rootWorkEffortId: projectId, purposeEnumId: values.type, ownerPartyId: ec.user.userAccount?.partyId}
+            flow.statusId = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRules.js').firstStatus(flow)
+            titles = edit.titlesOf(flow, {assignees: 'Assignee', visibility: "Visibility (empty: the project's)"})
+            shown = Object.fromEntries(Object.entries(edit.fieldRules(flow, 'projects')).map(([field, rule]) => [field, rule.shown]))
             // the options of a list come as it is opened; until then it has those chosen
             chosen = {type: types}
             chosen.labels = values.labels ? making.options(projectId, 'labels').filter(({value}) => edit.listOf(values.labels).includes(value)) : []
@@ -102,32 +106,32 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="operationKey"><default-field><hidden/></default-field></field>
             <field name="rootWorkEffortId"><default-field title="Project"><drop-down><list-options list="projectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
             <field name="title"><conditional-field condition="shown.title" title="Title"><text-line size="80"/></conditional-field><default-field><ignored/></default-field></field>
-            <field name="type"><conditional-field condition="shown.type" title="Type"><drop-down><list-options list="chosen.type" key="${value}" text="${label}"/>
+            <field name="type"><conditional-field condition="shown.type" title="${titles.type}"><drop-down><list-options list="chosen.type" key="${value}" text="${label}"/>
                     <dynamic-options transition="options" server-search="false" parameter-map="{field:'type'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
-            <field name="priority"><conditional-field condition="shown.priority" title="Priority"><drop-down><list-options list="priorityOptions" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
-            <field name="assignees"><conditional-field condition="shown.assignees" title="Assignee"><drop-down allow-empty="true" allow-multiple="true"><list-options list="chosen.assignees" key="${value}" text="${label}"/>
+            <field name="priority"><conditional-field condition="shown.priority" title="${titles.priority}"><drop-down><list-options list="priorityOptions" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="assignees"><conditional-field condition="shown.assignees" title="${titles.assignees}"><drop-down allow-empty="true" allow-multiple="true"><list-options list="chosen.assignees" key="${value}" text="${label}"/>
                     <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'assignees'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
-            <field name="milestone"><conditional-field condition="shown.milestone" title="Milestone"><drop-down allow-empty="true"><list-options list="chosen.milestone" key="${value}" text="${label}"/>
+            <field name="milestone"><conditional-field condition="shown.milestone" title="${titles.milestone}"><drop-down allow-empty="true"><list-options list="chosen.milestone" key="${value}" text="${label}"/>
                     <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'milestone'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
-            <field name="release"><conditional-field condition="shown.release" title="Release"><drop-down allow-empty="true"><list-options list="chosen.release" key="${value}" text="${label}"/>
+            <field name="release"><conditional-field condition="shown.release" title="${titles.release}"><drop-down allow-empty="true"><list-options list="chosen.release" key="${value}" text="${label}"/>
                     <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'release'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
-            <field name="sprint"><conditional-field condition="shown.sprint" title="Sprint"><drop-down allow-empty="true"><list-options list="chosen.sprint" key="${value}" text="${label}"/>
+            <field name="sprint"><conditional-field condition="shown.sprint" title="${titles.sprint}"><drop-down allow-empty="true"><list-options list="chosen.sprint" key="${value}" text="${label}"/>
                     <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'sprint'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
-            <field name="component"><conditional-field condition="shown.component" title="Component"><drop-down allow-empty="true"><list-options list="chosen.component" key="${value}" text="${label}"/>
+            <field name="component"><conditional-field condition="shown.component" title="${titles.component}"><drop-down allow-empty="true"><list-options list="chosen.component" key="${value}" text="${label}"/>
                     <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'component'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
-            <field name="parent"><conditional-field condition="shown.parent" title="Under"><drop-down allow-empty="true"><list-options list="chosen.parent" key="${value}" text="${label}"/>
+            <field name="parent"><conditional-field condition="shown.parent" title="${titles.parent}"><drop-down allow-empty="true"><list-options list="chosen.parent" key="${value}" text="${label}"/>
                     <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'parent'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
-            <field name="labels"><conditional-field condition="shown.labels" title="Labels"><drop-down allow-empty="true" allow-multiple="true"><list-options list="chosen.labels" key="${value}" text="${label}"/>
+            <field name="labels"><conditional-field condition="shown.labels" title="${titles.labels}"><drop-down allow-empty="true" allow-multiple="true"><list-options list="chosen.labels" key="${value}" text="${label}"/>
                     <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'labels'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></conditional-field><default-field><ignored/></default-field></field>
-            <field name="start"><conditional-field condition="shown.start" title="Start"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field><ignored/></default-field></field>
-            <field name="due"><conditional-field condition="shown.due" title="Due"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field><ignored/></default-field></field>
-            <field name="points"><conditional-field condition="shown.points" title="Points"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
-            <field name="estimate"><conditional-field condition="shown.estimate" title="Estimate (h)"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
-            <field name="budget"><conditional-field condition="shown.budget" title="Budget (h)"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
-            <field name="visibility"><conditional-field condition="shown.visibility" title="Visibility (empty: the project's)"><drop-down allow-empty="true"><list-options list="visibilityOptions" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="start"><conditional-field condition="shown.start" title="${titles.start}"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="due"><conditional-field condition="shown.due" title="${titles.due}"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="points"><conditional-field condition="shown.points" title="${titles.points}"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="estimate"><conditional-field condition="shown.estimate" title="${titles.estimate}"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="budget"><conditional-field condition="shown.budget" title="${titles.budget}"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="visibility"><conditional-field condition="shown.visibility" title="${titles.visibility}"><drop-down allow-empty="true"><list-options list="visibilityOptions" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
             <field name="followers"><default-field title="Followers"><drop-down allow-empty="true" allow-multiple="true"><list-options list="chosen.followers" key="${value}" text="${label}"/>
                     <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'followers'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></default-field></field>
-            <field name="description"><conditional-field condition="shown.description" title="Description"><text-area rows="6" cols="80" editor-type="md" default-transition="template"><depends-on field="type"/></text-area></conditional-field><default-field><ignored/></default-field></field>
+            <field name="description"><conditional-field condition="shown.description" title="${titles.description}"><text-area rows="6" cols="80" editor-type="md" default-transition="template"><depends-on field="type"/></text-area></conditional-field><default-field><ignored/></default-field></field>
             <field name="files"><default-field title="Files"><file multiple="true"/></default-field></field>
             <field name="createItem"><default-field title="Create"><submit/></default-field></field>
             <field name="addAnother"><default-field title="Create and add another"><submit type="default"/></default-field></field>

@@ -14,37 +14,17 @@ const HIDDEN = "hidden"
 // the statuses of one who is on a work item in name only
 const AWAY = ["WeptDeclined", "WeptUnassigned"]
 const L = text => ec.l10n.localize(text)
-// each field: its label, its kind, the entity field when it is one, and its name in the history (WorkHistory.js)
-const FIELDS = {
-    title: ["Title", "text", "workEffortName"],
-    type: ["Type", "enum", "purposeEnumId"],
-    description: ["Description", "text", "description"],
-    priority: ["Priority", "number", "priority"],
-    start: ["Starts", "day", "estimatedStartDate"],
-    due: ["Due", "day", "estimatedCompletionDate"],
-    estimate: ["Estimate", "number", "estimatedWorkTime"],
-    remaining: ["Remaining", "number", "remainingWorkTime"],
-    points: ["Points", "number", "estimatedPoints"],
-    budget: ["Hours budget", "number", "totalTimeAllowed"],
-    parent: ["Under", "work", "parentWorkEffortId"],
-    milestone: ["Milestone", "plan", "WeatMilestone"],
-    release: ["Release", "plan", "WeatRelease"],
-    component: ["Component", "plan", "WeatComponent"],
-    sprint: ["Sprint", "plan", "WeatSprint"],
-    labels: ["Label", "labels", "label"],
-    status: ["Status", "status", "statusId"],
-    resolution: ["Resolution", "enum", "resolutionEnumId"],
-    visibility: ["Visibility", "enum", "visibilityEnumId"],
-    assignees: ["Assignee", "parties", "party:Assignee"]
-}
+// The fields by name: [label, kind, the entity field or what its name in the history is (WorkHistory.js)]; and what the item's status
+// flow makes of them for the user.
+const itemRules = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
+const {FIELDS} = itemRules
 const isField = name => Object.hasOwn(FIELDS, name)
 // Commons offers these fields of a work item, Projects all of them.
 const COMMONS = ["title", "type", "description", "priority", "due", "status", "resolution", "assignees"]
 const REQUIRED = ["title", "type", "priority", "status", "visibility"]
-// What a user who may change a work item may do with each of its fields in an app (commons or projects), once the item is of the
-// type: {shown, required, readOnly (why it is only read, or null)}. The page, the Edit form and every save ask it here. issue is
-// Mantle's get#TaskIssue of the item, from a caller that has it.
-function fieldRules(item, type, app, issue = null) {
+// What an app (commons or projects) lets a user who may change a work item do with each of its fields: {shown, required, readOnly (why
+// it is only read, or null)}. issue is Mantle's get#TaskIssue of the item, from a caller that has it.
+function appRules(item, issue, app) {
     // an item that is not made yet is no issue
     const {issueNumber} =
         issue ||
@@ -70,9 +50,31 @@ function fieldRules(item, type, app, issue = null) {
         ])
     )
 }
-// Whether the rules let the changes {field: value} of the item be saved in the app; an error for each that they do not.
-function allowed(item, changes, app) {
-    const rules = fieldRules(item, changes.type ?? item.purposeEnumId, app)
+// The same for the page and the forms, with the rules of the item's flow (Mantle's WorkFieldRules.js) for its status and type: of a new
+// item the ones it is made with.
+function fieldRules(item, app, issue = null) {
+    const {READ_ONLY, REQUIRED, readOnlyText, rulesAt} = itemRules
+    const rules = appRules(item, issue, app)
+    for (const [field, rule] of Object.entries(rulesAt(item))) {
+        if (!rules[field]) continue
+        if (rule === REQUIRED) rules[field].required = true
+        if (rule === READ_ONLY && item.workEffortId) rules[field].readOnly ??= readOnlyText(field, item.statusId)
+    }
+    return rules
+}
+const TITLES = {start: "Start", assignees: "Assignees", labels: "Labels", estimate: "Estimate (h)", remaining: "Remaining (h)", budget: "Budget (h)"}
+// The title of each field in a form of the item (a row, or what a new one has, with the status and type the form opens at), those that its
+// flow requires there with a mark; names has those that the form words otherwise.
+function titlesOf(item, names = {}) {
+    const rules = itemRules.rulesAt(item)
+    const words = {...TITLES, ...names}
+    const titleOf = field => L(words[field] || FIELDS[field][0]) + (rules[field] === itemRules.REQUIRED ? " *" : "")
+    return Object.fromEntries(Object.keys(FIELDS).map(field => [field, titleOf(field)]))
+}
+// Whether the app and the rules of the item's flow let the changes {field: value} of the item be saved; an error for each that they do
+// not. now has the values as they are, and saved the names of all that a form gives back.
+function allowed(item, changes, app, {now = {}, saved = []} = {}) {
+    const rules = appRules(item, null, app)
     for (const [field, value] of Object.entries(changes)) {
         const {shown, required, readOnly} = rules[field]
         const label = L(FIELDS[field][0])
@@ -80,7 +82,19 @@ function allowed(item, changes, app) {
         else if (readOnly) ec.message.addError(readOnly)
         else if (required && blank(value)) ec.message.addError(ec.resource.expand("${label} is required", "", {label}))
     }
+    if (!ec.message.hasError()) for (const {text} of itemRules.problems(item, changes, {now, saved})) ec.message.addError(text)
     return !ec.message.hasError()
+}
+// The fields that the item lacks for a status it may go to, {field, label}, when they are all that keep it and the Edit form of the app has
+// them; else none.
+function neededFor(item, statusId, app, resolution) {
+    const {workEffortId} = item
+    const [flows, closing] = ["WorkRules.js", "WorkClosing.js"].map(file => ec.resource.script("component://mr-mantle/service/mantle/work/" + file))
+    const found = itemRules.problems(item, {status: statusId, ...(resolution ? {resolution} : {})})
+    if (!found.length || flows.refusalOf(workEffortId, {statusId}) || closing.refusal(workEffortId, statusId)) return []
+    const rules = appRules(item, null, app)
+    const has = ({field, ruleEnumId}) => ruleEnumId === itemRules.REQUIRED && rules[field]?.shown && !rules[field].readOnly
+    return found.every(has) ? found.map(({field}) => ({field, label: L(FIELDS[field][0])})) : []
 }
 // Whether the user may open a work effort, so may be told of it.
 const mayName = workEffortId => openable([workEffortId]).size > 0
@@ -314,7 +328,7 @@ function optionsOf(field, item, app, value) {
 }
 // The options of each field of the Edit form that has a list, with each of the several values that one may have.
 function formOptions(item, app, now) {
-    const rules = fieldRules(item, item.purposeEnumId, app)
+    const rules = appRules(item, null, app)
     const lists = Object.keys(FIELDS).filter(
         field => rules[field].shown && ["enum", "status", "plan", "labels", "parties"].includes(FIELDS[field][1])
     )
@@ -489,6 +503,8 @@ function complete(workEffortId, changes, now, {hours, timeWorkTypeEnumId, timeCo
     DONE,
     fieldRules,
     allowed,
+    neededFor,
+    titlesOf,
     mayName,
     listOf,
     mapOf,
