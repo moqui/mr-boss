@@ -276,10 +276,16 @@ feature("the Activity tab has what moved in the project by day, filtered by kind
         const until = of({ until: day }).entryList[0]
         const kinds = (found) => Array.from(new Set(found.entryList.map((entry) => entry.kind)))
         const joe = as("joe.developer", () => [render("apps/Projects/Projects/ProjectDetail/Activity", { workEffortId: "HIRE", lastStandalone: "true" }, "html").output])
-        return { tab, all, whole, pageCount: pages.length, day, until: ec.l10n.format(new Date(until.date), "yyyy-MM-dd"), oneKind: kinds(of({ projectId: "ACME", kinds: "comment,nothing" })), twoKinds: of({ kinds: ["comment", "time"] }).find.kinds, joe,
+        // what an entry is on opens where its reader may go: a component's page is the Settings, which only managers have
+        const plans = sys(() => ["Milestone", "Component", "Sprint", "Release"].map((kind) => call("mantle.work.ProjectServices.create#" + kind, { rootWorkEffortId: "IRON", workEffortName: "BOSS_TEST moved " + kind,
+            ...(kind === "Sprint" ? { estimatedStartDate: "2027-05-03 00:00:00", estimatedCompletionDate: "2027-05-14 00:00:00" } : {}) }).workEffortId))
+        const links = () => plans.map((id) => (of({ kinds: "change", pageSize: 40 }).entryList.find((entry) => entry.workEffortId === id) || {}).itemUrl).map((url) => url && url.replace(/^.*\//, "").replace(/=.*/, ""))
+        const [managerLinks, memberLinks] = [links(), as("joe.developer", links)]
+        plans.forEach((workEffortId) => sys(() => call("update#mantle.work.effort.WorkEffort", { workEffortId, statusId: "WeCancelled" })))
+        return { managerLinks, memberLinks, tab, all, whole, pageCount: pages.length, day, until: ec.l10n.format(new Date(until.date), "yyyy-MM-dd"), oneKind: kinds(of({ projectId: "ACME", kinds: "comment,nothing" })), twoKinds: of({ kinds: ["comment", "time"] }).find.kinds, joe,
             byJoe: Array.from(new Set(of({ partyId: "ORG_ZIZI_JD" }).entryList.map((entry) => entry.authorName))), box: sys(() => latest("IRON", 10)).length }
     },
-    then({ tab, all, whole, pageCount, day, until, oneKind, twoKinds, byJoe, box, joe }) {
+    then({ managerLinks, memberLinks, tab, all, whole, pageCount, day, until, oneKind, twoKinds, byJoe, box, joe }) {
         [tab.status, tab.errors, tab.broken] == [200, "", false]
         ["ActivityFilter", "ActivityList"].filter((name) => !tab.output.includes(name)) == []
         pageCount > 1
@@ -289,6 +295,8 @@ feature("the Activity tab has what moved in the project by day, filtered by kind
         byJoe == ["Joe Developer"]
         box == 10
         joe[0].includes("ActivityList") == false
+        managerLinks == ["MilestoneDetail?workEffortId", "Settings?workEffortId", "SprintDetail?workEffortId", "ReleaseDetail?workEffortId"]
+        memberLinks == ["MilestoneDetail?workEffortId", "", "SprintDetail?workEffortId", "ReleaseDetail?workEffortId"]
         twoKinds == "comment,time"
     },
 })

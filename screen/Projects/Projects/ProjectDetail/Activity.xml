@@ -50,9 +50,9 @@ along with this software (see the LICENSE.md file). If not, see
                     <label text="${dayText}" type="h6" condition="dayText"/>
                     <render-mode><text type="qvt"><![CDATA[<div class="row no-wrap items-start"><q-icon name="${icon}" size="xs" class="q-mr-sm q-mt-xs m-muted"></q-icon><div>]]></text><text type="tui" template="false">[]</text></render-mode>
                     <section name="EntryItem" condition="itemUrl"><widgets>
-                        <link url="${itemUrl}" url-type="plain" text="${workEffortId} ${workEffortName}" link-type="anchor" style="q-mr-xs"/>
+                        <link url="${itemUrl}" url-type="plain" text="${itemText}" link-type="anchor" style="q-mr-xs"/>
                     </widgets><fail-widgets>
-                        <label text="Project" type="span" style="m-muted q-mr-xs"/>
+                        <label text="${itemText || 'Project'}" type="span" style="m-muted q-mr-xs"/>
                     </fail-widgets></section>
                     <label text="${title}" type="span"/>
                     <label text="${text}" type="div" style="text-caption m-muted" condition="text"/>

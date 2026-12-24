@@ -225,8 +225,10 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="title"><default-field>
                                     <render-mode><text type="qvt"><![CDATA[<div class="row no-wrap items-start"><q-icon name="${icon}" size="xs" class="q-mr-sm q-mt-xs m-muted"></q-icon><div>]]></text><text type="tui" template="false">[]</text></render-mode>
                                     <section name="ActivityItemLink" condition="itemUrl"><widgets>
-                                        <link url="${itemUrl}" url-type="plain" text="${workEffortId}" link-type="anchor" style="text-mono q-mr-xs"/>
-                                    </widgets></section>
+                                        <link url="${itemUrl}" url-type="plain" text="${itemKey}" link-type="anchor" style="text-mono q-mr-xs"/>
+                                    </widgets><fail-widgets>
+                                        <label text="${itemKey}" type="span" style="text-mono m-muted q-mr-xs" condition="itemKey"/>
+                                    </fail-widgets></section>
                                     <label text="${title}" type="span"/>
                                     <label text="${text}" type="div" style="text-caption m-muted ellipsis" condition="text"/>
                                     <label text="${[authorName, whenText].filter((part) => part).join(' · ')}" type="div" style="text-caption m-muted"/>

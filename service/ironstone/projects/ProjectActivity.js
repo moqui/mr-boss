@@ -11,23 +11,49 @@ const KINDS = {
     commit: ["Commits", "sym_o_commit"],
     time: ["Time", "sym_o_schedule"]
 }
+// where a work effort of a type has a page, which whoever sees the project may open; a component is on the project's Settings,
+// which its managers have
+const PAGES = {
+    WetTask: "/qapps/Projects/WorkItems/WorkItemDetail",
+    WetSprint: "/qapps/Projects/WorkItems/SprintDetail",
+    WetMilestone: "/qapps/Projects/Projects/MilestoneDetail",
+    WetRelease: "/qapps/Projects/Projects/ReleaseDetail"
+}
+const SETTINGS = "/qapps/Projects/Projects/ProjectDetail/Settings"
+const urlOf = (page, workEffortId) => page + "?workEffortId=" + encodeURIComponent(workEffortId)
 const read = parameters =>
     ec.service.sync().name("mantle.work.ProjectServices.get#ProjectActivity").parameters(parameters).call() || {}
-/* An entry with its icon, when it was, and the link to its item; the project itself has none. */
-const shown = (entry, projectId, timeFormat) => ({
-    ...entry,
-    whenText: ec.l10n.format(new Date(entry.date), timeFormat),
-    itemUrl:
-        !entry.workEffortId || entry.workEffortId === projectId
-            ? ""
-            : "/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=" + encodeURIComponent(entry.workEffortId),
-    icon: KINDS[entry.kind]?.[1] || "sym_o_history"
-})
+const manages = projectId =>
+    ec.user.hasPermission("PROJECT_MANAGE") &&
+    !!ec.service
+        .sync()
+        .name("mantle.work.ProjectServices.get#ProjectAccess")
+        .parameters({workEffortId: projectId, need: "none"})
+        .call()?.canManage
+/* The function that gives an entry of a project its icon, when it was, and what it is on: itemKey (a work item's id, a plan item's
+ * name), itemText (with the name) and itemUrl, where the user may open it; the project itself has none of these. */
+function shownOf(projectId, timeFormat) {
+    const settingsUrl = manages(projectId) ? urlOf(SETTINGS, projectId) : ""
+    return entry => {
+        const {workEffortId, workEffortName, workEffortTypeEnumId} = entry
+        const isItem = !!workEffortId && workEffortId !== projectId
+        const isTask = workEffortTypeEnumId === "WetTask"
+        const page = isItem ? PAGES[workEffortTypeEnumId] : null
+        return {
+            ...entry,
+            whenText: ec.l10n.format(new Date(entry.date), timeFormat),
+            itemKey: !isItem ? "" : isTask ? workEffortId : workEffortName,
+            itemText: !isItem ? "" : isTask ? workEffortId + " " + workEffortName : workEffortName,
+            itemUrl: page ? urlOf(page, workEffortId) : isItem && workEffortTypeEnumId === "WetComponent" ? settingsUrl : "",
+            icon: KINDS[entry.kind]?.[1] || "sym_o_history"
+        }
+    }
+}
 /* The last entries of a project, for a box. */
 const latest = (projectId, count) =>
     Array.from(read({workEffortId: projectId, pageSize: count}).activityList || [])
         .slice(0, count)
-        .map(entry => shown(entry, projectId, "MMM d, h:mm a"))
+        .map(shownOf(projectId, "MMM d, h:mm a"))
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 /* The end of a day of the user's, yyyy-MM-dd: the start of the next. */
@@ -68,11 +94,12 @@ function page({projectId, kinds, partyId, until, before, pageSize = 50}) {
         pageSize
     })
     let day = null
+    const shown = shownOf(projectId, "h:mm a")
     const entryList = Array.from(out.activityList || [], entry => {
         const dayText = ec.l10n.format(new Date(entry.date), "EEEE, MMMM d, yyyy")
         const first = dayText !== day
         day = dayText
-        return {...shown(entry, projectId, "h:mm a"), dayText: first ? dayText : ""}
+        return {...shown(entry), dayText: first ? dayText : ""}
     })
     return {
         entryList,
