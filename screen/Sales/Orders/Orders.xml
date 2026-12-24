@@ -97,7 +97,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <form-list name="OrderList" list="orderList" skip-form="true" paginate="true" header-dialog="true" saved-finds="true" select-columns="true"
                         peek-url="${detailPath}">
                     <!-- OrderBatch (design §6): each order on its own; one refused (changed, not yours, on hold) is named -->
-                    <row-selection id-field="orderId" parameter="selectedKeys" list-mode="true" condition="approver || can.orderEdit">
+                    <row-selection id-field="orderId" parameter="selectedKeys" list-mode="true" condition="approver || can.orderEdit || canHold || canRelease">
                         <action>
                             <!-- hemp: mr-boss:outline/SalesOrders#e1za6 -->
                             <form-single name="OrderBatchApprove" transition="applyOrderBatch">
@@ -112,7 +112,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 </field>
                             </form-single>
                         </action>
-                        <action><dialog button-text="Hold" button-icon="sym_o_pause_circle" title="Hold the selected orders"/>
+                        <action condition="canHold"><dialog button-text="Hold" button-icon="sym_o_pause_circle" title="Hold the selected orders"/>
                             <!-- hemp: mr-boss:outline/SalesOrders#e1za6 -->
                             <form-single name="OrderBatchHold" transition="applyOrderBatch">
                                 <field name="batch" from="'hold'"><default-field><hidden/></default-field></field>
@@ -122,7 +122,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="submitButton"><default-field title="Hold"><submit/></default-field></field>
                             </form-single>
                         </action>
-                        <action><dialog button-text="Release" button-icon="sym_o_play_circle" title="Release the selected orders from the holds people placed"/>
+                        <action condition="canRelease"><dialog button-text="Release" button-icon="sym_o_play_circle" title="Release the selected orders from the holds people placed"/>
                             <!-- hemp: mr-boss:outline/SalesOrders#e1za6 -->
                             <form-single name="OrderBatchRelease" transition="applyOrderBatch">
                                 <field name="batch" from="'release'"><default-field><hidden/></default-field></field>

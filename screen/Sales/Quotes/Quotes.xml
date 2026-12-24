@@ -56,7 +56,8 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="savedLists" from="[{label: 'Open', state: 'open', validity: '', issue: ''}, {label: 'Draft', state: 'draft', validity: '', issue: ''},
                 {label: 'Proposed', state: 'proposed', validity: '', issue: ''}, {label: 'To send', state: 'proposed', validity: '', issue: 'unsent'},
                 {label: 'Expiring', state: 'open', validity: 'expiring', issue: ''},
-                {label: 'Expired', state: 'open', validity: 'expired', issue: ''}, {label: 'Declined or withdrawn', state: 'cancelled', validity: '', issue: ''}]"/>
+                {label: 'Expired', state: 'open', validity: 'expired', issue: ''}, {label: 'Declined or withdrawn', state: 'cancelled', validity: '', issue: ''}]
+                    .map(saved =&gt; Object.assign(saved, {label: ec.l10n.localize(saved.label)}))"/>
     </actions>
     <widgets>
         <label text="You do not read quotes in Sales." type="p" style="m-muted" condition="!can.anyRead"/>

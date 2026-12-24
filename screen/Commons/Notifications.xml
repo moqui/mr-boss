@@ -80,9 +80,10 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
     <transition name="approveSelected" method="post">
         <service-call name="ironstone.commons.CommonsServices.approve#Notifications" in-map="{notificationMessageId:notificationMessageId}" out-map="approveOut"/>
-        <actions><message type="success">${approveOut.approvedCount} approved</message></actions>
+        <actions><if condition="approveOut?.approvedCount"><message type="success">${approveOut.approvedCount} approved</message></if></actions>
         <default-response url="."/>
     </transition>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
     <!-- hemp: mr-boss:outline/NotificationCenter#efvv0 -->
     <transition name="refuse" method="post">
         <service-call name="org.moqui.ui.NotificationServices.refuse#NotificationMessage" in-map="{notificationMessageId:notificationMessageId, reason:reason}"/>
@@ -155,6 +156,10 @@ along with this software (see the LICENSE.md file). If not, see
 
     <widgets>
         <context selection-form="NotificationList"/>
+        <!-- a terminal's form for an approval that asks for a recent sign-in: there while one waits -->
+        <section name="ConfirmApprovals" condition="approvalList.some((row) =&gt; row.approveRecentAuth)"><widgets>
+            <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
+        </widgets></section>
 
         <!-- title row: the inbox shown, Mark all read and the settings -->
         <container style="row items-center q-mb-sm">
@@ -242,10 +247,11 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="ApprovalsSection" condition="!isUpdates"><widgets>
                     <container-box type="info"><box-header title="${topicFilter ? 'Approve here' : 'Approvals waiting'}"/><box-body-nopad>
                         <!-- hemp: mr-boss:outline/NotificationCenter#emkq9 -->
-                        <form-list name="ApprovalList" list="approvalList" transition="approveSelected" multi="true" skip-header="false" paginate="false"
+                        <form-list name="ApprovalList" recent-auth="${approvalList.some((row) =&gt; row.approveRecentAuth)}" list="approvalList" transition="approveSelected" multi="true" skip-header="false" paginate="false"
                                 row-open-field="titleText">
                             <row-selection id-field="notificationMessageId" list-mode="true">
-                                <action><!-- hemp: mr-boss:outline/NotificationCenter#emkq9 --><form-single name="ApproveSelectedForm" transition="approveSelected">
+                                <action><!-- hemp: mr-boss:outline/NotificationCenter#emkq9 --><form-single name="ApproveSelectedForm" transition="approveSelected"
+                                        recent-auth="${approvalList.some((row) =&gt; row.approveRecentAuth)}">
                                     <field name="approveButton"><default-field title="Approve selected"><submit/></default-field></field>
                                     <field-layout><field-row-big><field-ref name="approveButton"/></field-row-big></field-layout>
                                 </form-single></action>
@@ -267,7 +273,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="decide" align="right" priority="1"><default-field title="">
                                 <container style="row no-wrap justify-end items-center q-gutter-xs">
                                     <link url="approve" link-type="hidden-form-link" btn-type="success" icon="sym_o_check" text="Approve"
-                                            parameter-map="{notificationMessageId:notificationMessageId}"/>
+                                            parameter-map="{notificationMessageId:notificationMessageId}" recent-auth="${approveRecentAuth}"/>
                                     <section name="RefuseReason" condition="refuseReasonRequired"><widgets>
                                         <container-dialog id="RefuseDialog" button-text="Refuse" icon="sym_o_block" type="danger" width="440" title="Refuse">
                                             <label type="p" text="${titleText}" style="text-body2"/>

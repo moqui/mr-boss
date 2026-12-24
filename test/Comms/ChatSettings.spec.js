@@ -138,7 +138,24 @@ feature("the do not disturb hours: both or neither, not the same time; the job p
         setPref(DND_USER, "CHAT_DND_TO", utc(now + 3 * 3600000))
         const outside = sys(() => call("org.moqui.comms.ChatScreenServices.apply#DndHours", {}))
         const after = one("moqui.security.UserStatus", { userId: DND_USER })
-        return { same, saved, kept, page, cleared, clearedPrefs, inside, during, auto, again, outside, after }
+        // a time zone this server does not know, stored past the rule that refuses it: the hours hold in the server's
+        const setZone = (timeZone) => sys(() => {
+            const wasOff = ec.artifactExecution.disableEntityEca()
+            const account = ec.entity.find("moqui.security.UserAccount").condition("userId", DND_USER).one()
+            account.set("timeZone", timeZone)
+            account.update()
+            if (!wasOff) ec.artifactExecution.enableEntityEca()
+        })
+        setZone("Nowhere/Land")
+        setPref(DND_USER, "CHAT_DND_FROM", "00:00")
+        setPref(DND_USER, "CHAT_DND_TO", "23:59")
+        sys(() => call("org.moqui.comms.ChatScreenServices.apply#DndHours", {}))
+        const unknownZone = one("moqui.security.UserStatus", { userId: DND_USER })
+        setZone("UTC")
+        setPref(DND_USER, "CHAT_DND_FROM", utc(now + 2 * 3600000))
+        setPref(DND_USER, "CHAT_DND_TO", utc(now + 3 * 3600000))
+        sys(() => call("org.moqui.comms.ChatScreenServices.apply#DndHours", {}))
+        return { same, saved, kept, page, cleared, clearedPrefs, inside, during, auto, again, outside, after, unknownZone }
     },
     allowMessageErrors: true,
     then(v) {
@@ -155,6 +172,7 @@ feature("the do not disturb hours: both or neither, not the same time; the job p
         v.again.dndCount == 0
         v.outside.backCount >= 1
         v.after.statusEnumId == "UpsOnline"
+        v.unknownZone.statusEnumId == "UpsDnd"
     },
 })
 

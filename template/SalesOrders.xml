@@ -65,10 +65,19 @@ along with this software (see the LICENSE.md file). If not, see
                 orderKeys = (Array.isArray(selectedKeys) ? selectedKeys : String(selectedKeys || '').split(',').filter(Boolean))
                         .map(key => revisions[key] ? key + '@' + revisions[key] : key)
             ]]></script>
-            <service-call name="mantle.order.SalesOrderServices.apply#SalesOrderBatch" out-map="batchOut"
-                    in-map="{operation:batch, orderKeys:orderKeys, reason:(reason || null), operationKey:('batch-' + ec.user.randomString(24))}"/>
             <script><![CDATA[
-                if (!ec.message.hasError()) {
+                let batchOut = null
+                let refusal = null
+                try {
+                    batchOut = ec.service.sync().name('mantle.order.SalesOrderServices.apply#SalesOrderBatch').parameters({operation: batch, orderKeys,
+                            reason: reason || null, operationKey: 'batch-' + ec.user.randomString(24)}).requireNewTransaction(true).call()
+                    if (ec.message.hasError()) refusal = ec.message.getErrorsString()
+                } catch (error) { refusal = String(error.message || error) }
+                if (refusal || !batchOut?.results) {
+                    // of the whole batch, once and in its words alone
+                    ec.message.clearErrors()
+                    ec.message.addError(String(refusal || ec.l10n.localize('Nothing was changed')).split('\n')[0].replace(/^(Error: )*([A-Z][A-Z_]+: )?/, ''))
+                } else {
                     const verb = {approve: 'Approved', close: 'Closed', hold: 'Held', release: 'Released'}[batch] || 'Done'
                     // an order that did not end as the operation leaves it, such as one held by its credit check, or by another hold still
                     const usual = {approve: 'approved', hold: 'held', release: null}[batch]

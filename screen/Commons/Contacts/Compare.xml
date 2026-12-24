@@ -46,6 +46,7 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="../List"><parameter name="partyId" from="mergedPartyId"/></default-response>
         <error-response url="."/>
     </transition>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
     <!-- hemp: mr-boss:outline/ContactDuplicates#e6q8i -->
     <transition name="notDuplicate" method="post">
         <actions>
@@ -89,6 +90,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script>
     </actions>
     <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
         <section name="CompareMissing" condition="!pairFound"><widgets>
             <container-box type="warning"><box-header title="Not available"/><box-body>
                 <label type="p" text="${compareError}"/>
@@ -126,7 +128,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <container-box><box-header title="Merge"/><box-body>
                     <label type="p" text="The contact kept gets the other one's email addresses, phone numbers, addresses, books, groups, relationships, tasks, requests and messages; the other one is disabled. For the fields both have, choose the value to keep." style="m-muted"/>
                     <!-- hemp: mr-boss:outline/ContactDuplicates#e1p5c -->
-                    <form-single name="MergeForm" transition="mergeContacts">
+                    <form-single name="MergeForm" transition="mergeContacts" recent-auth="${pair.recentAuth}">
                         <field name="partyId"><default-field><hidden/></default-field></field>
                         <field name="otherPartyId"><default-field><hidden/></default-field></field>
                         <field name="returnTo"><default-field><hidden/></default-field></field>

@@ -114,7 +114,7 @@ const ids = {
         "Reports",
         "Settings"
     ],
-    settingsMenu: ["SettingsHome", "WorkPolicy", "Teams", "Lookups", "Readiness"],
+    settingsMenu: ["SettingsHome", "WorkPolicy", "Teams", "Lookups", "Readiness", "CustomFields"],
     keys: ["g m", "g w", "g r", "g p", "g l", "g e", "g f"]
 }
 // The demo users of each group (each but the requester and the administrator also in BOSS_MAINTENANCE), agents of Biziwork

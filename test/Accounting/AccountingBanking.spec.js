@@ -140,6 +140,24 @@ feature("open lines show the rules' suggestions and a line's payment under revie
         pages.detail = helper().asUser("finance.admin", () =>
             helper().page("Banking/BankAccountDetail", {paymentMethodId: bank, lineState: "open"})
         )
+        // Add bank account asks for a recent sign-in (mr-moqui docs/security/Recent-Auth.md, "Money")
+        pages.added = [6, 1].map(minutes =>
+            asTreasury(() => {
+                signedInAgo(minutes)
+                const {organizationPartyId} = helper().ids
+                const sent = ec.screen
+                    .makeTest()
+                    .rootScreen("component://mr-boss/screen/Accounting.xml")
+                    .render(
+                        "Banking/BankAccounts/createBankAccount",
+                        {organizationPartyId, description: "Asked account", bankName: "Asked", typeEnumId: "BatChecking", routingNumber: "021000021",
+                            accountNumber: "0246813579", currencyUomId: "USD"},
+                        "post"
+                    )
+                const made = ec.entity.find("mantle.account.method.PaymentMethod").condition({ownerPartyId: organizationPartyId, description: "Asked account"})
+                return [Array.from(sent.errorMessages || []).join(" ").includes("Confirm it is you"), Number(made.disableAuthz().count())]
+            })
+        )
         pages.fileId = fileId
         pages.recorded = helper().asUser("finance.treasury", () =>
             call(rec + "record#BankLinePayment", {
@@ -156,7 +174,8 @@ feature("open lines show the rules' suggestions and a line's payment under revie
             .one()
         return pages
     },
-    then({open, detail, test, accounts, fileId, recorded, line}) {
+    then({open, detail, test, accounts, fileId, recorded, line, added}) {
+        added == [[true, 0], [false, 1]]
         open.errors.length == 0
         open.output.includes("PAYMENT CUSTOMER WIRE") && open.output.includes("Payment customer receipts")
         open.output.includes("Apply rules") && open.output.includes("Record as payment")

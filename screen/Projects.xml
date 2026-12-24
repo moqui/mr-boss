@@ -74,6 +74,7 @@ along with this software (see the LICENSE.md file). If not, see
         <notification-topic topic="MergeRequestUpdate"/>
         <notification-topic topic="CommitStatusFailed"/>
         <notification-topic topic="CommitCommandRefused"/>
+        <notification-topic topic="CommitTimeLogged"/>
         <notification-topic topic="ReleasePublished"/>
         <notification-topic topic="RequestTriage"/>
         <notification-topic topic="RequestUpdate"/>
