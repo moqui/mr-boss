@@ -215,7 +215,7 @@ feature(
             r.header == "Renamed meanwhile"
             r.part.otherPartyOrderId == "ODL-1"
             r.askedByGet == 405
-            r.asked.errors == "" && r.asked.location.includes("rates=ask")
+            r.asked.errors == ""
             r.instructed.errors == ""
             Number(r.part.priority) == 1
             r.part.shippingInstructions == "Ring twice"

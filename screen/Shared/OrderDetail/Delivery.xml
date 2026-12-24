@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
             <script>if (!ec.message.hasError() &amp;&amp; ratesOut?.found?.rates) ec.resource.script('component://mr-boss/template/ShownOnce.js')
                 .keep('orderRatesShown', orderId + ':' + orderPartSeqId, {orderId, orderPartSeqId, labels: Array.from(ratesOut.found.rates, rate =&gt; rate.label)})</script>
         </actions>
-        <default-response url="."><parameter name="orderId"/><parameter name="orderPartSeqId"/><parameter name="rates" value="ask"/></default-response>
+        <default-response type="none"/>
     </transition>
     <transition-include name="contactGeoRegions" location="component://mr-boss/template/ContactRecord.xml"/>
 
@@ -63,7 +63,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <section-iterate name="Rate" list="shownRates || []" entry="rateLabel"><widgets>
                     <label type="div" text="${rateLabel}"/>
                 </widgets></section-iterate>
-                <form-single name="OrderDeliveryRatesForm" transition="showRates" background-reload-id="OrderDeliveryRates">
+                <form-single name="OrderDeliveryRatesForm" transition="showRates" background-reload-id="OrderDeliveryRates"
+                        background-message="The carriers were asked">
                     <field name="orderId"><default-field><hidden/></default-field></field>
                     <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
                     <field name="submitButton"><default-field title="Show rates"><submit icon="sym_o_payments"/></default-field></field>
