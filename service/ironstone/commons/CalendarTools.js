@@ -203,7 +203,7 @@ function roomFor(room, span) {
     const guarded = ec.resource.script('component://mr-mantle/service/mantle/work/ResourcePolicy.js').guard({facilityId, startMs, endMs, conflicts: []})
     if (guarded.refusal) throw refused('The room is refused: ' + quoted(guarded.refusal.message, 200))
     const approvers = guarded.approval ? list(guarded.approval.approverPartyIdList) : ec.entity.find('mantle.facility.FacilityParty').condition({facilityId, roleTypeId: 'BookingApprover'})
-        .conditionDate('fromDate', 'thruDate', ec.user.nowTimestamp).list().map((row) => row.partyId)
+        .conditionDate('fromDate', 'thruDate', ec.user.nowTimestamp).disableAuthz().list().map((row) => row.partyId)
     const asks = guarded.approval ? guarded.approval.requiresApproval : approvers.length > 0 && !approvers.includes(me())
     return asks ? `${name} is asked for: its approvers get a notice, and it is booked when one of them agrees` : `${name} is booked`
 }
