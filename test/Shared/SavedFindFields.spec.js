@@ -36,6 +36,8 @@ spec({
                 [OPEN, "searchedOpen"]
             ])
                 make("FormListFindField", {fieldName: "customFields." + key, fieldValue, fieldOperator: "contains"})
+            // no list groups by a custom field, but an address may say so
+            make("FormListFindField", {fieldName: "groupBy", fieldValue: "customFields." + HUSH})
             make("FormListFindUserGroup", {userGroupId: "ALL_USERS"})
         })
     },

@@ -13,8 +13,12 @@ const PLACE = "Projects/WorkItems/WorkItemDetail"
 const customFinds = () => ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
 // the fields that the user is told of: none for a client contact
 const told = () => ec.resource.script("component://mr-mantle/service/mantle/work/WorkCustomFields.js").told()
-// Takes what the user is not told of out of the list's parameters, which may be those of another's saved find.
-const forget = () => customFinds().forgetUntold(told())
+// Takes what the user is not told of out of the list's parameters, which may be those of another's saved find, and a grouping that is none.
+function forget() {
+    customFinds().forgetUntold(told())
+    if (!isGroup(ec.context.get("groupBy"))) ec.context.put("groupBy", null)
+}
+const isGroup = groupBy => Object.hasOwn(GROUPS, String(groupBy))
 const DONE = ["WeComplete", "WeClosed"]
 const ENDED = [...DONE, "WeCancelled"]
 const NOT_ON_IT = ["WeptDeclined", "WeptUnassigned"]
@@ -141,6 +145,7 @@ function kept(json) {
     }
     if (find === null || typeof find !== "object") find = {}
     find = {...find, ...customFinds().untold(Object.keys(find), name => find[name], told())}
+    if (!isGroup(find.groupBy)) delete find.groupBy
     const plain = ["text", "underWorkEffortId", "topLevel", "recurring", "due_period", "due_poffset", "due_pdate", "due_from", "due_thru"]
     const place = ["list", "orderByField", "groupBy", "pageIndex"]
     const out = {...Object.fromEntries([...plain, ...VALUES, ...place].map(name => [name, ""])), ...given(name => find[name], Object.keys(find))}
