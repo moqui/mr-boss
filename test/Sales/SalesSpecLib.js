@@ -238,18 +238,16 @@ function recurringBase(customerPartyId = ids.accounts.wingtip) {
         }
         return created.orderId
     })
-    // the keeper's call, the service's own permission check deciding
+    // the keeper's call with their own grants alone; the order is not assigned to them
     const stored = asUser(users.agreement, () =>
-        system(() =>
-            invoke("mantle.order.SalesRecurrenceServices.store#SalesRecurrence", {
-                orderId: sourceOrderId,
-                frequency: "monthly",
-                dayOfMonth: "1",
-                hourOfDay: "6",
-                recurTimeZone: "America/Denver",
-                recurFromDate: String(Date.now() - 60 * 24 * 60 * 60 * 1000)
-            })
-        )
+        invoke("mantle.order.SalesRecurrenceServices.store#SalesRecurrence", {
+            orderId: sourceOrderId,
+            frequency: "monthly",
+            dayOfMonth: "1",
+            hourOfDay: "6",
+            recurTimeZone: "America/Denver",
+            recurFromDate: String(Date.now() - 60 * 24 * 60 * 60 * 1000)
+        })
     )
     return {sourceOrderId, baseOrderId: stored.baseOrderId}
 }
