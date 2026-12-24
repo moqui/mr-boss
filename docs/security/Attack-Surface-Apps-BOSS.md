@@ -714,8 +714,11 @@ whose page the user also sees. A file is added by one who sees the work effort (
 sees the request) and changed by one who may change its files (`requireContentChange`), and stays on its record. The plan
 items of a project (`create#Milestone`, `create#Release`, `create#Component`), its sprints, its releases and their notes are
 its team's; `update#Project`, its settings and profile, its status updates, its documentation space and its public request
-form are its managers' (`requireProject`). A draft of release notes names the items its reader sees. A repository is linked to a project (`add#ProjectRepository`) by one who manages the project and may change the
-repository's settings (its delete right) or holds `GIT_REPOSITORY_ADMIN`, since the project's roles give rights in it; it is
+form are its managers' (`requireProject`). A draft of release notes names the items its maker sees, and no Restricted or
+Confidential one, as published notes have more readers (`generate#ReleaseNotes`; its maker is told how many of those they see
+are left out). A repository is linked to a project (`add#ProjectRepository`) by one who manages the
+project and may change the repository's settings (its delete right) or holds `GIT_REPOSITORY_ADMIN`, since the project's roles
+give rights in it; it is
 made for the project and unlinked by one who manages the project. The record's Chatter changes a meeting for its owner and
 assignees after its own check (`change#Activity`), but not one an application keeps, which is changed there. Marble's My
 Account changes an event by the same rule as the others, so not for an attendee. Marble's Project area answers any work

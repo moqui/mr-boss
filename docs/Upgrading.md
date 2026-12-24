@@ -33,3 +33,8 @@ for the people who work the case. Somebody who has to read them needs Customer S
 
 **Close their account** in People's Separation is ticked at first (mr-mantle `docs/Upgrading.md`). Untick it for somebody who
 goes on signing in, such as a customer's contact.
+
+## A draft of release notes says what it leaves out (December 2026)
+
+A release's draft names no Restricted item, whoever makes it (mr-mantle `docs/Upgrading.md`). The page and the message of
+**Generate draft** say how many were left out; the project's team adds a line by hand where the readers may know of one.
