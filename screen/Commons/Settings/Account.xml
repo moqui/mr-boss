@@ -343,7 +343,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="newPasswordVerify"><default-field title="New password again"><password size="20"/></default-field></field>
                         <field name="code"><conditional-field condition="secondFactorRequired" title="Authentication code"><text-line size="10"/></conditional-field></field>
                         <field name="endCredentials"><default-field title=""><check no-current-selected-key="true"><option key="true"
-                                text="Also end my keys, app passwords, connected AI clients and mesh radios"/></check></default-field></field>
+                                text="Also end my login keys, app passwords, connected AI clients and mesh radios. My SSH keys and desk phones stay."/></check></default-field></field>
                         <field name="submitButton"><default-field title="Change password"><submit/></default-field></field>
                     </form-single>
                     <section name="SecondFactorSection" condition="secondFactorRequired"><widgets>
