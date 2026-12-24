@@ -280,6 +280,21 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PC_MaintenancePolicy" entityName="mantle.work.maintenance.MaintenancePolicy" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_MaintenanceSchedule" entityName="mantle.work.maintenance.MaintenanceSchedule" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_MaintenanceTeamDefaults" entityName="mantle.work.maintenance.MaintenanceTeamDefaults" filterMap="({organizationPartyId: '_NA_'})"/>
+        <!-- sales, marketing, messages and stores: of a list only the client's own membership, and nothing of a store's
+            promotions, feeds, approvals, reviews' images, groups and themes, whose parents have no row here -->
+        <filters entityFilterId="BOSS_PC_ContactListParty" entityName="mantle.marketing.contact.ContactListParty" filterMap="({partyId: ec.user.userAccount?.partyId || '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ContactListPolicy" entityName="mantle.marketing.contact.ContactListPolicy" filterMap="({contactListPolicyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ContactListToken" entityName="mantle.marketing.contact.ContactListToken" filterMap="({contactListTokenId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ContactListCommStatus" entityName="mantle.marketing.contact.ContactListCommStatus" filterMap="({contactListId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductReviewImage" entityName="mantle.product.ProductReviewImage" filterMap="({productReviewId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStoreApproveParam" entityName="mantle.product.store.ProductStoreApproveParam" filterMap="({storeApproveId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStoreFeedState" entityName="mantle.product.store.ProductStoreFeedState" filterMap="({productStoreFeedId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStoreGroupParty" entityName="mantle.product.store.ProductStoreGroupParty" filterMap="({productStoreGroupPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStorePromoParameter" entityName="mantle.product.store.ProductStorePromoParameter" filterMap="({storePromotionId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStorePromoProduct" entityName="mantle.product.store.ProductStorePromoProduct" filterMap="({storePromotionId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStorePromoCode" entityName="mantle.product.store.ProductStorePromoCode" filterMap="({promoCodeId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStorePromoCodeParty" entityName="mantle.product.store.ProductStorePromoCodeParty" filterMap="({promoCodeId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PublicTheme" entityName="mantle.public.PublicTheme" filterMap="({publicThemeId: '_NA_'})"/>
     </moqui.security.EntityFilterSet>
     <!-- Projects (design-projects.md §1.1): the project team, the project managers and the client contacts. Managers are
         ALWAYS, so the denies below never reach them; the team is ALLOW, and denied the managers' screens, which leaves those out of

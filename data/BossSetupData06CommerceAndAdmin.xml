@@ -295,6 +295,10 @@ along with this software (see the LICENSE.md file). If not, see
                 filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
         <filters entityFilterId="COMMERCE_StoreRecurringOffer" entityName="mantle.product.subscription.StoreRecurringOffer"
                 filterMap="({productStoreId: ec.user.context.commerceStoreIds || ['_NA_']})"/>
+        <!-- a group of stores with one of theirs -->
+        <filters entityFilterId="COMMERCE_ProductStoreGroupParty" entityName="mantle.product.store.ProductStoreGroupParty"
+                filterMap="({_exists: 'mantle.product.store.ProductStoreGroupMember', _on: {productStoreGroupId: 'productStoreGroupId'},
+                    _where: {productStoreId: ec.user.context.commerceStoreIds || ['_NA_']}})"/>
     </moqui.security.EntityFilterSet>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COMMERCE_ADMIN" entityFilterSetId="COMMERCE_STORE"/>
     <moqui.security.ArtifactAuthzFilter artifactAuthzId="BOSS_COMMERCE_APPADMIN" entityFilterSetId="COMMERCE_STORE"/>

@@ -102,3 +102,18 @@ moqui load location=runtime/components/addon/mr-boss/data/BossSetupData02Project
 
 It writes that set and the project groups as shipped, so redo a deployment's own changes to them afterwards. Load Mantle's organization
 filters too (mr-mantle `docs/Upgrading.md`).
+
+## Store-limited staff and clients under the rules of sales, marketing and stores (December 2026)
+
+Mantle's organization filters cover the parts of sales, marketing, message and store records now (mr-mantle `docs/Upgrading.md`). For
+Commerce's store-limited staff `COMMERCE_STORE` holds the parties of a group of stores to the groups with one of their stores, and
+a store's promotion codes, feeds, approvals, themes and reviews' images to their stores. `BOSS_PROJECT_CLIENT` lets a client find
+their own membership of a list, and nothing of a list's policy and links or a store's promotions, feeds, approvals and themes; no page
+of a client showed them. With the server stopped, load both files, and Mantle's with them:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData02Projects.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData06CommerceAndAdmin.xml
+```
+
+They write those sets and their groups as shipped, so redo a deployment's own changes to them afterwards.
