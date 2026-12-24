@@ -170,6 +170,44 @@ feature(
     }
 )
 
+feature("the form that opens again after a conflict has the values typed, and its save keeps what someone else gave meanwhile", {
+    allowMessageErrors: true,
+    when() {
+        const id = item("again")
+        give(id, {weight: "1"})
+        const send = more =>
+            post("WorkItems/WorkItemDetail/Edit/save", {workEffortId: id, title: "Mine", customFieldsScreen: PLACE, ...more})
+        sys(() => call("update#" + WORK, {workEffortId: id, workEffortName: "Theirs"}))
+        send({
+            readValues: '{"title":"BOSS_TEST Custom again"}',
+            customFieldsRead: '{"weight":"1","dock":null}',
+            "customFields.weight": "2.5",
+            "customFields.dock": ""
+        })
+        const form = render("apps/Projects/WorkItems/WorkItemDetail/Edit", {workEffortId: id}).output
+        const customStart = /customStart':'([^']*)'/.exec(form)?.[1].replaceAll("&quot;", '"')
+        const unsaved = String(valuesOf(id).weight)
+        give(id, {dock: "theirs"})
+        const second = () =>
+            send({
+                readValues: '{"title":"Theirs"}',
+                customFieldsRead: '{"weight":"2.5","dock":null}',
+                customStart,
+                "customFields.weight": "2.5",
+                "customFields.dock": ""
+            }).errors
+        return {form, unsaved, errors: second(), values: valuesOf(id), title: stored(id).workEffortName}
+    },
+    then({form, unsaved, errors, values, title}) {
+        unsaved == "1"
+        form.includes("'customFields.weight':'2.5'")
+        errors == ""
+        values.dock == "theirs"
+        String(values.weight) == "2.5"
+        title == "Mine"
+    }
+})
+
 feature("the history and the notice of a change name the custom fields that their reader sees", {
     allowMessageErrors: true,
     when() {

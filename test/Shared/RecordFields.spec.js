@@ -109,6 +109,16 @@ feature("the box saves for who may change the record on the page: ${tab}", {
             other: "sales.rep3"
         },
         {
+            tab: "Commerce/Orders/OrderDetail",
+            place: "Commerce/Orders/OrderDetail",
+            entityName: ORDER,
+            key: "orderId",
+            id: "BOSS_CS_SO_HELD",
+            holder: "john.doe",
+            reader: "commerce.manager",
+            other: "commerce.services"
+        },
+        {
             tab: "People/Employees/Employee360",
             place: "People/Employees/Employee360",
             entityName: EMPLOYMENT,
