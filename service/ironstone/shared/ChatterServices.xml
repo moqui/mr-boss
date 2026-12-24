@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
             visibility service of the types data/BossSetupRecordTypesData.xml names it for, SEC-BOS-87): the owning app's own record
             check with its read capability, which is narrower than the record's organization: Commerce's check#Record of a store
             (a store-limited staff member's assigned stores only), Marketing's of a segment and a list (audienceRead) and of a
-            content item; a site its organizations' users. Never an error: a record the check refuses, or a failure, is false.</description>
+            content item; a site the users of the organization that owns it and of those it serves. Never an error: a record the check refuses, or a failure, is false.</description>
         <implements service="mantle.party.CommunicationServices.check#RecordTypeVisible"/>
         <actions><script><![CDATA[
             recordVisible = false
@@ -44,13 +44,14 @@ along with this software (see the LICENSE.md file). If not, see
                 'mantle.marketing.contact.ContactList': ['ironstone.marketing.ContextServices.check#Record', 'Marketing', 'list', 'audienceRead'],
                 'mantle.marketing.campaign.CampaignContent': ['ironstone.marketing.ContextServices.check#Record', 'Marketing', 'content', null]
             }
-            // a site: its organizations' users (the internal organizations its apps mount and the organizations of the stores its
+            // a site: its organizations' users (the one that owns it, the internal organizations its apps mount and the organizations of the stores its
             // shop mounts), every one for a system administrator; not public content, whose notes any user could file
             if (recordEntityName === 'mantle.public.PublicSite') {
                 if (!recordId || !ec.user.userId) return
                 const lib = ec.resource.script('component://mr-mantle/service/mantle/ledger/EntityLib.js')
-                if (lib.access.systemAdmin()) { recordVisible = !!ec.entity.find('mantle.public.PublicSite').condition('siteId', recordId).disableAuthz().one(); return }
-                const organizations = new Set()
+                const site = ec.entity.find('mantle.public.PublicSite').condition('siteId', recordId).disableAuthz().one()
+                if (!site || lib.access.systemAdmin()) { recordVisible = !!site; return }
+                const organizations = new Set([site.ownerPartyId].filter(Boolean))
                 for (const mount of ec.entity.find('mantle.public.PublicSiteApp').condition('siteId', recordId).disableAuthz().list()) {
                     if (!mount.targetId) continue
                     const store = mount.appCode === 'shop' ? ec.entity.find('mantle.product.store.ProductStore').condition('productStoreId', mount.targetId)

@@ -35,6 +35,7 @@ spec({
                     make("mantle.product.store.ProductStoreProduct", {productStoreId: STORE, productId, fromDate: 0})
                 make("mantle.public.PublicSite", {
                     siteId: SITE,
+                    ownerPartyId: ids.organizationId,
                     name: "Commerce feeds spec",
                     statusId: "PsiPublished",
                     locale: "en",

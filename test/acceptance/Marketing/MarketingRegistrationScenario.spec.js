@@ -110,6 +110,7 @@ function seller(key, approvalOn) {
             })
         mantle.make("mantle.public.PublicSite", {
             siteId: site,
+            ownerPartyId: org,
             name: "Scenario " + key,
             statusId: "PsiPublished",
             registrationModeEnumId: "PrmClosed",
