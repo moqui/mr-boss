@@ -343,13 +343,15 @@ function returnDetail(p) {
     const preview = settlementPreview(header.returnId, can)
     const previewItems = new Map(Array.from(preview?.itemRows || []).map(row => [row.returnItemSeqId, row]))
     const creditedOf = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js").creditedOf(items, billings)
+    // the item's own credit and that of the discounts and charges that came back with it
+    const parentOf = new Map(rows(ITEM, {returnId: header.returnId}).map(row => [row.returnItemSeqId, row.parentItemSeqId || row.returnItemSeqId]))
     const itemRows = items.map(item => {
         const mySources = sources.filter(row => row.returnItemSeqId === item.returnItemSeqId).map(row => row.shipmentItemSourceId)
         const sent = sumOf(
             issuances.filter(row => mySources.includes(row.shipmentItemSourceId)),
             "quantity"
         )
-        const myBillings = billings.filter(row => row.returnItemSeqId === item.returnItemSeqId)
+        const myBillings = billings.filter(row => parentOf.get(row.returnItemSeqId) === item.returnItemSeqId)
         const credited = number(creditedOf(item))
         const creditAmount = myBillings.reduce((total, row) => total + number(row.quantity) * number(row.amount), 0)
         const asset = assets.get(item.assetId || receipts.get(item.assetReceiptId))
