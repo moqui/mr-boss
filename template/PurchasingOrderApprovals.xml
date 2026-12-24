@@ -80,7 +80,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 style="${approval?.missing ? 'text-negative' : ''}"/>
                         <label text="${approval?.refusalText}" type="p" style="text-caption m-muted"
                                 condition="approval?.refusalText &amp;&amp; po.statusId == 'OrderPlaced'"/>
-                        <label text="${budgetText}" type="p" condition="budgetText"
+                        <label text="${ec.l10n.localize(budgetText)}" type="p" condition="budgetText"
                                 style="${approval?.budgetResult == 'STOP' ? 'text-negative' : approval?.budgetResult == 'WARN' ? 'text-warning' : ''}"/>
                     </box-body>
                     <box-body-nopad>
@@ -89,10 +89,11 @@ along with this software (see the LICENSE.md file). If not, see
                                 <form-list name="PurchaseOrderApprovalSteps" list="approvalStepRows" skip-form="true"
                                         paginate="false">
                                     <field name="stepText"><default-field title="Step"><display/></default-field></field>
-                                    <field name="approverText"><default-field title="Approver"><display/></default-field></field>
+                                    <field name="approverText"><default-field title="Approver">
+                                        <display text="${ec.l10n.localize(approverText || '')}"/></default-field></field>
                                     <field name="state">
                                         <default-field title="State">
-                                            <label text="${state}${approvedByText ? ': ' + approvedByText : ''}" type="span"/>
+                                            <label text="${ec.l10n.localize(state || '')}${approvedByText ? ': ' + approvedByText : ''}" type="span"/>
                                         </default-field>
                                     </field>
                                     <columns>
