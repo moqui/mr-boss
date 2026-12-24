@@ -25,6 +25,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Delivery.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Line.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/AddLines.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/MoveLines.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Payment.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/NewCard.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/ProposeChange.xml"/>
@@ -93,6 +94,14 @@ along with this software (see the LICENSE.md file). If not, see
                 person</interaction>
             <response>what was entered is saved and the page shows it; when someone else changed the order meanwhile
                 nothing is saved and what was entered stays</response>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+        </element>
+        <element id="e7mvl" kind="form" label="Send lines to another address, Move lines to another part">
+            <shows>the lines of a part that can move, and the customer's addresses or the order's other parts</shows>
+            <interaction>in the menu of a part of an order that is not approved: the lines chosen go to an address, which makes
+                a part with its own method and dates, or to another part</interaction>
+            <response>each part has its lines, its shipping and tax and its payment; what the order's total was and is, and what
+                a part still needs, is said; a part without a line is gone</response>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
         </element>
         <element id="eq7nc" kind="form" label="New card">

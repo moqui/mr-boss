@@ -10,7 +10,7 @@ Settings › Approval rules is the Sales administrator's. **New rule** adds one;
 approval is needed:
 
 - **Quote exception (before it is proposed)**: decided before the quote can be proposed.
-- **Sales order approval**: decided when the order is approved.
+- **Sales order approval**: decided when the order is approved, and when a proposed change of an approved order meets it.
 
 **Needs approval when** is one of:
 
@@ -52,6 +52,17 @@ including store orders. **Approve** on the order shows each order rule it meets 
 warnings. Those warnings are for the person approving: they stop an automatic approval but do not refuse a person's.
 Approving runs the customer's credit check, which may put the order on hold instead. Selecting orders in Awaiting
 approval approves each on its own, each with its credit check.
+
+A **change of an approved order** is held to the same rules, by what it alters. A new line, a new price and a higher quantity
+are checked for the discount, the floor and a free line; the amount rule sees the new total, when it is higher, with a
+charge and with the shipping and tax. What the order was approved with is not asked about again, and cancelling or a date
+asks nothing. A change that meets a rule waits for that rule's approver, in place of the usual one. Who wrote the change
+decides it only where the rule lets people approve their own, on the change's page. The dialog names the rules before you
+save, and the change's page shows each with what meets it, its approver and its state.
+
+Applying checks the rules once more: a rule set meanwhile, or a new line's price that moved, has the change approved again.
+Shipping and tax are worked out only then, also for a new address or a way of shipping. When the total they make meets a
+rule nobody approved the change for, nothing is changed: the change waits for that rule, with the total it came to.
 
 ### Who may decide
 

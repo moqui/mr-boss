@@ -619,7 +619,7 @@ feature(
                 ackedInvoice: asUser(users.returnsReceivables, () => invoke(orders + "get#InvoiceDetail", {invoiceId: acked}).detail),
                 agentCustomer: customer(users.agent),
                 readerCustomer: customer(users.read),
-                readerOrder: asUser(users.read, () => invoke(orders + "get#OrderDetail", {orderId: ids.deliveredOrderId}).detail)
+                readerOrder: asUser(users.read, () => invoke(orders + "get#OrderRecord", {orderId: ids.deliveredOrderId}))
             }
         },
         then({agentInvoice, arInvoice, ackedInvoice, agentCustomer, readerCustomer, readerOrder}) {
@@ -638,9 +638,9 @@ feature(
             agentCustomer.invoiceRows.every(row => row.totalText == "Withheld")
             agentCustomer.orderRows.every(row => row.totalText != "Withheld")
             readerCustomer.orderRows.every(row => row.totalText == "Withheld")
-            readerOrder.amountRead == false
+            readerOrder.orderFound == true && readerOrder.amountsShown == false
             readerOrder.order.totalText == "Withheld"
-            readerOrder.itemRows.every(row => row.priceText == "Withheld" && row.amountText == "Withheld")
+            readerOrder.parts[0].lines.every(row => row.unitText == "Withheld" && row.totalText == "Withheld")
             !JSON.stringify(agentCustomer).includes("4111111111111111")
             !JSON.stringify(agentCustomer).includes("CustJqpCc")
         }

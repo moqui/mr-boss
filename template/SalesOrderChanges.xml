@@ -13,7 +13,7 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- Sales' parts of the shared OrderChangeDetail (design-sales §6 OrderChangeDetail, NewChange; impl-sales P14): the proposal form of
-    a commercial kind (price, quantity increase or a new line, ship date, address, ship method, carrier) on an order of the user's
+    a commercial kind (price, quantity increase or a new line, ship date, address, ship method, carrier, charge) on an order of the user's
     sales scope, posted to OrderChangeDetail's saveChange (mantle.order.OrderChangeServices.save#OrderChange, which admits the change
     operator and the order's editor for these kinds and checks each kind's fields), and its choices (the order's lines, the
     customer's addresses, carriers, products) through Sales' get#Choices. Included by Shared/OrderChangeDetail.xml. -->
@@ -32,7 +32,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="SalesNewOrderChange" condition="salesRoot &amp;&amp; newOrder &amp;&amp; !change">
             <actions>
                 <set field="salesProposeValue" from="{orderId: orderId, orderChangeKindEnumId: 'OckPrice', orderItemSeqId: orderItemSeqId || '',
-                        quantity: '', productId: '', proposedUnitAmount: '', requiredByDate: '', addressContactMechId: '',
+                        quantity: '', productId: '', itemTypeEnumId: '', itemDescription: '', proposedUnitAmount: '', requiredByDate: '', addressContactMechId: '',
                         shipmentMethodEnumId: '', carrierPartyId: '', customerConsentRef: '', reason: '',
                         operationKey: 'change-' + ec.user.randomString(24)}"/>
                 <set field="salesOrganizationPartyId" from="newOrder.organizationPartyId"/>
@@ -86,7 +86,24 @@ along with this software (see the LICENSE.md file). If not, see
                                 </default-field>
                             </field>
                             <field name="proposedUnitAmount">
-                                <default-field title="New unit price"><text-line size="10"/></default-field>
+                                <default-field title="New unit price" tooltip="Of a charge, its amount"><text-line size="10"/></default-field>
+                            </field>
+                            <field name="itemTypeEnumId">
+                                <default-field title="Charge">
+                                    <drop-down allow-empty="true">
+                                        <entity-options key="${enumId}" text="${description}">
+                                            <entity-find entity-name="moqui.basic.Enumeration" cache="true">
+                                                <econdition field-name="enumId" operator="in" value="ItemShipping,ItemFee,ItemMiscCharge"/>
+                                                <order-by field-name="description"/>
+                                            </entity-find>
+                                        </entity-options>
+                                    </drop-down>
+                                    <visible-when field="orderChangeKindEnumId" value="OckCharge"/>
+                                </default-field>
+                            </field>
+                            <field name="itemDescription">
+                                <default-field title="What it is for"><text-line size="40"/>
+                                    <visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field>
                             </field>
                             <field name="requiredByDate">
                                 <default-field title="New ship date"><date-time type="date"/></default-field>
@@ -130,6 +147,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <field-layout>
                                 <field-row><field-ref name="orderChangeKindEnumId"/><field-ref name="orderItemSeqId"/></field-row>
                                 <field-row><field-ref name="proposedUnitAmount"/><field-ref name="quantity"/></field-row>
+                                <field-row><field-ref name="itemTypeEnumId"/><field-ref name="itemDescription"/></field-row>
                                 <field-row><field-ref name="productId"/><field-ref name="requiredByDate"/></field-row>
                                 <field-row><field-ref name="addressContactMechId"/><field-ref name="shipmentMethodEnumId"/></field-row>
                                 <field-row><field-ref name="carrierPartyId"/><field-ref name="customerConsentRef"/></field-row>

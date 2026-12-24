@@ -604,6 +604,7 @@ const servingFacilities = userScope =>
 // case, limited in the query to the user's organizations or customer scope, and each row checked again by recordOf. P2 adds
 // cases, P9 returns.
 // a contact an employee keeps private finds them only for themselves and HR: matching adds the find's criteria to searchLimits'
+const orderChanges = () => ec.resource.script("component://mr-mantle/service/mantle/order/OrderChanges.js")
 const {searchLimits} = ec.resource.script("component://mr-mantle/service/mantle/party/PersonPrivacy.js")
 const shownOnly = (query, matching) =>
     searchLimits(matching, "contactMechPurposeId").reduce((limited, limit) => limited.condition(limit), query)
@@ -975,12 +976,13 @@ choiceSources.customerOrders = (userScope, term, selected, p) => {
         options.push({value: row.orderId, label: row.orderId + (row.orderName ? " · " + row.orderName : "")})
     return options
 }
-// P10: an order's lines for a proposed change, after the order's check: each with its product and quantities in words
+// P10: an order's lines for a proposed change, after the order's check: each with its product and quantities in words. The lines the
+// order works out itself (a promotion's, a store's shipping, tax) take none.
 choiceSources.orderLines = (userScope, term, selected, p) => {
     if (!p.orderId) return []
     recordOf(userScope, "order", p.orderId)
     return rows("mantle.order.OrderItem", {orderId: p.orderId})
-        .filter(row => row.productId && Number(String(row.quantity ?? 0)) > 0)
+        .filter(row => row.productId && Number(String(row.quantity ?? 0)) > 0 && !orderChanges().workedOut(row))
         .sort((a, b) => String(a.orderItemSeqId).localeCompare(String(b.orderItemSeqId)))
         .map(row => {
             const product = one("mantle.product.Product", {productId: row.productId})

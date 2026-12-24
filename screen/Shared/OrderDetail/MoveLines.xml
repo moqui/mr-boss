@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The order page's Send lines to another address, which makes a part of them, and with to=part Move lines to another part (style-guide
+    §3.3; OrderDialogs.js MoveLines): whole lines of one part of an order not approved yet, all or none. -->
+<!-- hemp: mr-boss:outline/OrderRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Move lines" default-menu-include="false">
+    <parameter name="orderId"/>
+    <parameter name="orderPartSeqId"/>
+    <parameter name="to"/>
+
+    <transition name="saveMove" method="post">
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('moveLines', context)</script></actions>
+        <default-response url=".."><parameter name="orderId"/></default-response>
+        <error-response url=".."><parameter name="orderId"/></error-response>
+    </transition>
+    <transition-include name="contactGeoRegions" location="component://mr-boss/template/ContactRecord.xml"/>
+
+    <actions>
+        <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="dialogOut"
+                in-map="{dialog:'MoveLines', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null), to:(to || null)}"/>
+        <set field="found" from="dialogOut.found || {available:false}"/>
+        <set field="refusedText" from="found.refusedText || ''"/>
+    </actions>
+
+    <widgets>
+        <section name="Unavailable" condition="!found.available"><widgets>
+            <label type="p" text="${found.unavailableText || ec.l10n.localize('This is not available')}" style="text-warning"/>
+        </widgets></section>
+        <section name="Available" condition="found.available"><widgets>
+            <label type="p" text="${found.partLabel}" style="text-body2" condition="found.partLabel"/>
+            <label type="p" text="${refusedText}" style="text-warning" condition="refusedText"/>
+            <section name="OrderMoveLinesOpen" condition="!refusedText"><widgets>
+                <form-single name="OrderMoveLinesForm" transition="saveMove" map="found.values">
+                    <field name="orderId"><default-field><hidden/></default-field></field>
+                    <field name="orderRevision"><default-field><hidden/></default-field></field>
+                    <field name="orderPartSeqId"><default-field><hidden/></default-field></field>
+                    <field name="to"><default-field><hidden/></default-field></field>
+                    <field name="asRead"><default-field><hidden/></default-field></field>
+                    <field name="lineIds"><default-field title="Lines"><check><list-options list="found.lineOptions" key="${value}" text="${label}"/></check></default-field></field>
+                    <field name="toOrderPartSeqId"><conditional-field title="Move to" condition="found.toPart"><drop-down allow-empty="false"><list-options list="found.partOptions" key="${value}" text="${label}"/></drop-down></conditional-field></field>
+                    <field name="postalContactMechId">
+                        <conditional-field title="Ship to" condition="!found.toPart &amp;&amp; found.addressListed"><radio><list-options list="found.addressOptions" key="${value}" text="${label}"/></radio></conditional-field>
+                        <conditional-field title="Ship to" condition="!found.toPart"><drop-down allow-empty="true"><list-options list="found.addressOptions" key="${value}" text="${label}"/></drop-down></conditional-field>
+                    </field>
+                    <field name="toName"><conditional-field condition="!found.toPart" title="Name"><text-line size="40"/><visible-when field="postalContactMechId" from="found.newAddress"/></conditional-field></field>
+                    <field name="attnName"><conditional-field condition="!found.toPart" title="Attention"><text-line size="40"/><visible-when field="postalContactMechId" from="found.newAddress"/></conditional-field></field>
+                    <field name="address1"><conditional-field condition="!found.toPart" title="Address"><text-line size="50"/><visible-when field="postalContactMechId" from="found.newAddress"/></conditional-field></field>
+                    <field name="address2"><conditional-field condition="!found.toPart" title="Unit, floor"><text-line size="30"/><visible-when field="postalContactMechId" from="found.newAddress"/></conditional-field></field>
+                    <field name="city"><conditional-field condition="!found.toPart" title="City"><text-line size="30"/><visible-when field="postalContactMechId" from="found.newAddress"/></conditional-field></field>
+                    <field name="postalCode"><conditional-field condition="!found.toPart" title="Postal code"><text-line size="10"/><visible-when field="postalContactMechId" from="found.newAddress"/></conditional-field></field>
+                    <field name="countryGeoId"><conditional-field condition="!found.toPart" title="Country"><drop-down allow-empty="true"><entity-options key="${geoId}" text="${geoName}">
+                        <entity-find entity-name="moqui.basic.Geo" cache="true"><econdition field-name="geoTypeEnumId" value="GEOT_COUNTRY"/>
+                            <order-by field-name="geoName"/></entity-find></entity-options></drop-down><visible-when field="postalContactMechId" from="found.newAddress"/></conditional-field></field>
+                    <field name="stateProvinceGeoId"><conditional-field condition="!found.toPart" title="State or region"><drop-down allow-empty="true"><dynamic-options transition="contactGeoRegions" server-search="false" depends-optional="true">
+                        <depends-on field="countryGeoId"/></dynamic-options></drop-down><visible-when field="postalContactMechId" from="found.newAddress"/></conditional-field></field>
+                    <field name="contactNumber"><conditional-field condition="!found.toPart" title="Phone for this address"><text-line size="20"/><visible-when field="postalContactMechId" from="found.newAddress"/></conditional-field></field>
+                    <field name="carrierAndShipmentMethod"><conditional-field title="Ship by method" condition="!found.toPart"><drop-down allow-empty="true"><list-options list="found.deliveryOptions" key="${value}" text="${label}"/></drop-down></conditional-field></field>
+                    <field name="shipBeforeDate"><conditional-field title="Ship by" condition="!found.toPart"><date-time type="date"/></conditional-field></field>
+                    <field name="shipAfterDate"><conditional-field title="Ship after" condition="!found.toPart"><date-time type="date"/></conditional-field></field>
+                    <field name="submitButton"><default-field title="Move lines"><submit/></default-field></field>
+                    <field-layout>
+                        <field-ref name="lineIds"/>
+                        <field-ref name="toOrderPartSeqId"/>
+                        <field-ref name="postalContactMechId"/>
+                        <field-row><field-ref name="toName"/><field-ref name="attnName"/></field-row>
+                        <field-row><field-ref name="address1"/><field-ref name="address2"/></field-row>
+                        <field-row><field-ref name="city"/><field-ref name="postalCode"/></field-row>
+                        <field-row><field-ref name="countryGeoId"/><field-ref name="stateProvinceGeoId"/></field-row>
+                        <field-ref name="contactNumber"/>
+                        <field-ref name="carrierAndShipmentMethod"/>
+                        <field-row><field-ref name="shipBeforeDate"/><field-ref name="shipAfterDate"/></field-row>
+                        <field-ref name="submitButton"/>
+                    </field-layout>
+                </form-single>
+            </widgets></section>
+        </widgets></section>
+    </widgets>
+</screen>

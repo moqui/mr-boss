@@ -5,7 +5,7 @@ fixed), sent, and then accepted or declined by the customer. An accepted quote b
 
 A quote reads **Draft** while it is written or revised, **Proposed** once its lines are fixed, **Accepted** once the
 customer accepts it, **Declined** when the customer declines it and **Withdrawn** when you withdraw it, whether or not
-it was sent. A quote past its valid-through date shows **Expired** beside its state on the quote, and under its
+it was sent. A quote past its valid-through date says so at the top of its page, and shows **Expired** under its
 valid-through date in the list.
 
 ### Quotes
@@ -20,17 +20,23 @@ rows offers **Send** and **Withdraw**, each quote on its own.
 
 ### Drafting
 
-A quote opens on its order page. **Add line** takes a product and quantity: the price is the customer's price unless you
+A quote opens on its own page. The top has its total, or what was offered once it ended, how long it is valid, when it was sent and at which revision, its
+stages and the next step beside **More**. Below it stands what needs attention: that it has expired, an approval it
+needs with **Ask for approval**, a mail that failed, or who declined it and why. The lines with the totals and the
+issues are on the left; the approval, the customer and terms, the agreements and the files at the right, or below on a
+narrow window. **Changes log**, under More, has who changed what and when.
+
+**Add line** takes a product and quantity: the price is the customer's price unless you
 enter one, which needs its reason; **Free line** needs its reason too, and where the approval rules have none that a
 free line meets, only a sales approver adds one. A product with no price for the customer is refused until you enter
 one. **Add shipping charge** adds freight as a line. **Edit quote** sets the name, validity, the customer's reference
-and the ship-to address. Each line shows where its price came from; **Explain price** shows how it was reached and
-**Availability** shows stock at the moment you look, which reserves nothing.
+and the ship-to address. Each line shows where its price came from; its menu has
+**Explain price**, how it was reached, and **Availability**, the stock at the moment you look, which reserves nothing.
 
 ### Approval, propose and send
 
 If the organization's approval rules apply to the quote, an Approval box lists each rule, what meets it and its state,
-and **Ask for approval** notifies a sales approver. With no rules set, an entered price needs an approver other than the
+and **Ask for approval**, at the top of the page, notifies a sales approver. With no rules set, an entered price needs an approver other than the
 person who entered it. An approval holds for the quote's revision; changing lines or terms asks for it again.
 
 **Propose** fixes the lines. It is refused with no lines, a line with no price or a product not for sale, an approval

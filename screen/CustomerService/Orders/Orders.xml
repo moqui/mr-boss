@@ -104,15 +104,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section-include name="NewSalesOrderForm" location="component://mr-boss/template/SalesOrders.xml"/>
             </container-dialog>
         </container>
-        <container style="row q-gutter-xs q-mb-sm m-task-chips">
-            <section-iterate name="OrderListChip" list="listChips" entry="chip"><widgets>
-                <section name="OrderListChipOn" condition="chip.on"><widgets>
-                    <link url="." link-type="anchor-button" btn-type="primary" text="${chip.label}" icon="${chip.icon}" parameter-map="chip.params"/>
-                </widgets><fail-widgets>
-                    <link url="." link-type="anchor-button" text="${chip.label}" icon="${chip.icon}" style="${chip.onPhone ? '' : 'gt-xs'}" parameter-map="chip.params"/>
-                </fail-widgets></section>
-            </widgets></section-iterate>
-        </container>
+        <section-include name="OrderListChips" location="component://mr-boss/template/OrderPageParts.xml"/>
         <!-- hemp: mr-boss:outline/ServiceOrders#evvzm -->
         <form-single name="OrderLookup" transition="." map="findValues" focus-field="term">
             <field name="term">

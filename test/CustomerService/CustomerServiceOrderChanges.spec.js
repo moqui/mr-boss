@@ -225,7 +225,6 @@ feature(
             }
             const cancelled = edit(users.orderDesk, "cancel#SalesOrder", orderId, {reason: "Entered twice"})
             const after = record(users.orderDesk, orderId)
-            const detail = asUser(users.orderDesk, () => invoke(orders + "get#OrderDetail", {orderId}).detail)
             return {
                 orderId,
                 added,
@@ -242,8 +241,7 @@ feature(
                 copied,
                 choices,
                 cancelled,
-                after,
-                detail
+                after
             }
         },
         then(r) {
@@ -296,8 +294,95 @@ feature(
             r.deskSales.every(text => !text.includes("Order desk filters"))
             r.cancelled == ""
             r.after.order.statusId == "OrderCancelled"
-            r.detail.itemRows[0].cancelledText == "2"
-            r.detail.itemRows[0].amountText == "$0.00"
+            r.after.parts[0].lines[0].cancelledText == "2"
+            r.after.parts[0].lines[0].totalText == "$0.00"
+        }
+    }
+)
+
+feature(
+    "who does not see an order's amounts does not open the file of a change of prices, and no form offers a promotion's line",
+    {
+        when() {
+            const orderId = ids.pickOrderId
+            const change = lib.orderChange(users.agent, {
+                orderId,
+                orderChangeKindEnumId: "OckPrice",
+                reason: "Screen spec: a new price",
+                lines: [{orderItemSeqId: "01", proposedUnitAmount: 9}]
+            })
+            const remove = (entity, conditions) => lib.system(() => ec.entity.find(entity).condition(conditions).deleteAll())
+            const fileName = "OrderChange-" + change.requestId + ".pdf"
+            const file = {orderId, orderContentTypeEnumId: "OctOrderChangeApplied"}
+            const contentLocation =
+                "dbresource://mantle/content/order-change/" + orderId + "/" + change.requestId + "/" + fileName
+            // the order's confirmation and an issued quote say its prices too
+            const priced = ["OctOrderConfirmation", "OctSalesQuoteIssued"]
+            const promotion = {orderId, orderItemSeqId: "90"}
+            // a reader of the orders who may also ask for a change, and so reads the changes
+            const userGroupId = "CSOC_REQUEST"
+            const membership = {userGroupId, userId: "BOSS_CS_READ"}
+            try {
+                lib.system(() => {
+                    invoke("create#moqui.security.UserGroup", {userGroupId})
+                    const permission = {userGroupId, userPermissionId: "ORDER_CHANGE_REQUEST", fromDate: 0}
+                    invoke("create#moqui.security.UserGroupPermission", permission)
+                    invoke("create#moqui.security.UserGroupMember", {...membership, fromDate: 0})
+                    ec.resource.getLocationReference(contentLocation).putText("Spec")
+                    invoke("create#mantle.order.OrderContent", {...file, contentLocation, contentDate: ec.user.nowTimestamp})
+                    for (const orderContentTypeEnumId of priced)
+                        invoke("create#mantle.order.OrderContent", {
+                            ...{orderId, orderContentTypeEnumId, contentDate: ec.user.nowTimestamp},
+                            contentLocation: contentLocation.replace(fileName, orderContentTypeEnumId + ".pdf")
+                        })
+                    invoke("create#mantle.order.OrderItem", {
+                        ...{...promotion, orderPartSeqId: "01", productId: ids.filterProductId, isPromo: "Y"},
+                        ...{itemTypeEnumId: "ItemPromoDiscount", quantity: 1, unitAmount: 0}
+                    })
+                })
+                const opened = user =>
+                    asUser(user, () => lib.page("Orders/OrderChangeDetail/appliedFile", {requestId: change.requestId}))
+                // the files box asks this for its screen, whose access it has
+            const listed = user =>
+                asUser(user, () =>
+                    lib.system(() =>
+                        invoke("ironstone.shared.RecordFilesServices.get#RecordFiles", {
+                            recordEntityName: "mantle.order.OrderHeader",
+                            recordId: orderId
+                        })
+                    )
+                ).fileList.filter(row => [fileName, ...priced.map(type => type + ".pdf")].includes(row.fileName || row.name)).length
+            const offered = asUser(users.agent, () =>
+                    invoke("ironstone.customerservice.AccessServices.get#Choices", {choice: "orderLines", orderId})
+                ).options.map(row => row.value)
+                return {
+                    saved: change.error,
+                    reader: opened(users.read).errors.join(" "),
+                    agent: opened(users.agent).errors.join(" "),
+                    listed: [listed(users.read), listed(users.agent)].join(" "),
+                    offered
+                }
+            } finally {
+                // a file of this type is kept from every person: the system takes the spec's away
+            ec.user.logoutUser()
+            remove("mantle.order.OrderContent", file)
+            for (const type of priced)
+                remove("mantle.order.OrderContent", {
+                    ...{orderId, orderContentTypeEnumId: type},
+                    contentLocation: contentLocation.replace(fileName, type + ".pdf")
+                })
+            login("john.doe")
+                remove("mantle.order.OrderItem", promotion)
+                remove("moqui.security.UserGroupMember", membership)
+                lib.removeOrderChange(change.requestId)
+            }
+        },
+        then({saved, reader, agent, listed, offered}) {
+            saved == ""
+            reader.includes("Prices are withheld")
+            agent == ""
+            listed == "0 3"
+            offered.includes("01") && !offered.includes("90")
         }
     }
 )

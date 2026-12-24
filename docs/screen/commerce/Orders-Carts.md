@@ -11,7 +11,8 @@ from it, for operators and the administrator. A store manager reads the orders o
 **Status**, **Attention** (payment hold, any hold, cancellation requested, placement waiting, notice not delivered) and
 **Payment** (unpaid, promised, authorized, paid, payment hold, no charge, not due). The payment and fulfillment columns are
 worked out from the order's payments, invoices and shipments; a cancelled or rejected order's payment is **Not due**.
-A payment hold is Accounting's to release; a cancellation request is Customer Service's. A row whose placement is waiting
+The buttons at the top show what needs attention, with how many orders of what you look for it has; on a wide screen a
+row opens beside the list with **Peek**. A payment hold is Accounting's to release; a cancellation request is Customer Service's. A row whose placement is waiting
 opens its cart, the others the order.
 
 ### An order

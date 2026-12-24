@@ -22,7 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/CustomerServiceParts.xml"/>
     <section id="sbudm" title="Proposal">
         <element id="eqov8" kind="form" label="Change proposal">
-            <interaction>the kind of change, the line it is for, the new quantity, product, price, date or address,
+            <interaction>the kind of change, the line it is for, the new quantity, product, price, date or address, a
+                charge with its amount and what it is for,
                 how the customer agreed to it, and the reason</interaction>
             <response>it waits for a decision. In Customer Service it can be corrected until it is made, and an
                 approval given before then no longer counts; in Sales it is withdrawn and proposed anew</response>
@@ -44,15 +45,18 @@ along with this software (see the LICENSE.md file). If not, see
     </section>
     <section id="sercd" title="Decision">
         <element id="ecqie" kind="form" label="Decide">
-            <shows>earlier decisions, each for the revision of the proposal it was made for</shows>
+            <shows>the approval rules the change meets, each with what meets it, its approver and its state; earlier
+                decisions, each for the revision of the proposal it was made for</shows>
             <interaction>by someone else than who proposed it, unless the organization allows that: approved, or
-                refused with a reason; a price, quantity, date or delivery by who approves for Sales</interaction>
+                refused with a reason; a price, quantity, date or delivery by who approves for Sales, and one that meets
+                the seller's rules for sales orders by who decides those, never by who wrote it</interaction>
             <response>an approval holds for some days, by the organization's rule; a refusal ends the
                 proposal</response>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aebx5"/>
             <link type="designs" ref="mr-mantle:story/ApproveRequests#atklo"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeDecision"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeDecisions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderChangeDetail.xml#ChangeRules"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderChangeDetail.xml#decideChange:post"/>
         </element>
         <element id="eqjy7" kind="button" label="Apply">

@@ -53,7 +53,7 @@ feature("a buyer creates and places a purchase order, an approver approves it, a
         waitForText(buyer, "Lines · 1")
         buyer.getByRole("button", {name: "Place", exact: true}).first().click()
         confirmAction(buyer)
-        waitForText(buyer, "Placed 20")
+        waitForText(buyer, "Waiting for approval")
 
         const approver = pages["purchasing.approve"]
         approver.goto("/qapps/Purchasing/Orders/OrderDetail?orderId=" + orderId).status == 200
@@ -65,12 +65,8 @@ feature("a buyer creates and places a purchase order, an approver approves it, a
             .click()
         waitForText(approver, "Approvals · 1")
 
-        buyer.goto("/qapps/Purchasing/Orders/PurchaseOrders").status == 200
-        buyer.getByRole("button", {name: "Find Options", exact: true}).click()
-        const find = buyer.getByRole("dialog")
-        find.getByLabel("Order, reference or supplier reference", {exact: true}).fill(orderId)
-        find.getByRole("button", {name: "Find", exact: true}).click()
-        buyer.waitForURL(/text=/)
+        // the list found by its number, as a link or a saved find opens it
+        buyer.goto("/qapps/Purchasing/Orders/PurchaseOrders?text=" + orderId).status == 200
         buyer.getByRole("link", {name: orderId, exact: true}).click()
         waitForText(buyer, "Client walk order")
         buyer.getByRole("button", {name: "Send", exact: true}).first().click()
