@@ -14,13 +14,15 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- The order page's Payment (style-guide §3.3; OrderDialogs.js Payment, savePayment): a new payment of an order, filled with what it still
     needs, or the method and amount of one not authorized yet. Save changes the order alone; Save and authorize also sends the payment
-    to its gateway, after it is saved. Capture, void and refund are Accounting's. -->
+    to its gateway, after it is saved. Capture, void and refund are Accounting's. New card, below the form, is NewCard.xml, which loads
+    this dialog again with the card's paymentMethodId. -->
 <!-- hemp: mr-boss:outline/OrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="Payment" default-menu-include="false">
     <parameter name="orderId"/>
     <parameter name="orderPartSeqId"/>
     <parameter name="paymentId"/>
+    <parameter name="paymentMethodId"/>
 
     <transition name="savePayment" method="post">
         <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/OrderDialogs.js').save('payment', context)</script></actions>
@@ -30,7 +32,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <actions>
         <service-call name="ironstone.shared.OrderPageServices.get#OrderDialog" out-map="dialogOut"
-                in-map="{dialog:'Payment', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null), paymentId:(paymentId || null)}"/>
+                in-map="{dialog:'Payment', appRoot:appRoot, orderId:(orderId || null), orderPartSeqId:(orderPartSeqId || null), paymentId:(paymentId || null),
+                    paymentMethodId:(paymentMethodId || null)}"/>
         <set field="found" from="dialogOut.found || {available:false}"/>
         <set field="refusedText" from="found.refusedText || ''"/>
     </actions>
@@ -43,6 +46,8 @@ along with this software (see the LICENSE.md file). If not, see
             <label type="p" text="Still open: ${found.unpaidText}" style="text-body2" condition="found.unpaidText"/>
             <label type="p" text="${refusedText}" style="text-warning" condition="refusedText"/>
             <section name="OrderPaymentOpen" condition="!refusedText"><widgets>
+                <label type="p" text="${found.addedText}" style="text-positive" condition="found.addedText"/>
+                <label type="p" text="The card was added, but it cannot pay for this part of the order now." style="text-warning" condition="found.addedGone"/>
                 <form-single name="OrderPaymentForm" transition="savePayment" map="found.values">
                     <field name="orderId"><default-field><hidden/></default-field></field>
                     <field name="orderRevision"><default-field><hidden/></default-field></field>
@@ -80,6 +85,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <field-row><field-ref name="submitButton"/><field-ref name="authorize"/></field-row>
                     </field-layout>
                 </form-single>
+                <dynamic-container id="OrderNewCard" transition="../NewCard"
+                        parameter-map="{orderId:orderId, orderPartSeqId:found.values.orderPartSeqId, paymentId:(paymentId || '')}"/>
             </widgets></section>
         </widgets></section>
     </widgets>

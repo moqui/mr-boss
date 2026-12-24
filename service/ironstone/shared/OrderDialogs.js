@@ -322,8 +322,7 @@ const readers = {
         const methods = optionsOf("method:", options.paymentMethodOptions, payment?.paymentMethodId, payment?.methodText)
         const instrumentId = payment && !payment.paymentMethodId ? payment.paymentInstrumentEnumId : ""
         const instruments = optionsOf("instrument:", options.instrumentOptions, instrumentId, payment?.instrumentText)
-        // The methods on file are a list, then the other ways to pay. A new card's choice belongs between the two, as Another address
-        // does after the addresses.
+        // The methods on file are a list, then the other ways to pay; a new card is added below the form (NewCard.xml).
         const payByListed = methods.length > 0 && methods.length <= listedChoices
         const payInstrument = instrumentId ? "instrument:" + instrumentId : ""
         const payMethod = payment?.paymentMethodId ? "method:" + payment.paymentMethodId : ""
@@ -343,10 +342,23 @@ const readers = {
             // a key is at most 40 characters, with the "-send" its authorization adds
             operationKey: "opay-" + ec.user.randomString(24)
         })
+        // a card added from this dialog is chosen, over what the payment was read with; the order may have changed meanwhile
+        const added = blank(p.paymentMethodId) ? null : methods.find(row => row.value === "method:" + p.paymentMethodId)
+        // the same card typed again is a second one at the gateway: said, for the user to choose the one that was there
+        const onFile =
+            !!added &&
+            methods.some(row => row !== added && [row.label, row.label + ", " + L("this order only")].includes(added.label))
         return {
             refusedText,
             payment,
-            values: formOf(values),
+            values: Object.assign(formOf(values), added ? {payBy: added.value} : {}),
+            addedText: added
+                ? L("Added") +
+                  ": " +
+                  added.label +
+                  (onFile ? ". " + L("A card with the same last digits and expiry is on file already") : "")
+                : "",
+            addedGone: !blank(p.paymentMethodId) && !added,
             payByListed,
             payByOptions: methods.concat(payByListed ? optionOf(otherWay, L("Another way")) : instruments),
             otherWay,
@@ -1120,4 +1132,4 @@ function products(p) {
     return found.options || []
 }
 
-;({open, save, products, pastedLines})
+;({open, save, products, pastedLines, attempt})

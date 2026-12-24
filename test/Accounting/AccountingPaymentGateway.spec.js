@@ -343,14 +343,37 @@ feature("gateway transactions list a payment's answers with their outcome and re
         return app.asUser("finance.treasury", () => {
             act(paymentId, "authorize")
             act(paymentId, "capture")
-            const refund = act(paymentId, "refund", {amount: "10"}),
-                listed = screen().execute("gatewayTransactions", {organizationPartyId: org, paymentId}),
+            const refund = act(paymentId, "refund", {amount: "10"})
+            // one more was sent, and the change that sent it did not finish
+            const asSystem = work => {
+                ec.artifactExecution.disableAuthz()
+                try {
+                    return work()
+                } finally {
+                    ec.artifactExecution.enableAuthz()
+                }
+            }
+            const open = {
+                paymentGatewaySendId: "BOSS_SPEC_OPEN_SEND",
+                paymentId,
+                paymentGatewayConfigId: gatewayId,
+                paymentOperationEnumId: "PgoRefund",
+                fromPartyId: app.ids.paymentPartyId,
+                toPartyId: org,
+                amount: 7,
+                amountUomId: "USD",
+                idempotencyKey: "spec-open-send",
+                sentDate: new Date(Date.now() - 600000)
+            }
+            asSystem(() => app.call("create#mantle.account.method.PaymentGatewaySend", open))
+            const listed = screen().execute("gatewayTransactions", {organizationPartyId: org, paymentId}),
                 accepted = screen().execute("gatewayTransactions", {organizationPartyId: org, paymentId, outcome: "accepted"}),
                 pages = ["qvt", "tui", "html"].map((mode, i) =>
                     app.page("Payments/GatewayTransactions", i ? {paymentId} : {}, mode)
-                ),
-                // the review of a gateway refund: its refund amounts and its answer's refund payment
-                refundReview = app.page("Payments/PaymentDetail/Review", {
+                )
+            asSystem(() => ec.entity.find("mantle.account.method.PaymentGatewaySend").condition({paymentId}).deleteAll())
+            // the review of a gateway refund: its refund amounts and its answer's refund payment
+            const refundReview = app.page("Payments/PaymentDetail/Review", {
                     paymentId,
                     previewId: refund.previewId,
                     previewKind: "gateway"
@@ -369,9 +392,12 @@ feature("gateway transactions list a payment's answers with their outcome and re
         listed.records.some(row => row.refundPaymentId == refund.refundPaymentId && row.refundParameters != null)
         listed.records.every(row => row.providerName == "Demonstration test gateway")
         accepted.records.every(row => row.outcomeText == "Accepted")
+        listed.openSends.length == 1 &&
+            listed.openSends[0].amountText == "$7.00" &&
+            listed.openSends[0].outcomeText == "No answer yet"
         pages.every(page => page.status === 200 && !page.errors.length && page.output.includes(refund.refundPaymentId))
-        pages[0].output.includes("Sent for payments that were not saved") && pages[0].output.includes("BOSS-UNSAVED-REF")
-        !listed.gatewayTransactions.unsavedSends.length
+        pages.every(page => page.output.includes("spec-open-send") && page.output.includes("Sent, with no answer recorded"))
+        pages[0].output.includes("BOSS-UNSAVED-REF") && pages[0].output.includes("Not saved here")
         refundReview.status == 200
         refundReview.errors == []
         refundReview.output.includes("Refund through the gateway")

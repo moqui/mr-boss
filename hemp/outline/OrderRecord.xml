@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/AddLines.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/MoveLines.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/Payment.xml"/>
+    <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/NewCard.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/ProposeChange.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Shared/OrderDetail/ChangesLog.xml"/>
     <link type="code" file="template/AccountingRecords.xml"/>
@@ -44,6 +45,8 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="service/ironstone/shared/OrderPages.js"/>
     <link type="code" file="service/ironstone/shared/OrderPageApps.js"/>
     <link type="code" file="service/ironstone/shared/OrderDialogs.js"/>
+    <link type="code" file="service/ironstone/shared/OrderCards.js"/>
+    <link type="code" file="service/ironstone/shared/OrderCardWindow.js"/>
     <link type="code" file="service/ironstone/shared/OrderHeaders.js"/>
     <link type="code" file="template/OrderPageParts.xml"/>
     <section id="sygb8" title="Head">
@@ -100,6 +103,17 @@ along with this software (see the LICENSE.md file). If not, see
             <response>each part has its lines, its shipping and tax and its payment; what the order's total was and is, and what
                 a part still needs, is said; a part without a line is gone</response>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+        </element>
+        <element id="eq7nc" kind="form" label="New card">
+            <shows>in the payment, that the number goes to the payment gateway and is not kept here; or why no card can be
+                added now, and to an administrator what to set up</shows>
+            <interaction>whose card it is when two may pay, what the customer agreed to, to keep it or for this order only,
+                and the card typed in a window of the payment gateway</interaction>
+            <response>the card is chosen for the payment; a window that was blocked or closed, a card that was refused and
+                a gateway that has not answered are each said</response>
+            <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderDetail/NewCard.xml#openCard:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Shared/OrderDetail/NewCard.xml#cardWindow:post"/>
         </element>
     </section>
     <section id="suktg" title="What came of it">

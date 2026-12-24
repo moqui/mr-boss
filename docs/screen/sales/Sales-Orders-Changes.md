@@ -31,7 +31,8 @@ the state:
 - **Edit** while it is not approved, for the order's representative: name, customer reference and terms there; a line by
   its name (quantity, price with a reason, description, required-by date); **Add lines** for several products, a pasted
   list or the shipping charge; the delivery box for the address, method and dates; **Payment**, and **Promo code** on an order
-  of a store. A field you empty is cleared. If someone else changed the order meanwhile nothing is saved, and the message
+  of a store. A customer's new card is added in the payment's **New card** (see Customer Service's orders help). A field you
+  empty is cleared. If someone else changed the order meanwhile nothing is saved, and the message
   says so.
 - **Propose change** once it is approved (below), and until it is completed. Where an organization has its sales orders
   approved, an order in processing changes by a proposal too. Of an order with one part approved, that part changes by a

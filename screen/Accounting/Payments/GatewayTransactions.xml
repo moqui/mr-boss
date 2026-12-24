@@ -58,7 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="GatewayTransactionsUnavailable"
                 condition="gatewayTransactions.ready &amp;&amp; !gatewayTransactions.available">
             <widgets>
-                <container-box type="warning">
+                <container-box id="gateway-transactions-unavailable" type="warning">
                     <box-header title="Gateway transactions not available"/>
                     <box-body>
                         <label text="Treasury access is required to see the gateway's answers." type="p"/>
@@ -72,68 +72,51 @@ along with this software (see the LICENSE.md file). If not, see
                         type="p"
                         style="text-warning"
                         condition="gatewayTransactions.providerLabelsUnavailable"/>
-                <section name="UnsavedSends" condition="gatewayTransactions.unsavedSends.length">
+                <section name="OpenGatewaySends" condition="(openSends || []).length">
                     <widgets>
-                        <container-box type="warning">
-                            <box-header title="Sent for payments that were not saved"/>
+                        <container-box id="gateway-sends-unanswered" type="warning">
+                            <box-header title="Sent, with no answer recorded"/>
                             <box-body>
-                                <label text="Look for each at the gateway by its reference, and release or refund it there."
+                                <label text="The gateway may have done these. It is asked every few minutes; look for the reference there when one stays, and release or refund there what was for a payment not saved here."
                                         type="p"/>
-                            </box-body>
-                            <box-body-nopad>
                                 <!-- hemp: mr-boss:outline/Payments#etse7 -->
-                                <form-list name="UnsavedGatewaySends"
-                                        list="gatewayTransactions.unsavedSends"
-                                        skip-form="true"
-                                        paginate="false">
-                                    <field name="sentDateText">
-                                        <default-field title="Date">
-                                            <display/>
-                                        </default-field>
+                                <form-list name="OpenGatewaySendList" list="openSends" skip-form="true" paginate="false">
+                                    <field name="sentText"><default-field title="Sent"><display/></default-field></field>
+                                    <field name="actionText"><default-field title="Action"><display/></default-field></field>
+                                    <field name="paymentText">
+                                        <conditional-field condition="paymentParameters" title="Payment">
+                                            <link url="${sharedLinks['Payments/PaymentDetail']}/Gateway"
+                                                    text="${paymentText}"
+                                                    link-type="anchor"
+                                                    parameter-map="paymentParameters"/>
+                                        </conditional-field>
+                                        <default-field title="Payment"><display/></default-field>
                                     </field>
-                                    <field name="partyName">
-                                        <default-field title="Counterparty">
-                                            <display/>
-                                        </default-field>
+                                    <field name="partyName"><default-field title="Counterparty"><display/></default-field></field>
+                                    <field name="amountText" align="right"><default-field title="Amount"><display/></default-field></field>
+                                    <field name="outcomeText">
+                                        <default-field title="Outcome"><status-chip text="${outcomeText}" color="${outcomeColor}"/></default-field>
                                     </field>
-                                    <field name="providerName">
-                                        <default-field title="Provider">
-                                            <display/>
-                                        </default-field>
-                                    </field>
-                                    <field name="actionText">
-                                        <default-field title="Action">
-                                            <display/>
-                                        </default-field>
-                                    </field>
-                                    <field name="amount" align="right">
-                                        <default-field title="Amount">
-                                            <display currency-unit-field="currencyUomId"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="referenceNum">
-                                        <default-field title="Reference">
-                                            <display/>
-                                        </default-field>
-                                    </field>
+                                    <field name="providerName"><default-field title="Provider"><display/></default-field></field>
+                                    <field name="referenceNum"><default-field title="Reference"><display/></default-field></field>
                                     <columns type="mobile">
                                         <column>
+                                            <field-ref name="paymentText"/>
                                             <field-ref name="partyName"/>
                                             <field-ref name="actionText"/>
-                                            <field-ref name="sentDateText"/>
+                                            <field-ref name="sentText"/>
                                         </column>
                                         <column>
-                                            <field-ref name="amount"/>
-                                            <field-ref name="providerName"/>
-                                            <field-ref name="referenceNum"/>
+                                            <field-ref name="amountText"/>
+                                            <field-ref name="outcomeText"/>
                                         </column>
                                     </columns>
                                 </form-list>
-                            </box-body-nopad>
+                            </box-body>
                         </container-box>
                     </widgets>
                 </section>
-                <container-box>
+                <container-box id="gateway-transactions">
                     <box-header title="Gateway transactions"/>
                     <box-body-nopad>
                         <!-- hemp: mr-boss:outline/Payments#etse7 -->
@@ -231,6 +214,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <option key="declined" text="Declined"/>
                                         <option key="failed" text="Failed"/>
                                         <option key="pending" text="Pending"/>
+                                        <option key="unknown" text="No answer yet"/>
                                     </drop-down>
                                 </header-field>
                                 <default-field title="Outcome">
