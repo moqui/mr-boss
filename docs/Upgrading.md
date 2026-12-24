@@ -5,6 +5,14 @@ BOSS's groups and what they open (`data/BossSetup*.xml`, `data/BossAccountingSet
 changed gets the change only by loading its file. A new database needs nothing. See also Mantle's notes (mr-mantle
 `docs/Upgrading.md`) and Marble's (mr-marble `docs/Upgrading.md`).
 
+## A project's purchase requests (December 2026)
+
+In Projects, an organization's purchase request is given its assignee, or none, by its requester or a buyer (`PURCHASE_ORDER_EDIT`),
+as in Marble and in Purchasing (the owner's decision of December 2026); so are its customer, project and type, until it is approved.
+Requester is who filed it and anyone named on it, so its assignee may hand it on.
+Whoever triages the project's requests still sees it and changes its priority and due day, but Assign is not offered to them, and a
+bulk assign names each request it left. Nothing is to load; a project's lead who should assign purchase requests needs a buyer's group.
+
 ## A project's Requirements tab, and outside access on accounting's pages (December 2026)
 
 With the server stopped, load the two files:
