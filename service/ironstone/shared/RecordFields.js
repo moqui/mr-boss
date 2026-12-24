@@ -245,12 +245,13 @@ const shown = (entityName, appRoot, id) => shownAt(placeOf(entityName, appRoot),
 // What the list of the app's records passes to its find (Mantle's CustomFieldFind.js) and has as the screen-path of its fields:
 // {place, values, filtered, kept}, whether the find has one of them. An app with no place for them shows the shared fields.
 function finds(entityName, appRoot) {
+    const {asked: askedOf, forgetUntold} = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
+    forgetUntold(ec.entity.getCustomFields(entityName))
     // the context has the request's parameters, and those of a saved find in place of them
     const names = Array.from(ec.context.keySet()).filter(name => name.startsWith("customFields.") || name === "orderByField")
     const values = Object.fromEntries(names.map(name => [name, ec.context.get(name)]))
     const place = placeOf(entityName, appRoot) || appRoot + "/-"
     // kept: those of the find by their names, for a link of the list and what comes back to it
-    const {asked: askedOf} = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
     const kept = Object.fromEntries(askedOf(names, name => values[name]).map(name => [name, String(values[name])]))
     return {place, values, filtered: Object.keys(kept).length > 0, kept}
 }

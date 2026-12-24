@@ -235,6 +235,7 @@ along with this software (see the LICENSE.md file). If not, see
             const param = (name) => { const value = ec.web.parameters[name]; return value == null || value === '' ? null : String(value) }
             const ctx = (name) => { const value = ec.context.get(name); return value == null || value === '' ? null : String(value) }
             const finds = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js')
+            finds.forget()
             const filters = finds.given(ctx, Array.from(ec.context.keySet()))
             customPlace = finds.PLACE
             let dueFrom = null

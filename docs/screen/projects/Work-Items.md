@@ -111,7 +111,8 @@ when the list is of that type alone.
   else changed the same field meanwhile, nothing is saved and the message says who and to what.
 - **New work item** asks for the required ones. The add row and Quick create go on in that form when there is one. An item made without
   a form, by an import, an email, a commit or a sub-item's row, gets the defaults and is asked for nothing.
-- The history and the notices name the fields that their reader sees, and a client contact is told of none anywhere.
+- The history and the notices name the fields that their reader sees, and a client contact is told of none anywhere. A saved find that
+  is shared shows nobody a field they do not see: it finds without it.
 - An import fills a field from a column that has its label or key as the heading, if you see and may change it; the preview says which.
   A list takes the label or the key of an option. A value that is none of the field fails its row, with the reason.
 
