@@ -354,7 +354,7 @@ function detailContext(parameters) {
     const sourceVersion = result.sourceVersion || null
     const gatewayList = array(result.gatewayActions?.actionList)
     const openOperation = result.gatewayActions?.openOperation || null
-    const approvedLater = result.gatewayActions?.approvedLater || null
+    const approvedLater = array(result.gatewayActions?.approvedLater)
     const gatewayPrimary = ["authorize", "capture"].find(action => gatewayList.includes(action)) || null
     const statePrimary = gatewayPrimary
         ? null
@@ -475,12 +475,16 @@ function detailContext(parameters) {
         gatewayReasonRows: [
             result.gatewayActions?.reasonCode &&
                 (gatewayReasonMessages[result.gatewayActions.reasonCode] || ec.l10n.localize("Gateway actions are unavailable.")),
-            approvedLater &&
-                ec.l10n.localize("The gateway approved this payment after it was recorded as not done; release it at the gateway") +
+            ...approvedLater.map(
+                row =>
+                    (row.refund
+                        ? ec.l10n.localize("The gateway gave back more than is left of this payment; correct its refunds")
+                        : ec.l10n.localize(
+                              "The gateway approved this payment after it was recorded as not done; release it at the gateway"
+                          )) +
                     ": " +
-                    [money(approvedLater.amount, approvedLater.amountUomId || currency), approvedLater.referenceNum]
-                        .filter(Boolean)
-                        .join(" · ")
+                    [money(row.amount, row.amountUomId || currency), row.referenceNum].filter(Boolean).join(" · ")
+            )
         ]
             .filter(Boolean)
             .map(message => ({message})),

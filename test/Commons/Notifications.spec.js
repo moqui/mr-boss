@@ -403,6 +403,7 @@ const emailTopics = [
     "DuplicateScan",
     "IdentityOperatorRequest",
     "PaymentApproval",
+    "PaymentFoundLate",
     "PaymentRunApproval",
     "PaymentValidation",
     "PeriodClose",
