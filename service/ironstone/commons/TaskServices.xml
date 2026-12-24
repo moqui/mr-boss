@@ -904,7 +904,7 @@ along with this software (see the LICENSE.md file). If not, see
                 const deletion = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemDelete.js')
                 const why = deletion.hindrances(workEffortId)
                 if (why.length) return refuse(why.join(', '))
-                if (!moveTimeTo && ec.entity.find('mantle.work.time.TimeEntry').condition('workEffortId', workEffortId).count()) return refuse(ec.l10n.localize('time logged'))
+                if (!moveTimeTo && deletion.hasTime(workEffortId)) return refuse(ec.l10n.localize('time logged'))
                 if (moveTimeTo && !deletion.moveAll(access.workEffort, moveTimeTo, app)) return
                 if (!deletion.unlink(workEffortId)) return
                 // the owner's own rule decided above; Mantle's for a person's call is the projects rule (WorkAccess.js requireChange)

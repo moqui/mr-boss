@@ -175,6 +175,21 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PC_ShipmentPackageRouteSeg" entityName="mantle.shipment.ShipmentPackageRouteSeg" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_ShipmentPickException" entityName="mantle.shipment.ShipmentPickException" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_ShippingGatewayRequest" entityName="mantle.shipment.carrier.ShippingGatewayRequest" filterMap="({organizationPartyId: '_NA_'})"/>
+        <!-- customer service: its settings, and what the staff alone have of a case -->
+        <filters entityFilterId="BOSS_PC_ArticleFeedback" entityName="mantle.request.support.ArticleFeedback" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CaseRelation" entityName="mantle.request.support.CaseRelation" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CaseSlaEpisode" entityName="mantle.request.support.CaseSlaEpisode" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_CaseSlaEvent" entityName="mantle.request.support.CaseSlaEvent" filterMap="({caseSlaEventId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_FeedbackDeliveryPolicy" entityName="mantle.request.support.FeedbackDeliveryPolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_FeedbackFollowUp" entityName="mantle.request.support.FeedbackFollowUp" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SavedReply" entityName="mantle.request.support.SavedReply" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ServiceAssignmentRule" entityName="mantle.request.support.ServiceAssignmentRule" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ServiceKnowledgeSource" entityName="mantle.request.support.ServiceKnowledgeSource" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ServicePolicy" entityName="mantle.request.support.ServicePolicy" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ServiceRequestType" entityName="mantle.request.support.ServiceRequestType" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ServiceRoute" entityName="mantle.request.support.ServiceRoute" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_SupportAppSetting" entityName="mantle.request.support.SupportAppSetting" filterMap="({organizationPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_WarrantyDecision" entityName="mantle.request.support.WarrantyDecision" filterMap="({organizationPartyId: '_NA_'})"/>
         <!-- the records whose optional parts have the rules above: without a rule here a view would list the ones with no such part -->
         <filters entityFilterId="BOSS_PC_ShipmentItem" entityName="mantle.shipment.ShipmentItem" filterMap="({shipmentId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_Asset" entityName="mantle.product.asset.Asset" filterMap="({assetId: '_NA_'})"/>
@@ -265,6 +280,21 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PC_MaintenancePolicy" entityName="mantle.work.maintenance.MaintenancePolicy" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_MaintenanceSchedule" entityName="mantle.work.maintenance.MaintenanceSchedule" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_MaintenanceTeamDefaults" entityName="mantle.work.maintenance.MaintenanceTeamDefaults" filterMap="({organizationPartyId: '_NA_'})"/>
+        <!-- sales, marketing, messages and stores: of a list only the client's own membership, and nothing of a store's
+            promotions, feeds, approvals, reviews' images, groups and themes, whose parents have no row here -->
+        <filters entityFilterId="BOSS_PC_ContactListParty" entityName="mantle.marketing.contact.ContactListParty" filterMap="({partyId: ec.user.userAccount?.partyId || '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ContactListPolicy" entityName="mantle.marketing.contact.ContactListPolicy" filterMap="({contactListPolicyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ContactListToken" entityName="mantle.marketing.contact.ContactListToken" filterMap="({contactListTokenId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ContactListCommStatus" entityName="mantle.marketing.contact.ContactListCommStatus" filterMap="({contactListId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductReviewImage" entityName="mantle.product.ProductReviewImage" filterMap="({productReviewId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStoreApproveParam" entityName="mantle.product.store.ProductStoreApproveParam" filterMap="({storeApproveId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStoreFeedState" entityName="mantle.product.store.ProductStoreFeedState" filterMap="({productStoreFeedId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStoreGroupParty" entityName="mantle.product.store.ProductStoreGroupParty" filterMap="({productStoreGroupPartyId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStorePromoParameter" entityName="mantle.product.store.ProductStorePromoParameter" filterMap="({storePromotionId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStorePromoProduct" entityName="mantle.product.store.ProductStorePromoProduct" filterMap="({storePromotionId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStorePromoCode" entityName="mantle.product.store.ProductStorePromoCode" filterMap="({promoCodeId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStorePromoCodeParty" entityName="mantle.product.store.ProductStorePromoCodeParty" filterMap="({promoCodeId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_PublicTheme" entityName="mantle.public.PublicTheme" filterMap="({publicThemeId: '_NA_'})"/>
     </moqui.security.EntityFilterSet>
     <!-- Projects (design-projects.md §1.1): the project team, the project managers and the client contacts. Managers are
         ALWAYS, so the denies below never reach them; the team is ALLOW, and denied the managers' screens, which leaves those out of

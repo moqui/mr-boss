@@ -18,11 +18,12 @@ along with this software (see the LICENSE.md file). If not, see
     - CaseLineageBanner: a merged case's redirect (the case it went into, opened in CaseDetail, which checks the user's access
       as any case does; this case's history stays readable and it is no longer worked) and a closed case's note;
     - CaseFollowUpAction: Open a follow-up case, the primary action of a closed or cancelled case, or one past its reopen
-      window (followUpCase: create#FollowUpCase after the case's check);
+      window (followUpCase: create#FollowUpCase after the case's check), in the case's queue or another of its organization;
+      the page stays on this case when the user does not see the new one;
     - CaseLineageMenu: Merge cases (a service manager's) and Split into a new case, in the header's More menu, opening
       MergeCases and SplitCase with this case;
     - CaseLineageBox: Overview's lineage, each relation from or to the case with the other case, who, when, why and what it
-      referenced, each with who could see it. -->
+      referenced, each with who could see it. A case the user does not see is named by its number and queue, without a link. -->
 <!-- hemp: mr-boss:outline/CaseMerge mr-boss:outline/CaseRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
@@ -34,10 +35,13 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId}"/>
             <service-call name="mantle.request.SupportCaseServices.create#FollowUpCase" out-map="followed"
                     in-map="{requestId:requestId, requestName:(requestName || null), description:(description || null),
-                        reason:(reason || null)}"/>
-            <set field="closedRequestId" from="requestId"/>
-            <set field="requestId" from="followed.requestId"/>
-            <message type="success">Opened case ${requestId}, a follow-up of case ${closedRequestId}</message>
+                        requestCategoryId:(requestCategoryId || null), requestTypeEnumId:(requestTypeEnumId || null), reason:(reason || null)}"/>
+            <if condition="followed.canOpen">
+                <set field="closedRequestId" from="requestId"/>
+                <set field="requestId" from="followed.requestId"/>
+                <message type="success">Opened case ${requestId}, a follow-up of case ${closedRequestId}</message>
+                <else><message type="success">Case ${followed.requestId} went to the queue ${followed.queueName}. Its team works it, and you do not see it.</message></else>
+            </if>
         </actions>
         <default-response url="."><parameter name="requestId"/></default-response>
         <error-response url="."/>
@@ -50,9 +54,10 @@ along with this software (see the LICENSE.md file). If not, see
                         <container-box type="info">
                             <box-header title="Merged into case ${cd.lineage.mergedIntoRequestId}"/>
                             <box-body>
-                                <label type="p" text="This case's history stays here; it is no longer worked, and the customer's replies to it go to case ${cd.lineage.mergedIntoRequestId} · ${cd.lineage.mergedIntoName}."/>
+                                <label type="p" text="This case's history stays here; it is no longer worked, and the customer's replies to it go to case ${cd.lineage.mergedIntoRequestId}${cd.lineage.mergedIntoName ? ' · ' + cd.lineage.mergedIntoName : ''}."/>
                                 <link url="${sharedLinks['Cases/CaseDetail']}" text="Open case ${cd.lineage.mergedIntoRequestId}" link-type="anchor-button"
-                                        btn-type="primary" icon="sym_o_call_merge" parameter-map="{requestId:cd.lineage.mergedIntoRequestId}"/>
+                                        btn-type="primary" icon="sym_o_call_merge" parameter-map="{requestId:cd.lineage.mergedIntoRequestId}"
+                                        condition="cd.lineage.mergedIntoCanOpen"/>
                             </box-body>
                         </container-box>
                     </widgets>
@@ -73,6 +78,24 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="requestId"><default-field><hidden/></default-field></field>
                         <field name="requestName">
                             <default-field title="Subject" tooltip="Empty: Follow-up and this case's subject"><text-line size="60"/></default-field>
+                        </field>
+                        <field name="requestCategoryId">
+                            <default-field title="Queue" tooltip="Empty: this case's queue. Any queue of the organization, another team's too">
+                                <drop-down allow-empty="true">
+                                    <dynamic-options transition="caseChoices" server-search="true" min-length="0"
+                                            parameter-map="{choice:'handoverQueues', organizationPartyId:sc.organizationPartyId}"/>
+                                </drop-down>
+                            </default-field>
+                        </field>
+                        <field name="requestTypeEnumId">
+                            <default-field title="Type" tooltip="Empty: this case's type. Choose one when the queue does not take it">
+                                <drop-down allow-empty="true">
+                                    <dynamic-options transition="caseChoices" server-search="true" min-length="0"
+                                            parameter-map="{choice:'caseTypes', organizationPartyId:sc.organizationPartyId}">
+                                        <depends-on field="requestCategoryId" parameter="queueId"/>
+                                    </dynamic-options>
+                                </drop-down>
+                            </default-field>
                         </field>
                         <field name="description"><default-field title="Description"><text-area rows="3" cols="60"/></default-field></field>
                         <field name="reason"><default-field title="Why" tooltip="Internal"><text-line size="60"/></default-field></field>
@@ -103,8 +126,10 @@ along with this software (see the LICENSE.md file). If not, see
                                 <default-field title="Case">
                                     <label text="${relationText}" type="div" style="text-caption m-muted"/>
                                     <link url="${sharedLinks['Cases/CaseDetail']}" text="${otherRequestId}" link-type="anchor"
-                                            parameter-map="{requestId:otherRequestId}"/>
-                                    <label text="${otherName} · ${otherStatusText}" type="div" style="text-caption"/>
+                                            parameter-map="{requestId:otherRequestId}" condition="canOpen"/>
+                                    <label text="${otherName} · ${otherStatusText}" type="div" style="text-caption" condition="canOpen"/>
+                                    <label text="${otherRequestId}" type="div" condition="!canOpen"/>
+                                    <label text="In the queue ${otherQueueName}" type="div" style="text-caption" condition="!canOpen &amp;&amp; otherQueueName"/>
                                 </default-field>
                             </field>
                             <field name="dateText">
