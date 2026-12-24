@@ -49,7 +49,7 @@ const csv = parameters => render("apps/Projects/WorkItems/List", {list: "all", .
 spec({
     setupSpec() {
         login("john.doe")
-        define("severity", {
+        define("rating", {
             fieldTypeEnumId: "CftChoice",
             options: [
                 {optionValue: "high", label: "Very high"},
@@ -81,7 +81,7 @@ spec({
                 })
             call("create#mantle.work.effort.WorkTypeFlow", {workEffortId: "IRON", purposeEnumId: "WepFix", statusFlowId: FLOW})
         })
-        rule("custom:severity", "WfrRequired", "WeInReview")
+        rule("custom:rating", "WfrRequired", "WeInReview")
         rule("custom:dock", "WfrReadOnly", "WeInReview")
     },
     cleanupSpec() {
@@ -120,15 +120,15 @@ feature(
                     status: "WeInReview",
                     readValues: JSON.stringify(read),
                     customFieldsScreen: PLACE,
-                    customFieldsRead: '{"severity":null,"weight":null,"dock":null}',
-                    "customFields.severity": "",
+                    customFieldsRead: '{"rating":null,"weight":null,"dock":null}',
+                    "customFields.rating": "",
                     "customFields.dock": "",
                     "customFields.weight": "",
                     ...more
                 })
             const lacks = send({}).errors
-            const filled = send({"customFields.severity": "high", "customFields.weight": "2.50"})
-            const after = [stored(id).statusId, valuesOf(id).severity, String(valuesOf(id).weight)]
+            const filled = send({"customFields.rating": "high", "customFields.weight": "2.50"})
+            const after = [stored(id).statusId, valuesOf(id).rating, String(valuesOf(id).weight)]
             const locked = ask(UPDATE, {workEffortId: id, values: {}, custom: {"customFields.dock": "7"}}).errors
             const fact = factOf(id, "dock")
             // someone else changed it since the form was opened
@@ -147,23 +147,23 @@ feature(
                 locked,
                 fact,
                 late,
-                severity: factOf(id, "severity"),
+                rating: factOf(id, "rating"),
                 weight: String(valuesOf(id).weight)
             }
         },
-        then({moved, form, lacks, filled, after, locked, fact, late, severity, weight}) {
+        then({moved, form, lacks, filled, after, locked, fact, late, rating, weight}) {
             moved.location.includes("_openDialog=WorkItemEditDialog")
             !form.broken
-            form.output.includes("For status In Review it needs: Wic severity")
-            form.output.includes("Wic severity *")
+            form.output.includes("For status In Review it needs: Wic rating")
+            form.output.includes("Wic rating *")
             !form.output.includes("secret") && !form.output.includes("hush")
-            form.output.includes('focus-field="customFields.severity"')
-            lacks.includes("Wic severity is required in status In Review")
+            form.output.includes('focus-field="customFields.rating"')
+            lacks.includes("Wic rating is required in status In Review")
             filled.errors == ""
             after == ["WeInReview", "high", "2.5"]
             locked.includes("Wic dock cannot be changed in status In Review")
             fact.text == "–" && fact.empty == true && fact.widget == null
-            severity.text == "Very high" && severity.widget == "form"
+            rating.text == "Very high" && rating.widget == "form"
             late.includes("changed meanwhile") && late.includes("Wic weight")
             weight == "7"
         }
@@ -215,7 +215,7 @@ feature("the history and the notice of a change name the custom fields that thei
         const saved = ask(UPDATE, {
             workEffortId: id,
             values: {priority: "2"},
-            custom: {"customFields.severity": "low", "customFields.hush": "secret"}
+            custom: {"customFields.rating": "low", "customFields.hush": "secret"}
         })
         const alone = ask(UPDATE, {workEffortId: id, values: {}, custom: {"customFields.hush": "secret 2"}})
         assert(ec.factory.waitWorkerPoolEmpty(50), "The notices were not sent")
@@ -235,9 +235,9 @@ feature("the history and the notice of a change name the custom fields that thei
     then({saved, alone, john, bob, notices}) {
         saved.errors == "" && alone.errors == ""
         john[0] == "Wic hush: secret → secret 2"
-        john[1] == "Priority: 5 → 2\nWic hush: Set to secret\nWic severity: Set to Quite low"
-        bob[0] == "Priority: 5 → 2\nWic severity: Set to Quite low"
-        notices == ["Priority: 5 → 2; Wic severity: Set to Quite low"]
+        john[1] == "Priority: 5 → 2\nWic hush: Set to secret\nWic rating: Set to Quite low"
+        bob[0] == "Priority: 5 → 2\nWic rating: Set to Quite low"
+        notices == ["Priority: 5 → 2; Wic rating: Set to Quite low"]
     }
 })
 
@@ -259,8 +259,8 @@ feature("Projects' list finds, orders and exports by a custom field, and a bulk 
             selectedIds: [light, heavy].join(),
             keep: keep(),
             customFieldsScreen: PLACE,
-            customFieldsRead: '{"severity":null}',
-            "customFields.severity": "high",
+            customFieldsRead: '{"rating":null}',
+            "customFields.rating": "high",
             "customFields.weight": "",
             clearCustom: "customFields.dock"
         })
@@ -274,7 +274,7 @@ feature("Projects' list finds, orders and exports by a custom field, and a bulk 
             bulk: bulk.errors,
             values: [light, heavy]
                 .map(valuesOf)
-                .map(({severity, weight, dock}) => [severity, String(weight), dock ?? null].join()),
+                .map(({rating, weight, dock}) => [rating, String(weight), dock ?? null].join()),
             kept: ec.resource
                 .script("component://mr-boss/service/ironstone/projects/WorkItemFind.js")
                 .kept('{"list":"all","customFields.weight":"9","nosuch":"1"}')
@@ -325,7 +325,7 @@ feature(
                 rootWorkEffortId: "IRON",
                 customPlace: PLACE,
                 fileText: [
-                    "Key,Title,Type,Wic severity,weight,Wic dock",
+                    "Key,Title,Type,Wic rating,weight,Wic dock",
                     "WIC-1,BOSS_TEST Custom row one,Bug,very HIGH,3.5,D1",
                     "WIC-2,BOSS_TEST Custom row two,Bug,huge,,",
                     "WIC-3,BOSS_TEST Custom row three,Task,low,,D3"
@@ -337,7 +337,7 @@ feature(
             const update = asked("mantle.work.WorkItemImportServices.import#WorkItems", {
                 ...parameters,
                 existingPolicy: "update",
-                fileText: "Key,Title,Type,Wic severity\nWIC-1,BOSS_TEST Custom row one,Bug,Quite low"
+                fileText: "Key,Title,Type,Wic rating\nWIC-1,BOSS_TEST Custom row one,Bug,Quite low"
             })
             return {
                 columns: Array.from(preview.customColumnList, ({label}) => label).join(),
@@ -351,13 +351,13 @@ feature(
             }
         },
         then({columns, actions, problem, failed, one, three, warned, updated}) {
-            columns == "Wic severity,Wic weight,Wic dock"
+            columns == "Wic rating,Wic weight,Wic dock"
             actions == "create,fail,create"
-            problem.includes("Wic severity: huge is not one of the options")
+            problem.includes("Wic rating: huge is not one of the options")
             failed == problem
-            one.severity == "low" && String(one.weight) == "3.5" && one.dock == "D1" && one.origin == "Phone"
-            three.severity == null && three.dock == "D3" && three.origin == "Phone"
-            warned.includes("Wic severity is not for this type of item")
+            one.rating == "low" && String(one.weight) == "3.5" && one.dock == "D1" && one.origin == "Phone"
+            three.rating == null && three.dock == "D3" && three.origin == "Phone"
+            warned.includes("Wic rating is not for this type of item")
             updated == 1
         }
     }
@@ -368,12 +368,12 @@ feature(
     {
         allowMessageErrors: true,
         when() {
-            rule("custom:severity", "WfrRequired", "WeInPlanning")
+            rule("custom:rating", "WfrRequired", "WeInPlanning")
             rule("custom:hush", "WfrRequired", "WeInPlanning")
             try {
                 const top = item("copied")
                 const below = item("copied below", {parentWorkEffortId: top})
-                for (const id of [top, below]) give(id, {severity: "high", hush: "secret"})
+                for (const id of [top, below]) give(id, {rating: "high", hush: "secret"})
                 const copy = username =>
                     as(username, () =>
                         ask("projects.WorkItemServices.copy#WorkItem", {workEffortId: top, rootWorkEffortId: "IRON"})
@@ -381,11 +381,11 @@ feature(
                 const [joe, john] = [copy("joe.developer"), copy("john.doe")]
                 const values = out =>
                     [top, below].map(id => {
-                        const {severity, hush} = valuesOf(out.copies[id])
-                        return [severity, hush ?? "none"].join()
+                        const {rating, hush} = valuesOf(out.copies[id])
+                        return [rating, hush ?? "none"].join()
                     })
                 const bulk = ask("projects.WorkItemServices.bulk#WorkItems", {action: "copy", workEffortIds: [top]})
-                give(below, {severity: null})
+                give(below, {rating: null})
                 return {joe, john, values: [joe, john].map(values), bulk, lacks: copy("john.doe").errors}
             } finally {
                 sys(() => ec.entity.find(RULE).condition({statusFlowId: FLOW, statusId: "WeInPlanning"}).deleteAll())
@@ -402,7 +402,7 @@ feature(
             joe.message.includes("2 values of custom fields that you may not see were not copied") &&
                 !joe.message.includes("hush")
             bulk.errors == "" && bulk.failures.length == 0
-            lacks.includes("Wic severity is required in status In Planning")
+            lacks.includes("Wic rating is required in status In Planning")
         }
     }
 )
@@ -427,7 +427,7 @@ feature("an import reads back what the list exports, and a file with no Type col
             caller: "ORG_ZIZI_JD",
             visit: "2026-12-28T09:30:45Z",
             sides: ["lf", "b"],
-            severity: "high",
+            rating: "high",
             weight: "1234.5678",
             dock: "Gate 4, north"
         }
@@ -457,7 +457,7 @@ feature("an import reads back what the list exports, and a file with no Type col
         sys(() => call("update#" + WORK, {workEffortId: theirs, sourceReferenceId: theirs}))
         give(theirs, {contact: "BOSS_SAL_ACC_FABRIKAM"})
         const unchanged = contact("BOSS_SAL_ACC_FABRIKAM: Fabrikam", theirs)
-        const plain = go(`Key,Title,Status,Wic severity\n${id},BOSS_TEST Custom round trip,In Progress,Quite low`, "update")
+        const plain = go(`Key,Title,Status,Wic rating\n${id},BOSS_TEST Custom round trip,In Progress,Quite low`, "update")
         return {
             failed: [back, made, plain].flatMap(out => out.failureList.map(row => row.error)).concat(unchanged),
             same: before === after,
@@ -465,20 +465,20 @@ feature("an import reads back what the list exports, and a file with no Type col
             // one that is not there and one that the user does not see are refused in the same words
             refused: ["NO_SUCH: Somebody", "BOSS_SAL_ACC_FABRIKAM: Fabrikam"].flatMap(contact),
             type: stored(id).purposeEnumId,
-            severity: valuesOf(id).severity,
+            rating: valuesOf(id).rating,
             warned: plain.warningList.map(row => row.warning).join()
         }
     },
-    then({failed, same, copy, refused, type, severity, warned}) {
+    then({failed, same, copy, refused, type, rating, warned}) {
         failed == []
         same == true
         copy.contact == "ORG_ZIZI_BD" && copy.caller == "ORG_ZIZI_JD"
         Array.from(copy.sides).sort().join() == "b,lf"
-        copy.severity == "high" && String(copy.weight) == "1234.5678" && copy.dock == "Gate 4, north"
+        copy.rating == "high" && String(copy.weight) == "1234.5678" && copy.dock == "Gate 4, north"
         refused ==
             ["Wic contact: There is no party NO_SUCH: Somebody", "Wic contact: There is no party BOSS_SAL_ACC_FABRIKAM: Fabrikam"]
         type == "WepFix"
-        severity == "low"
+        rating == "low"
         warned == ""
     }
 })
@@ -499,7 +499,7 @@ feature("New asks for a required custom field, and a quick way to add an item go
                 ...more
             })
         const without = send({}).errors
-        const made = send({"customFields.asked": "yes", "customFields.severity": "low", "customFields.origin": "Mail"})
+        const made = send({"customFields.asked": "yes", "customFields.rating": "low", "customFields.origin": "Mail"})
         const [row] = all(WORK, {workEffortName: "BOSS_TEST Custom new"})
         const quick = post("WorkItems/List/quickAdd", {
             workEffortName: "BOSS_TEST Custom quick",
@@ -508,7 +508,7 @@ feature("New asks for a required custom field, and a quick way to add an item go
             keep: keep()
         })
         // and with what a rule of the type's flow requires: a custom field, and one of the item's own
-        rule("custom:severity", "WfrRequired", "WeInPlanning")
+        rule("custom:rating", "WfrRequired", "WeInPlanning")
         rule("due", "WfrRequired", "WeInPlanning")
         const ruled = as("bob.developer", () =>
             ec.resource
@@ -527,12 +527,12 @@ feature("New asks for a required custom field, and a quick way to add an item go
         }
     },
     then({form, without, ruled, made, values, quick, unmade}) {
-        !form.broken && form.output.includes("Wic asked") && form.output.includes("Wic severity")
+        !form.broken && form.output.includes("Wic asked") && form.output.includes("Wic rating")
         without.includes("Wic asked is required")
         made == ""
-        values.asked == "yes" && values.severity == "low" && values.origin == "Mail"
+        values.asked == "yes" && values.rating == "low" && values.origin == "Mail"
         quick.includes("_openDialog=NewWorkItemDialog")
         unmade == 0
-        ruled == "Not added yet, as a work item needs: Wic asked, Wic severity, Due"
+        ruled == "Not added yet, as a work item needs: Wic asked, Wic rating, Due"
     }
 })
