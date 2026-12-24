@@ -13,6 +13,7 @@ const purchasing = ec.resource.script("component://mr-boss/service/ironstone/pur
 // (mr-mantle StatusLabels.js purchaseOrder): Draft, Awaiting approval, On hold or In revision, never "Placed by Customer"
 const statusLabels = ec.resource.script("component://mr-mantle/service/mantle/other/StatusLabels.js")
 const orderLabel = (statusId, context) => statusLabels.statusLabel(statusId, "purchaseOrder", context)
+const itemKinds = ec.resource.script("component://mr-mantle/service/mantle/order/OrderItemKinds.js")
 const {find, one, rows, denied} = lib
 
 const ORDER = "mantle.order.OrderHeader",
@@ -57,8 +58,15 @@ const statusColors = {
     OrderRejected: "negative"
 }
 const {blank, enumText, statusText} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
-// a supplier's charges on an order, which are not received (PurchaseOrders.js)
+// a supplier's charges on an order (PurchaseOrders.js)
 const chargeTypes = ["ItemShipping", "ItemFee", "ItemMiscCharge"]
+// Whether a line buys something that is received or accepted: a product, or a line of a product's type without one. Charges, tax and
+// discounts are not.
+const isGoods = item => {
+    const type = item.itemTypeEnumId || "ItemProduct"
+    if (chargeTypes.includes(type) || itemKinds.kindOf(item) !== "product") return false
+    return !!item.productId || !!one("moqui.basic.EnumGroupMember", {enumGroupEnumId: "EngItemsProduct", enumId: type})
+}
 const quantityText = value => (value == null ? "" : ec.l10n.format(toDecimal(value), "#,##0.###"))
 const dec = value => toDecimal(value ?? 0)
 const sumBy = (list, key, value) => {
@@ -184,17 +192,24 @@ function findOrders(p) {
         ? Array.from(find("mantle.order.OrderItemBilling").condition("orderId", "in", orderIds).list())
         : []
     const ordered = sumBy(
-        items.filter(item => !chargeTypes.includes(item.itemTypeEnumId) && !item.parentItemSeqId),
+        items.filter(item => isGoods(item) && !item.parentItemSeqId),
         row => row.orderId,
         row => dec(row.quantity)
     )
     // receipts are in stock units, the lines each in their own
     const itemOf = new Map(items.map(item => [item.orderId + ":" + item.orderItemSeqId, item]))
-    const received = sumBy(
-        receipts,
-        row => row.orderId,
-        row => lineUnits.of(itemOf.get(row.orderId + ":" + row.orderItemSeqId))
+    const receivedOf = row =>
+        lineUnits
+            .of(itemOf.get(row.orderId + ":" + row.orderItemSeqId))
             .line(dec(row.quantityAccepted).add(dec(row.quantityRejected)))
+    // a service is accepted, not received
+    const accepted = orderIds.length
+        ? Array.from(find("mantle.order.purchase.ServiceAcceptance").condition("orderId", "in", orderIds).list())
+        : []
+    const received = sumBy(
+        [...receipts, ...accepted],
+        row => row.orderId,
+        row => (row.acceptedQuantity != null ? dec(row.acceptedQuantity) : receivedOf(row))
     )
     const billed = sumBy(
         billings,
@@ -374,7 +389,7 @@ function detail(p) {
             kindText: ["ItemProduct", "ItemInventory", "ItemServiceProduct"].includes(item.itemTypeEnumId || "ItemProduct")
                 ? ""
                 : enumText(item.itemTypeEnumId),
-            receivedText: service || chargeTypes.includes(item.itemTypeEnumId) ? "" : quantityText(receivedQuantity),
+            receivedText: service || !isGoods(item) ? "" : quantityText(receivedQuantity),
             acceptedText: service ? quantityText(acceptedQuantity) : "",
             billedText: quantityText(billedQuantity),
             billedQuantity,
@@ -523,7 +538,7 @@ function detail(p) {
         const quantities = new Map(itemRows.map(row => [row.orderItemSeqId, row[field]]))
         return item => dec(quantities.get(item.orderItemSeqId))
     }
-    const goods = items.filter(item => item.productId)
+    const goods = items.filter(isGoods)
     po.facts = factsOf(
         po,
         items,

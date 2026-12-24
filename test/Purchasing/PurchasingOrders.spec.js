@@ -89,6 +89,43 @@ feature("each view's count is of the rows it has, within the rest of the find", 
     }
 })
 
+feature("tax, discounts and charges of a purchase order are not ordered or received goods, in the list or on its page", {
+    when() {
+        const S = "mantle.order.OrderServices."
+        const orderId = system(() => {
+            const {orderId, orderPartSeqId} = invoke(S + "create#Order", {
+                customerPartyId: ids.organizationId,
+                vendorPartyId: ids.sharedSupplierId,
+                currencyUomId: "USD"
+            })
+            const line = values => invoke(S + "create#OrderItem", {orderId, orderPartSeqId, ...values})
+            const {orderItemSeqId} = line({itemTypeEnumId: "ItemInventory", productId: "DEMO_1_1", quantity: 3, unitAmount: 5})
+            const others = {ItemSalesTax: 1.2, ItemDiscount: -2, ItemShipping: 9, ItemExpHosting: 4}
+            for (const [itemTypeEnumId, unitAmount] of Object.entries(others))
+                line({itemTypeEnumId, itemDescription: itemTypeEnumId, quantity: 1, unitAmount})
+            invoke("mantle.product.AssetServices.receive#Asset", {
+                ...{orderId, orderItemSeqId, productId: "DEMO_1_1", quantity: 3, facilityId: ids.facilityId},
+                ...{ownerPartyId: ids.organizationId, acquireCost: 5, acquireCostUomId: "USD"}
+            })
+            return orderId
+        })
+        return asUser(users.buyer, () => {
+            const [row] = invoke(O + "find#PurchaseOrders", {appRoot: "Purchasing", text: orderId}).orderRows
+            const {itemRows, facts} = invoke(O + "get#OrderDetail", {appRoot: "Purchasing", orderId}).purchaseOrder
+            return {
+                listed: [row.orderedText, row.receivedText].join("/"),
+                lines: itemRows.map(item => item.receivedText || "-").join(" "),
+                received: facts.find(fact => fact.label === "Received")?.text
+            }
+        })
+    },
+    then({listed, lines, received}) {
+        listed == "3/3"
+        lines == "3 - - - -"
+        received == "All"
+    }
+})
+
 // Big-Reviews1 (Easy-Wins A1-6): the list's export (its CSV, pageNoLimit) holds every matching order, not the page, with its
 // amounts (a display, which CSV writes, where a label wrote nothing), and a reader's export withholds them as their list does
 // (the list's one csv render)
