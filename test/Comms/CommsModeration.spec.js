@@ -82,6 +82,7 @@ feature("a public member's first post in a bound category waits in the queue", {
         party.owner = ec.user.userAccount.partyId
         siteId = run(S + 'create#Site', {
             name: 'Comms moderation',
+            ownerOrganizationId: 'ORG_ZIZI_SERVICES',
             ownerPartyId: party.owner,
         }).siteId
         run(S + 'update#Site', {

@@ -291,7 +291,7 @@ function readStore(productStoreId) {
     }
 }
 // A PASS site: the organizations its targeted mounts serve (Billing, Support) and the stores its Shop mounts sell from (Shop
-// P1). A site with neither belongs to no organization and is refused unless the user works in every one.
+// P1), else the organization that owns it. A site with none of these is refused unless the user works in every one.
 function readSite(siteId) {
     const site = one("mantle.public.PublicSite", {siteId})
     if (!site) return null
@@ -301,6 +301,7 @@ function readSite(siteId) {
         .filter(mount => mount.appCode === "shop" && one("mantle.product.store.ProductStore", {productStoreId: mount.targetId}))
         .map(mount => mount.targetId)
     const owners = mounts.filter(mount => mount.appCode !== "shop" && isInternal(mount.targetId)).map(mount => mount.targetId)
+    if (!owners.length && !stores.length && site.ownerPartyId) owners.push(site.ownerPartyId)
     const hosts = rows("mantle.public.PublicSiteHost", {siteId}).map(host => host.hostname)
     return {
         owners: Array.from(new Set(owners)),
