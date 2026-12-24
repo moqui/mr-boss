@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, recordType:'case', recordId:requestId}"/>
             <service-call name="mantle.request.SupportCaseServices.create#FollowUpCase" out-map="followed"
                     in-map="{requestId:requestId, requestName:(requestName || null), description:(description || null),
-                        requestCategoryId:(requestCategoryId || null), reason:(reason || null)}"/>
+                        requestCategoryId:(requestCategoryId || null), requestTypeEnumId:(requestTypeEnumId || null), reason:(reason || null)}"/>
             <if condition="followed.canOpen">
                 <set field="closedRequestId" from="requestId"/>
                 <set field="requestId" from="followed.requestId"/>
@@ -84,6 +84,16 @@ along with this software (see the LICENSE.md file). If not, see
                                 <drop-down allow-empty="true">
                                     <dynamic-options transition="caseChoices" server-search="true" min-length="0"
                                             parameter-map="{choice:'handoverQueues', organizationPartyId:sc.organizationPartyId}"/>
+                                </drop-down>
+                            </default-field>
+                        </field>
+                        <field name="requestTypeEnumId">
+                            <default-field title="Type" tooltip="Empty: this case's type. Choose one when the queue does not take it">
+                                <drop-down allow-empty="true">
+                                    <dynamic-options transition="caseChoices" server-search="true" min-length="0"
+                                            parameter-map="{choice:'caseTypes', organizationPartyId:sc.organizationPartyId}">
+                                        <depends-on field="requestCategoryId" parameter="queueId"/>
+                                    </dynamic-options>
                                 </drop-down>
                             </default-field>
                         </field>

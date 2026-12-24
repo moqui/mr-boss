@@ -73,7 +73,9 @@ is copied, and the original case stays open.
 
 The new case's queue, and that of **Open a follow-up case**, may be any queue of the organization, also one whose team you
 are not in. You may then not see the new case: the page stays on the first one and says to which queue the part went, and
-its lineage names the new case and its queue without a link. Give the team what it needs in the description.
+its lineage names the new case and its queue without a link. Give the team what it needs in the description: it may see the
+names of the files you chose and not be able to open them. Such a queue assigns the case itself. A queue that does not take
+the case's type asks you for one of its own types.
 
 ### Case summary
 

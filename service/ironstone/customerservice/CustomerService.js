@@ -836,6 +836,13 @@ const choiceSources = {
         // an organization of the user's only (SEC-BAP-119)
         if (p.organizationPartyId && !vendorIds(userScope).includes(p.organizationPartyId)) return []
         const organizationIds = p.organizationPartyId ? [p.organizationPartyId] : vendorIds(userScope)
+        // of a queue, the types it takes (none named: every type)
+        const queue = p.queueId ? currentQueues().find(row => row.requestCategoryId === p.queueId) : null
+        if (p.queueId && !(queue && organizationIds.includes(queueOwner(p.queueId)))) return []
+        const offered = String(queue?.offeredTypeEnumIds || "")
+            .split(",")
+            .map(id => id.trim())
+            .filter(Boolean)
         const seen = new Map()
         for (const row of find("mantle.request.support.ServiceRequestType")
             .condition("organizationPartyId", "in", organizationIds)
@@ -843,7 +850,7 @@ const choiceSources = {
             .condition(ec.entity.conditionFactory.makeCondition("fromDate", "is-not-null", null))
             .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
             .list())
-            if (!seen.has(row.requestTypeEnumId))
+            if (!seen.has(row.requestTypeEnumId) && (!offered.length || offered.includes(row.requestTypeEnumId)))
                 seen.set(row.requestTypeEnumId, row.customerLabel || enumText(row.requestTypeEnumId))
         return Array.from(seen.entries())
             .map(([value, label]) => ({value, label}))
