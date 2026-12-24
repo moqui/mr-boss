@@ -1158,7 +1158,9 @@ along with this software (see the LICENSE.md file). If not, see
                 removeAll('mantle.work.effort.WorkEffortRecord', {workEffortId: workEffortId})
                 removeAll('mantle.request.RequestWorkEffort', {workEffortId: workEffortId})
                 removeAll('mantle.work.effort.WikiPageWorkEffort', {workEffortId: workEffortId})
-                removeAll('mantle.record.RecordFollower', {recordEntityName: 'mantle.work.effort.WorkEffort', recordId: workEffortId})
+                // whoever follows it
+                ec.entity.find('mantle.record.RecordFollower').condition({recordEntityName: 'mantle.work.effort.WorkEffort', recordId: workEffortId})
+                        .disableAuthz().deleteAll()
                 removeAll('mantle.work.effort.WorkEffortRecord', {recordEntityName: 'mantle.work.effort.WorkEffort', recordId: workEffortId})
                 if (ec.message.hasError()) return
                 // the owner's own rule decided above; Mantle's for a person's call is the projects rule (WorkAccess.js requireChange)
