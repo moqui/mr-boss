@@ -40,7 +40,8 @@ you entered stays: close it, look at the order and enter it again.
 
 Once an order is approved, and until it is completed, **Propose change** files the change instead. It says before you save whether it is applied at
 once or waits for another approver, and it needs the reason and, where it asks for it, how the customer agreed. An agent
-may propose; all proposals are under Orders, **Changes**.
+may propose; all proposals are under Orders, **Changes**. Where the organization has its sales orders approved, an order
+in processing changes that way too.
 
 A line that is on a shipment, picked, shipped, billed or returned does not change; the message says which, and what to
 do instead.
