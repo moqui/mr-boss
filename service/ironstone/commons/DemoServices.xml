@@ -83,7 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                     const value = ec.entity.makeValue('mantle.work.effort.WorkEffort')
                     for (const [field, fieldValue] of Object.entries(Object.assign({workEffortId: id, statusId: fields.workEffortTypeEnumId === 'WetEvent' ? 'WeInPlanning' : 'WeApproved',
                             resolutionEnumId: 'WerUnresolved', ownerPartyId: partyId, timeUomId: 'TF_hr'}, fields))) value.set(field, fieldValue)
-                    value.createOrUpdate()
+                    ec.resource.script('component://mr-mantle/service/mantle/work/WorkRules.js').asked(id, value.statusId, () => value.createOrUpdate())
                     for (const assignee of assignees) {
                         const rows = Array.from(ec.entity.find('mantle.work.effort.WorkEffortParty').condition('workEffortId', id).condition('partyId', assignee)
                                 .condition('roleTypeId', 'Assignee').orderBy('fromDate').list())
