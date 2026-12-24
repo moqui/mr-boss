@@ -41,6 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <section name="SalesOrderFound" condition="orderPage.orderFound">
                     <actions>
                         <set field="so" from="orderPage.order"/>
+                        <set field="recordFacts" from="orderPage.facts"/>
                         <set field="can" from="orderPage.can"/>
                         <!-- one try of each action: a second press sends the same key -->
                         <set field="tryKey" from="ec.user.randomString(20)"/>
@@ -63,32 +64,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             </container>
                                             <link url="${so.customerUrl}" url-type="plain" text="${so.customerName}" link-type="anchor" condition="so.customerUrl"/>
                                             <label text="${so.customerName}" type="span" condition="!so.customerUrl"/>
-                                            <container style="row items-center q-gutter-x-md q-mt-xs">
-                                                <section-iterate name="OrderFacts" list="orderPage.facts" entry="fact">
-                                                    <widgets>
-                                                        <container style="${fact.main ? '' : 'gt-xs'}">
-                                                            <label text="${fact.label}" type="span" style="text-caption m-muted q-mr-xs"/>
-                                                            <link url="${fact.url}" url-type="plain" text="${fact.text}" link-type="anchor"
-                                                                    target-window="_blank" condition="fact.url &amp;&amp; fact.tracking"/>
-                                                            <link url="${fact.url}" url-type="plain" text="${fact.text}" link-type="anchor"
-                                                                    condition="fact.url &amp;&amp; !fact.tracking"/>
-                                                            <label text="${fact.text}" type="span" condition="!fact.url"/>
-                                                        </container>
-                                                    </widgets>
-                                                </section-iterate>
-                                            </container>
-                                            <container style="lt-sm">
-                                                <container-dialog id="OrderMoreFacts" button-text="More about this order" icon="sym_o_info" button-style="m-btn-flat"
-                                                        title="Order ${orderId}" width="480" condition="orderPage.facts.some(row =&gt; !row.main)">
-                                                    <container style="m-fact-grid">
-                                                        <container>
-                                                            <section-iterate name="OrderFactRows" list="orderPage.facts" entry="fact"><widgets>
-                                                                <section-include name="OrderFactRow" location="component://mr-boss/template/OrderPageParts.xml"/>
-                                                            </widgets></section-iterate>
-                                                        </container>
-                                                    </container>
-                                                </container-dialog>
-                                            </container>
+                                            <section-include name="RecordFacts" location="component://mr-boss/template/OrderPageParts.xml"/>
                                         </container>
                                         <container style="col-12 col-md-auto m-record-status m-status-with-actions">
                                             <status-bar id="OrderStatusBar" status-id="${so.statusId}" status-flow-id="Default" read-only="true"

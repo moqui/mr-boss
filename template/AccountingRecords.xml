@@ -111,6 +111,10 @@ along with this software (see the LICENSE.md file). If not, see
                     </widgets>
                 </section>
                 <section name="AccountingOrderFound" condition="orderFound">
+                    <actions>
+                        <set field="recordFacts" from="orderDetail.facts"/>
+                        <set field="orderStages" from="orderDetail.stages"/>
+                    </actions>
                     <widgets>
                         <context record-entity="mantle.order.OrderHeader"
                                 record-id="${orderId}"
@@ -118,190 +122,179 @@ along with this software (see the LICENSE.md file). If not, see
                         <container style="m-record-header">
                             <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                                 <container style="col-12 col-md m-record-title">
-                                    <label text="${ec.l10n.localize('Order')} ${orderId}" type="h5"/>
-                                    <label text="${orderDetail.kindText} · ${orderDetail.counterpartyName} · ${
-                                            orderDetail.totalText}"
-                                            type="p"
-                                            style="text-caption m-muted"/>
+                                    <container style="row items-center q-gutter-x-sm">
+                                        <label text="${ec.l10n.localize(orderDetail.kindText)} ${orderId}" type="h5"/>
+                                        <label text="${orderDetail.orderName}" type="span" style="text-subtitle1" condition="orderDetail.orderName"/>
+                                    </container>
+                                    <label text="${orderDetail.counterpartyName}" type="span"/>
+                                    <section-include name="RecordFacts" location="component://mr-boss/template/OrderPageParts.xml"/>
                                 </container>
-                                <container style="col-12 col-md-auto m-record-status">
-                                    <status-chip id="OrderStatus" text="${orderDetail.statusDescription}" color="primary"/>
-                                </container>
-                            </container>
-                            <container style="row items-center q-col-gutter-x-md q-col-gutter-y-sm m-record-foot">
-                                <container style="col-12 row items-center q-gutter-sm m-record-actions">
-                                    <container-dialog id="InvoiceFromOrder"
-                                            button-text="${orderDetail.payable ? 'Bill from order' : 'Invoice from order'}"
-                                            title="${orderDetail.payable ? 'Bill' : 'Invoice'} order ${orderId}"
-                                            width="560"
-                                            condition="orderDetail.canInvoice || orderDetail.canBillReceived">
-                                        <form-single name="InvoiceFromOrderForm" transition="invoiceFromSource" map="sourceValue">
-                                            <field name="orderId">
-                                                <default-field title="">
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
-                                            <field name="orderPartSeqId">
-                                                <default-field title="">
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
-                                            <field name="organizationPartyId">
-                                                <default-field title="">
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
-                                            <field name="operationKey">
-                                                <default-field title="">
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
-                                            <field name="orderPayable" from="orderDetail.payable ? 'Y' : 'N'">
-                                                <default-field title="">
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
-                                            <field name="basis">
-                                                <conditional-field condition="orderDetail.payable" title="Bill">
-                                                    <radio>
-                                                        <option key="ordered" text="What was ordered and is not billed"/>
-                                                        <option key="received" text="Accepted receipts only"/>
-                                                    </radio>
-                                                </conditional-field>
-                                                <default-field title="">
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
-                                            <field name="submit">
-                                                <default-field title="">
-                                                    <submit text="${orderDetail.payable ? 'Create bill' : 'Create invoice'}"
-                                                            confirmation="Create the ${orderDetail.payable
-                                                                ? 'bill' : 'invoice'} of order ${orderId}?"/>
-                                                </default-field>
-                                            </field>
-                                        </form-single>
-                                        <label type="p"
-                                                style="text-caption m-muted"
-                                                text="The order's payments apply when it is approved. A bill takes the
-                                                    supplier's payment terms."/>
-                                    </container-dialog>
-                                    <container-dialog id="SupplierBillLink"
-                                            button-text="Supplier bill link"
-                                            title="A bill link for order ${orderId}"
-                                            width="480"
-                                            type="default"
-                                            condition="orderDetail.canIssueSupplierLink">
-                                        <label type="p" text="The supplier opens the order's bill upload page on your
-                                            supplier site and sends its bill there, without signing in. Each link is new;
-                                            it is shown once."/>
-                                        <form-single name="SupplierBillLinkForm" transition="issueSupplierLink">
-                                            <field name="orderId" from="orderId">
-                                                <default-field title="">
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
-                                            <field name="validDays" from="60">
-                                                <default-field title="Valid for days">
-                                                    <text-line size="5"/>
-                                                </default-field>
-                                            </field>
-                                            <field name="submit">
-                                                <default-field title="">
-                                                    <submit text="Create link"/>
-                                                </default-field>
-                                            </field>
-                                        </form-single>
-                                    </container-dialog>
-                                    <container-dialog id="OrderBillUpload"
-                                            button-text="Upload supplier bill"
-                                            title="Upload a bill for order ${orderId}"
-                                            width="560"
-                                            type="default"
-                                            condition="orderDetail.canUploadBill">
-                                        <form-single name="OrderBillUploadForm" transition="uploadOrderBill">
-                                            <field name="organizationPartyId" from="organizationPartyId">
-                                                <default-field title="">
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
-                                            <field name="supplierPartyId" from="orderDetail.counterpartyId">
-                                                <default-field title="">
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
-                                            <field name="orderId" from="orderId">
-                                                <default-field title="">
-                                                    <hidden/>
-                                                </default-field>
-                                            </field>
-                                            <field name="referenceNumber">
-                                                <default-field title="Supplier's bill number">
-                                                    <text-line/>
-                                                </default-field>
-                                            </field>
-                                            <field name="invoiceDate">
-                                                <default-field title="Bill date">
-                                                    <date-time type="date"/>
-                                                </default-field>
-                                            </field>
-                                            <field name="amount">
-                                                <default-field title="Amount">
-                                                    <text-line size="12"/>
-                                                </default-field>
-                                            </field>
-                                            <field name="contentFile">
-                                                <default-field title="Bill file">
-                                                    <file/>
-                                                </default-field>
-                                            </field>
-                                            <field name="submit">
-                                                <default-field title="">
-                                                    <submit text="Upload bill"/>
-                                                </default-field>
-                                            </field>
-                                        </form-single>
-                                    </container-dialog>
+                                <container style="col-12 col-md-auto m-record-status m-status-with-actions">
+                                    <status-bar id="OrderStatus" status-id="${orderDetail.statusId}" status-flow-id="Default" read-only="true"
+                                            stages="${orderStages.statusIds}" labels="${orderStages.labels}"/>
+                                    <container style="row items-center m-row-gap m-record-foot m-record-actions">
+                                        <container-dialog id="InvoiceFromOrder"
+                                                button-text="${orderDetail.payable ? 'Bill from order' : 'Invoice from order'}"
+                                                title="${orderDetail.payable ? 'Bill' : 'Invoice'} order ${orderId}"
+                                                width="560"
+                                                type="primary"
+                                                icon="sym_o_request_quote"
+                                                condition="orderDetail.canInvoice || orderDetail.canBillReceived">
+                                            <form-single name="InvoiceFromOrderForm" transition="invoiceFromSource" map="sourceValue">
+                                                <field name="orderId">
+                                                    <default-field title="">
+                                                        <hidden/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="orderPartSeqId">
+                                                    <default-field title="">
+                                                        <hidden/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="organizationPartyId">
+                                                    <default-field title="">
+                                                        <hidden/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="operationKey">
+                                                    <default-field title="">
+                                                        <hidden/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="orderPayable" from="orderDetail.payable ? 'Y' : 'N'">
+                                                    <default-field title="">
+                                                        <hidden/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="basis">
+                                                    <conditional-field condition="orderDetail.payable" title="Bill">
+                                                        <radio>
+                                                            <option key="ordered" text="What was ordered and is not billed"/>
+                                                            <option key="received" text="Accepted receipts only"/>
+                                                        </radio>
+                                                    </conditional-field>
+                                                    <default-field title="">
+                                                        <hidden/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="submit">
+                                                    <default-field title="">
+                                                        <submit text="${orderDetail.payable ? 'Create bill' : 'Create invoice'}"
+                                                                confirmation="Create the ${orderDetail.payable
+                                                                    ? 'bill' : 'invoice'} of order ${orderId}?"/>
+                                                    </default-field>
+                                                </field>
+                                            </form-single>
+                                            <label type="p"
+                                                    style="text-caption m-muted"
+                                                    text="The order's payments apply when it is approved. A bill takes the
+                                                        supplier's payment terms."/>
+                                        </container-dialog>
+                                        <button-menu text="More" icon="more_horiz" condition="orderDetail.canIssueSupplierLink || orderDetail.canUploadBill">
+                                            <container-dialog id="SupplierBillLink"
+                                                    button-text="Supplier bill link"
+                                                    title="A bill link for order ${orderId}"
+                                                    width="480"
+                                                    type="default"
+                                                    condition="orderDetail.canIssueSupplierLink">
+                                                <label type="p" text="The supplier opens the order's bill upload page on your
+                                                    supplier site and sends its bill there, without signing in. Each link is new;
+                                                    it is shown once."/>
+                                                <form-single name="SupplierBillLinkForm" transition="issueSupplierLink">
+                                                    <field name="orderId" from="orderId">
+                                                        <default-field title="">
+                                                            <hidden/>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="validDays" from="60">
+                                                        <default-field title="Valid for days">
+                                                            <text-line size="5"/>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="submit">
+                                                        <default-field title="">
+                                                            <submit text="Create link"/>
+                                                        </default-field>
+                                                    </field>
+                                                </form-single>
+                                            </container-dialog>
+                                            <container-dialog id="OrderBillUpload"
+                                                    button-text="Upload supplier bill"
+                                                    title="Upload a bill for order ${orderId}"
+                                                    width="560"
+                                                    type="default"
+                                                    condition="orderDetail.canUploadBill">
+                                                <form-single name="OrderBillUploadForm" transition="uploadOrderBill">
+                                                    <field name="organizationPartyId" from="organizationPartyId">
+                                                        <default-field title="">
+                                                            <hidden/>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="supplierPartyId" from="orderDetail.counterpartyId">
+                                                        <default-field title="">
+                                                            <hidden/>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="orderId" from="orderId">
+                                                        <default-field title="">
+                                                            <hidden/>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="referenceNumber">
+                                                        <default-field title="Supplier's bill number">
+                                                            <text-line/>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="invoiceDate">
+                                                        <default-field title="Bill date">
+                                                            <date-time type="date"/>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="amount">
+                                                        <default-field title="Amount">
+                                                            <text-line size="12"/>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="contentFile">
+                                                        <default-field title="Bill file">
+                                                            <file/>
+                                                        </default-field>
+                                                    </field>
+                                                    <field name="submit">
+                                                        <default-field title="">
+                                                            <submit text="Upload bill"/>
+                                                        </default-field>
+                                                    </field>
+                                                </form-single>
+                                            </container-dialog>
+                                        </button-menu>
+                                    </container>
                                 </container>
                             </container>
                         </container>
-                        <!-- the hold banner (design-accounting §14 OrderDetail, D7): each open reason, who placed it and why;
-                            a credit manager releases a credit hold with a reason (CreditServices.release#CreditHold) -->
+                        <!-- the open holds (design-accounting §14 OrderDetail, D7): why, who placed each, and a credit manager's release of a
+                            credit hold with a reason (CreditServices.release#CreditHold) -->
                         <section name="AccountingOrderHolds" condition="orderDetail.holds.length">
                             <widgets>
-                                <container-box type="warning">
-                                    <box-header title="On hold · ${orderDetail.holds.length}"/>
-                                    <box-body-nopad>
-                                        <form-list name="AccountingOrderHoldList"
-                                                list="orderDetail.holds"
-                                                skip-form="true"
-                                                paginate="false">
-                                            <field name="holdTypeText">
-                                                <default-field title="Hold">
-                                                    <display/>
-                                                </default-field>
-                                            </field>
-                                            <field name="holdComment">
-                                                <default-field title="Why">
-                                                    <display/>
-                                                </default-field>
-                                            </field>
-                                            <field name="placedText">
-                                                <default-field title="Placed">
-                                                    <display/>
-                                                </default-field>
-                                            </field>
-                                            <field name="actions">
-                                                <default-field title="">
-                                                    <container-dialog id="ReleaseOrderCreditHold_${orderHoldReasonId}"
+                                <container style="q-card m-container-box m-box-warning q-px-md q-py-xs">
+                                    <section-iterate name="AccountingOrderHoldRows" list="orderDetail.holds" entry="hold">
+                                        <widgets>
+                                            <container style="row items-center no-wrap q-py-xs">
+                                                <container style="col">
+                                                    <label type="div" text="${ec.l10n.localize('On hold')} · ${[hold.holdTypeText, hold.holdComment].filter(Boolean).join(': ')}"/>
+                                                    <label type="div" text="${hold.placedText}" style="text-caption m-muted"/>
+                                                </container>
+                                                <container style="col-auto q-pl-sm">
+                                                    <container-dialog id="ReleaseOrderCreditHold_${hold.orderHoldReasonId}"
                                                             button-text="Release hold"
                                                             title="Release the credit hold of order ${orderId}"
                                                             width="520"
                                                             type="primary"
-                                                            condition="holdTypeEnumId == 'OhtCredit' &amp;&amp;
+                                                            condition="hold.holdTypeEnumId == 'OhtCredit' &amp;&amp;
                                                                 orderDetail.canReleaseCredit">
-                                                        <form-single name="ReleaseOrderCreditHoldForm_${orderHoldReasonId}"
+                                                        <form-single name="ReleaseOrderCreditHoldForm_${hold.orderHoldReasonId}"
                                                                 transition="releaseCreditHold"
-                                                                map="{orderId:orderId, orderPartSeqId:orderPartSeqId,
+                                                                map="{orderId:orderId, orderPartSeqId:hold.orderPartSeqId,
                                                                     organizationPartyId:organizationPartyId}">
                                                             <field name="orderId">
                                                                 <default-field>
@@ -337,195 +330,194 @@ along with this software (see the LICENSE.md file). If not, see
                                                             </field>
                                                         </form-single>
                                                     </container-dialog>
-                                                </default-field>
-                                            </field>
-                                            <columns type="mobile">
-                                                <column>
-                                                    <field-ref name="holdTypeText"/>
-                                                    <field-ref name="holdComment"/>
-                                                </column>
-                                                <column>
-                                                    <field-ref name="actions"/>
-                                                </column>
-                                            </columns>
-                                        </form-list>
-                                    </box-body-nopad>
-                                </container-box>
+                                                </container>
+                                            </container>
+                                        </widgets>
+                                    </section-iterate>
+                                </container>
                             </widgets>
                         </section>
-                        <container-box>
-                            <box-header title="Items"/>
-                            <box-body-nopad>
-                                <form-list name="AccountingOrderItems" list="orderDetail.lines" skip-form="true" paginate="false">
-                                    <field name="itemDescription">
-                                        <default-field title="Item">
-                                            <display text="${itemDescription || productId || orderItemSeqId}"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="quantity" align="right">
-                                        <default-field title="Ordered">
-                                            <display format="#,##0.###"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="acceptedQuantity" align="right">
-                                        <default-field title="Accepted">
-                                            <display format="#,##0.###"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="billedQuantity" align="right">
-                                        <default-field title="Billed">
-                                            <display format="#,##0.###"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="lineTotal" align="right">
-                                        <default-field title="Amount">
-                                            <display currency-unit-field="currencyUomId"/>
-                                        </default-field>
-                                    </field>
-                                    <columns type="mobile">
-                                        <column>
-                                            <field-ref name="itemDescription"/>
-                                            <field-ref name="quantity"/>
-                                        </column>
-                                        <column>
-                                            <field-ref name="lineTotal"/>
-                                            <field-ref name="billedQuantity"/>
-                                        </column>
-                                    </columns>
-                                </form-list>
-                            </box-body-nopad>
-                        </container-box>
-                        <container-box>
-                            <box-header title="Invoices and payments"/>
-                            <box-body-nopad>
-                                <form-list name="AccountingOrderInvoices"
-                                        list="orderDetail.invoices"
-                                        skip-form="true"
-                                        paginate="false">
-                                    <field name="invoiceId">
-                                        <default-field title="${orderDetail.payable ? 'Bill' : 'Invoice'}">
-                                            <link url="${sharedLinks[detailPath]}"
-                                                    text="${invoiceId}"
-                                                    parameter-map="routeParameters"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="invoiceTotal" align="right">
-                                        <default-field title="Total">
-                                            <display currency-unit-field="currencyUomId"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="statusDescription">
-                                        <default-field title="Status">
-                                            <display/>
-                                        </default-field>
-                                    </field>
-                                    <columns type="mobile">
-                                        <column>
-                                            <field-ref name="invoiceId"/>
-                                        </column>
-                                        <column>
-                                            <field-ref name="invoiceTotal"/>
-                                            <field-ref name="statusDescription"/>
-                                        </column>
-                                    </columns>
-                                </form-list>
-                                <label text="Nothing is invoiced for this order." type="p" style="q-pa-md m-muted"
-                                        condition="!orderDetail.invoices.length"/>
-                                <form-list name="AccountingOrderPayments"
-                                        list="orderDetail.payments"
-                                        skip-form="true"
-                                        paginate="false">
-                                    <field name="paymentId">
-                                        <default-field title="Payment">
-                                            <link url="${sharedLinks['Payments/PaymentDetail']}"
-                                                    text="${paymentId}"
-                                                    parameter-map="routeParameters"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="amount" align="right">
-                                        <default-field title="Amount">
-                                            <display currency-unit-field="amountUomId"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="statusDescription">
-                                        <default-field title="Status">
-                                            <display/>
-                                        </default-field>
-                                    </field>
-                                    <columns type="mobile">
-                                        <column>
-                                            <field-ref name="paymentId"/>
-                                        </column>
-                                        <column>
-                                            <field-ref name="amount"/>
-                                            <field-ref name="statusDescription"/>
-                                        </column>
-                                    </columns>
-                                </form-list>
-                            </box-body-nopad>
-                        </container-box>
-                        <container-box>
-                            <box-header title="Fulfillment"/>
-                            <box-body-nopad>
-                                <form-list name="AccountingOrderShipments"
-                                        list="orderDetail.shipments"
-                                        skip-form="true"
-                                        paginate="false">
-                                    <field name="shipmentId">
-                                        <default-field title="Shipment">
-                                            <link url="${sharedLinks['Records/ShipmentDetail']}"
-                                                    text="${shipmentId}"
-                                                    parameter-map="routeParameters"/>
-                                        </default-field>
-                                    </field>
-                                    <field name="statusDescription">
-                                        <default-field title="Status">
-                                            <display/>
-                                        </default-field>
-                                    </field>
-                                    <columns type="mobile">
-                                        <column>
-                                            <field-ref name="shipmentId"/>
-                                        </column>
-                                        <column>
-                                            <field-ref name="statusDescription"/>
-                                        </column>
-                                    </columns>
-                                </form-list>
-                                <label text="No shipments for this order." type="p" style="q-pa-md m-muted"
-                                        condition="!orderDetail.shipments.length"/>
-                            </box-body-nopad>
-                        </container-box>
-                        <container-box>
-                            <box-header title="History"/>
-                            <box-body-nopad>
-                                <form-list name="AccountingOrderHistory"
-                                        list="orderDetail.history"
-                                        skip-form="true"
-                                        paginate="false">
-                                    <field name="changedDateText">
-                                        <default-field title="When">
-                                            <display/>
-                                        </default-field>
-                                    </field>
-                                    <field name="toText">
-                                        <default-field title="Status">
-                                            <display text="${fromText ? fromText + ' → ' : ''}${toText}"/>
-                                        </default-field>
-                                    </field>
-                                    <columns type="mobile">
-                                        <column>
-                                            <field-ref name="changedDateText"/>
-                                        </column>
-                                        <column>
-                                            <field-ref name="toText"/>
-                                        </column>
-                                    </columns>
-                                </form-list>
-                                <label text="No status changes are recorded." type="p" style="q-pa-md m-muted"
-                                        condition="!orderDetail.history.length"/>
-                            </box-body-nopad>
-                        </container-box>
+                        <container style="m-record-body">
+                            <container style="m-record-columns">
+                                <container style="m-record-main">
+                                    <container-box>
+                                        <box-header title="Items"/>
+                                        <box-body-nopad>
+                                            <form-list name="AccountingOrderItems" list="orderDetail.lines" skip-form="true" paginate="false">
+                                                <field name="itemDescription">
+                                                    <default-field title="Item">
+                                                        <display text="${itemDescription || productId || orderItemSeqId}"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="quantity" align="right">
+                                                    <default-field title="Ordered">
+                                                        <display format="#,##0.###"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="acceptedQuantity" align="right">
+                                                    <default-field title="Accepted">
+                                                        <display format="#,##0.###"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="billedQuantity" align="right">
+                                                    <default-field title="Billed">
+                                                        <display format="#,##0.###"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="lineTotal" align="right">
+                                                    <default-field title="Amount">
+                                                        <display currency-unit-field="currencyUomId"/>
+                                                    </default-field>
+                                                </field>
+                                                <columns type="mobile">
+                                                    <column>
+                                                        <field-ref name="itemDescription"/>
+                                                        <field-ref name="quantity"/>
+                                                    </column>
+                                                    <column>
+                                                        <field-ref name="lineTotal"/>
+                                                        <field-ref name="billedQuantity"/>
+                                                    </column>
+                                                </columns>
+                                            </form-list>
+                                        </box-body-nopad>
+                                    </container-box>
+                                    <container-box>
+                                        <box-header title="Invoices and payments"/>
+                                        <box-body-nopad>
+                                            <form-list name="AccountingOrderInvoices"
+                                                    list="orderDetail.invoices"
+                                                    skip-form="true"
+                                                    paginate="false">
+                                                <field name="invoiceId">
+                                                    <default-field title="${orderDetail.payable ? 'Bill' : 'Invoice'}">
+                                                        <link url="${sharedLinks[detailPath]}"
+                                                                text="${invoiceId}"
+                                                                parameter-map="routeParameters"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="invoiceTotal" align="right">
+                                                    <default-field title="Total">
+                                                        <display currency-unit-field="currencyUomId"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="statusDescription">
+                                                    <default-field title="Status">
+                                                        <display/>
+                                                    </default-field>
+                                                </field>
+                                                <columns type="mobile">
+                                                    <column>
+                                                        <field-ref name="invoiceId"/>
+                                                    </column>
+                                                    <column>
+                                                        <field-ref name="invoiceTotal"/>
+                                                        <field-ref name="statusDescription"/>
+                                                    </column>
+                                                </columns>
+                                            </form-list>
+                                            <label text="Nothing is invoiced for this order." type="p" style="q-pa-md m-muted"
+                                                    condition="!orderDetail.invoices.length"/>
+                                            <form-list name="AccountingOrderPayments"
+                                                    list="orderDetail.payments"
+                                                    skip-form="true"
+                                                    paginate="false">
+                                                <field name="paymentId">
+                                                    <default-field title="Payment">
+                                                        <link url="${sharedLinks['Payments/PaymentDetail']}"
+                                                                text="${paymentId}"
+                                                                parameter-map="routeParameters"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="amount" align="right">
+                                                    <default-field title="Amount">
+                                                        <display currency-unit-field="amountUomId"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="statusDescription">
+                                                    <default-field title="Status">
+                                                        <display/>
+                                                    </default-field>
+                                                </field>
+                                                <columns type="mobile">
+                                                    <column>
+                                                        <field-ref name="paymentId"/>
+                                                    </column>
+                                                    <column>
+                                                        <field-ref name="amount"/>
+                                                        <field-ref name="statusDescription"/>
+                                                    </column>
+                                                </columns>
+                                            </form-list>
+                                        </box-body-nopad>
+                                    </container-box>
+                                </container>
+                                <container style="m-record-side">
+                                    <container-box>
+                                        <box-header title="Fulfillment"/>
+                                        <box-body-nopad>
+                                            <form-list name="AccountingOrderShipments"
+                                                    list="orderDetail.shipments"
+                                                    skip-form="true"
+                                                    paginate="false">
+                                                <field name="shipmentId">
+                                                    <default-field title="Shipment">
+                                                        <link url="${sharedLinks['Records/ShipmentDetail']}"
+                                                                text="${shipmentId}"
+                                                                parameter-map="routeParameters"/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="statusDescription">
+                                                    <default-field title="Status">
+                                                        <display/>
+                                                    </default-field>
+                                                </field>
+                                                <columns type="mobile">
+                                                    <column>
+                                                        <field-ref name="shipmentId"/>
+                                                    </column>
+                                                    <column>
+                                                        <field-ref name="statusDescription"/>
+                                                    </column>
+                                                </columns>
+                                            </form-list>
+                                            <label text="No shipments for this order." type="p" style="q-pa-md m-muted"
+                                                    condition="!orderDetail.shipments.length"/>
+                                        </box-body-nopad>
+                                    </container-box>
+                                    <container-box>
+                                        <box-header title="History"/>
+                                        <box-body-nopad>
+                                            <form-list name="AccountingOrderHistory"
+                                                    list="orderDetail.history"
+                                                    skip-form="true"
+                                                    paginate="false">
+                                                <field name="changedDateText">
+                                                    <default-field title="When">
+                                                        <display/>
+                                                    </default-field>
+                                                </field>
+                                                <field name="toText">
+                                                    <default-field title="Status">
+                                                        <display text="${fromText ? fromText + ' → ' : ''}${toText}"/>
+                                                    </default-field>
+                                                </field>
+                                                <columns type="mobile">
+                                                    <column>
+                                                        <field-ref name="changedDateText"/>
+                                                    </column>
+                                                    <column>
+                                                        <field-ref name="toText"/>
+                                                    </column>
+                                                </columns>
+                                            </form-list>
+                                            <label text="No status changes are recorded." type="p" style="q-pa-md m-muted"
+                                                    condition="!orderDetail.history.length"/>
+                                        </box-body-nopad>
+                                    </container-box>
+                                </container>
+                            </container>
+                        </container>
                     </widgets>
                 </section>
             </widgets>

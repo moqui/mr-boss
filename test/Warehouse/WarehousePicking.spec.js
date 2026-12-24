@@ -101,14 +101,30 @@ feature("an approved order part short of stock is the picking queue's backorder,
     }
 })
 
-feature("OrderDetail shows the Warehouse fulfillment of the order's outgoing shipment", {
+// A sales order has what ships from the facility; a purchase order what is received there, with Receive for a receiver alone.
+// Mantle refuses the outgoing shipment of a purchase order (its WarehousePicking).
+feature("an order in Warehouse has its outgoing shipment, a purchase order what is received, and Receive for a receiver", {
     when() {
-        return asUser("warehouse.read", () => lib.page("Orders/OrderDetail", {orderId: "BOSS_WH_SO"}, "html"))
+        const read = (user, orderId) =>
+            asUser(user, () => invoke("ironstone.warehouse.PickingServices.get#OrderFulfillment", {orderId}))
+        return {
+            sale: read("warehouse.picksupervisor", "BOSS_WH_SO"),
+            purchase: read("warehouse.receive", "BOSS_WH_PO"),
+            reader: read("warehouse.read", "BOSS_WH_PO"),
+            page: asUser("warehouse.receive", () => lib.page("Orders/OrderDetail", {orderId: "BOSS_WH_PO"}, "html"))
+        }
     },
-    then(order) {
-        order.errors == []
-        order.output.includes("Fulfillment")
-        order.output.includes("BOSS_WH_SHIP_PICK")
+    then({sale, purchase, reader, page}) {
+        sale.order.direction == "out" && sale.partRows[0].canCreateShipment == true && sale.partRows[0].canReceive == false
+        sale.shipmentRows.some(row => row.shipmentId === "BOSS_WH_SHIP_PICK")
+        purchase.order.direction == "in" && purchase.order.otherPartyName != sale.order.otherPartyName
+        purchase.partRows[0].canReceive == true && purchase.partRows[0].canCreateShipment == false
+        purchase.facts.some(row => row.label === "Expected" && row.main)
+        reader.partRows[0].canReceive == false && !reader.facts.some(row => row.label === "Total")
+        page.errors == []
+        page.output.includes("Purchase order") && page.output.includes("Receiving") && page.output.includes("Rejected")
+        page.output.includes("Awaiting approval")
+        !page.output.includes("Reserved") && !page.output.includes("Create shipment")
     }
 })
 

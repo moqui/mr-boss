@@ -1032,6 +1032,12 @@ again. The apps differ in what they offer, not in how the page looks:
 | Ships, bills | in the menu of an approved part, for who has Warehouse's or Accounting's right to | the same | the same |
 | Captures, refunds | links to Accounting for who has it | the same | the same |
 
+**The other apps' order pages** have the same header, without tabs under it: the kind and number of the order, whom it is with,
+its facts (`RecordFacts` in `template/OrderPageParts.xml`, a row on a wide screen and a line that opens on a phone) and its stages
+in the words of its kind, both from `service/ironstone/shared/OrderHeaders.js`. Accounting and Projects have the lines and what
+is billed with the rest at their right; Warehouse, Manufacturing and Maintenance have one column. In Warehouse a purchase order
+shows what was received and rejected, its receipts and Receive; it is never shipped out.
+
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
 | --- | --- | --- | --- | --- | --- | --- |
 | HeaderForm | single | Order identity, references and dates | order, name, date, priority, external reference, currency and exchange-rate basis | read-only status-bar; open hold reasons as a banner; guarded edit | `mantle.order.OrderServices.update#OrderHeader` | `Order/OrderDetail` `HeaderForm`; Carbon sales order exchange rate |

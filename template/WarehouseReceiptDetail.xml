@@ -64,6 +64,12 @@ along with this software (see the LICENSE.md file). If not, see
                                             parameter-map="{shipmentId:shipmentId}"/>
                                     <section-include name="FinishReceipt"
                                             location="component://mr-boss/template/WarehouseReceiptParts.xml"/>
+                                    <section-iterate name="ReceiptOrders" list="receipt.orderIds" entry="orderLinkId">
+                                        <widgets>
+                                            <link url="${sharedLinks['Orders/OrderDetail']}" text="${ec.l10n.localize('Order')} ${orderLinkId}"
+                                                    link-type="anchor-button" icon="sym_o_receipt" parameter-map="{orderId:orderLinkId}"/>
+                                        </widgets>
+                                    </section-iterate>
                                     <button-menu text="More" icon="more_horiz"
                                             condition="receipt.purchase || receipt.receivedAny">
                                         <link url="${sharedLinks['Receiving/Supplier360']}" text="Supplier"

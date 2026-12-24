@@ -671,7 +671,7 @@ Mantle service with the page's render token or the scan's id.
 | `Picking/Pick.xml` | PickScan (`pickCurrent`: a scanned product other than the line's is PRODUCT_MISMATCH), ShortPick, PutBack (confirmed), FinishPick, PickLines; mounted at `Handheld/Pick` (location and product scans, the product scan's id the key) |
 | `Picking/PickLocationMoves.xml` | BelowMinimum (a row and a Replenish per bulk source), PickFaceNeeds (Move with the reservation), QuickPickMove; mounted at `Handheld/PickFace` |
 | `Shared/ShipmentDetail` | The outbound branch (`template/WarehouseShipmentDetail.xml`) beside the receipt branch: `get#OutboundDetail` runs when the shipment is not a receipt |
-| `Shared/OrderDetail` | The Warehouse branch (`template/WarehouseOrderDetail.xml`, `get#OrderFulfillment`): holds banner, fulfillment in the line's unit, the shipments at the user's facilities, Create shipment (not for a held order; `check#Record` of the part's facility with loadEdit) |
+| `Shared/OrderDetail` | The Warehouse branch (`template/WarehouseOrderDetail.xml`, `get#OrderFulfillment`): holds banner, fulfillment in the line's unit, the shipments at the user's facilities, Create shipment (not for a held order; `check#Record` of the part's facility with loadEdit); a purchase order's lines with received and rejected, its receipts and Receive (`ensure#PurchaseReceipt`) |
 | `Warehouse.js` | `destinations.load`, the `load` record kind and palette find, the P11 `sharedLinks`; an outgoing shipment's record link opens Shipping/ShipmentDetail; a load's link only for the Picking area's groups |
 
 **For later phases.** P12 packs from Pick's picked lines and puts back packed stock from Pack (`reverse#Pick` refuses a packed

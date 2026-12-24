@@ -1058,6 +1058,10 @@ A small business without a carrier API can still ship. RateOptions includes a lo
 
 An order on hold (OrderHold, with the OrderHold type Credit, Change or Purchase) gets no new shipments, because Mantle already blocks shipment creation by status; Warehouse queues need no extra filter, and a Warehouse user cannot release a hold. Reservations made when the order was placed stay while it is held.
 
+A purchase order has Receive in place of Create shipment: its lines show what was received and what was rejected, and its
+receipts open from there, as a receipt opens its orders. An outgoing shipment is not made for it, whatever asks; an order
+between two of our organizations ships and is received.
+
 ### InvoiceDetail (Context passed)
 
 **Context passed.** Mount `Shared/InvoiceDetail` at `Warehouse/Orders/InvoiceDetail` (as built in impl-warehouse P13, beside
