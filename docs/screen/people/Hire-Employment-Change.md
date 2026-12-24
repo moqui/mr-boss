@@ -61,7 +61,8 @@ A person who already works for another of your organizations when the separation
 either way. One who moves, hired by another organization after the separation was recorded, keeps the account too, with the
 access the new hire asks for; other groups end on the separation's date, and the identity operators of the new organization
 are told which, to give what is still needed. When they are separated there too, the separation that takes effect last closes
-the account, whichever was entered first. An employment that ends on its own date, with no separation, closes no account.
+the account, whichever was entered first. When the account of a person who works on was closed for another reason, it stays
+closed, and the identity operators there are told. An employment that ends on its own date, with no separation, closes no account.
 
 When whoever records or approves the separation may not disable accounts, the request waits for an identity operator, who is
 told; so they are when the account was restored before the date, or a step fails on it. Withdrawing a separation before its
