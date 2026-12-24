@@ -367,9 +367,10 @@ feature("a purchase request's detail is its requester's and organization's, and 
 })
 
 // A purchase request for a project opens for its organization's buyers and approvers who are not on the project, in the record
-// check, its detail, its record link, the palette and the Purchase requests list. It stays closed to a reader and a requester
-// who are not on the project, to another organization's reader, and to the buyer when it is another organization's or in a queue
-// kept from them. Its own requester opens and lists it. An RFQ for a project stays the project's.
+// check, its detail, its record link, the palette, the Purchase requests list and the procurement tracker with its drop-down. It
+// stays closed to a reader and a requester who are not on the project, to another organization's reader, and to the buyer when it
+// is another organization's or in a queue kept from them. Its own requester opens and lists it. An RFQ for a project stays the
+// project's. An order line made from it is in the reader's tracker without its request.
 feature("a purchase request for a project opens for its organization's buyers and approvers who are not on the project", {
     when() {
         const problems = []
@@ -386,6 +387,7 @@ feature("a purchase request for a project opens for its organization's buyers an
                     organizationPartyId,
                     requestName: name
                 })
+                invoke("mantle.request.RequestServices.store#PurchaseRequestItem", {requestId, description: name, quantity: 1})
                 invoke("update#" + request, Object.assign({requestId, rootWorkEffortId: workEffortId}, fields))
                 return requestId
             }
@@ -409,6 +411,15 @@ feature("a purchase request for a project opens for its organization's buyers an
                 queued: file(ids.organizationId, {requestCategoryId: queueId})
             }
         })
+        const orderLink = {
+            requestItemOrderId: "SPEC_PUR_TRACKER",
+            requestId: made.project,
+            requestItemSeqId: "01",
+            orderId: ids.receiptOrderId,
+            orderItemSeqId: "01",
+            quantity: 1
+        }
+        system(() => invoke("create#mantle.request.RequestItemOrder", orderLink))
         // each as the user's own request to Purchasing, under the filters of their grant
         const asked = (user, body) =>
             asUser(user, () => ec.artifactExecution.runAsUser("component://mr-boss/screen/Purchasing.xml", body))
@@ -417,6 +428,14 @@ feature("a purchase request for a project opens for its organization's buyers an
             invoke("ironstone.purchasing.RequestServices.find#PurchaseRequests", {text: name, pageSize: 100}).requestRows.some(
                 row => row.requestId === requestId
             )
+        // none for a requester, who is refused the reports
+        const tracked = () => {
+            const {answer} = invoke("ironstone.purchasing.ReportServices.get#ProcurementTracker", {pageSize: 500})
+            ec.message.clearErrors()
+            return answer?.trackerRows || []
+        }
+        const offered = requestId =>
+            values(invoke(access + "get#Choices", {choice: "trackerRequests", term: name})).includes(requestId)
         const paths = (user, requestId) =>
             asked(user, () => ({
                 check: refusal(access + "check#Record", {recordType: "request", recordId: requestId}),
@@ -424,19 +443,22 @@ feature("a purchase request for a project opens for its organization's buyers an
                 kind: purchasing().requestKind(requestId),
                 link: purchasing().recordLink("request", requestId),
                 listed: listed(requestId),
+                tracked: tracked().some(row => row.requestId === requestId),
+                offered: offered(requestId),
                 found: invoke(access + "search#Records", {text: name, limit: 20}).rows.some(row =>
                     row.url.endsWith("=" + requestId)
                 )
             }))
         const opens = (who, user, requestId) => {
             const r = paths(user, requestId)
-            if (r.check || r.detail || r.kind !== "request" || !r.link || !r.found || !r.listed)
+            const shown = r.link && r.found && r.listed && r.tracked && r.offered
+            if (r.check || r.detail || r.kind !== "request" || !shown)
                 problems.push(`${who} is kept from it: ${JSON.stringify(r)}`)
         }
         const closed = (who, user, requestId) => {
             const r = paths(user, requestId)
             const refusals = [r.check, r.detail].every(message => message.includes("RECORD_UNAVAILABLE"))
-            if (!refusals || r.link || r.found || r.listed)
+            if (!refusals || r.link || r.found || r.listed || r.tracked || r.offered)
                 problems.push(`${who} reaches it: ${JSON.stringify(r)}`)
         }
         opens("the buyer", users.buyer, made.project)
@@ -450,6 +472,13 @@ feature("a purchase request for a project opens for its organization's buyers an
         if (own.check || own.detail || !own.listed) problems.push(`the requester is kept from their own: ${JSON.stringify(own)}`)
         const rfq = asked(users.buyer, () => purchasing().requestKind(made.rfq))
         if (rfq !== null) problems.push(`the buyer not on the project is given its RFQ: ${rfq}`)
+        const line = user =>
+            asked(user, () => tracked().filter(row => row.orderId === orderLink.orderId))
+                .map(row => row.requestId || "no request")
+                .join(", ")
+        if (line(users.buyer) !== made.project) problems.push(`the buyer's order line in the tracker: ${line(users.buyer)}`)
+        if (line(users.read) !== "no request") problems.push(`the reader's order line in the tracker: ${line(users.read)}`)
+        system(() => invoke("delete#mantle.request.RequestItemOrder", {requestItemOrderId: orderLink.requestItemOrderId}))
         // the same reader opens the organization's request that is for no project
         const reader = asked(users.read, () => refusal(access + "check#Record", {recordType: "request", recordId: ids.requestId}))
         if (reader !== "") problems.push(`the reader is refused a request for no project: ${reader}`)

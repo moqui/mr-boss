@@ -947,8 +947,9 @@ const trackerColumns = [
 ]
 // get#ProcurementTracker: each purchase request line through its RFQ, quotes and award to its purchase order lines, and each
 // order line through its receipts, inspections, bills, match and payment; a line split across suppliers, orders or bills
-// keeps a row per order line. For a request, an order, or the period's requests and orders (by date and supplier). The
-// payment of a bill shows to a finance reader only, withheld (never unpaid) for anyone else.
+// keeps a row per order line. For a request, an order, or the period's requests and orders (by date and supplier). A request
+// that does not open for the user is not traced, and an order line made from it has a row that does not name it. The payment
+// of a bill shows to a finance reader only, withheld (never unpaid) for anyone else.
 function tracker(p) {
     const scope = scopeOf(p)
     const omitted = []
@@ -966,7 +967,8 @@ function tracker(p) {
     if (!requestIds.length && !orderIds.length) {
         period = periodOf(p, 90)
         requestIds = Array.from(
-            find("mantle.request.Request", {requestTypeEnumId: "RqtPurchase"})
+            purchasing
+                .requestFind("RqtPurchase")
                 .condition("organizationPartyId", "in", scope.organizationPartyIds)
                 .condition("requestDate", "greater-equals", new Date(period.from))
                 .condition("requestDate", "less-than", new Date(period.thru))
@@ -1221,10 +1223,11 @@ function orderLineTrace(scope, orderId, orderItemSeqId) {
         paymentText
     }
 }
-// The purchase requests a tracker may follow, by id or name, for its drop-down.
+// The purchase requests a tracker may follow (those that open for the user), by id or name, for its drop-down.
 function requestChoices(userScope, term, selected) {
     const factory = ec.entity.conditionFactory
-    let query = find("mantle.request.Request", {requestTypeEnumId: "RqtPurchase"})
+    let query = purchasing
+        .requestFind("RqtPurchase")
         .condition("organizationPartyId", "in", purchasing.buyerIds(userScope).length ? purchasing.buyerIds(userScope) : ["_NA_"])
         .orderBy("-requestDate")
         .limit(30)
