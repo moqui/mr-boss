@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="saveIdentification" location="component://mr-boss/template/AccountingFinanceDetails.xml"/>
     <transition-include name="saveTaxRegistration" location="component://mr-boss/template/AccountingFinanceDetails.xml"/>
     <transition-include name="saveFinanceBank" location="component://mr-boss/template/AccountingFinanceDetails.xml"/>
+    <transition-include name="confirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
     <!-- Accounting's tab; Customer Service shows its own (impl-customer-service P3) -->
     <condition><expression>appRoot != 'CustomerService' &amp;&amp; appRoot != 'Sales' &amp;&amp; appRoot != 'Marketing'</expression></condition>
     <actions>
@@ -44,6 +45,7 @@ along with this software (see the LICENSE.md file). If not, see
         <set field="financeFound" from="customerFound"/>
     </actions>
     <widgets>
+        <section-include name="ConfirmSignIn" location="component://tools/template/ConfirmSignIn.xml"/>
         <section-include name="FinanceDetails" location="component://mr-boss/template/AccountingFinanceDetails.xml"/>
     </widgets>
 </screen>

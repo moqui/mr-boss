@@ -6,6 +6,19 @@ const org = "BOSS_ACCT_ORG"
 const supplier = "BOSS_ACCT_SUPPLIER"
 const today = () => ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd")
 let runId
+// a transition of the run's page by its user, who signed in so many minutes ago (mr-moqui docs/security/Recent-Auth.md, "Money")
+function post(username, minutes, transition, parameters) {
+    return lib().asUser(username, () => {
+        signedInAgo(minutes)
+        const sent = ec.screen
+            .makeTest()
+            .rootScreen("component://mr-boss/screen/Accounting.xml")
+            .render("Payables/PaymentRunDetail/" + transition, Object.assign({organizationPartyId: org}, parameters), "post")
+        return Array.from(sent.errorMessages || []).join(" ")
+    })
+}
+const paymentRun = paymentRunId =>
+    ec.entity.find("mantle.account.payment.PaymentRun").condition({paymentRunId}).disableAuthz().one()
 
 spec({
     stepwise: true,
@@ -81,23 +94,16 @@ feature("AP sends the run for approval; an approver approves it and treasury exe
         const approverPage = lib().asUser("finance.approve", () =>
             lib().page("Payables/PaymentRunDetail", {paymentRunId: runId}, "qvt")
         )
-        const approved = lib().asUser("finance.approve", () => {
-            const run = ec.entity.find("mantle.account.payment.PaymentRun").condition("paymentRunId", runId).disableAuthz().one()
-            return lib().call("mantle.account.PaymentRunServices.approve#Run", {
-                organizationPartyId: org,
-                paymentRunId: runId,
-                lastUpdatedStamp: run.lastUpdatedStamp
-            })
-        })
+        const lastUpdatedStamp = String(Number(paymentRun(runId).lastUpdatedStamp))
+        const unconfirmed = [post("finance.approve", 6, "approveRun", {paymentRunId: runId, lastUpdatedStamp}), paymentRun(runId).statusId]
+        const confirmed = [post("finance.approve", 1, "approveRun", {paymentRunId: runId, lastUpdatedStamp}), paymentRun(runId).statusId]
         const treasuryPage = lib().asUser("finance.treasury", () =>
             lib().page("Payables/PaymentRunDetail", {paymentRunId: runId}, "qvt")
         )
+        const operationKey = "BOSS-RUN-" + runId
+        unconfirmed.push(post("finance.treasury", 6, "executeRun", {paymentRunId: runId, operationKey}), paymentRun(runId).executeOperationKey)
         const executed = lib().asUser("finance.treasury", () =>
-            lib().call("mantle.account.PaymentRunServices.execute#Run", {
-                organizationPartyId: org,
-                paymentRunId: runId,
-                operationKey: "BOSS-RUN-" + runId
-            })
+            lib().call("mantle.account.PaymentRunServices.execute#Run", {organizationPartyId: org, paymentRunId: runId, operationKey})
         )
         const files = lib().asUser("finance.treasury", () => [
             lib().call("mantle.account.PaymentRunServices.get#RunFile", {organizationPartyId: org, paymentRunId: runId}),
@@ -106,12 +112,14 @@ feature("AP sends the run for approval; an approver approves it and treasury exe
         const apFile = lib().asUser("finance.ap", () =>
             lib().refusal("mantle.account.PaymentRunServices.get#RunFile", {organizationPartyId: org, paymentRunId: runId})
         )
-        return {ap, approverPage, approved, treasuryPage, executed, files, apFile}
+        return {ap, approverPage, unconfirmed, confirmed, treasuryPage, executed, files, apFile}
     },
-    then({ap, approverPage, approved, treasuryPage, executed, files, apFile}) {
+    then({ap, approverPage, unconfirmed, confirmed, treasuryPage, executed, files, apFile}) {
         !ap.output.includes("Approve run")
         approverPage.output.includes("Approve run")
-        approved.statusId == "PrunApproved"
+        unconfirmed[0].includes("Confirm it is you") && unconfirmed[1] == "PrunDraft"
+        confirmed == ["", "PrunApproved"]
+        unconfirmed[2].includes("Confirm it is you") && unconfirmed[3] == null
         treasuryPage.output.includes("Execute run")
         executed.paidCount == 2
         executed.failedCount == 0
