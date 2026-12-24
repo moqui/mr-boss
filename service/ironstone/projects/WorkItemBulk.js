@@ -4,6 +4,7 @@ const {one, text} = ec.resource.script("component://framework/service/org/moqui/
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
 const copying = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCopy.js")
 const closing = ec.resource.script("component://mr-mantle/service/mantle/work/WorkClosing.js")
+const flows = ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const MOST = 200
 // the ids and the reasons that the message names; the answer's failures has them all
@@ -272,7 +273,7 @@ function change({action, ids, asked}, progress = () => {}) {
     }
     const failures = []
     let [doneCount, sameCount] = [0, 0]
-    closing.together(() => {
+    const each = () => {
         ordered.forEach((workEffortId, index) => {
             const {changed, reason} = runOne(workEffortId, action, asked)
             if (reason) failures.push({workEffortId, reason})
@@ -280,7 +281,9 @@ function change({action, ids, asked}, progress = () => {}) {
             else sameCount++
             progress(asked.copied ? asked.copied.size + failures.length : index + 1)
         })
-    })
+    }
+    // what decides whose moves and fields these are is read once for all
+    flows.together(asked.rootWorkEffortId ? ids.concat(asked.rootWorkEffortId) : ids, () => closing.together(each))
     if (failures.length)
         ec.logger.info(`Work items bulk ${action}: ${doneCount} done, not ${failures.map(row => row.workEffortId).join(", ")}`)
     // one item says by itself what became of it

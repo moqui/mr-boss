@@ -3,6 +3,7 @@ const {find, one, text} = ec.resource.script("component://framework/service/org/
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
 const {leadFor} = ec.resource.script("component://mr-boss/service/ironstone/projects/ProjectComponents.js")
 const rules = ec.resource.script("component://mr-mantle/service/mantle/work/WorkRules.js")
+const {settled} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
 const notices = ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const L = (words, values) => ec.resource.expand(words, "", values || {})
@@ -57,10 +58,11 @@ function once(shared, key, read) {
     return shared.get(key)
 }
 /* Makes an item in a project the user may add to, or with none a task of the user's own, of values {field: text} with the parent
- * checked: {workEffortId, title, alreadyMade, leadText}. times has columns of dates that are to keep their time of the day. With a
+ * checked: {workEffortId, title, alreadyMade, leadText}. times has columns of dates that are to keep their time of the day, and custom
+ * the values of custom fields that the caller gives the item next, by the names of its flow's field rules (custom:severity). With a
  * component and no assignee it goes to the component's lead, as leadText says. Several of one project, made one after the other in
  * a transaction, are given one map as shared. */
-function make({project, values: given, times = {}, operationKey, shared = new Map()}) {
+function make({project, values: given, times = {}, custom = {}, operationKey, shared = new Map()}) {
     const values = Object.fromEntries(Object.entries(given).filter(([, value]) => text(value)))
     const {parent} = values
     const lead =
@@ -72,7 +74,9 @@ function make({project, values: given, times = {}, operationKey, shared = new Ma
         first.visibility = once(shared, "sharesNew", () => sharesNew(project)) ? "WevGeneral" : "WevWorkGroup"
     }
     const changes = {...first, ...values}
-    if (!edit.allowed({}, changes, "projects") || !edit.complete(null, {status: first.status || "WeInPlanning", ...changes}, {}, {})) return {}
+    const me = ec.user.userAccount?.partyId || null
+    const item = {rootWorkEffortId: project || null, ownerPartyId: me}
+    if (!edit.allowed(item, changes, "projects", {now: custom}) || !edit.complete(null, {status: first.status || "WeInPlanning", ...changes}, {}, {})) return {}
 
     // the columns are written with the item, the rest each by its own service
     const columns = Object.keys(changes).filter(
@@ -84,30 +88,32 @@ function make({project, values: given, times = {}, operationKey, shared = new Ma
     const others = Object.keys(changes).filter(
         field => !columns.includes(field) && field !== "parent" && changes[field] !== first[field]
     )
-    const me = ec.user.userAccount?.partyId || null
     // two presses at once: the second waits here, then finds the item of the first by its key
     if (operationKey)
         find("moqui.security.UserAccount", {userId: ec.user.userId}).selectField("userId").forUpdate(true).disableAuthz().one()
-    const {workEffortId, alreadyApplied} = created({
-        ...fields,
-        rootWorkEffortId: project || null,
-        parentWorkEffortId: parent || null,
-        sequenceNum: project ? nextRank(project, parent || null, shared) : null,
-        ownerPartyId: me,
-        assignToPartyId: project ? null : me,
-        operationKey: operationKey || null
-    })
-    const made = {workEffortId, title: text(values.title), alreadyMade: !!alreadyApplied, leadText: lead?.text || null}
-    if (ec.message.hasError() || alreadyApplied || !project) return made
-    if (me)
-        call("mantle.work.WorkEffortServices.add#WorkEffortParty", {
-            workEffortId,
-            partyId: me,
-            roleTypeId: "Reporter",
-            statusId: "WeptAssigned"
+    // allowed has asked the field rules for all that the item is given here
+    return settled(null, () => {
+        const {workEffortId, alreadyApplied} = created({
+            ...fields,
+            rootWorkEffortId: project || null,
+            parentWorkEffortId: parent || null,
+            sequenceNum: project ? nextRank(project, parent || null, shared) : null,
+            ownerPartyId: me,
+            assignToPartyId: project ? null : me,
+            operationKey: operationKey || null
         })
-    if (!ec.message.hasError()) others.every(edit.saver(workEffortId, changes, {}, "projects").save)
-    return ec.message.hasError() ? {} : made
+        const made = {workEffortId, title: text(values.title), alreadyMade: !!alreadyApplied, leadText: lead?.text || null}
+        if (ec.message.hasError() || alreadyApplied || !project) return made
+        if (me)
+            call("mantle.work.WorkEffortServices.add#WorkEffortParty", {
+                workEffortId,
+                partyId: me,
+                roleTypeId: "Reporter",
+                statusId: "WeptAssigned"
+            })
+        if (!ec.message.hasError()) others.every(edit.saver(workEffortId, changes, {}, "projects").save)
+        return ec.message.hasError() ? {} : made
+    })
 }
 function create(p) {
     const given = edit.mapOf("values", p.values)

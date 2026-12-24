@@ -6,6 +6,7 @@ const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/
 const creating = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCreate.js")
 const {visibleOf} = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemPage.js")
 const {DONE: ENDED, employed} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
+const {CUSTOM, settled} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
 const labels = ec.resource.script("component://mr-mantle/service/mantle/work/WorkLabels.js")
 const notices = ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js")
 const WORK = "mantle.work.effort.WorkEffort"
@@ -296,12 +297,13 @@ function copy(p) {
             estimatedStartDate: values.start && row.estimatedStartDate,
             estimatedCompletionDate: values.due && row.estimatedCompletionDate
         }
-        const out = creating.make({project, values, times, operationKey: isTop ? p.operationKey : null, shared})
+        const custom = Object.fromEntries(Object.entries(row.customFields || {}).map(([key, value]) => [CUSTOM + key, value]))
+        const out = creating.make({project, values, times, custom, operationKey: isTop ? p.operationKey : null, shared})
         if (ec.message.hasError() || out.alreadyMade) return out
         const {workEffortId} = out
         made.set(id, workEffortId)
         if (out.leadText) leadTexts.push(out.leadText)
-        copyCustomFields(row, workEffortId, left)
+        settled(workEffortId, () => copyCustomFields(row, workEffortId, left))
         lost.push(...copyFiles(files.get(id), workEffortId))
         for (const {partyId, roleTypeId} of people.get(id))
             if (roleTypeId !== "Assignee" && !ec.message.hasError()) edit.assign(workEffortId, partyId, roleTypeId)

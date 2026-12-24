@@ -41,7 +41,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/WorkItems/List.xml#quickAdd:post"/>
         </element>
         <element id="enew1" kind="form" label="New work item">
-            <shows>every field an item can have, with the project, release or parent of the page filled in</shows>
+            <shows>every field an item can have, those its flow asks for marked, with the project, release or parent of the page filled in</shows>
             <interaction>Create opens it; Create and add another keeps what the next one shares</interaction>
             <response>one part refused refuses the whole, and what was typed stays; the description starts with the text of
                 the type; with a component and no one chosen the item is its lead's</response>

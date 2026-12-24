@@ -233,7 +233,7 @@ function peopleOf(partyIds) {
 }
 // Those on the item, a group a role: the owner, the assignees, any other role, then who follows it. Each may be taken off by one
 // who may change the item, and a follower by themselves.
-function people(item, canUpdate) {
+function people(item, canUpdate, mayAssign) {
     const me = ec.user.userAccount?.partyId
     const {workEffortId, ownerPartyId} = item
     const seen = new Set()
@@ -268,7 +268,7 @@ function people(item, canUpdate) {
                         roleTypeId,
                         away,
                         statusText: away ? statusText(statusId) : "",
-                        canRemove: canUpdate && !away
+                        canRemove: canUpdate && !away && (mayAssign || roleTypeId !== "Assignee")
                     })
                 })
         })
@@ -467,11 +467,12 @@ function factsOf({item, row, app, rules, may, recurrence, isMe, mayShowAll, vis}
                     label: labelOf(field),
                     text: text[field] || "–",
                     empty: isEmpty(field),
+                    lockedText: may.edit && rules[field]?.readOnly ? edit.lockedText(item.statusId) : null,
                     url: url[field] || null,
                     warn: field === "due" && !!row.overdue,
                     // one choice would take the place of several assignees: they are changed in the Edit form
                     widget: (mayEdit(field) && (field === "assignees" && row.assigneeCount > 1 ? "form" : WIDGETS[field])) || null,
-                    assignMe: field === "assignees" && !!may.edit && !isMe
+                    assignMe: field === "assignees" && mayEdit(field) && !isMe
                 }))
             return {facts, empty: facts.every(({empty}) => empty)}
         })
@@ -493,7 +494,7 @@ function page({workEffortId, appRoot, peek, shownSubItems}) {
     const item = access.workEffort
     const canUpdate = !!access.canUpdate
     const taskIssue = call("mantle.smithy.SmithyIssueServices.get#TaskIssue", {workEffortId})
-    const rules = edit.fieldRules(item, item.purposeEnumId, app, taskIssue)
+    const rules = edit.fieldRules(item, app, taskIssue)
     // the item, the sub-items shown and the linked items are decorated together
     const under = shows.subItems ? subItems(item, app, vis) : []
     const isOpen = row => !DONE.includes(row.statusId)
@@ -510,7 +511,7 @@ function page({workEffortId, appRoot, peek, shownSubItems}) {
             : call("ironstone.commons.TaskServices.decorate#TaskRows", {taskList, detailPath: PATHS.commons})
     const [row, ...others] = Array.from(rowList)
     const recurrence = app === "projects" && row.isRecurring ? recurrenceOf(workEffortId) : null
-    const onIt = people(item, canUpdate && !client)
+    const onIt = people(item, canUpdate && !client, !rules.assignees.readOnly)
     const me = ec.user.userAccount?.partyId
     const isMe = !me || onIt.groups.some(({key, list}) => key === "Assignee" && list.some(({partyId, away}) => partyId === me && !away))
     const requests = shows.requests || shows.records ? requestsOf(workEffortId) : []
@@ -614,9 +615,13 @@ function page({workEffortId, appRoot, peek, shownSubItems}) {
 // them. A status is one that it may be moved to. Several assignees are no one value, so are not edited so.
 function fieldValue(item, field, app) {
     const {workEffortId} = item
-    const rule = edit.isField(field) ? edit.fieldRules(item, item.purposeEnumId, app)[field] : null
+    const rule = edit.isField(field) ? edit.fieldRules(item, app)[field] : null
     if (!rule?.shown) {
         ec.message.addError(ec.resource.expand("${field} is not a field of a work item", "", {field}))
+        return {}
+    }
+    if (rule.readOnly) {
+        ec.message.addError(rule.readOnly)
         return {}
     }
     const value = edit.values(workEffortId)[field]
