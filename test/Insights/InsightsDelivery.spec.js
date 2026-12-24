@@ -193,8 +193,8 @@ feature(
             const choices = insights(users.distributor, "Schedules/recipientChoices", {
                 term: "insights r",
                 selected: people.author
-            })
-            const readerChoices = insights(users.reader, "Schedules/recipientChoices", {term: "insights"})
+            }, "get")
+            const readerChoices = insights(users.reader, "Schedules/recipientChoices", {term: "insights"}, "get")
             return {
                 personal,
                 readerOthers,
