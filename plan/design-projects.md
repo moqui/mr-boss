@@ -1565,7 +1565,7 @@ imports and commits made through Moqui. This design keeps them and adds the last
 | In a repository linked to a project | Effect |
 | --- | --- |
 | A work item key as a word of a commit message (`PROJ-12`), or a `Task: PROJ-12` trailer | the commit is linked to the item (`WorkEffortGitCommit`) |
-| `Fixes PROJ-12` (also Closes, Resolves) | the item is completed and resolved when the commit reaches the default branch, once, for who pushed it when they may change the item and its flow allows; the project's setting turns it off, and who pushed is told of what was not done |
+| `Fixes PROJ-12, PROJ-13` (a word of the organization's; Fix, Close and Resolve at first, which complete) | the items get the word's status when the commit reaches the default branch, once, for who pushed it when they may change the item and its flow allows; the project's setting turns it off, and who pushed is told of what was not done |
 | A branch named `PROJ-12` or `PROJ-12-login-fix` | the branch is linked to the item (`WorkEffortGitRef`) |
 | A tag named `<id>` or `<id>/<anything>` (`PROJ/v1.2.0`, `PROJ-MS-3/rc1`) | the tag is linked to that project, milestone, release or item |
 | A tag named as a release's version (`1.4.0` or `v1.4.0`) (new) | the tag is linked to the release |
@@ -2575,7 +2575,8 @@ project setting type `WstTimeDetail` (its organization default `timeDetail`), as
 | Form | Kind | Purpose | Highlighted fields | Widgets of note | Services | Derived from |
 | --- | --- | --- | --- | --- | --- | --- |
 | `RepositoryDefaults` | single | New repositories | storage for project repositories, default branch name, default merge method (merge commit), branch rules (default branch protected from force pushes and deletes; merge requests required off; approvals 1; approvals kept when the source moves) | `create#ProjectRepository` applies them; no default webhook, as each needs its own secret, kept encrypted on the repository | `ironstone.projects.CodeServices.store#RepositoryDefaults` (`PartySetting` `ProjRepositoryDefaults`, short keys within its 255 characters) | Git-Hosting; GitLab defaults |
-| `Conventions` | single | Commit and branch conventions | Fixes keywords on, branch name pattern, merge request moves (opened to In Review, merged to Complete) | requiring a work item key in commits to protected branches is later (a pre-receive rule) | `store#Conventions` (`PartySetting` `ProjConventions`) | Git-Hosting "Projects and tasks" |
+| `CommitWords`, `NewCommitWord` | list; single | Words in commits | word, the status it asks for (of the flows that projects take); save (a word again gives it another status), remove | the words are the organization's own from its first change; the last one is not removed: the switch turns them off | `save#CommitWord` (mr-mantle's `CommitWords.js`, `WorkCommitWord`) | Redmine's fixing keywords |
+| `Conventions` | single | Commit and branch conventions | words in commits on, branch name pattern, merge request moves (opened to In Review, merged to Complete) | requiring a work item key in commits to protected branches is later (a pre-receive rule) | `store#Conventions` (`PartySetting` `ProjConventions`) | Git-Hosting "Projects and tasks" |
 | `SshAccess` | list | Who may use SSH | user group, holds `SSH_GIT`; Grant, Revoke | ADMIN's grant does not change here | `set#SshAccess` (`UserGroupPermission`) | Git-Hosting "Logging in" |
 
 ### IntakeSettings

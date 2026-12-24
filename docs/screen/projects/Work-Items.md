@@ -27,7 +27,13 @@ those that a kept move leads to, and Settings says how many items that is.
 The detail shows the stages with the next move as its main button, and Hold and Cancel beside it. A move the flow
 does not have is refused with the flow's message, on the board too. A done item keeps a **Resolution** (Completed,
 Won't Complete, Duplicate and others), set in **Edit**. In a project whose settings say so, a merge request moves its
-items to In Review when opened and to Complete when merged, and a commit with a fixes keyword completes its item.
+items to In Review when opened and to Complete when merged.
+
+**Words in commits** change a status too: **Fixes IRON-12, IRON-13** completes both once the commit is on the default branch. The
+words, and the status each asks for, are the organization's (**Settings › Code**); a project can turn them off in its own
+settings. A commit acts once on an item, also after a rebase, and a revert does nothing. It has your rights: an item that you may
+not change, or whose flow has no such move, stays as it is, and a notice tells you, and nobody else, why. A push or a merge that
+an agent makes for you changes no item either, and tells you what it asked.
 
 An item is not completed while a sub-item is open or an item it is blocked by is, and not cancelled while a sub-item is
 open: the message names them, and only counts those you may not see. This holds wherever the status is changed. A bulk
