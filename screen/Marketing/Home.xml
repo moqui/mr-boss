@@ -183,7 +183,7 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body>
                 </container-box>
                 <container-box condition="!organizationRefused">
-                    <box-header title="Attention"/>
+                    <box-header title="Attention##Work"/>
                     <box-body>
                         <label text="Attention could not be read just now." type="p" style="text-negative" condition="!attentionFound?.sources"/>
                         <label text="Nothing needs attention." type="p" style="m-muted" condition="attentionFound?.sources &amp;&amp; !attentionRows.length"/>

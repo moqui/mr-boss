@@ -643,7 +643,7 @@ along with this software (see the LICENSE.md file). If not, see
                                                 <field name="cancelledText" align="right"><default-field title="Cancelled"><display/></default-field></field>
                                                 <field name="receivedText" align="right">
                                                     <default-field title="Received">
-                                                        <label text="${isService ? acceptedText + ' accepted' : receivedText}" type="span"/>
+                                                        <label text="${isService ? acceptedText + ' ' + ec.l10n.localize('accepted') : receivedText}" type="span"/>
                                                     </default-field>
                                                 </field>
                                                 <field name="billedText" align="right"><default-field title="Billed"><display/></default-field></field>
