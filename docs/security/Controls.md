@@ -122,9 +122,8 @@ behind it, so a hash would break the form at the next change; and a copy kept he
 Google's. What a deployment that sets the key accepts: the script runs in a page of the business host, so it could act as
 whoever is signed in there in the same browser, and Google sees each visitor of the form. What the form has without it: a
 rate limit for each client and address, a field that only a robot fills, and the limits on its files. Set the key
-only when those do not hold the spam off. The key alone loads nothing: the server's content policy (`script-src 'self'`)
-refuses the script until the deployer also names Google's hosts in it, with a `response-header` of their own for
-`Content-Security-Policy`.
+only when those do not hold the spam off. Nothing else is to be set: the content policy names Google's hosts on that form's
+page alone, and only with a key (the framework's `PublicShell.xml`), so leave the policy of the other pages as it is.
 
 A payment provider's browser script (Authorize.Net's Accept.js, PayTrace's Protect.js) is loaded by no page here. Mantle's REST
 answers its address to a checkout page of the deployer's own, which has the same choice to make: both are served without a
