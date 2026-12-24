@@ -18,14 +18,10 @@ function query(content, recordId) {
 }
 function rehash(row) {
     if (!row?.recordContentId) return
-    const current = query({entityName: "mantle.record.RecordContent", keyField: "recordId",
-        recordEntityName: row.recordEntityName}, row.recordId)
-        .condition("recordContentId", row.recordContentId).forUpdate(true).list()[0]
-    if (!working(current) || current.recordEntityName !== row.recordEntityName || current.recordId !== row.recordId ||
-        current.contentLocation !== row.contentLocation || current.isImmutable === "Y" || current.contentUseId ||
-        current.importedEvidenceStatus)
+    const current = files.one(row.recordEntityName, row.recordId, row.recordContentId, true)
+    if (!working(current) || current.contentLocation !== row.contentLocation)
         throw new Error("CONTENT_UNAVAILABLE: Reload the attachment")
-    current.set("contentHash", ec.resource.digest(current.contentLocation)).update()
+    files.rehash(row.recordEntityName, row.recordId, row.recordContentId)
 }
 
 // What a list of many trash rows reads once for the call, in place of once a row: the records drive's access, for paths
@@ -115,8 +111,8 @@ function recoverable(trash, known = null) {
     let row
     if (content.recordEntityName) {
         if (!trash.recordContentId || trash.attachmentRowJson || content.recordEntityName !== recordEntityName) return null
-        const find = ec.entity.find(content.entityName).condition("recordContentId", trash.recordContentId)
-        row = known ? find.one() : find.forUpdate(true).one()
+        const find = files.find(recordEntityName, recordId, true).condition("recordContentId", trash.recordContentId)
+        row = (known ? find : find.forUpdate(true)).one()
         const {ms} = ec.resource.script("component://mr-mantle/service/mantle/ledger/EntityLib.js")
         if (!working(row) || row.recordEntityName !== recordEntityName || !row.thruDate || ms(row.thruDate) !== ms(trash.trashedDate) ||
             (trash.originalThruDate && ms(trash.originalThruDate) <= ms(ec.user.nowTimestamp)) ||

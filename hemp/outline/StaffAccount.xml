@@ -51,9 +51,9 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="transition:component://mr-boss/screen/Admin/Users/UserDetail.xml#endMembership:post"/>
         </element>
         <element id="e59o8" kind="table" label="Credentials">
-            <shows>second factors, keys, app passwords and phones, with when each was used; never a secret</shows>
-            <interaction>a mail sent to set a new password, a second factor ended, one key or all of them revoked, a
-                lock after failed sign-ins released</interaction>
+            <shows>second factors, keys, app passwords, phones and mesh radios, with when each was used; never a secret</shows>
+            <interaction>a mail sent to set a new password, a second factor ended, one key or all access revoked, with
+                how many of each kind ended and what the account set that still works named, a lock after failed sign-ins released</interaction>
             <response>the user never learns or chooses the password of another</response>
             <link type="designs" ref="tools:story/AdministerSignIn#aa31m"/>
             <link type="designs" ref="tools:story/AdministerSignIn#ak8td"/>
