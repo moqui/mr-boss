@@ -83,9 +83,16 @@ feature("the header of ACME: its status, health, client, manager and numbers, an
         const planning = sys(() => call("ironstone.projects.ProjectServices.get#ProjectHeader", { workEffortId: "HIRE" })).header
         const joe = as("joe.developer", () => sys(() => call("ironstone.projects.ProjectServices.get#ProjectHeader", { workEffortId: "HIRE" })))
         const joeAcme = as("joe.developer", () => sys(() => call("ironstone.projects.ProjectServices.get#ProjectHeader", { workEffortId: "ACME" })))
-        return { header, planning, joe, joeAcme }
+        // joe as a manager of ACME by his role on it, without the permission of money
+        const role = { workEffortId: "ACME", partyId: "ORG_ZIZI_JD", roleTypeId: "Manager", fromDate: new Date(1000) }
+        sys(() => call("create#mantle.work.effort.WorkEffortParty", role))
+        const manager = as("joe.developer", () => sys(() => ({ header: call("ironstone.projects.ProjectServices.get#ProjectHeader", { workEffortId: "ACME" }).header,
+            budget: call("ironstone.projects.ProjectServices.get#ProjectOverview", { workEffortId: "ACME" }).overview.timeBudget })))
+        sys(() => ec.entity.find("mantle.work.effort.WorkEffortParty").condition(role).deleteAll())
+        const budget = sys(() => call("ironstone.projects.ProjectServices.get#ProjectOverview", { workEffortId: "ACME" })).overview.timeBudget
+        return { header, planning, joe, joeAcme, manager, budget }
     },
-    then({ header, planning, joe, joeAcme }) {
+    then({ header, planning, joe, joeAcme, manager, budget }) {
         header.statusLabel == "In Progress"
         header.healthLabel == "At risk"
         header.healthDateText == "Oct 16"
@@ -105,6 +112,12 @@ feature("the header of ACME: its status, health, client, manager and numbers, an
         joeAcme.visible == true
         joeAcme.header.canManage == false
         joeAcme.header.budgetUsedText == ""
+        // the hours for who manages the project, its money for who manages money too
+        manager.header.canManage == true
+        manager.header.hoursText == header.hoursText && manager.budget.actualText == budget.actualText
+        header.budgetUsedText != "" && manager.header.budgetUsedText == ""
+        budget.clientBudgetText != "" && manager.budget.clientBudgetText == ""
+        manager.budget.clientUsedText == "" && manager.budget.profitText == ""
     },
 })
 
