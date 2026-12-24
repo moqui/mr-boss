@@ -33,6 +33,18 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="back" from="stored.back"/>
         </actions>
     </service>
+    <service verb="store" noun="NewRecordFields" allow-remote="false">
+        <description>The custom fields of a record that the calling transition has just made: what its form posted, with the record's
+            place in the app as the form's screen-path, and the defaults of the others. A required field that was left empty is an
+            error, and the record is then not made. Nothing when the app has no fields for the record.</description>
+        <in-parameters>
+            <parameter name="appRoot" required="true"/>
+            <parameter name="entityName" required="true"/>
+            <parameter name="recordId" required="true"/>
+            <parameter name="values" type="Map" required="true"/>
+        </in-parameters>
+        <actions><script>ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').execute('storeNew', context)</script></actions>
+    </service>
     <service verb="search" noun="RecordOptions" allow-remote="false">
         <description>The users (CftUser) or parties (CftParty) a custom field may name, of those the user reads, as options.</description>
         <in-parameters><parameter name="type" required="true"/><parameter name="term"/></in-parameters>

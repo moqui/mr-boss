@@ -171,6 +171,14 @@ function shownAt(path, id) {
 
 const shown = (entityName, appRoot, id) => shownAt(placeOf(entityName, appRoot), id)
 
+// What the list of the app's records passes to its find (Mantle's CustomFieldFind.js) and has as the screen-path of its fields:
+// {place, values, filtered}, whether the find has one of them. An app with no place for them shows the shared fields.
+function finds(entityName, appRoot) {
+    const values = ec.web?.requestParameters || {}
+    const place = placeOf(entityName, appRoot) || appRoot + "/-"
+    return {place, values, filtered: Object.keys(values).some(name => name.startsWith("customFields.") && !blank(values[name]))}
+}
+
 // Saves what the box's form posted, for one who may change the record at the place the form was on: {back}, the parameters of
 // the page. The app is the one the form was sent to, so a place of another app is none.
 function store({appRoot, values}) {
@@ -190,6 +198,25 @@ function store({appRoot, values}) {
         .call()
     const record = one(place.entityName, {[key]: id})
     return {back: place.back ? place.back(record) : {[key]: id}}
+}
+
+// Gives a record that was just made the values that its form in the app posted, and the defaults of the rest; what the form requires is
+// asked for. In the transaction that made it, so an error leaves no record.
+function storeNew({appRoot, entityName, recordId, values}) {
+    const path = placeOf(entityName, appRoot)
+    const here = Array.from(ec.entity.getCustomFields(entityName, true)).some(
+        ({ended, screens}) => !ended && (!screens.length || screens.includes(path))
+    )
+    if (!path || !here) return {}
+    placeAt(path).requireChange(recordId, true)
+    const primaryKey = {[keyOf(entityName)]: recordId}
+    requireReach(entityName, null, values)
+    ec.service
+        .sync()
+        .name("org.moqui.impl.CustomFieldServices.store#CustomFieldValues")
+        .parameters({entityName, primaryKey, values, screenPath: path, isCreate: true})
+        .call()
+    return {}
 }
 
 // ===== the people a field names =====
@@ -286,5 +313,15 @@ function managedScreens() {
     }
 }
 
-const operations = {store, recordOptions, managedScreens}
-;({paths, placeAt, appOf, placeOf, shownAt, shown, changesSettings, execute: (op, parameters) => operations[op](parameters)})
+const operations = {store, storeNew, recordOptions, managedScreens}
+;({
+    paths,
+    placeAt,
+    appOf,
+    placeOf,
+    shownAt,
+    shown,
+    finds,
+    changesSettings,
+    execute: (op, parameters) => operations[op](parameters)
+})

@@ -59,8 +59,11 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response url="."/>
         <error-response url="."/>
     </transition>
+    <!-- the custom fields of the records (RecordFields.js finds) -->
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <actions>
         <service-call name="ironstone.products.CatalogServices.get#CatalogAccess" out-map="access"/>
+        <set field="customFind" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').finds('mantle.product.Product', appRoot)"/>
         <service-call name="ironstone.products.CategoryServices.get#CategoryOptions" out-map="context"/>
         <script><![CDATA[
             const found = ec.service.sync().name('ironstone.products.CatalogServices.find#Products').parameters(context).call() || {}
@@ -347,6 +350,7 @@ along with this software (see the LICENSE.md file). If not, see
                             <display text="${lastUpdatedStampText || ''}"/>
                         </default-field>
                     </field>
+                    <auto-fields-custom entity-name="mantle.product.Product" screen-path="${customFind.place}" options-transition="recordFieldOptions"/>
                     <columns type="mobile">
                         <column>
                             <field-ref name="productId"/>

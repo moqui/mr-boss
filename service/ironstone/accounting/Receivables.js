@@ -147,6 +147,10 @@ function invoices(parameters) {
         })
     )
     const selectedQueue = parameters.queue || "all"
+    // the find by custom fields goes along to another queue by its own names
+    const customFound = Object.fromEntries(
+        Object.entries(parameters.customFind?.values || {}).filter(([name]) => name.startsWith("customFields."))
+    )
     let summaryGroups = [],
         summaryErrors = [],
         summaryComplete = true
@@ -206,7 +210,7 @@ function invoices(parameters) {
             key,
             title,
             active: key === selectedQueue,
-            parameters: Object.assign({}, parameters, {queue: key, pageIndex: 0, summary: null})
+            parameters: Object.assign({}, parameters, customFound, {customFind: null, queue: key, pageIndex: 0, summary: null})
         })),
         invoiceListCapabilities: scope.capabilities
     })

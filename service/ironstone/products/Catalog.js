@@ -502,14 +502,15 @@ function run(op, parameters) {
                     }
                 }
         }
-        let productRows = Array.from(
-            ec.entity
-                .find(P + "Product")
-                .condition(cf.makeCondition(conditions, "and"))
-                .disableAuthz()
-                .orderBy("productName,productId")
-                .list()
-        )
+        const custom = ec.resource
+            .script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
+            .of(P + "Product", p.customFind)
+        const productFind = ec.entity
+            .find(P + "Product")
+            .condition(cf.makeCondition(conditions, "and"))
+            .disableAuthz()
+            .orderBy([...(custom?.orderBy || []), "productName", "productId"])
+        let productRows = Array.from((custom ? custom.narrow(productFind) : productFind).list())
         const categoryIds = (Array.isArray(p.categoryIds) ? p.categoryIds : [p.categoryIds || ""])
             .flatMap(value => String(value).split(","))
             .map(value => value.trim())
@@ -614,8 +615,7 @@ function run(op, parameters) {
         const pageIndex = exportAll ? 0 : Math.max(0, Number(p.pageIndex || 0)),
             pageSize = exportAll ? maxRows : Math.max(1, Math.min(maxRows, Number(p.pageSize || 25)))
         if (p.orderByField === "-lastUpdatedStamp") productRows.sort((a, b) => ms(b.lastUpdatedStamp) - ms(a.lastUpdatedStamp))
-        return {
-            productList: productRows.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize).map(row => ({
+        const productList = productRows.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize).map(row => ({
                 productId: row.productId,
                 pseudoId: row.pseudoId,
                 productName: row.productName,
@@ -631,7 +631,10 @@ function run(op, parameters) {
                 lastUpdatedStampText: row.lastUpdatedStamp
                     ? ec.l10n.format(new Date(ms(row.lastUpdatedStamp)), "yyyy-MM-dd HH:mm")
                     : null
-            })),
+            }))
+        custom?.onto(productList)
+        return {
+            productList,
             productListCount: productRows.length,
             pageIndex,
             pageSize,

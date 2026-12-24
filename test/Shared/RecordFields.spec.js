@@ -276,3 +276,170 @@ feature("who changes an app's settings defines the fields of its records, and of
         count == 1
     }
 })
+
+feature("a list finds and orders by a custom field as its type, and by one its user does not see not at all: ${app}", {
+    where: [
+        {
+            app: "Sales",
+            list: "Accounts/Accounts",
+            entityName: PARTY,
+            key: "partyId",
+            low: "BOSS_SAL_ACC_WINGTIP",
+            high: "BOSS_SAL_ACC_CONTOSO",
+            user: "sales.manager"
+        },
+        {
+            app: "Products",
+            list: "Products/List",
+            entityName: PRODUCT,
+            key: "productId",
+            low: "BOSS_PRD_OWN",
+            high: "BOSS_PRD_DRAFT",
+            user: "catalog.edit"
+        },
+        {
+            app: "CustomerService",
+            list: "Cases/Cases",
+            parameters: {view: "all"},
+            entityName: REQUEST,
+            key: "requestId",
+            low: "BOSS_CS_CASE_THERMO",
+            high: "BOSS_CS_CASE_FILTERS",
+            user: "customerservice.manager"
+        },
+        {
+            app: "Accounting",
+            list: "Receivables/Invoices",
+            parameters: {organizationPartyId: "BOSS_ACCT_ORG"},
+            entityName: INVOICE,
+            key: "invoiceId",
+            low: "BOSS_ACCT_AR_FINALIZED",
+            high: "BOSS_ACCT_INVOICE",
+            user: "finance.ar"
+        }
+    ],
+    when({app, list, parameters = {}, entityName, key, low, high, user}) {
+        ids.push(
+            define(entityName, "bossLoad", {label: "Tested load", fieldTypeEnumId: "CftDecimal", showInList: "Y", isFilter: "Y"})
+        )
+        ids.push(
+            define(entityName, "bossShut", {
+                limitToGroups: "Y",
+                userGroups: [{userGroupId: "ADMIN", mayChange: "Y"}],
+                isFilter: "Y"
+            })
+        )
+        const put = (id, bossLoad) =>
+            system(() => {
+                const row = ec.entity.find(entityName).condition(key, id).one()
+                row.set("customFields", {"bossLoad:number-decimal": bossLoad, bossShut: "secret " + id}).update()
+            })
+        put(low, "9")
+        put(high, "10")
+        const show = more =>
+            asUser(user, () => {
+                const out = ec.screen
+                    .makeTest()
+                    .rootScreen(`component://mr-boss/screen/${app}.xml`)
+                    .renderMode("csv")
+                    .render(list, {...parameters, pageSize: "20", ...more}, null)
+                return String(out.output || "")
+            })
+        const all = show({"customFields.bossLoad_from": "1", orderByField: "-customFields.bossLoad"})
+        const lines = all.split("\n").filter(line => line.trim())
+        return {
+            last: lines.map(line => line.trim().split(",").pop()).join(),
+            nine:
+                show({"customFields.bossLoad": "9.0"})
+                    .split("\n")
+                    .filter(line => line.trim()).length - 1,
+            // a field limited to others is no column, and a find by it is a find of everything
+            shut: all.includes("secret") || all.includes("bossShut"),
+            blind:
+                show({"customFields.bossShut": "secret " + low}) === show({"customFields.bossShut": "other"}) &&
+                show({"customFields.bossShut": "other"}) === show({})
+        }
+    },
+    then({last, nine, shut, blind}) {
+        // the greater number first, not the later text
+        last == "Tested load,10,9"
+        nine == 1
+        shut == false
+        blind == true
+    }
+})
+
+feature("a new ${record} is made with its custom fields, and not without one that its form requires", {
+    where: [
+        {
+            record: "account",
+            app: "Sales",
+            path: "Accounts/Accounts/createAccount",
+            entityName: PARTY,
+            key: "partyId",
+            user: "sales.rep",
+            name: "organizationName",
+            values: {partyTypeEnumId: "PtyOrganization", organizationPartyId: "ORG_ZIZI_RETAIL", roleTypeId: "Customer"},
+            nameOf: "mantle.party.Organization"
+        },
+        {
+            record: "product",
+            app: "Products",
+            path: "Products/NewProduct/create",
+            entityName: PRODUCT,
+            key: "productId",
+            user: "catalog.edit",
+            name: "productName",
+            values: {productTypeEnumId: "PtAsset", ownerPartyId: "ORG_ZIZI_SERVICES", amountUomId: "OTH_ea"},
+            nameOf: PRODUCT
+        },
+        {
+            record: "case",
+            app: "CustomerService",
+            path: "Cases/NewCase/createCase",
+            entityName: REQUEST,
+            key: "requestId",
+            user: "customerservice.agent",
+            name: "requestName",
+            values: {
+                organizationPartyId: "ORG_ZIZI_RETAIL",
+                customerPartyId: "CustJqp",
+                requestCategoryId: "BOSS_CS_Q_SUPPORT",
+                requestTypeEnumId: "RqtSupport"
+            },
+            nameOf: REQUEST
+        }
+    ],
+    when({record, app, path, entityName, key, user, name, values, nameOf}) {
+        ids.push(define(entityName, "bossAsked", {label: "Asked " + record, isRequired: "Y"}))
+        ids.push(define(entityName, "bossFirst", {defaultValue: "first"}))
+        const customFieldsScreen = system(() =>
+            ec.resource.script("component://mr-boss/service/ironstone/shared/RecordFields.js").placeOf(entityName, app)
+        )
+        const send = (label, more) =>
+            asUser(user, () => {
+                const out = ec.screen
+                    .makeTest()
+                    .rootScreen(`component://mr-boss/screen/${app}.xml`)
+                    .render(path, {...values, [name]: label, customFieldsScreen, ...more}, "post")
+                return Array.from(out.errorMessages || []).join(" | ")
+            })
+        const made = label =>
+            system(() => Array.from(ec.entity.find(nameOf).condition(name, label).useCache(false).list(), row => row[key]))
+        const without = send("Boss without", {"customFields.bossAsked": ""})
+        const withIt = send("Boss with", {"customFields.bossAsked": "yes"})
+        const [id] = made("Boss with")
+        const fields = id && system(() => ec.entity.find(entityName).condition(key, id).useCache(false).one().customFields)
+        // the specs after this one make such records
+        for (const customFieldId of ids.slice(-2))
+            system(() => call("org.moqui.impl.CustomFieldServices.end#CustomField", {customFieldId}))
+        return {without, notMade: made("Boss without").length, withIt, asked: fields?.bossAsked, first: fields?.bossFirst}
+    },
+    then({without, notMade, withIt, asked, first}) {
+        without.includes("is required") == true
+        notMade == 0
+        withIt == ""
+        asked == "yes"
+        first == "first"
+    }
+})

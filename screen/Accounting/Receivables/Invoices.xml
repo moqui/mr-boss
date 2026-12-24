@@ -40,7 +40,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
     <!-- hemp: mr-boss:outline/CustomerInvoices#ejzti -->
     <transition name="createReceivable" method="post">
-        <actions>
+        <!-- the custom fields of the records (RecordFields.js finds) -->
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
+    <actions>
             <service-call name="mantle.account.InvoiceServices.create#Receivable" in-map="context" out-map="created"/>
             <set field="recordId" from="created.invoiceId"/>
         </actions>
@@ -76,6 +78,7 @@ along with this software (see the LICENSE.md file). If not, see
             dueFromDate = dueRange.from
             dueThruDate = dueRange.thru
         ]]></script>
+        <set field="customFind" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js').finds('mantle.account.invoice.Invoice', appRoot)"/>
         <if condition="organizationPartyId">
             <service-call name="ironstone.accounting.ReceivableServices.find#Invoices" in-map="context" out-map="context"/>
             <set field="queueTitle" from="queueTabs.find((tab) =&gt; tab.active)?.title || 'Invoices'"/>
@@ -417,6 +420,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <status-chip text="${statusDescription}" color="${statusColor}"/>
                                         </default-field>
                                     </field>
+                                    <auto-fields-custom entity-name="mantle.account.invoice.Invoice" screen-path="${customFind.place}" options-transition="recordFieldOptions"/>
                                     <columns type="mobile">
                                         <column>
                                             <field-ref name="invoiceId"/>
