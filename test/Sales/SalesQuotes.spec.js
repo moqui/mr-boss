@@ -44,9 +44,7 @@ feature(
             linkTo(own.output, "Sales/Accounts/Customer360", {subscreens: true}).includes(
                 "customerPartyId=" + ids.accounts.wingtip
             )
-            // its stages, and what waits stands out with its action
             own.output.includes("SalesQuoteStatusBar")
-            own.output.includes("Approval needed") && own.output.includes("Ask for approval")
             own.output.includes("Customer and terms") && own.output.includes("Changes log")
             // P9: the Approval box, Retail's discount rule met by the entered refit price
             own.output.includes("Discount at or beyond")

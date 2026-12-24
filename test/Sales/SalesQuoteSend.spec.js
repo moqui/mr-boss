@@ -54,9 +54,12 @@ feature("QuoteSend shows an issued quote's stored PDF and its recipient, to be s
         const {page} = ec.resource.script("component://mr-boss/service/ironstone/sales/QuotePages.js")
         const {orderId} = made
         const said = () => page(invoke(Q + "get#Quote", {orderId}), invoke(I + "get#QuoteIssues", {orderId}))
-        const [sent, declined] = asUser(users.rep, () =>
+        const [sent, waiting, declined] = asUser(users.rep, () =>
             lib.system(() => {
                 const before = said()
+                // the same quote where it meets a rule, for who may ask for its approval
+                const approval = {needsApproval: true, canRequest: true, requirements: [{ruleText: "A rule", state: "needed"}]}
+                const unapproved = page({...invoke(Q + "get#Quote", {orderId}), approval}, null)
                 invoke(I + "respond#Quote", {
                     orderId,
                     issueId: invoke(I + "get#QuoteIssues", {orderId}).standingIssueId,
@@ -65,7 +68,7 @@ feature("QuoteSend shows an issued quote's stored PDF and its recipient, to be s
                     reason: "Bought elsewhere",
                     operationKey: "sqdecline-" + ec.user.randomString(16)
                 })
-                return [before, said()]
+                return [before, unapproved, said()]
             })
         )
         // the files box has the stored PDF for who sees the quote
@@ -77,13 +80,14 @@ feature("QuoteSend shows an issued quote's stored PDF and its recipient, to be s
                 })
             )
         ).fileList.length
-        return {made, dialog, sent, declined, files}
+        return {made, dialog, sent, waiting, declined, files}
     },
-    then({made, dialog, sent, declined, files}) {
+    then({made, dialog, sent, waiting, declined, files}) {
         files == 1
         sent.stages.statusIds.join() == "OrderOpen,OrderProposed,OrderPlaced"
         sent.facts.find(({label}) => label == "Sent").text.endsWith("revision " + made.revision)
         sent.alerts.length == 0
+        waiting.alerts.map(({text, note, action}) => [text, note, action].join()).join() == "Approval needed,A rule,ask"
         declined.stages.statusIds.join() == "OrderOpen,OrderProposed,OrderCancelled"
         declined.stages.labels.OrderCancelled == "Declined"
         declined.alerts[0].note.includes("Dana Morales") && declined.alerts[0].note.endsWith("Bought elsewhere")
