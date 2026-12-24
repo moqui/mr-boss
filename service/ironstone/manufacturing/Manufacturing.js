@@ -1446,7 +1446,8 @@ Object.assign(choiceSources, {
 // check#PanelRecord (SEC-BAP-89): the record a Chatter or RecordFiles panel under the Manufacturing root names, refused unless it is
 // a Manufacturing host of the user's plants: a work effort a run, an operation or a routing; a BOM a method; a work center, an
 // asset or a facility (a facility first as itself, else as its work center). The kind is found from the record, each tried as
-// recordOf checks it, in this script, so a kind that does not fit marks no transaction rollback-only.
+// recordOf checks it, in this script, so a kind that does not fit marks no transaction rollback-only. A work effort that is none
+// of them may be a follow-up task, as its page here admits it.
 const panelHosts = {
     "mantle.work.effort.WorkEffort": ["run", "operation", "routing"],
     "mantle.product.bom.ProductBom": ["method"],
@@ -1471,6 +1472,9 @@ function panelRecord(p) {
             // not this kind, or not the user's: the next kind
         }
     }
+    const contexts = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemContexts.js")
+    if (entityName === "mantle.work.effort.WorkEffort" && contexts.open(p.recordId, "Manufacturing").available)
+        return {recordType: "workItem", recordId: p.recordId}
     denied("RECORD_PANEL_UNAVAILABLE", "Notes and files of this record are not available")
 }
 const operations = {sharedContext, selectPlant, checkRecord, panelRecord, search, choices}

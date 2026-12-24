@@ -702,9 +702,21 @@ feature("Manufacturing's record panels serve its own records of the user's plant
                     ec.entity.find("mantle.work.effort.WorkEffortCommEvent").condition("workEffortId", ids.routingId).list()
                 ).length
         )
+        // a follow-up task of a maintenance request of the plant, whose assignee reads its notes here; another task of theirs is none
+        const {partyId} = system(() => ec.entity.find("moqui.security.UserAccount").condition("username", users.read).one())
+        const make = (entityName, fields) => system(() => invoke("create#" + entityName, fields))
+        const requestId = make("mantle.request.Request", {requestName: "BOSS_TEST Panel request", requestTypeEnumId: "RqtMaintenance",
+            statusId: "ReqReviewed", organizationPartyId: "ORG_ZIZI_RETAIL", facilityId: ids.plantId}).requestId
+        const [followUp, other] = ["BOSS_TEST Panel follow-up", "BOSS_TEST Panel other"].map(workEffortName =>
+            make("mantle.work.effort.WorkEffort", {workEffortName, workEffortTypeEnumId: "WetTask", purposeEnumId: "WepTask", statusId: "WeInPlanning"}).workEffortId)
+        for (const workEffortId of [followUp, other])
+            make("mantle.work.effort.WorkEffortParty", {workEffortId, partyId, roleTypeId: "Assignee", fromDate: Date.now() - 1000, statusId: "WeptAssigned"})
+        make("mantle.request.RequestWorkEffort", {requestId, workEffortId: followUp})
         return Object.assign(
             {writes},
             asUser(users.read, () => ({
+                followUp: panel("mantle.work.effort.WorkEffort", followUp),
+                otherTask: panel("mantle.work.effort.WorkEffort", other),
                 run: panel("mantle.work.effort.WorkEffort", ids.runId),
                 line: panel("mantle.facility.Facility", ids.lineId),
                 equipment: panel("mantle.product.asset.Asset", ids.equipmentId),
@@ -720,6 +732,7 @@ feature("Manufacturing's record panels serve its own records of the user's plant
         !r.run.includes("RECORD_PANEL_UNAVAILABLE") && !r.line.includes("RECORD_PANEL_UNAVAILABLE")
         !r.equipment.includes("RECORD_PANEL_UNAVAILABLE") && !r.method.includes("RECORD_PANEL_UNAVAILABLE")
         r.otherRun.includes("RECORD_PANEL_UNAVAILABLE")
+        r.followUp == "" && r.otherTask.includes("RECORD_PANEL_UNAVAILABLE")
         r.party.includes("RECORD_PANEL_UNAVAILABLE") && r.invoice.includes("RECORD_PANEL_UNAVAILABLE")
     }
 })

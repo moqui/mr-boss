@@ -152,7 +152,7 @@ feature("a client reads no record of another client nor an internal one: by its 
                 groups,
                 pickers: [hit("Projects/Projects/List/clientSearch", { term: "B" }), hit("Projects/Projects/List/peopleSearch", { term: "o" }),
                     hit("Projects/Requests/List/customerSearch", { term: "Bluth" }), hit("Projects/Chatter/searchRecords", { term: "Bluth" }),
-                    hit("Projects/Chatter/searchUsers", { term: "Gob" }), hit("Projects/WorkItems/WorkItemDetail/parentSearch", { workEffortId: "ACME-1", term: "a" })]
+                    hit("Projects/Chatter/searchUsers", { term: "Gob" }), hit("Projects/WorkItems/WorkItemDetail/itemSearch", { workEffortId: "ACME-1", term: "a", use: "parent" })]
                     .map((found) => found.output).join("\n"),
             }
         })

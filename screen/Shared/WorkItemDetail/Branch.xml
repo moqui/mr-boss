@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Branch, the Create branch dialog of a work item (screen/Shared/WorkItemDetail.xml) in Projects: a branch in a repository of the
+    project that the user may push to, named by the project's pattern (CodeServices create#WorkItemBranch). -->
+<!-- hemp: mr-boss:outline/WorkItemBreakdown -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Create branch" default-menu-include="false">
+    <parameter name="workEffortId" required="true"/>
+
+    <always-actions>
+        <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" in-map="{workEffortId, appRoot, part:'branch'}"/>
+    </always-actions>
+
+    <!-- hemp: mr-boss:outline/WorkItemBreakdown#e9f3t -->
+    <transition name="createBranch" method="post">
+        <actions>
+            <service-call name="ironstone.projects.CodeServices.create#WorkItemBranch" out-map="answer" in-map="{workEffortId, repositoryId:(repositoryId || null),
+                    fromRef:(fromRef || null), branchName:(branchName || null)}"/>
+            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
+        </actions>
+        <default-response url=".."><parameter name="workEffortId"/></default-response>
+        <error-response url=".."><parameter name="workEffortId"/></error-response>
+    </transition>
+
+    <actions>
+        <service-call name="ironstone.projects.CodeServices.get#WorkItemDevelopment" out-map="developmentOut" in-map="{workEffortId}"/>
+        <script><![CDATA[
+            development = developmentOut.development
+            repositories = Array.from(development?.pushRepositoryOptions || [])
+            checkout = 'git fetch origin\ngit checkout ' + (development?.branchName || '')
+        ]]></script>
+    </actions>
+
+    <widgets>
+        <section name="BranchMay" condition="development?.canCreateBranch"><widgets>
+            <!-- hemp: mr-boss:outline/WorkItemBreakdown#e9f3t -->
+            <form-single name="WorkItemCreateBranch" transition="createBranch" focus-field="branchName">
+                <field name="workEffortId"><default-field><hidden/></default-field></field>
+                <field name="repositoryId" from="repositories.length === 1 ? repositories[0].key : ''"><default-field title="Repository">
+                    <drop-down><list-options list="repositories" key="${key}" text="${text}"/></drop-down></default-field></field>
+                <field name="branchName" from="development.branchName"><default-field title="Branch name (the project's pattern)"><text-line size="50"/></default-field></field>
+                <field name="fromRef"><default-field title="From (empty: the default branch)"><text-line size="30"/></default-field></field>
+                <field name="submitButton"><default-field title="Create branch"><submit/></default-field></field>
+            </form-single>
+            <label text="Then, in a clone:" type="div" style="text-caption m-muted q-mt-sm"/>
+            <label text="${checkout}" type="pre" style="text-mono q-mb-none"/>
+        </widgets><fail-widgets>
+            <label type="p" text="You may push to no repository of this project here" style="m-muted q-mb-none"/>
+        </fail-widgets></section>
+    </widgets>
+</screen>

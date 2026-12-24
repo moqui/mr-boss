@@ -199,11 +199,12 @@ feature("a comment has its files and others' reactions, and a link opens the tim
         const noFile = ["x", {name: "x"}].map(contentFile => log("<p>BOSS_TEST no file</p>", {contentFile}).json.errors)
         const joe = as("joe.developer", () => {
             for (const key of ["thanks", "like", "laugh"]) react(id, key, "true")
-            react(id, "laugh", "false")
+            const answered = react(id, "laugh", "false").json.reactions
             const {attachments, reactions, canReact} = entryOf(id)
             return {
                 attachments: attachments.map(item => [item.name, attachment(item.id).output]),
                 reactions,
+                answered,
                 canReact,
                 hush: react(privateId, "like", "true").errors.replace(privateId, ""),
                 none: react("BOSS_TEST_NONE", "like", "true").errors.replace("BOSS_TEST_NONE", ""),
@@ -243,6 +244,8 @@ feature("a comment has its files and others' reactions, and a link opens the tim
                 {key: "like", count: 1, isMine: true, names: "Joe Developer"},
                 {key: "thanks", count: 1, isMine: true, names: "Joe Developer"}
             ]
+        // what the page shows after a reaction is the answer's own
+        joe.answered == joe.reactions
         joe.canReact == true
         joe.hush == joe.none
         joe.hush.includes("not found")

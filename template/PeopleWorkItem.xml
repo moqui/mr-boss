@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <!-- The People box of the shared WorkItemDetail under People (impl-people P7; design-people §13 WorkItemDetail): a lifecycle checklist
     or equipment return task's context, pplContext from mantle.humanres.PeopleServices.get#ChecklistTask: the person, employer and
     checklist, what the task links to (the equipment's EquipmentDetail; the Admin lifecycle outcome of the IT access request, as its
-    state and its steps' states, never a secret) and the checklist's other tasks. On the Overview tab for its people; alone, read only,
+    state and its steps' states, never a secret) and the checklist's other tasks. Beside the task for its people; alone, read only,
     for an HR reader who is none of them. P16 review: a step that links an exit interview shows it, a form of the exit interview purpose
     (the employer's published one, built under People's Forms): one of the task's people records the leaver's answers once
     (submitExitInterview, mantle.humanres.PeopleServices.submit#ExitInterview), and they and the employer's HR read them back (opted out
@@ -34,7 +34,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."><parameter name="workEffortId"/></error-response>
     </transition>
     <widgets>
-        <section name="PeopleWorkItemContext" condition="pplTask &amp;&amp; pplContext &amp;&amp; (pplReadOnly || tab == 'overview')">
+        <section name="PeopleWorkItemContext" condition="pplContext">
             <widgets>
                 <section name="PeopleTaskHeader" condition="pplReadOnly">
                     <widgets>
