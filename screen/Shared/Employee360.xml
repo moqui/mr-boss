@@ -76,6 +76,9 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- P8: an emergency contact added, changed or ended (the person and an HR editor of their employer; Mantle checks) -->
     <transition-include name="storeEmergencyContact" location="component://mr-boss/template/PeopleEmergencyContacts.xml"/>
+    <!-- the custom fields of the record (template/RecordFields.xml) -->
+    <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
 
     <!-- P6: an employment change's step decided by its approver: Mantle rechecks the approver and the change's revision; the last
         approval applies the change -->
@@ -256,6 +259,11 @@ along with this software (see the LICENSE.md file). If not, see
                     ignore-error="true" in-map="{partyId:partyId, includeDone:true}"/>
             <script>ec.message.clearErrors()</script>
         </if>
+        <!-- the custom fields of the opened employment, HR's alone (record.hostEmploymentId) -->
+        <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
+                .shown('mantle.humanres.employment.Employment', appRoot, recordFound ? record.hostEmploymentId : null)"/>
+        <set field="employmentTitle" from="ec.resource.expand('Other details of the employment at ${organization}', '', {organization:
+                (overview.employments || []).find(row =&gt; row.partyRelationshipId == record.hostEmploymentId)?.organizationName || ''})"/>
         <script><![CDATA[
             const employments = Array.from(overview.employments || [])
             const opened = employments.find(row => row.partyRelationshipId && row.partyRelationshipId === record.partyRelationshipId) || employments[0] || null
@@ -551,6 +559,10 @@ along with this software (see the LICENSE.md file). If not, see
                     </box-body>
                 </container-box>
 
+                <container-box condition="recordFields"><box-header title="${employmentTitle}"/><box-body>
+                    <custom-fields entity-name="mantle.humanres.employment.Employment" record="recordFields.record" screen-path="${recordFields.path}"
+                            read-only="${recordFields.readOnly}" transition="storeRecordFields" options-transition="recordFieldOptions" title="Other details"/>
+                </box-body></container-box>
                 <!-- P7: the equipment the person holds (design §4 Employee360 AssignedEquipment): no cost; its return is on
                     EquipmentDetail, the open return task beside it -->
                 <section name="AssignedEquipment" condition="equipmentFound?.equipmentList != null">

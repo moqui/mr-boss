@@ -27,6 +27,9 @@ along with this software (see the LICENSE.md file). If not, see
     <activity id="ayorb" actors="framework:Administrator">
         <action>sets what a new record starts with, and which choices people have</action>
     </activity>
+    <activity id="arf03" actors="framework:Administrator">
+        <action>adds a field of the business's own to the app's records, and decides who sees it</action>
+    </activity>
     <activity id="a00e1" actors="framework:Administrator">
         <condition>If a rule changes from a day on</condition>
         <action>records it with that day, and what was done before keeps the rule it had</action>

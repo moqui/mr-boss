@@ -24,6 +24,11 @@ along with this software (see the LICENSE.md file). If not, see
     <transition name="createAccount" method="post">
         <actions>
             <service-call name="mantle.sales.AccountServices.create#Account" in-map="context" out-map="created"/>
+            <!-- a repeat of the form answers the account that the first made, fields and all -->
+            <if condition="!created.alreadyApplied">
+                <service-call name="ironstone.shared.RecordFieldServices.store#NewRecordFields"
+                        in-map="{appRoot, entityName:'mantle.party.Party', recordId:created.partyId, values:ec.web.requestParameters}"/>
+            </if>
         </actions>
         <default-response url="${sharedLinks['Accounts/Customer360']}">
             <parameter name="customerPartyId" from="created.partyId"/>

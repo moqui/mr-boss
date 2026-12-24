@@ -127,6 +127,8 @@ along with this software (see the LICENSE.md file). If not, see
         (New work order P3, Report a problem P4), Today (P3) and the notification topics (MaintenanceWork P3, MaintenanceDue,
         WorkProcessApproval, ResourceBooking) arrive with their records. -->
     <shell-providers>
+        <!-- whose custom fields the user defines, in Settings › Custom fields -->
+        <custom-field-screens name="boss.recordFields" service="ironstone.shared.RecordFieldServices.get#ManagedScreens"/>
         <palette-source group="Maintenance" label="Maintenance records" icon="sym_o_build"
                 service="ironstone.maintenance.ContextServices.search#Records" sequence="48"/>
         <!-- P3: New work order (NewWorkOrder tells a user who may not create work so; Mantle refuses them), the MaintenanceWork topic

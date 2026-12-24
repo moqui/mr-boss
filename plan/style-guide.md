@@ -339,6 +339,8 @@ the same header, with their own facts, and only what the app is about below it.
   when, total); an `include-screen` or `section-include` for parts shared with other details
   (addresses, payments); read-only roles see the same layout with the actions and the inline
   edits gone, never a different screen.
+- **Custom fields** of a record are in one box, **Other details**, with an Edit button of its own (`template/RecordFields.xml`),
+  below the record's own facts. A page with no field to show has no box.
 - Phone: tabs scroll; boxes stack; Chatter is a tab, or last on a page without tabs.
 
 ### 3.4 360
@@ -444,6 +446,8 @@ An app's settings index and its pages.
   description and the links into its pages; Admin's settings index links to every app's index.
 - Page: `form-single` forms in `container-box`es and small `form-list`s for enumerations and
   types, with `auto-fields-entity` allowed for plain configuration records.
+- **Custom fields** is one shared tab (`Shared/CustomFields`), in the Settings of each app that has a place for one
+  (`service/ironstone/shared/RecordFields.js`).
 - Rules: a setting that several apps share (payment gateways, carriers, mail domains) is edited
   on one page and read-only elsewhere with a link to it; a dangerous setting confirms.
 
