@@ -506,14 +506,27 @@ function filesOf(orderId) {
         return {count: 0, canUpload: false}
     }
 }
-// What a part's own menu has: its terms, which the order's menu has where there is one part, and its shipment and its invoice.
-function partMenu(offers, several) {
+// What a part's own menu has: its terms, which the order's menu has where there is one part, and its shipment and its invoice, whose
+// confirmations name the part of several.
+function partMenu(offers, index, count) {
+    const several = count > 1
+    const asked = (ofPart, ofOrder) => (several ? ec.resource.expand(ofPart, "", {part: partText(index, count)}) : L(ofOrder))
     const open = {
         terms: several && offers.terms === "open",
         ship: offers.createShipment === "open",
         invoice: offers.createInvoice === "open"
     }
-    return Object.assign(open, {any: Object.values(open).some(Boolean)})
+    return Object.assign(open, {
+        any: Object.values(open).some(Boolean),
+        shipText: asked(
+            "${part}: create a shipment of what is left to ship of it? Warehouse picks and packs it.",
+            "Create a shipment of what is left to ship? Warehouse picks and packs it."
+        ),
+        invoiceText: asked(
+            "${part}: create an invoice of what is not invoiced yet of it, shipped or not? It is a draft until Accounting finalizes it.",
+            "Create an invoice of what is not invoiced yet, shipped or not? It is a draft until Accounting finalizes it."
+        )
+    })
 }
 // The parts as the page draws them: what each action is, the delivery's facts, and what a line's menu has.
 function pageParts(record, parts, can) {
@@ -545,7 +558,7 @@ function pageParts(record, parts, can) {
             title: several ? partTitle(part, index, record.parts.length) : "",
             deliveryTitle: deliveryTitle(index, record.parts.length),
             headed: several,
-            menu: partMenu(offers, several),
+            menu: partMenu(offers, index, record.parts.length),
             facts: deliveryOf(record, part, index)
         })
     })
