@@ -866,13 +866,14 @@ choiceSources.changeOrders = (userScope, term, selected) => {
         orderId => one("mantle.order.OrderHeader", {orderId})?.orderName || orderId
     )
 }
-// A change's order line: the product lines of an order the user sees
+// A change's order line: the product lines of an order the user sees, without those the order works out itself (a promotion's)
 choiceSources.orderLines = (userScope, term, selected, p) => {
     const so = p.orderId ? salesAccess.orderOf(userScope.mantle, p.orderId) : null
     if (!so) return []
     const lower = String(term || "").toLowerCase()
+    const {workedOut} = ec.resource.script("component://mr-mantle/service/mantle/order/OrderChanges.js")
     return Array.from(find("mantle.order.OrderItem").condition("orderId", p.orderId).orderBy("orderItemSeqId").list())
-        .filter(row => row.productId && row.itemTypeEnumId !== "ItemSalesTax")
+        .filter(row => row.productId && !workedOut(row))
         .map(row => ({
             value: row.orderItemSeqId,
             label:

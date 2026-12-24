@@ -534,7 +534,7 @@ function pageParts(record, parts, can) {
         const offers = Object.fromEntries(Object.entries(part.can).map(([name, one]) => [name, offerOf(one, orderReason)]))
         const lines = part.lines.map(line => {
             const last = !shipped && open.length === 1 && open[0].orderItemSeqId === line.orderItemSeqId
-            const propose = settled && can.proposeChange.allowed && !!line.productId
+            const propose = settled && can.proposeChange.allowed && !!line.productId && !line.workedOut
             const returned = can.return.allowed && !!line.shippedText
             return Object.assign({}, line, {
                 propose,

@@ -44,6 +44,8 @@ const lineCap = 100
 // as many as the record reads (SalesQuotes.js history)
 const recordedHistory = 50
 const usualPriority = 5
+// the kinds of change that may meet an approval rule: by a line, or by the total once shipping and tax are worked out again
+const ruledKinds = ["OckPrice", "OckQuantity", "OckCharge", "OckAddress", "OckShipMethod", "OckCarrier"]
 
 // ===== what a dialog shows =====
 const dayValue = date => (date ? ec.l10n.format(date, "yyyy-MM-dd") : "")
@@ -360,7 +362,9 @@ const readers = {
         // a substitute is for a line that was found short, chosen on the changes' own page
         const kinds = can.proposeChange.kinds.filter(row => row.value !== "OckSubstitute")
         const refusedText = kinds.length ? refusedOf(can.proposeChange) : L("You may not change this order")
-        const lines = record.parts.flatMap(part => part.lines).filter(line => line.kind === "product" || line.productId)
+        const lines = record.parts
+            .flatMap(part => part.lines)
+            .filter(line => (line.kind === "product" || line.productId) && !line.workedOut)
         const line = lines.find(row => row.orderItemSeqId === String(p.orderItemSeqId || "")) || null
         // with none named the first part that takes no edit of its own
         const settled = record.parts.find(
@@ -376,9 +380,9 @@ const readers = {
         const chargeOptions = Array.from(options.chargeOptions || [])
         const asked = kinds.find(row => row.value === p.orderChangeKindEnumId) || kinds[0]
         const oneStepKinds = kinds.filter(row => row.oneStep).map(row => row.value)
-        // the seller's rules a new price, a higher quantity or a charge may meet: one that does waits for the rule's approver
+        // the seller's rules a change that may raise the total or lower a price may meet: one that does waits for the rule's approver
         const approvalRules = Array.from(options.approvalRules || [])
-        const ruled = value => approvalRules.length > 0 && ["OckPrice", "OckQuantity", "OckCharge"].includes(value)
+        const ruled = value => approvalRules.length > 0 && ruledKinds.includes(value)
         const values = Object.assign(baseValues(record), {
             orderChangeKindEnumId: asked?.value || "",
             orderItemSeqId: line?.orderItemSeqId || "",

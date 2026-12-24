@@ -168,6 +168,9 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="mantle.order.OrderChangeServices.get#OrderChange" out-map="fileOut" in-map="{requestId:requestId}"/>
             <if condition="!fileOut?.change?.orderContentId">
                 <return error="true" message="Order change ${requestId} has no stored PDF"/></if>
+            <!-- the file of a change of prices says them -->
+            <if condition="fileOut.change.amountsWithheld &amp;&amp; !fileOut.change.appliedHere">
+                <return error="true" message="Prices are withheld: you do not read order prices"/></if>
             <entity-find-one entity-name="mantle.order.OrderContent" value-field="stored" disable-authz="true">
                 <field-map field-name="orderContentId" from="fileOut.change.orderContentId"/></entity-find-one>
             <script>ec.web.sendResourceResponse(stored.contentLocation, true)</script>
@@ -207,7 +210,7 @@ along with this software (see the LICENSE.md file). If not, see
         </else-if></if>
         <script>ec.message.clearErrors()</script>
         <set field="impactLines" from="impact?.lines || change?.lines || []"/>
-        <set field="conflictList" from="impact?.conflicts || []"/>
+        <set field="conflictList" from="ec.resource.script('component://mr-boss/service/ironstone/shared/OrderPageApps.js').conflictsOf(appRoot, impact?.conflicts)"/>
         <set field="stateColors" from="{requested: 'info', needsInfo: 'warning', approved: 'positive', applied: 'positive',
                 rejected: 'negative', cancelled: 'grey-7', stale: 'warning'}"/>
         <set field="orderLink" from="sharedLinks?.['Orders/OrderDetail']"/>
@@ -497,7 +500,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 </form-single>
                             </container-dialog>
                             <link url="appliedFile" text="Applied change (PDF)" target-window="_blank"
-                                    parameter-map="{requestId:requestId}" condition="change.orderContentId"/>
+                                    parameter-map="{requestId:requestId}"
+                                    condition="change.orderContentId &amp;&amp; (change.appliedHere || !change.amountsWithheld)"/>
                             <link url="${caseLink}" text="Case ${change.caseRequestId}"
                                     parameter-map="{requestId:change.caseRequestId}" condition="change.caseRequestId &amp;&amp; caseLink"/>
                             <container-dialog id="OrderChangeWithdraw" button-text="Withdraw" icon="sym_o_cancel" type="danger"

@@ -69,7 +69,7 @@ A field you empty is cleared. If someone else changed the order while your dialo
 you entered stays: close it, look at the order and enter it again.
 
 Once an order is approved, and until it is completed, **Propose change** files the change instead. It says before you save whether it is applied at
-once or waits for another approver, names the approval rules a new price, quantity or charge may meet, and needs the reason and, where it asks for it, how the customer agreed. An agent
+once or waits for another approver, names the approval rules the change may meet, and needs the reason and, where it asks for it, how the customer agreed. An agent
 may propose; all proposals are under Orders, **Changes**. Where the organization has its sales orders approved, an order
 in processing changes that way too, and so does an approved part of an order whose other parts you still edit.
 

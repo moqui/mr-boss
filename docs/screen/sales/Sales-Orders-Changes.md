@@ -69,8 +69,10 @@ ship date, ship-to address, ship method or carrier, or a charge added to it: shi
 what it is for. A store's order takes no shipping charge while the store works that out. Customer Service may file it from a case or an order; Sales files it
 with **Propose change** on the order or **New change** on Changes. A proposal records the customer's agreement and the
 reason. Before it is saved it says whether it is applied at once, which an organization may allow to who may approve and
-apply it, or waits for another approver. A new price, a higher quantity or a charge that meets one of the organization's approval
-rules for sales orders always waits, for that rule's approver (see the approvals help).
+apply it, or waits for another approver. A change that meets one of the organization's approval
+rules for sales orders always waits, for that rule's approver (see the approvals help). A line the order works out itself
+(a promotion's, a store's shipping, tax) takes no change, and the quantity of a discount or a charge is not raised: change
+its amount.
 
 Changes lists them: To decide, Approved (to apply), Applied, Stale and All. A proposal reads Requested, Needs
 information, Approved, Applied, Rejected, Cancelled or **Stale** (the order changed since it was filed; file it again).
