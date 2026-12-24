@@ -2,7 +2,8 @@
 // wizard's Identity step, one qvt render as Retail's HR officer (the employer and the person search, a draft left resumed), the hire's person search
 // finding by name the people related to Retail (its contractor) and someone another employer employs only by their exact email
 // (public identity only; the user's call), a supplied id of that person not named, and nothing for a directory reader, the employment change
-// wizard's Change step, one qvt render for Tomas's transfer (his terms now; Services' employment not available), and the choices
+// wizard's Change step, one qvt render for Tomas's transfer (his terms now; Services' employment not available), a separation's step
+// kept with the account to close as its box says, and the choices
 // the wizards add, each with a selected value off the page. The rules are Mantle's PeopleEmployment; the access rule is PeopleAccess's; the golden path in the browser is
 // the client walk PeopleHireWalk. Run: ./moq test mr-boss --spec PeopleHire
 const lib = ec.resource.script("component://mr-boss/test/People/PeopleSpecLib.js")
@@ -110,6 +111,41 @@ feature("EmploymentChange shows the HR officer a transfer's first step with the 
         rendered.output.includes("Work location")
         // Services' employment is not Retail's HR officer's to change
         other.includes("RECORD_UNAVAILABLE")
+    }
+})
+
+feature("a separation's first step keeps whether the account closes, as its box is ticked or not, and what it says moves", {
+    when() {
+        const kept = {partyRelationshipId: ids.employmentId, changeKind: "separation"}
+        return asUser(users.hr, () => {
+            const step = box => {
+                const saved = page("Employees/EmploymentChange/Change/saveChange", {
+                    ...kept,
+                    terminationTypeEnumId: "TtResigned",
+                    reason: "Moving away",
+                    ...box
+                })
+                return system(() => {
+                    const draft = invoke("mantle.humanres.PeopleServices.get#EmploymentDraft", {draftKind: "change", ...kept})
+                    invoke("mantle.humanres.PeopleServices.delete#EmploymentDraft", {employmentDraftId: draft.employmentDraftId})
+                    const {impact} = invoke("mantle.humanres.PeopleServices.preview#EmploymentChange", {
+                        ...kept,
+                        reason: "Moving away",
+                        closeAccount: draft.draft.closeAccount
+                    })
+                    return {errors: saved.errors, closeAccount: draft.draft.closeAccount, impact: JSON.stringify(impact)}
+                })
+            }
+            return {ticked: step({closeAccount: "Y"}), unticked: step({})}
+        })
+    },
+    then({ticked, unticked}) {
+        ticked.errors == []
+        ticked.closeAccount == "Y"
+        ticked.impact.includes("account")
+        unticked.errors == []
+        unticked.closeAccount == "N"
+        unticked.impact != ticked.impact
     }
 })
 
