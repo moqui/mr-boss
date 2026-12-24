@@ -422,6 +422,8 @@ along with this software (see the LICENSE.md file). If not, see
             // what a refused Edit keeps for the dialog that opens again (Edit.xml) is for that page alone
             if (!ec.context.get('_openDialog')) ec.web?.sessionAttributes?.remove('workItemEdit')
             if (!workItem.available) return
+            // who reads a confidential issue is not shown to the others who have it open (Entity Watch)
+            if (workItem.issue?.confidential) ec.entity.watchRecord('mantle.work.effort.WorkEffort', workEffortId, {focus: true, viewers: false})
             const enc = (text) => WebUtilities.encodeHtml(text)
             // in the browser the empty facts are in the page, and m-show-all shows them
             emptyShown = !!workItem.allFacts && (workItem.allFacts.on || sri.getRenderMode() === 'qvt')

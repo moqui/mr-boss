@@ -163,7 +163,7 @@ along with this software (see the LICENSE.md file). If not, see
         <section name="OfferRecord" condition="recordFound">
             <widgets>
                 <context record-entity="mantle.humanres.recruitment.EmploymentOffer" record-id="${offer.employmentOfferId}"
-                        title="Offer to ${offer.applicantName}"/>
+                        title="Offer to ${offer.applicantName}" viewers="false"/>
                 <container style="m-record-header">
                     <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                         <container style="col-12 col-md m-record-title">
