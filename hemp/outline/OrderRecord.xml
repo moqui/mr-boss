@@ -84,8 +84,9 @@ along with this software (see the LICENSE.md file). If not, see
         </element>
         <element id="eq2di" kind="form" label="Edit, Delivery, Line, Add lines, Payment, Propose change">
             <shows>the values as they are, and why when one cannot be changed now</shows>
-            <interaction>a sales order that is not approved is edited there; an approved one takes a proposal, which says
-                before it is saved whether it is applied at once or waits for another person</interaction>
+            <interaction>a sales order that is not approved is edited there; an approved one, or an approved part of one,
+                takes a proposal, which says before it is saved whether it is applied at once or waits for another
+                person</interaction>
             <response>what was entered is saved and the page shows it; when someone else changed the order meanwhile
                 nothing is saved and what was entered stays</response>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
