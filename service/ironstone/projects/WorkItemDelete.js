@@ -3,6 +3,7 @@
  * grant. */
 const {find, one} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const {DONE} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
+const {past} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkRows.js")
 const ENTRY = "mantle.work.time.TimeEntry"
 const WORK = "mantle.work.effort.WorkEffort"
 const L = text => ec.l10n.localize(text)
@@ -44,7 +45,7 @@ function hindrances(workEffortId) {
     const known = [WORK, WORK + "Party", ENTRY, "mantle.party.communication.CommunicationEvent"]
     const settled = [...known, ...LINKS.map(([entity]) => entity), ...HOLD.flatMap(([, ...places]) => places.map(([entity]) => entity))]
     if (found.length) return found
-    const others = ec.artifactExecution.runAsSystem(() => one(WORK, {workEffortId})?.findRelatedFk(settled).length)
+    const others = past(() => one(WORK, {workEffortId})?.findRelatedFk(settled).length)
     return others ? [L("other records")] : found
 }
 /* The links and labels that go with the item, in words: "2 links and 1 label"; empty for none. */
