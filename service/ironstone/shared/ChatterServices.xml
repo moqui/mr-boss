@@ -650,7 +650,8 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="FaceImageParties" allow-remote="false">
         <description>Which of the parties have a face image (PartyContent PcntFaceImage), so the panel asks the avatar transition
-            only for those; the transition checks the party again (ironstone.commons.ContactServices.get#ContactAvatar).</description>
+            only for those, whichever organization has the party, as an entry's author is named; the transition checks the party
+            again (ironstone.commons.ContactServices.get#ContactAvatar).</description>
         <in-parameters><parameter name="partyIdList" type="List"/></in-parameters>
         <out-parameters><parameter name="partyIdList" type="List"/></out-parameters>
         <actions><script><![CDATA[
@@ -659,7 +660,7 @@ along with this software (see the LICENSE.md file). If not, see
             if (!ids.length) return
             const found = new Set()
             for (const row of ec.entity.find('mantle.party.PartyContent').condition('partyId', 'in', ids).condition('partyContentTypeEnumId', 'PcntFaceImage')
-                    .selectField('partyId').list()) found.add(row.partyId)
+                    .selectField('partyId').disableAuthz().list()) found.add(row.partyId)
             partyIdList = ids.filter((id) => found.has(id))
         ]]></script></actions>
     </service>
