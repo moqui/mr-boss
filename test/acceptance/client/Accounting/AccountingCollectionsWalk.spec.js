@@ -87,7 +87,10 @@ feature("an approver releases the order held for credit with a reason, and it is
         confirmDialogs(approver)
         dialog.getByRole("button", {name: "Release hold", exact: true}).click()
         waitText(approver, "released")
-        // held before its approval and without a payment, it is placed again for its approver
-        approver.waitFor(() => document.querySelector(".m-record-status")?.innerText.includes("Placed"))
+        // held before its approval and without a payment, it is placed again for its approver: Awaiting approval, the bar's stage now
+        approver.waitFor(() => document.querySelector(".m-record-status .m-status-bar")?.dataset.status === "OrderPlaced")
+        approver.evaluate(
+            () => document.querySelector('.m-record-status [data-stage="OrderPlaced"][data-state="current"]')?.innerText
+        ) == "Awaiting approval"
     }
 })

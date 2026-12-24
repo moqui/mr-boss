@@ -22,7 +22,10 @@ const as = (user, service, parameters) =>
     asUser(user, () => system(() => ec.service.sync().name(service).parameters(parameters).call() || {}))
 const one = (entity, fields) => system(() => ec.entity.find(entity).condition(fields).one())
 const all = (entity, fields) => system(() => Array.from(ec.entity.find(entity).condition(fields).list()))
-// PASS's redirect as the servlet container calls it, for a browser with the cookies given: its status, Location and new cookie
+// the visitor key's cookie over https (mr-pass script/TrackingLib.js)
+const COOKIE = "__Host-mkt_vk"
+// PASS's redirect as the servlet container calls it over https, for a browser with the cookies given: its status, Location and
+// the visitor key it sets
 function scan(path, cookies = [], parameters = {}) {
     const request = {
         method: "GET",
@@ -58,7 +61,7 @@ function scan(path, cookies = [], parameters = {}) {
     } finally {
         login("john.doe")
     }
-    const key = (/mkt_vk=([A-Za-z0-9_-]+)/.exec(response.cookies[0] || "") || [])[1] || null
+    const key = (/^__Host-mkt_vk=([A-Za-z0-9_-]+)/.exec(response.cookies[0] || "") || [])[1] || null
     return {status: response.status, location: response.location, key}
 }
 
@@ -114,7 +117,7 @@ feature("a visitor scans it and lands on the page, counted once by visitor key w
     when() {
         const code = state.link.publicCode
         const first = scan("/" + site + "/" + code)
-        const again = scan("/" + site + "/" + code, [{name: "mkt_vk", value: first.key}])
+        const again = scan("/" + site + "/" + code, [{name: COOKIE, value: first.key}])
         // the landing page carrying the code, read by the same browser (the page records a visit with its held key)
         logout()
         try {

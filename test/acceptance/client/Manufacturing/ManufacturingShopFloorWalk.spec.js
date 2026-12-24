@@ -100,7 +100,8 @@ feature(
             confirmNext(page)
             dialog.getByRole("button", {name: "Complete", exact: true}).click()
             waitForText(page, "Operation completed")
-            page.text().includes("Complete")
+            // the operation's state in Manufacturing's words
+            page.waitFor(() => document.querySelector(".m-record-status")?.innerText.trim() === "Done")
             !/Error rendering|Exception in render/.test(page.text())
         }
     }

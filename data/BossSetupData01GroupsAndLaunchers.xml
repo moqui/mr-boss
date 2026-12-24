@@ -365,6 +365,45 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
         <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
     </authz></artifactGroups>
+    <!-- The stock policy forms of a product (Shared/InventoryAvailability/Policy) for the roles with STOCK_POLICY_PLAN, which may
+         open Products as readers, view only. Inventory.js checks the permission, the owner and the facility on each save. -->
+    <artifactGroups artifactGroupId="BOSS_PRODUCTS_STOCK_POLICY" description="Change a product's stock policy">
+        <artifacts artifactName="component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml/stockPolicy" artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="Y"/>
+        <artifacts artifactName="component://mr-boss/screen/Shared/InventoryAvailability/Policy.xml/trackingPolicy" artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="Y"/>
+        <authz artifactAuthzId="BOSS_PRD_STOCK_POLICY_PUR_ADMIN" userGroupId="BOSS_PURCHASING_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="BOSS_PRD_STOCK_POLICY_PUR_PLANNER" userGroupId="BOSS_PURCHASING_PLANNER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="BOSS_PRD_STOCK_POLICY_WHS_ADMIN" userGroupId="BOSS_WAREHOUSE_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+            <filters entityFilterSetId="MANTLE_ACTIVE_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+        </authz>
+        <authz artifactAuthzId="BOSS_PRD_STOCK_POLICY_WHS_FACILITY" userGroupId="BOSS_WAREHOUSE_FACILITY_ADMIN" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="BOSS_PRD_STOCK_POLICY_WHS_MANAGER" userGroupId="BOSS_WAREHOUSE_MANAGER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+        <authz artifactAuthzId="BOSS_PRD_STOCK_POLICY_WHS_PLANNER" userGroupId="BOSS_WAREHOUSE_STOCK_PLANNER" authzTypeEnumId="AUTHZT_ALLOW" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_PRICES"/>
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/>
+            <filters entityFilterSetId="MANTLE_STOCK_FACILITY"/>
+        </authz>
+    </artifactGroups>
     <!-- The post-commit notice rechecks the originating service without a screen frame.
          PricePolicy checks the direction, scope and agreement separately for each row. -->
     <artifactGroups artifactGroupId="BOSS_PRODUCTS_PRICE_WRITES" description="Change individual prices">

@@ -55,11 +55,13 @@ function ownRequestIds(partyId) {
         )
     ]
 }
-// The purchase requests of the user's organizations (their organizationPartyId), newest first, at most readLimit; a
-// requester's own and assigned ones only.
+// The purchase requests of the user's organizations (their organizationPartyId) that open for the user (Purchasing.js
+// requestFind: by project, but for a buyer and an approver, and by queue), newest first, at most readLimit; a requester's own
+// and assigned ones only.
 function requestsInScope(userScope, p = {}) {
     const factory = ec.entity.conditionFactory
-    let query = find("mantle.request.Request", {requestTypeEnumId: purchaseType})
+    let query = purchasing
+        .requestFind(purchaseType)
         .orderBy("-requestDate")
         .limit(readLimit + 1)
     if (userScope.ownerIds) query = query.condition("organizationPartyId", "in", userScope.ownerIds.length ? userScope.ownerIds : ["_NA_"])

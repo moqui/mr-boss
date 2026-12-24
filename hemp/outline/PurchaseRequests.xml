@@ -15,7 +15,7 @@ along with this software (see the LICENSE.md file). If not, see
 <screen-outline title="Purchase requests" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-hemp.xsd">
     <description>What people need the organization to buy. Who asks sees their own requests; buyers and approvers
-        those of their organizations.</description>
+        those of their organizations, on the project a request is for or not.</description>
     <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Requests.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/Requests/PurchaseRequests.xml"/>
     <link type="implements" artifact="screen:component://mr-boss/screen/Purchasing/NewPurchaseRequest.xml"/>

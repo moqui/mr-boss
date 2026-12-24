@@ -68,8 +68,9 @@ const demoParameters = {
     "Commons/Calendar/EventDetail": { workEffortId: "BOSS_DEMO_EVENT" },
     "Commons/Calendar/Schedules/ResourceDetail": { resourceType: "room", resourceId: "BOSS_DEMO_ROOM_MAPLE" },
     "Commons/Requests/RequestDetail": { requestId: "BOSS_DEMO_REQUEST" },
-    // the shared work item detail, which Commons mounts at Tasks/TaskDetail (Projects' context: WorkItemDetail.spec.js)
-    "WorkItemDetail": { workEffortId: "BOSS_DEMO_TASK_PLAN" },
+    // the shared work item detail, which Commons mounts at Tasks/TaskDetail (Projects' context: WorkItemDetail.spec.js); the app
+    // root sets appRoot
+    "WorkItemDetail": { workEffortId: "BOSS_DEMO_TASK_PLAN", appRoot: "Commons" },
     // the shared request detail, which Commons and Projects mount at Requests/RequestDetail
     "RequestDetail": { requestId: "BOSS_DEMO_REQUEST" },
     "Commons/Contacts/ContactDetail": { partyId: "ORG_ACME_BA" },

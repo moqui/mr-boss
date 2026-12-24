@@ -84,13 +84,20 @@ function receive(given) {
     )
     return id
 }
-const runRules = idList =>
-    system(() =>
-        invoke("org.moqui.mail.EmailClientServices.run#EmailRules", {
-            emailAccountId: ids.serviceMailAccountId,
-            emailMessageIdList: idList
-        })
-    )
+// the account's rules on the messages, as the mail sync runs them: nobody signed in
+const runRules = idList => {
+    logout()
+    try {
+        return system(() =>
+            invoke("org.moqui.mail.EmailClientServices.run#EmailRules", {
+                emailAccountId: ids.serviceMailAccountId,
+                emailMessageIdList: idList
+            })
+        )
+    } finally {
+        login("john.doe")
+    }
+}
 const requestOf = emailMessageId => all("mantle.request.RequestEmailMessage", {emailMessageId})[0]?.requestId || null
 const sentOf = requestId =>
     all("mantle.request.RequestEmailMessage", {requestId})

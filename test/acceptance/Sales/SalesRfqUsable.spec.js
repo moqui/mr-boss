@@ -197,19 +197,24 @@ feature("a warranty claim's chargeable line becomes a quote without its fault, w
             faultText: "Dropped from the wall; the case is cracked"
         })
         state.claimId = claim.requestId
-        const decided = cs.asUser(
-            cs.users.agent,
-            () =>
-                invoke("mantle.request.WarrantyServices.decide#WarrantyClaim", {
-                    requestId: claim.requestId,
-                    claimRevision: claim.claimRevision,
-                    decisionEnumId: "WdRejected",
-                    reason: "Physical damage is not covered",
-                    chargeEstimate: 95,
-                    chargeCurrencyUomId: "USD"
-                }),
-            false
-        )
+        const decided = cs.asUser(cs.users.agent, () => {
+            const rendered = ec.screen
+                .makeTest()
+                .rootScreen("component://webroot/screen/webroot.xml")
+                .render(
+                    "apps/CustomerService/Returns/WarrantyAssessment/decideClaim",
+                    {
+                        requestId: claim.requestId,
+                        claimRevision: claim.claimRevision,
+                        decisionEnumId: "WdRejected",
+                        reason: "Physical damage is not covered",
+                        chargeEstimate: "95",
+                        chargeCurrencyUomId: "USD"
+                    },
+                    "post"
+                )
+            return Array.from(rendered.errorMessages || []).join(" | ")
+        })
         const repairs = asCall(users.rep, () =>
             invoke("mantle.order.SalesQuoteServices.find#QuoteRequests", {kind: "repair"})
         ).quoteRequestList
@@ -230,8 +235,9 @@ feature("a warranty claim's chargeable line becomes a quote without its fault, w
         )
         return {claim, decided, repairs, source, quote, quoteRead, serviceRead}
     },
-    then({claim, repairs, source, quote, quoteRead, serviceRead}) {
+    then({claim, decided, repairs, source, quote, quoteRead, serviceRead}) {
         claim.error == ""
+        decided == ""
         Array.from(repairs).some(row => row.requestId === claim.requestId)
         !JSON.stringify(source).includes("cracked")
         quote.orderId != null

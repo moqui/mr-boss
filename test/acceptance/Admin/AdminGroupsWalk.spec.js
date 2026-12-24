@@ -15,18 +15,18 @@ const members = () =>
     system(() =>
         Array.from(ec.entity.find("moqui.security.UserGroupMember").condition({userGroupId: bundleId, userId: memberId}).list())
     )
+// the audit rows of the member's periods in the group: a period has an id of its own, and its rows name the group and the user
 const audits = fieldName =>
     system(() =>
         Array.from(
             ec.entity
                 .find("moqui.entity.EntityAuditLog")
-                .condition({
-                    changedEntityName: "moqui.security.UserGroupMember",
-                    changedFieldName: fieldName,
-                    pkPrimaryValue: bundleId
-                })
+                .condition({changedEntityName: "moqui.security.UserGroupMember", changedFieldName: fieldName})
                 .list()
-        ).filter(row => String(row.pkSecondaryValue) === memberId)
+        ).filter(row => {
+            const {userGroupId, userId} = JSON.parse(row.businessIdentityJson || "{}").fields || {}
+            return userGroupId === bundleId && userId === memberId
+        })
     )
 
 // The last feature's factor and ADMIN's requireAuthcFactor, put back: every later spec signs in as john.doe with a password.
