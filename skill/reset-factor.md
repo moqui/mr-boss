@@ -24,7 +24,9 @@ Admin never sets or shows a password, factor secret or recovery code.
    - too many failed sign-ins: Release sign-in lock;
    - a lost device: Sign out on its session, or Revoke all access (sessions, keys, app passwords, SSH keys, phones,
      mesh radios, the monitoring ingest keys the user made, so a server that reports with one goes silent, and the file,
-     invite and call links the user made; the account stays enabled).
+     invite and call links the user made, and what was mailed to the user and not used yet: a reset password, codes, open
+     invitations; the account stays enabled). When the user needs a new password as well, revoke first and send the
+     password reset after: revoking ends a reset mailed before.
 4. A disabled or ended account is restored through its lifecycle, not here; allowed IPs are on the Account box.
 
 ## After
