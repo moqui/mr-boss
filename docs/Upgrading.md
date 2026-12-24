@@ -91,20 +91,22 @@ Nothing to load; what staff and administrators see changes.
 
 ## A case's internal notes outside Customer Service (December 2026)
 
-The internal notes and messages of a support case show only to people who may open the case in Customer Service (the owner's decision of
-December 2026): in Commons, on its card in a channel and in its Chatter panel anywhere, in the search and in notices. A colleague of the
-same organization who may not open it sees the rest of the request, their own notes and the messages sent to them. Somebody who has to
-read the notes needs Customer Service and the case's queue, or the case assigned to them; a person mentioned in a note who may not open the case
-is told who mentioned them, without the case, as before.
+The internal notes and messages of a support case show only to people who may open the case in Customer Service, to the
+members of its queue's service team and to the person it is assigned to (the owner's decisions of December 2026): in Commons, on its
+card in a channel and in its Chatter panel anywhere, in the search and in notices. Any other colleague of the same organization sees
+the rest of the request, their own notes and the messages sent to them. Somebody who has to read the notes needs Customer Service and
+the case's queue, a place in the queue's service team, or the case assigned to them. The team and the assignee need no Customer Service
+permission for it; in a restricted queue the assignment alone is not enough. A person mentioned in a note who does not read it is told
+who mentioned them, without the case, as before.
 
 The rule is registered by seed data, so load it with the server stopped (`moqui load types=seed`), and index the requests again (mr-mantle
 `docs/Upgrading.md`).
 
 ## Commerce shows no internal notes of a case (December 2026)
 
-A case's page in Commerce lists what was said with the customer. The case's internal notes and messages are read in Customer
-Service only, and Commerce opens no notes and files panel of a request. Store staff can still write an internal note there,
-for the people who work the case. Somebody who has to read them needs Customer Service.
+A case's page in Commerce lists what was said with the customer, and Commerce opens no notes and files panel of a request.
+The case's internal notes and messages are read in Customer Service, and by the queue's service team and the assignee in
+Commons too. Store staff can still write an internal note in Commerce, for the people who work the case.
 
 ## A separation closes the account (December 2026)
 
