@@ -43,6 +43,27 @@ feature("QuoteTemplateDetail shows a published template to its manager with its 
     }
 })
 
+// Retail has no books of its own: its currency is its parent's, an organization the manager has no part in
+feature("a template started with no currency chosen is in the organization's own, which its books' parent sets", {
+    when() {
+        const orderName = "SQTSPEC in the organization's currency"
+        const made = asUser(users.manager, () =>
+            page("Quotes/QuoteTemplates/createQuoteTemplate", {organizationPartyId: ids.organizationId, orderName})
+        )
+        const find = (entity, values) => Array.from(ec.entity.find(entity).condition(values).disableAuthz().list())
+        return {
+            errors: made.errors,
+            ownBooks: find("mantle.ledger.config.PartyAcctgPreference", {organizationPartyId: ids.organizationId}).length,
+            currencies: find("mantle.order.OrderHeader", {orderName}).map(order => order.currencyUomId)
+        }
+    },
+    then(r) {
+        r.ownBooks == 0
+        r.errors == []
+        r.currencies == ["USD"]
+    }
+})
+
 // The copy's lines are totalled with the rep's own reads, limited to the orders assigned to them or their team.
 feature("a rep makes a quote from the published template with its lines, which is theirs", {
     when() {

@@ -4,9 +4,10 @@
 // a customer contact files as Chat files one becomes a case in the Support queue, and an employee's Commons request stays a
 // request; a manager moves a case to Waiting for customer on the board and back by the row action, the customer's label
 // differing from the agent's; a bulk assignment of three cases, one of another organization, names it Forbidden and assigns
-// the other two; completing a case's work tells its assignee and leaves it open; Commons' Resolve and Cancel of a case are
-// hidden from a user without SUPPORT_CASE_EDIT; and a privacy request lands in the Privacy queue, which a general agent sees
-// neither the case nor the count of. The rules are Mantle's SupportCases and CustomerServiceCases' specs.
+// the other two; completing a case's work tells its assignee and leaves it open; Commons shows a case to its queue's team alone,
+// and its Resolve and Cancel are hidden from the one who raised it without SUPPORT_CASE_EDIT; and a privacy request lands in the
+// Privacy queue, which a general agent sees neither the case nor the count of. The rules are Mantle's SupportCases and
+// CustomerServiceCases' specs.
 // Run: ./moq accept mr-boss --spec CustomerServiceCasesWalk
 const lib = ec.resource.script("component://mr-boss/test/CustomerService/CustomerServiceSpecLib.js")
 const {ids, users, asUser, system, invoke} = lib
@@ -35,6 +36,19 @@ function profileOf(requestId) {
     while (!profile && Date.now() < end) profile = one("mantle.request.support.CaseProfile", {requestId})
     return profile
 }
+
+spec({
+    cleanupSpec() {
+        // the demo's filters case with no assignee again, as the walks after this one (OrdersWalk) take it
+        asUser(
+            users.manager,
+            () => invoke("mantle.request.SupportCaseServices.update#Case", {requestId: ids.filtersCaseId, assigneePartyId: ""}),
+            false
+        )
+        login("john.doe")
+        ec.artifactExecution.enableAuthz()
+    }
+})
 
 feature("the agent creates a case for Joe from NewCase after its duplicate warning, and opens it in CaseDetail", {
     when() {
@@ -190,20 +204,43 @@ feature("completing a case's work tells its assignee and leaves the case open", 
 
 feature("Commons' Resolve and Cancel of a case are hidden from a user without SUPPORT_CASE_EDIT, who is sent to the case", {
     when() {
-        return asUser(users.read, () => {
-            const rendered = ec.screen
-                .makeTest()
-                .rootScreen("component://mr-boss/screen/Commons.xml")
-                .renderMode("qvt")
-                .withStaticData()
-                .render("Requests/RequestDetail", {requestId: ids.filtersCaseId, lastStandalone: "-2"}, null)
-            return {status: rendered.status, output: String(rendered.output || "")}
-        })
+        const commons = (user, requestId) =>
+            asUser(user, () => {
+                const rendered = ec.screen
+                    .makeTest()
+                    .rootScreen("component://mr-boss/screen/Commons.xml")
+                    .renderMode("qvt")
+                    .withStaticData()
+                    .render("Requests/RequestDetail", {requestId, lastStandalone: "-2"}, null)
+                return {status: rendered.status, output: String(rendered.output || "")}
+            })
+        // who raised a request may cancel it in Commons, a case too with SUPPORT_CASE_EDIT: the agent the case of the first
+        // feature. The Support team's knowledge author, without the permission, is made the filters case's reporter to be offered
+        // no less than the agent; the reader is not of the team.
+        const agent = commons(users.agent, state.newCaseId)
+        const reader = commons(users.read, ids.filtersCaseId)
+        const {requestPartyId} = system(() =>
+            invoke("create#mantle.request.RequestParty", {
+                requestId: ids.filtersCaseId,
+                partyId: "BOSS_CS_KNOWLEDGE",
+                roleTypeId: "Reporter",
+                fromDate: ec.user.nowTimestamp
+            })
+        )
+        try {
+            return {agent, reader, raiser: commons(users.knowledge, ids.filtersCaseId)}
+        } finally {
+            system(() => invoke("delete#mantle.request.RequestParty", {requestPartyId}))
+        }
     },
-    then({status, output}) {
-        status == 200
-        output.includes("This request is a support case: it is resolved or cancelled in Customer Service.")
-        !output.includes("ReqCancelled")
+    then({agent, reader, raiser}) {
+        agent.output.includes("resolving or cancelling it here records it on the case") && agent.output.includes("ReqCancelled")
+        reader.output.includes("is not available: it does not exist, or you are not one of its people or organizations")
+        !reader.output.includes("When do the replacement filters ship?")
+        raiser.status == 200
+        raiser.output.includes("When do the replacement filters ship?")
+        raiser.output.includes("This request is a support case: it is resolved or cancelled in Customer Service.")
+        !raiser.output.includes("ReqCancelled")
     }
 })
 
