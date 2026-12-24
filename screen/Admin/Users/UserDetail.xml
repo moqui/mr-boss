@@ -143,7 +143,8 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.admin.ContextServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'user', recordId:userId, capability:'identityManage', accountWide:true}"/>
             <if condition="!ec.message.hasError()">
-                <service-call name="org.moqui.admin.IdentityServices.revoke#AccountAccess" out-map="revoked"
+                <!-- each kind commits on its own, so what was ended stays ended when another fails -->
+                <service-call name="org.moqui.admin.IdentityServices.revoke#AccountAccess" out-map="revoked" transaction="force-new"
                         in-map="{userId:userId, credentialKind:(credentialKind || null), credentialId:(credentialId || null),
                             reason:(reason || null)}"/>
             </if>
