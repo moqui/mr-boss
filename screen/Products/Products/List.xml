@@ -36,7 +36,7 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the selected products open the price change review, which previews before anything changes. The action makes
         this a posted form (a transition with none is a link), so the selected rows go with it. -->
     <!-- hemp: mr-boss:outline/ProductList#ektrj -->
-    <transition name="bulkPrice" method="post">
+    <transition name="bulkPrice" method="post" authz-action="view">
         <actions>
             <set field="productIds" from="Array.isArray(productIds) ? productIds.join(',') : productIds"/>
         </actions>
