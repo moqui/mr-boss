@@ -304,11 +304,13 @@ function orderLines(userScope, buyers, p) {
     }
     const byOrder = Object.fromEntries(orders.map(row => [row.orderId, row]))
     const partyNames = lib.partyNames(orders.map(row => row.vendorPartyId))
+    const lineUnits = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js")
     return items.slice(0, lineLimit).map(item => {
         const key = item.orderId + ":" + item.orderItemSeqId
         const product = products[item.productId]
         const service = !!product && !stockTypes.includes(product.productTypeEnumId)
         const order = byOrder[item.orderId]
+        const units = lineUnits.of(item)
         return {
             orderId: item.orderId,
             orderItemSeqId: item.orderItemSeqId,
@@ -317,7 +319,11 @@ function orderLines(userScope, buyers, p) {
             productText: product ? (product.pseudoId || product.productId) + " · " + (product.productName || "") : "",
             service,
             ordered: dec(item.quantity),
-            accepted: (item.salesOrderId ? delivered[key] : service ? accepted[key] : received[key]) || toDecimal(0),
+            // receipts and deliveries are in stock units, the rest in the line's unit
+            units,
+            accepted: service && !item.salesOrderId
+                ? accepted[key] || toDecimal(0)
+                : units.line(item.salesOrderId ? delivered[key] : received[key]),
             billed: billed[key] || toDecimal(0),
             lastReceiptDate: lastReceipt[key] || null,
             entryDate: order.entryDate
@@ -338,7 +344,9 @@ function findExceptions(p) {
     const out = {view, viewLabel: exceptionViews[view], billRows: [], lineRows: []}
     if (view === "receivedNotBilled" || view === "billedNotReceived") {
         const lines = orderLines(userScope, buyers, p).filter(line =>
-            view === "receivedNotBilled" ? line.accepted.compare(line.billed) > 0 : line.billed.compare(line.accepted) > 0
+            view === "receivedNotBilled"
+                ? line.units.exceeds(line.accepted, line.billed)
+                : line.units.exceeds(line.billed, line.accepted)
         )
         const rowsOut = lines.map(line => ({
             orderId: line.orderId,

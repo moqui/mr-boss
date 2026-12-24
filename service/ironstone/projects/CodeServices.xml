@@ -1858,7 +1858,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
 
-    <!-- ========== A work item's development (design-projects.md §5 WorkItemDetail, the Development tab) ========== -->
+    <!-- ========== A work item's development (design-projects.md §5 WorkItemDetail, Development) ========== -->
 
     <service verb="get" noun="CommitTimeline" allow-remote="false">
         <description>A RecordTimelineSource (ServiceRegister of BossSetupData02Projects.xml; mantle.party.CommunicationServices
@@ -1885,7 +1885,7 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
     <service verb="get" noun="WorkItemDevelopment">
-        <description>WorkItemDetail's Development tab for a work item the user sees (mantle.work.TaskServices.get#TaskAccess, projects):
+        <description>WorkItemDetail's Development for a work item the user sees (mantle.work.TaskServices.get#TaskAccess, projects):
             whether it shows (the item's project has the Code module on or a repository linked); its branches (WorkEffortGitRef of
             repositories the user may view) with their head, ahead and behind the default branch, open merge request and check;
             its commits (WorkEffortGitCommit, the newest 30) with their branch and how they were linked; its merge requests

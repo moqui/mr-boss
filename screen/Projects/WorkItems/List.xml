@@ -320,7 +320,7 @@ along with this software (see the LICENSE.md file). If not, see
         </widgets></section>
 
         <container-box><box-header title="${listLabel} · ${workItemRowsCount}"/>
-            <box-toolbar><label text="${hoursTotals.estimatedText || '0'} h estimated · ${hoursTotals.remainingText || '0'} h remaining${clientUser ? '' : ' · ' + (hoursTotals.actualText || '0') + ' h actual'}"
+            <box-toolbar><label text="${hoursTotals.estimatedText || '0'} h estimated · ${hoursTotals.remainingText || '0'} h remaining${hoursTotals.actualText ? ' · ' + hoursTotals.actualText + ' h actual' : ''}"
                 type="span" style="text-caption m-muted"/></box-toolbar>
             <box-body-nopad>
             <!-- the quick-add row: a work item in a project the user is on; Enter adds it and the cursor is back in the title -->

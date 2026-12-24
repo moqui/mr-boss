@@ -225,7 +225,7 @@ Initial SLA start is the original receipt of the selected issue where determinab
 
 | App | Tabs or panes shown | Filters fixed | Action set | Emphasis |
 | --- | --- | --- | --- | --- |
-| Customer Service | Overview, linked case, Conversation, Files | work items linked to a case, feedback follow-up or article review the user may see | read; status change by the assignee; comment | what the customer is waiting for |
+| Customer Service | the case (the way back), Commons' sections | work items linked to a case, feedback follow-up or article review the user may see | as in Commons, by the owner and the assignees; comment | what the customer is waiting for |
 
 ### ChannelSessions
 

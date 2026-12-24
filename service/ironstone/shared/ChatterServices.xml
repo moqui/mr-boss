@@ -814,12 +814,8 @@ along with this software (see the LICENSE.md file). If not, see
                 // the names of the authors and recipients, under the user's filters (a hidden contact is "Someone")
                 const partyIds = Array.from(new Set(entries.flatMap((entry) => [entry.authorPartyId, entry.toPartyId]
                         .concat(Array.from(entry.reactions || []).flatMap((item) => Array.from(item.partyIds)))).filter((id) => id)))
-                const names = {}
-                if (partyIds.length) for (const party of ec.entity.find('mantle.party.PartyDetail').condition('partyId', 'in', partyIds).list()) {
-                    // a personal contact of another user is not named (it shows as Someone)
-                    if (party.privateOwnerUserId && party.privateOwnerUserId !== ec.user.userId) continue
-                    names[party.partyId] = (ec.resource.expand('PartyNameOnlyTemplate', '', party) || '').trim() || party.partyId
-                }
+                const people = ec.resource.script('component://mr-boss/service/ironstone/shared/EntryReactions.js')
+                const names = people.namesOf(partyIds)
                 // the authors with a face image (the avatar transition shows it, checking the party again)
                 const faceIds = new Set(ec.service.sync().name('ironstone.shared.ChatterServices.get#FaceImageParties')
                         .parameter('partyIdList', Object.keys(names)).call()?.partyIdList || [])
@@ -935,11 +931,8 @@ along with this software (see the LICENSE.md file). If not, see
                         decorated.editBody = decorated.canEdit && entry.body != null ? (bodyIsHtml ? clean(String(entry.body)) : '<p>' + textHtml(String(entry.body)) + '</p>') : null
                         decorated.attachments = Array.from(entry.attachments || []).filter((item) => item.contentLocation)
                                 .map((item) => ({id: item.communicationEventContentId, name: item.fileName || L('attachment')}))
-                        // the reactions to a note; a person the user may not see is counted without a name
                         decorated.canReact = !forClient && isNote && entry.kind === 'note' && !mine && !!myPartyId
-                        decorated.reactions = Array.from(entry.reactions || []).map((item) => ({key: item.reactionKey, count: item.partyIds.length,
-                            isMine: !!myPartyId && Array.from(item.partyIds).includes(myPartyId),
-                            names: Array.from(item.partyIds).map((id) => names[id] || L('Someone')).join(', ')}))
+                        decorated.reactions = people.shown(entry.reactions, names)
                         searchText += ' ' + parts.text
                     } else if (entry.kind === 'activity') {
                         const purpose = purposes[entry.purposeEnumId] || ['sym_o_task_alt', 'Activity done']
@@ -1253,12 +1246,19 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="reactionKey" required="true"/>
             <parameter name="on" type="Boolean" default="true"/>
         </in-parameters>
+        <out-parameters><parameter name="reactions" type="List"><description>The note's now, as get#Timeline has them</description></parameter></out-parameters>
         <actions>
             <service-call name="ironstone.shared.ChatterServices.get#RecordInfo" out-map="recordOut"
                     in-map="{recordEntityName:recordEntityName, recordId:recordId, requireVisible:true}"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <service-call name="mantle.party.CommunicationServices.react#RecordNote" in-map="{recordEntityName:recordOut.info.recordEntityName,
+            <service-call name="mantle.party.CommunicationServices.react#RecordNote" out-map="reactOut" in-map="{recordEntityName:recordOut.info.recordEntityName,
                     recordId:recordId, communicationEventId:communicationEventId, reactionKey:reactionKey, on:on}"/>
+            <if condition="ec.message.hasError()"><return/></if>
+            <script>
+                const people = ec.resource.script('component://mr-boss/service/ironstone/shared/EntryReactions.js')
+                const now = Array.from(reactOut.reactions)
+                reactions = people.shown(now, people.namesOf(now.flatMap((item) => Array.from(item.partyIds))))
+            </script>
         </actions>
     </service>
 
@@ -1625,8 +1625,10 @@ along with this software (see the LICENSE.md file). If not, see
         </actions>
     </service>
     <service verb="add" noun="Followers">
-        <description>Add followers: each user chosen follows the record (messages, notes and activities); one that fails is
-            logged and the others are added.</description>
+        <description>Add followers: each user chosen who may open the record, in the app it is open in or in one that opens any
+            (mantle.party.CommunicationServices.filter#RecordVisibleUsers anyApp, as their notices of it are), follows it
+            (messages, notes and activities). The message names the others, and it is an error when none is added; one that
+            fails is logged.</description>
         <in-parameters>
             <parameter name="recordEntityName" required="true"/>
             <parameter name="recordId" required="true"/>
@@ -1639,10 +1641,14 @@ along with this software (see the LICENSE.md file). If not, see
             <if condition="ec.message.hasError()"><return/></if>
             <service-call name="ironstone.shared.ChatterServices.get#UserIdsParties" in-map="{userIds:userIds}" out-map="usersOut"/>
             <if condition="!usersOut.userIdList?.length"><return error="true" message="Choose who to add"/></if>
+            <service-call name="mantle.party.CommunicationServices.filter#RecordVisibleUsers" out-map="readerOut" in-map="{
+                    recordEntityName:recordOut.info.recordEntityName, recordId, userIds:usersOut.userIdList, anyApp:true}"/>
             <script><![CDATA[
                 addedUserIds = []
                 const added = []
+                const kept = []
                 usersOut.userIdList.forEach((followerUserId, index) => {
+                    if (!readerOut.visibleUserIds.includes(followerUserId)) { kept.push(usersOut.nameList[index]); return }
                     ec.message.pushErrors()
                     try {
                         ec.service.sync().name('mantle.party.CommunicationServices.follow#Record').parameters({recordEntityName: recordOut.info.recordEntityName,
@@ -1657,8 +1663,9 @@ along with this software (see the LICENSE.md file). If not, see
                         ec.message.popErrors()
                     }
                 })
-                if (addedUserIds.length === 0) { ec.message.addError(ec.l10n.localize('No follower was added')); return }
-                message = ec.resource.expand('Following now: ${names}', '', {names: added.join(', ')})
+                const keptText = kept.length ? ec.resource.expand('Not added, as they may not open this record: ${names}', '', {names: kept.join(', ')}) : null
+                if (addedUserIds.length === 0) { ec.message.addError(keptText || ec.l10n.localize('No follower was added')); return }
+                message = [ec.resource.expand('Following now: ${names}', '', {names: added.join(', ')}), keptText].filter(Boolean).join('. ')
             ]]></script>
         </actions>
     </service>

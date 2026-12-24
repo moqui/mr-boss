@@ -228,11 +228,11 @@ feature("the other screens: MyTime's component, QuickTime, WorkItemDetail's time
         const quick = as("joe.developer", () => render("apps/Projects/QuickCreate", { kind: "time", recordEntity: "mantle.work.effort.WorkEffort", recordId: "TWK-2" }))
         const logged = as("joe.developer", () => post("QuickCreate/createTime", { timeWorkEffortId: "TWK-2", day: ec.l10n.format(ec.user.nowTimestamp, "yyyy-MM-dd"),
             hours: "0.75", billable: "Y", comments: "From QuickTime" }))
-        const itemStart = as("joe.developer", () => post("WorkItems/WorkItemDetail/startTimer", { workEffortId: "TWK-1", tab: "overview" }))
+        const itemStart = as("joe.developer", () => post("WorkItems/WorkItemDetail/startTimer", { workEffortId: "TWK-1" }))
         const itemPage = as("joe.developer", () => render("apps/Projects/WorkItems/WorkItemDetail", { workEffortId: "TWK-1" }))
         const home = as("joe.developer", () => render("apps/Projects/Home", {}))
         const homeTime = as("joe.developer", () => sys(() => call("ironstone.projects.ProjectServices.get#ProjectsHome", {})).home)
-        const itemStop = as("joe.developer", () => post("WorkItems/WorkItemDetail/stopTimer", { workEffortId: "TWK-1", tab: "overview" }))
+        const itemStop = as("joe.developer", () => post("WorkItems/WorkItemDetail/stopTimer", { workEffortId: "TWK-1" }))
         const managerHome = render("apps/Projects/Home", {})
         return { component, quick, logged, itemStart, itemPage, home, homeTime, itemStop, managerHome }
     },

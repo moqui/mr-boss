@@ -125,22 +125,29 @@ function returnQuery(userScope, p) {
     }
     return {query, internal}
 }
+// What return items were credited, in stock units as they are (a credit is in the order line's unit): a function of an item.
+function creditedStock(items, returnIds) {
+    const billings = returnIds.length
+        ? Array.from(find("mantle.order.return.ReturnItemBilling").condition("returnId", "in", returnIds).list())
+        : []
+    return ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js").creditedOf(items, billings)
+}
 // Each return's authorized, handled (received, or issued to a supplier), credited and inspection progress, read together.
 function progressOf(returnIds) {
     const progress = new Map(
         returnIds.map(id => [id, {authorized: 0, handled: 0, settled: 0, orderIds: new Set(), inspections: 0, disposed: 0}])
     )
     if (!returnIds.length) return progress
-    for (const item of Array.from(find("mantle.order.return.ReturnItem").condition("returnId", "in", returnIds).list())) {
+    const items = Array.from(find("mantle.order.return.ReturnItem").condition("returnId", "in", returnIds).list())
+    const creditedOf = creditedStock(items, returnIds)
+    for (const item of items) {
         if (item.parentItemSeqId || !item.productId || item.statusId === "ReturnCancelled") continue
         const row = progress.get(item.returnId)
         row.authorized += number(item.returnQuantity)
         row.handled += number(item.receivedQuantity)
-        row.settled += number(item.replacedQuantity)
+        row.settled += number(item.replacedQuantity) + number(creditedOf(item))
         if (item.orderId) row.orderIds.add(item.orderId)
     }
-    for (const billing of Array.from(find("mantle.order.return.ReturnItemBilling").condition("returnId", "in", returnIds).list()))
-        progress.get(billing.returnId).settled += number(billing.quantity)
     // a supplier return's sent quantity is what was issued to its sources
     const sources = Array.from(find("mantle.shipment.ShipmentItemSource").condition("returnId", "in", returnIds).list())
     const sourceReturn = new Map(sources.map(row => [row.shipmentItemSourceId, row.returnId]))
@@ -389,12 +396,13 @@ function returnDetail(p) {
         items.flatMap(r => [r.returnReasonEnumId, r.returnResponseEnumId])
     )
     const financial = !!can.financialRead
+    const creditedOf = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js").creditedOf(items, billings)
     const itemRows = items.map(item => {
         const mine = receipts.filter(row => row.returnItemSeqId === item.returnItemSeqId)
         const mySources = sources.filter(row => row.returnItemSeqId === item.returnItemSeqId).map(row => row.shipmentItemSourceId)
         const sent = issuances.filter(row => mySources.includes(row.shipmentItemSourceId))
         const myBillings = billings.filter(row => row.returnItemSeqId === item.returnItemSeqId)
-        const settled = sumOf(myBillings, "quantity") + number(item.replacedQuantity)
+        const settled = number(creditedOf(item)) + number(item.replacedQuantity)
         const credited = myBillings.reduce((total, row) => total + number(row.quantity) * number(row.amount), 0)
         return {
             returnItemSeqId: item.returnItemSeqId,
@@ -776,12 +784,8 @@ function returnShipment(p) {
     }))
     const names = lib.partyNames([shipment.fromPartyId, shipment.toPartyId])
     const remaining = lineRows.reduce((total, row) => total + row.remainingQuantity, 0)
-    const billed = returnIds.length
-        ? sumOf(
-              Array.from(find("mantle.order.return.ReturnItemBilling").condition("returnId", "in", returnIds).list()),
-              "quantity"
-          )
-        : 0
+    const creditedOf = creditedStock(items, returnIds)
+    const billed = items.filter(item => !item.parentItemSeqId).reduce((total, item) => total + number(creditedOf(item)), 0)
     return {
         returnShipmentFound: true,
         shipmentId: shipment.shipmentId,
