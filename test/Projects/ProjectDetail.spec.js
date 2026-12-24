@@ -87,7 +87,8 @@ feature("the header of ACME: its status, health, client, manager and numbers, an
         const role = { workEffortId: "ACME", partyId: "ORG_ZIZI_JD", roleTypeId: "Manager", fromDate: new Date(1000) }
         sys(() => call("create#mantle.work.effort.WorkEffortParty", role))
         const manager = as("joe.developer", () => sys(() => ({ header: call("ironstone.projects.ProjectServices.get#ProjectHeader", { workEffortId: "ACME" }).header,
-            budget: call("ironstone.projects.ProjectServices.get#ProjectOverview", { workEffortId: "ACME" }).overview.timeBudget })))
+            budget: call("ironstone.projects.ProjectServices.get#ProjectOverview", { workEffortId: "ACME" }).overview.timeBudget,
+            milestone: call("ironstone.projects.PlanningServices.get#PlanItemAccess", { workEffortId: "ACME-MS-1" }).plan })))
         sys(() => ec.entity.find("mantle.work.effort.WorkEffortParty").condition(role).deleteAll())
         const budget = sys(() => call("ironstone.projects.ProjectServices.get#ProjectOverview", { workEffortId: "ACME" })).overview.timeBudget
         return { header, planning, joe, joeAcme, manager, budget }
@@ -118,6 +119,7 @@ feature("the header of ACME: its status, health, client, manager and numbers, an
         header.budgetUsedText != "" && manager.header.budgetUsedText == ""
         budget.clientBudgetText != "" && manager.budget.clientBudgetText == ""
         manager.budget.clientUsedText == "" && manager.budget.profitText == ""
+        manager.milestone.workEffortId == "ACME-MS-1" && !("actualCost" in manager.milestone) && !("totalClientCostAllowed" in manager.milestone)
     },
 })
 
