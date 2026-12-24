@@ -89,6 +89,12 @@ feature(
             const {paymentCardEntryId} = start(orderId, "Y")
             const other = card("cardWindow", {paymentCardEntryId}, users.rep2)
             const page = card("cardWindow", {paymentCardEntryId})
+            const {returnKey} = system(() =>
+                ec.entity.find("mantle.account.method.PaymentCardEntry").condition({paymentCardEntryId}).one().getMap()
+            )
+            const returned = [returnKey, "guessed", null].map(
+                value => card("cardBack", {paymentCardEntryId, returnKey: value}, users.rep, "get").output
+            )
             const back = card("testCard", {paymentCardEntryId, choice: "visa"})
             const done = card("cardStatus", {paymentCardEntryId, windowState: "returned"}).json
             // a payment by another card changed to the new one, from the dialog as New card loads it again
@@ -116,6 +122,7 @@ feature(
                 refused,
                 other,
                 page,
+                returned,
                 back,
                 done,
                 chosen,
@@ -164,6 +171,10 @@ feature(
             r.fields.policy.some(part => /^connect-src \S+\/NewCard\/storeCard( \S+\/NewCard\/storeCard)?$/.test(part))
             r.fields.policy.some(part => /^form-action \S+\/NewCard\/cardWindow( \S+\/NewCard\/cardWindow)?$/.test(part))
             r.fields.opener == "same-origin"
+
+            // a link that anyone could make says nothing to the order's page
+            r.returned[0].includes('"page":"back"') && r.returned[0].includes("You can close this window")
+            r.returned.slice(1).every(text => text.includes('"page":"said"') && text.includes("This card entry is not available"))
 
             r.done.state == "done"
             r.chosen.values.payBy == "method:" + r.done.paymentMethodId && r.chosen.addedText.includes("1111")

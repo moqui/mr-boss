@@ -18,7 +18,7 @@ along with this software (see the LICENSE.md file). If not, see
 
     cardWindow answers the window's page (ironstone/shared/OrderCards.js, OrderCardWindow.js), a page of its own with its own
     Content-Security-Policy. It is a POST, as the gateway is asked for its page; cardBack, where the gateway's page sends the window
-    back to, is a GET that asks nothing. testCard is the page of the test gateway. -->
+    back to, is a GET that changes nothing and asks nothing of the gateway; it takes the random value of the entry's return address. testCard is the page of the test gateway. -->
 <!-- hemp: mr-boss:outline/OrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="New card" default-menu-include="false" render-modes="vue,qvue,tui,html" server-static="vue,qvue">

@@ -83,7 +83,7 @@ module.exports = {
             const gateway = this.options.gatewayName;
             const late = fill(t('{gateway} has not said yet whether it keeps the card. It is added to the cards on file as soon as it does.'), { gateway });
             this.task = moqui.windowTask({
-                name: 'moquiCardEntry', channel: 'moqui-card-entry', height: 720, waitsForPage: true,
+                name: 'moquiCardEntry', channel: 'moqui-card-entry', height: 720, waitsForPage: true, closes: true,
                 // a gateway's page takes a moment to come after ours; the page is open for as long as an entry is
                 cutOffMs: 5000, closedWaitMs: 30000, cutOffWaitMs: 16 * 60000,
                 onCutOff: () => { this.cutOff = true; },

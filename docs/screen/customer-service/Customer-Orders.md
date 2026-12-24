@@ -62,13 +62,20 @@ The payments of an order never come to more than its total. Capturing, voiding a
 **New card**, under the form, adds a card the customer gives you, for example on the phone:
 
 1. Choose what the customer agreed to: to keep the card for later orders, or to use it for this order only. A card for one
-   order pays for no other and is removed once the order is paid.
+   order pays for no other and is removed once the order is paid. If the order is not placed within 30 days and no payment is
+   promised or authorized with the card, the card is removed too: it is no longer among the choices of a payment, and you ask the
+   customer for it again.
 2. **Enter the card** opens a small window of the payment gateway. Type the card there and save it. On a phone it opens as a tab.
 3. The window closes and the card is chosen in the payment, with its last four digits. What you typed in the form is still
    there. Save the payment.
 
 If the browser blocks the window, allow pop-ups for the site and press the button again. If you close the window before you
-save, no card is added. If the gateway does not answer, do not type the card again: it is added to the customer's cards as soon
+save, no card is added, and you can press the button again on the same order. The gateway's page can still take a card for
+about 17 minutes after it opened, so until then nobody can add a card for this customer on another order, and a card you began
+for this order only cannot be changed to one kept for later. The form says from what time you can. The same holds while the
+customer adds a card in the Shop. Until then use another way to pay.
+
+If the gateway does not answer, do not type the card again: it is added to the customer's cards as soon
 as the gateway says it has it. A card the customer already has there is not added twice.
 
 Where no card can be added, the form says why: the store's gateway keeps no cards or is not set up, or BOSS is not open at its

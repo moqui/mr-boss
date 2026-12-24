@@ -107,7 +107,11 @@
     }
 
     if (config.page === "back") over(config.said, config.closes)
-    else if (config.page === "go") {
+    else if (config.page === "said") {
+        // not the page of an entry: nobody is told
+        say(config.said)
+        byId("card-close").hidden = false
+    } else if (config.page === "go") {
         tell("shown")
         byId("card-go").submit()
     } else if (config.page === "shown") shown()

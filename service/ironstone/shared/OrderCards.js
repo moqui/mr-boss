@@ -215,8 +215,12 @@ const pages = {
         })
         sendOver(entryId, out ? L("You can close this window.") : message, !!out)
     },
+    // An address like this one can be made by any page, so only one with the value of the entry's own page says that the card is done.
     back(p) {
-        sendOver(String(p.paymentCardEntryId || ""), L("You can close this window."), true)
+        const entryId = String(p.paymentCardEntryId || "")
+        const {out, message} = attempt(C + "check#CardEntryReturn", {paymentCardEntryId: entryId, returnKey: text(p.returnKey)})
+        if (out) sendOver(entryId, L("You can close this window."), true)
+        else send({title: L("New card"), config: {entryId, page: "said", said: message}, policy: styled})
     }
 }
 // A transition's answer as a page of the window.
