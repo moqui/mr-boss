@@ -86,9 +86,11 @@ The payments of an order never come to more than its total. Capturing, voiding a
 **New card**, under the form, adds a card the customer gives you, for example on the phone:
 
 1. Choose what the customer agreed to: to keep the card for later orders, or to use it for this order only. A card for one
-   order pays for no other and is removed once the order is paid. If the order is not placed within 30 days, the card is
-   removed too, unless a payment is authorized with it. A payment you planned with it stays on the order. When you place the
-   order or authorize the payment, BOSS says to add a card again: ask the customer, add it, and choose it in the payment.
+   order pays for no other, also when someone changes its name or expiry. It is removed when the order is paid in full or
+   cancelled, after a day if no payment uses it, after 30 days if the order is not placed, and at the latest 60 days after the
+   order is completed. A deposit does not remove it, and neither do the 30 days while a payment is authorized with it. A payment
+   you planned with a removed card stays on the order: when you place the order or authorize the payment, BOSS says to add a card
+   again. Ask the customer, add it, and choose it in the payment.
 2. **Enter the card** opens a small window of the payment gateway. Type the card there and save it. On a phone it opens as a tab.
 3. The window closes and the card is chosen in the payment, with its last four digits. What you typed in the form is still
    there. Save the payment.
