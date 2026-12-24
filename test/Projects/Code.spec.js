@@ -299,8 +299,18 @@ feature("Code settings: the repository defaults and conventions saved by a manag
     when() {
         const page = render("apps/Projects/Settings/Code")
         const saved = post("Settings/Code/saveDefaults", { storage: "db", branch: "trunk", mergeMethod: "GmmSquash", protectDefault: "Y", approvals: "2" })
-        const conventions = post("Settings/Code/saveConventions", { keywordComplete: "Y", branchPattern: "<KEY>-<n>-<words>", mergeRequestMoves: "Y" })
+        const conventions = post("Settings/Code/saveConventions", { keywordComplete: "Y", branchPattern: "<KEY>-<n>-<words>", mergeRequestMoves: "Y", commitTime: "Y",
+            commitWorkType: "WktpProgramming" })
+        const { setting } = sys(() => call("mantle.work.ProjectPolicyServices.get#ProjectSetting", { organizationPartyId: "ORG_ZIZI_SERVICES", settingTypeId: "ProjConventions" }))
         const badPattern = post("Settings/Code/saveConventions", { branchPattern: "feature-<words>" })
+        const wordRows = () => sys(() => Array.from(ec.entity.find("mantle.work.effort.WorkCommitWord").condition("organizationPartyId", "ORG_ZIZI_SERVICES").orderBy("word").list(),
+            (row) => row.word + " " + row.statusId))
+        const words = { added: post("Settings/Code/saveWord", { word: "Reviewed", statusId: "WeInTesting" }), removed: post("Settings/Code/saveWord", { word: "fix", isRemoved: "Y" }),
+            none: post("Settings/Code/saveWord", { word: "ships" }), rows: wordRows(), team: as("bob.developer", () => sys(() => {
+                ec.service.sync().name("ironstone.projects.CodeServices.save#CommitWord").parameters({ word: "mine", statusId: "WeComplete" }).call()
+                const errors = ec.message.getErrorsString(); ec.message.clearErrors(); return errors
+            })) }
+        sys(() => ec.entity.find("mantle.work.effort.WorkCommitWord").condition("organizationPartyId", "ORG_ZIZI_SERVICES").deleteAll())
         const teamRefused = as("bob.developer", () => sys(() => {
             const out = ec.service.sync().name("ironstone.projects.CodeServices.store#RepositoryDefaults").parameters({ storage: "local" }).call()
             const errors = ec.message.getErrorsString(); ec.message.clearErrors(); return errors
@@ -324,11 +334,11 @@ feature("Code settings: the repository defaults and conventions saved by a manag
         const otherRefused = post("Settings/Code/setSsh", { userGroupId: "BOSS_ACCOUNTING_ADMIN", grant: "Y" })
         const otherHolds = sshHolds("BOSS_ACCOUNTING_ADMIN")
         const defaults = sys(() => call("mantle.work.GitServices.get#RepositoryDefaults", { organizationPartyId: "ORG_ZIZI_SERVICES" }).defaults)
-        return { page, saved, conventions, badPattern, teamRefused, granted, holds, adjacent, revoked, revokedHolds, adminRefused, clientRefused, otherRefused, otherHolds, defaults,
+        return { page, saved, conventions, setting, badPattern, words, teamRefused, granted, holds, adjacent, revoked, revokedHolds, adminRefused, clientRefused, otherRefused, otherHolds, defaults,
             after: sys(() => ec.entity.find("moqui.security.UserGroupPermission").condition({ userGroupId: "BOSS_PROJECT_CLIENT", userPermissionId: "SSH_GIT" })
                 .condition(ec.entity.conditionFactory.makeConditionDate("fromDate", "thruDate", null)).count()) }
     },
-    then({ page, saved, conventions, badPattern, teamRefused, granted, holds, adjacent, revoked, revokedHolds, adminRefused, clientRefused, otherRefused, otherHolds, defaults, after }) {
+    then({ page, saved, conventions, setting, badPattern, words, teamRefused, granted, holds, adjacent, revoked, revokedHolds, adminRefused, clientRefused, otherRefused, otherHolds, defaults, after }) {
         page.status == 200
         !page.broken
         page.output.includes("Repository defaults")
@@ -340,7 +350,14 @@ feature("Code settings: the repository defaults and conventions saved by a manag
         defaults.protectDefault == "Y"
         defaults.approvals == 2
         conventions.errors == ""
+        [setting.commitTime, setting.commitWorkType] == ["Y", "WktpProgramming"]
         badPattern.errors.includes("names the work item")
+        ["Words in commits", "resolved"].every((text) => page.output.includes(text))
+        [words.added.errors, words.removed.errors] == ["", ""]
+        words.none.errors.includes("Choose the status")
+        // the first change makes the nine words the organization's own
+        words.rows == ["closed", "closes", "close", "fixed", "fixes", "resolved", "resolves", "resolve"].sort().map((word) => word + " WeComplete").concat("reviewed WeInTesting").sort()
+        words.team.includes("Only project managers")
         teamRefused.includes("Only project managers")
         revoked.errors == ""
         revokedHolds == 0

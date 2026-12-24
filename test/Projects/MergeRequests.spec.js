@@ -168,6 +168,7 @@ feature("MergeRequestDetail: the header, Overview with the merge box, Commits an
         !overview.output.includes("Able to merge")
         overview.output.includes("IRON-3")
         overview.output.includes("Completes on merge")
+        overview.output.includes("Merging completes IRON-3")
         overview.output.includes("MergeRequestChatter")
         commits.output.includes("IRON-3 Left and right arrows close and open a row")
         commits.output.includes("IRON-3 Remember the expanded rows")

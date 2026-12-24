@@ -49,18 +49,21 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Billing.xml#BillingDefaults"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Billing.xml#saveDefaults:post"/>
         </element>
-        <element id="e4zk2" kind="form" label="Repository defaults, Conventions, SSH access">
-            <interaction>the main branch and its rule for new repositories, how branches are named, and which groups
-                may use SSH</interaction>
+        <element id="e4zk2" kind="form" label="Repository defaults, Conventions, Words in commits, SSH access">
+            <interaction>the main branch and its rule for new repositories, how branches are named, the words that
+                give a task a status from a commit, whether a commit logs time, and which groups may use SSH</interaction>
             <response>SSH is given to the groups who work on projects, never to customers; with several
                 organizations only by the administrator</response>
             <link type="designs" ref="story/SetUpApp#ayorb"/>
             <link type="designs" ref="framework:story/GitHosting#a3gqi"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Code.xml#RepositoryDefaults"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Code.xml#Conventions"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Code.xml#CommitWords"/>
+            <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Code.xml#NewCommitWord"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Projects/Settings/Code.xml#SshAccess"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Code.xml#saveDefaults:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Code.xml#saveConventions:post"/>
+            <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Code.xml#saveWord:post"/>
             <link type="implements" artifact="transition:component://mr-boss/screen/Projects/Settings/Code.xml#setSsh:post"/>
         </element>
         <element id="ebn0a" kind="form" label="Request types, Public form, Email intake, Request categories">
