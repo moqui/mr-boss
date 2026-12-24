@@ -356,7 +356,8 @@ feature(
                 NOBODY: {buyers: [null]},
                 TWO: {buyers: [sharedCustomerId, partyId("MINE")]},
                 APPROVED: {statusId: "OrderApproved"},
-                HIDDEN: {buyers: [partyId("HIDDEN")]},
+                // its external id is what the finds below ask for: an order the user may not open is no exact match
+                HIDDEN: {buyers: [partyId("HIDDEN")], externalId: name},
                 PRIVATE: {buyers: [partyId("PRIVATE")]},
                 DISABLED: {buyers: [partyId("DISABLED")]},
                 NOROLE: {buyers: [partyId("NOROLE")]},

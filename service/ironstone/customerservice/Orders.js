@@ -133,30 +133,30 @@ const savedLists = ["open", "held", "awaiting", "toShip", "late", "all"]
 function scopeConditions(userScope) {
     const cf = factory()
     const is = (field, operator, value = null) => cf.makeCondition(field, operator, value)
-    const vendors = cs.vendorIds(userScope)
-    const internal = rows("mantle.party.PartyRole", {roleTypeId: "OrgInternal"}).map(row => row.partyId)
-    const serves = (vendorPartyId, customerPartyId) =>
-        vendors.includes(vendorPartyId) && (!customerPartyId || !!cs.customerOf(userScope, customerPartyId))
-    const partly = orderFinds.partlyOutside(vendors, serves)
+    const either = (...parts) => cf.makeCondition(parts, "or")
+    const both = (...parts) => cf.makeCondition(parts, "and")
+    const vendorIds = cs.vendorIds(userScope)
+    const vendors = vendorIds.length ? vendorIds : ["_NONE_"]
+    const notServed = [
+        is("eachCustomerRoleTypeId", "is-null"),
+        is("eachCustomerInternalRoleTypeId", "is-not-null"),
+        is("eachCustomerDisabled", "equals", "Y"),
+        is("eachCustomerPrivateOwnerUserId", "not-equals", ec.user.userId || "_NA_")
+    ].concat(
+        userScope.ownerIds
+            ? cf.makeCondition("eachCustomerOwnerPartyId", "not-in", ["_NA_"].concat(userScope.ownerIds), true)
+            : []
+    )
     return [
-        is("vendorPartyId", "in", vendors.length ? vendors : ["_NA_"]),
+        is("vendorPartyId", "in", vendors),
         cf.makeCondition("orderPurposeEnumId", "not-in", cs.templatePurposes, true),
-        cf.makeCondition(
-            [
-                is("customerPartyId", "is-null"),
-                cf.makeCondition(
-                    [
-                        is("customerRoleTypeId", "is-not-null"),
-                        is("customerPartyId", "not-in", internal.concat("_NA_")),
-                        cf.makeCondition("customerDisabled", "not-equals", "Y", true),
-                        cf.makeCondition("customerPrivateOwnerUserId", "equals", ec.user.userId || "_NA_", true)
-                    ].concat(userScope.ownerIds ? is("customerOwnerPartyId", "in", ["_NA_"].concat(userScope.ownerIds)) : []),
-                    "and"
-                )
-            ],
-            "or"
+        orderFinds.noneOutside(
+            either(
+                cf.makeCondition("eachVendorPartyId", "not-in", vendors, true),
+                both(is("eachCustomerPartyId", "is-not-null"), either(...notServed))
+            )
         )
-    ].concat(partly.length ? is("orderId", "not-in", partly) : [])
+    ]
 }
 function serviceOrders(p) {
     const userScope = cs.required()
@@ -164,7 +164,8 @@ function serviceOrders(p) {
     const term = String(p.term || "").trim()
     const within = scopeConditions(userScope)
     const conditions = Array.from(within)
-    const exactly = term ? exactIds(userScope, term) : []
+    // an id of an order the user may not open is no match: the find goes on by name
+    const exactly = term ? orderFinds.among(exactIds(userScope, term), within) : []
     let more = false
     if (exactly.length) conditions.push(is("orderId", "in", exactly))
     else {

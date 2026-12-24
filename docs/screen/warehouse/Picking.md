@@ -18,7 +18,7 @@ For many orders at once (pick supervisor):
 1. **Choose the orders**: facility, orders, carrier and method, **Orders per picklist**, a picklist name, and **Only
    orders reserved at pick locations**.
 2. **Preview** groups the orders into picklists with a bin for each order. An order that cannot go on a picklist is
-   listed with why: it is on hold, not approved, ships from another facility, is already on a picklist or shipment, has
+   listed with why: it is on hold, not approved, a purchase order, ships from another facility, is already on a picklist or shipment, has
    nothing left to ship, or (with the option on) is not reserved at pick locations, with the shortfall.
 3. **Create** with the **Picker**. Each order is checked again. Each picklist is made on its own: one whose orders are no
    longer eligible is named and the others are still made.
