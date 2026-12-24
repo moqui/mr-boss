@@ -19,7 +19,8 @@ const EFFORT = "mantle.work.effort.WorkEffort"
 const COLORS = {"grey-7": "Grey", primary: "Blue", warning: "Amber", positive: "Green", negative: "Red", info: "Teal"}
 const NAME_LENGTH = 60
 const L = (text, parameters) => ec.resource.expand(ec.l10n.localize(text), "", parameters || {})
-const rows = (entity, fields) => Array.from(find(entity, fields).useCache(false).list())
+// Read past the cache: statuses and flows are cached entities, and what is asked here decides a change of them.
+const storedRows = (entity, fields) => Array.from(find(entity, fields).useCache(false).list())
 const refuse = (text, parameters) => {
     ec.message.addError(L(text, parameters))
     return {}
@@ -44,13 +45,13 @@ function flowRefusal(statusFlowId) {
     if (shared) return shared
     if (statusFlowId === "Default")
         return access.areaAdmin("PROJECTS") ? null : L("Other work follows the Default flow too, so an administrator changes it")
-    if (one(WORK_FLOW, {statusFlowId}) && !rows(MOVE, {statusFlowId}).some(move => move.userPermissionId)) return null
+    if (one(WORK_FLOW, {statusFlowId}) && !storedRows(MOVE, {statusFlowId}).some(move => move.userPermissionId)) return null
     return L("Flow ${statusFlowId} is not one of the projects' own; an administrator changes it in Tools", {statusFlowId})
 }
 /* why the flow may not gain the move, or null: Default's moves are every work's, so one kept for a permission is not opened there */
 function moveRefusal(statusFlowId, statusId, toStatusId) {
     if (statusFlowId !== "Default") return null
-    const kept = rows(MOVE, {statusId, toStatusId}).map(move => move.userPermissionId)
+    const kept = storedRows(MOVE, {statusId, toStatusId}).map(move => move.userPermissionId)
     if (!kept.length || kept.some(userPermissionId => !userPermissionId)) return null
     return L("This move is kept for a permission in the flow of other work, so it is not added here")
 }
@@ -73,7 +74,7 @@ const roleText = ({roleOfEnumId, roleTypeId}) =>
 /* the roles a move may be kept for, {key, text}: those of people who work on a project, and the owner, assignee and reporter of the
  * item */
 function roleOptions() {
-    const onProject = rows("mantle.party.RoleGroupMember", {roleGroupEnumId: "RgpProject"})
+    const onProject = storedRows("mantle.party.RoleGroupMember", {roleGroupEnumId: "RgpProject"})
         .map(row => row.roleTypeId)
         .filter(id => !OUTSIDE.includes(id) && !["Assignee", "DefaultAssignee"].includes(id))
     const options = [
@@ -82,7 +83,7 @@ function roleOptions() {
     ].map(role => ({key: roleKey(role), text: roleText(role)}))
     return options.sort((left, right) => left.text.localeCompare(right.text))
 }
-const rolesOf = move => rows(MOVE_ROLE, {statusFlowId: move.statusFlowId, statusId: move.statusId, toStatusId: move.toStatusId})
+const rolesOf = move => storedRows(MOVE_ROLE, {statusFlowId: move.statusFlowId, statusId: move.statusId, toStatusId: move.toStatusId})
 const whoText = roles => (roles.length ? roles.map(roleText).sort().join(", ") : L("Anyone who may change the item"))
 const isEnded = flow => !!flow.thruDate && Number(new Date(flow.thruDate)) <= Number(ec.user.nowTimestamp)
 /* how many projects have each flow, for their items or a type of them: (statusFlowId) => text, the number of those the user sees,
@@ -94,7 +95,7 @@ function projectCounts() {
     const add = (statusFlowId, projectId) => using.set(statusFlowId, (using.get(statusFlowId) || new Set()).add(projectId))
     for (const row of find(EFFORT, {workEffortTypeEnumId: "WetProject"}).selectField("workEffortId,statusFlowId").list())
         add(row.statusFlowId || "Default", row.workEffortId)
-    for (const row of rows("mantle.work.effort.WorkTypeFlow", {})) add(row.statusFlowId, row.workEffortId)
+    for (const row of storedRows("mantle.work.effort.WorkTypeFlow", {})) add(row.statusFlowId, row.workEffortId)
     return statusFlowId => {
         const all = Array.from(using.get(statusFlowId) || [])
         const seen = info.allProjects ? all : all.filter(id => visible.has(id))
@@ -103,7 +104,7 @@ function projectCounts() {
 }
 /* the flows that projects take or took */
 function flowList() {
-    const own = rows(WORK_FLOW, {})
+    const own = storedRows(WORK_FLOW, {})
     const countOf = projectCounts()
     return rules.choices(...own.map(flow => flow.statusFlowId)).map(flow => ({
         statusFlowId: flow.statusFlowId,
@@ -140,7 +141,7 @@ function page(statusFlowId) {
     const flowId = shown.statusFlowId
     const statuses = Array.from(find(STATUS, {statusTypeId: "WorkEffort"}).orderBy("sequenceNum").list())
     const place = new Map(statuses.map((status, index) => [status.statusId, index]))
-    const moves = rows(MOVE, {statusFlowId: flowId})
+    const moves = storedRows(MOVE, {statusFlowId: flowId})
         .filter(move => place.has(move.statusId) && place.has(move.toStatusId))
         .sort((a, b) => place.get(a.statusId) - place.get(b.statusId) || place.get(a.toStatusId) - place.get(b.toStatusId))
     const inFlow = rules.statusesOf(flowId)
@@ -187,7 +188,7 @@ function page(statusFlowId) {
 /* what the form of a move shows (get#FlowMove); openText names the flow's other moves to the same status that anyone may make */
 function move(key) {
     const open = key.toStatusId
-        ? rows(MOVE, {statusFlowId: key.statusFlowId, toStatusId: key.toStatusId}).filter(
+        ? storedRows(MOVE, {statusFlowId: key.statusFlowId, toStatusId: key.toStatusId}).filter(
               other => other.statusId !== key.statusId && one(STATUS, {statusId: other.statusId})?.statusTypeId === "WorkEffort" && !rolesOf(other).length
           )
         : []
@@ -207,8 +208,8 @@ function move(key) {
 }
 /* whether a flow, work or the history of work has a status, which would show its id once it is gone */
 const isUsed = statusId =>
-    rows(MOVE, {statusId}).length > 0 ||
-    rows(MOVE, {toStatusId: statusId}).length > 0 ||
+    storedRows(MOVE, {statusId}).length > 0 ||
+    storedRows(MOVE, {toStatusId: statusId}).length > 0 ||
     Number(find(EFFORT, {statusId}).limit(1).count()) > 0 ||
     ["oldValueText", "newValueText"].some(
         field => Number(find("moqui.entity.EntityAuditLog", {changedEntityName: EFFORT, changedFieldName: "statusId", [field]: statusId}).limit(1).count()) > 0
@@ -233,7 +234,7 @@ function named(value, others) {
 }
 const otherFlows = statusFlowId =>
     ["Default"].concat(
-        rows(WORK_FLOW, {})
+        storedRows(WORK_FLOW, {})
             .filter(flow => flow.statusFlowId !== statusFlowId)
             .map(flow => one(FLOW, {statusFlowId: flow.statusFlowId})?.description)
     )
@@ -248,14 +249,14 @@ const createFlow = ({description, fromFlowId}) =>
         const {statusFlowId} = write("create#" + FLOW, {statusTypeId: "WorkEffort", description: name})
         write("create#" + WORK_FLOW, {statusFlowId})
         const isWork = statusId => one(STATUS, {statusId})?.statusTypeId === "WorkEffort"
-        const moves = rows(MOVE, {statusFlowId: from}).filter(
+        const moves = storedRows(MOVE, {statusFlowId: from}).filter(
             move => !move.userPermissionId && isWork(move.statusId) && isWork(move.toStatusId)
         )
         for (const {statusId, toStatusId, transitionName, transitionSequence} of moves)
             write("create#" + MOVE, {statusFlowId, statusId, toStatusId, transitionName, transitionSequence})
-        for (const {statusId, toStatusId, roleOfEnumId, roleTypeId} of rows(MOVE_ROLE, {statusFlowId: from}))
+        for (const {statusId, toStatusId, roleOfEnumId, roleTypeId} of storedRows(MOVE_ROLE, {statusFlowId: from}))
             write("create#" + MOVE_ROLE, {statusFlowId, statusId, toStatusId, roleOfEnumId, roleTypeId})
-        for (const {statusId, isInitial} of rows(FIRST, {statusFlowId: from}).filter(row => isWork(row.statusId)))
+        for (const {statusId, isInitial} of storedRows(FIRST, {statusFlowId: from}).filter(row => isWork(row.statusId)))
             write("create#" + FIRST, {statusFlowId, statusId, isInitial})
         return {statusFlowId, message: L("Flow ${name} made, with the moves of ${from}", {name, from: flowName({statusFlowId: from, ...flowRow(from)})})}
     })
@@ -294,7 +295,7 @@ const storeMove = ({statusFlowId, statusId, toStatusId, transitionName, roles, r
                 for (const {roleOfEnumId, roleTypeId} of had) write("delete#" + MOVE_ROLE, {...key, roleOfEnumId, roleTypeId})
             }
             if (remove) {
-                const left = one(MOVE, key) ? leftBehind(key, rows(MOVE, {statusFlowId})) : ""
+                const left = one(MOVE, key) ? leftBehind(key, storedRows(MOVE, {statusFlowId})) : ""
                 clear()
                 if (one(MOVE, key)) write("delete#" + MOVE, key)
                 return {message: L("${from} to ${to} taken out", words) + (left && ". " + left)}
@@ -338,7 +339,7 @@ function statusFields({statusId, description, sequenceNum, statusColor}) {
     if (statusColor && !Object.hasOwn(COLORS, statusColor)) return refuse("${statusColor} is not a status color", {statusColor}) && null
     const fields = {statusColor: statusColor || null}
     if (!blank(description) || !statusId) {
-        const others = rows(STATUS, {statusTypeId: "WorkEffort"}).filter(status => status.statusId !== statusId)
+        const others = storedRows(STATUS, {statusTypeId: "WorkEffort"}).filter(status => status.statusId !== statusId)
         fields.description = named(
             description,
             others.map(status => status.description)
@@ -370,7 +371,7 @@ const deleteStatus = ({statusId}) =>
         if (status?.statusTypeId !== "WorkEffort") return refuse("${statusId} is not a work status", {statusId})
         const words = {name: statusName(statusId)}
         if (isUsed(statusId)) return refuse("${name} is a status of a flow, of work or of its history: it stays", words)
-        for (const row of rows(FIRST, {statusId})) write("delete#" + FIRST, {statusFlowId: row.statusFlowId, statusId})
+        for (const row of storedRows(FIRST, {statusId})) write("delete#" + FIRST, {statusFlowId: row.statusFlowId, statusId})
         write("delete#" + STATUS, {statusId})
         return {message: L("${name} deleted", words)}
     })
