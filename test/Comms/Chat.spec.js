@@ -391,7 +391,7 @@ feature("a task or request made from a message, the message filed on it and on t
         const order = post("createFrom", { chatRoomId: ROOM.joe, eventSeq: 8, kind: "order" })
         const filed = post("fileOnRecord", { chatRoomId: ROOM.joe, eventSeq: 3, recordEntityName: "mantle.work.effort.WorkEffort", recordId: "BOSS_DEMO_TASK" })
         const filedEvent = filed.json.communicationEventId
-        const records = get("searchRecords", { term: "BOSS_DEMO_TASK" })
+        const records = post("searchRecords", { term: "BOSS_DEMO_TASK" })
         return { task, request, order, filed, records,
             taskRow: task.json.recordId ? one("mantle.work.effort.WorkEffort", { workEffortId: task.json.recordId }) : null,
             requestRow: request.json.recordId ? one("mantle.request.Request", { requestId: request.json.recordId }) : null,
@@ -461,7 +461,7 @@ feature("the mention list is a room's members, and anyone in a public room; sear
             team: get("mentionUsers", { chatRoomId: ROOM.team, term: "jo" }).json,
             leads: get("mentionUsers", { chatRoomId: ROOM.leads, term: "" }).json,
             general: get("mentionUsers", { chatRoomId: ROOM.general, term: "" }).json,
-            users: get("searchUsers", { term: "developer" }).json,
+            users: post("searchUsers", { term: "developer" }).json,
             search: get("search", { searchText: "floor plan" }).json,
             inRoom: get("search", { searchText: "coffee", chatRoomId: ROOM.general }).json,
             // as the shell calls a palette source: for the user, without a service authorization of its own
@@ -545,7 +545,7 @@ feature("a forward: the server quotes the message, with its sender and none of i
         const source = messages(get("timeline", { chatRoomId: ROOM.joe, limit: 50 }).json)
                 .find((event) => event.bodyText === "Can we move the team lunch to Thursday?")
         const forwarded = post("send", { chatRoomId: ROOM.team, body: "<p>FYI</p>", forwardOfChatRoomId: ROOM.joe, forwardOfEventSeq: source.eventSeq })
-        const rooms = get("forwardRooms", { term: "" })
+        const rooms = post("forwardRooms", { term: "" })
         return { source, forwarded, rooms, shown: get("timeline", { chatRoomId: ROOM.team, eventSeq: forwarded.json.eventSeq }).json }
     },
     then(v) {

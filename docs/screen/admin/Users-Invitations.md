@@ -60,7 +60,16 @@ see it.
 - For someone who holds access only an access administrator gives (payroll, HR, treasury, an app's administrator), an
   access administrator with identity management does what is below.
 - **Send password reset** mails a reset password that can only set a new one; the current password stays valid.
-- **Reset** on a factor ends it; the user enrols a new one at the next sign-in.
+- **Recover second factor** is for a lost phone. First make sure who asks: in person, by a video call with someone who
+  knows them, or by a call to the number on their employee record. Never act on a mail or a chat message. Choose how you
+  verified them and write what you did; you get a code, shown once, to hand over in the same conversation. Within the
+  hour they sign in with their password, choose **I lost my second factor**, enter the code and set up a new
+  authenticator app. Until then their present factor works. They are told by mail, and can cancel it there.
+  If the browser closes on the way, they enter the same code again within the hour. For an account that has or lately had
+  sealed permissions or a privileged group, another administrator presses **Approve** on the same page within three days, then
+  you press **Show the code**. Where there is no other administrator who could, `moqui operator factor-recovery` on the server
+  approves it, and starts one for the only administrator. Three recoveries of an account in a week is the most. A warning
+  says when the server could not mail the person: tell them yourself.
 - **Release sign-in lock** appears when failed sign-ins locked the account.
 - **Revoke** on a key, app password, SSH key or phone ends that one; **Revoke all access** signs the user out everywhere
   and revokes all of them, with their mesh radios, the monitoring ingest keys they made (a server that reports with one
@@ -69,7 +78,7 @@ see it.
   account stays enabled.
 - **Sign out** ends one session; **Sign out everywhere** ends them all. The next request goes to the sign-in page.
 
-Admin never sets or shows a password, factor secret or recovery code. Each action asks for confirmation. A disabled or
+Admin never sets or shows a password or a factor's secret. Each action asks for confirmation. A disabled or
 ended account is restored through its lifecycle, not here.
 
 ### Sessions
