@@ -45,4 +45,6 @@ added up.
 
 Copy from another organization fills in only the configuration this organization is missing. Preview the copy lists the
 entries already here that stay as they are, and Copy missing configuration applies it. A preview that is out of date is
-refused; preview again.
+refused; preview again. Without the self approval permission (`ACCOUNTING_SELF_APPROVAL`) the copy turns no self approval on,
+and keeps the amount above which a payment needs a second person where the other organization's is higher or none; the
+preview and the message say so.
