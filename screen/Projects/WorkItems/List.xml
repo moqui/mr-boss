@@ -62,7 +62,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <script>keptFind = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemFind.js').kept(keep)</script>
             <service-call name="ironstone.projects.WorkItemServices.create#WorkItem" out-map="addOut" in-map="{
-                    rootWorkEffortId:(ec.context.get('projectTabId') || rootWorkEffortId || projectId || null),
+                    rootWorkEffortId:(ec.context.get('projectTabId') || projectId || null),
                     values:{title:workEffortName, type:purposeEnumId, assignees:assignToPartyId, sprint:addSprintId}}"/>
             <if condition="!ec.message.hasError()"><script>ec.message.addMessage(addOut.message, 'success')</script></if>
         </actions>
@@ -321,23 +321,23 @@ along with this software (see the LICENSE.md file). If not, see
             groupsLink = inGroup ? {text: L('All groups'), params: {...find, list: list, [groupParam]: projectFixed && groupParam === 'rootWorkEffortId' ? rootWorkEffortId : '', [groupParam + '_not']: ''}}
                 : groupList.length > groupChips.length ? {text: ec.resource.expand('All ${count} groups', '', {count: groupList.length}), params: {...find, list: list, allGroups: 'Y'}} : null
             addProjectOptions = ec.service.sync().name('ironstone.projects.WorkItemServices.get#ProjectOptions').parameters({memberOnly: true}).call()?.projectList || []
-            addProjectId = rootWorkEffortId ? (addProjectOptions.some((option) => option.key === rootWorkEffortId) ? rootWorkEffortId : '') : (addProjectOptions[0]?.key || '')
+            // the project of a new item and of the options, by the find
+            const place = finds.place(filters, Array.from(addProjectOptions, ({key}) => key))
+            oneProjectId = place.oneProjectId
+            optionProjects = place.optionProjects
+            addProjectId = place.projectId || ''
             // the quick-add types: those the project offers (Settings, Work item types)
             addTypeOptions = Array.from(ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').parameters({rootWorkEffortId: addProjectId || null}).call()?.offeredList || [])
             addTypeId = addTypeOptions.some((type) => type.enumId === 'WepTask') ? 'WepTask' : (addTypeOptions[0]?.enumId || 'WepTask')
             addSprintOptions = addProjectId ? Array.from(ec.service.sync().name('ironstone.projects.PlanningServices.get#SprintOptions').parameters({rootWorkEffortId: addProjectId}).call()?.optionList || []) : []
-            addSprintId = ''
-            if (sprintId && addSprintOptions.some((option) => option.key === sprintId)) addSprintId = sprintId
-            else if (sprintId === 'current') addSprintId = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', addProjectId || '_NA_')
-                    .condition('workEffortTypeEnumId', 'WetSprint').condition('statusId', 'WeInProgress').orderBy('estimatedStartDate').list())[0]?.workEffortId || ''
+            addSprintId = addSprintOptions.some((option) => option.key === place.sprint) ? place.sprint : ''
             isProjectsManager = ec.user.hasPermission('PROJECT_MANAGE')
             const empty = {open: 'No open work items', mine: 'No open work items assigned to you', reported: 'No open work items you reported',
                 watching: 'You are not watching any open work item', unassigned: 'Every open work item has an assignee', week: 'Nothing due this week',
                 overdue: 'Nothing overdue', recent: 'Nothing changed in the last seven days', done: 'Nothing done yet', all: 'No work items'}
             emptyText = filtered ? L('No work items match') : (addProjectOptions.length ? L(empty[list]) : L('No work items yet: you are on no project'))
             // the New form, with what the find is of: its project, release, milestone and sprint
-            const oneOf = (field) => !find[field + '_not'] && /^[^,_|][^,|]*$/.test(String(find[field] || '')) ? find[field] : null
-            newItemParams = {rootWorkEffortId: addProjectId || null, release: oneOf('releaseId'), milestone: oneOf('milestoneId'), sprint: addSprintId || null,
+            newItemParams = {rootWorkEffortId: addProjectId || null, release: place.release, milestone: place.milestone, sprint: addSprintId || null,
                 listFind: keepJson, listProjectId: listProjectId}
             addProjectIds = new Set(addProjectOptions.map((option) => option.key))
         ]]></script>
@@ -351,7 +351,7 @@ along with this software (see the LICENSE.md file). If not, see
         <container style="row items-center q-mb-sm q-gutter-y-xs">
             <label text="Work items" type="h5" style="q-my-none q-mr-sm" condition="!projectFixed"/>
             <container style="col"/>
-            <section name="NewWorkItemAction" condition="!rootWorkEffortId || addProjectId"><widgets>
+            <section name="NewWorkItemAction" condition="!clientUser &amp;&amp; (!oneProjectId || addProjectId)"><widgets>
                 <dynamic-dialog id="NewWorkItemDialog" button-text="New work item" icon="sym_o_add_task" title="New work item" width="900"
                         transition="//Projects/WorkItems/NewItem" parameter-map="newItemParams"/>
             </widgets></section>
@@ -383,7 +383,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'assigneePartyId'}"/></drop-down></default-field></field>
             <field name="releaseId"><default-field title="${bar.titles.releaseId}">
                 <drop-down allow-empty="true" submit-on-select="true" style="gt-xs"><list-options list="bar.options.releaseId" key="${key}" text="${text}"/>
-                    <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'releaseId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
+                    <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'releaseId', rootWorkEffortId:optionProjects}"/></drop-down></default-field></field>
             <field name="groupBy"><default-field title="Group by">
                 <drop-down allow-empty="true" submit-on-select="true" style="gt-xs"><list-options list="groupOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
             <field name="findButton"><default-field title="Find"><submit icon="sym_o_search"/></default-field></field>
@@ -437,7 +437,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="workEffortName" from="''"><default-field title="Add a work item"><text-line size="36"/></default-field></field>
                         <field name="assignToPartyId"><default-field title="Assignee">
                             <drop-down allow-empty="true"><dynamic-options transition="assigneeSearch" server-search="true" min-length="0"/></drop-down></default-field></field>
-                        <field name="projectId" from="addProjectId"><conditional-field condition="rootWorkEffortId"><hidden/></conditional-field>
+                        <field name="projectId" from="addProjectId"><conditional-field condition="oneProjectId"><hidden/></conditional-field>
                             <default-field title="Project"><drop-down><list-options list="addProjectOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
                         <field name="addSprintId" from="addSprintId"><conditional-field condition="addSprintOptions.length" title="Sprint">
                             <drop-down allow-empty="true"><list-options list="addSprintOptions" key="${key}" text="${text}"/></drop-down></conditional-field>
@@ -467,14 +467,14 @@ along with this software (see the LICENSE.md file). If not, see
                                 <option key="remove" text="Take these off"/><option key="none" text="Nobody"/></drop-down></default-field></field>
                             <field name="people"><default-field title="People">
                                 <drop-down allow-empty="true" allow-multiple="true"><dynamic-options transition="assigneeSearch" server-search="true" min-length="0"/></drop-down></default-field></field>
-                            <field name="milestone"><default-field title="Milestone"><drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'milestoneId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
-                            <field name="release"><default-field title="Release"><drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'releaseId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
-                            <field name="sprint"><default-field title="Sprint"><drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'sprintId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
-                            <field name="component"><default-field title="Component"><drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'componentId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
-                            <field name="parent"><default-field title="Under"><drop-down allow-empty="true"><dynamic-options transition="itemSearch" server-search="true" min-length="0" parameter-map="{use:'bulkParent', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
+                            <field name="milestone"><default-field title="Milestone"><drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'milestoneId', use:'change', rootWorkEffortId:optionProjects}"/></drop-down></default-field></field>
+                            <field name="release"><default-field title="Release"><drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'releaseId', use:'change', rootWorkEffortId:optionProjects}"/></drop-down></default-field></field>
+                            <field name="sprint"><default-field title="Sprint"><drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'sprintId', use:'change', rootWorkEffortId:optionProjects}"/></drop-down></default-field></field>
+                            <field name="component"><default-field title="Component"><drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'componentId', use:'change', rootWorkEffortId:optionProjects}"/></drop-down></default-field></field>
+                            <field name="parent"><default-field title="Under"><drop-down allow-empty="true"><dynamic-options transition="itemSearch" server-search="true" min-length="0" parameter-map="{use:'bulkParent', rootWorkEffortId:optionProjects}"/></drop-down></default-field></field>
                             <field name="visibility"><default-field title="Visibility"><drop-down allow-empty="true"><list-options list="visibilityOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
-                            <field name="addLabels"><default-field title="Add labels"><drop-down allow-empty="true" allow-multiple="true"><dynamic-options transition="findOptions" parameter-map="{field:'labelId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
-                            <field name="removeLabels"><default-field title="Take labels off"><drop-down allow-empty="true" allow-multiple="true"><dynamic-options transition="findOptions" parameter-map="{field:'labelId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
+                            <field name="addLabels"><default-field title="Add labels"><drop-down allow-empty="true" allow-multiple="true"><dynamic-options transition="findOptions" parameter-map="{field:'labelId', use:'change', rootWorkEffortId:optionProjects}"/></drop-down></default-field></field>
+                            <field name="removeLabels"><default-field title="Take labels off"><drop-down allow-empty="true" allow-multiple="true"><dynamic-options transition="findOptions" parameter-map="{field:'labelId', use:'change', rootWorkEffortId:optionProjects}"/></drop-down></default-field></field>
                             <field name="start"><default-field title="Start"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
                             <field name="startClear"><default-field title=" "><check><option key="Y" text="Clear"/></check></default-field></field>
                             <field name="due"><default-field title="Due"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
@@ -591,7 +591,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <default-field title="Resolution"><display text="${resolutionEnumId_display ?? ''}"/></default-field></field>
                 <field name="labelId"><header-field title="Label">
                     <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.labelId" key="${key}" text="${text}"/>
-                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'labelId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field></field>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'labelId', rootWorkEffortId:optionProjects}"/></drop-down></header-field></field>
                 <field name="labelText"><default-field title="Labels"><display/></default-field></field>
                 <field name="visibilityEnumId"><header-field title="Visibility">
                     <drop-down allow-empty="true" allow-multiple="true" show-not="true"><option key="WevGeneral" text="General"/><option key="WevWorkGroup" text="Work group"/>
@@ -625,23 +625,23 @@ along with this software (see the LICENSE.md file). If not, see
                     <default-field title="Project"><display text="${projectName || ''}"/></default-field></field>
                 <field name="milestoneId"><header-field title="Milestone">
                     <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.milestoneId" key="${key}" text="${text}"/>
-                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'milestoneId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'milestoneId', rootWorkEffortId:optionProjects}"/></drop-down></header-field>
                     <default-field title="Milestone"><display text="${milestoneName || ''}"/></default-field></field>
                 <field name="releaseId"><header-field title="Release">
                     <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.releaseId" key="${key}" text="${text}"/>
-                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'releaseId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'releaseId', rootWorkEffortId:optionProjects}"/></drop-down></header-field>
                     <default-field title="Release"><display text="${releaseName || ''}"/></default-field></field>
                 <field name="sprintId"><header-field title="Sprint">
                     <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.sprintId" key="${key}" text="${text}"/>
-                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'sprintId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'sprintId', rootWorkEffortId:optionProjects}"/></drop-down></header-field>
                     <default-field title="Sprint"><display text="${sprintName || ''}"/></default-field></field>
                 <field name="componentId"><header-field title="Component">
                     <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.componentId" key="${key}" text="${text}"/>
-                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'componentId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'componentId', rootWorkEffortId:optionProjects}"/></drop-down></header-field>
                     <default-field title="Component"><display text="${componentName || ''}"/></default-field></field>
                 <field name="underWorkEffortId"><header-field title="Under an item, at any depth">
                     <drop-down allow-empty="true"><list-options list="chosen?.underWorkEffortId" key="${key}" text="${text}"/>
-                        <dynamic-options transition="itemSearch" server-search="true" min-length="0" parameter-map="{rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field></field>
+                        <dynamic-options transition="itemSearch" server-search="true" min-length="0" parameter-map="{rootWorkEffortId:optionProjects}"/></drop-down></header-field></field>
                 <field name="parentWorkEffortId"><default-field title="Parent"><display text="${parentWorkEffortId ? parentWorkEffortId + ' ' + parentName : ''}"/></default-field></field>
 
                 <field name="due"><header-field title="Due"><date-period allow-empty="true"/></header-field></field>

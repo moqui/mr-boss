@@ -89,7 +89,8 @@ back to the list as it was. A project's Work items tab is this list with the pro
 
 The add row at the top of the list takes type, title, assignee, project and sprint. **New work item** has every field: also the
 priority, milestone, release, component, the item it goes under, labels, dates, points, hours, who sees it, followers, a
-description and files. It fills in what the page is of: the list's project, release, milestone and sprint, the release or
+description and files. It fills in what the page is of: the list's project, release, milestone and sprint (**Next release** and
+**Current sprint** as they are now; in a find of several projects, the first of them you may add to), the release or
 milestone it is opened from (**New**), or the item (**Add sub-item** in a row's menu, **All fields** in the item's **Sub-item**).
 You need to be on the project, or to manage projects.
 

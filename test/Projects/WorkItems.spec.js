@@ -192,9 +192,15 @@ feature("counts, sums, filters, groups and rows are of every item of the find th
         try {
             // the Restricted item and one Joe may see, each given as a plan item
             const {chosen} = as("joe.developer", () => ask(FIND, {rootWorkEffortId: projectId, milestoneId: `${projectId}-20,${projectId}-21`, releaseId: projectId + "-R1"}))
+            const place = (filters, addIds = ["HIRE", projectId]) => sys(() => ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemFind.js").place(filters, addIds))
+            const both = "ACME," + projectId
+            const places = [{rootWorkEffortId: projectId, releaseId: "next"}, {rootWorkEffortId: projectId, releaseId: projectId + "-R2"}, {rootWorkEffortId: both}, {rootWorkEffortId: "HIRE", rootWorkEffortId_not: "Y"},
+                {rootWorkEffortId: "ACME"}, {rootWorkEffortId: "ACME,IRON"}, {rootWorkEffortId: projectId, releaseId: "next", releaseId_not: "Y"}, {rootWorkEffortId: projectId, milestoneId: projectId + "-21"}]
+                .map((filters) => place(filters)).map(({oneProjectId, optionProjects, projectId: to, release, milestone}) => [oneProjectId, optionProjects, to, release, milestone])
+            const plans = [projectId, both, ""].map((rootWorkEffortId) => ask("projects.WorkItemServices.get#PlanItemOptions", {rootWorkEffortId, workEffortTypeEnumId: "WetRelease"}).optionList.map(({key, text}) => [key, text]))
             const csv = render("apps/Projects/WorkItems", {rootWorkEffortId: projectId, list: "all", orderByField: "-workEffortName", renderMode: "csv", pageNoLimit: "true"}, "csv").output
             return {
-                chosen, manager: told({}), all: told({list: "all"}), mine: told({list: "mine"}),
+                chosen, places, plans, manager: told({}), all: told({list: "all"}), mine: told({list: "mine"}),
                 found: FILTERS.map(([filters]) => told({list: "all", withCounts: false, pageSize: 1, fields: "workEffortName", ...(filters.list ? {list: filters.list} : {}), filters}).rows),
                 // a page that ends one group and begins the next, and the groups' own order
                 byRelease: ask(FIND, {rootWorkEffortId: projectId, list: "all", groupBy: "releaseId", orderByField: "-workEffortId", pageSize: 6}),
@@ -211,8 +217,14 @@ feature("counts, sums, filters, groups and rows are of every item of the find th
             sql(`DELETE FROM work_effort WHERE root_work_effort_id = '${projectId}'`)
         }
     },
-    then({chosen, manager, all, mine, found, byRelease, byAssignee, sorted, parts, board, lines, joe, joesOwn, joeAssigned, stranger}) {
+    then({chosen, places, plans, manager, all, mine, found, byRelease, byAssignee, sorted, parts, board, lines, joe, joesOwn, joeAssigned, stranger}) {
         [chosen.milestoneId, chosen.releaseId] == [["BCNT-20", "BCNT-21"].map((key) => ({key, text: key})), [{key: "BCNT-R1", text: "BOSS_TEST z"}]]
+        places == [["BCNT", "BCNT", "BCNT", "BCNT-R1", null], ["BCNT", "BCNT", "BCNT", "BCNT-R2", null], [null, "ACME,BCNT", "BCNT", null, null], [null, "", "BCNT", null, null],
+            ["ACME", "ACME", null, null, null], [null, "ACME,IRON", "HIRE", null, null], ["BCNT", "BCNT", "BCNT", null, null], ["BCNT", "BCNT", "BCNT", null, null]]
+        plans[0].some(([key, text]) => key === "BCNT-R1" && text === "BOSS_TEST z")
+        plans[1].some(([key, text]) => key === "BCNT-R1" && text === "BOSS_TEST z (BCNT)")
+        !plans[1].some(([key]) => key.startsWith("IRON"))
+        plans[2].some(([key]) => key.startsWith("IRON"))
         // 500 open and 10 done; Joe does not see the restricted one
         manager.rows == 500
         manager.given == 25
@@ -274,7 +286,7 @@ feature("the list renders in qvt with the chips and counts, the four views, the 
         const exported = {status: csv.status, errors: csv.errorMessages.join(" | "), output: String(csv.output || "")}
         ec.message.clearErrors()
         sys(() => call("update#mantle.work.effort.WorkEffort", {workEffortId: exportId, statusId: "WeCancelled"}))
-        return { list: render("apps/Projects/WorkItems", {text: "IRON-3", groupBy: "statusId", releaseId: "IRON-REL-1,_any"}),
+        return { list: render("apps/Projects/WorkItems", {text: "IRON-3", groupBy: "statusId", releaseId: "IRON-REL-1,_any", rootWorkEffortId: "IRON,ACME"}),
             narrowed: post("WorkItems/List/narrow", {keep: keep({text: "tree", list: "mine", labelId: "BOSS_DEMO_LBL_UI", other: "x"}), purposeEnumId: "WepFix|WepTask", text: ""}).location,
             project: render("apps/Projects/Projects/ProjectDetail/WorkItems", {workEffortId: "IRON", text: "IRON-10", list: "all"}),
             // on a phone
@@ -290,6 +302,11 @@ feature("the list renders in qvt with the chips and counts, the four views, the 
         list.output.includes("Add a work item")
         list.output.includes("IRON-3")
         list.output.includes("Expand and collapse rows")
+        // of several projects there is a new item too, and options of each; a phone has the first chips and Find Options the rest
+        list.output.includes("NewWorkItemDialog")
+        list.output.includes("'rootWorkEffortId':'IRON,ACME'")
+        ["mine", "overdue", "week", "done"].map((key) => new RegExp(`list=${key}&[^>]*><q-btn [^>]*gt-xs`).test(list.output)) == [false, false, true, true]
+        list.output.includes('label="Show"')
         // the find bar, with several values as one, and the strip of groups
         list.output.includes("2 releases")
         list.output.includes("In Review · 1")
@@ -316,6 +333,7 @@ feature("the list renders in qvt with the chips and counts, the four views, the 
         fixedClear.every((parameters) => parameters.list == "all" && parameters.workEffortId == "IRON" && parameters.rootWorkEffortId == "IRON" && !parameters.text)
         joe.status == 200
         !joe.output.includes("HIRE-1")
+        joe.output.includes("Actions on IRON-3")
         // the seeded saved finds of the Projects groups
         menu.includes("Open bugs")
         menu.includes("In review")
@@ -333,7 +351,6 @@ feature("the list renders in qvt with the chips and counts, the four views, the 
 feature("the quick-add row makes a work item in a project the user is on, numbered from the project's key; one the user is not on is refused", {
     allowMessageErrors: true,
     when() {
-        joe.output.includes("Actions on IRON-3")
         const added = post("WorkItems/List/quickAdd", { workEffortName: "BOSS_TEST Quick work item", projectId: "IRON", purposeEnumId: "WepFix",
             assignToPartyId: "ORG_ZIZI_JD", keep: keep() })
         const item = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Quick work item" })[0] || null
@@ -460,6 +477,16 @@ feature("the New form makes an item with all its fields once, whatever is presse
         const people = current("mantle.work.effort.WorkEffortParty", { workEffortId: id }).map((row) => row.roleTypeId + " " + row.partyId).sort()
         const plan = current(ASSOC, { toWorkEffortId: id }).map((row) => row.workEffortId).sort()
         const told = all("moqui.security.user.NotificationMessage", {}).filter((row) => String(row.messageJson).includes('"' + id + '"')).map((row) => row.topic)
+        const changed = create({ title: "BOSS_TEST Another" }).errors
+        // pressed three times at once: the first makes it, the others wait for it
+        sys(() => {
+            call("create#moqui.security.UserGroup", { userGroupId: "BOSS_TEST_NEW", description: "BOSS_TEST new" })
+            call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_TEST_NEW", userId: ec.user.userId, fromDate: 0 })
+            ec.resource.script("component://mr-mantle/test/ServiceGrants.js").services("BOSS_TEST_NEW", ["ironstone.projects.WorkItemServices.create#WorkItem"])
+        })
+        login("john.doe")
+        const thrice = [1, 2, 3].map(() => ec.service.async().name("ironstone.projects.WorkItemServices.create#WorkItem")
+            .parameters({ rootWorkEffortId: "IRON", values: { title: "BOSS_TEST Thrice" }, operationKey: "BOSS_TEST_3" }).callFuture()).map((made) => made.get()?.workEffortId)
         const joe = as("joe.developer", () => ({ made: create({ rootWorkEffortId: "HIRE", parent: "", operationKey: "BOSS_TEST_JOE" }).errors,
             options: ["type", "assignees", "sprint", "parent"].map((field) => post("WorkItems/NewItem/options", { rootWorkEffortId: "HIRE", field }, "get").json.length) }))
         const parents = post("WorkItems/NewItem/options", { rootWorkEffortId: "IRON", field: "parent", term: "IRON-2" }, "get").json
@@ -472,6 +499,9 @@ feature("the New form makes an item with all its fields once, whatever is presse
         none == 0
         first.errors == ""
         first.location.endsWith("workEffortId=" + items[0].workEffortId)
+        [!!thrice[0], new Set(thrice).size] == [true, 1]
+        changed == "This form already made a work item: open it again to make another"
+        others == 0
         again.errors == ""
         again.location.endsWith("?_openDialog=NewWorkItemDialog&workEffortId=IRON-REL-2")
         items.length == 1
@@ -483,16 +513,6 @@ feature("the New form makes an item with all its fields once, whatever is presse
         ({ ...values, ...Object.fromEntries(["title", "type", "description", "priority", "start", "due", "points", "estimate", "budget", "parent", "milestone", "release", "sprint", "labels", "assignees"]
             .map((field) => [field, asked[field]])) }) == values
         [values.remaining, values.status, values.visibility] == ["8", "WeInPlanning", "WevWorkGroup"]
-        const changed = create({ title: "BOSS_TEST Another" }).errors
-        // pressed three times at once: the first makes it, the others wait for it
-        sys(() => {
-            call("create#moqui.security.UserGroup", { userGroupId: "BOSS_TEST_NEW", description: "BOSS_TEST new" })
-            call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_TEST_NEW", userId: ec.user.userId, fromDate: 0 })
-            ec.resource.script("component://mr-mantle/test/ServiceGrants.js").services("BOSS_TEST_NEW", ["ironstone.projects.WorkItemServices.create#WorkItem"])
-        })
-        login("john.doe")
-        const thrice = [1, 2, 3].map(() => ec.service.async().name("ironstone.projects.WorkItemServices.create#WorkItem")
-            .parameters({ rootWorkEffortId: "IRON", values: { title: "BOSS_TEST Thrice" }, operationKey: "BOSS_TEST_3" }).callFuture()).map((made) => made.get()?.workEffortId)
         history == 1
         form.errors == ""
         ["'title':''", "'type':'WepFix'", "'priority':'5'", "'milestone':'IRON-MS-2'", "'sprint':'IRON-SP-2'", "'parent':'IRON-2'", "'labels':['BOSS_DEMO_LBL_UI']", "'due':''", "NewItem/create"].filter((part) => !form.output.includes(part)) == []
@@ -505,9 +525,6 @@ feature("QuickCreate's work item in the project of the screen context; QuickTime
         const forms = { workItem: render("apps/Projects/QuickCreate", { kind: "workItem", recordEntity: "mantle.work.effort.WorkEffort", recordId: "ACME" }),
             time: render("apps/Projects/QuickCreate", { kind: "time" }), project: render("apps/Projects/QuickProject", {}),
             teamProject: as("joe.developer", () => render("apps/Projects/QuickProject", {})) }
-        [!!thrice[0], new Set(thrice).size] == [true, 1]
-        changed == "This form already made a work item: open it again to make another"
-        others == 0
         const created = post("QuickCreate/createWorkItem", { rootWorkEffortId: "ACME", workEffortName: "BOSS_TEST Quick create item", purposeEnumId: "WepTask",
             assignToMe: "Y", priority: "2", estimatedCompletionDate: "2026-11-30", recordEntity: "mantle.party.Party", recordId: "ORG_ACME" })
         const item = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Quick create item" })[0] || null

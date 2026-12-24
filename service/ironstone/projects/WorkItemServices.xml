@@ -344,8 +344,8 @@ along with this software (see the LICENSE.md file). If not, see
         ]]></script></actions>
     </service>
     <service verb="get" noun="PlanItemOptions">
-        <description>The milestones, releases, components or sprints (workEffortTypeEnumId) of a project the user sees, by date then
-            name, as drop-down options (key, text); open ones unless includeClosed (a sprint that is complete is not open).</description>
+        <description>The milestones, releases, components or sprints (workEffortTypeEnumId) of a project the user sees, of several (a
+            comma list) or of all of them, by date then name, as drop-down options (key, text); open ones unless includeClosed (a sprint that is complete is not open).</description>
         <in-parameters>
             <parameter name="rootWorkEffortId"/>
             <parameter name="workEffortTypeEnumId" default-value="WetMilestone"/>
@@ -355,21 +355,22 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             optionList = []
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-            const projectIds = rootWorkEffortId ? [rootWorkEffortId] : Array.from(vis.visibleProjectIds || [])
+            const given = String(rootWorkEffortId || '').split(',').map((id) => id.trim()).filter((id) => id)
+            const projectIds = given.length ? given : Array.from(vis.visibleProjectIds || [])
             const allowed = projectIds.filter((id) => vis.allProjects || Array.from(vis.visibleProjectIds || []).includes(id))
-            if (!allowed.length && !(vis.allProjects && !rootWorkEffortId)) return
+            if (!allowed.length && !(vis.allProjects && !given.length)) return
             let find = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortTypeEnumId', workEffortTypeEnumId)
             if (allowed.length) find = find.condition('rootWorkEffortId', 'in', allowed)
             if (!includeClosed) find = find.condition(ec.entity.conditionFactory.makeCondition('statusId', 'not-in',
                     workEffortTypeEnumId === 'WetSprint' ? ['WeComplete', 'WeClosed', 'WeCancelled'] : ['WeClosed', 'WeCancelled'], true))
             for (const row of find.orderBy('estimatedCompletionDate').orderBy('workEffortName').limit(200).list())
-                optionList.push({key: row.workEffortId, text: (row.workEffortName || row.workEffortId) + (rootWorkEffortId ? '' : ' (' + row.rootWorkEffortId + ')')})
+                optionList.push({key: row.workEffortId, text: (row.workEffortName || row.workEffortId) + (given.length === 1 ? '' : ' (' + row.rootWorkEffortId + ')')})
         ]]></script></actions>
     </service>
     <service verb="get" noun="LabelOptions">
         <description>The labels (WorkEffortCategory WcatLabel) a work item may take: those of the user's organizations, and those
-            of no owner, by name; for a project the user manages (rootWorkEffortId), its owner's too, whichever organization that
-            is.</description>
+            of no owner, by name; for a project the user manages (rootWorkEffortId, or several as a comma list), its owner's too,
+            whichever organization that is.</description>
         <in-parameters><parameter name="rootWorkEffortId"/></in-parameters>
         <out-parameters><parameter name="optionList" type="List"/></out-parameters>
         <actions><script><![CDATA[
@@ -382,8 +383,10 @@ along with this software (see the LICENSE.md file). If not, see
                     .concat(orgIds.length ? [cf.makeCondition('ownerPartyId', 'in', orgIds)] : []), 'or'))
             const rows = Array.from(find.orderBy('description').limit(300).list())
             const own = new Set(rows.map((row) => row.workEffortCategoryId))
-            for (const row of rows.concat(ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js').ofManaged(rootWorkEffortId)
-                    .filter((label) => !own.has(label.workEffortCategoryId))))
+            const {ofManaged} = ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js')
+            for (const id of String(rootWorkEffortId || '').split(',').filter((id) => id)) for (const label of ofManaged(id))
+                if (!own.has(label.workEffortCategoryId)) { own.add(label.workEffortCategoryId); rows.push(label) }
+            for (const row of rows)
                 optionList.push({key: row.workEffortCategoryId, text: row.description || row.workEffortCategoryId, colorName: row.colorName || 'grey'})
         ]]></script></actions>
     </service>
@@ -391,8 +394,8 @@ along with this software (see the LICENSE.md file). If not, see
         <description>The options (value, label) of a drop-down of the list, narrowed by term, by the parameter of the find it is of (field:
             rootWorkEffortId, milestoneId, releaseId, componentId, sprintId, labelId, assigneePartyId, reporterPartyId). use find has what the
             user sees, after the words of the find (Me, Nobody, Current sprint, Next release, ...); use change what a change may set: the
-            projects the user may add work to, the open plan items, and None for a plan item. Plan items are of rootWorkEffortId, or
-            of every project the user sees.</description>
+            projects the user may add work to, the open plan items, and None for a plan item. Plan items are of rootWorkEffortId,
+            one project or a comma list, or of every project the user sees.</description>
         <in-parameters>
             <parameter name="field" required="true"/>
             <parameter name="use" default-value="find"/>
@@ -432,7 +435,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="term"/>
             <parameter name="workEffortId"><description>The item to choose for</description></parameter>
             <parameter name="use" default-value="link"/>
-            <parameter name="rootWorkEffortId"><description>Only the items of this project</description></parameter>
+            <parameter name="rootWorkEffortId"><description>Only the items of this project, or of these (a comma list)</description></parameter>
         </in-parameters>
         <out-parameters><parameter name="optionList" type="List"/></out-parameters>
         <actions><script><![CDATA[
@@ -441,9 +444,11 @@ along with this software (see the LICENSE.md file). If not, see
             const cf = ec.entity.conditionFactory
             const WORK = 'mantle.work.effort.WorkEffort'
             const vis = ec.service.sync().name('mantle.work.ProjectServices.get#VisibleProjectInfo').call() || {}
-            const seen = ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').seen(vis, rootWorkEffortId || null)
+            const projectIds = String(rootWorkEffortId || '').split(',').map((id) => id.trim()).filter((id) => id)
+            const seen = ec.resource.script('component://mr-boss/service/ironstone/projects/HiddenItems.js').seen(vis, projectIds.length === 1 ? projectIds[0] : null)
             if (!seen || (!['link', 'bulkParent'].includes(use) && !workEffortId)) return
             const conditions = Array.from(seen)
+            if (projectIds.length > 1) conditions.push(cf.makeCondition('rootWorkEffortId', 'in', projectIds))
             if (use === 'bulkParent') conditions.push(cf.makeCondition('statusId', 'not-in', ['WeClosed', 'WeCancelled']))
             if (workEffortId) {
                 const access = ec.service.sync().name('mantle.work.TaskServices.get#TaskAccess').parameters({workEffortId, need: 'check', app: 'projects'}).call()

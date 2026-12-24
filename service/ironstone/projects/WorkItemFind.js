@@ -394,6 +394,29 @@ function of(p, vis) {
         keyMatch
     }
 }
+/* What a find (given) says of a new item and of the options to choose from: oneProjectId, the project it is of alone; optionProjects,
+ * those whose plan items, labels and parents are offered (a comma list, empty for all: Not leaves out some of them); projectId, of
+ * those the user may add to (addIds, in their order), its project, or the first that fits when it is of several; and the release,
+ * milestone and sprint of that project that it is of, the release next and the sprint current as they are now. */
+function place(filters, addIds) {
+    const asked = split(filters.rootWorkEffortId)
+    const turned = isYes(filters.rootWorkEffortId_not)
+    const oneProjectId = asked.length === 1 && !turned ? asked[0] : null
+    const fits = addIds.filter(id => (turned ? !asked.includes(id) : !asked.length || asked.includes(id)))
+    const projectId = fits[0] || (oneProjectId ? null : addIds[0]) || null
+    const planOf = field => {
+        const values = isYes(filters[field + "_not"]) ? [] : split(filters[field])
+        if (values.length !== 1 || !projectId) return null
+        const [value] = values
+        const found = ec.entity.find(WORK + "WorkEffort").condition({rootWorkEffortId: projectId, workEffortTypeEnumId: PLANS[field]})
+        if (field === "releaseId" && value === "next") found.condition("statusId", "not-in", ENDED).orderBy("estimatedCompletionDate,workEffortId")
+        else if (field === "sprintId" && value === "current") found.condition("statusId", "WeInProgress").orderBy("estimatedStartDate,workEffortId")
+        else found.condition("workEffortId", value)
+        return Array.from(found.limit(1).list())[0]?.workEffortId || null
+    }
+    const [release, milestone, sprint] = ["releaseId", "milestoneId", "sprintId"].map(planOf)
+    return {oneProjectId, optionProjects: turned ? "" : asked.join(","), projectId, release, milestone, sprint}
+}
 /* The names of people, by party: that of someone's private contact is its id for everybody else. */
 function names(partyIds) {
     const out = new Map()
@@ -543,4 +566,4 @@ function readGroups(search, groupList, orderBy, offset, limit, each) {
     }
 }
 
-;({LISTS, CARD_FIELDS, TREE_FIELDS, EXPORT_FIELDS, PLANS, SPECIAL, GROUPS, given, kept, backTo, names, freely, of, counts, totals, groups, order, count, read, readGroups})
+;({LISTS, CARD_FIELDS, TREE_FIELDS, EXPORT_FIELDS, PLANS, SPECIAL, GROUPS, given, kept, backTo, names, place, freely, of, counts, totals, groups, order, count, read, readGroups})
