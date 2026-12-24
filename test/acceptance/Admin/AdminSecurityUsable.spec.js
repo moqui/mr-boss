@@ -8,7 +8,8 @@
 //
 // The test of an OpenID provider reads its discovery document, so this walk needs the network: the two issuers are public
 // discovery documents (the properties admin_accept_oidc_discovery and admin_accept_oidc_discovery_2 name others, such as a
-// test Keycloak's). Nobody is signed in at a provider and no account is made. The rules are the framework's
+// test Keycloak's; each names as its issuer the address it is read at, as the server asks of a provider with no issuer of its
+// own given). Nobody is signed in at a provider and no account is made. The rules are the framework's
 // AdminIdentityProviders and AdminNewDevice specs and BOSS's AdminSecurity.
 // Run: ./moq accept mr-boss --spec AdminSecurityUsable
 const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
@@ -20,7 +21,8 @@ const secret = "accept-security-secret-4m"
 const issuer = System.getProperty("admin_accept_oidc_discovery") || "https://accounts.google.com/.well-known/openid-configuration"
 const otherIssuer =
     System.getProperty("admin_accept_oidc_discovery_2") ||
-    "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration"
+    // Microsoft's tenant of personal accounts: its document for every tenant (common) names no one issuer and is refused
+    "https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0/.well-known/openid-configuration"
 const signInUserId = ids.retailUserId
 const visitIds = ["ACCEPT_SEC_VISIT_1", "ACCEPT_SEC_VISIT_2", "ACCEPT_SEC_VISIT_3"]
 const find = (entityName, conditions) => ec.entity.find(entityName).condition(conditions).disableAuthz()

@@ -231,6 +231,15 @@ function statementPreview() {
         .call()
 }
 
+// The demo organization's registration with the Utah authority (a sequenced id).
+function taxRegistrationId() {
+    return ec.entity
+        .find("mantle.other.tax.TaxAuthorityParty")
+        .condition({partyId: ids.organizationPartyId, taxAuthorityId: "BOSS_ACCT_UT"})
+        .disableAuthz()
+        .one().taxAuthorityPartyId
+}
+
 // The demo's delivered receipt of BOSS_ACCT_PO_RECEIVED, which waits for its bill (a sequenced id).
 function receivedShipmentId() {
     const source = ec.entity
@@ -288,6 +297,8 @@ function routeFixtures() {
         ["Settings/Setup/Activate", "Activate accounting", {organizationPartyId: "BOSS_ACCT_NEWCO", lastStandalone: "true"}],
         ["Tax/TaxAuthorities", "Tax authorities"],
         ["Tax/TaxRates", "Tax rates"],
+        // the dialog of a registration on Tax authorities: its whole number
+        ["TaxNumber", "12345678-002-STC", {taxAuthorityPartyId: taxRegistrationId()}],
         ["Tax/TaxStatements", "Tax statements"],
         // without a statement: its not-available state
         ["Tax/TaxStatementDetail", "Tax statement not available", {taxStatementId: "_NA_"}],
