@@ -296,7 +296,8 @@ feature("a change proposed from an approved order says whether it waits, and doe
         r.waiting.atOnceKinds == ""
         r.waited.errors == "" && r.waited.said.includes("waits for an approver")
         r.atOnce.atOnceKinds.split(",").includes("OckPrice")
-        r.ruled.ruledAtOnceKinds == ["OckPrice", "OckQuantity", "OckCharge"] && !r.ruled.atOnceKinds.includes("OckPrice")
+        r.ruled.ruledAtOnceKinds == ["OckPrice", "OckQuantity", "OckAddress", "OckShipMethod", "OckCarrier", "OckCharge"]
+        !r.ruled.atOnceKinds.includes("OckPrice")
         r.ruled.rulesText.startsWith("Discount at or beyond 90 %: ")
         r.stopped.errors == "" && r.stopped.said.includes("waits for an approver: Discount at or beyond 90 %")
         r.applied.errors == "" && r.applied.said.includes("is applied")
