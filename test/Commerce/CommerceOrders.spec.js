@@ -254,7 +254,8 @@ feature("a store manager reads the orders of their own stores with amounts and c
             [
                 "mantle.order.OrderChangeServices.propose#OrderChange",
                 {orderId, orderChangeKindEnumId: "OckCancel", reason: "Spec"}
-            ]
+            ],
+            [O + "reorder#StoreOrder", {orderId, operationKey: "com-orders-manager"}]
         ]
         return {
             manager: seen(users.storeStaff),
@@ -269,9 +270,8 @@ feature("a store manager reads the orders of their own stores with amounts and c
         !manager.text.includes(otherOrderId)
         manager.own.orderFound == true
         manager.own.parts[0].lines[0].totalText == "$25.00"
-        manager.own.can.edit.allowed == false &&
-            manager.own.can.hold.allowed == false &&
-            manager.own.can.addPayment.allowed == false
+        manager.own.primary == "" && manager.own.second == ""
+        Object.entries(manager.own.can).filter(([key, row]) => row.allowed && !["print", "changesLog"].includes(key)) == []
         manager.other.orderFound == false && manager.other.order == null
         code(manager.otherStore) == "RECORD_UNAVAILABLE"
         manager.named != ""

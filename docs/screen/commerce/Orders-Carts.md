@@ -3,7 +3,7 @@
 A cart is an order a shopper has not submitted yet. When the shopper checks out and pays, the cart is placed as an
 order and shows under Orders; until then it shows under Carts. Orders and Carts are for store managers, store operators,
 subscription operators and the Commerce administrator. No one changes an order here: **Order again** starts a new cart
-from it.
+from it, for operators and the administrator. A store manager reads the orders of their stores, with the amounts.
 
 ### Orders
 
@@ -22,7 +22,7 @@ payments, and the linked cases, returns, invoices and notices with whether each 
 **Open in Customer Service** and **Open in Accounting** open the same order there, if you may.
 
 **Order again** makes a new open order for the customer with the items the store still sells, at today's prices. No
-payment is copied and nothing is placed or charged.
+payment is copied and nothing is placed or charged. A store manager does not have it.
 
 ### Checkout states
 

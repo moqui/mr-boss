@@ -48,7 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
     their sales scope or of a store they work, on the sales order page, whose dialogs are the screens in OrderDetail/. It draws what the
     user may do with the order: the order desk and the order's rep edit it while it is not approved, hold and cancel it and take a
     payment, an approver approves it, who works cases opens, links and resends, others read. In Commerce everyone reads, with links to
-    the order in Customer Service and Accounting, and Order again makes a new open order at today's prices.
+    the order in Customer Service and Accounting, and Order again, for operators, makes a new open order at today's prices.
     Maintenance (appRoot Maintenance, mounted at Maintenance/WorkOrders/OrderDetail; crosscut §3.6, design-maintenance §3 the
     OrderDetail mount row, impl-maintenance P10; mantle.work.MaintenanceServices.get#MaintenanceOrder;
     template/MaintenancePurchaseParts.xml): read only, a purchase order with lines of work orders the user reads, each with its work

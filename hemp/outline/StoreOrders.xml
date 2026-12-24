@@ -48,6 +48,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/ShipmentRecord"/>
         </element>
         <element id="eatb4" kind="form" label="Order again">
+            <interaction>by who works the store's carts or subscriptions, not by who only reads its orders</interaction>
             <response>a new open order with what the store still sells, at today's prices; nothing is placed or
                 charged</response>
             <link type="designs" ref="mr-mantle:story/PlaceOrder#amfx4"/>

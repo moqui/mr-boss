@@ -1024,7 +1024,7 @@ again. The apps differ in what they offer, not in how the page looks:
 
 | | Customer Service | Sales | Commerce |
 | --- | --- | --- | --- |
-| Main button, once placed | New case | Approve for an approver; else Edit, then Propose change | Order again |
+| Main button, once placed | New case | Approve for an approver; else Edit, then Propose change | Order again, for who works carts or subscriptions; none for a store manager |
 | Changes an order not approved yet | the order desk | the order's representative and their managers | no one |
 | Proposes a change | agents, managers, the order desk | the representative, a change operator | no one |
 | Holds and releases | the order desk: a Change hold, and releases a Manual one of an order not approved before | an approver: Manual; a change operator: Change | reads who releases |
