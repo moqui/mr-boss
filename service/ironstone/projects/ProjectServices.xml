@@ -1536,16 +1536,19 @@ along with this software (see the LICENSE.md file). If not, see
 
     <service verb="get" noun="Labels">
         <description>Labels (design-projects.md §12): the organization's labels (WorkEffortCategory WcatLabel, owned by it or by
-            no one) by name, each with its color and the count of work items that have it.</description>
+            no one) by name, each with its color, the count of work items that have it and whether the user changes it (canChange:
+            a label of no one, which all organizations share, only an administrator limited to no organization).</description>
         <out-parameters><parameter name="labelList" type="List"/><parameter name="organizationPartyId"/></out-parameters>
         <actions><script><![CDATA[
             labelList = []
             organizationPartyId = ec.service.sync().name('ironstone.projects.ProjectServices.get#SettingsOrganization').call()?.organizationPartyId || null
             const cf = ec.entity.conditionFactory
+            const workLabels = ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js')
             const owners = [cf.makeCondition('ownerPartyId', 'is-null', null)].concat(organizationPartyId ? [cf.makeCondition('ownerPartyId', 'equals', organizationPartyId)] : [])
             for (const row of ec.entity.find('mantle.work.effort.WorkEffortCategory').condition('categoryTypeEnumId', 'WcatLabel').condition(cf.makeCondition(owners, 'or'))
                     .orderBy('description').limit(500).list())
                 labelList.push({workEffortCategoryId: row.workEffortCategoryId, description: row.description || row.workEffortCategoryId, colorName: row.colorName || 'grey',
+                    canChange: workLabels.mayChange(row),
                     itemCount: ec.entity.find('mantle.work.effort.WorkEffortCategoryAppl').condition('workEffortCategoryId', row.workEffortCategoryId).count()})
         ]]></script></actions>
     </service>

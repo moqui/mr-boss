@@ -720,7 +720,8 @@ its team's; `update#Project`, its settings and profile, its status updates, its 
 form are its managers' (`requireProject`). A draft of release notes names the items its maker sees, and no Restricted or
 Confidential one, as published notes have more readers (`generate#ReleaseNotes`; its maker is told how many of those they see
 are left out). A label is made for an organization of the user's, or by one who manages a project for the project's owner
-(`create#Label`, `WorkLabels.js`). A repository is linked to a project (`add#ProjectRepository`) by one who manages the
+(`create#Label`, `WorkLabels.js`); one with no owner, which every organization uses, is changed, merged away or deleted only by an
+administrator of Projects limited to no organization (`mayChange`). A repository is linked to a project (`add#ProjectRepository`) by one who manages the
 project and may change the repository's settings (its delete right) or holds `GIT_REPOSITORY_ADMIN`, since the project's roles
 give rights in it; it is
 made for the project and unlinked by one who manages the project. The record's Chatter changes a meeting for its owner and
