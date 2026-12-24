@@ -41,7 +41,7 @@ added without it.
 The list's chips are **Open**, **Assigned to me**, **Reported by me**, **Watching**, **Unassigned**, **Due this
 week**, **Overdue**, **Recently changed**, **Done** and **All**. The bar under them has text or key, project, type,
 assignee, release and **Group by**, applied as you choose. Typing a key offers to open that item. On a phone the bar is
-the text alone.
+the text alone, the chips are Open, Assigned to me, Overdue, All and the one shown, and **Show** in Find Options has the others.
 
 **Find Options** has every filter: what the item is (title, description, type, status, priority, resolution, label,
 visibility), who (assignee, reporter), where (project, milestone, release, sprint, component, an item it is under), when

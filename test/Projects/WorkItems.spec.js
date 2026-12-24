@@ -277,7 +277,8 @@ feature("the list renders in qvt with the chips and counts, the four views, the 
         return { list: render("apps/Projects/WorkItems", {text: "IRON-3", groupBy: "statusId", releaseId: "IRON-REL-1,_any"}),
             narrowed: post("WorkItems/List/narrow", {keep: keep({text: "tree", list: "mine", labelId: "BOSS_DEMO_LBL_UI", other: "x"}), purposeEnumId: "WepFix|WepTask", text: ""}).location,
             project: render("apps/Projects/Projects/ProjectDetail/WorkItems", {workEffortId: "IRON", text: "IRON-10", list: "all"}),
-            joe: as("joe.developer", () => render("apps/Projects/WorkItems", { list: "all" })),
+            // on a phone
+            joe: as("joe.developer", () => render("apps/Projects/WorkItems", { list: "all", _uiType: "mobile" })),
             menu: ec.screen.makeTest().rootScreen(webroot).render("menuData/apps/Projects/WorkItems", {}, null).output, exported }
     },
     then({ list, narrowed, project, joe, menu, exported }) {
@@ -332,6 +333,7 @@ feature("the list renders in qvt with the chips and counts, the four views, the 
 feature("the quick-add row makes a work item in a project the user is on, numbered from the project's key; one the user is not on is refused", {
     allowMessageErrors: true,
     when() {
+        joe.output.includes("Actions on IRON-3")
         const added = post("WorkItems/List/quickAdd", { workEffortName: "BOSS_TEST Quick work item", projectId: "IRON", purposeEnumId: "WepFix",
             assignToPartyId: "ORG_ZIZI_JD", keep: keep() })
         const item = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Quick work item" })[0] || null

@@ -270,8 +270,9 @@ along with this software (see the LICENSE.md file). If not, see
                 {list: list, pageIndex: '', formListFindId: '_clear'}, projectFixed ? {rootWorkEffortId: rootWorkEffortId} : {})
             const keepMap = Object.assign({list: list}, find, workItemRowsPageIndex ? {pageIndex: String(workItemRowsPageIndex)} : {})
             keepJson = JSON.stringify(keepMap)
-            listChips = lists.map(([key, label, icon]) => ({key: key, label: L(label) + ' · ' + (counts[key] || 0), icon: icon, on: key === list,
+            listChips = lists.map(([key, label, icon]) => ({key: key, label: L(label) + ' · ' + (counts[key] || 0), icon: icon, on: key === list, onPhone: ['open', 'mine', 'overdue', 'all'].includes(key),
                 params: Object.assign({}, find, {list: key})}))
+            listOptions = lists.map(([key, label]) => ({key, text: L(label)}))
             listLabel = L(lists.find((entry) => entry[0] === list)[1])
             // the drop-downs: of the find what is chosen, the rest is read when one opens
             chosen = out.chosen || {}
@@ -356,13 +357,13 @@ along with this software (see the LICENSE.md file). If not, see
             </widgets></section>
         </container>
 
-        <!-- the smart lists, each with its count -->
+        <!-- the smart lists, each with its count; a phone has the first ones and the one shown, the others are in Find Options -->
         <container style="row q-gutter-xs q-mb-sm m-task-chips">
             <section-iterate name="ListChip" list="listChips" entry="chip"><widgets>
                 <section name="ListChipOn" condition="chip.on"><widgets>
                     <link url="." link-type="anchor-button" btn-type="primary" text="${chip.label}" icon="${chip.icon}" parameter-map="chip.params"/>
                 </widgets><fail-widgets>
-                    <link url="." link-type="anchor-button" text="${chip.label}" icon="${chip.icon}" parameter-map="chip.params"/>
+                    <link url="." link-type="anchor-button" text="${chip.label}" icon="${chip.icon}" style="${chip.onPhone ? '' : 'gt-xs'}" parameter-map="chip.params"/>
                 </fail-widgets></section>
             </widgets></section-iterate>
         </container>
@@ -538,7 +539,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <!-- the find (the list's dialog) and the columns, in the order of the dialog: what, who, where, when, numbers. A field with a
                     header widget only is a find field, and one that is in no column below is shown when a user chooses it -->
-                <field name="list"><header-field><hidden/></header-field></field>
+                <field name="list"><header-field title="Show"><drop-down><list-options list="listOptions" key="${key}" text="${text}"/></drop-down></header-field></field>
                 <field name="groupBy"><header-field><hidden/></header-field></field>
                 <field name="text"><header-field title="Text or key"><text-line size="20"/></header-field></field>
                 <field name="workEffortId"><header-field title="Key" show-order-by="true"/><default-field>
@@ -690,7 +691,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="actualWorkTime" align="right" hide="clientUser"><header-field title="${clientUser ? '' : ec.l10n.localize('Act')}" show-order-by="true"/>
                     <default-field title="${clientUser ? '' : ec.l10n.localize('Act')}"><display format="#,##0.##"/></default-field></field>
                 <!-- what is done to one item without leaving the list, whose find each comes back to -->
-                <field name="rowMenu" align="right" hide="clientUser || ['csv','xlsx'].includes(sri.getRenderMode())"><header-field title=" "/><default-field title=" ">
+                <field name="rowMenu" align="right" priority="1" hide="clientUser || ['csv','xlsx'].includes(sri.getRenderMode())"><header-field title=" "/><default-field title=" ">
                     <button-menu text="" icon="more_vert" tooltip="Actions on ${workEffortId}" style="m-btn-flat" condition="canUpdate">
                         <dynamic-dialog id="RowEdit_${workEffortId}" button-text="Edit" icon="sym_o_edit" title="Edit ${workEffortId}" width="900" transition="//Projects/WorkItems/WorkItemDetail/Edit"
                                 parameter-map="{workEffortId:workEffortId, listFind:keepJson, listProjectId:listProjectId}"/>
@@ -724,6 +725,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <columns type="mobile">
                     <column><field-ref name="workEffortId"/><field-ref name="workEffortName"/></column>
                     <column><field-ref name="statusId"/><field-ref name="estimatedCompletionDate"/></column>
+                    <column><field-ref name="rowMenu"/></column>
                 </columns>
 
                 <!-- the views: a card is the item's key and title with its type, assignees, due and priority -->
