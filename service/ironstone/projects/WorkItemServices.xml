@@ -352,7 +352,7 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="get" noun="PlanItemOptions">
         <description>The milestones, releases, components or sprints (workEffortTypeEnumId) of a project the user sees, of several (a
-            comma list) or of all of them, by date then name, as drop-down options (key, text); open ones unless includeClosed (a sprint that is complete is not open).</description>
+            comma list) or of all of them, by date then name, as drop-down options (key, text); open ones unless includeClosed (a sprint or component that is complete is not open).</description>
         <in-parameters>
             <parameter name="rootWorkEffortId"/>
             <parameter name="workEffortTypeEnumId" default-value="WetMilestone"/>
@@ -369,7 +369,7 @@ along with this software (see the LICENSE.md file). If not, see
             let find = ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortTypeEnumId', workEffortTypeEnumId)
             if (allowed.length) find = find.condition('rootWorkEffortId', 'in', allowed)
             if (!includeClosed) find = find.condition(ec.entity.conditionFactory.makeCondition('statusId', 'not-in',
-                    workEffortTypeEnumId === 'WetSprint' ? ['WeComplete', 'WeClosed', 'WeCancelled'] : ['WeClosed', 'WeCancelled'], true))
+                    ['WetSprint', 'WetComponent'].includes(workEffortTypeEnumId) ? ['WeComplete', 'WeClosed', 'WeCancelled'] : ['WeClosed', 'WeCancelled'], true))
             for (const row of find.orderBy('estimatedCompletionDate').orderBy('workEffortName').limit(200).list())
                 optionList.push({key: row.workEffortId, text: (row.workEffortName || row.workEffortId) + (given.length === 1 ? '' : ' (' + row.rootWorkEffortId + ')')})
         ]]></script></actions>

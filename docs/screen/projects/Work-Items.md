@@ -95,6 +95,10 @@ description and files. It fills in what the page is of: the list's project, rele
 milestone it is opened from (**New**), or the item (**Add sub-item** in a row's menu, **All fields** in the item's **Sub-item**).
 You need to be on the project, or to manage projects.
 
+The description starts with the text that Settings › Work item types has for the type (**Template**); choosing another type
+changes it as long as you have not typed in it. With a component and no assignee, the item is its lead's, if they still work on
+the project, and the message says so.
+
 **Create** opens the new item. **Create and add another** keeps the form open, with the project, type, milestone, release,
 sprint, component, parent and labels of the last one. When something is refused, nothing is made and what you typed stays. An
 assignee is told once.

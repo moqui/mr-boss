@@ -193,6 +193,7 @@ function copy(p) {
     const people = grouped(parts.has("people") ? allowed(peopleOf(allIds)).filter(row => edit.choosable(row.partyId)) : [])
     const made = new Map()
     const lost = []
+    const leadTexts = []
     // the item stays under its parent beside the original, where the user may add to that and it is open
     const parentOf = ({parentWorkEffortId: id}) => {
         if (!id || project !== own) return null
@@ -214,6 +215,7 @@ function copy(p) {
         if (ec.message.hasError() || out.alreadyMade) return out
         const {workEffortId} = out
         made.set(id, workEffortId)
+        if (out.leadText) leadTexts.push(out.leadText)
         lost.push(...copyFiles(files.get(id), workEffortId))
         for (const {partyId, roleTypeId} of people.get(id))
             if (roleTypeId !== "Assignee" && !ec.message.hasError()) edit.assign(workEffortId, partyId, roleTypeId)
@@ -263,6 +265,11 @@ function copy(p) {
         alreadyMade: !!alreadyMade,
         message: [
             L(words, {workEffortId, title, count}),
+            leadTexts.length === 1 && !count
+                ? leadTexts[0]
+                : leadTexts.length
+                  ? L("${count} assigned to who leads their component", {count: leadTexts.length})
+                  : "",
             told && !alreadyMade ? hiddenText(told) : "",
             lost.length ? L("not copied, as they are no longer stored: ${names}", {names: lost.join(", ")}) : ""
         ]

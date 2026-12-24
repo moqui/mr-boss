@@ -56,7 +56,12 @@ installation keeps several organizations, a member is one of your own group of o
 another organization's people are put on the project by one of their own.
 
 **Settings** (managers) holds General (name, purpose, priority, who sees it, client, program, dates), the modules,
-how work items behave, intake, code, client access, the template choice, and **Close or delete**.
+how work items behave, components, intake, code, client access, the template choice, and **Close or delete**.
+
+**Components** are the parts of what the project makes: each has a name, a lead, a description and its open items, which open
+the list. Click a name, lead or description to change it. The lead is someone who works on the project; a new work item of the
+component is theirs when no one is chosen. A component you **Close** is no longer offered and stays on its items; **Open again**
+brings it back.
 
 **Modules** say which parts the project uses: Backlog and sprints, Requests, Code, Docs, Time, Money and Client
 access. Every tab stays on the page; a tab whose module is off says so or offers less.

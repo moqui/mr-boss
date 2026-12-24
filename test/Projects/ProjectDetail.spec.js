@@ -260,9 +260,58 @@ feature("the Team tab: the members with their roles, the client contacts and the
     },
 })
 
+feature("a component of a project: added, changed in its place and closed by who manages it, and its lead gets a new item with no assignee", {
+    when() {
+        const at = "Projects/ProjectDetail/Settings/"
+        const add = (more) => post(at + "addComponent", { workEffortId: "IRON", componentName: "BOSS_TEST Api", ...more })
+        const byJoe = as("joe.developer", () => add({}).errors)
+        const added = [add({ leadPartyId: "ORG_ZIZI_JD" }).errors, add({ componentName: "boss_test api" }).errors]
+        const { workEffortId: componentId } = one("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Api" })
+        const make = (title, more) => sys(() => call("ironstone.projects.WorkItemServices.create#WorkItem",
+            { rootWorkEffortId: "IRON", values: { title: "BOSS_TEST From the project tab " + title, component: componentId, ...more } }))
+        const assignees = ({ workEffortId }) => current("mantle.work.effort.WorkEffortParty", { workEffortId, roleTypeId: "Assignee" }).map((row) => row.partyId)
+        const items = [make("1"), make("2", { assignees: "EX_JOHN_DOE" })]
+        // a copy without the people is a new item as well
+        items.push(sys(() => call("ironstone.projects.WorkItemServices.copy#WorkItem", { workEffortId: items[1].workEffortId, parts: [] })))
+        const to = items.map(assignees)
+        const tab = render("apps/Projects/Projects/ProjectDetail/Settings", { workEffortId: "IRON" })
+        const shown = () => sys(() => Array.from(call("ironstone.projects.PlanningServices.get#ProjectComponents", { workEffortId: "IRON" }).componentList)
+            .filter((row) => row.componentId === componentId).map(({ name, description, leadText, openCount, closed }) => [name, description, leadText, openCount, closed])[0])
+        const save = (field, value, currentValue) => { const { output, errors } = post(at + "saveComponent", { workEffortId: "IRON", componentId, field, value, currentValue }); return errors || JSON.parse(output).valueText }
+        const lead = JSON.parse(post(at + "componentValue", { workEffortId: "IRON", componentId, field: "lead" }).output)
+        const first = shown()
+        const saves = [save("description", "What others call", ""), save("name", "BOSS_TEST Server", "BOSS_TEST Api"), save("lead", "", "ORG_ZIZI_JD"),
+            save("description", "Late", "")]
+        const second = shown()
+        const offered = () => sys(() => Array.from(call("ironstone.projects.WorkItemServices.get#PlanItemOptions",
+            { rootWorkEffortId: "IRON", workEffortTypeEnumId: "WetComponent" }).optionList).some((option) => Object.values(option).includes(componentId)))
+        const toggled = ["Y", "N"].map((closed) => [post(at + "closeComponent", { workEffortId: "IRON", componentId, closed }).errors, offered(), shown()[4]])
+        const joeSaves = as("joe.developer", () => save("name", "Mine", "BOSS_TEST Server"))
+        removeWorkEfforts([], ec.entity.conditionFactory.makeCondition("workEffortId", "in", [componentId, ...items.map((item) => item.workEffortId)]))
+        return { byJoe, added, messages: items.map((item) => item.message), to, tab, lead, first, second, saves, toggled, joeSaves }
+    },
+    then({ byJoe, added, messages, to, tab, lead, first, second, saves, toggled, joeSaves }) {
+        byJoe != ""
+        added[0] == ""
+        added[1].includes("has a component boss_test api already")
+        to == [["ORG_ZIZI_JD"], ["EX_JOHN_DOE"], ["ORG_ZIZI_JD"]]
+        messages[0].includes("assigned to Joe Developer, who leads BOSS_TEST Api")
+        [1, 2].map((index) => messages[index].includes("who leads")) == [false, true]
+        [tab.status, tab.errors, tab.broken] == [200, "", false]
+        ["Modules", "Client access", "Close or delete", "BOSS_TEST Api", "ComponentLead_"].filter((text) => !tab.output.includes(text)) == []
+        lead.selected == "ORG_ZIZI_JD"
+        lead.options.length > 1
+        first == ["BOSS_TEST Api", "", "Joe Developer", 3, false]
+        saves.slice(0, 3) == ["What others call", "BOSS_TEST Server", "–"]
+        saves[3].includes("changed meanwhile")
+        second == ["BOSS_TEST Server", "What others call", "", 3, false]
+        toggled == [["", false, true], ["", true, false]]
+        joeSaves != "Mine" && joeSaves != ""
+    },
+})
+
 feature("the Settings tab saves the general fields, the modules, the work item settings and the client access; Files and the status report render", {
     when() {
-        const tab = render("apps/Projects/Projects/ProjectDetail/Settings", { workEffortId: "HIRE" })
         const general = post("Projects/ProjectDetail/Settings/saveGeneral", { workEffortId: "HIRE", workEffortName: "Hiring plan 2027", purposeEnumId: "WepPrOrgMgmt",
             priority: "4", visibilityEnumId: "WevWorkGroup", estimatedStartDate: "2026-11-02", estimatedCompletionDate: "2027-01-29", description: "The roles to hire next year and when." })
         const circular = post("Projects/ProjectDetail/Settings/saveGeneral", { workEffortId: "ACME", workEffortName: "Acme customer portal", visibilityEnumId: "WevGeneral",
@@ -285,15 +334,9 @@ feature("the Settings tab saves the general fields, the modules, the work item s
         const files = render("apps/Projects/Projects/ProjectDetail/Files", { workEffortId: "IRON" })
         const report = render("apps/Projects/Projects/StatusReport", { workEffortId: "ACME" }, "html-print")
         const teamReport = as("joe.developer", () => render("apps/Projects/Projects/StatusReport", { workEffortId: "ACME" }, "html-print"))
-        return { tab, general, circular, modules, items, client, types, hire, saved, files, report, teamReport }
+        return { general, circular, modules, items, client, types, hire, saved, files, report, teamReport }
     },
-    then({ tab, general, circular, modules, items, client, types, hire, saved, files, report, teamReport }) {
-        tab.status == 200
-        tab.errors == ""
-        !tab.broken
-        tab.output.includes("Modules")
-        tab.output.includes("Client access")
-        tab.output.includes("Close or delete")
+    then({ general, circular, modules, items, client, types, hire, saved, files, report, teamReport }) {
         general.errors == ""
         hire.priority == 4
         hire.statusFlowId == "WorkEffortDevelopment"

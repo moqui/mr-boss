@@ -228,7 +228,7 @@ const types = () =>
 // What the project of the item is planned by.
 const PLANS = {milestone: "WetMilestone", release: "WetRelease", component: "WetComponent"}
 // The roles on a project of those who do not work on it.
-const OUTSIDE = ["Customer", "CustomerBillTo", "ClientManager", "ClientBilling", "Vendor", "VendorBillFrom", "Watcher"]
+const {OUTSIDE} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkComponents.js")
 // The status bar: the stages of the item's flow and the moves the user may make of it.
 function statusBar(item, app, canUpdate) {
     if (app === "projects") {

@@ -1,6 +1,7 @@
 /* A new work item (WorkItemServices.xml create#WorkItem) and what the New form offers for one. */
 const {find, one, text} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const edit = ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemEdit.js")
+const {leadFor} = ec.resource.script("component://mr-boss/service/ironstone/projects/ProjectComponents.js")
 const notices = ec.resource.script("component://mr-mantle/service/mantle/work/WorkNotices.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const L = (words, values) => ec.resource.expand(words, "", values || {})
@@ -39,10 +40,13 @@ function rankOf(rootWorkEffortId, parentWorkEffortId) {
     return siblings().list().length ? null : 1000
 }
 /* Makes an item in a project the user may add to, or with none a task of the user's own, of values {field: text} with the parent
- * checked: {workEffortId, title, alreadyMade}. times has columns of dates that are to keep their time of the day. */
+ * checked: {workEffortId, title, alreadyMade, leadText}. times has columns of dates that are to keep their time of the day. With a
+ * component and no assignee it goes to the component's lead, as leadText says. */
 function make({project, values: given, times = {}, operationKey}) {
     const values = Object.fromEntries(Object.entries(given).filter(([, value]) => text(value)))
     const {parent} = values
+    const lead = project && !values.assignees ? leadFor(values.component) : null
+    if (lead) values.assignees = lead.partyId
     const first = {type: "WepTask", priority: "5"}
     if (project) {
         const {settings} = call("mantle.work.ProjectServices.get#ProjectSettings", {workEffortId: project})
@@ -75,7 +79,7 @@ function make({project, values: given, times = {}, operationKey}) {
         assignToPartyId: project ? null : me,
         operationKey: operationKey || null
     })
-    const made = {workEffortId, title: text(values.title), alreadyMade: !!alreadyApplied}
+    const made = {workEffortId, title: text(values.title), alreadyMade: !!alreadyApplied, leadText: lead?.text || null}
     if (ec.message.hasError() || alreadyApplied || !project) return made
     if (me)
         call("mantle.work.WorkEffortServices.add#WorkEffortParty", {
@@ -119,6 +123,7 @@ function create(p) {
         const made = make({project, values, operationKey: p.operationKey})
         if (ec.message.hasError() || made.alreadyMade) return made
         const {workEffortId} = made
+        if (made.leadText) notes.push(made.leadText)
         const steps = [
             () =>
                 edit
@@ -157,7 +162,7 @@ function create(p) {
     return {
         workEffortId,
         url: "/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=" + encodeURIComponent(workEffortId),
-        message: [added, ...notes].join(". ")
+        message: [added, ...notes].join("; ")
     }
 }
 
