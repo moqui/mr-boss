@@ -240,7 +240,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                                     condition="can.recurring.allowed"/>
                                                             <container-dialog id="SalesOrderCancelRemainder" button-text="Cancel what is left" icon="sym_o_block" width="600"
                                                                     title="Cancel what is left of order ${orderId}" condition="can.cancelRemainder.allowed">
-                                                                <label type="p" text="What has not shipped is cancelled; what was shipped and billed stays. Payments stay as they are, for Accounting to void or refund."/>
+                                                                <label type="p" text="What has not shipped is cancelled; what was shipped and billed stays. Money already taken stays, for Accounting to refund."/>
+                                                                <label type="p" text="${can.cancelRemainder.releaseText}" condition="can.cancelRemainder.releaseText"/>
                                                                 <form-single name="SalesOrderCancelRemainderForm" transition="salesCancelRemainder" map="orderState">
                                                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                                                     <field name="orderRevision"><default-field><hidden/></default-field></field>
@@ -249,7 +250,8 @@ along with this software (see the LICENSE.md file). If not, see
                                                             </container-dialog>
                                                             <container-dialog id="SalesOrderCancel" button-text="Cancel order" icon="sym_o_cancel" width="600"
                                                                     title="Cancel order ${orderId}" condition="can.cancel.allowed">
-                                                                <label type="p" text="The whole order is cancelled. Payments stay as they are, for Accounting to void or refund."/>
+                                                                <label type="p" text="The whole order is cancelled. Money already taken stays, for Accounting to refund."/>
+                                                                <label type="p" text="${can.cancel.releaseText}" condition="can.cancel.releaseText"/>
                                                                 <form-single name="SalesOrderCancelForm" transition="salesCancelOrder" map="orderState">
                                                                     <field name="orderId"><default-field><hidden/></default-field></field>
                                                                     <field name="orderRevision"><default-field><hidden/></default-field></field>

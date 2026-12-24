@@ -398,6 +398,7 @@ function detailContext(parameters) {
     const openOperation = result.gatewayActions?.openOperation || null
     const approvedLater = array(result.gatewayActions?.approvedLater)
     const voidedThere = result.gatewayActions?.voidedThere || null
+    const takenThere = result.gatewayActions?.takenThere || null
     const gatewayPrimary = ["authorize", "capture"].find(action => gatewayList.includes(action)) || null
     const statePrimary = gatewayPrimary
         ? null
@@ -525,6 +526,18 @@ function detailContext(parameters) {
                     [money(voidedThere.amount, voidedThere.amountUomId || currency), voidedThere.referenceNum]
                         .filter(Boolean)
                         .join(" · "),
+            takenThere &&
+                (takenThere.amount == null
+                    ? ec.l10n.localize(
+                          "The gateway took money and did not say how much; it is not recorded here, and Accounting settles it"
+                      )
+                    : ec.l10n.localize(
+                          "The gateway took another amount than it was asked for; it is not recorded here, and Accounting settles it"
+                      ) +
+                      ": " +
+                      [money(takenThere.amount, takenThere.amountUomId || currency), takenThere.referenceNum]
+                          .filter(Boolean)
+                          .join(" · ")),
             ...approvedLater.map(
                 row =>
                     (row.refund
