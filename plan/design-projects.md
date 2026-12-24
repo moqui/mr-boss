@@ -934,13 +934,14 @@ subtree's **roll-up**: its own plus all its descendants', cancelled items left o
 on a top-level item, as the baseline does, and covers its whole subtree (the roll-up sums budgets, so one deeper
 down would count twice). Start and due of a parent are its own; the Timeline draws the span of its subtree
 around them. Ranks (`sequenceNum`) order the children of one parent, so a tree reads in the order it was planned.
-**Status** follows the work item's flow, else its project's, else `Default` (as
-SimpleScreens `EditTask` resolves it). Two flows are offered: `Default` (In Planning, Approved, In Progress, On
+**Status** follows the work item's own flow, else its type's in the project (`WorkTypeFlow`), else its project's, else
+`Default`. Two flows are offered: `Default` (In Planning, Approved, In Progress, On
 Hold, Complete, Closed, Cancelled) and the new `WorkEffortDevelopment`, which adds In Review and In Testing between
 In Progress and Complete for software teams. The flow holds whatever changes the status (`WorkRules.js` in Mantle: the
 `WorkItemFlow` rule on WorkEffort, and the services that ask first); another flow's move does not open it, and other kinds of
 work keep to their own services. An item whose status its flow has not, after its project took another flow, goes to any open
-status of the flow. Complete and Cancelled ask for a resolution (`WerCompleted`,
+status of the flow. A move may be kept for roles on the project or on the item (`WorkFlowMoveRole`); the project's managers and
+an administrator of Projects make every move of the flow, and nobody one that it has not. Complete and Cancelled ask for a resolution (`WerCompleted`,
 `WerWontComplete`, `WerDuplicate`, `WerCannotReproduce`, `WerInsufficient`, `WerIncomplete`). **Priority** is
 1–9, shown in Commons' bands (high 1–3, normal 4–6, low 7–9) with the number kept. **Estimates** are hours by
 default, or story points when the project estimates in points; remaining and actual hours come from time entries
