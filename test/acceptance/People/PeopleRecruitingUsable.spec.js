@@ -90,7 +90,10 @@ feature("people.admin builds a scorecard under People's Forms; Customer Service'
         ]
         const published = post(users.admin, "Settings/FormDetail/publishForm", {formId: state.formId})
         const detail = asUser(users.admin, () => page("Settings/FormDetail", {formId: state.formId}))
-        const feedback = asUser(csUsers.admin, () => page("Settings/FeedbackForms", {}, "qvt", "CustomerService"))
+        // the service administrator works in every organization: Retail's forms are chosen
+        const feedback = asUser(csUsers.admin, () =>
+            page("Settings/FeedbackForms", {organizationPartyId: ids.organizationId}, "qvt", "CustomerService")
+        )
         return {created, fields, published, detail, feedback}
     },
     then({created, fields, published, detail, feedback}) {
