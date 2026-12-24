@@ -122,6 +122,23 @@ One who manages a project finds its owner's labels in the project's lists, dialo
 and an import they run makes the labels it lacks for that owner (mr-mantle `docs/Upgrading.md`). Settings, Labels still lists
 those of the user's own organizations.
 
+## The server's seal and a new root key (December 2026)
+
+An existing `seal.json` is read as it is, and there is nothing to do at the first start. In a cluster, start every member on the
+new build before the next `moqui operator rotate-root`: an earlier build refuses the `seal.json` a new root key leaves for its first
+minutes. After it, export the recovery bundle at once (`moqui operator export-seal`), since the one from before no longer opens
+the database, and restore each other member from the new one (mr-moqui `docs/Run-Deploy.md`).
+
+## Rotations that wait for an approval (December 2026)
+
+In an environment with machine access, a Docker host or image repository that changed no longer holds back the whole nightly rotation
+of managed credentials: only those of the database or search server there wait, and one approval lets them go on. The administrators
+are told, and again after `manage@rotate-retry-days` (7) while it waits; the log has a warning each night. The next start adds the
+column that keeps this. The notifications of managed instances (`InstanceRotationWaiting`, `InstanceRotationFailed`,
+`InstanceUnsealApproval`, `InstanceUnsealRefused`, `InstanceLinkAddress`) now reach everyone they are sent to who has not turned the
+topic off; before, only those who had turned it on. Their topics are seed data (`moqui load types=seed`; mr-moqui
+`docs/Run-Deploy.md`, Rotation).
+
 ## Repositories: who merges, runs made again, and pipelines of drives (December 2026)
 
 Rules of the framework's git server that a user of Projects, Code may notice from the day of the upgrade. No data has to change.

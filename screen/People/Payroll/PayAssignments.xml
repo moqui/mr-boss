@@ -386,6 +386,8 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditProfileDialog" button-text="Edit tax profile" icon="sym_o_edit" width="620"
                                         title="Tax profile of ${employment.personName}" condition="canEdit &amp;&amp; profile &amp;&amp; profileFields.length">
                                     <label type="p" text="The fields of ${profile.localizationName}, from a date. The profile in effect ends then."/>
+                                    <label type="p" style="text-negative" condition="profile.isUnreadable"
+                                            text="The profile in effect could not be decrypted, so its values are not shown. Enter all of them again."/>
                                     <!-- hemp: mr-boss:outline/PayGroups#erm42 -->
                                     <form-single name="EditProfile" transition="storeProfile" map="profileValues">
                                         <field name="partyRelationshipId"><default-field><hidden/></default-field></field>
