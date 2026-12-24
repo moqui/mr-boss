@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- AllTime, the dialog of the time logged on a work item (screen/Shared/WorkItemDetail.xml): in Projects everyone's
+    (TimeServices get#ItemTime), with the amounts for those who manage money (the worker amount, an employee's pay, is opted out of
+    AI, PE-21); in the other apps the user's own. An entry is changed in the Log time dialog, which says why one may not be. -->
+<!-- hemp: mr-boss:outline/WorkItemRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="All time" default-menu-include="false">
+    <parameter name="workEffortId" required="true"/>
+
+    <always-actions>
+        <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'time'}"/>
+    </always-actions>
+
+    <actions>
+        <service-call name="ironstone.projects.TimeServices.get#ItemTime" out-map="timeOut" in-map="{workEffortId, app:itemContext.app}"/>
+        <script><![CDATA[
+            itemTime = timeOut.itemTime || {rowList: []}
+            timeRows = Array.from(itemTime.rowList)
+        ]]></script>
+    </actions>
+
+    <widgets>
+        <container style="row items-center q-gutter-x-md q-mb-sm">
+            <label type="span" text="${itemTime.totalText || '0'} h" style="text-weight-medium"/>
+            <label type="span" text="${itemTime.peopleText}" style="m-muted" condition="itemTime.peopleText"/>
+            <link url="${itemTime.listUrl}" url-type="plain" link-type="anchor" text="In Time entries" icon="sym_o_list_alt" condition="itemTime.listUrl"/>
+        </container>
+        <!-- hemp: mr-boss:outline/WorkItemRecord#eec5q -->
+        <form-list name="ItemTime" list="timeRows" skip-form="true" paginate="false">
+            <field name="dateText"><default-field title="Day"><display style="text-no-wrap"/></default-field></field>
+            <field name="personName"><default-field title="Person"><display/></default-field></field>
+            <field name="hoursText" align="right"><default-field title="Hours"><display/></default-field></field>
+            <field name="workTypeLabel"><default-field title="Work type"><display/></default-field></field>
+            <field name="billableText"><default-field title="Billable"><display/></default-field></field>
+            <field name="clientAmountText" align="right" hide="!itemTime.ratesShown"><default-field title="Client amount"><display/></default-field></field>
+            <field name="vendorAmountText" align="right" hide="!itemTime.ratesShown" ai-opt-out="true"><default-field title="Worker amount"><display/></default-field></field>
+            <field name="statusLabel"><default-field title="Week"><display/></default-field></field>
+            <field name="comments"><default-field title="Comment"><display/></default-field></field>
+            <field name="edit" align="right"><default-field title="">
+                <dynamic-dialog id="AllTimeEntry_${timeEntryId}" button-text="Edit" icon="sym_o_edit" button-style="m-btn-flat" transition="../LogTime" width="560" condition="itemContext.may.logTime"
+                        parameter-map="{workEffortId, timeEntryId}"/></default-field></field>
+            <columns type="mobile">
+                <column><field-ref name="dateText"/><field-ref name="personName"/></column>
+                <column><field-ref name="hoursText"/><field-ref name="statusLabel"/><field-ref name="edit"/></column>
+            </columns>
+        </form-list>
+        <label type="p" text="The latest ${timeRows.length} entries are shown" style="text-caption m-muted q-pa-sm q-mb-none" condition="itemTime.more"/>
+    </widgets>
+</screen>

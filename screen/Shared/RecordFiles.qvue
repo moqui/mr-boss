@@ -38,6 +38,8 @@ along with this software (see the LICENSE.md file). If not, see
                 <q-tooltip>{{t('Open in Files')}}</q-tooltip></q-btn>
             <q-btn v-if="state === 'ready' && downloadableCount > 1" dense flat round size="sm" icon="sym_o_folder_zip" :aria-label="t('Download all as a zip')"
                     @click="download(zipUrl)"><q-tooltip>{{t('Download all as a zip')}}</q-tooltip></q-btn>
+            <q-btn v-if="openWindow" flat dense round size="sm" icon="sym_o_open_in_new" class="m-record-panel-float" :aria-label="$root.labels.openInWindow"
+                    @click="openWindow"><q-tooltip>{{$root.labels.openInWindow}}</q-tooltip></q-btn>
         </template>
 
         <div v-if="state === 'loading'" class="q-gutter-y-sm">
@@ -228,7 +230,7 @@ along with this software (see the LICENSE.md file). If not, see
 const unwrap = (value) => (value && value.__v_isRef ? value.value : value);
 module.exports = {
     name: 'BossRecordFiles',
-    inject: { mRecordPanel: { default: null } },
+    inject: { mRecordPanel: { default: null }, mRecordPanelFloat: { default: null } },
     components: {
         // the upload form's scope: m-form calls mSubmitHide.hide() after an answer without errors (webroot js/README.md)
         'files-done': {
@@ -250,6 +252,8 @@ module.exports = {
         canAskAssist() { return !!(moqui.assist?.addDocument && moqui.assist.featureOn('documents')); },
         dark() { return this.$q.dark.isActive; },
         panel() { return unwrap(this.mRecordPanel) || {}; },
+        // opens the panel in a window of its own; null where nothing floats, and in that window
+        openWindow() { return unwrap(this.mRecordPanelFloat); },
         recordEntity() { return this.panel.recordEntity || ''; },
         recordId() { return this.panel.recordId || ''; },
         panelKey() { return this.recordEntity + '|' + this.recordId + '|' + (this.panel.appRoot || ''); },

@@ -285,6 +285,22 @@ feature("a Marketing consent editor may change a contact's consent but not expor
     },
 })
 
+// both checks answer the party's record whole, and a maiden name is answered to nobody (mr-mantle's docs/security/Data-Classes.md)
+feature("a contact's checks answer the party without its maiden name", {
+    when() {
+        const partyId = "BOSS_MKT_CON_MAYA"
+        sys(() => call("update#mantle.party.Person", { partyId, mothersMaidenName: "Maidenhead-7731" }))
+        const parties = [["ironstone.commons.ContactServices.check#ContactAccess", { partyId, need: "view" }],
+                ["ironstone.comms.ConsentServices.check#ScopedContact", { partyId, organizationPartyIds: ["ORG_ZIZI_RETAIL"] }]]
+            .map(([name, parameters]) => sys(() => call(name, parameters)).party)
+        return { parties }
+    },
+    then({ parties }) {
+        parties.map((party) => party.lastName) == ["Lindqvist", "Lindqvist"]
+        parties.every((party) => !("mothersMaidenName" in party))
+    },
+})
+
 feature("the contact record's Consent tab: the state and the changes for a contact admin, the state alone for anyone else who may see the contact", {
     when() {
         const admin = render("apps/Commons/Contacts/ContactDetail", { partyId: TAYLOR, tab: "consent" })

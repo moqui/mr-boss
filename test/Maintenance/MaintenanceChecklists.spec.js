@@ -190,9 +190,21 @@ feature("the work order's Overview lists its follow-up task; WorkItemDetail in M
         const followUp = asUser(users.tech, () => page("WorkOrders/WorkItemDetail", {workEffortId: ids.followUpTaskId}))
         const stepContext = as(tech, "ironstone.maintenance.WorkItemServices.get#WorkItemContext", {workEffortId: state.drain})
         const otherTech = as(users.tech2, "ironstone.maintenance.WorkItemServices.get#WorkItemContext", {workEffortId: ids.followUpTaskId})
-        return {overview, followUp, stepContext, otherTech}
+        // the notes of the follow-up task, which its page asks for under this root
+        const panel = (user, recordId) =>
+            asUser(user, () => {
+                const out = ec.screen
+                    .makeTest()
+                    .rootScreen("component://webroot/screen/webroot.xml")
+                    .render("apps/Maintenance/Chatter/chatterData", {recordEntity: "mantle.work.effort.WorkEffort", recordId}, "get")
+                ec.message.clearErrors()
+                return Array.from(out.errorMessages || []).join("\n")
+            })
+        const panels = [users.tech, users.tech2].map(user => panel(user, ids.followUpTaskId))
+        return {overview, followUp, stepContext, otherTech, panels}
     },
-    then({overview, followUp, stepContext, otherTech}) {
+    then({overview, followUp, stepContext, otherTech, panels}) {
+        panels[0] == "" && panels[1].includes("RECORD_PANEL_UNAVAILABLE")
         overview.errors.length == 0
         overview.output.includes("Follow-up tasks") && overview.output.includes("Order a spare coil header gasket")
         followUp.errors.length == 0

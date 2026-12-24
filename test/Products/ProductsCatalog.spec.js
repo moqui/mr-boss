@@ -46,6 +46,14 @@ feature("an editor creates a draft, fills activation requirements, and transitio
             const refused = invoke(R + "transition#ProductStatus", {productId: created.productId, statusId: "PrdActive"})
             const filled = invoke(C + "store#Product", {productId: created.productId, amountUomId: "OTH_ea"})
             const active = invoke(R + "transition#ProductStatus", {productId: created.productId, statusId: "PrdActive"})
+            // of the custom fields, the history has the ones the user sees: specShut is for the members of no group
+            const PRODUCT = "mantle.product.Product"
+            for (const [fieldKey, limitToGroups] of [["specOpen", "N"], ["specShut", "Y"]]) {
+                ec.entity.makeValue("moqui.entity.CustomField").setAll({customFieldId: "PRD_P2_" + fieldKey, entityName: PRODUCT, fieldKey, label: fieldKey,
+                    fieldTypeEnumId: "CftText", limitToGroups}).create()
+            }
+            ec.entity.find(PRODUCT).condition("productId", created.productId).one()
+                .set("customFields", {specOpen: "for all", specShut: "for few"}).update()
             const detail = invoke(C + "get#ProductDetail", {productId: created.productId})
             return {created, cleared, refused, filled, active, detail}
         })
@@ -58,6 +66,7 @@ feature("an editor creates a draft, fills activation requirements, and transitio
         active.error == ""
         detail.detail.product.statusId == "PrdActive"
         detail.detail.historyRows.some(row => row.changedFieldName === "statusId" && row.newValueText === "PrdActive")
+        detail.detail.historyRows.some(row => row.newValueText === "for all") && !detail.detail.historyRows.some(row => row.newValueText === "for few")
     }
 })
 feature("identifier uniqueness and customer item codes use guarded stores and authorized search", {
