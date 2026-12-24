@@ -141,9 +141,8 @@ along with this software (see the LICENSE.md file). If not, see
                     cf.makeCondition([cf.makeCondition('organizationPartyId', 'equals', null), cf.makeCondition('organizationPartyId', 'equals', orgId)], 'or')], 'and'))
             }
             // a request in a service queue (a case, or one held for review there) is Customer Service's, not Projects' triage (impl-customer-service P6)
-            const serviceQueueIds = triaged.length ? Array.from(new Set(Array.from(ec.entity.find('mantle.request.support.ServiceQueue')
-                    .condition(cf.makeCondition('fromDate', 'is-not-null', null)).conditionDate('fromDate', 'thruDate', ec.user.nowTimestamp)
-                    .selectField('requestCategoryId').disableAuthz().list()).map((row) => row.requestCategoryId))) : []
+            const serviceQueueIds = triaged.length ? ec.resource.script('component://mr-mantle/service/mantle/request/QueueAccess.js')
+                    .serviceQueueIds() : []
             if (triaged.length) reach.push(cf.makeCondition([cf.makeCondition('rootWorkEffortId', 'equals', null), cf.makeCondition(triaged, 'or'),
                 cf.makeCondition([cf.makeCondition('requestCategoryId', 'equals', null), cf.makeCondition('requestCategoryId', 'not-in', serviceQueueIds.length ? serviceQueueIds : ['_NONE_'])], 'or')], 'and'))
             if (!reach.length) return
