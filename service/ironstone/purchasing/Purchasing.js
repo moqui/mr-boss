@@ -1,9 +1,10 @@
 // The Purchasing app's access (impl-purchasing §2, §4, P1; design-purchasing §1): the user's buying organizations, their
 // capabilities, the suppliers they may work with, the record checks every Purchasing screen and shared mount runs before a
-// Mantle service, the drop-downs, the palette and record links. No entity filter covers OrderHeader, Request, Agreement or
+// Mantle service, the drop-downs, the palette and record links. No entity filter covers OrderHeader, Agreement or
 // ProductPrice (F2), so a purchase order, quote, request, RFQ, agreement or supplier return is checked here by its buying
-// organization and supplier; the Mantle purchasing services check their own permission and organization again, and nothing
-// here grants what Mantle refuses.
+// organization and supplier; a request is read under its own filters too, but that a buyer or an approver need not be on its
+// project (requestRow). The Mantle purchasing services check their own permission and organization again, and nothing here
+// grants what Mantle refuses.
 //
 // Later phases extend the tables below rather than the functions: capabilityPermissions (a capability from a Moqui
 // permission), areas (the menu areas whose authorization is a capability), recordKinds (a kind of record: its check and,
@@ -313,10 +314,23 @@ function readOrder(orderId, quoteOnly = false) {
             .join(" · ")
     }
 }
+// One who buys or approves need not be on the project a purchase request is for (mr-mantle PurchaseRequests.js), which the
+// filters of Request ask of everyone else.
+const worksRequests = () => access.has(capabilityPermissions.buy) || access.has(capabilityPermissions.approve)
+// A request as the user's filters show it. A purchase request they hide from a buyer or an approver is asked again without its
+// project, by the same rule (RequestScope.js), so its organization and a queue kept from the user still hide it.
+function requestRow(requestId) {
+    const shown = lib.checkedOne("mantle.request.Request", {requestId})
+    if (shown || !worksRequests()) return shown
+    const request = one("mantle.request.Request", {requestId})
+    if (request?.requestTypeEnumId !== purchaseRequestType || !request.rootWorkEffortId) return null
+    const requestScope = ec.resource.script("component://mr-mantle/service/mantle/request/RequestScope.js")
+    return requestScope.visible(Object.assign(lib.map(request), {rootWorkEffortId: null})) ? request : null
+}
 // A request's organization: its organizationPartyId (P10, F3). A requester reads their own
 // and assigned requests only (§2): the filer, or a party of the request.
 function readRequest(requestId, requestTypeEnumId) {
-    const request = lib.checkedOne("mantle.request.Request", {requestId})
+    const request = requestRow(requestId)
     if (!request || request.requestTypeEnumId !== requestTypeEnumId) return null
     const parties = rows("mantle.request.RequestParty", {requestId}).filter(row => lib.active(row))
     return {
@@ -551,7 +565,7 @@ function orderKind(orderId) {
 // The kind of a purchase request or RFQ, or null for another request.
 function requestKind(requestId) {
     access.organizations()
-    const type = lib.checkedOne("mantle.request.Request", {requestId})?.requestTypeEnumId
+    const type = requestRow(requestId)?.requestTypeEnumId
     return type === purchaseRequestType ? "request" : type === rfqRequestType ? "rfq" : null
 }
 
@@ -595,11 +609,12 @@ const searchFinds = [
                 .orderBy("vendorPartyId"),
         idField: "vendorPartyId"
     },
-    // P10: a purchase request by its id or name, of the user's organizations (its organizationPartyId)
+    // P10: a purchase request by its id or name, of the user's organizations (its organizationPartyId); a buyer's and an
+    // approver's whatever project it is for, each row then checked by recordOf
     {
         kind: "request",
         query: (userScope, condition) =>
-            lib.checkedFind("mantle.request.Request", {requestTypeEnumId: purchaseRequestType})
+            (worksRequests() ? find : lib.checkedFind)("mantle.request.Request", {requestTypeEnumId: purchaseRequestType})
                 .condition("organizationPartyId", "in", buyerIds(userScope))
                 .condition(condition(["requestId", "requestName"]))
                 .selectField("requestId,requestDate")
