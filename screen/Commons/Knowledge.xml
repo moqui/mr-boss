@@ -34,13 +34,16 @@ along with this software (see the LICENSE.md file). If not, see
     <!-- the tools of a whiteboard, for a page that is one (Comms' Board defines them; mr-moqui docs/ai/Assist.md "Whiteboards") -->
     <agent-skill skill="board-drawing"><![CDATA[
         A page here is text or a whiteboard. The board tools are for a whiteboard: read it before you change it, put new work
-        beside what is there in a frame with a title, and give no places, since the server lays the shapes out. Text pages are
-        written with the page's own buttons.
+        beside what is there in a frame with a title, and give no places, since the server lays the shapes out. Text pages:
+        page_read, then small changes with page_edit, as others may be writing.
     ]]></agent-skill>
     <agent-tool-include name="board_read" location="component://basic-comms/screen/BasicComms/Boards/Board.xml"/>
     <agent-tool-include name="board_draw" location="component://basic-comms/screen/BasicComms/Boards/Board.xml"/>
     <agent-tool-include name="board_change" location="component://basic-comms/screen/BasicComms/Boards/Board.xml"/>
     <agent-tool-include name="board_create" location="component://basic-comms/screen/BasicComms/Boards/Board.xml"/>
+    <!-- and those of a text page, beside the people who edit it (docs/ai/Assist.md "Pages edited together") -->
+    <agent-tool-include name="page_read" location="component://framework/screen/AgentPageTools.xml"/>
+    <agent-tool-include name="page_edit" location="component://framework/screen/AgentPageTools.xml"/>
 
     <!-- ========== Reads ========== -->
 
