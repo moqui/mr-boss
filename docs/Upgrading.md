@@ -77,3 +77,10 @@ An existing `seal.json` is read as it is, and there is nothing to do at the firs
 new build before the next `moqui operator rotate-root`: an earlier build refuses the `seal.json` a new root key leaves for its first
 minutes. After it, export the recovery bundle at once (`moqui operator export-seal`), since the one from before no longer opens
 the database, and restore each other member from the new one (mr-moqui `docs/Run-Deploy.md`).
+
+## Rotations that wait for an approval (December 2026)
+
+In an environment with machine access, a Docker host or image repository that changed no longer holds back the whole nightly rotation
+of managed credentials: only those of the database or search server there wait, and one approval lets them go on. The administrators
+are told once, not each night. The next start adds the column that keeps this; the notification's topic, `InstanceRotationWaiting`,
+is seed data (`moqui load types=seed`; mr-moqui `docs/Run-Deploy.md`, Rotation).
