@@ -47,6 +47,8 @@ feature("Products #name fits 390 px", {
             name: "catalog checks",
             user: "catalog.reader",
             path: "/qapps/Products/CatalogChecks?runChecks=true&productIds=BOSS_CHK_EMPTY,BOSS_CHK_DUP_A,BOSS_PRD_PACK&checkIds=requiredFields,identifiers,legacyPacks",
+            // the evidence is in a column left out for the width, which the list's +n control shows
+            more: "Evidence",
             wait: "Required field is empty"
         },
         {
@@ -56,9 +58,10 @@ feature("Products #name fits 390 px", {
             wait: "Product name is required"
         }
     ],
-    expect({user, path, wait}) {
+    expect({user, path, wait, more}) {
         const page = pageFor(user, 390)
         page.goto(path).status == 200
+        if (more) page.getByRole("button", {name: "Show the columns left out for the width: " + more, exact: true}).click()
         page.waitFor(text => (document.querySelector(".q-page")?.innerText.trim() ?? "").length > 20 &&
             document.querySelector(".q-page").innerText.includes(text), {arg: wait})
         page.settle()

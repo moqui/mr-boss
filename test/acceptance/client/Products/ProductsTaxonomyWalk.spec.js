@@ -49,7 +49,14 @@ feature("an editor moves one category edge, retains the other parent and manages
                     return p.length > 1 && p[p.length - 1][0] === "BOSS_PRD_CAT" && p[p.length - 2][0] === "BOSS_PRD_PARENT_B"
                 }).dataset.treeKey
         )
+        // Tab moves a row for one who works in the tree: the row is reached with the arrows
         page.locator('[data-tree-key="' + childKey + '"]').focus()
+        const onChild = expected => page.waitFor(([key, expected]) => (document.activeElement?.dataset.treeKey === key) === expected,
+            {arg: [childKey, expected]})
+        page.keyboard.press("ArrowUp")
+        onChild(false)
+        page.keyboard.press("ArrowDown")
+        onChild(true)
         page.keyboard.press("Shift+Tab")
         // the move asks in the in-app confirmation (moqui.confirmAction), which names both parents; Cancel leaves it
         page.waitFor(() => !!document.querySelector(".q-dialog-plugin"))
