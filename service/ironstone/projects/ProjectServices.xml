@@ -728,10 +728,12 @@ along with this software (see the LICENSE.md file). If not, see
             const clientParty = client ? ec.entity.find('mantle.party.PartyDetail').condition('partyId', client.partyId).one() : null
             const program = project.parentWorkEffortId ? ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', project.parentWorkEffortId).one() : null
             const types = ec.service.sync().name('ironstone.projects.ProjectServices.get#WorkItemTypes').parameters({rootWorkEffortId: workEffortId}).call() || {}
-            const itemIds = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').limit(5000).list())
+            // what keeps the project, past the user's filters: whether or not they find it
+            const itemIds = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').limit(5000)
+                    .disableAuthz().list())
                     .map((row) => row.workEffortId).concat([workEffortId])
-            const hasItems = ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).condition('workEffortTypeEnumId', 'WetTask').count() > 0
-            const linked = (entityName) => ec.entity.find(entityName).condition('workEffortId', 'in', itemIds).count() > 0
+            const hasItems = ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).condition('workEffortTypeEnumId', 'WetTask').disableAuthz().count() > 0
+            const linked = (entityName) => ec.entity.find(entityName).condition('workEffortId', 'in', itemIds).disableAuthz().count() > 0
             const yn = (key) => settings[key] === 'Y' ? 'Y' : 'N'
             info = {canManage: !!access.canManage, canChange: !!access.canChange, project: project,
                 general: {workEffortId: workEffortId, workEffortName: project.workEffortName || '', purposeEnumId: project.purposeEnumId || '',
@@ -923,13 +925,14 @@ along with this software (see the LICENSE.md file). If not, see
             const info = ec.service.sync().name('ironstone.projects.ProjectServices.get#ProjectSettingsInfo').parameters({workEffortId: workEffortId}).call()?.info || {}
             if (!info.canDelete) { ec.message.addError(ec.l10n.localize('Only a project with no work items, time, invoices or commits is deleted; close or cancel it instead')); return }
             const name = access.project.workEffortName || workEffortId
-            const ids = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').list())
+            // all of the project, past the user's filters: they may delete it, checked above
+            const ids = Array.from(ec.entity.find('mantle.work.effort.WorkEffort').condition('rootWorkEffortId', workEffortId).selectField('workEffortId').disableAuthz().list())
                     .map((row) => row.workEffortId).concat([workEffortId])
             for (const entityName of ['mantle.work.effort.ProjectProfile', 'mantle.work.effort.WorkEffortSetting', 'mantle.work.effort.WorkEffortUpdate', 'mantle.work.effort.WorkEffortCommEvent',
                     'mantle.work.effort.WorkEffortGitRepository', 'mantle.work.effort.WorkEffortCategoryAppl'])
-                ec.entity.find(entityName).condition('workEffortId', 'in', ids).deleteAll()
-            ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', 'in', ids).deleteAll()
-            ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', 'in', ids).deleteAll()
+                ec.entity.find(entityName).condition('workEffortId', 'in', ids).disableAuthz().deleteAll()
+            ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('workEffortId', 'in', ids).disableAuthz().deleteAll()
+            ec.entity.find('mantle.work.effort.WorkEffortAssoc').condition('toWorkEffortId', 'in', ids).disableAuthz().deleteAll()
             ec.service.sync().name('mantle.work.WorkEffortServices.delete#WorkEffort').parameters({workEffortId: workEffortId, deleteChildWorkEfforts: true,
                 deleteWorkEffortParties: true}).call()
             if (!ec.message.hasError()) message = ec.resource.expand('${name} deleted', '', {name})
