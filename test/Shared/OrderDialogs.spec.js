@@ -112,6 +112,17 @@ feature(
             const meanwhile = post("Edit/saveOrder", Object.assign({}, edit, {otherPartyOrderId: "ODL-0"}))
             const reference = partOf(orderId).otherPartyOrderId
             const saved = post("Edit/saveOrder", Object.assign(open("Edit").values, {otherPartyOrderId: "ODL-1"}))
+            // the carriers are asked by a POST only: a link of another site asks them nothing
+            const askedByGet = asUser(
+                users.rep,
+                () =>
+                    ec.screen
+                        .makeTest()
+                        .rootScreen("component://webroot/screen/webroot.xml")
+                        .render("apps/Sales/Orders/OrderDetail/Delivery/showRates", {orderId, orderPartSeqId: "01"}, "get").status
+            )
+            ec.message.clearAll()
+            const asked = post("Delivery/showRates", {orderId, orderPartSeqId: "01"})
             const delivery = open("Delivery").values
             const instructed = post(
                 "Delivery/saveDelivery",
@@ -165,6 +176,8 @@ feature(
                 reference,
                 saved,
                 header: one("mantle.order.OrderHeader", {orderId}).orderName,
+                askedByGet,
+                asked,
                 instructed,
                 noCity,
                 part,
@@ -201,6 +214,8 @@ feature(
             r.saved.location.includes("/Sales/Orders/OrderDetail?orderId=" + state.orderId)
             r.header == "Renamed meanwhile"
             r.part.otherPartyOrderId == "ODL-1"
+            r.askedByGet == 405
+            r.asked.errors == ""
             r.instructed.errors == ""
             Number(r.part.priority) == 1
             r.part.shippingInstructions == "Ring twice"

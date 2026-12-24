@@ -180,15 +180,18 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="get" noun="OrderFulfillment" allow-remote="false">
         <description>OrderDetail's Warehouse branch (crosscut §3.6 Warehouse row): an order with a part at one of the
-            user's facilities (RECORD_UNAVAILABLE otherwise), its header and open holds, the lines of those parts with
-            ordered, reserved, on shipments, picked, shipped and outstanding quantities, its shipments; amounts only with
-            financial read. A held order gets no new shipment.</description>
+            user's facilities (RECORD_UNAVAILABLE otherwise), its header (its direction out, or in for a purchase order of
+            ours) with its facts and stages and open holds, the lines of those parts with ordered, reserved, on shipments,
+            picked, shipped, received, rejected and outstanding quantities, its shipments; amounts only with financial read.
+            A held order gets no new shipment, and a purchase order none.</description>
         <in-parameters>
             <parameter name="orderId" required="true"/>
         </in-parameters>
         <out-parameters>
             <parameter name="orderFound" type="Boolean"/>
             <parameter name="order" type="Map"/>
+            <parameter name="facts" type="List"/>
+            <parameter name="stages" type="Map"/>
             <parameter name="partRows" type="List"/>
             <parameter name="itemRows" type="List"/>
             <parameter name="shipmentRows" type="List"/>

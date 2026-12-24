@@ -5,6 +5,18 @@ BOSS's groups and what they open (`data/BossSetup*.xml`, `data/BossAccountingSet
 changed gets the change only by loading its file. A new database needs nothing. See also Mantle's notes (mr-mantle
 `docs/Upgrading.md`) and Marble's (mr-marble `docs/Upgrading.md`).
 
+## A project's client and an organization's own settings (December 2026)
+
+A client's contacts in Projects find none of an organization's settings, campaigns, forms, messages, people's records and the
+like, which no page of theirs shows (`BOSS_PROJECT_CLIENT`). What a client does there still sends its notices. Load the file,
+and Mantle's organization filters with it (mr-mantle `docs/Upgrading.md`), with the server stopped:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData02Projects.xml
+```
+
+It writes the file's groups, permissions and grants as shipped, so redo a deployment's own changes to those rows afterwards.
+
 ## Bundles only an access administrator gives (December 2026)
 
 These bundles are given, and the sign-in of who holds them (email address, username, password reset, second factor, end of
@@ -108,6 +120,13 @@ A case's page in Commerce lists what was said with the customer, and Commerce op
 The case's internal notes and messages are read in Customer Service, and by the queue's service team and the assignee in
 Commons too. Store staff can still write an internal note in Commerce, for the people who work the case.
 
+## A part of a case goes to another team's queue (December 2026)
+
+Nothing to load. In Customer Service, **Split into a new case** and **Open a follow-up case** offer every queue of the case's
+organization, also one whose team the agent is not in and a restricted one. Who does not see the new case stays on the first
+one, which says to which queue the part went. Moving and assigning a whole case is as before. A follow-up asks for a type
+when the queue does not take the earlier case's. More in mr-mantle `docs/Upgrading.md`.
+
 ## A separation closes the account (December 2026)
 
 **Close their account** in People's Separation is ticked at first (mr-mantle `docs/Upgrading.md`). Untick it for somebody who
@@ -168,3 +187,31 @@ Drives:
   and a message names the limit; copy a larger tree in parts.
 - The sizes in the list of drives are left empty where a tree is too large to add up in a few seconds. A drive with a quota
   takes no new files while its size cannot be counted, as with over a million files and folders: divide it, or take off its quota.
+
+## A client's contacts find nothing of customer service's own records (December 2026)
+
+`BOSS_PROJECT_CLIENT` has rules for customer service's settings and for what the staff alone have of a case (its relations to other
+cases, clocks and their events, warranty decisions, the follow-up of its feedback): a client finds none. No page of a client showed
+them. With the server stopped, load the file:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData02Projects.xml
+```
+
+It writes that set and the project groups as shipped, so redo a deployment's own changes to them afterwards. Load Mantle's organization
+filters too (mr-mantle `docs/Upgrading.md`).
+
+## Store-limited staff and clients under the rules of sales, marketing and stores (December 2026)
+
+Mantle's organization filters cover the parts of sales, marketing, message and store records now (mr-mantle `docs/Upgrading.md`). For
+Commerce's store-limited staff `COMMERCE_STORE` holds the parties of a group of stores to the groups with one of their stores, and
+a store's promotion codes, feeds, approvals, themes and reviews' images to their stores. `BOSS_PROJECT_CLIENT` lets a client find
+their own membership of a list, and nothing of a list's policy and links or a store's promotions, feeds, approvals and themes; no page
+of a client showed them. With the server stopped, load both files, and Mantle's with them:
+
+```
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData02Projects.xml
+moqui load location=runtime/components/addon/mr-boss/data/BossSetupData06CommerceAndAdmin.xml
+```
+
+They write those sets and their groups as shipped, so redo a deployment's own changes to them afterwards.

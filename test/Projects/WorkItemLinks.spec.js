@@ -402,3 +402,23 @@ feature("a copy has the item's fields, open plan, labels and sub-items, its file
         hidden == null || !hidden.workEffortId
     },
 })
+
+feature("a task linked to a request that its owner does not find is kept, and the answer says why", {
+    allowMessageErrors: true,
+    when() {
+        const workEffortId = itemOfNobody("BOSS_TEST Linked to a request")
+        const requestId = sys(() => {
+            const made = call("create#mantle.request.Request", {requestName: "BOSS_TEST Request of the task", statusId: "ReqSubmitted"}).requestId
+            call("create#mantle.request.RequestWorkEffort", {requestId: made, workEffortId})
+            return made
+        })
+        const deleted = ask("commons.TaskServices.delete#OwnTask", {workEffortId, app: "projects"})
+        return {deleted, kept: one("mantle.work.effort.WorkEffort", {workEffortId}) != null,
+            links: sys(() => all("mantle.request.RequestWorkEffort", {requestId})).length}
+    },
+    then({deleted, kept, links}) {
+        deleted.errors.includes("has requests, so it is not deleted")
+        kept
+        links == 1
+    },
+})

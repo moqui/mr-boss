@@ -13,11 +13,12 @@ along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
 <!-- OrderDetail's Warehouse branch (crosscut §3.6 Warehouse row, impl-warehouse P11): the section Shared/OrderDetail includes
-    when appRoot is Warehouse (ironstone.warehouse.PickingServices.get#OrderFulfillment): the header with its open holds as a
-    banner, the lines of the parts at the user's facilities with ordered, reserved, on shipments, picked, shipped and
-    outstanding, the shipments, and Create shipment for the pick supervisor (create#OutgoingShipment; a held order gets no
-    new shipment). The order total and line amounts are in the answer only with financial read. Commercial edits belong to
-    the order's owner apps. -->
+    when appRoot is Warehouse (ironstone.warehouse.PickingServices.get#OrderFulfillment): the order page's header with its facts
+    and stages, its open holds, and in one column the lines of the parts at the user's facilities and the shipments. What ships
+    from there has ordered, reserved, on shipments, picked, shipped and outstanding, and Create shipment for the pick supervisor
+    (create#OutgoingShipment; a held order gets no new shipment). A purchase order has ordered, received, rejected and
+    outstanding, its receipts, and Receive for a receiver (ensure#PurchaseReceipt). The order total and line amounts are in the
+    answer only with financial read. Commercial edits belong to the order's owner apps. -->
 <!-- hemp: mr-boss:outline/OrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
@@ -30,37 +31,53 @@ along with this software (see the LICENSE.md file). If not, see
                             <box-header title="Order not available"/>
                             <box-body>
                                 <label type="p" text="Order ${orderId} is not available: it does not exist, or none of its parts
-                                        ships from a facility you work in."/>
+                                        ships from or is received at a facility you work in."/>
                                 <link url="${sharedLinks['Shipping/Shipments']}" text="Back to shipments" link-type="anchor"/>
                             </box-body>
                         </container-box>
                     </widgets>
                 </section>
                 <section name="WarehouseOrderFound" condition="orderFound">
+                    <actions><set field="recordFacts" from="facts"/></actions>
                     <widgets>
                         <context record-entity="mantle.order.OrderHeader" record-id="${orderId}"
-                                title="Order ${orderId} · ${order.customerName}"/>
+                                title="Order ${orderId} · ${order.otherPartyName}"/>
                         <container style="m-record-header">
                             <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                                 <container style="col-12 col-md m-record-title">
-                                    <label text="${ec.l10n.localize('Order')} ${orderId}" type="h5"/>
-                                    <label text="${[order.customerName, order.orderName, order.entryText ? 'entered ' +
-                                            order.entryText
-                                            : '', order.totalText ? 'total ' + order.totalText : ''].filter(Boolean).join(' · ')}"
-                                            type="p" style="text-caption m-muted"/>
+                                    <container style="row items-center q-gutter-x-sm">
+                                        <label text="${ec.l10n.localize(order.direction == 'in' ? 'Purchase order' : 'Order')} ${orderId}" type="h5"/>
+                                        <label text="${order.orderName}" type="span" style="text-subtitle1" condition="order.orderName"/>
+                                    </container>
+                                    <label text="${order.otherPartyName}" type="span"/>
+                                    <section-include name="RecordFacts" location="component://mr-boss/template/OrderPageParts.xml"/>
                                 </container>
-                                <container style="col-12 col-md-auto m-record-status">
-                                    <label text="${order.statusText}" type="span" style="text-weight-medium"/>
+                                <container style="col-12 col-md-auto m-record-status m-status-with-actions">
+                                    <status-bar id="WarehouseOrderStatus" status-id="${order.statusId}" status-flow-id="Default" read-only="true"
+                                            stages="${stages.statusIds}" labels="${stages.labels}"/>
+                                    <container style="row items-center m-row-gap m-record-foot m-record-actions">
+                                        <section-iterate name="WarehousePartActions" list="partRows" entry="partRow">
+                                            <widgets>
+                                                <!-- the part's one receipt, opened again when there is one -->
+                                                <link url="ensureReceipt" text="Receive${partRows.length > 1 ? ' part ' + partRow.orderPartSeqId : ''}"
+                                                        link-type="hidden-form" icon="sym_o_move_to_inbox" btn-type="primary" condition="partRow.canReceive"
+                                                        parameter-map="{orderPart:orderId + ':' + partRow.orderPartSeqId,
+                                                            operationKey:outgoingKey + '-in-' + partRow.orderPartSeqId}"/>
+                                                <link url="createOutgoing" text="Create shipment${partRows.length > 1 ? ' of part ' + partRow.orderPartSeqId : ''}"
+                                                        link-type="hidden-form" icon="sym_o_add" btn-type="primary" condition="partRow.canCreateShipment"
+                                                        parameter-map="{orderId:orderId, orderPartSeqId:partRow.orderPartSeqId,
+                                                            operationKey:outgoingKey + '-' + partRow.orderPartSeqId}"/>
+                                            </widgets>
+                                        </section-iterate>
+                                        <!-- View map (design-crosscut §3.32) of the order's ship-to: the app's LocalMap with Mantle's
+                                            transactionAddress adapter (the address the order was made with, read only; its location is chosen
+                                            on the party's address, which the dialog links); offered only to a reader of the document by
+                                            Mantle's rules, when it has an address (MapLinks.js placeShown) -->
+                                        <dynamic-dialog id="LocalMapDialog" button-text="View map" icon="sym_o_map" title="${ec.l10n.localize('Order')} ${orderId}" width="760"
+                                                condition="ec.resource.script('component://mr-boss/service/ironstone/shared/MapLinks.js').placeShown('transactionAddress', {orderId: orderId})"
+                                                transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'transactionAddress', recordKey: JSON.stringify({orderId: orderId})}"/>
+                                    </container>
                                 </container>
-                            </container>
-                            <container style="row items-center q-gutter-xs m-record-actions">
-                                <!-- View map (design-crosscut §3.32) of the order's ship-to: the app's LocalMap with Mantle's
-                                    transactionAddress adapter (the address the order was made with, read only; its location is chosen
-                                    on the party's address, which the dialog links); offered only to a reader of the document by
-                                    Mantle's rules, when it has an address (MapLinks.js placeShown) -->
-                                <dynamic-dialog id="LocalMapDialog" button-text="View map" icon="sym_o_map" title="${ec.l10n.localize('Order')} ${orderId}" width="760"
-                                        condition="ec.resource.script('component://mr-boss/service/ironstone/shared/MapLinks.js').placeShown('transactionAddress', {orderId: orderId})"
-                                        transition="//${appRoot}/LocalMap" parameter-map="{adapterKey: 'transactionAddress', recordKey: JSON.stringify({orderId: orderId})}"/>
                             </container>
                         </container>
                         <section name="OrderHoldBox" condition="order.held">
@@ -68,14 +85,15 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-box type="warning">
                                     <box-header title="On hold"/>
                                     <box-body>
-                                        <label type="p" text="${order.holdText || 'This order is on hold.'} It gets no new
-                                                shipment; its reservations stay."/>
+                                        <label type="p" condition="order.direction == 'out'"
+                                                text="${order.holdText || 'This order is on hold.'} It gets no new shipment; its reservations stay."/>
+                                        <label type="p" condition="order.direction == 'in'" text="${order.holdText || 'This order is on hold.'}"/>
                                     </box-body>
                                 </container-box>
                             </widgets>
                         </section>
                         <container-box>
-                            <box-header title="Fulfillment"/>
+                            <box-header title="${order.direction == 'in' ? 'Receiving' : 'Fulfillment'}"/>
                             <box-body-nopad>
                                 <form-list name="WarehouseOrderItems" list="itemRows" skip-form="true" paginate="false">
                                     <field name="orderItemSeqId">
@@ -93,23 +111,33 @@ along with this software (see the LICENSE.md file). If not, see
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
-                                    <field name="reserved" align="right">
+                                    <field name="reserved" align="right" hide="order.direction == 'in'">
                                         <default-field title="Reserved">
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
                                     <field name="onShipments" align="right">
-                                        <default-field title="On shipments">
+                                        <default-field title="${order.direction == 'in' ? 'On receipts' : 'On shipments'}">
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
-                                    <field name="picked" align="right">
+                                    <field name="picked" align="right" hide="order.direction == 'in'">
                                         <default-field title="Picked">
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
-                                    <field name="shipped" align="right">
+                                    <field name="shipped" align="right" hide="order.direction == 'in'">
                                         <default-field title="Shipped">
+                                            <display format="#,##0.###"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="received" align="right" hide="order.direction == 'out'">
+                                        <default-field title="Received">
+                                            <display format="#,##0.###"/>
+                                        </default-field>
+                                    </field>
+                                    <field name="rejected" align="right" hide="order.direction == 'out'">
+                                        <default-field title="Rejected">
                                             <display format="#,##0.###"/>
                                         </default-field>
                                     </field>
@@ -136,22 +164,12 @@ along with this software (see the LICENSE.md file). If not, see
                             </box-body-nopad>
                         </container-box>
                         <container-box>
-                            <box-header title="Shipments · ${shipmentRows.length}"/>
-                            <box-toolbar>
-                                <section-iterate name="OrderPartShipment" list="partRows" entry="partRow">
-                                    <widgets>
-                                        <link url="createOutgoing" text="Create shipment of part ${partRow.orderPartSeqId}"
-                                                link-type="hidden-form" icon="sym_o_add" condition="partRow.canCreateShipment"
-                                                parameter-map="{orderId:orderId, orderPartSeqId:partRow.orderPartSeqId,
-                                                    operationKey:outgoingKey + '-' + partRow.orderPartSeqId}"/>
-                                    </widgets>
-                                </section-iterate>
-                            </box-toolbar>
+                            <box-header title="${ec.l10n.localize(order.direction == 'in' ? 'Receipts' : 'Shipments')} · ${shipmentRows.length}"/>
                             <box-body-nopad>
                                 <form-list name="WarehouseOrderShipments" list="shipmentRows" skip-form="true" paginate="false">
                                     <field name="shipmentId">
-                                        <default-field title="Shipment">
-                                            <link url="${sharedLinks['Shipping/ShipmentDetail']}" text="${shipmentId}"
+                                        <default-field title="${order.direction == 'in' ? 'Receipt' : 'Shipment'}">
+                                            <link url="${sharedLinks[order.direction == 'in' ? 'Receiving/ReceiptDetail' : 'Shipping/ShipmentDetail']}" text="${shipmentId}"
                                                     link-type="anchor" parameter-map="{shipmentId:shipmentId}"/>
                                         </default-field>
                                     </field>
@@ -160,13 +178,14 @@ along with this software (see the LICENSE.md file). If not, see
                                             <display/>
                                         </default-field>
                                     </field>
-                                    <field name="loadId">
+                                    <field name="loadId" hide="order.direction == 'in'">
                                         <default-field title="Picklist">
                                             <display/>
                                         </default-field>
                                     </field>
                                 </form-list>
-                                <label type="p" style="m-muted q-pa-sm" text="No shipment yet." condition="!shipmentRows.length"/>
+                                <label type="p" style="m-muted q-pa-sm" condition="!shipmentRows.length"
+                                        text="${order.direction == 'in' ? 'No receipt yet.' : 'No shipment yet.'}"/>
                             </box-body-nopad>
                         </container-box>
                     </widgets>

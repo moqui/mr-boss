@@ -785,6 +785,17 @@ const choiceSources = {
             .sort((a, b) => a.label.localeCompare(b.label))
         return options.slice(0, choiceLimit)
     },
+    // the queues a part of a case goes to (SplitCase, a follow-up): every current one of the case's organization, one of the
+    // user's, also a queue whose team they are not in (Mantle's split#Case and create#FollowUpCase take it)
+    handoverQueues: (userScope, term, selected, p) => {
+        if (!p.organizationPartyId || !vendorIds(userScope).includes(p.organizationPartyId)) return []
+        return currentQueues()
+            .filter(queue => queueOwner(queue.requestCategoryId) === p.organizationPartyId)
+            .map(({requestCategoryId}) => ({value: requestCategoryId, label: queueName(requestCategoryId)}))
+            .filter(option => !term || option.label.toLowerCase().includes(term.toLowerCase()))
+            .sort((a, b) => a.label.localeCompare(b.label))
+            .slice(0, choiceLimit)
+    },
     teams: (userScope, term, selected) => {
         const factory = ec.entity.conditionFactory
         let query = checkedFind("mantle.party.PartyDetailAndRole", {roleTypeId: "OrgTeam"}).selectField("partyId").limit(choiceLimit)
@@ -825,6 +836,13 @@ const choiceSources = {
         // an organization of the user's only (SEC-BAP-119)
         if (p.organizationPartyId && !vendorIds(userScope).includes(p.organizationPartyId)) return []
         const organizationIds = p.organizationPartyId ? [p.organizationPartyId] : vendorIds(userScope)
+        // of a queue, the types it takes (none named: every type)
+        const queue = p.queueId ? currentQueues().find(row => row.requestCategoryId === p.queueId) : null
+        if (p.queueId && !(queue && organizationIds.includes(queueOwner(p.queueId)))) return []
+        const offered = String(queue?.offeredTypeEnumIds || "")
+            .split(",")
+            .map(id => id.trim())
+            .filter(Boolean)
         const seen = new Map()
         for (const row of find("mantle.request.support.ServiceRequestType")
             .condition("organizationPartyId", "in", organizationIds)
@@ -832,7 +850,7 @@ const choiceSources = {
             .condition(ec.entity.conditionFactory.makeCondition("fromDate", "is-not-null", null))
             .conditionDate("fromDate", "thruDate", ec.user.nowTimestamp)
             .list())
-            if (!seen.has(row.requestTypeEnumId))
+            if (!seen.has(row.requestTypeEnumId) && (!offered.length || offered.includes(row.requestTypeEnumId)))
                 seen.set(row.requestTypeEnumId, row.customerLabel || enumText(row.requestTypeEnumId))
         return Array.from(seen.entries())
             .map(([value, label]) => ({value, label}))
@@ -1092,9 +1110,9 @@ choiceSources.returnStores = (userScope, term, selected, p) =>
         .filter(row => vendorIds(userScope).includes(row.organizationPartyId))
         .map(row => ({value: row.productStoreId, label: row.storeName || row.productStoreId}))
 // the stores of the user's organizations (the order lookup's store), by name
-choiceSources.orderStores = (userScope, term, selected) => {
+choiceSources.orderStores = (userScope, term, selected, p = {}) => {
     const factory = ec.entity.conditionFactory
-    const vendors = vendorIds(userScope)
+    const vendors = vendorIds(userScope).filter(id => !p.organizationPartyId || id === p.organizationPartyId)
     let query = find("mantle.product.store.ProductStore")
         .condition("organizationPartyId", "in", vendors)
         .selectField("productStoreId,storeName")
@@ -1113,6 +1131,34 @@ choiceSources.orderStores = (userScope, term, selected) => {
     if (selected && !options.some(option => option.value === selected)) {
         const store = one("mantle.product.store.ProductStore", {productStoreId: selected})
         if (store && vendors.includes(store.organizationPartyId)) options.push({value: selected, label: label(store)})
+    }
+    return options
+}
+// What a new order asks for, under the names Sales' form (template/SalesOrders.xml NewSalesOrderForm) has: the customer, by email or
+// phone too, one of their contacts, the seller's stores and the currency.
+choiceSources.accounts = (userScope, term, selected) => {
+    if (!term) return choiceSources.customers(userScope, term, selected)
+    const {customers} = call("ironstone.customerservice.CaseServices.find#ServiceCustomers", {term})
+    return Array.from(customers || []).map(row => ({
+        value: row.partyId,
+        label: [row.name, row.email, row.phone].filter(Boolean).join(" · ")
+    }))
+}
+choiceSources.dealContacts = (userScope, term, selected, p) =>
+    choiceSources.contacts(userScope, term, selected, {customerPartyId: p.accountPartyId || p.customerPartyId})
+choiceSources.stores = choiceSources.orderStores
+choiceSources.currencies = (userScope, term, selected) => {
+    const label = row => row.uomId + " · " + (row.description || "")
+    const query = find("moqui.basic.Uom", {uomTypeEnumId: "UT_CURRENCY_MEASURE"}).condition(
+        termCondition(term, ["uomId", "description"])
+    )
+    const options = Array.from(query.orderBy("uomId").limit(choiceLimit).list()).map(row => ({
+        value: row.uomId,
+        label: label(row)
+    }))
+    if (selected && !options.some(option => option.value === selected)) {
+        const uom = one("moqui.basic.Uom", {uomId: selected})
+        if (uom?.uomTypeEnumId === "UT_CURRENCY_MEASURE") options.push({value: selected, label: label(uom)})
     }
     return options
 }
@@ -1266,6 +1312,7 @@ const operations = {sharedContext, checkRecord, search, choices, caseAccess}
     queueOwner,
     vendorIds,
     ofOrganizations,
+    templatePurposes,
     // whether a kind has its Customer Service screen yet (get#RecordLink leaves a customer to Commons until it has)
     hasScreen: kind => !!recordKinds[kind]?.destination,
     // P3: the kind of a linked record's entity, and the shared reads of the customer and order modules

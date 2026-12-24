@@ -12,18 +12,45 @@ You should have received a copy of the CC0 Public Domain Dedication
 along with this software (see the LICENSE.md file). If not, see
 <http://creativecommons.org/publicdomain/zero/1.0/>.
 -->
-<!-- Parts of the sales order page and its dialogs (Shared/OrderDetail; OrderPages.js, OrderDialogs.js). OrderFactRow, OrderPartFacts and
+<!-- Parts of the sales order page and its dialogs (Shared/OrderDetail; OrderPages.js, OrderDialogs.js). RecordFacts: the facts of the
+    header, of the order pages of the other apps too. OrderPartFacts and
     OrderPartActions: of the page's facts and of a part of it (SalesOrderRecord.xml). OrderLineFacts: below the form of the Line dialog,
     all that became of a line, for reading: found.line and found.part. -->
 <!-- hemp: mr-boss:outline/OrderRecord -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd">
     <widgets>
-        <!-- a fact of the header in the list a phone opens -->
-        <section name="OrderFactRow">
+        <!-- the facts of an order's header, in every app's page of it: recordFacts [{label, text, url, tracking, main}], a link where there
+            is a url (tracking: in a window of its own). A phone shows the main ones and opens the others in a dialog -->
+        <section name="RecordFacts">
             <widgets>
-                <container style="m-field-text">
-                    <label type="div" text="${fact.label}" style="m-field-text-label"/>
-                    <label type="div" text="${fact.text}" style="m-field-text-value"/>
+                <container style="row items-center q-gutter-x-md q-mt-xs">
+                    <section-iterate name="OrderFacts" list="recordFacts" entry="fact">
+                        <widgets>
+                            <container style="${fact.main ? '' : 'gt-xs'}">
+                                <label text="${fact.label}" type="span" style="text-caption m-muted q-mr-xs"/>
+                                <link url="${fact.url}" url-type="plain" text="${fact.text}" link-type="anchor"
+                                        target-window="_blank" condition="fact.url &amp;&amp; fact.tracking"/>
+                                <link url="${fact.url}" url-type="plain" text="${fact.text}" link-type="anchor"
+                                        condition="fact.url &amp;&amp; !fact.tracking"/>
+                                <label text="${fact.text}" type="span" condition="!fact.url"/>
+                            </container>
+                        </widgets>
+                    </section-iterate>
+                </container>
+                <container style="lt-sm">
+                    <container-dialog id="OrderMoreFacts" button-text="More about this order" icon="sym_o_info" button-style="m-btn-flat"
+                            title="Order ${orderId}" width="480" condition="recordFacts.some(row =&gt; !row.main)">
+                        <container style="m-fact-grid">
+                            <container>
+                                <section-iterate name="OrderFactRows" list="recordFacts" entry="fact"><widgets>
+                                    <container style="m-field-text">
+                                        <label type="div" text="${fact.label}" style="m-field-text-label"/>
+                                        <label type="div" text="${fact.text}" style="m-field-text-value"/>
+                                    </container>
+                                </widgets></section-iterate>
+                            </container>
+                        </container>
+                    </container-dialog>
                 </container>
             </widgets>
         </section>

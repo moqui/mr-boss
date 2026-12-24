@@ -46,11 +46,12 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="service/ironstone/shared/OrderDialogs.js"/>
     <link type="code" file="service/ironstone/shared/OrderCards.js"/>
     <link type="code" file="service/ironstone/shared/OrderCardWindow.js"/>
+    <link type="code" file="service/ironstone/shared/OrderHeaders.js"/>
     <link type="code" file="template/OrderPageParts.xml"/>
     <section id="sygb8" title="Head">
         <element id="e0m0x" kind="label" label="Order">
-            <shows>its number, customer or supplier, status and total, and whether it is on hold and why; amounts
-                only for who may read them</shows>
+            <shows>its kind and number, customer or supplier, the facts its app needs, how far it came, and whether it is on
+                hold and why; amounts only for who may read them</shows>
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>
             <link type="implements" artifact="form:component://mr-boss/screen/Shared/OrderDetail.xml#OrderDetails"/>
@@ -78,7 +79,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="s9jxb" title="Lines">
         <element id="eweqs" kind="table" label="Items">
             <shows>each line with what was ordered, and what the app has to know of it: accepted and billed for
-                Accounting, reserved, picked and shipped for the warehouse, the operation or work order it is for in
+                Accounting, reserved, picked and shipped or received and rejected for the warehouse, the operation or work order it is for in
                 Manufacturing and Maintenance</shows>
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>
             <link type="designs" ref="mr-mantle:story/ManageOrders#aqxjt"/>

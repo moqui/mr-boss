@@ -43,6 +43,38 @@ feature("QuoteTemplateDetail shows a published template to its manager with its 
     }
 })
 
+// The copy's lines are totalled with the rep's own reads, limited to the orders assigned to them or their team.
+feature("a rep makes a quote from the published template with its lines, which is theirs", {
+    when() {
+        const made = asUser(users.rep, () =>
+            page("Quotes/QuoteTemplateDetail/createQuote", {
+                customerPartyId: ids.accounts.wingtip,
+                templateOrderId: templates.refit,
+                orderName: "SQTSPEC from the template"
+            })
+        )
+        const find = (entity, values) => Array.from(ec.entity.find(entity).condition(values).disableAuthz().list())
+        const quoteId = find("mantle.order.OrderHeader", {parentOrderId: templates.refit})[0]?.orderId || "NONE"
+        const products = orderId =>
+            find("mantle.order.OrderItem", {orderId, itemTypeEnumId: "ItemProduct"})
+                .map(line => line.productId)
+                .sort()
+        return {
+            errors: made.errors,
+            products: products(quoteId),
+            templateProducts: products(templates.refit),
+            owners: find("mantle.order.OrderPartParty", {orderId: quoteId, roleTypeId: "SalesRepresentative"}).length,
+            total: find("mantle.order.OrderPart", {orderId: quoteId})[0]?.partTotal.toNumber()
+        }
+    },
+    then(r) {
+        r.errors == []
+        r.products.length > 0 && r.products == r.templateProducts
+        r.owners == 1
+        r.total > 0
+    }
+})
+
 // P12 review: a template is never another app's order. Customer Service's order lookup (its palette and OrderDetail read the same
 // record kind) finds neither the demo template's id nor its name for an agent of Retail.
 feature("Customer Service's order lookup never finds a quote template", {

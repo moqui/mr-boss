@@ -16,7 +16,8 @@ along with this software (see the LICENSE.md file). If not, see
     Development, and any other flow between work statuses) with the projects that use each as their work item flow; the chosen
     flow's moves (from, to, name; Add or rename a move, Remove one); the work statuses with their sequence and color (Edit). The
     Default flow is the system's and the projects' own; its work moves are shown with the others it holds left out, and an
-    administrator changes them. A flow of another app's work is shown and changed in Tools (WorkFlows.js). Other status
+    administrator changes them. A flow of another app's work is shown and changed in Tools (WorkFlows.js). Statuses and flows are
+    shared by all organizations: Edit, Add and Remove are there for a user who changes what all share. Other status
     types are edited in the Tools app's Status Flows. Service: ironstone.projects.ProjectServices get#Workflows, store#FlowTransition,
     update#WorkStatus. -->
 <!-- hemp: mr-boss:outline/WorkItemSettings -->
@@ -50,6 +51,7 @@ along with this software (see the LICENSE.md file). If not, see
             transitionList = Array.from(info.transitionList || [])
             statusList = Array.from(info.statusList || [])
             lockedText = info.lockedText || null
+            canChangeStatuses = !!info.canChangeStatuses
             flowName = flowList.find((flow) => flow.statusFlowId === statusFlowId)?.description || statusFlowId
         ]]></script>
     </actions>
@@ -115,7 +117,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="sequenceNum" align="right"><default-field title="Sequence"><display/></default-field></field>
                         <field name="statusColor"><default-field title="Color"><display text="${statusColor || ec.l10n.localize('(by its name)')}"/></default-field></field>
                         <field name="editStatus"><default-field title="">
-                            <container-dialog id="EditStatusDialog" button-text="Edit" icon="sym_o_edit" width="440" title="Status ${description}">
+                            <container-dialog id="EditStatusDialog" button-text="Edit" icon="sym_o_edit" width="440" title="Status ${description}" condition="canChangeStatuses">
                                 <!-- hemp: mr-boss:outline/WorkItemSettings#en068 -->
                                 <form-single name="EditStatus" transition="updateStatus">
                                     <field name="statusId"><default-field><hidden/></default-field></field>

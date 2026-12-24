@@ -77,4 +77,5 @@ A project's Time tab is this list with the project fixed, with its hours by pers
 ### Rates and amounts
 
 Rates and amounts show only to those who manage project money. An employee's pay rate shows only to those who may see
-pay, such as the people administrators and payroll, and only the people administrators and payroll change it.
+pay, such as the people administrators and payroll, and only the people administrators and payroll change it. It stays so
+when the employment ends; for someone who works on as a contractor, add a rate that begins after it.

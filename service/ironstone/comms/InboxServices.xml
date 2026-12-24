@@ -1302,13 +1302,14 @@ along with this software (see the LICENSE.md file). If not, see
                 location: event.location || null, estimatedStartDate: event.start != null ? new Date(Number(event.start)) : null,
                 estimatedCompletionDate: event.end != null ? new Date(Number(event.end)) : null,
                 allDayStart: event.allDay && event.startDate ? event.startDate : null}, true, null, null)
-            effort.create()
+            // the user's own copy of an invitation from outside has no organizer here: its first rows are written past their filters
+            ec.resource.script('component://mr-mantle/service/mantle/work/WorkRows.js').past(() => effort.create())
             workEffortId = effort.workEffortId
             ec.service.sync().name('create#mantle.work.effort.WorkEffortParty').parameters({workEffortId: workEffortId, partyId: partyId,
-                roleTypeId: 'Assignee', fromDate: now, statusId: statusOf[answer]}).call()
+                roleTypeId: 'Assignee', fromDate: now, statusId: statusOf[answer]}).disableAuthz().call()
             if (ec.message.hasError()) return
             if (calendars.defaultCalendarId) ec.service.sync().name('create#mantle.work.calendar.CalendarWorkEffort').parameters({calendarId: calendars.defaultCalendarId,
-                workEffortId: workEffortId, addedDate: now}).call()
+                workEffortId: workEffortId, addedDate: now}).disableAuthz().call()
             if (ec.message.hasError()) { ec.logger.warn(`Invitation ${workEffortId} not put in calendar ${calendars.defaultCalendarId}: ${ec.message.getErrorsString()}`); ec.message.clearErrors() }
             statusId = statusOf[answer]
             if (!organizer.email || !out.canSend) return

@@ -3,6 +3,7 @@
  * grant. */
 const {find, one} = ec.resource.script("component://framework/service/org/moqui/ScriptLib.js")
 const {DONE} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
+const {past} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkRows.js")
 const ENTRY = "mantle.work.time.TimeEntry"
 const WORK = "mantle.work.effort.WorkEffort"
 const L = text => ec.l10n.localize(text)
@@ -31,15 +32,21 @@ const LINKS = [
     ["mantle.record.RecordFollower", "recordId", RECORD],
     ["moqui.screen.UserRecentRecord", "recordId", RECORD]
 ]
-const rows = ([entity, field = "workEffortId", more = {}], workEffortId) => find(entity, {[field]: workEffortId, ...more})
+// Read past the filters: the caller checked the user's right to delete the item, and a request, a time entry or a follower of it
+// may be one the user does not find.
+const rows = ([entity, field = "workEffortId", more = {}], workEffortId) =>
+    find(entity, {[field]: workEffortId, ...more}).disableAuthz()
+const hasTime = workEffortId => rows([ENTRY], workEffortId).count() > 0
 /* Why the item is not deleted, in a few words each; empty when it may be. Its time is no reason in a project: it goes to another item. */
 function hindrances(workEffortId) {
     const found = HOLD.filter(([, ...places]) => places.some(place => rows(place, workEffortId).count())).map(([word]) => L(word))
-    if (!one(WORK, {workEffortId})?.rootWorkEffortId && rows([ENTRY], workEffortId).count()) found.push(L("time logged"))
+    if (!one(WORK, {workEffortId})?.rootWorkEffortId && hasTime(workEffortId)) found.push(L("time logged"))
     // private notes go with it, unsaid (Mantle's delete#WorkEffort)
     const known = [WORK, WORK + "Party", ENTRY, "mantle.party.communication.CommunicationEvent"]
     const settled = [...known, ...LINKS.map(([entity]) => entity), ...HOLD.flatMap(([, ...places]) => places.map(([entity]) => entity))]
-    return found.length || !one(WORK, {workEffortId})?.findRelatedFk(settled).length ? found : [L("other records")]
+    if (found.length) return found
+    const others = past(() => one(WORK, {workEffortId})?.findRelatedFk(settled).length)
+    return others ? [L("other records")] : found
 }
 /* The links and labels that go with the item, in words: "2 links and 1 label"; empty for none. */
 function goesWith(workEffortId) {
@@ -78,7 +85,7 @@ function timeOf(workEffortId) {
 function unlink(workEffortId) {
     return LINKS.every(place => {
         for (const row of rows(place, workEffortId).list())
-            ec.service.sync().name("delete#" + place[0]).parameters(row.getPrimaryKeys()).call()
+            ec.service.sync().name("delete#" + place[0]).parameters(row.getPrimaryKeys()).disableAuthz().call()
         return !ec.message.hasError()
     })
 }
@@ -118,10 +125,10 @@ function moveAll(item, toWorkEffortId, app) {
         return false
     }
     // locked, so that none is invoiced or paid between the check and the move
-    const ids = Array.from(find(ENTRY, {workEffortId}).orderBy("timeEntryId").forUpdate(true).list(), row => row.timeEntryId)
+    const ids = Array.from(rows([ENTRY], workEffortId).orderBy("timeEntryId").forUpdate(true).list(), row => row.timeEntryId)
     if (!ids.length) return true
     const {rowList} = call("ironstone.projects.TimeServices.find#TimeEntryRows", {list: "all", timeEntryIds: ids, pageNoLimit: true})
-    const rows = new Map(Array.from(rowList || [], row => [row.timeEntryId, row]))
+    const seen = new Map(Array.from(rowList || [], row => [row.timeEntryId, row]))
     const paid = ec.service
         .sync()
         .name("mantle.humanres.PayrollInputServices.check#SourceUse")
@@ -132,7 +139,7 @@ function moveAll(item, toWorkEffortId, app) {
     const paidIds = new Set(paid.finalizedIdList)
     const reasons = {}
     for (const id of ids) {
-        const reason = refusal(rows.get(id), paidIds.has(id))
+        const reason = refusal(seen.get(id), paidIds.has(id))
         if (reason) reasons[reason] = (reasons[reason] || 0) + 1
     }
     if (Object.keys(reasons).length) {
@@ -155,4 +162,4 @@ function moveAll(item, toWorkEffortId, app) {
         return !ec.message.hasError()
     })
 }
-;({hindrances, goesWith, timeOf, unlink, takers, moveAll})
+;({hindrances, hasTime, goesWith, timeOf, unlink, takers, moveAll})

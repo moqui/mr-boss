@@ -7,7 +7,8 @@ operator applies.
 ### Orders
 
 Orders lists the sales orders you may see, with the saved lists Recent, Awaiting approval, On hold, To fulfill, Part
-fulfilled, To invoice, Drafts and Cancelled. Each row shows the state, open holds, the total, how much has shipped (per
+fulfilled, To invoice, Drafts and Cancelled. To fulfill has the orders with something left to ship, those shipped in part
+too; To invoice those of which more has shipped than is billed. Each row shows the state, open holds, the total, how much has shipped (per
 unit) and been billed (per currency), when it was placed and its owner. Quotes not yet accepted, quote templates and
 open carts are not listed. **Mine** shows only yours.
 
@@ -47,7 +48,8 @@ Under **More**, what you may do with this order:
   proposed change.
 - **Change ships from** sets another warehouse, store or plant of the seller until the order is approved or its stock is
   reserved. Afterwards Warehouse moves it.
-- **Copy as a new order** starts a new draft; **Make recurring** starts a recurring order from an approved one.
+- **Copy as a new order** starts a new draft, which is placed once a line of a product not sold any more, named on the copy,
+  is removed; **Make recurring** starts a recurring order from an approved one.
 - **Print as it is now (PDF)** is neither stored nor sent. **Confirmation** says when the confirmation was sent and to
   whom; who approves orders has **Resend confirmation**. **Changes log** says who changed what, when and why.
 

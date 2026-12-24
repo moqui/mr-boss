@@ -3,6 +3,20 @@
 An order opens on one page: where it stands, what holds it up, its lines, its delivery, its payments and everything
 that came of it. You see the orders of customers you serve; any other reads "not available" whether or not it exists.
 
+### Finding an order
+
+Orders opens on the **Open** orders of the customers you serve. **Held**, **To approve**, **To ship**, **Late** and **All** are
+beside it, each with how many there are; on a phone the ones without a button are under **Show** in **Find Options**.
+
+- Type an order number, the customer's own number (PO) or a tracking code for that order, or a name, an email or a phone
+  number for the customer's orders. A search looks at all orders, whatever list you were in.
+- **Find Options** narrows a list by customer, product, status, store, sales channel and when it was ordered.
+- The **Status** says what holds an order and, when it is late, the day it was due. **Columns** adds the next delivery, the day
+  it was placed, the store and the channel.
+- **Peek** shows an order beside the list. A row's menu starts a case or a return for it.
+- The order desk selects several orders to **Hold** or **Release** them, from the menu at the top of the selection. Each order
+  goes on its own, and one that is refused is named.
+
 ### Reading an order
 
 - The **header** has the customer, the main facts and the order's stages. **Payment** says how far it is paid,
@@ -20,6 +34,16 @@ that came of it. You see the orders of customers you serve; any other reads "not
 An order is late from the day after its **Ship by** date, in your time zone.
 
 Amounts are for who may read them; to others they read "Withheld".
+
+### Taking an order
+
+The order desk has **New order** above the list. It asks for the selling organization, the customer (found by name, email or
+phone), the contact who gets the confirmation, the currency, the store if there is one, the date it is needed by and the
+customer's own number (PO), and opens the draft, where you add the lines, the address and the payment and then **Place** it.
+
+**Copy as a new order**, in a row's menu and under **More** on the order, starts a draft with the same lines, without the
+payments, files, notes and the customer's own number (PO). Look at its prices and dates before you place it. A line whose
+product is not sold any more is copied and says so; remove it, or the order cannot be placed.
 
 ### Changing an order
 

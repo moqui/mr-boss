@@ -157,7 +157,6 @@ feature(
                 ["mantle.order.OrderRecordServices.get#OrderRecord", {orderId}],
                 [sales + "get#SalesOrder", {orderId}],
                 [sales + "get#SalesWorkSummary", {}],
-                [sales + "clone#SalesOrder", {orderId}],
                 ["mantle.sales.SalesWorkspaceServices.find#SalesOrders", {}],
                 ["mantle.sales.SalesWorkspaceServices.find#Accounts", {}],
                 ["mantle.sales.SalesWorkspaceServices.get#SalesHome", {}],
@@ -186,6 +185,44 @@ feature(
                 )
             const deskSales = answers(users.orderDesk)
             const agentSales = answers(users.agent)
+            // a copy: a draft the desk edits, with no representative of its own; not for the agent, nor of another organization's order
+            const copy = asUser(users.orderDesk, () => invoke(sales + "clone#SalesOrder", {orderId})).orderId
+            const representatives = orderId =>
+                Array.from(
+                    ec.entity
+                        .find("mantle.order.OrderPartParty")
+                        .condition({orderId, roleTypeId: "SalesRepresentative"})
+                        .disableAuthz()
+                        .list()
+                ).map(row => row.partyId)
+            const copied = {desk: record(users.orderDesk, copy), owners: representatives(copy)}
+            // a copy of an order with a representative stays theirs
+            const authzWas = ec.artifactExecution.disableAuthz()
+            ec.entity
+                .makeValue("mantle.order.OrderPartParty")
+                .setAll({orderId: copy, orderPartSeqId: "01", partyId: ids.customerId, roleTypeId: "SalesRepresentative"})
+                .create()
+            if (!authzWas) ec.artifactExecution.enableAuthz()
+            Object.assign(copied, {
+                kept: representatives(asUser(users.orderDesk, () => invoke(sales + "clone#SalesOrder", {orderId: copy})).orderId),
+                byAgent: asUser(users.agent, () => lib.refusal(sales + "clone#SalesOrder", {orderId})),
+                other: asUser(users.orderDesk, () => lib.refusal(sales + "clone#SalesOrder", {orderId: ids.otherOrderId}))
+            })
+            // the form of a new order: its choices are of the desk's own organization and customers
+            const choice = (name, parameters) =>
+                asUser(users.orderDesk, () =>
+                    Array.from(
+                        invoke("ironstone.customerservice.AccessServices.get#Choices", {choice: name, ...parameters}).options
+                    ).map(row => row.value)
+                )
+            const choices = {
+                byEmail: choice("accounts", {term: "joe@public.com"}),
+                other: choice("accounts", {term: "BOSS_CS_CUST_OTHER"}),
+                otherContacts: choice("dealContacts", {accountPartyId: "BOSS_CS_CUST_OTHER"}),
+                stores: choice("stores", {organizationPartyId: ids.organizationId}),
+                otherStores: choice("stores", {organizationPartyId: ids.otherOrganizationId}),
+                currencies: choice("currencies", {term: "USD"})
+            }
             const cancelled = edit(users.orderDesk, "cancel#SalesOrder", orderId, {reason: "Entered twice"})
             const after = record(users.orderDesk, orderId)
             const detail = asUser(users.orderDesk, () => invoke(orders + "get#OrderDetail", {orderId}).detail)
@@ -202,6 +239,8 @@ feature(
                 services,
                 deskSales,
                 agentSales,
+                copied,
+                choices,
                 cancelled,
                 after,
                 detail
@@ -223,6 +262,16 @@ feature(
                 r.agentEdit.includes("PERMISSION_DENIED") ||
                 r.agentEdit.includes("not authorized")
             r.otherEdit.includes("RECORD_UNAVAILABLE")
+            r.desk.can.clone.allowed == true && r.agent.can.clone.shown == false
+            r.copied.desk.order.statusId == "OrderOpen" && r.copied.desk.can.edit.allowed == true
+            r.copied.desk.parts[0].lines[0].quantityText == "2"
+            r.copied.owners == [] && r.copied.kept == [ids.customerId]
+            r.copied.byAgent != ""
+            r.copied.other.includes("RECORD_UNAVAILABLE")
+            r.choices.byEmail.includes(ids.customerId)
+            r.choices.other == [] && r.choices.otherContacts == [] && r.choices.otherStores == []
+            r.choices.stores.length > 0
+            r.choices.currencies == ["USD"]
             r.agent.can.edit.allowed == false
             r.agent.parts[0].lines[0].can.edit.allowed == false
             r.agent.can.proposeChange.allowed == true

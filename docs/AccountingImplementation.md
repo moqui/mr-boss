@@ -167,7 +167,7 @@ What the user sees is in [screen/accounting/Bill-Approval-Holds.md](screen/accou
   profile; Finance details is Customer360's template (`template/AccountingFinanceDetails.xml`) with side supplier.
 - **Orders and shipments.** `Shared/OrderDetail` has an Accounting branch (appRoot Accounting) and `Shared/ShipmentDetail`
   is new, both from `template/AccountingRecords.xml`: Invoice or Bill from order and Bill accepted receipts
-  (`create#InvoiceFromSource`), Upload supplier bill on a purchase order.
+  (`create#InvoiceFromSource`); under More, a purchase order's Upload supplier bill and Supplier bill link.
 - **Approvals** is Commons Notifications mounted with Accounting's topics (`notificationTopics`: `BillApproval`,
   `BillHoldRelease`); each row opens its bill, where the decision is made, and the decision marks it read.
 - **Demo.** BOSS_ACCT_SUPPLIER on 30-day terms (BOSS_ACCT_NET30), BOSS_ACCT_BILL_REVIEW awaiting approval,

@@ -67,6 +67,15 @@ along with this software (see the LICENSE.md file). If not, see
             </actions>
             <widgets>
                 <section name="ManufacturingOrderFound" condition="manufacturingOrder">
+                    <actions><script><![CDATA[
+                        const headers = ec.resource.script('component://mr-boss/service/ironstone/shared/OrderHeaders.js')
+                        const {purchase, vendorName, customerName, placedDateText} = manufacturingOrder
+                        recordFacts = headers.factRows([
+                            {label: purchase ? 'Buyer' : 'Seller', text: purchase ? customerName : vendorName, main: true},
+                            {label: placedDateText ? 'Placed' : 'Entered', text: placedDateText || manufacturingOrder.entryDateText},
+                            {label: 'Total', text: manufacturingOrder.grandTotal != null ? ec.l10n.formatCurrency(manufacturingOrder.grandTotal, manufacturingOrder.currencyUomId) : ''}])
+                        orderStages = headers.stagesOf(Object.assign({placed: !!placedDateText}, manufacturingOrder, {statusText: null}), purchase ? 'purchaseOrder' : 'salesOrder')
+                    ]]></script></actions>
                     <widgets>
                         <context record-entity="mantle.order.OrderHeader" record-id="${orderId}"
                                 title="${manufacturingOrder.directionText} ${orderId}"/>
@@ -74,15 +83,15 @@ along with this software (see the LICENSE.md file). If not, see
                             <container style="row items-start q-col-gutter-x-md q-col-gutter-y-sm">
                                 <container style="col-12 col-md m-record-title">
                                     <container style="row items-center q-gutter-x-sm">
-                                        <label text="${orderId}" type="span" style="m-key-chip text-mono"/>
-                                        <label text="${manufacturingOrder.directionText}${manufacturingOrder.orderName ? ' · ' + manufacturingOrder.orderName : ''}"
-                                                type="h5" style="q-my-none"/>
+                                        <label text="${ec.l10n.localize(manufacturingOrder.directionText)} ${orderId}" type="h5"/>
+                                        <label text="${manufacturingOrder.orderName}" type="span" style="text-subtitle1" condition="manufacturingOrder.orderName"/>
                                     </container>
-                                    <label text="${manufacturingOrder.purchase ? 'From ' + manufacturingOrder.vendorName + ' to ' + manufacturingOrder.customerName : 'For ' + manufacturingOrder.customerName + ' from ' + manufacturingOrder.vendorName} · entered ${manufacturingOrder.entryDateText}"
-                                            type="div" style="text-caption m-muted"/>
+                                    <label text="${manufacturingOrder.purchase ? manufacturingOrder.vendorName : manufacturingOrder.customerName}" type="span"/>
+                                    <section-include name="RecordFacts" location="component://mr-boss/template/OrderPageParts.xml"/>
                                 </container>
                                 <container style="col-12 col-md-auto m-record-status">
-                                    <status-chip text="${manufacturingOrder.statusText}" color="primary" size="md"/>
+                                    <status-bar id="ManufacturingOrderStatus" status-id="${manufacturingOrder.statusId}" status-flow-id="Default" read-only="true"
+                                            stages="${orderStages.statusIds}" labels="${orderStages.labels}"/>
                                 </container>
                             </container>
                         </container>

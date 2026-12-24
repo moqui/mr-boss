@@ -158,29 +158,35 @@ feature("a move of the Development flow added and removed, and a status's color 
     },
 })
 
-feature("a project manager changes the projects' own flow; the Default flow is an administrator's, and another app's flow is changed in Tools", {
+feature("statuses, flows and shared labels are changed by who is limited to no organization; the Default flow by an administrator, another app's flow in Tools", {
     when() {
         const move = (statusFlowId, more) => Object.assign({ statusFlowId, statusId: "WeInTesting", toStatusId: "WeOnHold", transitionName: "Park" }, more)
         const change = (parameters) => post("Settings/Workflows/storeTransition", parameters).errors
-        const locked = (statusFlowId) => sys(() => call("ironstone.projects.ProjectServices.get#Workflows", { statusFlowId }).lockedText) || null
-        const admin = { added: change(move("Default")), removed: change(move("Default", { remove: "Y" })), locked: locked("Default") }
+        const workflows = (statusFlowId) => sys(() => call("ironstone.projects.ProjectServices.get#Workflows", { statusFlowId }))
+        const locked = (statusFlowId) => !!workflows(statusFlowId).lockedText
+        const admin = { added: change(move("Default")), removed: change(move("Default", { remove: "Y" })), locked: locked("Default"),
+            statuses: workflows("Default").canChangeStatuses, run: change(move("WorkEffortProduction")),
+            kept: change({ statusFlowId: "WorkEffortDevelopment", statusId: "WeApproved", toStatusId: "WeInPlanning" }) }
         sys(() => call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD", fromDate: 0 }))
         try {
-            return as("joe.developer", () => ({ admin, added: change(move("WorkEffortDevelopment")), removed: change(move("WorkEffortDevelopment", { remove: "Y" })),
-                inDefault: change(move("Default")), run: change(move("WorkEffortProduction")),
-                kept: change({ statusFlowId: "WorkEffortDevelopment", statusId: "WeApproved", toStatusId: "WeInPlanning" }),
-                locked: ["WorkEffortDevelopment", "Default", "WorkEffortProduction"].map((id) => !!locked(id)) }))
+            // Joe manages projects in one of the demo's organizations
+            return as("joe.developer", () => ({ admin, locked: ["WorkEffortDevelopment", "Default", "WorkEffortProduction"].map(locked),
+                statuses: workflows("Default").canChangeStatuses,
+                own: post("Settings/Labels/changeLabel", { action: "create", description: "BOSS_TEST Own", colorName: "teal" }).errors }))
         } finally {
-            sys(() => ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD" }).deleteAll())
+            sys(() => {
+                ec.entity.find("mantle.work.effort.WorkEffortCategory").condition("description", "BOSS_TEST Own").deleteAll()
+                ec.entity.find("moqui.security.UserGroupMember").condition({ userGroupId: "BOSS_PROJECT_MANAGER", userId: "ORG_ZIZI_JD" }).deleteAll()
+            })
         }
     },
-    then({ admin, added, removed, inDefault, run, kept, locked }) {
-        [admin.added, admin.removed, admin.locked] == ["", "", null]
-        added == "" && removed == ""
-        inDefault.includes("an administrator changes it")
-        run.includes("not one of the projects' own")
-        kept.includes("kept for a permission")
-        locked == [false, true, true]
+    then({ admin, locked, statuses, own }) {
+        [admin.added, admin.removed, admin.locked, admin.statuses] == ["", "", false, true]
+        admin.run.includes("not one of the projects' own")
+        admin.kept.includes("kept for a permission")
+        locked == [true, true, true]
+        !statuses
+        own == ""
     },
 })
 
