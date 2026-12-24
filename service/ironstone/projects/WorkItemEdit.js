@@ -7,6 +7,8 @@ const {find, one, blank, toMillis, enumText, statusText} = ec.resource.script(
     "component://framework/service/org/moqui/ScriptLib.js"
 )
 const {openable, DONE, OTHER_WORK} = ec.resource.script("component://mr-mantle/service/mantle/work/WorkItems.js")
+// the labels of an item that its user may see, here as on the page: another's are neither named nor taken off by a save
+const workLabels = () => ec.resource.script("component://mr-mantle/service/mantle/work/WorkLabels.js")
 const WORK = "mantle.work.effort.WorkEffort"
 const HIDDEN = "hidden"
 // the statuses of one who is on a work item in name only
@@ -111,7 +113,7 @@ function values(workEffortId) {
         let value
         if (kind === "plan") value = planned[name]
         else if (kind === "labels")
-            value = Array.from(find(WORK + "CategoryAppl", {workEffortId}).list(), row => row.workEffortCategoryId)
+            value = (workLabels().onItems([item]).get(workEffortId) || []).map(row => row.workEffortCategoryId)
         else if (kind === "parties")
             value = Array.from(
                 find(WORK + "Party", {workEffortId, roleTypeId: "Assignee"})
@@ -185,8 +187,8 @@ const VISIBILITY = {
 }
 // The fields that count hours.
 const HOURS = ["estimate", "remaining", "budget"]
-// A value as the page shows it: names for ids.
-function textOf(field, value) {
+// A value as the page shows it: names for ids; the labels', of the item workEffortId.
+function textOf(field, value, workEffortId = null) {
     const kind = FIELDS[field][1]
     if (blank(value)) return ""
     if (value === HIDDEN) return L("An item you may not see")
@@ -202,7 +204,7 @@ function textOf(field, value) {
     }
     if (kind === "labels")
         return listOf(value)
-            .map(id => one(WORK + "Category", {workEffortCategoryId: id})?.description || id)
+            .map(id => workLabels().usable(id, workEffortId)?.description || id)
             .join(", ")
     return kind === "parties" ? listOf(value).map(partyName).join(", ") : String(value)
 }
@@ -297,7 +299,7 @@ function optionsOf(field, item, app, value) {
                 ? optionList("ironstone.projects.WorkItemServices.get#PlanItemOptions", {rootWorkEffortId, workEffortTypeEnumId})
                 : []
     const options = lists[field]?.() || []
-    return blank(value) || options.some(({key}) => key === value) ? options : [{key: value, text: textOf(field, value)}, ...options]
+    return blank(value) || options.some(({key}) => key === value) ? options : [{key: value, text: textOf(field, value, workEffortId)}, ...options]
 }
 // The options of each field of the Edit form that has a list, with each of the several values that one may have.
 function formOptions(item, app, now) {
@@ -309,7 +311,7 @@ function formOptions(item, app, now) {
         [...lists, "priority"].map(field => {
             const options = optionsOf(field, item, app, ["labels", "parties"].includes(FIELDS[field][1]) ? "" : now[field])
             const missing = listOf(now[field]).filter(id => !options.some(({key}) => key === id))
-            return [field, [...missing.map(key => ({key, text: textOf(field, key)})), ...options]]
+            return [field, [...missing.map(key => ({key, text: textOf(field, key, item.workEffortId)})), ...options]]
         })
     )
 }
@@ -339,7 +341,7 @@ function compare(workEffortId, posted, read) {
             const save = history.find(entry => entry.changeList.some(change => change.fieldName === historyName(field)))
             const user = save?.authorUserId ? one("moqui.security.UserAccount", {userId: save.authorUserId}) : null
             const name = !user ? null : user.partyId ? partyName(user.partyId) : user.userFullName || user.username
-            const valueText = textOf(field, current[field])
+            const valueText = textOf(field, current[field], workEffortId)
             const value = valueText || "–"
             return {
                 field,
@@ -350,7 +352,7 @@ function compare(workEffortId, posted, read) {
                     ? ec.resource.expand("${name} set ${value} at ${time}", "", {name, value, time: timeText(save.date)})
                     : ec.resource.expand("changed to ${value}", "", {value}),
                 yourValue: changes[field],
-                yourText: textOf(field, changes[field]),
+                yourText: textOf(field, changes[field], workEffortId),
                 changedByUserId: save?.authorUserId ?? null,
                 changedByName: name,
                 changedDate: save?.date ?? null
