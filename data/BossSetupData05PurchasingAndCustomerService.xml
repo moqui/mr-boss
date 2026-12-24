@@ -345,8 +345,8 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
     </artifactGroups>
-    <!-- P2: NewCase (and so quick create's Case) for the groups that enter cases: the agent, the manager and the
-        administrator (SUPPORT_CASE_EDIT); create#Case checks the permission again -->
+    <!-- P2: NewCase (and so quick create's Case) for the groups that enter cases: the agent, the manager, the order desk and
+        the administrator (SUPPORT_CASE_EDIT); create#Case checks the permission again -->
     <artifactGroups artifactGroupId="BOSS_CS_NEW_CASE">
         <artifacts artifactName="component://mr-boss/screen/CustomerService/Cases/NewCase.xml" artifactTypeEnumId="AT_XML_SCREEN"
                 inheritAuthz="Y"/>
@@ -357,6 +357,10 @@ along with this software (see the LICENSE.md file). If not, see
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
         <authz artifactAuthzId="BOSS_CS_NEW_CASE_MANAGER" userGroupId="BOSS_CUSTOMER_SERVICE_MANAGER"
+                authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
+            <filters entityFilterSetId="MANTLE_USER_ORG"/>
+            <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
+        <authz artifactAuthzId="BOSS_CS_NEW_CASE_DESK" userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK"
                 authzTypeEnumId="AUTHZT_ALWAYS" authzActionEnumId="AUTHZA_ALL">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>
             <filters entityFilterSetId="MANTLE_PRIVATE_CONTACT"/></authz>
@@ -408,6 +412,12 @@ along with this software (see the LICENSE.md file). If not, see
             fromDate="0"/>
     <!-- with ORDER_CHANGE_APPLY, the order desk's reach of its organizations' sales orders (SalesAccess.js deskScope); no read of Sales -->
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_1288" userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="SALES_ORDER_EDIT"
+            fromDate="0"/>
+    <!-- the order desk proposes a change of an approved order and never decides one; it resends a confirmation and opens a case by
+        the right to work cases, which has no smaller part -->
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_1290" userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="ORDER_CHANGE_REQUEST"
+            fromDate="0"/>
+    <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_1291" userGroupId="BOSS_CUSTOMER_SERVICE_ORDER_DESK" userPermissionId="SUPPORT_CASE_EDIT"
             fromDate="0"/>
     <moqui.security.UserGroupPermission userGroupPermissionId="SEED_UGP_0462" userGroupId="BOSS_CUSTOMER_SERVICE_RETURN_AUTHORIZER" userPermissionId="RETURN_AUTHORIZE"
             fromDate="0"/>

@@ -12,7 +12,7 @@ your access reads "not available" whether or not it exists.
 | --- | --- |
 | Service agent | Works the cases of their teams' queues and those assigned to them: replies, notes, calls, saved replies, assignment, status; requests returns and warranty assessments |
 | Service manager | What an agent does for the teams they manage, plus merging cases, correcting a service clock, deciding return exceptions and order changes, and changing the members of their teams |
-| Order desk | Looks up orders, shipments and invoices, and applies approved order changes |
+| Order desk | Takes orders, and edits, holds, releases and cancels the ones not approved yet; proposes changes of approved orders and applies the approved ones; resends confirmations; opens cases and works their own and unassigned ones. Never approves an order or a change, and enters no returns |
 | Return authorizer | Authorizes returns, issues return labels, closes what will not come back |
 | Knowledge author | Writes and reviews articles, reads article feedback, turns a resolved case into a draft article |
 | Service administrator | Every setting: queues, teams, assignment rules, service levels, status categories, case types and templates, channels, return policies, knowledge sources, feedback forms |

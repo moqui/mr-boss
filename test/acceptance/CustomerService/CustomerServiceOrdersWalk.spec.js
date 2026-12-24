@@ -77,8 +77,8 @@ feature(
             !overview.output.includes("Payment details")
             held.errors == []
             held.output.includes("Waiting for the customer to confirm the delivery address")
-            held.output.includes("Read only")
-            !held.output.includes("Release hold")
+            held.output.includes("An order approver or the order desk releases it")
+            !held.output.includes("SalesOrderRelease")
         }
     }
 )
@@ -158,7 +158,7 @@ feature(
             records[0].emailMessageId != records[1].emailMessageId
             detail.output.includes("joe@public.com")
             detail.output.includes("As placed")
-            reader.errors.includes("PERMISSION_DENIED")
+            reader.errors.includes("You may not do this")
         }
     }
 )

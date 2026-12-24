@@ -48,9 +48,9 @@ it was asked is refused with the current revision; open the record and decide th
 
 A placed sales order waits in Orders › Awaiting approval when it is not approved automatically, for example an accepted
 quote on credit terms. An organization may also have every sales order wait for a sales approver, whatever placed it,
-including store orders. The order's Approval box shows each order rule it meets and its state, and the pre-approval
+including store orders. **Approve** on the order shows each order rule it meets and its state, and the pre-approval
 warnings. Those warnings are for the person approving: they stop an automatic approval but do not refuse a person's.
-**Approve** runs the customer's credit check, which may put the order on hold instead. Selecting orders in Awaiting
+Approving runs the customer's credit check, which may put the order on hold instead. Selecting orders in Awaiting
 approval approves each on its own, each with its credit check.
 
 ### Who may decide
@@ -60,5 +60,5 @@ allows it, an approver does not decide a quote they own, priced, changed or aske
 entered, placed or changed. An approver sees a quote once its approval is asked, and an order while it waits, to decide it, not
 to change it. The Sales administrator keeps the rules and does not approve.
 
-Where the organization has every sales order wait for an approver, an approved order's lines and terms change only by an order
-change, or after the order is taken back to Placed.
+Where the organization has every sales order wait for an approver, the lines and terms of an order in processing change by an
+order change too, as those of an approved order always do. An approval is not taken back.
