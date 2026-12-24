@@ -660,6 +660,8 @@ along with this software (see the LICENSE.md file). If not, see
         <artifacts artifactName="mantle.order.SalesOrderServices.remove#SalesOrderPromoCode" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.cancel#SalesOrder" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <artifacts artifactName="mantle.order.SalesOrderServices.get#SalesOrderEditOptions" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.order.SalesOrderServices.get#SalesOrderCardOptions" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
+        <artifacts artifactName="mantle.order.SalesOrderServices.open#SalesOrderCardEntry" artifactTypeEnumId="AT_SERVICE" nameIsPattern="N" inheritAuthz="Y"/>
         <authz artifactAuthzId="SVC_SALES_ORDER_EDIT_0" userGroupId="BOSS_SALES" authzTypeEnumId="AUTHZT_DENY" authzActionEnumId="AUTHZA_ALL"
                 authzServiceName="ironstone.shared.AuthorizationServices.check#ServiceGrant">
             <filters entityFilterSetId="MANTLE_USER_ORG"/>

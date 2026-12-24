@@ -1,0 +1,146 @@
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- New card, below the Payment dialog's form (NewCard.xml). The click on Enter the card opens the window at once
+    (moqui.windowTask), then asks openCard for an entry and sends the window to cardWindow by a POST. What the window says of itself
+    only has the server asked (cardStatus). A card that was added loads the dialog around this again with it chosen; what was typed in
+    the dialog's form stays. In the desktop and phone apps a window is no place for a card: the order opens in the browser there. -->
+<template><div class="m-new-card q-mt-md q-mx-sm">
+    <template v-if="options">
+        <template v-if="inApp || !options.ready">
+            <div class="text-body2 m-muted m-new-card-reason">{{inApp ? t('A new card is added in the browser.') : t('New cards cannot be added') + ': ' + options.reasonText}}</div>
+            <div v-if="!inApp && options.adminText" class="text-body2 m-muted">{{options.adminText}} <m-link :href="connectionsUrl">{{t('Connections')}}</m-link></div>
+            <q-btn v-if="options.browserUrl && (inApp || options.openInBrowser)" flat dense no-caps color="primary" class="q-mt-xs" icon="sym_o_open_in_browser" type="a"
+                    :href="options.browserUrl" target="_blank" rel="noopener" :label="t('Open this order in the browser')" @click="openOutside"></q-btn>
+        </template>
+        <q-btn v-else-if="!shown" unelevated no-caps class="m-btn-tonal text-primary" icon="sym_o_add_card" :label="t('New card')" @click="shown = true"></q-btn>
+        <div v-else class="q-gutter-y-sm">
+            <template v-if="!working">
+                <q-option-group v-if="options.payerOptions.length > 1" v-model="partyId" :options="options.payerOptions" type="radio" dense :aria-label="t('Whose card')"></q-option-group>
+                <q-option-group v-model="keepCard" :options="keepOptions" type="radio" dense :aria-label="t('What the customer agreed to')"></q-option-group>
+                <div class="row items-center">
+                    <q-btn unelevated no-caps color="primary" class="q-mr-sm" icon="sym_o_open_in_new" :label="t('Enter the card')" :disable="!keepCard || !partyId" @click="enter"></q-btn>
+                    <q-btn flat no-caps color="primary" :label="t('Cancel')" @click="shown = false; said = null"></q-btn>
+                </div>
+                <div class="text-caption m-muted">{{fill(t('{gateway} opens in a small window. The number goes to {gateway} and is not kept here.'), {gateway: options.gatewayName})}}</div>
+            </template>
+            <template v-else>
+                <div class="text-body2" role="status">{{cutOff ? t('Finish in the window that opened. If you closed it, press the button.') : t('Finish in the window that opened.')}}</div>
+                <div class="row items-center">
+                    <q-btn v-if="!cutOff" unelevated no-caps class="m-btn-tonal text-primary q-mr-sm" icon="sym_o_open_in_new" :label="t('Show the window')" @click="task.show()"></q-btn>
+                    <q-btn flat no-caps color="primary" :label="cutOff ? t('I closed the window') : t('Cancel')" @click="task.close()"></q-btn>
+                </div>
+            </template>
+            <div v-if="said" class="text-body2 text-warning m-new-card-said" role="alert">{{said}}</div>
+        </div>
+    </template>
+</div></template>
+
+<script>
+const t = (text) => moqui.t(text);
+const fill = (text, values) => String(text).replace(/\{(\w+)\}/g, (match, key) => (values[key] == null ? '' : String(values[key])));
+
+module.exports = {
+    name: 'OrderNewCard',
+    inject: { mScreen: { default: null } },
+    data() { return { options: null, shown: false, partyId: null, keepCard: null, working: false, cutOff: false, said: null }; },
+    computed: {
+        query() { return this.mScreen ? this.mScreen.parameters : {}; },
+        inApp() { return !!(window.moquiDesktop && typeof window.moquiDesktop.openExternal === 'function'); },
+        payer() { return this.options.payerOptions.find((row) => row.value === this.partyId) || this.options.payerOptions[0]; },
+        keepOptions() { return [{ value: 'Y', label: this.payer.keepText }, { value: 'N', label: this.payer.orderText }]; },
+        connectionsUrl() { return this.$root.getLinkPath(this.$root.basePath + '/Admin/Integrations/Connections'); }
+    },
+    methods: {
+        t, fill,
+        url(name) { return this.mScreen.path + '/' + name; },
+        post(name, params) {
+            return moqui.request(this.url(name), { method: 'POST', params }).then((result) => result.json || {});
+        },
+        openOutside(event) {
+            if (!this.inApp) return;
+            event.preventDefault();
+            window.moquiDesktop.openExternal(this.options.browserUrl);
+        },
+        // in the click: the window opens before any request
+        enter() {
+            if (this.working) return;
+            this.working = true;
+            this.cutOff = false;
+            this.said = null;
+            const { orderId, orderPartSeqId } = this.query;
+            const params = { orderId, orderPartSeqId, partyId: this.partyId, keepCard: this.keepCard };
+            const gateway = this.options.gatewayName;
+            const late = fill(t('{gateway} has not said yet whether it keeps the card. It is added to the cards on file as soon as it does.'), { gateway });
+            this.task = moqui.windowTask({
+                name: 'moquiCardEntry', channel: 'moqui-card-entry', height: 720, waitsForPage: true, closes: true,
+                // a gateway's page takes a moment to come after ours; the page is open for as long as an entry is
+                cutOffMs: 5000, closedWaitMs: 30000, cutOffWaitMs: 16 * 60000,
+                onCutOff: () => { this.cutOff = true; },
+                start: () => this.post('openCard', params).then((out) => (out.paymentCardEntryId ? {
+                    id: out.paymentCardEntryId, url: this.url('cardWindow'),
+                    fields: { paymentCardEntryId: out.paymentCardEntryId, moquiSessionToken: moqui.sessionToken }
+                } : { message: out.message })),
+                heard: (data, id) => (data.type === 'moqui-card-entry' && data.entryId === id ? { seen: String(data.seen) } : null),
+                status: (id, seen) => this.post('cardStatus', { paymentCardEntryId: id, windowState: seen }).then((out) =>
+                    (out.state === 'done' ? { paymentMethodId: out.paymentMethodId } : out.state === 'ended' || out.message ? { said: out.reasonText || out.message } : null)),
+                ends: {
+                    blocked: () => ({ said: t('The browser blocked the window. Allow pop-ups for this site, then press Enter the card again.') }),
+                    failed: (message) => ({ said: message || t('The card could not be added now. Try again.') }),
+                    cancelled: () => ({ said: t('No card was added') }),
+                    closed: () => ({ said: late }), timedOut: () => ({ said: late })
+                }
+            });
+            this.task.then(({ paymentMethodId, said }) => {
+                if (this.gone) return;
+                this.working = false;
+                this.task = null;
+                if (paymentMethodId) this.chosen(paymentMethodId);
+                else this.said = said;
+            });
+        },
+        // the Payment dialog again, with the card, and with what was typed in its form
+        chosen(paymentMethodId) {
+            let dialog = this.$parent;
+            while (dialog && !(dialog.load && dialog.hide)) dialog = dialog.$parent;
+            if (!dialog) { moqui.webrootVue.reloadSubscreens(); return; }
+            const { orderId, orderPartSeqId, paymentId } = this.query;
+            const inputOf = (name) => this.$el.closest('.q-dialog')?.querySelector('[name="' + name + '"]');
+            const box = this.$el.closest('.q-dialog');
+            const typed = ['amount', 'comments'].map((name) => [name, inputOf(name)?.value]).filter(([, value]) => value !== undefined);
+            const stop = dialog.$watch('shownUrl', () => {
+                stop();
+                dialog.$nextTick(() => {
+                    for (const [name, value] of typed) {
+                        const input = box?.querySelector('input[name="' + name + '"]:not([type="hidden"])');
+                        if (!input || input.value === value) continue;
+                        input.value = value;
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                });
+            });
+            dialog.load(this.mScreen.path.replace(/\/NewCard$/, '/Payment') + '?' + moqui.objToSearch({ orderId, orderPartSeqId, paymentId, paymentMethodId }));
+        }
+    },
+    created() { this.task = null; },
+    mounted() {
+        const { orderId, orderPartSeqId } = this.query;
+        moqui.request(this.url('cardOptions'), { params: { orderId, orderPartSeqId } }).then((result) => {
+            this.options = Object.assign({ payerOptions: [] }, result.json);
+            this.partyId = this.options.payerOptions[0]?.value || null;
+        }, () => { this.options = null; });
+    },
+    // a card saved before the window closes is kept all the same
+    beforeUnmount() { this.gone = true; if (this.task) this.task.close(); }
+};
+</script>

@@ -83,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="orderPartSeqId"/>
             <parameter name="orderItemSeqId"/>
             <parameter name="paymentId"/>
+            <parameter name="paymentMethodId"><description>Payment: a card just added, to choose</description></parameter>
             <parameter name="orderChangeKindEnumId"/>
             <parameter name="rates" type="Boolean" default="false"><description>Delivery: ask the carriers what each method costs</description></parameter>
         </in-parameters>
