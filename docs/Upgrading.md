@@ -89,6 +89,17 @@ Nothing to load; what staff and administrators see changes.
   lose the links. The question names them before, and the answer counts them after. Mail a password reset after it, not
   before.
 
+## A case's internal notes outside Customer Service (December 2026)
+
+The internal notes and messages of a support case show only to people who may open the case in Customer Service (the owner's decision of
+December 2026): in Commons, on its card in a channel and in its Chatter panel anywhere, in the search and in notices. A colleague of the
+same organization who may not open it sees the rest of the request, their own notes and the messages sent to them. Somebody who has to
+read the notes needs Customer Service and the case's queue, or the case assigned to them; a person mentioned in a note who may not open the case
+is told who mentioned them, without the case, as before.
+
+The rule is registered by seed data, so load it with the server stopped (`moqui load types=seed`), and index the requests again (mr-mantle
+`docs/Upgrading.md`).
+
 ## Commerce shows no internal notes of a case (December 2026)
 
 A case's page in Commerce lists what was said with the customer. The case's internal notes and messages are read in Customer

@@ -40,7 +40,8 @@ customer's other open or recent cases.
 
 ### Replying, notes and calls
 
-On Conversation, a message goes to the customer; a note stays internal. **Log a call** records a call's direction,
+On Conversation, a message goes to the customer; a note stays internal: only people who may open the case read it, also
+where the request shows outside Customer Service, as in Commons. **Log a call** records a call's direction,
 person, time, minutes, outcome and summary, either with the customer or internal; an internal call is never shown to
 the customer and is no response. A case from a public forum topic has **Reply publicly in forum**, previewed first;
 nothing else of the case is copied to the forum.
