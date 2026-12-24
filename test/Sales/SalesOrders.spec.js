@@ -129,16 +129,21 @@ feature("each saved list's count is of the rows it has, for who sees some of the
         )
         return {
             shipped,
-            ...{wrong, notHeld, held, kept, released: holdsOf(), said: refused.said.join(" ")},
+            ...{wrong, notHeld, held, kept, released: holdsOf(), said: refused.errors.concat(refused.said).join("|")},
+            offers: [users.reader, users.rep, users.manager, users.approver, users.change].map(username => {
+                const {canHold, canRelease} = asUser(username, () => lib.system(() => invoke(F, {pageSize: 1})))
+                return [canHold ? "hold" : "", canRelease ? "release" : ""].join(" ").trim() || "none"
+            }),
             ...{stale: stale.said.join(" "), unknown: [seen.errors.length, seen.output.includes(orderId)].join(" ")}
         }
     },
-    then({shipped, wrong, notHeld, held, kept, released, said, stale, unknown}) {
+    then({shipped, offers, wrong, notHeld, held, kept, released, said, stale, unknown}) {
         kept == 0 && stale.includes("Not done")
         unknown == "0 true"
         shipped[0] == "0 / 2" && shipped[1] == "" && shipped[2] == "3 / 3" && shipped[3] != ""
         wrong == ""
-        notHeld == 0 && !said.includes("Held 1")
+        notHeld == 0 && said == "You may not hold orders"
+        offers == ["none", "none", "none", "hold release", "hold release"]
         held == 1 && released == 0
     }
 })
