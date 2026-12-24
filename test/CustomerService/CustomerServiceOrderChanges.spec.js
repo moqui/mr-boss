@@ -318,6 +318,8 @@ feature(
             const file = {orderId, orderContentTypeEnumId: "OctOrderChangeApplied"}
             const contentLocation =
                 "dbresource://mantle/content/order-change/" + orderId + "/" + change.requestId + "/" + fileName
+            // the order's confirmation and an issued quote say its prices too
+            const priced = ["OctOrderConfirmation", "OctSalesQuoteIssued"]
             const promotion = {orderId, orderItemSeqId: "90"}
             // a reader of the orders who may also ask for a change, and so reads the changes
             const userGroupId = "CSOC_REQUEST"
@@ -330,6 +332,11 @@ feature(
                     invoke("create#moqui.security.UserGroupMember", {...membership, fromDate: 0})
                     ec.resource.getLocationReference(contentLocation).putText("Spec")
                     invoke("create#mantle.order.OrderContent", {...file, contentLocation, contentDate: ec.user.nowTimestamp})
+                    for (const orderContentTypeEnumId of priced)
+                        invoke("create#mantle.order.OrderContent", {
+                            ...{orderId, orderContentTypeEnumId, contentDate: ec.user.nowTimestamp},
+                            contentLocation: contentLocation.replace(fileName, orderContentTypeEnumId + ".pdf")
+                        })
                     invoke("create#mantle.order.OrderItem", {
                         ...{...promotion, orderPartSeqId: "01", productId: ids.filterProductId, isPromo: "Y"},
                         ...{itemTypeEnumId: "ItemPromoDiscount", quantity: 1, unitAmount: 0}
@@ -346,7 +353,7 @@ feature(
                             recordId: orderId
                         })
                     )
-                ).fileList.some(row => row.name === fileName || row.fileName === fileName)
+                ).fileList.filter(row => [fileName, ...priced.map(type => type + ".pdf")].includes(row.fileName || row.name)).length
             const offered = asUser(users.agent, () =>
                     invoke("ironstone.customerservice.AccessServices.get#Choices", {choice: "orderLines", orderId})
                 ).options.map(row => row.value)
@@ -361,6 +368,11 @@ feature(
                 // a file of this type is kept from every person: the system takes the spec's away
             ec.user.logoutUser()
             remove("mantle.order.OrderContent", file)
+            for (const type of priced)
+                remove("mantle.order.OrderContent", {
+                    ...{orderId, orderContentTypeEnumId: type},
+                    contentLocation: contentLocation.replace(fileName, type + ".pdf")
+                })
             login("john.doe")
                 remove("mantle.order.OrderItem", promotion)
                 remove("moqui.security.UserGroupMember", membership)
@@ -371,7 +383,7 @@ feature(
             saved == ""
             reader.includes("Prices are withheld")
             agent == ""
-            listed == "false true"
+            listed == "0 3"
             offered.includes("01") && !offered.includes("90")
         }
     }

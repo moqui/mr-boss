@@ -68,9 +68,19 @@ feature("QuoteSend shows an issued quote's stored PDF and its recipient, to be s
                 return [before, said()]
             })
         )
-        return {made, dialog, sent, declined}
+        // the files box has the stored PDF for who sees the quote
+        const files = asUser(users.rep, () =>
+            lib.system(() =>
+                invoke("ironstone.shared.RecordFilesServices.get#RecordFiles", {
+                    recordEntityName: "mantle.order.OrderHeader",
+                    recordId: orderId
+                })
+            )
+        ).fileList.length
+        return {made, dialog, sent, declined, files}
     },
-    then({made, dialog, sent, declined}) {
+    then({made, dialog, sent, declined, files}) {
+        files == 1
         sent.stages.statusIds.join() == "OrderOpen,OrderProposed,OrderPlaced"
         sent.facts.find(({label}) => label == "Sent").text.endsWith("revision " + made.revision)
         sent.alerts.length == 0

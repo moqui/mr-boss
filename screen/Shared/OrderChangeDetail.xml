@@ -622,7 +622,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <label type="p" condition="change.partAfterText"
                                         text="${change.kindText} of part ${change.orderPartSeqId}: ${change.partBeforeText} → ${change.partAfterText}"/>
                                 <label type="p" condition="impact?.effects?.afterText"
-                                        text="Order total ${impact.effects.beforeText} → about ${impact.effects.afterText} (lines ${impact.effects.deltaText})"/>
+                                        text="Order total ${impact.effects.beforeText} → about ${impact.effects.afterText} (${impact.effects.deltaLabel} ${impact.effects.deltaText})"/>
                                 <label type="p" style="text-caption m-muted" condition="impact?.effects" text="${impact.effects.taxText}."/>
                                 <label type="p" style="text-caption m-muted" condition="impact?.effects" text="${impact.effects.freightText}."/>
                                 <label type="p" style="text-caption m-muted q-mb-none" condition="impact?.effects" text="${impact.effects.creditText}."/>

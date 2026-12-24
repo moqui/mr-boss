@@ -49,7 +49,8 @@ Under **More**, what you may do with this order:
   hold ends one with a comment. Sales releases Manual and Change holds only; a credit or payment
   hold is Accounting's.
 - **Cancel order** cancels all of it, with a reason; **Cancel what is left** what has not shipped, and what was shipped
-  and billed stays. Payments stay as they are, for Accounting. An approved order nothing has shipped of is cancelled by a
+  and billed stays. Nothing is charged, voided or refunded by it: Accounting does that. Money already taken that is left
+  over pays the order's unpaid invoices, and the page says what no invoice has. An approved order nothing has shipped of is cancelled by a
   proposed change.
 - **Change ships from** sets another warehouse, store or plant of the seller until the order is approved or its stock is
   reserved. Afterwards Warehouse moves it.
@@ -81,7 +82,10 @@ On a proposal:
 
 - **Impact** shows each line before and after, with what is reserved, picked, packed, shipped and billed. **Effects**
   shows the order total before and after, a tax estimate, freight and the customer's credit standing.
-- **Approval rules**, when the change meets any, shows each with its approver and its state.
+- **Approval rules**, when the change meets any, shows each with its approver and its state. A cancel meets none, unless
+  the order's total rises by it, as when it loses free shipping. A change whose shipping and tax take the total over an
+  amount rule waits for that rule with the total it came to; once that is approved, a little more shipping or tax (up to
+  1 % or 1.00) is approved with it.
 - **Decide** approves or refuses (a refusal needs its reason). The person who proposed or changed it does not decide it.
   An approval holds until the date shown.
 - **Apply** changes the order. The order is held while it changes, and the hold is released when done. Apply is refused
