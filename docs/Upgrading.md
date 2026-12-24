@@ -87,8 +87,9 @@ Rules of the framework's git server that a user of Projects, Code may notice fro
   network to webhooks and mirrors as well (mr-moqui `docs/security/Attack-Surface-Git.md`).
 - A fetch from another server (an import, a mirror, a component) ends with an error after two hours or 8 GiB. For a larger
   repository, whose first fetch takes it whole, raise `git-server@remote-fetch-max-seconds` and `remote-fetch-max-bytes`.
-- Each pipeline builds its caches once more after the upgrade: the first trusted run on a branch stores them again. An
-  untrusted run of a merge request stores none, so it builds without them until a run on an unprotected branch has.
+- Each pipeline builds its caches once more after the upgrade: a trusted run that finds none stores them again. An untrusted
+  run of a merge request stores none, so it builds without them until a run on an unprotected branch, which found none to
+  restore, has stored one. In a repository with a protected `main` untrusted runs mostly build without caches.
 - A job of a protected run is run again only while the branch or tag still has the run's commit.
 
 Drives:
