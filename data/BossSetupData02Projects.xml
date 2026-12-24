@@ -175,6 +175,11 @@ along with this software (see the LICENSE.md file). If not, see
         <filters entityFilterId="BOSS_PC_ShipmentPackageRouteSeg" entityName="mantle.shipment.ShipmentPackageRouteSeg" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_ShipmentPickException" entityName="mantle.shipment.ShipmentPickException" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_ShippingGatewayRequest" entityName="mantle.shipment.carrier.ShippingGatewayRequest" filterMap="({organizationPartyId: '_NA_'})"/>
+        <!-- the records whose optional parts have the rules above: without a rule here a view would list the ones with no such part -->
+        <filters entityFilterId="BOSS_PC_ShipmentItem" entityName="mantle.shipment.ShipmentItem" filterMap="({shipmentId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_Asset" entityName="mantle.product.asset.Asset" filterMap="({assetId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_Facility" entityName="mantle.facility.Facility" filterMap="({facilityId: '_NA_'})"/>
+        <filters entityFilterId="BOSS_PC_ProductStoreSetting" entityName="mantle.product.store.ProductStoreSetting" filterMap="({productStoreId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_MarketingCampaign" entityName="mantle.marketing.campaign.MarketingCampaign" filterMap="({organizationPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PC_MarketSegment" entityName="mantle.marketing.segment.MarketSegment" filterMap="({ownerPartyId: '_NA_'})"/>
         <filters entityFilterId="BOSS_PROJECT_CLIENT_WEB" entityName="mantle.work.effort.WorkEffortBilling" filterMap="({workEffortId: '_NA_'})"/>
