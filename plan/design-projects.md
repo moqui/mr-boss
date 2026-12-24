@@ -1769,7 +1769,8 @@ find stays in it.
   statuses by context), the approvals (given of required, each reviewer's state), mergeability (able to merge, or
   the conflicting files, or "the target moved; checking"), the merge method (the repository's default; a merge
   commit, fast-forward when possible, squash or rebase, as the branch rules allow; squash shows the commit message to
-  edit) and Delete source branch; Merge is the primary action when the branch rules are met and otherwise the
+  edit), Delete source branch, and what the merge does to work items, by the words of its commits too ("Merging completes
+  PROJ-3 (from commit abc1234567)"); Merge is the primary action when the branch rules are met and otherwise the
   box says what is missing. A draft's primary action is Mark ready; a requested reviewer's is Review, which opens
   Changes with the review dialog. Chatter is the right column of Overview from 1440 px and below the boxes narrower
   (no Chatter tab, as ProjectDetail); line comments appear in it with their file and line (their subject). Secondary

@@ -129,7 +129,8 @@ along with this software (see the LICENSE.md file). If not, see
                     </form-list>
                 </box-body-nopad></container-box>
                 <container-box><box-header title="Words in commits"/><box-body-nopad>
-                    <label type="p" text="Fixes PROJ-12, PROJ-13 in a commit on the default branch gives both items the word's status, once, for who pushed it when they may change the item and its flow has the move. In a merge request a word acts on the merge when its status is Complete." style="text-caption m-muted q-pa-sm q-mb-none"/>
+                    <label type="p" text="Fixes PROJ-12, PROJ-13 in a commit on the default branch gives both items the word's status, once, for who pushed it when they may change the item and its flow has the move. Don't fix PROJ-12 does nothing." style="text-caption m-muted q-pa-sm q-mb-none"/>
+                    <label type="p" text="In a merge request a word acts on the merge when its status is Complete." style="text-caption m-muted q-px-sm q-pb-sm q-mb-none"/>
                     <!-- hemp: mr-boss:outline/ProjectsSettings#e4zk2 -->
                     <form-list name="CommitWords" list="wordList" skip-form="true" paginate="false">
                         <field name="word"><default-field title="Word"><display/></default-field></field>

@@ -126,7 +126,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="hours"/>
             <parameter name="billable"><description>Y or N; with no entry yet, default Y</description></parameter>
             <parameter name="workTypeEnumId"/>
-            <parameter name="comments"/>
+            <parameter name="comments" allow-html="any"/>
         </in-parameters>
         <out-parameters><parameter name="timeEntryId"/><parameter name="hours" type="BigDecimal"/><parameter name="message"/></out-parameters>
         <actions><script><![CDATA[
@@ -206,7 +206,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="breakHours"/>
             <parameter name="billable" default-value="Y"/>
             <parameter name="workTypeEnumId"/>
-            <parameter name="comments"/>
+            <parameter name="comments" allow-html="any"/>
             <parameter name="remaining"/>
             <parameter name="app" default-value="projects"><description>commons or projects (get#TaskAccess)</description></parameter>
         </in-parameters>
