@@ -96,11 +96,11 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_READ" userPermissionId="PEOPLE_DIRECTORY_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_SELF" appName="People" description="Employee self-service" scopeDependency="own party and employments" sequenceNum="1130"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_SELF" userPermissionId="PEOPLE_SELF_SERVICE" capabilityKindEnumId="CpkView"/>
-    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_MANAGER" appName="People" description="People manager" scopeDependency="live reporting lines, assigned approval steps" sequenceNum="1140"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_MANAGER" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="People" description="People manager" scopeDependency="live reporting lines, assigned approval steps" sequenceNum="1140"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_MANAGER" userPermissionId="PEOPLE_TEAM_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_MANAGER" userPermissionId="PEOPLE_REQUEST_APPROVE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_MANAGER" userPermissionId="PEOPLE_ROSTER_EDIT" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_HR" appName="People" description="HR officer" scopeDependency="organization, employment" sequenceNum="1150"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_HR" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="People" description="HR officer" scopeDependency="organization, employment" sequenceNum="1150"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_HR" userPermissionId="PEOPLE_HR_VIEW" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_HR" userPermissionId="PEOPLE_HR_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_HR" userPermissionId="PEOPLE_IMPORT" capabilityKindEnumId="CpkEdit"/>
@@ -109,20 +109,20 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_RECRUIT" appName="People" description="Recruiter" scopeDependency="organization, assigned openings" sequenceNum="1160"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_RECRUIT" userPermissionId="PEOPLE_RECRUIT_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_RECRUIT" userPermissionId="PEOPLE_RECRUIT_EDIT" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_PAYROLL" appName="People" description="Payroll operator" scopeDependency="organization, employment" sequenceNum="1170"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_PAYROLL" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="People" description="Payroll operator" scopeDependency="organization, employment" sequenceNum="1170"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_PAYROLL" userPermissionId="PEOPLE_DIRECTORY_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_PAYROLL" userPermissionId="PAYROLL_VIEW" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_PAYROLL" userPermissionId="PAYROLL_EDIT" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_PAYROLL" userPermissionId="PAYROLL_CONFIGURE" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_PAYROLL" userPermissionId="PEOPLE_IMPORT" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_PAYROLL_APPROVE" appName="People" description="Payroll approver" scopeDependency="organization, employment" sequenceNum="1180"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_PAYROLL_APPROVE" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="People" description="Payroll approver" scopeDependency="organization, employment" sequenceNum="1180"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_PAYROLL_APPROVE" userPermissionId="PEOPLE_DIRECTORY_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_PAYROLL_APPROVE" userPermissionId="PAYROLL_VIEW" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_PAYROLL_APPROVE" userPermissionId="PAYROLL_APPROVE" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_DEVELOP" appName="People" description="Learning and review administrator" scopeDependency="organization, review participation" sequenceNum="1190"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_DEVELOP" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="People" description="Learning and review administrator" scopeDependency="organization, review participation" sequenceNum="1190"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_DEVELOP" userPermissionId="PEOPLE_DEVELOP_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_DEVELOP" userPermissionId="PEOPLE_DEVELOP_EDIT" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_CASE" appName="People" description="Confidential case handler" scopeDependency="organization, case participation" sequenceNum="1200"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_PEOPLE_CASE" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="People" description="Confidential case handler" scopeDependency="organization, case participation" sequenceNum="1200"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_PEOPLE_CASE" userPermissionId="PEOPLE_CASE_HANDLE" capabilityKindEnumId="CpkSensitive"/>
     <!-- People's row in Admin's settings index and its readiness provider (owner contract, impl-people F27, F58; design-admin
         §14.2): the setup checks of each employer for the People administrator, called as the viewer, organization by
