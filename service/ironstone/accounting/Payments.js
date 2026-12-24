@@ -51,6 +51,7 @@ const gatewayOutcomeText = {
     declined: ec.l10n.localize("Declined"),
     failed: ec.l10n.localize("Failed"),
     pending: ec.l10n.localize("Pending at the gateway"),
+    unknown: ec.l10n.localize("No answer yet"),
     none: ec.l10n.localize("No gateway response")
 }
 const gatewayOutcomeColors = {accepted: "positive", declined: "negative", failed: "negative"}
@@ -60,6 +61,15 @@ const gatewayActionTexts = {
     release: "Release",
     refund: "Refund",
     lookup: "Check with the gateway"
+}
+// the operations of what was sent and has no recorded answer
+const sentTexts = {
+    PgoAuthorize: "Authorize",
+    PgoAuthAndCapture: "Authorize",
+    PgoCapture: "Capture",
+    PgoRelease: "Release",
+    PgoRefund: "Refund",
+    PgoStoreCim: "New card"
 }
 const gatewayReasonMessages = {
     PERMISSION_DENIED: ec.l10n.localize("Gateway actions require treasury access."),
@@ -166,7 +176,16 @@ function gatewayTransactionsContext(parameters) {
         }
     }
     const nativeRows = result.complete === true ? array(result.rows) : [],
-        providerIds = [...new Set(nativeRows.map(row => row.paymentGatewayConfigId).filter(Boolean))]
+        sends =
+            result.complete === true
+                ? array(
+                      policy.call(native + "find#OpenPaymentGatewaySends", {
+                          organizationPartyId: scope.organizationPartyId,
+                          paymentId: parameters.paymentId || null
+                      }).rows
+                  )
+                : [],
+        providerIds = [...new Set([...nativeRows, ...sends].map(row => row.paymentGatewayConfigId).filter(Boolean))]
     let providerNames = {},
         providerLabelsUnavailable = false
     if (providerIds.length) {
@@ -191,9 +210,24 @@ function gatewayTransactionsContext(parameters) {
             refundParameters: row.refundPaymentId ? paymentParameters(scope.organizationPartyId, row.refundPaymentId) : null
         })
     )
+    const otherOf = row => (row.toPartyId === scope.organizationPartyId ? row.fromPartyId : row.toPartyId)
+    const names = policy.lib.partyNames(sends.map(otherOf).filter(Boolean))
     return Object.assign({}, filters, lib.paging(result), {
         organizationPartyId: scope.organizationPartyId,
         records,
+        openSends: sends.map(row => ({
+            paymentText:
+                row.paymentId || (row.paymentOperationEnumId === "PgoStoreCim" ? "" : ec.l10n.localize("Not saved here")),
+            paymentParameters: row.paymentId ? paymentParameters(scope.organizationPartyId, row.paymentId) : null,
+            partyName: names[otherOf(row)] || "",
+            actionText: ec.l10n.localize(sentTexts[row.paymentOperationEnumId] || "Check with the gateway"),
+            amountText: row.amount == null ? "" : money(row.amount, row.amountUomId),
+            sentText: ec.l10n.format(row.sentDate, "yyyy-MM-dd HH:mm"),
+            providerName: providerNames[row.paymentGatewayConfigId] || row.paymentGatewayConfigId || "",
+            outcomeText: gatewayOutcomeText[row.outcome] || row.outcome,
+            outcomeColor: gatewayOutcomeColors[row.outcome] || "warning",
+            referenceNum: row.referenceNum || ""
+        })),
         gatewayTransactions: {
             ready: !!scope.organizationPartyId,
             available: result.complete === true,
@@ -363,6 +397,7 @@ function detailContext(parameters) {
     const gatewayList = array(result.gatewayActions?.actionList)
     const openOperation = result.gatewayActions?.openOperation || null
     const approvedLater = array(result.gatewayActions?.approvedLater)
+    const voidedThere = result.gatewayActions?.voidedThere || null
     const gatewayPrimary = ["authorize", "capture"].find(action => gatewayList.includes(action)) || null
     const statePrimary = gatewayPrimary
         ? null
@@ -484,6 +519,12 @@ function detailContext(parameters) {
         gatewayReasonRows: [
             result.gatewayActions?.reasonCode &&
                 (gatewayReasonMessages[result.gatewayActions.reasonCode] || ec.l10n.localize("Gateway actions are unavailable.")),
+            voidedThere &&
+                ec.l10n.localize("The gateway voided this payment and no refund here says so; correct the payment") +
+                    ": " +
+                    [money(voidedThere.amount, voidedThere.amountUomId || currency), voidedThere.referenceNum]
+                        .filter(Boolean)
+                        .join(" · "),
             ...approvedLater.map(
                 row =>
                     (row.refund

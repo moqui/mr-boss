@@ -243,7 +243,8 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="get" noun="GatewayTransactionsContext" allow-remote="false">
         <description>Page the organization's gateway responses (find#PaymentGatewayTransactions) with gateway labels and links
-            to their payments and refund payments. Every part is there: without treasury access gatewayTransactions
+            to their payments and refund payments, and what was sent and has no recorded answer (openSends,
+            find#OpenPaymentGatewaySends). Every part is there: without treasury access gatewayTransactions
             .available is false and the list empty.</description>
         <implements service="ironstone.accounting.AccessServices.define#Parameters"/>
         <in-parameters>
@@ -275,6 +276,7 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="recordsPageMaxIndex" type="Integer"/>
             <parameter name="recordsPageRangeLow" type="Integer"/>
             <parameter name="recordsPageRangeHigh" type="Integer"/>
+            <parameter name="openSends" type="List"/>
             <parameter name="gatewayTransactions" type="Map"/>
         </out-parameters>
         <actions>
@@ -296,6 +298,7 @@ along with this software (see the LICENSE.md file). If not, see
             <set field="recordsPageMaxIndex" from="screenContext.recordsPageMaxIndex"/>
             <set field="recordsPageRangeLow" from="screenContext.recordsPageRangeLow"/>
             <set field="recordsPageRangeHigh" from="screenContext.recordsPageRangeHigh"/>
+            <set field="openSends" from="screenContext.openSends"/>
             <set field="gatewayTransactions" from="screenContext.gatewayTransactions"/>
         </actions>
     </service>
