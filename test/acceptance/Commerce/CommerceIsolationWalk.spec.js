@@ -14,7 +14,8 @@ const state = {}
 const render = (user, path, parameters = {}) => asUser(user, () => lib.page(path, parameters, "html"))
 const opened = rendered => rendered.status === 200 && rendered.errors.length === 0
 const unavailable = rendered =>
-    !opened(rendered) || /is not available|not one of your stores|not available to you/.test(rendered.output)
+    !opened(rendered) ||
+    /is not available|not one of your stores|not available to you|Customer not available/.test(rendered.output)
 // a service as the screens call it: the screen's authorization inherited (artifact authorization off for the call), so the
 // service's own permission and store scope checks are what answer
 const asScreen = (user, action) => asUser(user, action, false)
@@ -143,6 +144,9 @@ feature(
                     if (!unavailable(rendered)) problems.push(`${user} opens ${path} of ${JSON.stringify(parameters)}`)
                     if (rendered.output.includes("Biziwork Digital Store"))
                         problems.push(`${user}'s ${path} names the other store`)
+                    // the name of Services' customer (data/demo/16CustomerService.xml)
+                    if (rendered.output.includes("Services Office Customer"))
+                        problems.push(`${user}'s ${path} names the other organization's customer`)
                 }
                 // the control: their own store opens on the same screens
                 for (const path of ["Stores/StoreDetail", "Stores/StoreDetail/General", "Merchandising/Assortment"]) {
