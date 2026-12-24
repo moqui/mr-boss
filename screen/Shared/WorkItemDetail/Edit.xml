@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- The Edit dialog of a work item (screen/Shared/WorkItemDetail.xml): the fields the app offers (WorkItemEdit.js fieldRules), then a
+    note and time, saved together by update#WorkItem in one transaction. With fields (a comma list) it has those alone.
+
+    The form posts what each field held when it was opened (readValues), so a save writes only what the user changed. A field that
+    both the user and someone else changed meanwhile is a conflict: nothing is saved, and the dialog opens again with what the user
+    typed and a line for each such field; it then holds the values as they are, so that a second Save writes over them. What was
+    typed travels in the user's session, for that one page: it is dropped as it is read, here or by the page (WorkItemDetail). -->
+<!-- hemp: mr-boss:outline/WorkItemRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Edit" default-menu-include="false">
+
+    <parameter name="workEffortId" required="true"/>
+    <parameter name="fields"/>
+
+    <always-actions>
+        <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'edit'}"/>
+    </always-actions>
+
+    <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
+    <transition name="save" method="post">
+        <actions><script><![CDATA[
+            const posted = ec.web.requestParameters
+            const read = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').mapOf('readValues', posted.readValues)
+            if (!read) return
+            const EXTRA = ['note', 'notePrivate', 'hours', 'timeDay', 'timeWorkTypeEnumId', 'timeBillable', 'timeComments']
+            const typed = {}
+            for (const field of Object.keys(read)) {
+                const value = posted[field]
+                // the form posts no value for a list that was emptied
+                typed[field] = value == null ? (['assignees', 'labels'].includes(field) ? '' : undefined) : Array.isArray(value) ? value.join(',') : String(value)
+            }
+            const extra = Object.fromEntries(EXTRA.map((name) => [name, posted[name] || null]))
+            const out = ec.service.sync().name('ironstone.projects.WorkItemServices.update#WorkItem').parameters({...extra, workEffortId, values: typed, readValues: read,
+                notePrivate: extra.notePrivate === 'true', timeBillable: extra.timeBillable || 'Y', recordUrl: sri.buildUrl('..').path + '?workEffortId=' + encodeURIComponent(workEffortId),
+                app: itemContext.app}).call() || {}
+            if (ec.message.hasError()) return
+            again = !out.saved
+            if (again) {
+                ec.message.addMessage(out.message, 'warning')
+                ec.web.sessionAttributes.workItemEdit = JSON.stringify({workEffortId, typed, extra, fields: fields || null,
+                    conflicts: Array.from(out.conflictList, ({field, label, text}) => ({field, label, text}))})
+            } else ec.message.addMessage(out.message, 'success')
+        ]]></script></actions>
+        <conditional-response url=".." condition="again"><parameter name="workEffortId"/><parameter name="_openDialog" value="WorkItemEditDialog"/></conditional-response>
+        <default-response url=".."><parameter name="workEffortId"/></default-response>
+        <error-response url=".."><parameter name="workEffortId"/></error-response>
+    </transition>
+
+    <actions>
+        <service-call name="ironstone.projects.WorkItemServices.get#WorkItemEdit" out-map="editOut" in-map="{workEffortId, app:itemContext.app}"/>
+        <script><![CDATA[
+            const kept = JSON.parse(ec.web?.sessionAttributes?.remove('workItemEdit') || 'null')
+            const again = kept && kept.workEffortId === workEffortId ? kept : null
+            const only = (again ? again.fields : fields) ? new Set(String(again ? again.fields : fields).split(',')) : null
+            conflicts = again?.conflicts || []
+            options = editOut.options
+            shown = {}; locked = {}
+            const read = {}
+            for (const [field, rule] of Object.entries(editOut.fieldRules)) {
+                if (!rule.shown || (only && !only.has(field))) continue
+                locked[field] = rule.readOnly
+                shown[field] = !rule.readOnly
+                if (shown[field]) read[field] = editOut.values[field]
+            }
+            const listed = ['assignees', 'labels']
+            const values = {...read, ...(again?.typed || {})}
+            for (const field of listed) if (values[field] !== undefined) values[field] = values[field] ? String(values[field]).split(',') : []
+            allFields = !only
+            canNote = allFields && ec.resource.script('component://mr-mantle/service/mantle/work/PrivateNotes.js').canWrite(workEffortId)
+            canLogTime = allFields && !!itemContext.may.logTime
+            workTypes = canLogTime ? Array.from(ec.service.sync().name('mantle.work.TimesheetServices.get#WorkTypes').parameters({partyId: ec.user.userAccount?.partyId}).call()?.offeredList || [],
+                ({enumId, label}) => ({key: enumId, text: label})) : []
+            // an item that is not done has no resolution
+            doneStatusIds = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').DONE
+            editValues = {timeDay: ec.l10n.format(ec.user.nowTimestamp, 'yyyy-MM-dd'), timeBillable: 'Y', ...(again?.extra || {}), ...values, workEffortId, fields: only ? Array.from(only).join(',') : '', readValues: JSON.stringify(read)}
+        ]]></script>
+    </actions>
+
+    <widgets>
+        <section name="EditConflicts" condition="conflicts.length"><widgets>
+            <container-box type="warning"><box-header title="Not saved: someone changed this meanwhile"/><box-body>
+                <section-iterate name="EditConflictList" list="conflicts" entry="conflict"><widgets>
+                    <label type="p" text="${conflict.label}: ${conflict.text}" style="q-mb-xs"/>
+                </widgets></section-iterate>
+                <label type="p" text="What you typed is kept below. Save again to write over it, or change it first." style="m-muted q-mb-none"/>
+            </box-body></container-box>
+        </widgets></section>
+        <!-- hemp: mr-boss:outline/WorkItemRecord#e5grc -->
+        <form-single name="WorkItemEditForm" transition="save" map="editValues">
+            <field name="workEffortId"><default-field><hidden/></default-field></field>
+            <field name="readValues"><default-field><hidden/></default-field></field>
+            <field name="fields"><default-field><hidden/></default-field></field>
+            <field name="title"><conditional-field condition="shown.title" title="Title"><text-line size="80"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="type"><conditional-field condition="shown.type" title="Type"><drop-down><list-options list="options.type" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="status"><conditional-field condition="shown.status" title="Status"><drop-down><list-options list="options.status" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="resolution"><conditional-field condition="shown.resolution" title="Resolution"><drop-down allow-empty="true"><list-options list="options.resolution" key="${key}" text="${text}"/></drop-down>
+                <visible-when field="status" from="doneStatusIds"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="priority"><conditional-field condition="shown.priority" title="Priority"><drop-down><list-options list="options.priority" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="assignees"><conditional-field condition="shown.assignees" title="Assignees"><drop-down allow-empty="true" allow-multiple="true"><list-options list="options.assignees" key="${key}" text="${text}"/><dynamic-options transition="../assigneeSearch" server-search="true" min-length="0"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="visibility"><conditional-field condition="shown.visibility" title="Visibility"><drop-down><list-options list="options.visibility" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="milestone"><conditional-field condition="shown.milestone" title="Milestone"><drop-down allow-empty="true"><list-options list="options.milestone" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="release"><conditional-field condition="shown.release" title="Release"><drop-down allow-empty="true"><list-options list="options.release" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="sprint"><conditional-field condition="shown.sprint" title="Sprint"><drop-down allow-empty="true"><list-options list="options.sprint" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="component"><conditional-field condition="shown.component" title="Component"><drop-down allow-empty="true"><list-options list="options.component" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="parent"><conditional-field condition="shown.parent" title="Under">
+                <drop-down allow-empty="true"><list-options list="options.parent" key="${key}" text="${text}"/><dynamic-options transition="../itemSearch" server-search="true" min-length="0"
+                        parameter-map="{workEffortId, use:'parent'}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="labels"><conditional-field condition="shown.labels" title="Labels"><drop-down allow-empty="true" allow-multiple="true"><list-options list="options.labels" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="start"><conditional-field condition="shown.start" title="Start"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="due"><conditional-field condition="shown.due" title="Due"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="points"><conditional-field condition="shown.points" title="Points"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="estimate"><conditional-field condition="shown.estimate" title="Estimate (h)"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="remaining"><conditional-field condition="shown.remaining" title="Remaining (h)"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="budget"><conditional-field condition="shown.budget" title="Budget (h)"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="description">
+                <conditional-field condition="shown.description" title="Description"><text-area rows="6" cols="80" editor-type="md"/></conditional-field>
+                <conditional-field condition="locked.description" title="Description"><display text="${locked.description}" also-hidden="false"/></conditional-field>
+                <default-field><ignored/></default-field></field>
+            <field name="note"><conditional-field condition="allFields" title="Note"><text-area rows="2" cols="80" editor-type="rich-light"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="notePrivate"><conditional-field condition="canNote" title=""><check><option key="true" text="Private: only you and those who may read private notes"/></check></conditional-field>
+                <default-field><ignored/></default-field></field>
+            <field name="hours"><conditional-field condition="canLogTime" title="Time spent (h)"><text-line size="6" input-type="number"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="timeDay"><conditional-field condition="canLogTime" title="On"><date-time type="date" format="yyyy-MM-dd"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="timeWorkTypeEnumId"><conditional-field condition="canLogTime" title="Work type">
+                <drop-down allow-empty="true"><list-options list="workTypes" key="${key}" text="${text}"/></drop-down></conditional-field><default-field><ignored/></default-field></field>
+            <field name="timeBillable"><conditional-field condition="canLogTime" title="Billable"><radio><option key="Y" text="Billable"/><option key="N" text="Not billable"/></radio></conditional-field>
+                <default-field><ignored/></default-field></field>
+            <field name="timeComments"><conditional-field condition="canLogTime" title="What was done"><text-line size="60"/></conditional-field><default-field><ignored/></default-field></field>
+            <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
+            <field-layout>
+                <field-ref name="title"/>
+                <field-row><field-ref name="type"/><field-ref name="status"/><field-ref name="resolution"/></field-row>
+                <field-row><field-ref name="priority"/><field-ref name="assignees"/><field-ref name="visibility"/></field-row>
+                <field-row><field-ref name="milestone"/><field-ref name="release"/><field-ref name="sprint"/></field-row>
+                <field-row><field-ref name="component"/><field-ref name="parent"/><field-ref name="labels"/></field-row>
+                <field-row><field-ref name="start"/><field-ref name="due"/><field-ref name="points"/></field-row>
+                <field-row><field-ref name="estimate"/><field-ref name="remaining"/><field-ref name="budget"/></field-row>
+                <field-ref name="description"/>
+                <field-ref name="note"/><field-ref name="notePrivate"/>
+                <field-row><field-ref name="hours"/><field-ref name="timeDay"/><field-ref name="timeWorkTypeEnumId"/></field-row>
+                <field-row><field-ref name="timeComments"/><field-ref name="timeBillable"/></field-row>
+                <field-ref name="submitButton"/>
+            </field-layout>
+        </form-single>
+    </widgets>
+</screen>

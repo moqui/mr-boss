@@ -300,16 +300,30 @@ One record with its parts and actions. Most screens of most apps.
   on one line and its buttons under them, at the right. The foot (`row items-center … m-record-foot`, under a faint
   divider): the facts or chips in `col-12 col-md`, the actions in `col-12 col-md-auto row items-center
   m-record-actions` (the primary action as a `submit` or `link`, secondary ones in a `button-menu`). A record
-  with no status puts its actions in the top row's right column and has a foot only for facts. Then
+  with no status puts its actions in the top row's right column and has a foot only for facts. One with no facts for a foot
+  puts its actions in the status column, under the `status-bar`: `m-record-status m-status-with-actions` holding the
+  `status-bar` and a `row items-center m-row-gap m-record-foot m-record-actions`, which from 1280 px stands in the row of the
+  status-bar's buttons. Then
   `subscreens-panel type="tab"` for the parts, or `container-box`es on one page when there are three or fewer;
   `chatter` (§8) as the right column from 1440 px and as the last tab below. Nothing of the body sits loose on
   the page: a description or a list goes in a box.
+- A record that is read whole and worked on all day (a work item) is **one page without tabs**: under the header,
+  `m-record-body` holding `m-record-columns`, with `m-record-main` (the facts, then the parts as boxes), `m-record-side` (people,
+  time, related records; a column at the right from 1100 px of the page's own width) and `m-record-last` (Chatter, under the
+  main column, with `hide` for what the page shows itself). A section with nothing in it is not drawn; a row of flat buttons
+  under the main column starts one. The facts are `m-field-text` rows in an `m-fact-grid`, each an `editable`; those with no
+  value but for the main ones are left out until `m-show-all` at the foot of the grid shows them. What is large or seldom asked
+  for (all fields, every time entry) is a dialog that loads when opened (`dynamic-dialog`), or a `dynamic-container`.
+  A list of the main column whose first column is the name goes in an `m-name-wraps` container: with the side column beside it
+  only the name wraps.
+- Buttons, chips and links in one row go in `row items-center m-row-gap`, which keeps them as far apart whatever each is made
+  of; `q-gutter-*` does not reach a link's form or a chip.
 - Rules: one primary action, chosen by status (Approve when created, Ship when approved); every
   status change confirms; the header card shows what every role needs (identifier, status, who,
   when, total); an `include-screen` or `section-include` for parts shared with other details
   (addresses, payments); read-only roles see the same layout with the actions and the inline
   edits gone, never a different screen.
-- Phone: tabs scroll; boxes stack; Chatter is a tab.
+- Phone: tabs scroll; boxes stack; Chatter is a tab, or last on a page without tabs.
 
 ### 3.4 360
 
@@ -534,7 +548,7 @@ section closely.
   - Children load on open, with one skeleton row (`q-skeleton`, 28 px) while they come, and an
     error row with Retry if they fail; the other branches stay usable. A level of more than 200
     rows ends in a "Show 200 more" row; the top level pages as a list does.
-  - Expand to level 1, 2, 3 and Expand all are in the toolbar; Expand all asks first past 500
+  - Expand to level 1, 2, 3 and Expand all are in the row of the view switch; Expand all asks first past 500
     rows. Which rows are open is kept per user and screen (browser storage, so a lost store just
     reopens to level 1); the level chosen is in the URL, so a link opens the same depth.
   - A find keeps the tree: matching rows appear under their ancestors, with the branches that

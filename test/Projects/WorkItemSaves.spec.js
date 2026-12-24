@@ -39,7 +39,11 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         const refused = save({ values: { title: "BOSS_TEST Half saved", parent: "NO_SUCH_ITEM" }, hours: 2, note: "<p>Not kept</p>" })
         const afterRefused = state()
         const dropped = [{ values: { status: "WeInProgress", resolution: "WerDuplicate" }, timeComments: "BOSS_TEST no hours" }, { values: "title=1" },
-            { values: { title: "A <b>title</b>" } }, { values: { title: "", type: "" } }].map((parameters) => save(parameters).errors)
+            { values: { title: "A <b>title</b>" } }, { values: { title: "", type: "" } }, { values: '{"__proto__": "x", "toString": "x"}' },
+            { values: { start: "2026-08-10", due: "2026-08-03" } }, { hours: 1, timeDay: "nonsense" }, { hours: 1, timeDay: "2026-02-31" }].map((parameters) => save(parameters).errors)
+        // the same from a request: a field by a name that every object has, and a form's values that are not JSON
+        const garbled = [["saveField", { field: "constructor", value: "x" }], ["fieldValue", { field: "constructor" }], ["Edit/save", { readValues: "{", title: "x" }]]
+            .map(([name, parameters]) => post("WorkItems/WorkItemDetail/" + name, { workEffortId: id, ...parameters }).errors)
         // Commons offers a part of the fields
         const commons = { dropped: save({ app: "commons", values: { points: "3", priority: "2" } }).errors, saved: save({ app: "commons", values: { due: "2026-08-03", points: opened.points } }),
             rules: sys(() => call(`${service}.get#WorkItemEdit`, { workEffortId: id, app: "commons" }).fieldRules) }
@@ -62,10 +66,10 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
             .filter((row) => row.workEffortId === id && Number(row.sent.sentDate) >= began).sort((a, b) => Number(a.sent.sentDate) - Number(b.sent.sentDate))
             .map((row) => [row.authorName, row.changeList.map((change) => change.label).join(), all("moqui.security.user.NotificationMessageUser",
                 { notificationMessageId: row.sent.notificationMessageId }).map((to) => one("moqui.security.UserAccount", { userId: to.userId }).username).sort().join()])
-        return { dropped, commons, afterCommons, entry, notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest: changes[1],
+        return { dropped, garbled, commons, afterCommons, entry, notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest: changes[1],
             assignees: current("mantle.work.effort.WorkEffortParty", { workEffortId: id, roleTypeId: "Assignee" }).map((row) => row.partyId).sort() }
     },
-    then({ dropped, commons, afterCommons, entry, notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest, assignees }) {
+    then({ dropped, garbled, commons, afterCommons, entry, notices, opened, conflict, afterConflict, saved, afterSave, refused, afterRefused, byOutsider, newest, assignees }) {
         opened.priority == "7"
         opened.assignees == "ORG_ZIZI_BD"
         conflict.errors == ""
@@ -98,9 +102,15 @@ feature("the Edit form's save: all or nothing with its time and note, a field so
         dropped[2].includes("HTML not allowed")
         dropped[3].includes("Title is required")
         dropped[3].includes("Type is required")
+        dropped[4].includes("__proto__, toString is not a field of a work item")
+        dropped[5].includes("It would be due Aug 3, before it starts Aug 10")
+        dropped[6].includes("Not a date: nonsense")
+        dropped[7].includes("Not a date: 2026-02-31")
+        garbled[0].includes("constructor is not a field of a work item") && garbled[1].includes("constructor is not a field of a work item")
+        garbled[2].includes("readValues is not a map of the fields of a work item")
         commons.dropped.includes("Points is not changed in this app")
         commons.saved.changedFields == ["due"]
-        commons.saved.valueTexts.due == "2026-08-03"
+        commons.saved.valueTexts.due == "Aug 3"
         afterCommons.item.priority == 3
         afterCommons.item.estimatedPoints == null
         [commons.rules.points.shown, commons.rules.due.shown, commons.rules.title.required, commons.rules.due.required] == [false, true, true, false]

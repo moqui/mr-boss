@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+This software is in the public domain under CC0 1.0 Universal plus a
+Grant of Patent License.
+
+To the extent possible under law, the author(s) have dedicated all
+copyright and related and neighboring rights to this software to the
+public domain worldwide. This software is distributed without any
+warranty.
+
+You should have received a copy of the CC0 Public Domain Dedication
+along with this software (see the LICENSE.md file). If not, see
+<http://creativecommons.org/publicdomain/zero/1.0/>.
+-->
+<!-- Delete, the dialog that deletes a work item (screen/Shared/WorkItemDetail.xml; delete#OwnTask, WorkItemDelete.js): what keeps it
+    from being deleted, or what goes with it, and an item of the same project for the time logged on it. Then it goes back to where the
+    app has the item from (the context's back, else its list). -->
+<!-- hemp: mr-boss:outline/WorkItemRecord -->
+<screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
+        default-menu-title="Delete" default-menu-include="false">
+    <parameter name="workEffortId" required="true"/>
+
+    <always-actions>
+        <service-call name="ironstone.projects.WorkItemServices.check#WorkItemContext" out-map="itemContext" in-map="{workEffortId, appRoot, part:'delete'}"/>
+    </always-actions>
+
+    <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
+    <transition name="deleteItem" method="post">
+        <actions>
+            <service-call name="ironstone.commons.TaskServices.delete#OwnTask" out-map="answer" in-map="{workEffortId, moveTimeTo:(moveTimeTo || null), app:itemContext.app}"/>
+            <if condition="!ec.message.hasError()"><script>ec.message.addMessage(answer.message, 'success')</script></if>
+        </actions>
+        <!-- to the list the page is under, or in an app with none to the record the item was work of -->
+        <conditional-response url="${itemContext.back.url}" url-type="plain" condition="itemContext.back?.url"/>
+        <default-response url="../../List" parameter-map="taskListReturn.findMap"/>
+        <error-response url=".."><parameter name="workEffortId"/></error-response>
+    </transition>
+
+    <actions><script><![CDATA[
+        const deletion = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemDelete.js')
+        hinderText = deletion.hindrances(workEffortId).join(', ')
+        goesText = deletion.goesWith(workEffortId)
+        time = hinderText ? null : deletion.timeOf(workEffortId)
+    ]]></script></actions>
+
+    <widgets>
+        <section name="DeleteNot" condition="hinderText"><widgets>
+            <label type="p" text="${workEffortId} has ${hinderText}, so it is not deleted: cancel it instead" style="q-mb-none"/>
+        </widgets><fail-widgets>
+            <label type="p" text="Also deleted: ${goesText}" condition="goesText"/>
+            <label type="p" text="${time.text}" condition="time"/>
+            <section name="DeleteForm" condition="!time?.running"><widgets>
+            <label type="p" text="This cannot be undone." style="m-muted"/>
+            <!-- hemp: mr-boss:outline/WorkItemRecord#ercco -->
+            <form-single name="WorkItemDelete" transition="deleteItem">
+                <field name="workEffortId"><default-field><hidden/></default-field></field>
+                <field name="taskListFind"><default-field><hidden/></default-field></field>
+                <field name="moveTimeTo"><conditional-field condition="time" title="Its time goes to (key or words of its title)">
+                        <drop-down><dynamic-options transition="../itemSearch" server-search="true" min-length="0" parameter-map="{workEffortId, use:'moveTime'}"/></drop-down></conditional-field>
+                    <default-field><ignored/></default-field></field>
+                <field name="submitButton"><default-field title="Delete ${workEffortId}"><submit type="danger" icon="sym_o_delete"/></default-field></field>
+            </form-single>
+            </widgets></section>
+        </fail-widgets></section>
+    </widgets>
+</screen>

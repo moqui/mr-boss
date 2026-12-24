@@ -281,7 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                         url = '/qapps/Projects/Requests/RequestDetail?requestId=' + encodeURIComponent(requestId) + '&tab=conversation'
                         recordText = L('Request') + ' ' + requestId
                     } else if (workEffortId && Array.from(seen({workEffortIds: [workEffortId]}).visibleWorkEffortIds || []).includes(workEffortId)) {
-                        url = '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(workEffortId) + '&tab=chatter'
+                        url = '/qapps/Projects/WorkItems/WorkItemDetail?workEffortId=' + encodeURIComponent(workEffortId)
                         recordText = workEffortId
                     }
                     const text = StringUtilities.stripTags(String(row.body || '').replace(/<br\s*\/?>/gi, ' '), ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<')
