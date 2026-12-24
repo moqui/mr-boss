@@ -589,7 +589,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <order-by field-name="description"/></entity-find></entity-options></drop-down></header-field>
                     <default-field title="Resolution"><display text="${resolutionEnumId_display ?? ''}"/></default-field></field>
                 <field name="labelId"><header-field title="Label">
-                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.labelId" key="${key}" text="${text}"/>
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.labelId" key="${key}" text="${text}"/>
                         <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'labelId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field></field>
                 <field name="labelText"><default-field title="Labels"><display/></default-field></field>
                 <field name="visibilityEnumId"><header-field title="Visibility">
@@ -599,7 +599,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <field name="topLevel"><header-field title="Top-level only"><check><option key="Y" text=" "/></check></header-field></field>
 
                 <field name="assigneePartyId" hide="clientUser"><header-field title="Assignee">
-                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.assigneePartyId" key="${key}" text="${text}"/>
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.assigneePartyId" key="${key}" text="${text}"/>
                         <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'assigneePartyId'}"/></drop-down></header-field>
                     <conditional-field condition="['csv','xlsx'].includes(sri.getRenderMode())"><display text="${assigneeText || ''}"/></conditional-field>
                     <conditional-field condition="canUpdate &amp;&amp; isOpen &amp;&amp; !(assigneeCount &gt; 1)">
@@ -614,32 +614,32 @@ along with this software (see the LICENSE.md file). If not, see
                     </conditional-field>
                     <default-field title="Assignees"><display text="${assigneeText || ''}"/></default-field></field>
                 <field name="reporterPartyId" hide="clientUser"><header-field title="Reporter">
-                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.reporterPartyId" key="${key}" text="${text}"/>
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.reporterPartyId" key="${key}" text="${text}"/>
                         <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'reporterPartyId'}"/></drop-down></header-field>
                     <default-field title="Reporter"><display text="${reporterPartyId_display ?? ''}"/></default-field></field>
 
                 <field name="rootWorkEffortId" hide="projectFixed"><header-field title="Project" show-order-by="true">
-                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.rootWorkEffortId" key="${key}" text="${text}"/>
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.rootWorkEffortId" key="${key}" text="${text}"/>
                         <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'rootWorkEffortId'}"/></drop-down></header-field>
                     <default-field title="Project"><display text="${projectName || ''}"/></default-field></field>
                 <field name="milestoneId"><header-field title="Milestone">
-                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.milestoneId" key="${key}" text="${text}"/>
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.milestoneId" key="${key}" text="${text}"/>
                         <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'milestoneId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
                     <default-field title="Milestone"><display text="${milestoneName || ''}"/></default-field></field>
                 <field name="releaseId"><header-field title="Release">
-                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.releaseId" key="${key}" text="${text}"/>
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.releaseId" key="${key}" text="${text}"/>
                         <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'releaseId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
                     <default-field title="Release"><display text="${releaseName || ''}"/></default-field></field>
                 <field name="sprintId"><header-field title="Sprint">
-                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.sprintId" key="${key}" text="${text}"/>
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.sprintId" key="${key}" text="${text}"/>
                         <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'sprintId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
                     <default-field title="Sprint"><display text="${sprintName || ''}"/></default-field></field>
                 <field name="componentId"><header-field title="Component">
-                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.componentId" key="${key}" text="${text}"/>
+                    <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen?.componentId" key="${key}" text="${text}"/>
                         <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'componentId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field>
                     <default-field title="Component"><display text="${componentName || ''}"/></default-field></field>
                 <field name="underWorkEffortId"><header-field title="Under an item, at any depth">
-                    <drop-down allow-empty="true"><list-options list="chosen.underWorkEffortId" key="${key}" text="${text}"/>
+                    <drop-down allow-empty="true"><list-options list="chosen?.underWorkEffortId" key="${key}" text="${text}"/>
                         <dynamic-options transition="itemSearch" server-search="true" min-length="0" parameter-map="{rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field></field>
                 <field name="parentWorkEffortId"><default-field title="Parent"><display text="${parentWorkEffortId ? parentWorkEffortId + ' ' + parentName : ''}"/></default-field></field>
 

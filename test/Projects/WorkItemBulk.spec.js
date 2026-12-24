@@ -38,11 +38,24 @@ feature("a bulk change saves fields, people, labels and a note on each selected 
         // the row's own values, which its menu's address has too, are no filters of the list it goes back to
         const timed = ["start", "stop"].map((timer) => post("WorkItems/List/rowTimer", { timedId: own, timer, statusId: "WeInPlanning", releaseId: "IRON-REL-1", keep: keep({ list: "mine" }) }))
             .map(({ errors, location }) => [errors, location.split("?")[1]])
-        return { timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both: state(), child, mixed, refused, answer, hire: one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE-1" }).priority,
+        // a save of another request, after this one read the item, is kept and added to: a request's transaction remembers its lists
+        sys(() => {
+            call("create#moqui.security.UserGroup", { userGroupId: "BOSS_TEST_BULK", description: "BOSS_TEST labels" })
+            call("create#moqui.security.UserGroupMember", { userGroupId: "BOSS_TEST_BULK", userId: ec.user.userId, fromDate: 0 })
+            ec.resource.script("component://mr-mantle/test/ServiceGrants.js").services("BOSS_TEST_BULK", ["mantle.work.TaskServices.add#TaskLabel"])
+        })
+        login("john.doe")
+        const late = ec.transaction.runRequireNew(null, "Error in a bulk change", () => {
+            sys(() => ec.service.sync().name("ironstone.projects.WorkItemServices.get#WorkItemEdit").parameters({ workEffortId: own }).useTransactionCache(true).call())
+            ec.service.async().name("mantle.work.TaskServices.add#TaskLabel").parameters({ workEffortId: own, workEffortCategoryId: "BOSS_DEMO_LBL_DOCS" }).callFuture().get()
+            return ask("projects.WorkItemServices.bulk#WorkItems", { workEffortIds: [own], addLabels: "BOSS_DEMO_LBL_UI" }).message
+        })
+        const lateLabels = ask("projects.WorkItemServices.get#WorkItemEdit", { workEffortId: own }).values.labels
+        return { late, lateLabels, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both: state(), child, mixed, refused, answer, hire: one("mantle.work.effort.WorkEffort", { workEffortId: "HIRE-1" }).priority,
             quick: one("mantle.work.effort.WorkEffort", { workEffortId: own }).priority, link: String(answer.location) }
     },
     allowMessageErrors: true,
-    then({ timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both, child, mixed, refused, answer, hire, quick, link }) {
+    then({ late, lateLabels, timed, edited, day, notices, afterEdit, again, afterClear, cancelled, both, child, mixed, refused, answer, hire, quick, link }) {
         edited.errors == ""
         const people = "ORG_ZIZI_BD,ORG_ZIZI_JD"
         afterEdit == [0, 1].map(() => `2|${day}||IRON-REL-1|${people}|BOSS_DEMO_LBL_DOCS,BOSS_DEMO_LBL_UI|WeInPlanning`)
@@ -61,6 +74,7 @@ feature("a bulk change saves fields, people, labels and a note on each selected 
         link.includes("list=mine")
         link.includes("notChanged=HIRE-1")
         [quick, hire] == [7, 5]
+        [late, lateLabels] == ["1 work item changed", "BOSS_DEMO_LBL_DOCS,BOSS_DEMO_LBL_UI"]
         timed == [["", "list=mine"], ["", "list=mine"]]
     },
 })

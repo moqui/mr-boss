@@ -50,7 +50,8 @@ function save(workEffortId, {values, sets, note, notePrivate}) {
     for (let tries = 1; ; tries++) {
         const read = {}
         const wanted = {...values}
-        const now = sets.length ? edit.values(workEffortId) : {}
+        // in a transaction of its own: the request's keeps what it read before, on the next try too
+        const now = sets.length ? ec.transaction.runRequireNew(null, "Error reading a work item", () => edit.values(workEffortId)) : {}
         for (const {field, add, remove} of sets) {
             read[field] = now[field]
             wanted[field] = edit
