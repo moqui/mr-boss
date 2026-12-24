@@ -43,8 +43,9 @@ along with this software (see the LICENSE.md file). If not, see
             them: (Sales owner contract, impl-sales P3 review and P4, F98; the user's calls of Nov 13, 2026) a holder of
             SALES_ACCOUNT_EDIT for a person owned by an organization of their sales scope (never a shared, _NA_, person) who is a
             current contact of an account owned by an organization of the scope (mantle/sales/SalesAccess.js contactAccounts, not a
-            shared account) and has no user account (isSalesEditor); never the organizations, relationships, notes, photo or
-            delete, which stay canEdit's.</description>
+            shared account) and has no user account (isSalesEditor); and, for a shared (_NA_) customer or supplier that is nothing
+            else, a holder of the edit permission of its roles, by Mantle's rule (mantle/party/PartyNotes.js tradeOnly); never the
+            organizations, relationships, notes, photo or delete, which stay canEdit's.</description>
         <in-parameters>
             <parameter name="partyId" required="true"/>
             <parameter name="need"><description>view, edit or delete; empty only reports</description></parameter>
@@ -60,7 +61,8 @@ along with this software (see the LICENSE.md file). If not, see
             <parameter name="isDisabled" type="Boolean"/>
             <parameter name="canEdit" type="Boolean"/>
             <parameter name="canEditIdentity" type="Boolean"><description>May change the names and channels (emails, phones,
-                websites, addresses): canEdit, or a Sales account editor of the contact (isSalesEditor)</description></parameter>
+                websites, addresses): canEdit, a Sales account editor of the contact (isSalesEditor), or an editor of a shared
+                customer's or supplier's roles</description></parameter>
             <parameter name="canDelete" type="Boolean"/>
         </out-parameters>
         <actions><script><![CDATA[
@@ -88,8 +90,8 @@ along with this software (see the LICENSE.md file). If not, see
                 }
                 // Sales (owner contract, F98): an account editor changes the identity and channels alone (canEditIdentity) of a
                 // person of an organization of their scope who is a contact of an account of such an organization, with Commons' own
-                // forms; a shared (_NA_) person or account, and a person with a user account (a login's email and name), stay the
-                // contact admin's
+                // forms; a contact of a shared (_NA_) account, and a person with a user account (a login's email and name), stay the
+                // contact admin's; a shared customer or supplier itself is also its trade's (Mantle's tradeOnly)
                 if (!canEdit && !isDisabled && !isPersonal && !!userId && found.partyTypeEnumId === 'PtyPerson'
                         && !!found.ownerPartyId && found.ownerPartyId !== '_NA_'
                         && ec.user.hasPermission('SALES_ACCOUNT_EDIT')
@@ -99,7 +101,8 @@ along with this software (see the LICENSE.md file). If not, see
                     isSalesEditor = !!salesScope.capabilities.accountEdit && sales.covers(salesScope, found.ownerPartyId)
                         && sales.contactAccounts(salesScope, partyId).some((account) => !account.shared)
                 }
-                canEditIdentity = canEdit || isSalesEditor
+                canEditIdentity = canEdit || isSalesEditor || (!isDisabled && !isPersonal && !!userId
+                    && ec.resource.script('component://mr-mantle/service/mantle/party/PartyNotes.js').tradeOnly(partyId))
                 if (!isDisabled && isMine) canDelete = true
                 else if (!isDisabled && !isPersonal && isContactAdmin && !isSelf) {
                     const hasUser = ec.entity.find('moqui.security.UserAccount').condition('partyId', partyId).disableAuthz().count() > 0

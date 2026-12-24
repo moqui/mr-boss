@@ -12,6 +12,14 @@ too), need an administrator of both or the permission `ADMIN_IDENTITY_GLOBAL` (`
 decision of December 2026); an administrator of one organization goes on doing both for the people who work only there. Nothing is
 to load.
 
+## A shared customer's or supplier's contact information (December 2026)
+
+The addresses, phone numbers, emails and web addresses of a customer or supplier that every organization shares (owned by none)
+are now also corrected by a holder of the edit permission of its roles (`SALES_ACCOUNT_EDIT`, `SUPPLIER_PROFILE_EDIT`), as its name
+and details are (the owner's decision of December 2026): only while it has no user account, works for none of the organizations and
+has no role but a customer's or a supplier's. Its ID numbers, relationships and files stay a contact administrator's. Nothing is to
+load.
+
 ## A project's purchase requests (December 2026)
 
 In Projects, an organization's purchase request is given its assignee, or none, by its requester or a buyer (`PURCHASE_ORDER_EDIT`),

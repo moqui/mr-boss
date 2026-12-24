@@ -29,7 +29,8 @@ along with this software (see the LICENSE.md file). If not, see
     (template/ConsentRecord.xml: the state for anyone who may see the contact; subscribe, unsubscribe and record consent for
     contact admins, with "History and export in Comms Consent"; its transitions are included by the same screens). Edits
     are for the owner of a personal contact and contact admins (canEdit); the names and channels (Edit, contact information, addresses)
-    also for whom check#ContactAccess gives canEditIdentity alone (a Sales account editor of the contact, impl-sales P4, F98). Chat
+    also for whom check#ContactAccess gives canEditIdentity alone (a Sales account editor of the contact, impl-sales P4, F98; for a
+    shared customer or supplier, an editor of its roles). Chat
     (a direct chat with a contact who has an account here, in Comms Chat, which also calls them) is beside Email, and Print
     (the record in a print view) is in More. -->
 <!-- hemp: mr-boss:outline/ContactRecord mr-boss:outline/ListMember -->
