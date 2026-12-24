@@ -626,7 +626,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <render-mode><text type="qvt"><![CDATA[</span>]]></text><text type="tui" template="false">[]</text></render-mode>
                     </conditional-field>
                     <conditional-field condition="canUpdate &amp;&amp; isOpen">
-                        <dynamic-dialog id="RowPeople_${workEffortId}" button-text="${assigneeText}" title="Assignees of ${workEffortId}" button-style="m-btn-flat" width="640" transition="//Projects/WorkItems/WorkItemDetail/Edit"
+                        <dynamic-dialog id="RowPeople_${workEffortId}" button-text="${assigneeText}" title="Assignees of ${workEffortId}" tooltip="Change the assignees of ${workEffortId}" button-style="m-btn-flat" width="640" transition="//Projects/WorkItems/WorkItemDetail/Edit"
                                 parameter-map="{workEffortId:workEffortId, fields:'assignees', listFind:keepJson, listProjectId:listProjectId}"/>
                     </conditional-field>
                     <default-field title="Assignees"><display text="${assigneeText || ''}"/></default-field></field>

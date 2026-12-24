@@ -176,7 +176,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 condition="canApprove"/>
                         <dynamic-dialog id="StaffDialog" button-text="Staff" icon="sym_o_person_search" transition="Staff" width="680" title="Staff ${whoText}"
                                 parameter-map="{workEffortAllocationId:workEffortAllocationId}" condition="isPlaceholder &amp;&amp; isOpen"/>
-                        <dynamic-dialog id="EditDialog" button-text="" icon="sym_o_edit" transition="EditAllocation" width="600" title="Edit allocation"
+                        <dynamic-dialog id="EditDialog" button-text="" icon="sym_o_edit" tooltip="Edit the allocation of ${whoText}" transition="EditAllocation" width="600" title="Edit allocation"
                                 parameter-map="{workEffortAllocationId:workEffortAllocationId}" condition="canChange"/>
                         <link url="decide" link-type="hidden-form-link" text="" icon="sym_o_cancel" tooltip="Cancel the allocation" style="m-btn-flat"
                                 confirmation="Cancel this allocation of ${whoText} on ${projectName}?"
