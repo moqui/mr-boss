@@ -252,6 +252,8 @@ along with this software (see the LICENSE.md file). If not, see
                 maxRows: exporting ? 100000 : rangeFrom != null || rangeThru != null || treeParent ? 2000 : 500,
                 fields: exporting ? finds.EXPORT_FIELDS : treeParent ? finds.TREE_FIELDS : noLimit ? finds.CARD_FIELDS : null}).call() || {}
             workItemRows = Array.from(out.rowList || [])
+            // where a card may be dragged: along the flow of the one project of the find
+            boardFlowId = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRules.js').flowOfAll(String(rootWorkEffortId || '').split(','))
             workItemRowsCount = out.rowCount || 0
             workItemRowsPageIndex = out.pageIndex || 0
             workItemRowsPageSize = out.pageSize || 25
@@ -749,7 +751,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <!-- the views: a card is the item's key and title with its type, assignees, due and priority -->
                 <view-board group-field="statusId" group-fields="assigneePartyId,priority,sprintId,milestoneId,releaseId" card-title-field="workEffortName"
                         card-fields="workEffortId,assigneePartyId,estimatedCompletionDate" badge-field="priority" sum-field="estimatedWorkTime"
-                        key-fields="workEffortId" transition="moveCard" move-condition="!clientUser" all-rows="true"/>
+                        key-fields="workEffortId" transition="moveCard" move-condition="!clientUser" status-flow-id="${boardFlowId}" all-rows="true"/>
                 <view-calendar start-field="estimatedCompletionDate" all-day-field="dueAllDay" title-field="workEffortName" color-field="statusId" key-fields="workEffortId"
                         transition="moveDue" range-find="true" card-fields="workEffortId,assigneePartyId"/>
                 <view-tree parent-field="parentWorkEffortId" ancestor-transition="workItemAncestors" child-count-field="childCount" key-fields="workEffortId"

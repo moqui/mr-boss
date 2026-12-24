@@ -513,8 +513,7 @@ along with this software (see the LICENSE.md file). If not, see
     <service verb="set" noun="TaskStatus">
         <description>A status change of the task by a user who may change it (get#TaskAccess), along the task's status flow (its
             own, else its project's, else Default: mantle.work.TaskServices.set#TaskStatus, which refuses a move the flow has not).
-            In Commons a task goes to In Planning, In Progress, On Hold, Complete or Cancelled and the statuses of the
-            development flow (Approved and Closed are the Projects app's); in Projects to any status of its flow. Complete sets
+            In Commons a task goes to any status of its flow but Approved and Closed, which are the Projects app's. Complete sets
             the resolution (resolutionEnumId, else Completed) and the actual completion date, Cancelled its resolution (else
             Won't Complete); going back from Complete clears them. stopRepeating Y on a recurring task ends its rule first, so
             cancelling it makes no next one (else a cancel skips it and the next is made).</description>
@@ -529,7 +528,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <service-call name="mantle.work.TaskServices.get#TaskAccess" in-map="{workEffortId:workEffortId, need:'update', app:app}" out-map="access"/>
             <if condition="ec.message.hasError()"><return/></if>
-            <if condition="app != 'projects' &amp;&amp; !['WeInPlanning', 'WeInProgress', 'WeOnHold', 'WeInReview', 'WeInTesting', 'WeComplete', 'WeCancelled'].includes(toStatusId)">
+            <if condition="app != 'projects' &amp;&amp; ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemEdit.js').PROJECTS_ONLY.includes(toStatusId)">
                 <!-- the status by its words (Closed, Approved), never its id -->
                 <entity-find-one entity-name="moqui.basic.StatusItem" value-field="refusedStatus" cache="true"><field-map field-name="statusId" from="toStatusId"/></entity-find-one>
                 <set field="refusedStatusLabel" from="refusedStatus?.description ? ec.l10n.localize(refusedStatus.description) : ec.l10n.localize('that status')"/>

@@ -304,6 +304,8 @@ feature("the list renders in qvt with the chips and counts, the four views, the 
             menu: ec.screen.makeTest().rootScreen(webroot).render("menuData/apps/Projects/WorkItems", {}, null).output, exported }
     },
     then({ list, narrowed, project, joe, menu, exported }) {
+        // the cards of two projects may be of two flows: a card is let go anywhere, and its transition says
+        list.output.includes("'WeInPlanning':['WeApproved','WeInProgress','WeOnHold','WeInReview'")
         list.status == 200
         list.errors == ""
         !list.broken
@@ -365,6 +367,7 @@ feature("the quick-add row makes a work item in a project the user is on, number
             assignToPartyId: "ORG_ZIZI_JD", keep: keep() })
         const item = all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Quick work item" })[0] || null
         made.quick = item ? item.workEffortId : null
+        assert(ec.factory.waitWorkerPoolEmpty(50), "The notice was not sent")
         const refused = as("joe.developer", () => post("WorkItems/List/quickAdd", { workEffortName: "BOSS_TEST Not on HIRE", projectId: "HIRE", keep: keep() }))
         return { added, item, refused, reporter: item ? current("mantle.work.effort.WorkEffortParty", { workEffortId: item.workEffortId, roleTypeId: "Reporter" }) : [],
             assignee: item ? current("mantle.work.effort.WorkEffortParty", { workEffortId: item.workEffortId, roleTypeId: "Assignee" }) : [],

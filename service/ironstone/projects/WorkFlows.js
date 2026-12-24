@@ -284,7 +284,7 @@ const setFirst = ({statusFlowId, statusId, isFirst}) =>
             const wanted = isFirst === "Y" ? first.concat(statusId) : first
             for (const id of rules.statusesOf(statusFlowId))
                 write("store#" + FIRST, {statusFlowId, statusId: id, isInitial: wanted.includes(id) ? "Y" : "N"})
-            return {message: L(isFirst === "Y" ? "New items may start ${status}" : "New items do not start ${status}", {status: statusName(statusId)})}
+            return {message: L(isFirst === "Y" ? "New items may start in ${status}" : "New items do not start in ${status}", {status: statusName(statusId)})}
         }
     )
 // The fields of a status as they are typed; null, with an error, for what is not one.

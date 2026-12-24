@@ -242,7 +242,7 @@ along with this software (see the LICENSE.md file). If not, see
             findProjectOptions = projects.findProjectList || []
             // the board's columns: the stages of design §8 and any other status a row of the page has, in the flow's order
             const shownStatuses = new Set(taskRows.map((row) => row.statusId).filter((id) => id))
-            boardColumnOrder = ['WeInPlanning', 'WeApproved', 'WeInProgress', 'WeOnHold', 'WeComplete', 'WeClosed', 'WeCancelled']
+            boardColumnOrder = Array.from(ec.entity.find('moqui.basic.StatusItem').condition('statusTypeId', 'WorkEffort').orderBy('sequenceNum').useCache(true).list(), (row) => row.statusId)
                     .filter((id) => ['WeInPlanning', 'WeInProgress', 'WeOnHold', 'WeComplete'].includes(id) || shownStatuses.has(id))
             const empty = {all: 'No open tasks · add one above', today: 'Nothing due today', week: 'Nothing due in the next 7 days',
                 overdue: 'Nothing overdue', assigned: 'No open tasks assigned to you', created: 'No open tasks you created',
@@ -450,7 +450,7 @@ along with this software (see the LICENSE.md file). If not, see
 
                 <!-- the views: a card is the row's name (with its record), priority, due and assignees as the list writes them -->
                 <view-board group-field="statusId" card-title-field="workEffortName" card-fields="estimatedCompletionDate,assigneeText" badge-field="priority"
-                        column-order="${boardColumnOrder}" key-fields="workEffortId" transition="moveTaskStatus" parameter-name="toStatusId"/>
+                        column-order="${boardColumnOrder}" key-fields="workEffortId" transition="moveTaskStatus" parameter-name="toStatusId" status-flow-id="_NA_"/>
                 <view-calendar start-field="estimatedCompletionDate" all-day-field="dueAllDay" color-field="statusId" key-fields="workEffortId"
                         transition="moveTaskDue" create-transition="calendarAdd" range-find="true"/>
             </form-list>
