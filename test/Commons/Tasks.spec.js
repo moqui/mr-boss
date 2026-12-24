@@ -122,7 +122,7 @@ feature("the list renders in qvt with the chips and counts, the views, the find,
     // All open's first page is john.doe's earliest due: the demo's fixed-date project items and the open tasks the specs before this one
     // leave him (Mantle's WorkProjectHub and WorkProjectPlan, QuickCreate's, AccountingCollections' call) can fill it before the demo's
     // tasks, so a demo task is read on Next 7 days, which holds only this week's
-    when() { return { shown: render("apps/Commons/Tasks", {}), found: render("apps/Commons/Tasks", { text: "backup restore" }),
+    when() { return { shown: render("apps/Commons/Tasks", { view: "board" }), found: render("apps/Commons/Tasks", { text: "backup restore" }),
         week: render("apps/Commons/Tasks", { list: "week" }), done: render("apps/Commons/Tasks", { list: "done", pageNoLimit: "true" }) } },
     then({ shown, found, week, done }) {
         shown.status == 200
@@ -142,7 +142,9 @@ feature("the list renders in qvt with the chips and counts, the views, the find,
         shown.output.includes("'listName':'taskRows'")
         !shown.output.includes("Projects/WorkItems")
         !shown.output.includes("showTasks")
+        // the cards are written for the view shown alone, and the list with it
         shown.output.includes("v-slot:card_0")
+        !found.output.includes("v-slot:card_0")
         shown.output.includes("Add a task")
         shown.output.includes('id="Tasks_table"')
         found.output.includes("Check the backup restore")
