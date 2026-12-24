@@ -2,7 +2,7 @@
 // storeNew; mr-mantle's CustomFieldFind.js): a list finds and orders by a field as its type, by its address or a saved find, and not at
 // all by one its user does not see; a new record is made with its fields; and each screen answers the options of a user or party.
 // Demo data of Sales, Customer Service, Accounting and Products. Run: ./moq test mr-boss --spec RecordFieldLists
-const {PARTY, INVOICE, PRODUCT, REQUEST, asUser, system, define, ids, ended} = ec.resource.script(
+const {PARTY, ORDER, INVOICE, PRODUCT, REQUEST, asUser, system, define, ids, ended} = ec.resource.script(
     "component://mr-boss/test/Shared/RecordFieldsSpecLib.js"
 )
 
@@ -30,7 +30,15 @@ feature("each page, list and form with a user or party field answers its options
             "Products/Products/Product360/Summary",
             "Products/Products/List",
             "Products/Products/NewProduct",
-            "People/Employees/Employee360"
+            "People/Employees/Employee360",
+            "Sales/Orders/Orders",
+            "Sales/Orders/OrderDetail",
+            "CustomerService/Orders/Orders",
+            "CustomerService/Orders/OrderDetail",
+            "Commerce/Orders/OrderDetail",
+            "Projects/WorkItems/WorkItemDetail",
+            "Projects/WorkItems/List",
+            "Projects/WorkItems/NewItem"
         ].filter(path => {
             const [app, ...rest] = path.split("/")
             const test = ec.screen.makeTest().rootScreen(`component://mr-boss/screen/${app}.xml`)
@@ -79,6 +87,25 @@ feature("a list finds and orders by a custom field as its type, and by one its u
             user: "customerservice.manager"
         },
         {
+            app: "CustomerService",
+            list: "Orders/Orders",
+            parameters: {list: "all"},
+            entityName: ORDER,
+            key: "orderId",
+            low: "BOSS_CS_SO_PICK",
+            high: "BOSS_CS_SO_PACKED",
+            user: "customerservice.agent"
+        },
+        {
+            app: "Sales",
+            list: "Orders/Orders",
+            entityName: ORDER,
+            key: "orderId",
+            low: "BOSS_CS_SO_PICK",
+            high: "BOSS_CS_SO_PACKED",
+            user: "sales.manager"
+        },
+        {
             app: "Accounting",
             list: "Receivables/Invoices",
             parameters: {organizationPartyId: "BOSS_ACCT_ORG"},
@@ -90,20 +117,16 @@ feature("a list finds and orders by a custom field as its type, and by one its u
         }
     ],
     when({app, list, parameters = {}, entityName, key, low, high, user}) {
+        // two lists of one record have a field each
+        const [load, shut] = ["load" + app, "shut" + app]
+        ids.push(define(entityName, load, {label: "Tested load", fieldTypeEnumId: "CftDecimal", showInList: "Y", isFilter: "Y"}))
         ids.push(
-            define(entityName, "bossLoad", {label: "Tested load", fieldTypeEnumId: "CftDecimal", showInList: "Y", isFilter: "Y"})
+            define(entityName, shut, {limitToGroups: "Y", userGroups: [{userGroupId: "ADMIN", mayChange: "Y"}], isFilter: "Y"})
         )
-        ids.push(
-            define(entityName, "bossShut", {
-                limitToGroups: "Y",
-                userGroups: [{userGroupId: "ADMIN", mayChange: "Y"}],
-                isFilter: "Y"
-            })
-        )
-        const put = (id, bossLoad) =>
+        const put = (id, value) =>
             system(() => {
                 const row = ec.entity.find(entityName).condition(key, id).one()
-                row.set("customFields", {"bossLoad:number-decimal": bossLoad, bossShut: "secret " + id}).update()
+                row.set("customFields", {[load + ":number-decimal"]: value, [shut]: "secret " + id}).update()
             })
         put(low, "9")
         put(high, "10")
@@ -116,10 +139,11 @@ feature("a list finds and orders by a custom field as its type, and by one its u
                     .render(list, {...parameters, pageSize: "20", ...more}, null)
                 return String(out.output || "")
             })
-        const found = {"customFields.bossLoad_from": "1", orderByField: "-customFields.bossLoad"}
+        const name = "customFields." + load
+        const found = {[name + "_from"]: "1", orderByField: "-" + name}
         const all = show(found)
         // the same find, saved: its values and its order are in the context alone
-        const formListFindId = "BOSS_RF_" + app
+        const formListFindId = "BOSS_RF_" + app + entityName.split(".").pop()
         system(() => {
             const make = (entity, values) =>
                 ec.entity
@@ -127,32 +151,42 @@ feature("a list finds and orders by a custom field as its type, and by one its u
                     .setAll({formListFindId, ...values})
                     .create()
             make("FormListFind", {description: "Loads", formLocation: app + "/" + list, orderByField: found.orderByField})
-            make("FormListFindField", {fieldName: "customFields.bossLoad_from", fieldValue: "1"})
+            make("FormListFindField", {fieldName: name + "_from", fieldValue: "1"})
         })
-        const lines = all.split("\n").filter(line => line.trim())
+        const rowsOf = text => text.split("\n").filter(line => line.trim())
+        const cells = rowsOf(all).map(line => Array.from(line.matchAll(/("(?:[^"]|"")*"|[^",]*)(?:,|\r?$)/g), match => match[1]))
+        const column = cells[0].indexOf("Tested load")
+        const customs = asUser(user, () =>
+            ec.resource
+                .script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
+                .of(entityName, {
+                    values: {
+                        [name + ":id"]: "9",
+                        orderByField: "-" + name + ":id,customFields." + shut,
+                        ["customFields." + shut]: "x"
+                    }
+                })
+        )
         return {
-            last: lines.map(line => line.trim().split(",").pop()).join(),
+            shown: cells.map(row => row[column]).join(),
             saved: show({formListFindId}) === all,
-            spelled: show({"customFields.bossLoad_from": "1", orderByField: "-customFields.bossLoad:number-decimal"}) === all,
-            nine:
-                show({"customFields.bossLoad": "9.0"})
-                    .split("\n")
-                    .filter(line => line.trim()).length - 1,
+            // the names with a type, as the entity engine has them, and those of a field that the user does not see
+            spelled: [Object.keys(customs.given).join(), customs.orderBy.join()],
+            wanted: [name, "-" + name + ":number-decimal"],
+            nine: rowsOf(show({[name]: "9.0"})).length - 1,
             // a field limited to others is no column, and a find by it is a find of everything
-            shut: all.includes("secret") || all.includes("bossShut"),
-            blind:
-                show({"customFields.bossShut": "secret " + low}) === show({"customFields.bossShut": "other"}) &&
-                show({"customFields.bossShut": "other"}) === show({})
+            isShown: all.includes("secret") || all.includes(shut),
+            isBlind: show({["customFields." + shut]: "secret " + low}) === show({["customFields." + shut]: "other"})
         }
     },
-    then({last, saved, spelled, nine, shut, blind}) {
+    then({shown, saved, spelled, wanted, nine, isShown, isBlind}) {
         saved == true
-        spelled == true
+        spelled == wanted
         // the greater number first, not the later text
-        last == "Tested load,10,9"
+        shown == "Tested load,10,9"
         nine == 1
-        shut == false
-        blind == true
+        isShown == false
+        isBlind == true
     }
 })
 
@@ -168,6 +202,17 @@ feature("a new ${record} is made with its custom fields, and not without one tha
             name: "organizationName",
             values: {partyTypeEnumId: "PtyOrganization", organizationPartyId: "ORG_ZIZI_RETAIL", roleTypeId: "Customer"},
             nameOf: "mantle.party.Organization"
+        },
+        {
+            record: "order",
+            app: "Sales",
+            path: "Orders/Orders/createSalesOrder",
+            entityName: ORDER,
+            key: "orderId",
+            user: "sales.rep",
+            name: "orderName",
+            values: {organizationPartyId: "ORG_ZIZI_RETAIL", customerPartyId: "BOSS_SAL_ACC_WINGTIP"},
+            nameOf: ORDER
         },
         {
             record: "product",

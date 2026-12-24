@@ -7,7 +7,7 @@ const lib = ec.resource.script("component://mr-mantle/service/mantle/ledger/Enti
 const L = text => ec.l10n.localize(text)
 // a label with a ## suffix (Container##warehouse) is told apart from the same words elsewhere in the catalog
 const labelOf = (table, key) => (table[key] ? L(table[key]) : key)
-const {changedText} = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
+const {changedText, changedValue} = ec.resource.script("component://mr-mantle/service/mantle/record/CustomFieldFind.js")
 const warehouse = ec.resource.script("component://mr-boss/service/ironstone/warehouse/Warehouse.js")
 const {find, one, denied, call, dateText, calendarDateText} = lib
 
@@ -350,8 +350,8 @@ function assetAudit(p) {
         auditRows: rows.map(row => ({
             auditHistorySeqId: row.auditHistorySeqId,
             fieldText: labelOf(fieldLabels, changedText(ASSET, row.changedFieldName)),
-            oldValueText: valueText(row.changedFieldName, row.oldValueText),
-            newValueText: valueText(row.changedFieldName, row.newValueText),
+            oldValueText: valueText(row.changedFieldName, changedValue(ASSET, row.changedFieldName, row.oldValueText)),
+            newValueText: valueText(row.changedFieldName, changedValue(ASSET, row.changedFieldName, row.newValueText)),
             userText: users.get(row.changedByUserId) || row.changedByUserId || "",
             changedDateText: dateText(row.changedDate)
         }))

@@ -18,6 +18,7 @@ const L = text => ec.l10n.localize(text)
 // flow makes of them for the user.
 const itemRules = ec.resource.script("component://mr-mantle/service/mantle/work/WorkFieldRules.js")
 const {FIELDS} = itemRules
+const customs = () => ec.resource.script("component://mr-boss/service/ironstone/projects/WorkItemCustom.js")
 const isField = name => Object.hasOwn(FIELDS, name)
 // Commons offers these fields of a work item, Projects all of them.
 const COMMONS = ["title", "type", "description", "priority", "due", "status", "resolution", "assignees"]
@@ -72,8 +73,9 @@ function titlesOf(item, names = {}) {
     return Object.fromEntries(Object.keys(FIELDS).map(field => [field, titleOf(field)]))
 }
 // Whether the app and the rules of the item's flow let the changes {field: value} of the item be saved; an error for each that they do
-// not. now has the values as they are, and saved the names of all that a form gives back.
-function allowed(item, changes, app, {now = {}, saved = []} = {}) {
+// not. now has the values as they are, and saved the names of all that a form gives back; custom has the custom fields (WorkItemCustom.js
+// checked).
+function allowed(item, changes, app, {now = {}, saved = [], custom = customs().NOTHING} = {}) {
     const rules = appRules(item, null, app)
     for (const [field, value] of Object.entries(changes)) {
         const {shown, required, readOnly} = rules[field]
@@ -82,19 +84,22 @@ function allowed(item, changes, app, {now = {}, saved = []} = {}) {
         else if (readOnly) ec.message.addError(readOnly)
         else if (required && blank(value)) ec.message.addError(ec.resource.expand("${label} is required", "", {label}))
     }
-    if (!ec.message.hasError()) for (const {text} of itemRules.problems(item, changes, {now, saved})) ec.message.addError(text)
+    const all = {...changes, ...custom.changes}
+    if (!ec.message.hasError())
+        for (const {text} of itemRules.problems(item, all, {now, saved: saved.concat(custom.saved)})) ec.message.addError(text)
     return !ec.message.hasError()
 }
-// The fields that the item lacks for a status it may go to, {field, label}, when they are all that keep it and the Edit form of the app has
-// them; else none.
-function neededFor(item, statusId, app, resolution) {
+// The fields that the item lacks for a status it may go to, {field, label}, when they are all that keep it and the Edit form of the app, at
+// its place for custom fields, has them; else none.
+function neededFor(item, statusId, app, resolution, place) {
     const {workEffortId} = item
     const [flows, closing] = ["WorkRules.js", "WorkClosing.js"].map(file => ec.resource.script("component://mr-mantle/service/mantle/work/" + file))
     const found = itemRules.problems(item, {status: statusId, ...(resolution ? {resolution} : {})})
     if (!found.length || flows.refusalOf(workEffortId, {statusId}) || closing.refusal(workEffortId, statusId)) return []
     const rules = appRules(item, null, app)
-    const has = ({field, ruleEnumId}) => ruleEnumId === itemRules.REQUIRED && rules[field]?.shown && !rules[field].readOnly
-    return found.every(has) ? found.map(({field}) => ({field, label: L(FIELDS[field][0])})) : []
+    const isShown = field => (customs().isRuled(field) ? customs().isOnForm(field, item, place) : rules[field]?.shown && !rules[field].readOnly)
+    const has = ({field, ruleEnumId}) => ruleEnumId === itemRules.REQUIRED && isShown(field)
+    return found.every(has) ? found.map(({field}) => ({field, label: itemRules.labelOf(field)})) : []
 }
 // Whether the user may open a work effort, so may be told of it.
 const mayName = workEffortId => openable([workEffortId]).size > 0

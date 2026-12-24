@@ -5,6 +5,7 @@ const INVOICE = "mantle.account.invoice.Invoice"
 const PRODUCT = "mantle.product.Product"
 const REQUEST = "mantle.request.Request"
 const EMPLOYMENT = "mantle.humanres.employment.Employment"
+const ORDER = "mantle.order.OrderHeader"
 const FIELD = "bossNote"
 const define = (entityName, fieldKey, more = {}) =>
     system(() =>
@@ -42,4 +43,4 @@ const ids = []
 const ended = () => {
     for (const customFieldId of ids) system(() => call("org.moqui.impl.CustomFieldServices.end#CustomField", {customFieldId}))
 }
-;({PARTY, INVOICE, PRODUCT, REQUEST, EMPLOYMENT, FIELD, asUser, system, define, stored, post, ids, ended})
+;({PARTY, ORDER, INVOICE, PRODUCT, REQUEST, EMPLOYMENT, FIELD, asUser, system, define, stored, post, ids, ended})
