@@ -59,10 +59,11 @@ is a draft until Accounting finalizes it.
 ### Commercial changes
 
 A change proposal changes a placed, approved or held order: a new unit price, a higher quantity or a new line, a new
-ship date, ship-to address, ship method or carrier. Customer Service may file it from a case or an order; Sales files it
+ship date, ship-to address, ship method or carrier, or a charge added to it: shipping, a fee or another, with its amount and
+what it is for. A store's order takes no shipping charge while the store works that out. Customer Service may file it from a case or an order; Sales files it
 with **Propose change** on the order or **New change** on Changes. A proposal records the customer's agreement and the
 reason. Before it is saved it says whether it is applied at once, which an organization may allow to who may approve and
-apply it, or waits for another approver. A new price or a higher quantity that meets one of the organization's approval
+apply it, or waits for another approver. A new price, a higher quantity or a charge that meets one of the organization's approval
 rules for sales orders always waits, for that rule's approver (see the approvals help).
 
 Changes lists them: To decide, Approved (to apply), Applied, Stale and All. A proposal reads Requested, Needs

@@ -327,11 +327,12 @@ const readers = {
                   orderId: order.orderId,
                   orderPartSeqId: part?.orderPartSeqId || null
               })
+        const chargeOptions = Array.from(options.chargeOptions || [])
         const asked = kinds.find(row => row.value === p.orderChangeKindEnumId) || kinds[0]
         const oneStepKinds = kinds.filter(row => row.oneStep).map(row => row.value)
-        // the seller's rules a new price or a higher quantity may meet: one that does waits for the rule's approver
+        // the seller's rules a new price, a higher quantity or a charge may meet: one that does waits for the rule's approver
         const approvalRules = Array.from(options.approvalRules || [])
-        const ruled = value => approvalRules.length > 0 && ["OckPrice", "OckQuantity"].includes(value)
+        const ruled = value => approvalRules.length > 0 && ["OckPrice", "OckQuantity", "OckCharge"].includes(value)
         const values = Object.assign(baseValues(record), {
             orderChangeKindEnumId: asked?.value || "",
             orderItemSeqId: line?.orderItemSeqId || "",
@@ -340,6 +341,9 @@ const readers = {
             proposedUnitAmount: amountValue(line?.unitAmount, order.currencyUomId),
             requiredByDate: dayValue(line?.requiredByDate),
             productId: "",
+            itemTypeEnumId: chargeOptions[0]?.value || "",
+            amount: "",
+            itemDescription: "",
             addressContactMechId: "",
             shipmentMethodEnumId: part?.shipmentMethodEnumId || "",
             carrierPartyId: part?.carrierPartyId || "",
@@ -362,6 +366,7 @@ const readers = {
             addressOptions: Array.from(options.addressOptions || []),
             methodOptions: Array.from(options.methodOptions || []),
             carrierOptions: Array.from(options.carrierOptions || []),
+            chargeOptions,
             // the kinds that go through at once for this user, those that do unless they meet a rule, and those that wait
             atOnceKinds: oneStepKinds.filter(value => !ruled(value)),
             ruledAtOnceKinds: oneStepKinds.filter(ruled),
@@ -744,7 +749,16 @@ function changedPayment(p, payBy) {
 function proposeChange(p) {
     const kind = text(p.orderChangeKindEnumId)
     if (!kind) return refuse({message: L("Choose what is to change")})
-    const typed = typedIn(p, {OckCancel: ["quantity"], OckQuantity: ["quantity"], OckPrice: ["proposedUnitAmount"], OckShipDate: ["requiredByDate"]}[kind] || [])
+    const typed = typedIn(
+        p,
+        {
+            OckCancel: ["quantity"],
+            OckQuantity: ["quantity"],
+            OckPrice: ["proposedUnitAmount"],
+            OckShipDate: ["requiredByDate"],
+            OckCharge: ["amount"]
+        }[kind] || []
+    )
     if (!typed) return null
     // applied at once only where the dialog said so and it is so now: a change that waited when it was read still waits
     const applyNow =
@@ -752,6 +766,11 @@ function proposeChange(p) {
         !!readRecord(p).can?.proposeChange.kinds.some(row => row.value === kind && row.oneStep)
     const isNewLine = kind === "OckQuantity" && blank(p.orderItemSeqId)
     const lineKinds = ["OckCancel", "OckPrice", "OckQuantity", "OckShipDate"]
+    const charge = {
+        itemTypeEnumId: p.itemTypeEnumId || null,
+        itemDescription: p.itemDescription || null,
+        proposedUnitAmount: typed.amount || null
+    }
     const line = {
         orderItemSeqId: p.orderItemSeqId || null,
         productId: isNewLine ? p.productId || null : null,
@@ -771,7 +790,8 @@ function proposeChange(p) {
         addressContactMechId: kind === "OckAddress" ? p.addressContactMechId || null : null,
         shipmentMethodEnumId: kind === "OckShipMethod" ? p.shipmentMethodEnumId || null : null,
         carrierPartyId: kind === "OckCarrier" ? p.carrierPartyId || null : null,
-        lines: lineKinds.includes(kind) && (line.orderItemSeqId || line.productId) ? [line] : [],
+        lines:
+            kind === "OckCharge" ? [charge] : lineKinds.includes(kind) && (line.orderItemSeqId || line.productId) ? [line] : [],
         operationKey: p.operationKey || null
     })
     if (!out) return refuse(refused)

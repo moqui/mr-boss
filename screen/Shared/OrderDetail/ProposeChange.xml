@@ -14,7 +14,7 @@ along with this software (see the LICENSE.md file). If not, see
 -->
 <!-- The order page's Propose change (style-guide §3.3, §3.7; OrderDialogs.js ProposeChange): a change of an order that is no longer edited
     directly, opened from the order, a part or a line with their present values. It says before it is saved whether it is applied at
-    once (the seller's policy and the user's permissions allow it) or waits for an approver, and of a price or quantity the seller's
+    once (the seller's policy and the user's permissions allow it) or waits for an approver, and of a price, quantity or charge the seller's
     approval rules that it may meet with who decides each. A substitute for a short line is
     proposed on Order changes. -->
 <!-- hemp: mr-boss:outline/OrderRecord -->
@@ -67,19 +67,22 @@ along with this software (see the LICENSE.md file). If not, see
                     <field name="proposedUnitAmount"><default-field title="New price"><text-line size="10"/><visible-when field="orderChangeKindEnumId" value="OckPrice"/></default-field></field>
                     <field name="requiredByDate"><default-field title="New ship date"><date-time type="date"/><visible-when field="orderChangeKindEnumId" value="OckShipDate"/></default-field></field>
                     <field name="orderPartSeqId">
-                        <conditional-field title="Part" condition="found.partOptions.length"><drop-down allow-empty="false"><list-options list="found.partOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckAddress,OckShipMethod,OckCarrier"/></conditional-field>
+                        <conditional-field title="Part" condition="found.partOptions.length"><drop-down allow-empty="false"><list-options list="found.partOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckAddress,OckShipMethod,OckCarrier,OckCharge"/></conditional-field>
                         <default-field><hidden/></default-field>
                     </field>
                     <field name="addressContactMechId"><default-field title="New address"><drop-down allow-empty="true"><list-options list="found.addressOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckAddress"/></default-field></field>
                     <field name="shipmentMethodEnumId"><default-field title="New method"><drop-down allow-empty="true"><list-options list="found.methodOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckShipMethod"/></default-field></field>
                     <field name="carrierPartyId"><default-field title="New carrier"><drop-down allow-empty="true"><list-options list="found.carrierOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckCarrier"/></default-field></field>
+                    <field name="itemTypeEnumId"><default-field title="Kind of charge"><drop-down allow-empty="false"><list-options list="found.chargeOptions" key="${value}" text="${label}"/></drop-down><visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field></field>
+                    <field name="amount"><default-field title="Amount"><text-line size="10"/><visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field></field>
+                    <field name="itemDescription"><default-field title="What it is for" tooltip="As the customer reads it on the order and the invoice"><text-line size="40"/><visible-when field="orderChangeKindEnumId" value="OckCharge"/></default-field></field>
                     <field name="customerConsentRef"><default-field title="Customer's agreement" tooltip="The call, message or reference where the customer agreed">
                         <text-line size="40"/></default-field></field>
                     <field name="reason"><default-field title="Reason"><text-area rows="2" cols="50"/></default-field></field>
                     <field name="atOnce"><default-field title=""><label text="This is applied at once." type="span"/><visible-when field="orderChangeKindEnumId" from="found.atOnceKinds"/></default-field></field>
                     <field name="atOnceRuled"><default-field title=""><label text="This is applied at once, unless it meets an approval rule." type="span"/><visible-when field="orderChangeKindEnumId" from="found.ruledAtOnceKinds"/></default-field></field>
                     <field name="waits"><default-field title=""><label text="This waits for another approver." type="span"/><visible-when field="orderChangeKindEnumId" from="found.waitingKinds"/></default-field></field>
-                    <field name="rules"><default-field title="Approval rules"><label text="${found.rulesText}" type="span"/><visible-when field="orderChangeKindEnumId" from="found.ruledKinds"/></default-field></field>
+                    <field name="rules"><default-field title=""><label text="Approval rules: ${found.rulesText}" type="span"/><visible-when field="orderChangeKindEnumId" from="found.ruledKinds"/></default-field></field>
                     <field name="submitButton"><default-field title="Save"><submit/></default-field></field>
                     <field-layout>
                         <field-row><field-ref name="orderChangeKindEnumId"/><field-ref name="orderItemSeqId"/></field-row>
@@ -88,6 +91,8 @@ along with this software (see the LICENSE.md file). If not, see
                         <field-ref name="orderPartSeqId"/>
                         <field-ref name="addressContactMechId"/>
                         <field-row><field-ref name="shipmentMethodEnumId"/><field-ref name="carrierPartyId"/></field-row>
+                        <field-row><field-ref name="itemTypeEnumId"/><field-ref name="amount"/></field-row>
+                        <field-ref name="itemDescription"/>
                         <field-ref name="customerConsentRef"/>
                         <field-ref name="reason"/>
                         <field-ref name="atOnce"/><field-ref name="atOnceRuled"/><field-ref name="waits"/>

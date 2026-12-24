@@ -22,7 +22,8 @@ along with this software (see the LICENSE.md file). If not, see
     <link type="code" file="template/CustomerServiceParts.xml"/>
     <section id="sbudm" title="Proposal">
         <element id="eqov8" kind="form" label="Change proposal">
-            <interaction>the kind of change, the line it is for, the new quantity, product, price, date or address,
+            <interaction>the kind of change, the line it is for, the new quantity, product, price, date or address, a
+                charge with its amount and what it is for,
                 how the customer agreed to it, and the reason</interaction>
             <response>it waits for a decision. In Customer Service it can be corrected until it is made, and an
                 approval given before then no longer counts; in Sales it is withdrawn and proposed anew</response>

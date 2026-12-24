@@ -228,6 +228,18 @@ feature("a change proposed from an approved order says whether it waits, and doe
             ec.entity.find("moqui.security.UserGroupMember").condition({userGroupId: member.userGroupId}).deleteAll()
             invoke("update#mantle.request.support.ServicePolicy", Object.assign({orderChangeSelfApproval}, policy))
         })
+        // a charge is proposed with its amount and what it is for
+        const chargeValues = open("ProposeChange", {orderId, orderChangeKindEnumId: "OckCharge"})
+        const charge = values =>
+            post(
+                "ProposeChange/proposeChange",
+                Object.assign({}, chargeValues.values, {itemTypeEnumId: "ItemFee", reason: "Agreed"}, values)
+            )
+        const noText = charge({amount: "12.5"})
+        const charged = charge({amount: "12.5", itemDescription: "Crating"})
+        const chargeItem = rows("mantle.order.OrderChangeRequestItem", {changeActionEnumId: "OclCharge"}).find(
+            row => one("mantle.order.OrderChangeRequest", {requestId: row.requestId}).orderId === orderId
+        )
         const cancelId = repOrder("Dialogs spec cancelled order")
         const cancelled = post("salesCancelOrder", {
             orderId: cancelId,
@@ -258,6 +270,10 @@ feature("a change proposed from an approved order says whether it waits, and doe
             stopped,
             applied,
             appliedPrice,
+            chargeOptions: chargeValues.chargeOptions.map(row => row.value),
+            noText,
+            charged,
+            chargedAmount: chargeItem?.proposedUnitAmount?.toNumber(),
             cancelled,
             stale,
             ended,
@@ -280,11 +296,15 @@ feature("a change proposed from an approved order says whether it waits, and doe
         r.waiting.atOnceKinds == ""
         r.waited.errors == "" && r.waited.said.includes("waits for an approver")
         r.atOnce.atOnceKinds.split(",").includes("OckPrice")
-        r.ruled.ruledAtOnceKinds == ["OckPrice", "OckQuantity"] && !r.ruled.atOnceKinds.includes("OckPrice")
+        r.ruled.ruledAtOnceKinds == ["OckPrice", "OckQuantity", "OckCharge"] && !r.ruled.atOnceKinds.includes("OckPrice")
         r.ruled.rulesText.startsWith("Discount at or beyond 90 %: ")
         r.stopped.errors == "" && r.stopped.said.includes("waits for an approver: Discount at or beyond 90 %")
         r.applied.errors == "" && r.applied.said.includes("is applied")
         r.appliedPrice == 7.5
+        r.chargeOptions.includes("ItemFee")
+        r.noText.errors == "Say what the charge is for"
+        r.charged.errors == "" && r.charged.said.includes("waits for an approver")
+        r.chargedAmount == 12.5
         r.cancelled.errors == "" && r.cancelled.said == "Order cancelled"
         r.stale.startsWith("Nothing was done: someone changed this order")
         r.ended == "Order " + r.cancelId + " is Cancelled and takes no change"

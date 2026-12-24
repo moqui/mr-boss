@@ -54,7 +54,8 @@ Approving runs the customer's credit check, which may put the order on hold inst
 approval approves each on its own, each with its credit check.
 
 A **change of an approved order** is held to the same rules, by what it alters. A new line, a new price and a higher quantity
-are checked for the discount, the floor and a free line; the amount rule sees the new total, when it is higher. What the
+are checked for the discount, the floor and a free line; the amount rule sees the new total, when it is higher, a charge
+included. What the
 order was approved with is not asked about again, and cancelling, a date, an address or a way of shipping asks nothing. A
 change that meets a rule waits for that rule's approver, in place of the usual one; never for the person who wrote it,
 even where a rule or the organization lets people approve their own. The dialog names the rules before you save, and the
