@@ -83,6 +83,66 @@ feature(
     }
 )
 
+feature("each saved list's count is of the rows it has, for who sees some of the orders; a rep holds and releases several, an unknown list is the first", {
+    when() {
+        const F = "mantle.sales.SalesWorkspaceServices.find#SalesOrders"
+        const counted = (username, more = {}) =>
+            asUser(username, () =>
+                lib.system(() => {
+                    const {counts} = invoke(F, {withCounts: true, pageSize: 5, ...more})
+                    const rows = list => Array.from(invoke(F, {list, pageSize: 1000, ...more}).orderList).length
+                    return Object.entries(counts)
+                        .filter(([list, count]) => count !== rows(list))
+                        .map(([list, count]) => [list, count, rows(list)].join(" "))
+                        .concat(counts.recent > 0 ? [] : "nothing")
+                })
+            )
+        const wrong = [counted(users.rep), counted(users.approver), counted(users.rep, {text: "Wingtip"})].flat().join(", ")
+        const holdsOf = () =>
+            Array.from(ec.entity.find("mantle.order.OrderHoldReason").condition({orderId}).disableAuthz().list()).filter(
+                row => !row.releasedDate
+            ).length
+        const batch = (username, name) =>
+            asUser(username, () => page("Orders/Orders/applyOrderBatch", {batch: name, selectedKeys: [orderId], reason: "Spec"}))
+        const refused = batch(users.reader, "hold")
+        const notHeld = holdsOf()
+        // an order changed since the list was shown is refused
+        const stale = asUser(users.approver, () =>
+            page("Orders/Orders/applyOrderBatch", {
+                ...{batch: "hold", selectedKeys: [orderId], reason: "Spec"},
+                orderRevisionsText: JSON.stringify({[orderId]: 1})
+            })
+        )
+        const kept = holdsOf()
+        batch(users.approver, "hold")
+        const held = holdsOf()
+        batch(users.approver, "release")
+        const seen = asUser(users.approver, () => page("Orders/Orders", {list: "nonsense"}, "csv"))
+        // what is packed has not shipped, in the list and in the order
+        const shipped = asUser(users.manager, () =>
+            lib.system(() =>
+                ["BOSS_CS_SO_PACKED", "BOSS_CS_SO_DELIVERED"].flatMap(id => [
+                    invoke(F, {text: id}).orderList[0].shippedText,
+                    Array.from(invoke("mantle.order.SalesOrderServices.get#SalesOrder", {orderId: id}).lines)[0].shippedText
+                ])
+            )
+        )
+        return {
+            shipped,
+            ...{wrong, notHeld, held, kept, released: holdsOf(), said: refused.said.join(" ")},
+            ...{stale: stale.said.join(" "), unknown: [seen.errors.length, seen.output.includes(orderId)].join(" ")}
+        }
+    },
+    then({shipped, wrong, notHeld, held, kept, released, said, stale, unknown}) {
+        kept == 0 && stale.includes("Not done")
+        unknown == "0 true"
+        shipped[0] == "0 / 2" && shipped[1] == "" && shipped[2] == "3 / 3" && shipped[3] != ""
+        wrong == ""
+        notHeld == 0 && !said.includes("Held 1")
+        held == 1 && released == 0
+    }
+})
+
 // Copy as a new order by the rep, whose reads are limited to the orders assigned to them or their team: the copy is theirs, whole.
 // It and a new order sent twice, as a browser that lost the answer sends them, make one.
 feature("a rep copies an order of theirs as a new one, and it or a new order sent twice makes one", {
