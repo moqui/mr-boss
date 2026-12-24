@@ -42,9 +42,9 @@ afterwards. The rows with the earlier names stay beside the new ones and do no h
 
 Nothing to load; what staff and administrators see changes.
 
-- Commons › Settings › Account offers "Also end my keys, app passwords, connected AI clients and mesh radios" ticked when a
-  person changes their password. Whoever wants to keep them unticks it; otherwise their apps, sync clients and radios
-  are signed in or linked again.
+- Commons › Settings › Account offers, ticked, to end a person's login keys, app passwords, connected AI clients and
+  mesh radios when they change their password. Whoever wants to keep them unticks it; otherwise their apps, sync clients
+  and radios are signed in or linked again. SSH keys and desk phones stay either way.
 - Admin › Users, "Revoke all access" ends, with the sign-ins and keys of the account, the monitoring ingest keys it made
   and every file link, chat invite and call link it shared. A server that reports with such a key goes silent until it
   has a new one, and guests lose the links. The question names them before, and the answer counts them after.

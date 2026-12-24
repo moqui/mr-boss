@@ -143,22 +143,17 @@ along with this software (see the LICENSE.md file). If not, see
             <service-call name="ironstone.admin.ContextServices.check#Record"
                     in-map="{appRoot:appRoot, recordType:'user', recordId:userId, capability:'identityManage', accountWide:true}"/>
             <if condition="!ec.message.hasError()">
-                <service-call name="org.moqui.admin.IdentityServices.revoke#AccountAccess" out-map="revoked"
+                <!-- each kind commits on its own, so what was ended stays ended when another fails -->
+                <service-call name="org.moqui.admin.IdentityServices.revoke#AccountAccess" out-map="revoked" transaction="force-new"
                         in-map="{userId:userId, credentialKind:(credentialKind || null), credentialId:(credentialId || null),
                             reason:(reason || null)}"/>
             </if>
             <if condition="!ec.message.hasError()">
-                <script>const kindNames = {sessions: ec.l10n.localize('Sessions'), loginKeys: ec.l10n.localize('Access tokens and device keys'),
-                        appPasswords: ec.l10n.localize('App passwords'), sshKeys: ec.l10n.localize('SSH keys'), sipDevices: ec.l10n.localize('Phones'),
-                        meshRadios: ec.l10n.localize('Mesh radios'), fastTokens: ec.l10n.localize('Chat app sign-ins'), deviceCredentials: ec.l10n.localize('Shared devices'),
-                        passDelegations: ec.l10n.localize('PASS sign-ins'), ingestKeys: ec.l10n.localize('Monitoring ingest keys'),
-                        shareLinks: ec.l10n.localize('File and invite links'), callLinks: ec.l10n.localize('Call links'), agents: ec.l10n.localize('Agent triggers and runs')}
-                    const kindName = kind => kindNames[kind] || kind
-                    if (revoked.failedKinds?.length) ec.message.addMessage(ec.resource.expand('Some access could not be revoked: ${kinds}', '', {kinds: Array.from(revoked.failedKinds).map(kindName).join(', ')}), 'warning')
-                    if (credentialKind) { if (!revoked.failedKinds?.length) ec.message.addMessage(ec.l10n.localize('Credential revoked'), 'success') }
-                    else {
-                        const ended = Object.entries(revoked.revokedCounts || {}).filter(([, count]) => Number(count) > 0).map(([kind, count]) => kindName(kind) + ' ' + count)
-                        ec.message.addMessage(ended.length ? ec.resource.expand('Access revoked: ${kinds}', '', {kinds: ended.join(', ')}) : ec.l10n.localize('Nothing was left to revoke'), 'success')
+                <script>const accessEnded = ec.resource.script('component://mr-boss/template/AccessEnded.js')
+                    if (!accessEnded.warnOfFailed(revoked.failedKinds)) {
+                        const ended = accessEnded.endedText(revoked.revokedCounts)
+                        ec.message.addMessage(credentialKind ? ec.l10n.localize('Credential revoked') : ended ?
+                            ec.resource.expand('Access revoked: ${kinds}', '', {kinds: ended}) : ec.l10n.localize('Nothing was left to revoke'), 'success')
                     }
                     if (revoked.leftList?.length) {
                         const leftKinds = {gitMirror: ec.l10n.localize('Repository mirror'), gitWebhook: ec.l10n.localize('Repository webhook'),

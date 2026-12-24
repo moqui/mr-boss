@@ -65,9 +65,10 @@ along with this software (see the LICENSE.md file). If not, see
         (org.moqui.admin.IdentityServices.revoke#OwnAccess; its reauthRequired answer asks the browser to confirm) -->
     <!-- hemp: mr-boss:outline/OwnAccount#e7t9i -->
     <transition name="signOutEverywhere" method="post">
-        <service-call name="org.moqui.admin.IdentityServices.revoke#OwnAccess" out-map="ownOut"/>
+        <service-call name="org.moqui.admin.IdentityServices.revoke#OwnAccess" out-map="ownOut" transaction="force-new"/>
         <actions><if condition="!ec.message.hasError() &amp;&amp; !ownOut.reasonCode">
-            <script>ec.message.addMessage('Signed out everywhere; your keys, app passwords and mesh radios are ended', 'success')</script>
+            <script>if (!ec.resource.script('component://mr-boss/template/AccessEnded.js').warnOfFailed(ownOut.failedKinds))
+                ec.message.addMessage('Signed out everywhere; your keys, app passwords and mesh radios are ended', 'success')</script>
         </if></actions>
         <default-response url="."/><error-response url="."/>
     </transition>
@@ -343,7 +344,7 @@ along with this software (see the LICENSE.md file). If not, see
                         <field name="newPasswordVerify"><default-field title="New password again"><password size="20"/></default-field></field>
                         <field name="code"><conditional-field condition="secondFactorRequired" title="Authentication code"><text-line size="10"/></conditional-field></field>
                         <field name="endCredentials"><default-field title=""><check no-current-selected-key="true"><option key="true"
-                                text="Also end my keys, app passwords, connected AI clients and mesh radios"/></check></default-field></field>
+                                text="Also end my login keys, app passwords, connected AI clients and mesh radios. My SSH keys and desk phones stay."/></check></default-field></field>
                         <field name="submitButton"><default-field title="Change password"><submit/></default-field></field>
                     </form-single>
                     <section name="SecondFactorSection" condition="secondFactorRequired"><widgets>

@@ -417,17 +417,19 @@ feature("v5.0.0-7.5.2: signing out one session, or everywhere with my keys and a
             sys(() => ec.service.sync().name("org.moqui.sso.RecentAuthServices.reauthenticate#User").parameters({ password: "Lantern-quartz-41!" }).call())
             const doneOne = endOther()
             const otherAfter = other()
+            ec.message.clearAll()
             const done = post("Settings/Account/signOutEverywhere", {})
-            return { staleOne, keptOther, doneOne, otherAfter, stale, keptKey, keptApp, done, keyAfter: key(), appAfter: app() }
+            const told = String(ec.message.messagesString || "")
+            return { staleOne, keptOther, doneOne, otherAfter, stale, keptKey, keptApp, done, told, keyAfter: key(), appAfter: app() }
         } finally {
             login("john.doe")
         }
     },
-    then({ staleOne, keptOther, doneOne, otherAfter, stale, keptKey, keptApp, done, keyAfter, appAfter }) {
+    then({ staleOne, keptOther, doneOne, otherAfter, stale, keptKey, keptApp, done, told, keyAfter, appAfter }) {
         staleOne.errors.includes("Confirm it is you") && keptOther
         doneOne.errors == "" && otherAfter == null
         stale.errors.includes("Confirm it is you") && keptKey && keptApp
-        done.errors == ""
+        done.errors == "" && told.includes("Signed out everywhere; your keys, app passwords and mesh radios are ended")
         keyAfter.thruDate != null
         appAfter.revokedDate != null
     },
