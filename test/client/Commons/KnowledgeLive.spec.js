@@ -1,0 +1,154 @@
+// The Knowledge page while others write it (Entity Watch): who reads it sees their text live, once one there edits, and gets
+// the saved page back when the last of them leaves; who writes in it edits; who closed it is left alone. The document and who
+// is there are stood in for: the document itself is the webroot's (WebrootVue.qvt.coedit.page.js).
+let page
+spec({
+    server: false,
+    timeout: 15,
+    setupSpec() {
+        page = browser.newPage({viewport: {width: 1280, height: 900}})
+        page.setContent(`<!doctype html><html><head><link rel="stylesheet" href="/libs/quasar/quasar.prod.css">
+            <link rel="stylesheet" href="/css/WebrootVue.qvt.css"></head>
+            <body><div id="app"></div><script src="/libs/vue/vue.global.prod.js"></script>
+            <script src="/libs/quasar/quasar.umd.prod.js"></script><script src="/js/MoquiLib.js"></script>
+            <script src="/js/WebrootVue.qvt.js"></script><script>
+            window.loads = 0; window.canUpdate = true;
+            window.settle = () => new Promise(resolve => setTimeout(resolve, 0)).then(() => Vue.nextTick());
+            moqui.notifyMessages = () => {}; moqui.handleAjaxError = () => {};
+            moqui.watch = {on: true, follow() {}, state: Vue.reactive({people: []})};
+            moqui.request = (url) => {
+                const name = url.split('/').pop();
+                if (name === 'page') { loads++; return Promise.resolve({json: {page: {wikiPageId: 'K1', wikiSpaceId: 'S', pagePath: 'Home', title: 'Home', text: 'Saved ' + loads,
+                    exists: true, canUpdate, wikiType: 'md', tags: [], records: [], links: [], attachments: [], reviews: [], crumbs: [], breadcrumbs: [], children: [], backlinks: [], watchers: [], versionCount: 1, currentVersionName: 'v1'}}}); }
+                return Promise.resolve({json: {spaceList: [{wikiSpaceId: 'S', title: 'Space', description: 'Space', value: 'S', label: 'Space'}], recentList: [], pageList: [], childList: []}});
+            };
+            window.writes = editing => { moqui.watch.state.people = editing === null ? [] : [{entity: 'moqui.resource.wiki.WikiPage', id: 'K1', people: [{editing}]}]; return settle(); };
+            window.docStatus = (state, ...edits) => { document_.$emit('status', {state, pending: 0, peers: edits.map((one, at) => ({client: 'c' + at, name: 'B', edits: one}))}); return settle(); };
+            window.now = () => ({following: vm.$refs.screen.following, editing: vm.$refs.screen.editing, inside: !!window.document_,
+                shown: !!document.getElementById('boss-knowledge-editor') && document.getElementById('boss-knowledge-editor').offsetParent !== null,
+                text: !!document.getElementById('boss-knowledge-body'), offer: !!document.getElementById('boss-knowledge-live'), loads});
+            fetch('/files/component/mr-boss/screen/Commons/Knowledge.qvue').then(response => response.text()).then(text => {
+                const part = tag => text.slice(text.indexOf('<' + tag + '>') + tag.length + 2, text.lastIndexOf('<' + '/' + tag + '>'));
+                const module = {}; new Function('module', part('script'))(module);
+                window.app = Vue.createApp({data() { return {basePath: '/apps', linkBasePath: '/qapps', currentPathList: ['Commons', 'Knowledge'],
+                        currentParameters: {wikiPageId: 'K1'}, notificationClient: {}}; },
+                    methods: {setUrl() {}, addSubscreen() {}, getLinkPath: path => path}, template: '<knowledge-screen ref="screen"></knowledge-screen>'});
+                app.use(Quasar); Object.entries(moqui.qvt.components).forEach(([name, component]) => app.component(name, component));
+                app.component('m-chatter', {template: '<i></i>'});
+                app.component('m-markdown', {template: '<p>text</p>'});
+                app.component('m-coedit', {props: ['docKey', 'follows'], emits: ['status', 'saved', 'fallback', 'wrote'], template: '<p>the document</p>',
+                    created() { window.document_ = this; }, unmounted() { window.document_ = null; }});
+                app.component('knowledge-screen', Object.assign(module.exports, {template: part('template')})); window.vm = app.mount('#app');
+            });
+            </script></body></html>`)
+        page.waitFor(() => !!(window.vm && vm.$refs.screen && vm.$refs.screen.page && document.getElementById("boss-knowledge-body")))
+    }
+})
+
+feature("who reads a page others write sees it live, and the page as saved when the last who edits left", {
+    when() {
+        return page.evaluate(async () => {
+            const out = {}
+            await writes(true)
+            out.wait = now()
+            // only another who follows is there: what was typed was a comment
+            await docStatus("synced", false)
+            out.comment = now()
+            await docStatus("synced", false, true)
+            out.live = now()
+            const { follows, docKey } = document_.$props
+            Object.assign(out, {follows, docKey})
+            await docStatus("synced", false)
+            document_.$emit("saved", {name: "B"})
+            await settle()
+            await settle()
+            out.saved = now()
+            await writes(null)
+            return out
+        })
+    },
+    then({wait, comment, live, follows, docKey, saved}) {
+        [wait.following, wait.shown, wait.text] == ["wait", false, true]
+        [comment.following, comment.shown, comment.text] == ["wait", false, true]
+        [live.following, live.shown, live.text, live.editing] == ["on", true, false, false]
+        follows === true
+        docKey == "WikiPage:K1"
+        [saved.following, saved.shown, saved.text] == ["", false, true]
+        saved.loads == live.loads + 1
+    }
+})
+
+feature("who writes in the live text edits it, in the same document; who closed it stays out until nobody writes, or asks", {
+    when() {
+        return page.evaluate(async () => {
+            const out = {}
+            await writes(true)
+            await docStatus("synced", true)
+            const same = document_
+            document_.$emit("wrote")
+            await settle()
+            out.wrote = Object.assign(now(), {same: document_ === same})
+            vm.$refs.screen.cancelEdit()
+            await settle()
+            await settle()
+            out.done = now()
+            document.getElementById("boss-knowledge-live").click()
+            await settle()
+            await docStatus("synced", true)
+            out.asked = now()
+            document.getElementById("boss-knowledge-live-close").click()
+            await settle()
+            await settle()
+            out.closed = now()
+            await writes(false)
+            await writes(true)
+            out.again = now()
+            // the other is in the text, and the page is told that they write only after the user is done
+            await docStatus("synced", true)
+            document_.$emit("wrote")
+            await settle()
+            await writes(false)
+            vm.$refs.screen.cancelEdit()
+            await settle()
+            await writes(true)
+            out.late = now()
+            await writes(null)
+            return out
+        })
+    },
+    then({wrote, done, asked, closed, again, late}) {
+        [wrote.editing, wrote.following, wrote.shown, wrote.same] == [true, "", true, true]
+        [done.editing, done.following, done.inside, done.offer] == [false, "", false, true]
+        asked.following == "on"
+        [closed.following, closed.offer] == ["", true]
+        again.following == "wait"
+        [late.editing, late.following, late.offer] == [false, "", true]
+    }
+})
+
+feature("nothing takes the page away from who is typing on it, and who may only read it sees it live too", {
+    when() {
+        return page.evaluate(async () => {
+            const out = {}
+            const field = document.createElement("textarea")
+            vm.$refs.screen.$el.appendChild(field)
+            field.focus()
+            await writes(true)
+            out.typing = now()
+            field.remove()
+            await writes(null)
+            canUpdate = false
+            vm.$refs.screen.reloadPage()
+            await settle()
+            await settle()
+            await writes(true)
+            await docStatus("readonly", true)
+            out.reader = Object.assign(now(), {note: document.getElementById("boss-knowledge-following").textContent})
+            return out
+        })
+    },
+    then({typing, reader}) {
+        [typing.following, typing.offer] == ["", true]
+        [reader.following, reader.shown, reader.note.includes("may write")] == ["on", true, false]
+    }
+})
