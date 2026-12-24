@@ -72,7 +72,8 @@ along with this software (see the LICENSE.md file). If not, see
             shown = Object.fromEntries(Object.entries(edit.fieldRules({}, values.type, 'projects')).map(([field, rule]) => [field, rule.shown]))
             // the options of a list come as it is opened; until then it has those chosen
             chosen = {type: types}
-            for (const field of ['milestone', 'release', 'sprint', 'component', 'parent', 'labels', 'assignees', 'followers'])
+            chosen.labels = values.labels ? making.options(projectId, 'labels').filter(({value}) => edit.listOf(values.labels).includes(value)) : []
+            for (const field of ['milestone', 'release', 'sprint', 'component', 'parent', 'assignees', 'followers'])
                 chosen[field] = edit.listOf(values[field]).map((value) => ({value, label: edit.textOf(field === 'followers' ? 'assignees' : field, value)}))
             for (const field of ['assignees', 'labels', 'followers']) values[field] = edit.listOf(values[field])
             priorityOptions = edit.optionsOf('priority', {}, 'projects', '')

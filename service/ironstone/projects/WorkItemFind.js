@@ -38,12 +38,25 @@ const ids = (rows, field = "workEffortId") => Array.from(new Set(Array.from(rows
 const number = value => Number(String(value ?? 0))
 
 /* Runs reads that carry the user's own conditions, without the entity filters. */
+let free = false
 function freely(run) {
     const was = ec.artifactExecution.disableAuthz()
+    free = !was
     try {
         return run()
     } finally {
+        free = false
         if (!was) ec.artifactExecution.enableAuthz()
+    }
+}
+/* Runs a read within freely that does not carry them: with the entity filters, when its caller has them. */
+function filtered(run) {
+    if (!free) return run()
+    ec.artifactExecution.enableAuthz()
+    try {
+        return run()
+    } finally {
+        ec.artifactExecution.disableAuthz()
     }
 }
 /* The start of today, and of the day after the days ahead, in the user's time zone (epoch millis). */
@@ -265,11 +278,27 @@ function of(p, vis) {
         }
     }
     const labelIds = split(p.labelId)
+    const workLabels = ec.resource.script("component://mr-mantle/service/mantle/work/WorkLabels.js")
     if (labelIds.length) {
+        // the items with one of the labels, or with any: only a label that the user may see there counts (WorkLabels.js)
         const labelled = on => {
-            const found = ec.entity.find(WORK + "WorkEffortCategoryAppl")
-            if (on) found.condition("workEffortCategoryId", "in", on)
-            return ids(found.selectField("workEffortId").list())
+            const appls = ec.entity.find(WORK + "WorkEffortCategoryAppl")
+            if (on) appls.condition("workEffortCategoryId", "in", on)
+            const rows = Array.from(appls.selectField("workEffortId,workEffortCategoryId").list())
+            if (!rows.length) return []
+            const labelsOn = Array.from(new Set(rows.map(row => row.workEffortCategoryId)))
+            const own = new Set(
+                filtered(() => ids(workLabels.labels(false).condition("workEffortCategoryId", "in", labelsOn).list(), "workEffortCategoryId"))
+            )
+            const found = new Set(rows.filter(row => own.has(row.workEffortCategoryId)).map(row => row.workEffortId))
+            const others = Array.from(new Set(rows.map(row => row.workEffortId))).filter(id => !found.has(id))
+            if (others.length) {
+                const items = ec.entity.find(VIEW).condition(and(base)).condition("workEffortId", "in", others)
+                const rowsOf = Array.from(items.selectField("workEffortId,rootWorkEffortId").list())
+                for (const [id, labels] of filtered(() => workLabels.onItems(rowsOf)))
+                    if (labels.some(label => !on || on.includes(label.workEffortCategoryId))) found.add(id)
+            }
+            return Array.from(found)
         }
         const has = [NONE, ANY].some(value => labelIds.includes(value)) ? labelled(null) : []
         const named = labelIds.filter(id => ![NONE, ANY].includes(id))
@@ -328,10 +357,11 @@ function of(p, vis) {
             if (row) texts.set(row.workEffortId, row.workEffortId + " " + (row.workEffortName || ""))
         }
         if (labelIds.length) {
-            const labels = ec.entity.find(WORK + "WorkEffortCategory").condition("workEffortCategoryId", "in", labelIds)
-            const owners = Array.from(vis.orgIds || [])
-            if (!vis.allProjects) labels.condition(or([isNull("ownerPartyId"), ...(owners.length ? [within("ownerPartyId", owners)] : [])]))
-            for (const row of labels.list()) texts.set(row.workEffortCategoryId, row.description)
+            const named = filtered(() => [
+                ...Array.from(workLabels.labels(false).condition("workEffortCategoryId", "in", labelIds).list()),
+                ...(projectId ? workLabels.ofManaged(projectId).filter(row => labelIds.includes(row.workEffortCategoryId)) : [])
+            ])
+            for (const row of named) texts.set(row.workEffortCategoryId, row.description)
         }
         const who = vis.isClient ? [] : [...split(p.assigneePartyId), ...split(p.reporterPartyId)].filter(id => !SPECIAL.assigneePartyId[id])
         for (const [id, name] of names(who)) texts.set(id, name)

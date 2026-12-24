@@ -13,6 +13,7 @@ const lib = ec.resource.script("component://mr-boss/test/Admin/AdminSpecLib.js")
 const {ids, users, asUser, system, refusal, invoke, page} = lib
 const visits = {retail: "ADM_USERS_VISIT_RETAIL", shared: "ADM_USERS_VISIT_SHARED"}
 const linkId = "ADM_USERS_LINK"
+const ingestKeyId = "ADM_USERS_INGEST"
 const link = () => system(() => ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", linkId).one())
 const make = (entityName, fields) =>
     system(() => {
@@ -52,6 +53,7 @@ spec({
         ec.message.clearErrors()
         login("john.doe")
         system(() => {
+            ec.entity.find("moqui.monitor.IngestKey").condition("ingestKeyId", ingestKeyId).deleteAll()
             ec.entity.find("moqui.resource.ResourceShare").condition("resourceShareId", linkId).deleteAll()
             ec.entity.find("moqui.resource.ResourceDrive").condition("driveId", "ADM_USERS_DRIVE").deleteAll()
             for (const key of Object.values(visits)) {
@@ -128,6 +130,24 @@ feature("the Retail operator ends a public file link a Retail user made", {
         open.revokedDate == null
         ended.errors.length == 0
         link().revokedDate != null
+    }
+})
+
+feature("Revoke all access ends a Retail user's access after a recent sign-in and says how many of each kind ended", {
+    when() {
+        make("moqui.monitor.IngestKey", {ingestKeyId, userId: ids.retailUserId, source: "spec", createdDate: ec.user.nowTimestamp, revoked: "N"})
+        const text = asUser(users.identity, () => {
+            system(() => invoke("org.moqui.sso.RecentAuthServices.reauthenticate#User", {password: "moqui"}))
+            ec.message.clearAll()
+            const done = page("Users/UserDetail/revokeAccess", {userId: ids.retailUserId}, "html")
+            return {errors: done.errors, messages: String(ec.message.messagesString || "")}
+        })
+        return {text, key: system(() => ec.entity.find("moqui.monitor.IngestKey").condition("ingestKeyId", ingestKeyId).one())}
+    },
+    then({text, key}) {
+        text.errors.length == 0
+        key.revoked == "Y"
+        text.messages.includes("Access revoked: ") && text.messages.includes("Monitoring ingest keys 1")
     }
 })
 

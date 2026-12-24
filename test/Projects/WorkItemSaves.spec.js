@@ -256,3 +256,46 @@ feature("the sprints of WorkItems: the current sprint find, the quick add into a
         audit.sort() == ["fromDate EX_JOHN_DOE", "thruDate EX_JOHN_DOE"]
     },
 })
+
+// a member of another organization's project, not its manager, is told no label of that organization, in the Edit form as on the
+// page, and a save of the labels they do see leaves it on
+feature("the Edit form names no label its user may not see, and a save of the others keeps it", {
+    when() {
+        const {organization, employee} = ec.resource.script("component://mr-mantle/test/work/WorkAccessSpecLib.js")
+        const grants = ec.resource.script("component://mr-mantle/test/ServiceGrants.js")
+        const service = "ironstone.projects.WorkItemServices."
+        const workEffortId = "BTLB-1"
+        const mia = sys(() => {
+            organization("BTLB_ORG", "BOSS_TEST Works")
+            organization("BTLB_ORG2", "BOSS_TEST Other")
+            const person = employee("btlb.mia", "Mia", "BTLB_ORG")
+            call("mantle.work.ProjectServices.create#Project", {workEffortId: "BTLB", workEffortName: "BOSS_TEST Other's project",
+                visibilityEnumId: "WevWorkGroup", ownerPartyId: "BTLB_ORG2", statusId: "WeInProgress",
+                assignToPartyId: person.partyId, assignRoleTypeId: "Worker"})
+            call("mantle.work.TaskServices.create#Task", {rootWorkEffortId: "BTLB", workEffortId, workEffortName: "One", ownerPartyId: person.partyId})
+            for (const [id, description, ownerPartyId] of [["BTLB_SECRET", "BOSS_TEST inner", "BTLB_ORG2"], ["BTLB_OWN", "BOSS_TEST own", "BTLB_ORG"]])
+                call("create#mantle.work.effort.WorkEffortCategory", {workEffortCategoryId: id, categoryTypeEnumId: "WcatLabel", description, ownerPartyId})
+            call("create#mantle.work.effort.WorkEffortCategoryAppl", {workEffortCategoryId: "BTLB_SECRET", workEffortId})
+            call("create#moqui.security.UserGroup", {userGroupId: "BTLB_G", description: "BOSS_TEST labels"})
+            call("create#moqui.security.UserGroupMember", {userGroupId: "BTLB_G", userId: person.userId, fromDate: 0})
+            grants.services("BTLB_G", [service + "get#WorkItemEdit", service + "update#WorkItem", service + "update#WorkItemField"])
+            return person
+        })
+        const out = grants.granted("btlb.mia", () => {
+            const opened = call(service + "get#WorkItemEdit", {workEffortId})
+            const saved = call(service + "update#WorkItem", {workEffortId, values: {labels: "BTLB_OWN"}, readValues: {labels: opened.values.labels}})
+            const again = call(service + "get#WorkItemEdit", {workEffortId})
+            return {opened: opened.values.labels, named: JSON.stringify(opened).includes("BOSS_TEST inner"), saved: saved.saved,
+                texts: saved.valueTexts, again: again.values.labels}
+        }, "Lantern-quartz-41!")
+        return {mia, out, on: all("mantle.work.effort.WorkEffortCategoryAppl", {workEffortId}).map((row) => row.workEffortCategoryId).sort()}
+    },
+    then({out, on}) {
+        out.opened == ""
+        out.named == false
+        out.saved == true
+        out.texts.labels == "BOSS_TEST own"
+        out.again == "BTLB_OWN"
+        on == ["BTLB_OWN", "BTLB_SECRET"]
+    },
+})

@@ -91,3 +91,41 @@ feature("a change of many items runs on as the user's own job, one at a time, an
         ended.message == "1 work item changed; 25 not: NONE-0, NONE-1, NONE-2, NONE-3, NONE-4 and 20 more: not available"
     },
 })
+
+feature("a label of another organization is not named, found, offered, put on or taken off by one who does not see it", {
+    allowMessageErrors: true,
+    when() {
+        const [item, plain] = sys(() => {
+            for (const [workEffortCategoryId, ownerPartyId] of [["BOSS_TEST_LBL_OTHER", "ORG_ZIZI_BD"], ["BOSS_TEST_LBL_OWN", null]])
+                call("create#mantle.work.effort.WorkEffortCategory", { workEffortCategoryId, categoryTypeEnumId: "WcatLabel", description: workEffortCategoryId + " name", ownerPartyId })
+            const both = [1, 2].map((number) => make({ workEffortName: "BOSS_TEST Label " + number, assignToPartyId: "ORG_ZIZI_JD" }))
+            call("create#mantle.work.effort.WorkEffortCategoryAppl", { workEffortId: both[0], workEffortCategoryId: "BOSS_TEST_LBL_OTHER" })
+            return both
+        })
+        const onItem = () => all("mantle.work.effort.WorkEffortCategoryAppl", { workEffortId: item }).map((row) => row.workEffortCategoryId).sort()
+        const joe = as("joe.developer", () => {
+            const found = (labelId) => ask("projects.WorkItemServices.find#WorkItems", { list: "mine", text: "BOSS_TEST Label", labelId })
+            const change = (workEffortId, labels) => ask("projects.WorkItemServices.bulk#WorkItems", { workEffortIds: [workEffortId], ...labels })
+            return {
+                rows: found(null).rowList.map((row) => [row.workEffortId, row.labelText || ""]).sort(),
+                counts: ["BOSS_TEST_LBL_OTHER", "_any", "_none"].map((labelId) => found(labelId).rowCount),
+                offered: ask("projects.WorkItemServices.search#WorkItemFindOptions", { field: "labelId", term: "BOSS_TEST", use: "change", rootWorkEffortId: "IRON" }).optionList.map((row) => row.value),
+                add: change(plain, { addLabels: "BOSS_TEST_LBL_OTHER" }),
+                remove: change(item, { removeLabels: "BOSS_TEST_LBL_OTHER" }),
+                own: change(item, { addLabels: "BOSS_TEST_LBL_OWN" }),
+                made: ask("projects.WorkItemServices.create#WorkItem", { rootWorkEffortId: "IRON", values: { title: "BOSS_TEST Label 3", labels: "BOSS_TEST_LBL_OTHER" } }).errors
+            }
+        })
+        return { joe, item, plain, on: onItem(), made: all("mantle.work.effort.WorkEffort", { workEffortName: "BOSS_TEST Label 3" }).length }
+    },
+    then({ joe, item, plain, on, made }) {
+        joe.rows == [[item, ""], [plain, ""]].sort()
+        joe.counts == [0, 0, 2]
+        joe.offered == ["BOSS_TEST_LBL_OWN"]
+        [joe.add.failedCount, joe.remove.doneCount, joe.own.doneCount] == [1, 0, 1]
+        !JSON.stringify(joe).includes("LBL_OTHER name")
+        on == ["BOSS_TEST_LBL_OTHER", "BOSS_TEST_LBL_OWN"]
+        joe.made.includes("is not a label")
+        made == 0
+    },
+})

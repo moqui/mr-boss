@@ -23,7 +23,8 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="sv0ti" title="Change of employment">
         <element id="e8p6b" kind="form" label="Change">
             <shows>the terms now, and whether this kind of change waits for an approval</shows>
-            <interaction>from which day, what changes, and why</interaction>
+            <interaction>from which day, what changes, and why; for a separation, whether the person's account closes on
+                that day (yes unless unticked)</interaction>
             <link type="designs" ref="mr-mantle:story/EmployPeople#aei48"/>
             <link type="designs" ref="mr-mantle:story/EmployPeople#a8leu"/>
             <link type="designs" ref="mr-mantle:story/EmployPeople#au4nn"/>

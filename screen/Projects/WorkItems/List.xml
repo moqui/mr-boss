@@ -472,8 +472,8 @@ along with this software (see the LICENSE.md file). If not, see
                             <field name="component"><default-field title="Component"><drop-down allow-empty="true"><dynamic-options transition="findOptions" parameter-map="{field:'componentId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
                             <field name="parent"><default-field title="Under"><drop-down allow-empty="true"><dynamic-options transition="itemSearch" server-search="true" min-length="0" parameter-map="{use:'bulkParent', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
                             <field name="visibility"><default-field title="Visibility"><drop-down allow-empty="true"><list-options list="visibilityOptions" key="${key}" text="${text}"/></drop-down></default-field></field>
-                            <field name="addLabels"><default-field title="Add labels"><drop-down allow-empty="true" allow-multiple="true"><dynamic-options transition="findOptions" parameter-map="{field:'labelId', use:'change'}"/></drop-down></default-field></field>
-                            <field name="removeLabels"><default-field title="Take labels off"><drop-down allow-empty="true" allow-multiple="true"><dynamic-options transition="findOptions" parameter-map="{field:'labelId', use:'change'}"/></drop-down></default-field></field>
+                            <field name="addLabels"><default-field title="Add labels"><drop-down allow-empty="true" allow-multiple="true"><dynamic-options transition="findOptions" parameter-map="{field:'labelId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
+                            <field name="removeLabels"><default-field title="Take labels off"><drop-down allow-empty="true" allow-multiple="true"><dynamic-options transition="findOptions" parameter-map="{field:'labelId', use:'change', rootWorkEffortId:rootWorkEffortId}"/></drop-down></default-field></field>
                             <field name="start"><default-field title="Start"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
                             <field name="startClear"><default-field title=" "><check><option key="Y" text="Clear"/></check></default-field></field>
                             <field name="due"><default-field title="Due"><date-time type="date" format="yyyy-MM-dd"/></default-field></field>
@@ -590,7 +590,7 @@ along with this software (see the LICENSE.md file). If not, see
                     <default-field title="Resolution"><display text="${resolutionEnumId_display ?? ''}"/></default-field></field>
                 <field name="labelId"><header-field title="Label">
                     <drop-down allow-empty="true" allow-multiple="true" show-not="true"><list-options list="chosen.labelId" key="${key}" text="${text}"/>
-                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'labelId'}"/></drop-down></header-field></field>
+                        <dynamic-options transition="findOptions" server-search="true" min-length="0" parameter-map="{field:'labelId', rootWorkEffortId:rootWorkEffortId}"/></drop-down></header-field></field>
                 <field name="labelText"><default-field title="Labels"><display/></default-field></field>
                 <field name="visibilityEnumId"><header-field title="Visibility">
                     <drop-down allow-empty="true" allow-multiple="true" show-not="true"><option key="WevGeneral" text="General"/><option key="WevWorkGroup" text="Work group"/>

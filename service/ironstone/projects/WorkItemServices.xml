@@ -236,17 +236,9 @@ along with this software (see the LICENSE.md file). If not, see
                     .without(ec.entity.find('mantle.work.effort.WorkEffort').condition('workEffortId', 'in', otherIds), vis)
                     .selectField('workEffortId').selectField('workEffortName').list()) names[row.workEffortId] = row.workEffortName || row.workEffortId
             const labels = {}
-            const appls = !wants('labelText', 'labelList') ? [] : Array.from(ec.entity.find('mantle.work.effort.WorkEffortCategoryAppl').condition('workEffortId', 'in', ids).list())
-            const labelRows = {}
-            const labelIds = Array.from(new Set(appls.map((appl) => appl.workEffortCategoryId)))
-            if (labelIds.length) for (const row of ec.entity.find('mantle.work.effort.WorkEffortCategory').condition('workEffortCategoryId', 'in', labelIds)
-                    .condition('categoryTypeEnumId', 'WcatLabel').list()) labelRows[row.workEffortCategoryId] = row
-            for (const appl of appls) {
-                const label = labelRows[appl.workEffortCategoryId]
-                if (!label) continue
-                ;(labels[appl.workEffortId] || (labels[appl.workEffortId] = [])).push({labelId: label.workEffortCategoryId, label: label.description || label.workEffortCategoryId,
-                    colorName: label.colorName || 'grey'})
-            }
+            if (wants('labelText', 'labelList')) for (const [id, onItem] of ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js').onItems(tasks))
+                labels[id] = onItem.map((label) => ({labelId: label.workEffortCategoryId, label: label.description || label.workEffortCategoryId,
+                    colorName: label.colorName || 'grey'}))
             // repeating: a series or an instance of one
             const recurring = new Set()
             if (wants('isRecurring')) for (const link of ec.entity.find('mantle.work.effort.WorkEffortRecurrence').condition('workEffortId', 'in', ids).list()) recurring.add(link.workEffortId)
@@ -376,7 +368,9 @@ along with this software (see the LICENSE.md file). If not, see
     </service>
     <service verb="get" noun="LabelOptions">
         <description>The labels (WorkEffortCategory WcatLabel) a work item may take: those of the user's organizations, and those
-            of no owner, by name.</description>
+            of no owner, by name; for a project the user manages (rootWorkEffortId), its owner's too, whichever organization that
+            is.</description>
+        <in-parameters><parameter name="rootWorkEffortId"/></in-parameters>
         <out-parameters><parameter name="optionList" type="List"/></out-parameters>
         <actions><script><![CDATA[
             optionList = []
@@ -386,7 +380,10 @@ along with this software (see the LICENSE.md file). If not, see
             let find = ec.entity.find('mantle.work.effort.WorkEffortCategory').condition('categoryTypeEnumId', 'WcatLabel')
             if (!vis.allProjects) find = find.condition(cf.makeCondition([cf.makeCondition('ownerPartyId', 'is-null', null)]
                     .concat(orgIds.length ? [cf.makeCondition('ownerPartyId', 'in', orgIds)] : []), 'or'))
-            for (const row of find.orderBy('description').limit(300).list())
+            const rows = Array.from(find.orderBy('description').limit(300).list())
+            const own = new Set(rows.map((row) => row.workEffortCategoryId))
+            for (const row of rows.concat(ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js').ofManaged(rootWorkEffortId)
+                    .filter((label) => !own.has(label.workEffortCategoryId))))
                 optionList.push({key: row.workEffortCategoryId, text: row.description || row.workEffortCategoryId, colorName: row.colorName || 'grey'})
         ]]></script></actions>
     </service>
@@ -412,7 +409,7 @@ along with this software (see the LICENSE.md file). If not, see
             let found = []
             if (PLANS[field]) found = ask('ironstone.projects.WorkItemServices.get#PlanItemOptions', {rootWorkEffortId: rootWorkEffortId || null, workEffortTypeEnumId: PLANS[field]}).optionList
             else if (field === 'rootWorkEffortId') found = ask('ironstone.projects.WorkItemServices.get#ProjectOptions', {memberOnly: forChange}).projectList
-            else if (field === 'labelId') found = ask('ironstone.projects.WorkItemServices.get#LabelOptions', {}).optionList
+            else if (field === 'labelId') found = ask('ironstone.projects.WorkItemServices.get#LabelOptions', {rootWorkEffortId: rootWorkEffortId || null}).optionList
             // a search of its own; a client contact is told of nobody
             else if (people && !ask('mantle.work.ProjectServices.get#VisibleProjectInfo', {}).isClient)
                 found = Array.from(ask('ironstone.commons.TaskServices.search#Assignees', {term}).optionList || [], ({value: key, label: text}) => ({key, text}))
@@ -616,7 +613,7 @@ along with this software (see the LICENSE.md file). If not, see
                 } else if (field === 'label' || field === 'unlabel') {
                     if (!text) { ec.message.addError(ec.l10n.localize('Choose a label')); return }
                     if (!call(field === 'label' ? 'mantle.work.TaskServices.add#TaskLabel' : 'mantle.work.TaskServices.remove#TaskLabel', {workEffortId, workEffortCategoryId: text})) return
-                    const label = ec.entity.find('mantle.work.effort.WorkEffortCategory').condition('workEffortCategoryId', text).one()?.description || text
+                    const label = ec.resource.script('component://mr-mantle/service/mantle/work/WorkLabels.js').usable(text, workEffortId)?.description || text
                     valueText = label; message = ec.resource.expand(field === 'label' ? '${name}: labelled ${label}' : '${name}: ${label} taken off', '', {name, label})
                 } else {
                     ec.message.addError(ec.resource.expand('${field} is not a field of a work item', '', {field}))
@@ -843,7 +840,7 @@ along with this software (see the LICENSE.md file). If not, see
                 // one notice a user for the changes and the note
                 if (!ec.resource.script('component://mr-mantle/service/mantle/work/WorkNotices.js').together(write)) return
                 const after = changedFields.length ? edit.values(workEffortId) : {}
-                valueTexts = Object.fromEntries(changedFields.map((field) => [field, edit.textOf(field, after[field])]))
+                valueTexts = Object.fromEntries(changedFields.map((field) => [field, edit.textOf(field, after[field], workEffortId)]))
                 saved = true
                 message = changedFields.length || communicationEventId || timeEntryId ? ec.l10n.localize('Work item saved') : ec.l10n.localize('Nothing changed')
             ]]></script>

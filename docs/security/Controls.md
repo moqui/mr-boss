@@ -16,13 +16,13 @@ Staff sign in by the framework's ways ([Sign-In-Pathways](https://github.com/moq
 | A project client, on a project with client sign-in on | An account of the framework, with its password and second factor | As staff; it reaches its projects only | The framework's lockout |
 | An invitation | The link that was mailed, once, for 1 to 30 days (7 unless set) | Possession of the mailbox; it makes an account or adds a role, and one who is signed in has to own the address | A token of 43 characters |
 
-**Guessing at the kiosk** (`mantle/humanres/KioskIdentity.js`, constants, no setting). The fifth wrong PIN in a row
-locks the badge for 15 minutes, twice as long each time after, until a right PIN. The twentieth in a day stops the
-badge until HR resets its PIN or issues a new one. A device with many refusals waits up to 5 seconds before its next
+**Guessing at the kiosk** (`mantle/humanres/KioskIdentity.js`, constants, no setting). Wrong PINs in a row
+lock the badge for a while, longer each time after, until a right PIN. Many in a day stop the
+badge until HR resets its PIN or issues a new one. A device with many refusals waits a little before its next
 proof, and is never shut out for longer.
 
 **Locking someone out on purpose.** Whoever has or can type a worker's badge number, at a registered kiosk, can stop
-that badge with twenty wrong PINs; the number is random, so it has to be seen, not guessed. The lock holds the badge
+that badge with wrong PINs; the number is random, so it has to be seen, not guessed. The lock holds the badge
 alone: other workers clock on, the worker's account still signs in, and HR and the worker are told when it stops.
 
 ## Files
@@ -86,7 +86,7 @@ A field is read and changed with its record, by the permission for the record, b
 | Field | Rule |
 | --- | --- |
 | Pay, payslips and what tells of pay | `PAYROLL_VIEW` of the employer, and `PAYROLL_EDIT` for a change; a worker reads their own issued payslips |
-| Whole card and bank account numbers | `PAYMENT_NUMBER_VIEW`, or the owner; a card number is entered with `CARD_NUMBER_EDIT` |
+| Whole card, bank account and financial account numbers | `PAYMENT_NUMBER_VIEW`, or the owner; a card number is entered with `CARD_NUMBER_EDIT` |
 | Identification numbers of a party (`PartyIdentification`) | Their last four characters, of one under eight characters none; a tax identification never |
 | The number of a tax registration (`TaxAuthorityParty.partyTaxId`) | Its last four characters, of one under eight characters none; whole in a dialog of its own to `TAX_STATEMENT_EDIT`, and to `ACCOUNTING_ADMIN` for the organization's own |
 | The door or gate code of an address (`PostalAddress.accessCode`) | Shown in Warehouse's Ship task, for where the shipment goes, to who ships; no other page or service answers it. Who may change the address may set, replace or remove it, and is told only that there is one; another street, unit, city, postal code, state or country removes it, and a code tried on an address is answered alike whether it is the right one or not |

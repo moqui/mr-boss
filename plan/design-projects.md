@@ -983,7 +983,8 @@ As built (work requirements, Dec 17, 2026): ProjectDetail's Requirements tab (`P
 the project's requirements (Mantle `Requirement`s of type `RqTpWork` with `rootWorkEffortId` the project), each with its
 work items and how they meet it (`WorkRequirementFulfillment`: implements, fixes, tests, deploys or delivers), with Add
 requirement and Withdraw for those who work in the project (get#ProjectAccess canUpdate). A requirement is Fulfilled
-when all of its items not cancelled are done.
+when all of its items not cancelled are done. The project's client contacts have neither the tab nor the box on an item
+shared with them; an item the reader may not open (get#TaskAccess) is only counted, "1 more not shown to you".
 
 ### WorkItemDetail (`Shared/WorkItemDetail`)
 

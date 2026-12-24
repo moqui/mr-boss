@@ -35,7 +35,7 @@ along with this software (see the LICENSE.md file). If not, see
             <link type="target" ref="outline/FileBrowser"/>
         </element>
         <element id="eklvr" kind="table" label="Results">
-            <shows>each result with its type and the words that matched</shows>
+            <shows>each result with its type and the words that matched; an order's total only to who reads its amounts</shows>
             <response>it opens in the app that the user has for it</response>
             <link type="designs" ref="framework:story/FilesAndPages#a9rc9"/>
             <link type="designs" ref="story/WorkOnRecord#aaug0"/>

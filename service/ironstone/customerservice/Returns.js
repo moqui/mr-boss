@@ -242,7 +242,11 @@ function inspectionRows(returnId) {
 function itemRows(returnId, amounts) {
     const all = rows("mantle.order.return.ReturnItem", {returnId})
     const receipts = rows("mantle.product.receipt.AssetReceipt", {returnId})
-    const billings = rows("mantle.order.return.ReturnItemBilling", {returnId})
+    // in stock units, as the items are (a credit is in the order line's unit)
+    const creditedOf = ec.resource.script("component://mr-mantle/service/mantle/order/LineUnits.js").creditedOf(
+        all,
+        rows("mantle.order.return.ReturnItemBilling", {returnId})
+    )
     return all
         .filter(item => !item.parentItemSeqId)
         .sort((a, b) => String(a.returnItemSeqId).localeCompare(String(b.returnItemSeqId)))
@@ -251,10 +255,7 @@ function itemRows(returnId, amounts) {
             const mine = receipts.filter(row => row.returnItemSeqId === item.returnItemSeqId)
             const accepted = mine.reduce((sum, row) => sum.add(dec(row.quantityAccepted)), dec(0))
             const rejected = mine.reduce((sum, row) => sum.add(dec(row.quantityRejected)), dec(0))
-            const settled = billings
-                .filter(row => row.returnItemSeqId === item.returnItemSeqId)
-                .reduce((sum, row) => sum.add(dec(row.quantity)), dec(0))
-                .add(dec(item.replacedQuantity))
+            const settled = creditedOf(item).add(dec(item.replacedQuantity))
             const waiting =
                 ["ReturnApproved", "ReturnShipped"].includes(item.statusId) &&
                 dec(item.receivedQuantity).compare(dec(item.returnQuantity)) < 0

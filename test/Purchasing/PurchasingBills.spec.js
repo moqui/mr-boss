@@ -100,15 +100,24 @@ feature("match exceptions list held bills and received lines not billed; the re-
             })
         )
         const unbilled = find({view: "receivedNotBilled"})
+        // the line as one bought by the box of seven: the seven pieces received are one box
+        const line = {orderId: state.open.orderId, orderItemSeqId: state.open.orderItemSeqId}
+        system(() => {
+            invoke("create#moqui.basic.Uom", {uomId: "SPEC_BILL_bx7", abbreviation: "bx7", uomTypeEnumId: "UT_OTHER_MEASURE"})
+            invoke("create#moqui.basic.UomConversion", {uomId: "SPEC_BILL_bx7", toUomId: "OTH_ea", conversionFactor: 7})
+            invoke("create#mantle.product.Product", {productId: "SPEC_BILL_PIECE", productTypeEnumId: "PtAsset", amountUomId: "OTH_ea"})
+            invoke("update#mantle.order.OrderItem", Object.assign({productId: "SPEC_BILL_PIECE", quantityUomId: "SPEC_BILL_bx7"}, line))
+        })
+        const boxed = find({view: "receivedNotBilled"})
         const evaluated = asUser(users.buyMatch, () =>
             invoke(B + "reevaluate#Matches", {appRoot: "Purchasing", invoiceIds: [state.held.invoiceId, "NO_SUCH_BILL"]})
         )
         const render = asUser(users.buyMatch, () =>
             page("Bills/MatchExceptions", {view: "held", orderId: state.held.orderId, legacyPreview: "Y"}, "html")
         )
-        return {held: held.billRows, unbilled: unbilled.lineRows, evaluated, render}
+        return {held: held.billRows, unbilled: unbilled.lineRows, boxed: boxed.lineRows, evaluated, render}
     },
-    then({held, unbilled, evaluated, render}) {
+    then({held, unbilled, boxed, evaluated, render}) {
         render.status == 200
         render.errors == []
         render.output.includes(state.held.invoiceId)
@@ -122,6 +131,7 @@ feature("match exceptions list held bills and received lines not billed; the re-
         unbilled[0].orderedText == "9"
         unbilled[0].acceptedText == "7"
         unbilled[0].billedText == "0"
+        boxed[0].acceptedText == "1"
         evaluated.results.find(row => row.invoiceId == state.held.invoiceId).resultCode == "DONE"
         evaluated.results.find(row => row.invoiceId == "NO_SUCH_BILL").resultCode == "RECORD_UNAVAILABLE"
         evaluated.summary.startsWith("1 of 2 evaluated")
