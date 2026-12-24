@@ -425,7 +425,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="RECEIVABLE_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="PAYMENT_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AR" userPermissionId="CUSTOMER_CREDIT_VIEW" capabilityKindEnumId="CpkSensitive"/>
-    <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_AP" appName="Accounting" description="Accounts payable" scopeDependency="organization" sequenceNum="790"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_AP" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Accounting" description="Accounts payable" scopeDependency="organization" sequenceNum="790"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PAYABLE_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PAYABLE_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="PAYMENT_VIEW" capabilityKindEnumId="CpkView"/>
@@ -434,7 +434,7 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="INVOICE_MATCH" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_AP" userPermissionId="SUPPLIER_TERMS_EDIT" capabilityKindEnumId="CpkEdit"/>
     <!-- People P27 review: payroll finance, the one finance bundle with PAYROLL_VIEW (payroll-origin invoices and payments) -->
-    <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_PAYROLL" appName="Accounting" description="Payroll finance" scopeDependency="organization" sequenceNum="795"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_PAYROLL" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Accounting" description="Payroll finance" scopeDependency="organization" sequenceNum="795"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYABLE_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYABLE_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_PAYROLL" userPermissionId="PAYMENT_VIEW" capabilityKindEnumId="CpkView"/>
@@ -447,16 +447,16 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_MATCH" appName="Accounting" description="Bill matching" scopeDependency="organization" sequenceNum="800"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_MATCH" userPermissionId="INVOICE_MATCH" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_MATCH" userPermissionId="PAYABLE_VIEW" capabilityKindEnumId="CpkView"/>
-    <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_TREASURY" appName="Accounting" description="Treasury: payments and banking" scopeDependency="organization" sequenceNum="810"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_TREASURY" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Accounting" description="Treasury: payments and banking" scopeDependency="organization" sequenceNum="810"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_EDIT" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_NUMBER_VIEW" capabilityKindEnumId="CpkSensitive"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="BANK_RECONCILE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYABLE_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_TREASURY" userPermissionId="PAYMENT_HOLD_RELEASE" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_TAX" appName="Accounting" description="Tax statements" scopeDependency="organization" sequenceNum="820"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_TAX" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Accounting" description="Tax statements" scopeDependency="organization" sequenceNum="820"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_TAX" userPermissionId="TAX_STATEMENT_EDIT" capabilityKindEnumId="CpkEdit"/>
-    <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_APPROVE" appName="Accounting" description="Finance approvers" scopeDependency="organization" sequenceNum="830"/>
+    <moqui.security.CapabilityBundle userGroupId="BOSS_ACCOUNTING_APPROVE" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Accounting" description="Finance approvers" scopeDependency="organization" sequenceNum="830"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="ACCOUNTING_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="INVOICE_APPROVE" capabilityKindEnumId="CpkEdit"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_ACCOUNTING_APPROVE" userPermissionId="INVOICE_HOLD_RELEASE" capabilityKindEnumId="CpkEdit"/>
@@ -508,7 +508,8 @@ along with this software (see the LICENSE.md file). If not, see
     <moqui.security.CapabilityBundle userGroupId="BOSS_INSIGHTS_FLOW" appName="Insights" description="Insights flow editor" scopeDependency="organization; each source by its own view permission" sequenceNum="930"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_INSIGHTS_FLOW" userPermissionId="INSIGHTS_VIEW" capabilityKindEnumId="CpkView"/>
     <moqui.security.CapabilityBundlePermission userGroupId="BOSS_INSIGHTS_FLOW" userPermissionId="INSIGHTS_FLOW_EDIT" capabilityKindEnumId="CpkEdit"/>
-    <!-- Admin. Admin's bundles and each app's administrator bundle name delegablePermissionId ADMIN_ACCESS_MANAGE: only an access
+    <!-- Admin. Admin's bundles, each app's administrator bundle and those of payroll, treasury, finance approval, payables, tax, HR,
+        people managers, reviews, people insights and people cases name delegablePermissionId ADMIN_ACCESS_MANAGE: only an access
         administrator assigns them or grants from them; an identity operator (ADMIN_IDENTITY_MANAGE, not sealed) proposes an
         app's other bundles only (SEC-ADM-06; org.moqui.admin Access.js delegable). -->
     <moqui.security.CapabilityBundle userGroupId="BOSS_ADMIN" delegablePermissionId="ADMIN_ACCESS_MANAGE" appName="Admin" description="Admin app users (the launcher)" scopeDependency="organization" sequenceNum="940"/>

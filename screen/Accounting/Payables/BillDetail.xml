@@ -72,6 +72,8 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <transition-include name="choices" location="component://mr-boss/template/AccountingParts.xml"/>
+    <!-- a tab loaded alone reads the bill itself: it finds none here -->
+    <always-actions><set field="receivable" from="null"/></always-actions>
     <subscreens default-item="Overview" always-use-full-path="true">
         <subscreens-item name="Items"
                 location="component://mr-boss/screen/Accounting/Receivables/InvoiceDetail/Items.xml"

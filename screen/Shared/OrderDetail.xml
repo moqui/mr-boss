@@ -193,6 +193,7 @@ along with this software (see the LICENSE.md file). If not, see
                     in-map="{appRoot:appRoot, orderId:orderId, lines:(lines || null), showAll:(showAll || null)}"/>
             <script>ec.message.clearErrors()</script>
             <!-- in Sales a quote of the user's sales scope has the same route: its own section in place of the page -->
+            <set field="salesQuote" from="null"/>
             <if condition="appRoot == 'Sales' &amp;&amp; !orderPage?.orderFound">
                 <service-call name="mantle.order.SalesQuoteServices.get#Quote" in-map="{orderId:orderId}" out-map="salesQuoteOut"
                         transaction="force-new" ignore-error="true"/>
@@ -238,6 +239,7 @@ along with this software (see the LICENSE.md file). If not, see
         </else></if>
         <!-- Purchasing P7: the order's drop-ship state for a purchasing user of its organization, in any app (an empty kind
             for anyone else, so the sales order page asks only for one); template/PurchasingOrderDropShip.xml shows it -->
+        <set field="dropShipOut" from="null"/>
         <if condition="!orderPage || ['PURCHASE_ORDER_EDIT', 'PURCHASE_APPROVE', 'PURCHASE_ORDER_APPROVE'].some(permission =&gt; ec.user.hasPermission(permission))">
             <service-call name="mantle.order.DropShipServices.get#OrderDropShip" in-map="{orderId:orderId}" out-map="dropShipOut"
                     transaction="force-new" ignore-error="true"/>

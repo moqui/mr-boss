@@ -137,7 +137,7 @@ along with this software (see the LICENSE.md file). If not, see
         <error-response url="."/>
     </transition>
     <!-- hemp: mr-boss:outline/RepositorySettings#ebg77 -->
-    <transition name="fetchNow" method="post">
+    <transition name="fetchNow" method="post" begin-transaction="false">
         <actions>
             <script>if (!ec.resource.script('component://mr-mantle/service/mantle/Access.js').has('GIT_REPOSITORY_ADMIN')) ec.message.addError(ec.l10n.localize('Only administrators fetch a mirror'))</script>
             <if condition="!ec.message.hasError()">
@@ -362,7 +362,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <field name="allowedMergeMethods"><default-field title="Merge methods allowed (none: any)"><check>
                                     <option key="GmmMerge" text="Merge commit"/><option key="GmmFastForward" text="Fast-forward"/>
                                     <option key="GmmSquash" text="Squash"/><option key="GmmRebase" text="Rebase"/></check></default-field></field>
-                                <field name="pushUserGroupId"><default-field title="Only this user group pushes directly (a user group id)"><text-line size="30"/></default-field></field>
+                                <field name="pushUserGroupId"><default-field title="Only this user group pushes directly, and merges where no approval is required (a user group id)"><text-line size="30"/></default-field></field>
                                 <field name="submitButton"><default-field title="Save rule"><submit/></default-field></field>
                             </form-single>
                         </container-dialog>
@@ -388,7 +388,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         <field name="dismissStaleApprovals"><default-field title=" "><check><option key="Y" text="A new push sets the approvals back"/></check></default-field></field>
                                         <field name="requiredStatusContexts"><default-field title="Checks required"><text-line size="40"/></default-field></field>
                                         <field name="allowedMergeMethods"><default-field title="Merge methods allowed (none: any)"><text-line size="40"/></default-field></field>
-                                        <field name="pushUserGroupId"><default-field title="Only this user group pushes directly"><text-line size="30"/></default-field></field>
+                                        <field name="pushUserGroupId"><default-field title="Only this user group pushes directly, and merges where no approval is required"><text-line size="30"/></default-field></field>
                                         <field name="submitButton"><default-field title="Save rule"><submit/></default-field></field>
                                     </form-single>
                                 </container-dialog>

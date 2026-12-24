@@ -571,10 +571,14 @@ function recordOf(userScope, kind, recordId) {
     }
 }
 
+// whether an account-wide change of the record recordOf found needs ADMIN_IDENTITY_GLOBAL, which the user lacks
+const needsGlobal = record => record.sharedBeyondScope && !ec.user.hasPermission(capabilityPermissions.identityGlobal)
+
 // check#Record: a record an Admin screen or mount was given, refused unless the user may administer it and, when a
 // capability is named, holds it.
-// With accountWide (P4: an account-wide change of an identity, such as revoking its sessions or credentials), an identity that
-// also works for an organization the user does not administer needs ADMIN_IDENTITY_GLOBAL (IDENTITY_GLOBAL; design §4.1).
+// With accountWide (P4: an account-wide change of an identity, such as revoking its sessions or credentials, or adding or ending
+// a group membership, which holds in every organization) or loginAs, an identity that also works for an organization the user does
+// not administer needs ADMIN_IDENTITY_GLOBAL (IDENTITY_GLOBAL; design §4.1).
 function checkRecord(p) {
     const userScope = required()
     if (p.capability) {
@@ -584,11 +588,12 @@ function checkRecord(p) {
     }
     const record = recordOf(userScope, p.recordType, p.recordId)
     if (p.loginAs) loginAsCheck(record)
-    if (p.accountWide && record.sharedBeyondScope && !ec.user.hasPermission(capabilityPermissions.identityGlobal))
+    if ((p.accountWide || p.loginAs) && needsGlobal(record))
         denied(
             "IDENTITY_GLOBAL",
             record.label +
-                " also works for an organization you do not administer: this account-wide change needs " +
+                " also works for an organization you do not administer: " +
+                (p.loginAs ? "signing in as them needs " : "this account-wide change needs ") +
                 capabilityPermissions.identityGlobal
         )
     return record
@@ -858,21 +863,24 @@ function choices(p) {
 }
 
 // get#MemberScope (P3): which of a group's members the user may change, the users of the organizations they administer (every
-// one for the administrator), and how many are outside; a member outside the scope is counted, never named.
+// one for the administrator), and how many are outside; a member outside the scope is counted, never named. needGlobalUserIds:
+// those in scope whose memberships the user may not change, as they work for another organization too.
 function memberScope(p) {
     const userScope = required()
     if (!userScope.capabilities.accessView) denied("PERMISSION_DENIED", "ADMIN_ACCESS_VIEW is required")
     const userIds = Array.from(new Set(Array.from(p.userIds || [])))
     const inScope = []
+    const needGlobalUserIds = []
     for (const userId of userIds) {
         try {
-            recordOf(userScope, "member", userId)
+            const record = recordOf(userScope, "member", userId)
             inScope.push(userId)
+            if (needsGlobal(record)) needGlobalUserIds.push(userId)
         } catch (error) {
             if (lib.reasonCode(error) !== "RECORD_UNAVAILABLE") throw error
         }
     }
-    return {inScopeUserIds: inScope, outsideCount: userIds.length - inScope.length}
+    return {inScopeUserIds: inScope, needGlobalUserIds, outsideCount: userIds.length - inScope.length}
 }
 
 const operations = {sharedContext, checkRecord, search, choices, memberScope}
