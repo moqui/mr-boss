@@ -54,8 +54,11 @@ alone: other workers clock on, the worker's account still signs in, and HR and t
 picture that the server decodes is at most 64 megapixels. A zip among the files is not unpacked, so what is inside it
 is not looked at.
 
-A theme's images and fonts are taken only once the scanner that `pass@scanner-service` names has passed them, and are
-refused where there is none. No other file is scanned for malware. A
+Files are scanned for malware when the server has a scanner, a ClamAV `clamd` that the deployer runs
+(`resource-facade/malware-scan@address`, [Run-Deploy](https://github.com/moqui/mr-moqui/blob/master/docs/Run-Deploy.md#malware-scan)); none is
+set as shipped. Each file is then scanned as it comes in, and refused when something is found or the scanner does not
+answer; mail is kept without such a file. A theme's images and fonts are refused where there is no scanner, neither this
+one nor one that `pass@scanner-service` names. A
 user's file is sent back with the headers that keep a browser from running it in the application's origin
 ([Files](https://github.com/moqui/mr-moqui/blob/master/docs/security/Attack-Surface-Files.md)); who opens one on their
 own machine relies on that machine's protection.
@@ -120,5 +123,5 @@ Besides the framework's [logs](https://github.com/moqui/mr-moqui/blob/master/doc
 
 ## What the deployer decides
 
-Which request forms take files and how large; whether a scanner is set up for theme files, and whether other files are scanned by a program of the deployer's; how long
+Which request forms take files and how large; whether the server has a malware scanner; how long
 records are kept.
