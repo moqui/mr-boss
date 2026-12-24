@@ -93,12 +93,33 @@ project too, but for the roles named on it.
   the status. What is worked out goes on: the hours left as time is logged, or a sprint or a release that carries its items over.
 - Where one rule requires a field and another has it read only, it is read only; Settings says so beside the rule. Where the field is
   read only in one status and required in the next, an item without it is given it in the move, in the Edit form that opens; Settings
-  says that too. A rule of a custom
-  field that has ended does nothing, which it says too. A custom field is read only by a rule, not required, while no form of
-  a work item has it.
+  says that too. A rule may be of a [custom field](#custom-fields) of Projects' work items; one of a field that has ended does
+  nothing, which Settings says too.
 - While a flow has rules, only a manager gives an item with that flow another type or project with other rules once work on it has begun, or
   makes someone its reporter or owner where a rule leaves that role out.
 - A rule reads the status the item has before a save for what is read only, and the one it has after it for what is required.
+
+### Custom fields
+
+A project manager who changes the settings makes [fields of your own](../admin/Custom-Fields.md) for work items in Settings › Custom
+fields, for some types alone if you like. They are the last of the facts under **Details**, where **Change** opens the Edit form at
+the field, and they are in **Edit**, in **New work item**, in the list (as columns, find options, the order and in the export) and in
+the bulk **Edit**, where **Clear these** empties them. A field for one type shows as you choose the type; in the bulk Edit it is there
+when the list is of that type alone.
+
+- A save has them with the item's own fields, so one save fills a field that a status asks for and moves the item there. When someone
+  else changed the same field meanwhile, nothing is saved and the message says who and to what.
+- **New work item** asks for the required ones. The add row and Quick create go on in that form when there is one, and when a rule of the
+  type's flow requires a field in the first status. An item made without a form, by an import, an email, a commit or a sub-item's row,
+  gets the defaults and is not asked for a field that is required by itself; an import is asked for those of the rules.
+- A copy has the values that you see and may change, and the rules of its first status are asked of them. One that you may not see stays
+  behind: the message says how many there are, not which, and the item is made though a rule requires it.
+- The history and the notices name the fields that their reader sees, and a client contact is told of none anywhere. A saved find that
+  is shared shows nobody a field they do not see: it finds without it.
+- An import fills a field from a column that has its label or key as the heading, if you see and may change it; the preview says which.
+  A list takes the label or the key of an option, and a user or party the ID, alone or before the name as the list's export has it. A
+  value that is none of the field fails its row, with the reason. In an update, a cell with what the export shows of the item changes
+  nothing, and a file with no type leaves the type as it is.
 
 ### Finding work
 

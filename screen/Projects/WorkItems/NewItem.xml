@@ -19,7 +19,8 @@ along with this software (see the LICENSE.md file). If not, see
     Create opens the item. Create and add another goes back to the page with the form open again, which keeps the project, the type and
     where the item is planned; Quick create's More options opens it so with what was typed there. Both travel in the user's session,
     for that one opening (WorkItemCreate.js keep, kept). A form refused stays as it is, and operationKey, made with the form, lets a
-    second press make nothing twice. The page is named by from and fromId, or by the find of Projects' list. -->
+    second press make nothing twice. The custom fields of Projects' items come after the item's own; those for another type show when it is
+    chosen. The page is named by from and fromId, or by the find of Projects' list. -->
 <!-- hemp: mr-boss:outline/WorkItemList -->
 <screen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/mr-xml-screen.xsd"
         default-menu-title="New work item" default-menu-include="false">
@@ -38,6 +39,7 @@ along with this software (see the LICENSE.md file). If not, see
         <actions><script><![CDATA[
             const making = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCreate.js')
             const asked = making.posted((name) => ec.web.requestParameters[name])
+            asked.custom = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCustom.js').posted(ec.web.requestParameters)
             back = making.backTo({from, fromId, listFind, listProjectId})
             const out = ec.service.sync().name('ironstone.projects.WorkItemServices.create#WorkItem').parameters(asked).call()
             if (ec.message.hasError()) return
@@ -56,6 +58,7 @@ along with this software (see the LICENSE.md file). If not, see
             .find((row) =&gt; row.enumId === type)?.template || '')</script></actions>
         <default-response type="none"/>
     </transition>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <!-- hemp: mr-boss:outline/WorkItemList#enew1 -->
     <transition name="options" method="get" read-only="true">
         <actions>
@@ -80,6 +83,10 @@ along with this software (see the LICENSE.md file). If not, see
             flow.statusId = ec.resource.script('component://mr-mantle/service/mantle/work/WorkRules.js').firstStatus(flow)
             titles = edit.titlesOf(flow, {assignees: 'Assignee', visibility: "Visibility (empty: the project's)"})
             shown = Object.fromEntries(Object.entries(edit.fieldRules(flow, 'projects')).map(([field, rule]) => [field, rule.shown]))
+            const customs = ec.resource.script('component://mr-boss/service/ironstone/projects/WorkItemCustom.js')
+            customPlace = customs.PROJECTS
+            withCustom = customs.tells()
+            customRequired = customs.marksOf(flow, customPlace).required
             // the options of a list come as it is opened; until then it has those chosen
             chosen = {type: types}
             chosen.labels = values.labels ? making.options(projectId, 'labels').filter(({value}) => edit.listOf(values.labels).includes(value)) : []
@@ -132,6 +139,8 @@ along with this software (see the LICENSE.md file). If not, see
             <field name="followers"><default-field title="Followers"><drop-down allow-empty="true" allow-multiple="true"><list-options list="chosen.followers" key="${value}" text="${label}"/>
                     <dynamic-options transition="options" server-search="true" min-length="0" parameter-map="{field:'followers'}"><depends-on field="rootWorkEffortId"/></dynamic-options></drop-down></default-field></field>
             <field name="description"><conditional-field condition="shown.description" title="${titles.description}"><text-area rows="6" cols="80" editor-type="md" default-transition="template"><depends-on field="type"/></text-area></conditional-field><default-field><ignored/></default-field></field>
+            <auto-fields-custom entity-name="mantle.work.effort.WorkEffort" screen-path="${customPlace}" condition="withCustom" options-transition="recordFieldOptions"
+                    type-field="type" required-fields="${customRequired}" after="visibility" per-row="3"/>
             <field name="files"><default-field title="Files"><file multiple="true"/></default-field></field>
             <field name="createItem"><default-field title="Create"><submit/></default-field></field>
             <field name="addAnother"><default-field title="Create and add another"><submit type="default"/></default-field></field>

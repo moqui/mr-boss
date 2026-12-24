@@ -159,6 +159,9 @@ along with this software (see the LICENSE.md file). If not, see
     <transition-include name="salesInvoicePart" location="component://mr-boss/template/SalesOrders.xml"/>
     <transition-include name="salesPromoCode" location="component://mr-boss/template/SalesOrders.xml"/>
     <transition-include name="salesPrintOrder" location="component://mr-boss/template/SalesOrders.xml"/>
+    <!-- the custom fields of the order (template/RecordFields.xml) -->
+    <transition-include name="storeRecordFields" location="component://mr-boss/template/RecordFields.xml"/>
+    <transition-include name="recordFieldOptions" location="component://mr-boss/template/RecordFields.xml"/>
     <!-- Insights (appRoot Insights, mounted at Insights/Records/OrderDetail; design-insights §10, crosscut's Insights row, impl-insights
         P6): read only, in place of the owners' contexts. The condition fails for Insights, so none of the actions and widgets
         below runs, and the fail-widgets show template/InsightsRecord.xml: the record as the admitted datasets the viewer reads
@@ -207,6 +210,8 @@ along with this software (see the LICENSE.md file). If not, see
                     <set field="orderPage" from="null"/>
                 </if>
             </if>
+            <set field="recordFields" from="ec.resource.script('component://mr-boss/service/ironstone/shared/RecordFields.js')
+                    .shown('mantle.order.OrderHeader', appRoot, orderPage?.orderFound ? orderId : null)"/>
             <set field="recordFound" from="false"/>
         </else-if><else-if condition="appRoot == 'Maintenance'">
             <!-- Maintenance (impl-maintenance P10): read only, the lines of the user's work orders -->

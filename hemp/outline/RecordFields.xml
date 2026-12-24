@@ -20,7 +20,7 @@ along with this software (see the LICENSE.md file). If not, see
     <section id="srf01" title="A record's page">
         <element id="erf01" kind="form" label="Other details">
             <shows>the fields that are on this page and for this kind of record, of those the user may see; nothing when there are
-                none</shows>
+                none. A work item has them among its facts and in its Edit form instead</shows>
             <interaction>Edit, for who may change the record on this page and one of the fields</interaction>
             <response>a field that someone else changed meanwhile is refused with who and what; an approved or issued record's
                 fields change too, and the history has it</response>
