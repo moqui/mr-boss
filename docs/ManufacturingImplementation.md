@@ -112,8 +112,9 @@ other launcher), `.plan`, `.schedule`, `.method`, `.methodapprove`, `.operate`, 
 
 ## Tests
 
-Run from mr-moqui: `./moq test mr-mantle --spec <name>` and `./moq test mr-boss --spec <name>` while working, and
-`./moq test-apps` before a commit; the acceptance suite with `./moq accept mr-boss`, when asked.
+Run from mr-moqui: `./moq test mr-mantle --spec <name>` and `./moq test mr-boss --spec <name>` while working and
+before a commit, and `./moq test-apps` once at the end of a batch or work session; the acceptance suite with `./moq
+accept mr-boss`, when asked.
 
 - Mantle: `test/work/Production*.spec.js`, `WorkCenters`, `MethodTemplates`, `WarehouseProduction`;
   `test/product/ProductMethods`, `SupplyPlanning`; `test/ledger/ProductionCostClose`.

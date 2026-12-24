@@ -281,7 +281,7 @@ along with this software (see the LICENSE.md file). If not, see
                                 <container-dialog id="EditDialog" button-text="Edit" icon="sym_o_edit" title="Edit ${deal.opportunityName}" width="760"
                                         condition="canEdit">
                                     <!-- hemp: mr-boss:outline/OpportunityRecord#e5x5v -->
-                                    <form-single name="Opportunity" transition="updateOpportunity" map="editValues">
+                                    <form-single name="Opportunity" transition="updateOpportunity" map="editValues" co-edit="mantle.sales.opportunity.SalesOpportunity">
                                         <field name="salesOpportunityId"><default-field><hidden/></default-field></field>
                                         <field name="expectedRevision"><default-field><hidden/></default-field></field>
                                         <field name="opportunityName"><default-field title="Name" required="true"><text-line/></default-field></field>

@@ -240,7 +240,7 @@ along with this software (see the LICENSE.md file). If not, see
                                     type="primary"
                                     condition="detail.canEdit">
                                 <!-- hemp: mr-boss:outline/FacilityRecord#e8gy2 -->
-                                <form-single name="EditFacility" transition="updateFacility" map="editDefaults">
+                                <form-single name="EditFacility" transition="updateFacility" map="editDefaults" co-edit="mantle.facility.Facility">
                                     <field name="facilityId" from="facilityId">
                                         <default-field>
                                             <hidden/>
@@ -388,7 +388,7 @@ along with this software (see the LICENSE.md file). If not, see
                                         </default-field>
                                     </field>
                                     <!-- says that a code is on file, never which -->
-                                    <field name="accessCode" from="null">
+                                    <field name="accessCode" from="null" co-edit="false">
                                         <conditional-field condition="contact.accessCodeIsSet" title="Door or gate code (one is on file)"
                                                 tooltip="A code is on file and is not shown. Leave this empty to keep it. Another street, unit, city, postal code or country removes it.">
                                             <text-line size="20" maxlength="60"/>
@@ -397,7 +397,7 @@ along with this software (see the LICENSE.md file). If not, see
                                             <text-line size="20" maxlength="60"/>
                                         </default-field>
                                     </field>
-                                    <field name="clearAccessCode" from="null">
+                                    <field name="clearAccessCode" from="null" co-edit="false">
                                         <conditional-field condition="contact.accessCodeIsSet" title=" ">
                                             <check><option key="true" text="Remove the door or gate code"/></check>
                                         </conditional-field>
