@@ -43,7 +43,8 @@ const ids = {
         "Targets",
         "TypesAndReasons",
         "SalesDefaults",
-        "ApprovalPolicies"
+        "ApprovalPolicies",
+        "CustomFields"
     ],
     managerSettingsMenu: ["Teams", "Targets"],
     // P4: Pipeline's tabs, and the demo deals (data/demo/70Sales.xml): Retail East's (sales.rep's) Wingtip refit in Proposal with
